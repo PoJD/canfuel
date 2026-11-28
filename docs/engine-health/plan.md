@@ -18,11 +18,13 @@ The full previous version, before it was condensed on 20/10/2026:
 ## Step 3 — the idle is not fixed
 
 One at a time; Claude says after each whether the next is needed.
-Captures only where an item asks for one. **Now: 8ae**, the air mass
-meter's plug renewed when its parts come (ordered 26/11, expected
-about 1/12; 8ab ended 27/11 with nothing reset). **Then 8e**, **the new rear probe when it comes (bought
-24/11; expected 26/11, not come by 27/11, now 28/11)**; **8q, the timing belt
-at a garage, 7/12**; then item 9; **8u, 8v, 8w by
+Captures only where an item asks for one. **Now: 8e**, **the new rear
+probe when it comes** (bought 24/11; not come by 28/11, expected by
+Monday 30/11 at the latest, *the owner*), **its drive captured, with
+8ah, the meter unplugged, at the end of its warm stop**. **Then 8ae**,
+the air mass meter's plug renewed, **if its parts come in the week —
+before 7/12; the weekend before, 5–6/12, the owner cannot work on the
+car**; **8q, the timing belt at a garage, 7/12**; then item 9; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
@@ -379,7 +381,8 @@ as another change.
 **8e. The new rear probe when it comes** (*the owner*, 11/11, 12/11,
 24/11 and 25/11; `refuted.md` D13; **both probes' sockets renewed
 25–26/11 night**, `idle-log.md`). **A new rear probe, Bosch `0 258 010 032`, bought
-24/11 from another shop, expected 26/11, not come by 27/11, now expected 28/11** (*the owner*, 25/11 and 27/11); the butt
+24/11 from another shop, not come by 28/11, expected by Monday 30/11 at
+the latest** (*the owner*, 25/11, 27/11 and 28/11); the butt
 sleeves bought at GME 25/11; the old rear probe on the car
 until then. 032
 and 055 read before it goes in (8f). It
@@ -410,6 +413,22 @@ the harness box. Then, cold, the ignition off, from below:
   with, whether either turns further at the effort they were
   tightened with. Which, and about how far, into the chat; nothing
   undone.
+- **Then a captured drive** (*the owner*, 28/11): the laptop session —
+  the USBtin capture from before the ignition and VCDS 014 001 003,
+  the MFD out — to **a warm stop of at least ten minutes** in the
+  everyday state; **8ah at its end**.
+
+**8ah. The air mass meter unplugged, at the end of 8e's warm stop**
+(*the owner*, 28/11), the capture and VCDS still running:
+1. **032 and 055 for 20 s** first (the new probe's reading, before
+   anything is cleared).
+2. **The meter's plug pulled with the engine running**, two minutes,
+   nothing else touched; plugged back.
+3. **The engine off and started again**; two minutes more at idle.
+4. The fault memory read and saved; **the owner clears it** (which
+   resets 032).
+The clock time of the pull, the plug back and the restart into the
+chat, and what the MFD would not show: how it felt and sounded.
 
 ## Standing items
 
@@ -990,6 +1009,22 @@ then the oil holds the most fuel; the minute before and after each
 change because the stop's first minute runs a little richer on its own
 (`lambda-adaptation.md` O5). The port is closed so that no unmetered
 air enters there, which would push the lambda the same way.
+
+**8ah, the meter unplugged** (`open.md` H23; *the owner*, 28/11): the
+old meter's idle hunted about 60 % more at 0.5–1.2 Hz than the new
+one's, with the same relative swing of the fuel and the ECU's idle
+torque byte twice as high — read as the meter reaching the idle
+through the governor's load and torque model. With the plug pulled the
+ECU runs on a substitute air value from the throttle and engine speed
+(*general*, not read for this ECU), so the same stop's minutes with the
+meter and without it read whether b7 and the hunt follow the meter. **On
+the capture**, because the hunt is read on 0x280 at 10 ms, which VCDS
+cannot give. **Why the restart** (*reasoned*): an ECU that has seen the
+meter fail may keep its substitute until the next start, so the minutes
+after the plug goes back are read only after a restart. **032 read
+first** because the clearing resets it, and the new probe's drive is
+what that reading is for. Done once before, in summer, by ear and with
+no record, and nothing was heard (*the owner*).
 
 **8ae, the air mass meter's plug** (*the owner*, 26/11): the meter's
 renewal on 24/9 is one of the two repairs that ever moved the idle

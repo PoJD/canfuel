@@ -72,7 +72,7 @@ fuel a drive against the tens of grams M1 needs.
 M2–M6 can only be a **floor** under the swing: on its best day the
 idle needed about −2.5 % (−1.6 in the cell, −0.4 live, 25/11).
 
-**Next**: **8ae** (the meter's plug; reads M2) with 032 after every drive
+**Next**: **8e**'s captured drive with **8ah** (the meter unplugged at its warm stop; 032 read before it, then reset by the clearing), then **8ae** (the meter's plug; reads M2) with 032 after every drive
 as `plan.md` 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
@@ -406,7 +406,7 @@ of short trips; T4 an oil analysis with fuel dilution, optional.
 ### M2. An electrical offset on the air mass meter's signal that varies
 
 *Its idle side is `open.md` H23 since 28/11* (the connector, general;
-the meter reaches the idle through the governor's model, S27).
+the meter reaches the idle through the governor's model).
 
 **The claim** (*reasoned*; `refuted.md` C27): a contact resistance in
 the meter's plug or an earth the ECU's reference moves with makes the

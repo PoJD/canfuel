@@ -412,7 +412,7 @@ calm the idle either — the morning, the first drive on them, is the
 roughest warm idle on record (S1).
 
 **What it does not explain is why the dips halved with the new MAF.**
-*Since 28/11 a symptom of its own, `open.md` S27, read there: the old
+*Read 28/11 in `open.md` H23: the old
 meter's idle hunted about 60 % more at the governor's 0.8 Hz with the
 same relative swing of the fuel, and the ECU's idle torque byte stood
 twice as high — the meter reached the idle through the governor's model;
@@ -442,7 +442,7 @@ Neither excludes a third: the swap took the intake hose off and on. **A test, if
 for one session (hot idle, a hard drive, hot idle, VCDS 002 and 033) it
 says whether that sensor drifts with heat or the morning had another
 cause. *(28/11: the unit is thrown away, the owner; the test cannot be
-made — `open.md` S27.)*
+made — `open.md` H23.)*
 
 **28/11, read again: how a meter can reach the idle at all** (*the
 owner's question*: a meter's steady error the loop corrects, so what of

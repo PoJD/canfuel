@@ -458,7 +458,7 @@ in the same commit.** He must never have to ask for it. The pass:
 6. **`lambda-adaptation.md`** (*the maintainer*, 28/11/2026): **whenever
    anything touches the lambda adaptation** — a 032 reading, a reset, a
    repair or test bearing on the mixture, a P0171/P0172, a change to
-   H7, H11, H22, H23, S19 or S27 — its readings table, the evidence of every cause
+   H7, H11, H22, H23 or S19 — its readings table, the evidence of every cause
    it touches, *Where it stands* and the ranking are updated in the
    same commit, unasked; a ranking change is agreed with him.
 7. Then `grep -n -i "not yet\|next \|tonight\|postpon\|waits\|until"` over
