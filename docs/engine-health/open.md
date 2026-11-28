@@ -2781,9 +2781,14 @@ sides on fresh adaptations; the intake hose came off and on with the
 swap; b7's meaning at idle is the dbc's (*Fahrerwunschmoment*), not
 read for this ECU.
 
-**Tests**: **the 2018 meter refitted for one session** (C2's test, not
-done), now read on the bus: b7 at a warm idle and the 0.5–1.2 Hz swing
-against `24` and the captures since; **8ae** (H23) with 003 after it.
+**Tests**: **8ae** (H23) with 003 after it. **The 2018 meter cannot be
+refitted** (C2's test): the owner has thrown it away (*owner*, 28/11).
+*Proposed, not planned* (the owner decides): **the meter unplugged at a
+warm idle for a minute, on a captured stop** — the ECU then runs on its
+substitute air value from the throttle and engine speed (*general*), so
+b7 and the 0.5–1.2 Hz hunt with no meter at all, against the same
+stop's minutes with it, read whether the governor's hunt follows the
+meter; what it costs: a fault stored, whose clearing resets 032.
 
 ---
 
@@ -4347,8 +4352,8 @@ it the idle's hunt.
   (C27). The common part and 3 did not move at 24/9's far larger change,
   so S1 at most through the dips' rate.
 - **Tests:** **8ae** — the plug renewed, then 003 at a warm stop against
-  3.06 g/s (`plan.md` 8ae, step 8) and 032 over the days after; the 2018
-  meter refitted for one session (S27).
+  3.06 g/s (`plan.md` 8ae, step 8) and 032 over the days after (the 2018
+  meter thrown away, so not refitted; S27).
 
 ## Naming the cylinder
 
@@ -5226,7 +5231,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A6 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A7 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (`plan.md` 6i); the plugs at the next change (8v) |
 | A8 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` 8af: the shared branch found and mended, then 2c again against 032's idle cell |
-| A9 | **H23** the air mass meter's connector | **S27**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. Added last, *at the owner's request*, 28/11 | `plan.md` 8ae with 003 after it; the 2018 meter refitted for one session (S27) |
+| A9 | **H23** the air mass meter's connector | **S27**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. Added last, *at the owner's request*, 28/11 | `plan.md` 8ae with 003 after it (the 2018 meter thrown away, *owner*, 28/11) |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.

@@ -248,7 +248,7 @@ home in every bore. The manifold-end O-ring is the seal against the intake
 ## 24/9 — the MAF replaced
 
 - **Repairs:** the MAF, genuine VW `06A 906 461 A` (afternoon; the 2018
-  unit kept).
+  unit kept, since thrown away, *owner*, 28/11).
 - **Tests:** a drive on all the new parts in the morning (`19`); 032 before
   and after.
 - **Changes after:**

@@ -441,7 +441,8 @@ changed **how often** the margin was crossed and nothing visible about
 Neither excludes a third: the swap took the intake hose off and on. **A test, if wanted:** the 2018 unit is kept; refitted
 for one session (hot idle, a hard drive, hot idle, VCDS 002 and 033) it
 says whether that sensor drifts with heat or the morning had another
-cause.
+cause. *(28/11: the unit is thrown away, the owner; the test cannot be
+made — `open.md` S27.)*
 
 **28/11, read again: how a meter can reach the idle at all** (*the
 owner's question*: a meter's steady error the loop corrects, so what of
