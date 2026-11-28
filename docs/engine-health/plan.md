@@ -422,13 +422,17 @@ the harness box. Then, cold, the ignition off, from below:
 (*the owner*, 28/11), the capture and VCDS still running:
 1. **032 and 055 for 20 s** first (the new probe's reading, before
    anything is cleared).
-2. **The meter's plug pulled with the engine running**, two minutes,
-   nothing else touched; plugged back.
+2. **The meter's plug pulled with the engine running**, nothing else
+   touched; **Claude times the two minutes from the bus** — the engine
+   lamp (0x480 b1 bit 3) or the step in the injection time (0x288 b6)
+   when the plug comes off — and **says when to plug it back**; the
+   owner says when it is back on (*the owner*, 28/11). If neither shows
+   within about ten seconds, he says "teď" at the pull.
 3. **The engine off and started again**; two minutes more at idle.
 4. The fault memory read and saved; **the owner clears it** (which
    resets 032).
-The clock time of the pull, the plug back and the restart into the
-chat, and what the MFD would not show: how it felt and sounded.
+The plug back and the restart into the chat as they happen, and what
+the bus does not show: how it felt and sounded.
 
 ## Standing items
 
@@ -1019,7 +1023,11 @@ ECU runs on a substitute air value from the throttle and engine speed
 (*general*, not read for this ECU), so the same stop's minutes with the
 meter and without it read whether b7 and the hunt follow the meter. **On
 the capture**, because the hunt is read on 0x280 at 10 ms, which VCDS
-cannot give. **Why the restart** (*reasoned*): an ECU that has seen the
+cannot give. **Timed from the bus**: whether the lamp lights at once for a meter
+unplugged is not known for this ECU (a fault may need a debounce, or a
+second detection, before the lamp; *general*), so the step in b6 —
+the ECU switching to its substitute air — is the second sign.
+**Why the restart** (*reasoned*): an ECU that has seen the
 meter fail may keep its substitute until the next start, so the minutes
 after the plug goes back are read only after a restart. **032 read
 first** because the clearing resets it, and the new probe's drive is
