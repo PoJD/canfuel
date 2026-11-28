@@ -307,8 +307,9 @@ not. **Against reading it as the plug's**: three logs; the stops after
 8y were long and hot, and a long hot stop reads low on its own (12/11);
 8z's gasket came the next night (a leak sealed would raise the reading,
 not lower it). It is M2's first trace in the meter's own figure. **8ae
-reads it directly** if 003 is logged at a warm stop before and after the
-plug's renewal.
+reads it directly**: 003 at a warm stop after the plug's renewal
+(`plan.md` 8ae, step 8), against the three logs since 8y as the before
+(*the owner*, 28/11).
 
 ---
 

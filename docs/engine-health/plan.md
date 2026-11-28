@@ -372,6 +372,9 @@ as another change.
    fault memory read.
 7. **032 and 055 for 20 s at the end of every drive for the next three
    or four days** (8f), the date and the kind of drive with each.
+8. **One drive in the first days with VCDS 014 001 003** (the usual
+   groups) **to a warm stop of about ten minutes**, the everyday state.
+   Nothing extra before the renewal (*the owner*, 28/11).
 
 **8e. The new rear probe when it comes** (*the owner*, 11/11, 12/11,
 24/11 and 25/11; `refuted.md` D13; **both probes' sockets renewed
@@ -1007,7 +1010,14 @@ gold-coloured contacts were clean and the tin-coloured ones corroded
 pairing that corrodes (*general*), which matters over years, not for
 this reading. **The reading**: 032's idle cell nearer zero and staying
 there over the days after it revives C27's plug form; as before
-leaves the plug out.
+leaves the plug out. **And the meter's own reading** (step 8;
+`lambda-adaptation.md` O9, M2): 003's air at a warm idle has been
+3.06 g/s on all three logs since 8y (17/11, 24–25/11, 26/11), so those
+are the before and no log is taken for it (*the owner*, 28/11); a step
+after the renewal — the meter reading less for the same idle — is the
+plug's contact 3 or its crimps, the offset M2 needs; none says the plug
+is not it. One log is enough to see a step of two display steps
+(0.13 g/s) against three that read the same.
 
 **8w, the cylinder 4 knock window** (`open.md` S4, S5, H5): the ECU
 books anything at cylinder 4's crank angle to cylinder 4 — G66 loose
