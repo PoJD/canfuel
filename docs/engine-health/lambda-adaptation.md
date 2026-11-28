@@ -417,6 +417,10 @@ shape); the plug's lock found broken and the earth by the ECU corroded
 (C27); 25/11's −1.6 came the night the earth's crimps were brushed and
 the ECU's connectors sprayed, and was gone by the next morning — *the
 owner's* second reading of C27, "the earth helped for a day".
+**Not a flicker** (28/11, `refuted.md` C2): the injection time on the
+bus scatters the same share stroke to stroke on both meters and before
+and after 8y, so M2 is a steady offset if anything — it reaches 032,
+not the idle's smoothness.
 **Against:** one gentle drive after the plug and the earth were cleaned
 put the cell back at −5.5 (C27, 16/11); nothing ties its swing to
 weather or wet (not looked for); O3's direction is not what a contact

@@ -449,7 +449,10 @@ stepped down once**, from about 75–95 to 50–70, between 10 and 12/10
 down**, the clearer change (*Temperature*). **No relation** with the
 tank's level, the fuel brand or the outside air, measured 28/10.
 **The MAF is the one change that showed at once** (24/9, the dips
-halved). **What is not known: the healthy target** — every recording is
+halved; *how*, read 28/11 in `refuted.md` C2: the old meter drifted with
+heat and the loop chased it, which raised the weaker cylinders' weak
+strokes and left the common part alone; the new meter shows neither
+drift nor flicker on the bus, before or after 8y). **What is not known: the healthy target** — every recording is
 of this engine, and none of a healthy AQY will be. The grade by repair
 since is the table in *Before and after each repair*, below.
 

@@ -437,6 +437,54 @@ for one session (hot idle, a hard drive, hot idle, VCDS 002 and 033) it
 says whether that sensor drifts with heat or the morning had another
 cause.
 
+**28/11, read again: how a meter can reach the idle at all** (*the
+owner's question*: a meter's steady error the loop corrects, so what of
+the idle could it make — a flicker, as G62 gave with oil in its plug?).
+*Reasoned*: **a steady offset** is learnt away (032) and leaves the
+idle as it was; **a drift** — an error that moves within a drive — is
+chased by the loop, which always lags it, so the mixture swings about
+λ = 1; **a flicker** — a contact that breaks and makes within strokes —
+gives each stroke a different fuel, which the loop is far too slow to
+follow. Only the last two can touch the idle's smoothness, and only on
+all four alike (one meter); none can pick cylinder 3.
+**The bus, 0x288 b6** (the injection time, 0.08 ms a bit, about 2.3 %
+of the idle's pulse, every 10 ms; every warm standing idle with the A/C
+off, oil at 85 °C or more, pedal at rest, of `19`, `20`, `24`, `26`,
+`28`, `30`–`32`, `40`, `42`, `44`, `47`, `49`–`55`; each sample against
+its own two-second median; *an ad-hoc script, not kept*):
+- **The old meter's injection time a good third longer** (b6 51–53
+  against 33–39 on every capture since), the base it computed from its
+  own high reading.
+- **No flicker on either meter**: the sample-to-sample scatter 0.8–0.9
+  bit on the old, 0.5–0.9 on the new — **1.4–2.4 % of the pulse on
+  both**, the same share; samples two bits or more off their median 7–21
+  % on both. **Nothing changed with 8y** (`54` 0.78, `55` 0.76) either.
+  What scatter there is goes mostly with engine speed — a dip's slower
+  stroke takes more air per stroke, and b6 follows it within 0.1–0.3 s
+  (r −0.15 to −0.36), the physics of air per stroke, not the meter.
+- **A drift on the old meter, none on the new**: the old read 3.5 g/s
+  early in `19` and 4.75 at its end (above); the new one's minute
+  medians at a 28-minute warm stop (24–25/11) stay 2.92–3.33, with the
+  loads, and the live regulation at every warm stop since stays within
+  half a point (`lambda-adaptation.md`, *How it learns*).
+- **What the old meter's going changed** (`open.md` S1, *Before and
+  after each repair*): the grade 113 → 91, the dips halved, **cylinder 4
+  up from −9 to −4 % and the others' weak strokes halved — and the
+  common part not at all (3.3 → 3.2 rpm rms), nor 3**. And b6's coupling
+  to engine speed was stronger on the old meter (−0.35 against −0.15 to
+  −0.25 since).
+**Read** (*reasoned*): **the old meter drifted with heat**, so the loop
+was chasing a moving base all the way through a hot idle: larger lean
+excursions, crossing the margin on the weaker cylinders (4 beside 3)
+more often — the dips — without making every stroke uneven. That is
+C2's first candidate, the loop's swing, given its cause. **The new
+meter shows neither drift nor flicker** at the bus's resolution (a
+flicker under about 2 % a stroke, or one the ECU filters within a
+stroke, would not show), before 8y and after it, so it is not the
+common part's source on this evidence; what is left of it is M2's
+steady offset (`lambda-adaptation.md` O9), which reaches 032, not the
+idle.
+
 ### C3. "The bad cold start is the pump's check valve, or still there" — answered: it was the old injectors
 
 | | stand | injectors | crank to first firing | after first firing |
