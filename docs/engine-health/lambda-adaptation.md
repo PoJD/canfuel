@@ -44,8 +44,7 @@ gentle drive). A fault in a part — the pressure, an injector, a meter's curve,
 the supply — is the same every day and cannot swing thirteen points;
 something the drive fills and hot running empties can.
 
-**Ranked** (*The causes, ranked*; *proposed 28/11, to be agreed with
-the owner*):
+**Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**):
 1. **M1 fuel from the oil through the crankcase ventilation** — fuel
    that cold starts wash into the oil, boiled off once the oil is hot
    and drawn in with the breather's gas; VW's own first cause for this
@@ -72,8 +71,8 @@ idle needed about −2.5 % (−1.6 in the cell, −0.4 live, 25/11).
 as `plan.md` 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
-do; then **the breather test** (*Tests*, T1; *proposed; into `plan.md`
-if the owner agrees*), and **8u**'s gauge for M5 by
+do; then **the breather test** (`plan.md` **8ag**, *the owner*, 28/11;
+*Tests*, T1), and **8u**'s gauge for M5 by
 opportunity.
 
 ---
@@ -286,7 +285,7 @@ empties it.
 - Against O3 once: 26/11 afternoon, −5.5 after a long hot drive.
 - O4: M1 makes the idle cell, not the part-load cell's positive.
 
-**Tests:** T1 the breather test; T2 032 read beside each day's driving
+**Tests:** T1 the breather test (8ag); T2 032 read beside each day's driving
 (nothing new to do); T3 a long motorway drive's reading against a week
 of short trips; T4 an oil analysis with fuel dilution, optional.
 
@@ -399,8 +398,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
 
 ## Tests
 
-- **T1 — the breather test** (*proposed 28/11; into `plan.md` if the
-  owner agrees*): warm, at idle, VCDS 001 and 032 logging; the
+- **T1 — the breather test** (`plan.md` **8ag**, *the owner*,
+  28/11): warm, at idle, VCDS 001 and 032 logging; the
   breather hose's cuff off the intake hose behind the meter, **the
   intake's port closed** (a stopper or tape, so that no air enters
   there) and the hose's end left open in the engine bay, for about a

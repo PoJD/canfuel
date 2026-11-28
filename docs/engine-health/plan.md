@@ -24,7 +24,8 @@ about 1/12; 8ab ended 27/11 with nothing reset). **Then 8e**, **the new rear pro
 24/11; expected 26/11, not come by 27/11, now 28/11)**; **8q, the timing belt
 at a garage, 7/12**; then item 9; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
-another day** (*the owner*, 27/11), and **6r**, the owner's scope on
+another day** (*the owner*, 27/11), **8ag, the breather test, after a
+short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
 G28 and G40 another day, best before 8q, **6t**, the second tank of BG 44K Platinum driven down and two captured drives at its end, before 8q,
 and **6s**, the cleaner drawn in (17/11). *What is done is `idle-log.md` and
 `vehicle-history.md`; a step leaves this file when it is done.*
@@ -293,6 +294,17 @@ now and then, *the owner*, 11/11). **032 read first, before any code
 is cleared**; **on a logged drive, 001 in place of 055** (G62's
 reading; on a captured drive the capture reads it) **and 014
 always** (a P0303 stored with no cut: its time is what the log gives).
+
+**8ag. The breather test** (*the owner*, 28/11), by opportunity,
+**after a short cold drive**, never on the day of another change: warm
+(coolant above 85 °C), at idle, the everyday state, VCDS **001 and 032**
+logging throughout. One minute as it is; then **the breather hose's
+cuff off the intake hose behind the air mass meter, the intake hose's
+port closed** (a stopper or tape: no air in there) **and the hose's end
+left open in the engine bay**, one minute; back on, one minute; off
+again, one minute; back on. The clock time of every off and on into the
+chat, and whether the hose's end smells of fuel. No open flame near the
+hose's end. Nothing reset.
 
 **9. By what 8q leaves** (Claude says which):
 
@@ -959,6 +971,22 @@ and a 10 bar workshop gauge is not. **How it is read**:
 past the valve-stem seals leaves an oily deposit on the firing end,
 and a wet or sooty plug on 3 alone would point at 3's charge (list
 B); the photograph because the plugs go in the bin.
+
+**8ag, the breather test** (`lambda-adaptation.md` M1, T1; *the
+owner*, 28/11): fuel that cold starts wash into the oil boils off once
+the oil is hot and leaves with the crankcase gas through the breather
+into the intake behind the meter — fuel the ECU does not meter, which
+032's idle cell would take away (M1, ranked first). With the hose off
+and the intake's port closed, that gas goes into the engine bay
+instead, so **the live lambda (001 field 3) stepping towards plus by
+several per cent within the minute** — the ECU having to give back the
+fuel the vapour was giving — says M1 through this path; **no step**
+says not through this path (a second path to the manifold, if this
+engine has one, is not read by it). After a short cold drive because
+then the oil holds the most fuel; the minute before and after each
+change because the stop's first minute runs a little richer on its own
+(`lambda-adaptation.md` O5). The port is closed so that no unmetered
+air enters there, which would push the lambda the same way.
 
 **8ae, the air mass meter's plug** (*the owner*, 26/11): the meter's
 renewal on 24/9 is one of the two repairs that ever moved the idle

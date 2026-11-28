@@ -118,7 +118,8 @@ cylinder*):
 - **The mixture**: S19 P0172 once and 032's
   split — **its causes ranked in `lambda-adaptation.md` since 28/11**
   (the idle's need swings by the day, towards zero after hot running:
-  fuel from the oil through the breather ranked first, proposed): (idle cell −6 to −9 %, part-load +2 to +9 %;
+  fuel from the oil through the breather ranked first, *agreed with the
+  owner*; its test `plan.md` 8ag): (idle cell −6 to −9 %, part-load +2 to +9 %;
   −1.6 / +3.9 on the first drive after the earth was brushed, 25/11,
   back to −6.3 / +7.8 by 26/11; −3.9 / +4.7 after one drive on the
   probes' new sockets, 26/11; −4.7 cold and **−5.5 / +7.0** after 8ad's
@@ -234,7 +235,8 @@ ordered 26/11, about 1/12; the battery and the ECU left connected, so
 the warranty for the failed one refused, the same part bought
 elsewhere, expected 26/11, not come by 27/11, now expected 28/11); **8af**, the ECU's supply
 branch mapped at the fuse panel and the body's earth read, another day
-(*the owner*, 27/11); then **8q**, the timing belt and water pump at a
+(*the owner*, 27/11); **8ag**, the breather test after a short cold drive,
+by opportunity (`lambda-adaptation.md` M1; *the owner*, 28/11); then **8q**, the timing belt and water pump at a
 garage on **7/12**, the old marks read first, `54`'s stop the one it is
 set against; **the alternator refurbished the same visit** (the
 charging measured before and after; so the belt's before-and-after
