@@ -1024,7 +1024,14 @@ ECU runs on a substitute air value from the throttle and engine speed
 (*general*, not read for this ECU), so the same stop's minutes with the
 meter and without it read whether b7 and the hunt follow the meter. **On
 the capture**, because the hunt is read on 0x280 at 10 ms, which VCDS
-cannot give. **Timed from the bus**: whether the lamp lights at once for a meter
+cannot give. **VCDS 003 beside it** (*the owner's question*, 28/11): the session's
+003 carries the air the ECU uses (field 2) and the advance (field 4),
+so with the plug off it shows what the ECU puts in the meter's place —
+a substitute figure, or nothing — and whether the advance, the
+governor's fast hand, moves differently without the meter; at about a
+row a second with three groups it cannot resolve the 0.8 Hz hunt,
+which is the capture's.
+**Timed from the bus**: whether the lamp lights at once for a meter
 unplugged is not known for this ECU (a fault may need a debounce, or a
 second detection, before the lamp; *general*), so the step in b6 —
 the ECU switching to its substitute air — is the second sign.
