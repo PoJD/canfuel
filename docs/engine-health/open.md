@@ -141,6 +141,11 @@ cylinder*):
   asked of the garage at 8q, 7/12; **the owner expects it gone after
   8q** (the belts, the pump, the alternator refurbished), and if it is
   not, it stays open.
+- **S27** the idle calmer with the new air mass meter (24/9) than its
+  corrected error explains (*owner*, 28/11; added at his request): read
+  28/11, the old meter's idle hunted 60 % more at the governor's 0.8 Hz
+  and the ECU's idle torque byte stood twice as high — the meter reaches
+  the idle through the governor's model, not the mixture.
 - **S17** a resonance on the exhaust over a wide band of engine
   speeds, metal knocking when the exhaust is moved by hand, the flex
   behind the manifold suspected (*owner*, 27/11; a full symptom since,
@@ -155,8 +160,10 @@ owner*).
 **A, the common part** — H0 normal for this engine, the timing belt a
 tooth out, H8 the throttle and idle control, H11 both probes, H7 the
 rail's pressure, H2 a leak ahead of the converter, H18 the stem seals,
-**H22 the ECU's supply below the injectors'** (added last 27/11, *agreed
-with the owner*: S19 and S25, not the roughness); **re-read 27/11 evening with the
+**H22 the ECU's supply below the injectors'** (added 27/11, *agreed
+with the owner*: S19 and S25, not the roughness), **H23 a poor connector
+at the air mass meter** (added last 28/11 at the owner's request: S19
+and S27); **re-read 27/11 evening with the
 supply's readings, at the owner's request: no change** — H22's premise
 measured, its weight on S19 small (H21, the probes' wiring and sockets, out 26/11, `refuted.md` C31,
 *the owner's decision*). **18/11**: every cylinder has a
@@ -2705,6 +2712,72 @@ it does not come back** — if it stays, with the timing belt's side,
 the pump and the alternator renewed, the compressor, the steering pump
 and the ribbed belt's tensioner are what is left.
 
+### S27. The idle calmer with the new air mass meter than its corrected error explains
+
+*Added 28/11 at the owner's request* ("the engine is sensitive to the
+air, so it was not only the old meter's drift; that is still not
+explained"). **What is seen** (*measured*; S1, *Before and after each
+repair*; `refuted.md` C2): on 24/9, the old meter in the morning (`19`,
+`20`) and the new one the same afternoon (`24`), both on fresh
+adaptations — **`IdleHealth` 113 → 91, the dips a minute 26 → 12,
+cylinder 4 up from −9 to −4 % and the other cylinders' weak strokes
+halved, while 3 did not move (25 → 30 weak per 1000) and the common part
+did not (3.3 → 3.2 rpm rms)**. **Why it is a symptom**: a meter's error
+is corrected for the mixture by the lambda loop and learnt into 032
+(−16.4 / −13.3 % on the old meter), so the idle should not have moved
+with it; it did, and C2 left it unexplained. **Not the rough start after
+high revs** (S1s): no stretch above 4,000 rpm came before any of `19`'s
+or `20`'s idles (`tools/afterpull.py --all`, 28/11).
+
+**Read again 28/11** (*measured*; every warm standing idle with oil at
+93 °C or more, the A/C off, the pedal at rest, in minute windows; 0x280
+and 0x288 of `19`, `20`, `24`, `26`, `28`–`32`, `40`, `44`, `47`, `49`,
+`53`–`55`; *an ad-hoc script, not kept*):
+
+| | the old meter (`19`, `20`) | every capture since (14) |
+|---|---|---|
+| b7 at a warm idle | **41–49** (29 at `19`'s first, cooler idle) | **19–27** |
+| engine speed's slow swing, 0.5–1.2 Hz, rms | **5.7–6.4 rpm** | **3.3–4.2 rpm** |
+| engine speed, 1.2–4 Hz, rms | 4.9–5.2 rpm | 4.0–6.0 rpm |
+| injection time (b6) | 52–57 | 33–41 |
+| b6's slow swing, 0.5–1.2 Hz, of its value | 1.0–1.2 % | 0.7–1.5 % |
+
+**So the old meter's idle swung more at the idle loop's own frequency**
+(about 0.8 Hz, the swing the dips ride, S1, *What comes before a dip*),
+**by about 60 %**, and nowhere else — not faster, not stroke to stroke —
+**while the commanded fuel's relative swing was the same**: not the
+lambda loop's swing (C2's first candidate, so it is answered against),
+and not a flicker (C2, 28/11). **And the ECU's torque byte at idle was
+about twice its value since** with the same throttle plate and the same
+fuel per stroke (C2), so the ECU believed in a load it did not have.
+
+**Read** (*reasoned*; how M5.9.2 governs the idle is not documented
+here): **the meter's reading goes into the ECU's load and torque model,
+not only into the fuel**; the idle governor works through that model —
+its spark and air corrections are reckoned from the torque the model
+says they make — so a model wrong by a third of the air changes the
+governor's loop gain, and a loop with the wrong gain hunts at its own
+frequency. The lambda loop and 032 correct the fuel; **nothing corrects
+the governor's model** (055 learns air, not the model's gain). The dips
+ride that hunt, so they halved with it, most on the weaker cylinders
+(4 beside 3), with neither 3's own deficit nor the common part's
+stroke-to-stroke scatter touched — what was measured. **So the engine is
+sensitive to the meter at idle through the governor, not through the
+mixture.**
+
+**What it means now**: the meter's reading about 4–6 % lower since 8y
+(`lambda-adaptation.md` O9) is far smaller than the old meter's third;
+b7 at idle is 21–25 before and after it, the slow swing 3.4–4.2 rpm
+before (`44`–`53`) and 3.3–3.6 after (`54`, `55`) — nothing yet.
+**Caveats**: one morning on the old meter, seven minute windows; both
+sides on fresh adaptations; the intake hose came off and on with the
+swap; b7's meaning at idle is the dbc's (*Fahrerwunschmoment*), not
+read for this ECU.
+
+**Tests**: **the 2018 meter refitted for one session** (C2's test, not
+done), now read on the bus: b7 at a warm idle and the 0.5–1.2 Hz swing
+against `24` and the captures since; **8ae** (H23) with 003 after it.
+
 ---
 
 ## How the symptoms relate — what is measured
@@ -2728,11 +2801,13 @@ and the ribbed belt's tensioner are what is left.
 | S17 ↔ S5 | **possible** (27/11, *reasoned*; with S14, the owner's guess) | on 26/11 4's excess over 1 in 026 stood out most at 2,000–2,700 rpm, S17's band of 15/10; one log, and S17's band is wide (*owner*, 27/11) |
 | S25 ↔ S1 | **weak, against** (*reasoned*) | the idle is calmer with the loads on, at a lower supply (H4); the supply feeds all four (S25) |
 | S26 ↔ S25 | **possible** (*reasoned*) | a ribbed belt slipping under load would leave the alternator short at the moment S25 is seen; the squeal follows loads switched on (S26) |
+| S27 ↔ S1 | **one governor** (*measured*, 28/11) | the old meter's idle hunted 60 % more at 0.5–1.2 Hz and its dips doubled; the common part and 3 the same (S27) |
+| S27 ↔ S19 | **one meter, two paths** (*reasoned*) | the meter's error reaches the mixture, which 032 corrects, and the governor, which nothing corrects (S27, H23) |
 | S11 ↔ S1 | **untested** | if the hiss is a leak, H3 or H2; the owner reads it as the throttle's own air |
 
 **Two clusters**: **the idle** (S1, S2, S3, S14) and **the cylinder 4
 window** (S4, S5), with S17 perhaps beside it. S11 sits beside the idle, unplaced; S19 beside
-it, the trims; S25 beside it, the supply, S26 beside S25, the accessory drive. *S23, the new rear probe's
+it, the trims; S25 beside it, the supply, S26 beside S25, the accessory drive, S27 beside S1, the meter through the governor. *S23, the new rear probe's
 signal, stood apart until it closed 12/11 (`refuted.md` D13).*
 
 ---
@@ -2765,6 +2840,11 @@ and one cracked through leaks; *reasoned*); — everywhere else.
 sagging at idle under load) — ✔ for H22, ~ for H4, the supply's side (weak: the
 idle is calmer with the loads on, and the supply is common to all
 four); — everywhere else.
+**S27** (a column since 28/11, *at the owner's request*: the idle
+calmer with the new meter than its corrected error explains) — ✔ for
+H23, ~ for H8 (the idle governor's own loop); — everywhere else, since
+the others act on the cylinders or the mixture, and the swap moved
+neither 3 nor the common part.
 Left out: S16 (the gearbox side, shown not to touch
 the idle); **S26** (added 28/11, the squeal from the accessory drive:
 no hypothesis here is of the belt or its pulleys, so — everywhere; its
@@ -2791,9 +2871,9 @@ and temperature (a fifth more cold): a constant answering to the
 charge alone, as an engine's own scatter does. A fixed fault on all
 four would read the same; no healthy AQY says which.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ✘ | — | ~ | — | ~ | ✘ | — | ✘ | ~ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ✘ | — | ~ | — | ~ | ✘ | — | ✘ | ~ | — | — |
 
 - **Against:** 014 reads 12–120 against VW's 0–5; the old converter burned
   through; the misfires and the steady deficit are 3's (S1, *Every
@@ -2939,9 +3019,9 @@ or debris holds its valve a hair open, which costs compression and misses
 at a small charge and is covered by load — the case this hypothesis is
 about. The valve is closed by its spring; the lifter only removes the gap.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ✔ | ✔ | ✔ | ✔ | ~ | ~ | — | ~ | ~ | — | — | ✔ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ✔ | ✔ | ✔ | ✔ | ~ | ~ | — | ~ | ~ | — | — | ✔ | — | — |
 
 - **9/11, after the clean** (S1, *The clean of 9/11*; S22): 3's swell
   gone at stop 7 and its floor kept (−8 to −9 %), the swell back a day
@@ -3063,9 +3143,9 @@ At idle the exhaust pulses dip below atmospheric and a crack draws air in.
   air there reaches neither a cylinder nor the front probe, so the fit
   below is the first zone's.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ✔ | ~ | ✘ | ✘ | ✔ | ~ | ✔ | ~ | ✘ | ~ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ✔ | ~ | ✘ | ✘ | ✔ | ~ | ✔ | ~ | ✘ | ~ | — | — |
 
 - **For:** the puff (S2), the hiss (S11), air for S14's bangs; a 26-year-old
   manifold that has lived through years of misfires; **for the second zone,
@@ -3173,9 +3253,9 @@ plus to the ECU's supply pin and from the battery's minus to the ECU's
 earth, then to the fuse box's input — tenths of a volt on either side
 names the side.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | ~ | ~ | — | ✔ | ~ | — | ✘ | — | ~ |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | ~ | ~ | — | ✔ | ~ | — | ✘ | — | ~ | — |
 
 - **9/11** (S1, *The clean of 9/11*): 3's floor kept after the clean,
   its swell gone for a day: for 3's own circuit in the floor (its supply side and coil since measured sound, 6m of 17/11; the control wire is 6n's); with
@@ -3321,9 +3401,9 @@ The ECU books anything at cylinder 4's crank angle to cylinder 4: G66, its
 torque or connector; a loose ancillary part buzzing in a speed band; **an arc
 at lead 4's plug end** (`refuted.md` C24). Injector 4's click is settled against (B7).
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| — | — | — | — | ✔ | ✔ | — | — | — | ✔ | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | ✔ | ✔ | — | — | — | ✔ | — | — | — | — |
 
 **Tests** — `plan.md` 8w since 15/11 (*the owner*; not scheduled from
 9/10): G66's torque and connector; S17's resonance placed by a slow
@@ -3364,9 +3444,9 @@ neither the loop's regulation nor the injection time, so it is not
 3's fuel. The rail's pressure: the common part is the same after high
 revs as after none and the same on every day, within 5 %.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | — | — | — | ~ | ~ | — | ✔ | ~ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | — | — | — | ~ | ~ | — | ✔ | ~ | — | — |
 
 - **3 the one cylinder throughout, P0303 four times** (S1, *Every
   stroke named*; S3) — one injector in reach by the cylinder; 25/10
@@ -3494,9 +3574,9 @@ cleared the injector form (`refuted.md` C29).
 
 ### H8. Idle air control and the throttle body
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | — | ~ | — | — | — | ✔ | — | — | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | — | ~ | — | — | — | ✔ | — | — | — | — | — | ~ |
 
 **Against, the swell** (15/11, S1, *8h's plain idle and its loads*):
 the idle regulator (055 field 2) holds through cylinder 3's swells and
@@ -3605,9 +3685,9 @@ that it is not argued again.* *Condensed 17/11*; every reading, the five
 marks, the relearn drive minute by minute and the four calm minutes of
 10/11 are in `git show 5e1ddf2:docs/engine-health/open.md`, this heading.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | — | ~ | ~ | — | — | — | ~ | ~ | — | ~ | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | — | ~ | ~ | — | — | — | ~ | ~ | — | ~ | — | — | — |
 
 **26/11**: the probes' sockets renewed and nothing moved (H21 settled
 against, `refuted.md` C31); **H11 is settled after 8e's new rear
@@ -3661,9 +3741,9 @@ at VCDS sessions (`plan.md` 8f). Ranked A5.
 
 ### H12. Driveline play read as misfires
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | — | ✘ | ~ | ~ | ~ | — | ✔ | ✘ | — | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | — | ✘ | ~ | ~ | ~ | — | ✔ | ✘ | — | — | — | — | — |
 
 **Against:** the MAF swap halved the dips; play repeats every 360°, the pairs
 1+4 and 2+3, while the dips sit on 3 and 4, 180° apart; the puffs come with
@@ -3726,9 +3806,9 @@ the ring soak of Kia/Hyundai's TSB 23-EM-007H.
 3000 rpm for at least nine years (*owner*). Gentle use builds deposits where
 hard use burns them off (*general*).
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ✔ | ✔ | ~ | ✔ | ~ | — | — | ~ | ~ | — | ~ | ~ | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ✔ | ✔ | ~ | ✔ | ~ | — | — | ~ | ~ | — | ~ | ~ | — | — |
 
 - **11/11, the second research**: the clean's relief lasted a day
   (`47`), and **no source gives seat deposit forming again in a day** —
@@ -3844,9 +3924,9 @@ EPR flushes and fresh oil, done 26/10).
 original map (`refuted.md` C23, *agreed with the owner*). What is left is
 what the remap did change: the corner of highest load.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ✘ | — | ✘ | ✘ | ~ | ✘ | — | ✘ | ✘ | — | ~ | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ✘ | — | ✘ | ✘ | ~ | ✘ | — | ✘ | ✘ | — | ~ | — | — | — |
 
 **What the remap changed** (the two whole flashes from the tuner, 3/11;
 compared byte for byte, the files not kept here; the tables with every
@@ -4001,9 +4081,9 @@ oil run down the valve guide, and the intake's vacuum, highest at idle,
 draws it into the cylinder, where it costs combustion; under load the
 vacuum falls, the flow stops, and what collected burns away.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ✘ | — | ~ | — | — | — | — | — | — | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ✘ | — | ~ | — | — | — | — | — | — | — | — | — | — |
 
 - **For: the shape of 26/10**, worse after idling and gentle driving,
   calmer after work, the calm lasting — what oil collecting at a small
@@ -4094,9 +4174,9 @@ gasket or a hairline in the head next to 3 enters where the cylinder's
 pressure is lowest, at idle vacuum, and steams the charge — a misfire
 at idle on that cylinder, eased by load, and a plug kept clean.
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | ~ | ~ | ~ | — | — | — | — | ~ | — | — | — | — |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | ~ | ~ | ~ | — | — | — | — | ~ | — | — | — | — | — |
 
 - **For:** one cylinder at idle; load helps (a higher manifold pressure
   draws less in, *reasoned*); **plug 3 the cleanest** of the 10/10 set
@@ -4151,9 +4231,9 @@ idle cell learns, and it takes fuel away there (−6 to −9 %, S19). Main
 beam took 0.07 V off the battery and 0.54–0.63 V off 004 (15/11, H4),
 so a load would widen the gap and enrich more (*reasoned*).
 
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — | ~ | — | — | ✔ | — | ✔ |
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | ~ | — | — | ✔ | — | ✔ | — |
 
 - **For:** 004 sits 0.4–0.5 V under the battery with no large load
   (13.1 against 13.57 V, 15/11) and loses most of a load's step on the
@@ -4227,6 +4307,41 @@ so a load would widen the gap and enrich more (*reasoned*).
   lights found; 2c's readings taken again after the fuse holder and the
   cables are renewed (the owner's intention) or the branch mended: the
   gap's closing against 032's idle cell over the drives after it.
+
+### H23. A poor connector at the air mass meter, or its signal otherwise off — through the fuel to 032, through the governor's model to the idle (S19, S27)
+
+*Added 28/11 at the owner's request*, general on purpose: whatever is
+wrong between the meter's film and the ECU's reading — a contact, a
+crimp inside the old plug, the meter's earth (contact 3, which carries
+its heater current as well as its signal's reference), the broken lock
+of the car's half (C27) — and not a flicker or a drift, which the data
+do not show. **The claim** (*reasoned*): a reading off by a few per
+cent reaches the mixture, which the loop and 032 correct (S19; the
+idle cell's M2 in `lambda-adaptation.md`), and the ECU's load and torque
+model, which nothing corrects (S27): the governor's loop gain, and with
+it the idle's hunt.
+
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~ | — | — | — | — | — | — | ~ | — | — | ✔ | — | — | ✔ |
+
+- **For:** **S27** — the engine is sensitive to the meter at idle, through
+  the governor (b7 twice, the 0.8 Hz hunt 60 % larger on the old meter);
+  the meter's own reading **4–6 % lower on all three logs since 8y**
+  cleaned the plug and the ECU's earth (`lambda-adaptation.md` O9); the
+  plug's lock broken with pieces inside (C27); the meter swap of 24/9
+  renewed the meter's half of every contact too, so S27's change is a
+  contact's as well as a sensor's (*reasoned*). S12 ~: the same model
+  sets the torque at a crawl.
+- **Against:** **no flicker and no drift** on the bus, before or after
+  8y (`refuted.md` C2, 28/11); the ECU's injection the same for every
+  cylinder to 0.2 %, so not 3 (C2); after 8y nothing in b7 (21–25) or
+  the slow swing (3.3–3.6 rpm); one drive after 8y put 032 back at −5.5
+  (C27). The common part and 3 did not move at 24/9's far larger change,
+  so S1 at most through the dips' rate.
+- **Tests:** **8ae** — the plug renewed, then 003 at a warm stop against
+  3.06 g/s (`plan.md` 8ae, step 8) and 032 over the days after; the 2018
+  meter refitted for one session (S27).
 
 ## Naming the cylinder
 
@@ -5104,6 +5219,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A6 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A7 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (`plan.md` 6i); the plugs at the next change (8v) |
 | A8 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` 8af: the shared branch found and mended, then 2c again against 032's idle cell |
+| A9 | **H23** the air mass meter's connector | **S27**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. Added last, *at the owner's request*, 28/11 | `plan.md` 8ae with 003 after it; the 2018 meter refitted for one session (S27) |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.

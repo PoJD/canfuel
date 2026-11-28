@@ -405,6 +405,9 @@ of short trips; T4 an oil analysis with fuel dilution, optional.
 
 ### M2. An electrical offset on the air mass meter's signal that varies
 
+*Its idle side is `open.md` H23 since 28/11* (the connector, general;
+the meter reaches the idle through the governor's model, S27).
+
 **The claim** (*reasoned*; `refuted.md` C27): a contact resistance in
 the meter's plug or an earth the ECU's reference moves with makes the
 ECU read more air than the engine takes — a fixed amount, largest

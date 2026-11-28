@@ -412,6 +412,12 @@ calm the idle either — the morning, the first drive on them, is the
 roughest warm idle on record (S1).
 
 **What it does not explain is why the dips halved with the new MAF.**
+*Since 28/11 a symptom of its own, `open.md` S27, read there: the old
+meter's idle hunted about 60 % more at the governor's 0.8 Hz with the
+same relative swing of the fuel, and the ECU's idle torque byte stood
+twice as high — the meter reached the idle through the governor's model;
+the first candidate below (the lambda loop's swing) is answered against
+by it.*
 The fall held: standing warm idle, dips a minute by oil band
 (`dipcontext.Capture.dips()`), 13–19 on the old MAF (`19`, `20`) and
 6–14 in every capture since (`24`–`31`). **Everything else the bus and
