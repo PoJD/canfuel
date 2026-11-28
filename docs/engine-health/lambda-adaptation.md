@@ -300,9 +300,9 @@ would mean** (*reasoned*): the idle speed is held by the throttle, not
 by the meter, so the engine takes the same air either way; a meter that
 reads 4–6 % less for the same air makes the ECU inject 4–6 % less, and
 032's idle cell should move the same way by about as much — **its
-median moved from −7.0 (3/11–15/11, seven readings) to −5.5 (16/11–26/11,
-seven readings)**, a point and a half of the four to six, the swing O2
-on top. 055 did not move (−1.0 to −1.4 before and after), as it should
+median moved from −6.3 (3/11–15/11, thirteen end-of-drive readings) to
+−5.5 (16/11–26/11, seven)**, under a point of the four to six — inside
+O2's swing, so the cell neither shows nor refutes it. 055 did not move (−1.0 to −1.4 before and after), as it should
 not. **Against reading it as the plug's**: three logs; the stops after
 8y were long and hot, and a long hot stop reads low on its own (12/11);
 8z's gasket came the next night (a leak sealed would raise the reading,
@@ -410,8 +410,8 @@ ECU read more air than the engine takes — a fixed amount, largest
 against the idle's small flow; a contact that moisture and heat change
 would change it by the day.
 **For:** **O9**: the meter's warm-idle reading about 4–6 % lower on
-all three logs since 8y cleaned the plug and the ECU's earth, and the
-idle cell's median a point and a half nearer zero; O1, O4 (an offset over-reads small flows most, and a meter
+all three logs since 8y cleaned the plug and the ECU's earth, (the idle
+cell's median under a point nearer zero, inside the swing); O1, O4 (an offset over-reads small flows most, and a meter
 reading high at idle and right or low at part load gives the split's
 shape); the plug's lock found broken and the earth by the ECU corroded
 (C27); 25/11's −1.6 came the night the earth's crimps were brushed and
