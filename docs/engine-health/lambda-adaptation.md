@@ -64,6 +64,11 @@ something the drive fills and hot running empties can.
 6. **M6 the air mass meter's own curve reading high at the idle's
    small flow** — steady; both meters negative.
 
+**Not the idle's own misfires feeding the oil** (O8, 28/11, *the
+owner's question*): the cell does not follow the drive's misfires
+(r −0.15 on thirteen drives), and they bring a fraction of a gram of
+fuel a drive against the tens of grams M1 needs.
+
 M2–M6 can only be a **floor** under the swing: on its best day the
 idle needed about −2.5 % (−1.6 in the cell, −0.4 live, 25/11).
 
@@ -222,6 +227,33 @@ through its vapour — the canister and N80, settled for the learning by
 a column in the table below until it is shown; T2 writes the tank's
 level beside each reading, which shows it or not.
 
+**O8 — the drive's misfires: no link shown** (28/11, *the owner's
+question*: could the causation run the other way — the bad idle's
+unburnt fuel reaching the oil and making M1, so that mending the idle
+brings the cell to zero?). Thirteen captures with a 032 reading after
+them (`40`, `42`–`44`, `46`, `47`, `49`–`55`), each read whole with
+`idledips.misfires()` (the firmware's misfire estimate, 97–344 events a
+drive), its settled idle (12–54 min) and the minutes of oil above
+90 °C and below 60 °C (*an ad-hoc script, not kept*). **The cell at the
+end against the drive's misfires r −0.15, against misfires per minute
+of idle +0.16, against the minutes of idle −0.24**, against the share
+of the drive with the oil above 90 °C +0.22; on the nine drives that
+started from a learnt cell, the change over the drive (with its pull
+back from the start taken out, r −0.88 with the start alone) against
+the misfires −0.21, against the minutes of oil below 60 °C −0.26,
+against the share above 90 °C +0.31. **Nothing there**: every figure
+small and on nine to thirteen drives. **And the size argues against it**
+(*reasoned*): a misfire at idle wastes one charge of about 8 mg of fuel
+(0.22 g/s over some 27 injections a second at 800 rpm), so 350 of them
+are under 3 g a drive, nearly all of it out of the exhaust and only
+the blow-by's share — a few per cent — past the rings, **a fraction of
+a gram against the 35–100 g M1 needs**; the fuel in the oil is the cold
+start's and the warm-up's, on cold walls and an enriched mixture. A
+misfire's own effect on the probe is the other way: its unburnt oxygen
+reads lean and would push the cell positive. **So mending the idle
+should not bring the cell to zero through the oil**; through M4 (the
+probe and 3's imbalance) it could take a point or two.
+
 ---
 
 ## The causes, ranked
@@ -265,6 +297,9 @@ empties it.
   (*reasoned*, weak).
 - O6: one P0172 in a window that held a stand of hours and short drives
   (`open.md` S19).
+- **Not fed by the idle's misfires** (O8): the fuel in the oil is the
+  cold start's; the misfires bring a fraction of a gram a drive, and
+  the cell does not follow them.
 
 **Against, and what is not known:**
 - **C21** (`refuted.md`): after the oil change of 26/10 the cell was
