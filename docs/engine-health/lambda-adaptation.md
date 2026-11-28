@@ -333,6 +333,28 @@ empties it.
 - Against O3 once: 26/11 afternoon, −5.5 after a long hot drive.
 - O4: M1 makes the idle cell, not the part-load cell's positive.
 
+**Where the fuel comes from, and whether it is a fault** (28/11, *the
+owner's question*; *general*): a cold engine is run rich, and the fuel
+that condenses on the cold port and cylinder walls is scraped by the
+rings into the sump, with the unburnt part of the warm-up's blow-by —
+the more cold starts, the shorter the drives and the colder the
+weather, the more. The crankcase ventilation exists to carry it out
+again once the oil is hot, and the lambda loop and 032's additive cell
+exist to take it back off the injection. **VW's text reads it as an
+operating condition, not a part's fault**: it is the only item in its
+list that names no part to check or renew, and it says the value goes
+after a motorway drive or an oil change (`vcds.md`). So, if T1 shows
+it, there is nothing to repair while the cell stays inside VW's ±10 %
+with no code. **It becomes a fault** when something makes more of it
+or keeps it in: much blow-by (rings, H13's ring lands — a leak-down
+reads it, item 9), a breather that does not carry it out, a cold start
+richer than it should be (a coolant sender reading cold, S24 closed),
+an injector leaking (M5) — or **when the oil holds enough fuel to thin
+it**, which an oil analysis reads (T4) and a dipstick does not. What
+mends it in use: now and then a drive long enough to hold the oil hot
+for twenty minutes or more, and on winter short trips a shorter oil
+interval (*general*).
+
 **Tests:** T1 the breather test (8ag); T2 032 read beside each day's driving
 (nothing new to do); T3 a long motorway drive's reading against a week
 of short trips; T4 an oil analysis with fuel dilution, optional.
