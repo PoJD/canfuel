@@ -66,7 +66,7 @@ something the drive fills and hot running empties can.
 
 **Not the idle's own misfires feeding the oil** (O8, 28/11, *the
 owner's question*): the cell does not follow the drive's misfires
-(r −0.15 on thirteen drives), and they bring a fraction of a gram of
+(r −0.15 on thirteen captures, +0.07 on 22 sessions of VCDS 014), and they bring a fraction of a gram of
 fuel a drive against the tens of grams M1 needs.
 
 M2–M6 can only be a **floor** under the swing: on its best day the
@@ -241,8 +241,21 @@ of the drive with the oil above 90 °C +0.22; on the nine drives that
 started from a learnt cell, the change over the drive (with its pull
 back from the start taken out, r −0.88 with the start alone) against
 the misfires −0.21, against the minutes of oil below 60 °C −0.26,
-against the share above 90 °C +0.31. **Nothing there**: every figure
-small and on nine to thirteen drives. **And the size argues against it**
+against the share above 90 °C +0.31. **Widened with VCDS 014** (28/11,
+*the owner's request*; 014 counts differently from the estimate, so
+read beside it, not pooled): **22 sessions** with 014 logged and 032
+read after it (every `test/fixtures/vcds/` step from 6b to 8ad, 6d left
+out for its reset at the end), the misfires the counter's rises
+divided by 12 (`tools/misfshare.py`'s weight), windows of an injector
+cut (a peak of ten misfires or more) left out, 0–241 a session over
+4–88 minutes of logged idle: **the cell at the end against the
+misfires r +0.07, against misfires per minute of idle +0.10, against
+the minutes of idle −0.02**; the sessions with the fewest misfires per
+minute and those with the most both a median of −6.3. On the eight
+that started from a learnt cell, the change (its pull back from the
+start, r −0.86, taken out) goes with more misfires *towards* zero
+(+0.58) — the opposite of what the reversed causation predicts, on
+eight. **Nothing there**: every figure small, in both sets. **And the size argues against it**
 (*reasoned*): a misfire at idle wastes one charge of about 8 mg of fuel
 (0.22 g/s over some 27 injections a second at 800 rpm), so 350 of them
 are under 3 g a drive, nearly all of it out of the exhaust and only
