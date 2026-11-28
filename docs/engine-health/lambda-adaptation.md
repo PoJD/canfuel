@@ -205,6 +205,24 @@ in a minute or two (*measured*, 25 logs; small).
 reached −14.8 on 12/11 with no code (VW's −10 is the specification, not
 the code's threshold, which is not known).
 
+**O7 — the tank's level: not shown** (28/11, *the owner's question*;
+0x320 b2 in every capture with a 032 reading, start and end medians,
+*an ad-hoc script, not kept*; the gauge reads low, 51 is a full tank).
+Eleven end-of-drive readings with a capture: **r −0.61**, the fuller
+tank the more negative, about half a point per ten indicated litres —
+the two readings straight after a fill the most negative of the
+ordinary ones (14/11 −8.6 at 51, 15/11 −9.4 at 51), the three on the
+lowest tank (11–13) at −4.7 to −7.0. **But**: with 12/11 morning's
+−14.8 on a tank of about 20 (between `47`'s 34 and `49`'s 20) r falls
+to −0.08; the full-tank readings are confounded with the drive (15/11's
+−9.4 a gentle drive, and on the same full tank −5.5 after the motorway
+and a 39-minute stop the same afternoon); 25/11's −1.6 has no capture
+and no tank level. *Reasoned*: the tank could reach the idle only
+through its vapour — the canister and N80, settled for the learning by
+070's valve shut on 17/11 (C30; one session, on a tank of 40 → 33). Not
+a column in the table below until it is shown; T2 writes the tank's
+level beside each reading, which shows it or not.
+
 ---
 
 ## The causes, ranked
@@ -393,8 +411,9 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   it costs*: the crankcase vents into the engine bay for a minute; a
   smell of fuel at the hose's end is a reading too.
 - **T2 — 032 beside the drive** (no new step: `plan.md` 8f's readings,
-  with that day's cold starts, the minutes of oil above 90 °C and the
-  last warm idle's length written beside each).
+  with that day's cold starts, the minutes of oil above 90 °C, the
+  last warm idle's length and **the tank's level** (O7) written beside
+  each).
 - **T3 — the extremes on purpose**, when the drives allow: 032 after a
   long motorway drive with a warm idle at the end, and after a week of
   short trips.
