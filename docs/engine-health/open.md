@@ -68,6 +68,13 @@ the deficit stayed on 3); H12 done.
 **What is known about the idle** (S1, *Every stroke named*, *The
 swell's shape, and what the common part follows*; S3; *Naming the
 cylinder*):
+- **It has come a long way, then stood** (*the owner's point*, 28/11;
+  S1, *Before and after each repair*): the warm grade **113 on the old
+  meter (24/9 morning), 83 on the new one to 9/10, 61–67 since the plugs,
+  leads and intake gasket of 10–12/10**, and **55 on 26/11** (`55`), the
+  lowest captured mean — about half of where it started, by two repairs,
+  S27's meter and the plugs and leads; flat since mid-October, nothing
+  above 80 warm on a capture since `39` (18/10).
 - **It is two things on top of each other.** **Cylinder 3's part**: a
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, which swells over 3–8 minutes to −20 to −28 % and
