@@ -426,8 +426,9 @@ the harness box. Then, cold, the ignition off, from below:
    touched; **Claude times the two minutes from the bus** — the engine
    lamp (0x480 b1 bit 3) or the step in the injection time (0x288 b6)
    when the plug comes off — and **says when to plug it back**; the
-   owner says when it is back on (*the owner*, 28/11). If neither shows
-   within about ten seconds, he says "teď" at the pull.
+   owner says when it is back on (*the owner*, 28/11). He announces the pull too
+   (*the owner*, 28/11); the bus's moment is the one timed, his the
+   check, and if the bus shows nothing within about ten seconds, his.
 3. **The engine off and started again**; two minutes more at idle.
 4. The fault memory read and saved; **the owner clears it** (which
    resets 032).
