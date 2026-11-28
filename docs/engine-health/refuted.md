@@ -484,6 +484,25 @@ stroke, would not show), before 8y and after it, so it is not the
 common part's source on this evidence; what is left of it is M2's
 steady offset (`lambda-adaptation.md` O9), which reaches 032, not the
 idle.
+**And not one cylinder's fuel** (28/11, *the owner's question* — could
+something about the meter or its plug, such as a spark's interference
+on the signal wire in one cylinder's window, give one cylinder a
+different fuel?): b6 sampled at every stroke of every named warm idle
+run (`cylscan.py`'s naming; `19`, `24`, `44`, `49`, `53`–`55`, 1,569 to
+16,601 strokes a cylinder) and at 0, 10, 20 and 30 ms after it, averaged
+by cylinder: **every cylinder within 0.08 bit of the four's mean, most
+within 0.03 — under 0.2 % of the pulse**, on the old meter and the new,
+before 8y and after. The ECU computes the same injection for each
+cylinder to that resolution, so a meter-side cause cannot give 3 its
+deficit — **if b6 is each injection's own time**, which is not known
+(it could be a mean the ECU sends; *an ad-hoc script, not kept*).
+**What else of the plug is not known**: its contact 1 read 4.6 V with
+the ignition on (15/11), not in VW's figures as this repository has
+them; and contact 3, the meter's earth to the ECU (pin 12), carries the
+meter's heater current as well as its signal's reference, so a contact
+resistance there would offset the signal by the heater current times
+that resistance, more with more air (*reasoned*, not this meter's
+data) — a steady form, M2's; 8ae renews it.
 
 ### C3. "The bad cold start is the pump's check valve, or still there" — answered: it was the old injectors
 

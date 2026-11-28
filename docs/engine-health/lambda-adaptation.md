@@ -420,7 +420,12 @@ owner's* second reading of C27, "the earth helped for a day".
 **Not a flicker** (28/11, `refuted.md` C2): the injection time on the
 bus scatters the same share stroke to stroke on both meters and before
 and after 8y, so M2 is a steady offset if anything — it reaches 032,
-not the idle's smoothness.
+not the idle's smoothness; **nor one cylinder's**: b6 averaged by
+cylinder at every stroke is the same on all four to under 0.2 % of the
+pulse (C2, 28/11). **The likeliest form** (*reasoned*): contact 3, the
+meter's earth to the ECU, carries its heater current as well as the
+signal's reference, so a contact resistance there offsets the signal by
+that current times the resistance.
 **Against:** one gentle drive after the plug and the earth were cleaned
 put the cell back at −5.5 (C27, 16/11); nothing ties its swing to
 weather or wet (not looked for); O3's direction is not what a contact
