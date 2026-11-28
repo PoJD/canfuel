@@ -134,7 +134,14 @@ kept*):
 ## The readings
 
 **Before the repairs**: −5.5 (20/8), −4.7 (10/9), old injectors and the
-old MAF (S9's rich trim of that MAF is `refuted.md` §D). **The first
+old MAF (S9's rich trim of that MAF is `refuted.md` §D). **The old MAF's
+−16.4 / −13.3 %** (`refuted.md` D4, C2) is not this file's swing
+(*reasoned*, 28/11, *the owner's question*): **both cells** stood far
+negative, the part-load cell as well — a gain error over the whole
+map, the meter over-reading — where M1 adds a mass per unit of time
+that is a few per cent at most at part load; the new meter took the
+part-load cell to +4.7 at once. The idle cell's −16.4 may have held
+M1's few points on top; the conclusion on the meter stands. **The first
 drive on the new MAF**, from zero (24/9): −2.3 / +3.9, a first drive.
 
 **Every reading since 21/10, end of a drive or cold before one**
