@@ -66,3 +66,96 @@ class OnARealStop(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --- --maf (plan.md 8ah) ------------------------------------------------------
+
+from canlog import Frame  # noqa: E402
+from livewatch import MAF_SECONDS, MafWatch  # noqa: E402
+
+
+def idle_frames(t0, seconds, b6=37, b7=23, lamp=False, rpm=800):
+    """A warm idle as the bus carries it: 0x280 and 0x288 every 10 ms,
+    0x480 every 50 ms, b6 scattering by one bit as it does."""
+    out = []
+    n = int(seconds * 100)
+    for i in range(n):
+        t = t0 + i * 0.01
+        q = int(rpm * 4)
+        out.append((t, Frame(None, 0x280, bytes([1, 0, q & 0xFF, q >> 8, 0, 0x23, 0, b7]))))
+        out.append((t, Frame(None, 0x288, bytes([0, 0x54, 0x10, 0, 0, 78, b6 + (i % 3 == 0), 0]))))
+        if i % 5 == 0:
+            out.append((t, Frame(None, 0x480, bytes([0, 0x08 if lamp else 0, 0, 0]))))
+        if i % 20 == 0:
+            out.append((t, Frame(None, 0x420, bytes([1, 0, 0, 160, 0x4D, 0, 0xFF, 0]))))  # oil 100 C
+    return out
+
+
+def run(w, frames):
+    lines = []
+    for t, f in frames:
+        lines += w.feed(t, f)
+    return lines
+
+
+class MafWatchTimes(unittest.TestCase):
+    def test_a_steady_idle_starts_nothing(self):
+        w = MafWatch()
+        self.assertEqual(run(w, idle_frames(1000.0, 60)), [])
+        self.assertIsNone(w.t_pull)
+
+    def test_the_lamp_starts_the_clock_and_two_minutes_end_it(self):
+        w = MafWatch()
+        lines = run(w, idle_frames(1000.0, 30))
+        lines += run(w, idle_frames(1030.0, MAF_SECONDS + 5, lamp=True))
+        self.assertAlmostEqual(w.t_pull, 1030.0, delta=0.06)
+        self.assertTrue(any("METER OFF seen (the engine lamp)" in x for x in lines))
+        self.assertTrue(any("PLUG BACK NOW" in x for x in lines))
+        self.assertEqual(sum("s left" in x for x in lines), 3)
+
+    def test_a_held_step_in_b6_starts_it_without_the_lamp(self):
+        w = MafWatch()
+        run(w, idle_frames(1000.0, 30))
+        lines = run(w, idle_frames(1030.0, 8, b6=50))
+        self.assertTrue(any("a step, b6 37 -> 50" in x for x in lines))
+        self.assertAlmostEqual(w.t_pull, 1030.0, delta=2.5)
+
+    def test_a_brief_spike_is_not_a_pull(self):
+        w = MafWatch()
+        run(w, idle_frames(1000.0, 30))
+        run(w, idle_frames(1030.0, 0.5, b6=50))
+        run(w, idle_frames(1030.5, 10))
+        self.assertIsNone(w.t_pull)
+
+    def test_start_now_counts_from_its_own_moment(self):
+        w = MafWatch(start_now_at=1000.0)
+        lines = run(w, idle_frames(1000.0, MAF_SECONDS + 1))
+        self.assertTrue(any("PLUG BACK NOW" in x for x in lines))
+
+    def test_the_restart_is_noted_after_the_pull(self):
+        w = MafWatch(start_now_at=1000.0)
+        lines = run(w, idle_frames(1000.0, 5))
+        lines += run(w, idle_frames(1005.0, 2, rpm=0))
+        lines += run(w, idle_frames(1007.0, 2))
+        self.assertTrue(any("engine stopped" in x for x in lines))
+        self.assertTrue(any("engine started" in x for x in lines))
+
+
+class MafWatchOnRealIdles(unittest.TestCase):
+    """No plug was ever pulled on these: the watch must stay quiet through
+    their drives, their warm stops and the moving-off at idle on the clutch
+    (49), and through 53's loads switched one at a time at a warm stop."""
+
+    def test_no_false_pull(self):
+        import canlog
+        for name in ("49_warm_drive_z1.txt", "53_8h_loads_z1.txt"):
+            frames = canlog.parse_file(os.path.join(FIXTURES, name))
+            ms = canlog.unwrap_timestamps([f.ts_ms for f in frames])
+            w, pulled = MafWatch(), []
+            for m, f in zip(ms, frames):
+                t = (m - ms[0]) / 1000.0
+                w.feed(t, f)
+                if w.t_pull is not None:
+                    pulled.append((round(w.t_pull), w.why))
+                    w = MafWatch()
+            self.assertEqual(pulled, [], name)

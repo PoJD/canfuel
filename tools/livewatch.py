@@ -46,16 +46,35 @@ Usage
     python livewatch.py capture_z1.txt               # a line every 60 s
     python livewatch.py capture_z1.txt --every 30
     python livewatch.py capture_z1.txt --once        # one line and exit
+    python livewatch.py capture_z1.txt --maf         # 8ah: time the meter unplugged
+    python livewatch.py capture_z1.txt --maf --start-now   # the same, counting from now
+
+``--maf`` -- not the default -- is for `docs/engine-health/plan.md` 8ah: the
+air mass meter's plug pulled at a warm idle for two minutes. It follows the
+file as it grows (it does not re-read it) and watches for the pull: **the
+engine lamp** (0x480 b1 bit 3, the MIL of `canlog.STATES`) coming on, or **a
+step that holds** in the injection time (0x288 b6) or the torque byte (0x280
+b7) against their own median of the twenty seconds before. Whether the lamp
+lights at once for an unplugged meter is not known for this ECU, and the
+substitute air it uses may give a small step, so either sign starts the
+clock; ``--start-now`` starts it at once (when the owner says "teď" and the
+bus showed nothing). It then prints the time left every thirty seconds and
+**PLUG BACK NOW** at two minutes, and afterwards notes the engine stopping
+and starting again (the restart 8ah asks for). Times are this computer's
+wall clock, read as the lines arrive: the adapter's own clock wraps every
+minute (`canlog.TIMESTAMP_WRAP_MS`).
 """
 
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime
 import os
 import sys
 import time
 
+import canlog
 import idledips
 
 WINDOW_S = 60.0   # the IdleHealth window; one minute, as the line is read
@@ -158,6 +177,193 @@ def once(path, window_s=WINDOW_S):
     return fmt(s, clock)
 
 
+# --- --maf: the meter unplugged (plan.md 8ah) ---------------------------------
+
+MAF_SECONDS = 120.0      # how long the plug stays off
+BASE_S = 20.0            # the median the step is read against ...
+BASE_GAP_S = 3.0         # ... ending this long before now, so the step is not in it
+NOW_S = 2.0              # the median that is compared
+STEP_B6 = 8              # bits of 0x288 b6, about 0.24 ms: a warm idle's b6
+                         # scatters by one to two (refuted.md C2, 28/11)
+STEP_B7 = 8              # counts of 0x280 b7, which sits at 19-27 at a warm idle
+WARM_OIL_C = 80.0         # a warm idle: the warm-up's own fall is a step too
+IDLE_RPM = (600.0, 1000.0)   # a standing idle, the pedal at rest (0x280 b0 bit 0)
+HOLD_S = 3.0             # a step must hold this long, still standing, before it counts:
+                         # moving off at idle on the clutch steps b6 and b7 a second or two
+                         # before 0x288 shows the speed (47, 49, 54)
+REPORT_S = 30.0
+
+
+class _Windows:
+    """One byte's samples in three moving windows -- the last NOW_S, a
+    BASE_GAP_S gap, and the BASE_S before it -- with a histogram for the
+    first and the last, so a median costs 256 steps whatever the rate."""
+
+    def __init__(self):
+        self.now, self.gap, self.base = (collections.deque() for _ in range(3))
+        self.h_now, self.h_base = [0] * 256, [0] * 256
+
+    def add(self, t, v):
+        self.now.append((t, v)); self.h_now[v] += 1
+        while self.now and self.now[0][0] < t - NOW_S:
+            tt, vv = self.now.popleft(); self.h_now[vv] -= 1; self.gap.append((tt, vv))
+        while self.gap and self.gap[0][0] < t - NOW_S - BASE_GAP_S:
+            tt, vv = self.gap.popleft(); self.base.append((tt, vv)); self.h_base[vv] += 1
+        while self.base and self.base[0][0] < t - NOW_S - BASE_GAP_S - BASE_S:
+            tt, vv = self.base.popleft(); self.h_base[vv] -= 1
+
+    @staticmethod
+    def _median(h, n):
+        k, acc = n // 2, 0
+        for v, c in enumerate(h):
+            acc += c
+            if acc > k:
+                return v
+        return None
+
+    def step(self, limit):
+        nb, nn = len(self.base), len(self.now)
+        if nb < 100 or nn < 20:
+            return None
+        b, n = self._median(self.h_base, nb), self._median(self.h_now, nn)
+        return (b, n) if abs(n - b) >= limit else None
+
+
+class MafWatch:
+    """Fed (wall-clock seconds, Frame) as the frames arrive; returns the lines
+    to print. Pure, so that a test can feed it frames with made-up times."""
+
+    CHECK_S = 0.1
+
+    def __init__(self, start_now_at=None):
+        self.b6, self.b7 = _Windows(), _Windows()
+        self.lamp = None
+        self.t_pull = start_now_at
+        self.why = "--start-now" if start_now_at is not None else None
+        self.step_since = None
+        self.done = False
+        self.next_report = None if start_now_at is None else start_now_at + REPORT_S
+        self.engine_on = None
+        self.next_check = None
+        self.standing = False
+        self.oil = None
+        self.ac = False
+        self.running_since = None
+
+    def feed(self, t, f):
+        out = []
+        d = f.data
+        if f.can_id == 0x288 and len(d) >= 7:
+            self.standing = d[3] == 0           # the ECU's road speed (can-decoding.md)
+            self.ac = bool(d[2] & 0x08)         # the A/C's load is a step of its own
+            self.b6.add(t, d[6])
+        elif f.can_id == 0x280 and len(d) >= 8:
+            rpm = (d[2] | d[3] << 8) / 4.0
+            idle = (IDLE_RPM[0] <= rpm <= IDLE_RPM[1] and d[0] & 1 and self.standing
+                    and self.oil is not None and self.oil >= WARM_OIL_C
+                    and not self.ac)
+            if not idle and self.t_pull is None:
+                # off a standing idle (pedal, speed, revs): the medians start
+                # again, or every arrival at a stop would read as a step
+                self.b6, self.b7, self.step_since = _Windows(), _Windows(), None
+            else:
+                self.b7.add(t, d[7])
+            on = rpm > 300.0
+            if on and self.engine_on is not True:
+                self.running_since = t
+            elif not on:
+                self.running_since = None
+            if self.engine_on is not None and on != self.engine_on and self.t_pull is not None:
+                out.append(f"{_clock(t)}  engine {'started' if on else 'stopped'}")
+            self.engine_on = on
+        elif f.can_id == 0x420 and len(d) >= 4:
+            self.oil = canlog.oil_c(d[3])
+        elif f.can_id == 0x480 and len(d) >= 2:
+            lamp = bool(d[1] & 0x08)
+            if self.lamp is not None and lamp != self.lamp:
+                out.append(f"{_clock(t)}  engine lamp {'ON' if lamp else 'off'}")
+                # the lamp's own check at ignition-on, and a stall, are not a pull
+                if (lamp and self.t_pull is None and self.running_since is not None
+                        and t - self.running_since >= 10.0):
+                    self._pull(t, "the engine lamp", out)
+            self.lamp = lamp
+        if self.t_pull is None:
+            if self.next_check is not None and t < self.next_check:
+                return out
+            self.next_check = t + self.CHECK_S
+            s6 = self.b6.step(STEP_B6)
+            s7 = self.b7.step(STEP_B7)
+            if s6 or s7:
+                if self.step_since is None:
+                    self.step_since = t
+                elif t - self.step_since >= HOLD_S:
+                    why = (f"b6 {s6[0]} -> {s6[1]}" if s6 else f"b7 {s7[0]} -> {s7[1]}")
+                    self._pull(self.step_since, "a step, " + why, out)
+            else:
+                self.step_since = None
+        elif not self.done:
+            left = MAF_SECONDS - (t - self.t_pull)
+            if left <= 0:
+                out.append(f"{_clock(t)}  >>> PLUG BACK NOW (two minutes since "
+                           f"{_clock(self.t_pull)}) <<<")
+                self.done = True
+            elif t >= self.next_report:
+                out.append(f"{_clock(t)}  {left:.0f} s left")
+                self.next_report += REPORT_S
+        return out
+
+    def _pull(self, t, why, out):
+        self.t_pull, self.why = t, why
+        self.next_report = t + REPORT_S
+        out.append(f"{_clock(t)}  METER OFF seen ({why}); plug back at "
+                   f"{_clock(t + MAF_SECONDS)}")
+
+
+def _clock(t):
+    return datetime.datetime.fromtimestamp(t).strftime("%H:%M:%S")
+
+
+def follow(path, poll_s=0.2, back_bytes=400_000):
+    """(wall-clock seconds, Frame) for every frame written from about
+    `back_bytes` before the end on -- so the medians have their past -- and
+    then for every new one as it is written. Lines read before the end are
+    stamped with the time they were read, which only matters for the medians'
+    first twenty seconds."""
+    while not os.path.exists(path):              # started before the capture
+        time.sleep(poll_s)
+    with open(path, "r", errors="replace") as fh:
+        size = os.path.getsize(path)
+        if size > back_bytes:
+            fh.seek(size - back_bytes)
+            fh.readline()                          # a partial line
+        part = ""
+        while True:
+            chunk = fh.readline()
+            if not chunk:
+                time.sleep(poll_s)
+                continue
+            part += chunk
+            if not part.endswith("\n"):
+                continue
+            line, part = part.strip(), ""
+            try:
+                f = canlog.parse_line(line) if line else None
+            except canlog.LogFormatError:
+                f = None
+            if f is not None:
+                yield time.time(), f
+
+
+def watch_maf(path, start_now=False):
+    w = MafWatch(start_now_at=time.time() if start_now else None)
+    print(f"{time.strftime('%H:%M:%S')}  watching {path} for the meter's plug "
+          f"(lamp, b6 step >= {STEP_B6}, b7 step >= {STEP_B7})"
+          + ("; counting from now" if start_now else ""), flush=True)
+    for t, f in follow(path):
+        for line in w.feed(t, f):
+            print(line, flush=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("file", help="the capture usbtin_capture.py is writing")
@@ -165,7 +371,19 @@ def main(argv=None):
     ap.add_argument("--window", type=float, default=WINDOW_S,
                     help="IdleHealth window in seconds")
     ap.add_argument("--once", action="store_true", help="one line and exit")
+    ap.add_argument("--maf", action="store_true",
+                    help="plan.md 8ah: time the meter's plug off for two minutes")
+    ap.add_argument("--start-now", action="store_true",
+                    help="with --maf: start the two minutes now")
     args = ap.parse_args(argv)
+    if args.start_now and not args.maf:
+        ap.error("--start-now goes with --maf")
+    if args.maf:
+        try:
+            watch_maf(args.file, args.start_now)
+        except KeyboardInterrupt:
+            return 0
+        return 0
     while True:
         try:
             print(once(args.file, args.window), flush=True)

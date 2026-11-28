@@ -423,9 +423,11 @@ the harness box. Then, cold, the ignition off, from below:
 1. **032 and 055 for 20 s** first (the new probe's reading, before
    anything is cleared).
 2. **The meter's plug pulled with the engine running**, nothing else
-   touched; **Claude times the two minutes from the bus** — the engine
-   lamp (0x480 b1 bit 3) or the step in the injection time (0x288 b6)
-   when the plug comes off — and **says when to plug it back**; the
+   touched; **Claude times the two minutes from the bus** —
+   `tools/livewatch.py FILE --maf` beside the minute line: the engine
+   lamp (0x480 b1 bit 3), or a step held three seconds in the injection
+   time (0x288 b6) or the torque byte (0x280 b7), when the plug comes
+   off (`--start-now` from his word) — and **says when to plug it back**; the
    owner says when it is back on (*the owner*, 28/11). He announces the pull too
    (*the owner*, 28/11); the bus's moment is the one timed, his the
    check, and if the bus shows nothing within about ten seconds, his.

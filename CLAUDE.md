@@ -661,7 +661,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
 python tools/oilwatch.py idle_z1.txt
-python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires at a stop
+python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires at a stop; --maf: 8ah's two minutes, from the bus
 python tools/canlog.py FILE          # per-ID summary; --dump --id 0x480; --states
 python tools/replay.py --every 100 FILE
 python tools/idledips.py --roughness FILE
