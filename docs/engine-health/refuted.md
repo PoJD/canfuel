@@ -1151,6 +1151,12 @@ either of which may have held for a few hours of heat and vibration.
 **Where it went back is not known**: 032 was not read on 25/11's three
 drives. Hence 8ab reads 032 after every drive for a few days, not
 after two (`plan.md` 8ab).
+**28/11** (`lambda-adaptation.md` O9): the meter's own reading at a
+warm idle (003) is 3.06 g/s on all three logs since 8y, against 3.19–3.47
+on every log from 3/11 to 15/11 but one — about 4–6 % lower — and the
+idle cell's median moved from −7.0 to −5.5. Not a revival by the rule
+above (three logs, long hot stops, which read low on their own); kept
+in `lambda-adaptation.md` M2, and 8ae reads it.
 **27/11 evening** (8ab's 2c, `idle-log.md`; `open.md` S25, H22): the
 rings were not renewed — under current, 004 stood only 0.1–0.2 V under
 the ECU's fuses with every consumer on, the gap growing about 0.1 V

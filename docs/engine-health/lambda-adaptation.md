@@ -274,6 +274,42 @@ reads lean and would push the cell positive. **So mending the idle
 should not bring the cell to zero through the oil**; through M4 (the
 probe and 3's imbalance) it could take a point or two.
 
+**O9 — the meter's own reading at a warm idle, before and after every
+time it or its plug was touched** (28/11, *the owner's question*; VCDS
+003 field 2, or 002 field 4, at 700–900 rpm, warm — coolant at 85 °C
+or more where 001 was logged, otherwise the last 60 % of the log —
+the median of each log; the display steps by about 0.07 g/s; *an
+ad-hoc script, not kept*):
+
+| when | the touch | before (g/s) | after (g/s) |
+|---|---|---|---|
+| 7/2026 | the plug cleaned (`idle-log.md`, *Before September*) | — | — |
+| 24/9 | **the meter renewed** | 3.68 (11/8), 4.51 (24/9 morning) | 3.12–3.26 (24/9), 3.19–3.33 (25/9) |
+| 1–2/10 | the throttle and breather job, the battery off | 3.19–3.33 | 3.19–3.26 (3–4/10) |
+| 4/10 | **the wiggle test** (the plug and loom moved at idle) | — | nothing: 3.06–3.54 against 2.92–4.03 unmoved (`idle-log.md`, 4/10) |
+| 9/10 | the meter-to-hose clamp; the smoke test | 3.19–3.26 (4/10) | 3.12–3.26 |
+| 12/10 | the airbox's crack sealed, a new filter | 3.12–3.26 (10/10) | 3.26–3.33 (15/10), 3.19 (18/10) |
+| 9/11 | the hydrogen clean's hose into the intake behind the meter | 3.33–3.54 | 3.26 |
+| **15–16/11** | **8y: the plug off, the lock's pieces out; the ECU unplugged and its earth cleaned** | **3.19–3.47 on 3/11 to 15/11** (3.26 at 14/11's and 15/11's stops) | **3.06 on all three since** (17/11, 24–25/11, 26/11) |
+| 24/11 | the earth's crimps brushed, the ECU unplugged an hour | 3.06 | 3.06 |
+
+**Only 8y is followed by a step**: about −0.13 to −0.2 g/s, 4–6 % of
+the idle's air, on every log since and on no log before it but one
+(12/11's long hot stop at the end of the queue drive, 3.06). **What it
+would mean** (*reasoned*): the idle speed is held by the throttle, not
+by the meter, so the engine takes the same air either way; a meter that
+reads 4–6 % less for the same air makes the ECU inject 4–6 % less, and
+032's idle cell should move the same way by about as much — **its
+median moved from −7.0 (3/11–15/11, seven readings) to −5.5 (16/11–26/11,
+seven readings)**, a point and a half of the four to six, the swing O2
+on top. 055 did not move (−1.0 to −1.4 before and after), as it should
+not. **Against reading it as the plug's**: three logs; the stops after
+8y were long and hot, and a long hot stop reads low on its own (12/11);
+8z's gasket came the next night (a leak sealed would raise the reading,
+not lower it). It is M2's first trace in the meter's own figure. **8ae
+reads it directly** if 003 is logged at a warm stop before and after the
+plug's renewal.
+
 ---
 
 ## The causes, ranked
@@ -373,7 +409,9 @@ the meter's plug or an earth the ECU's reference moves with makes the
 ECU read more air than the engine takes — a fixed amount, largest
 against the idle's small flow; a contact that moisture and heat change
 would change it by the day.
-**For:** O1, O4 (an offset over-reads small flows most, and a meter
+**For:** **O9**: the meter's warm-idle reading about 4–6 % lower on
+all three logs since 8y cleaned the plug and the ECU's earth, and the
+idle cell's median a point and a half nearer zero; O1, O4 (an offset over-reads small flows most, and a meter
 reading high at idle and right or low at part load gives the split's
 shape); the plug's lock found broken and the earth by the ECU corroded
 (C27); 25/11's −1.6 came the night the earth's crimps were brushed and
