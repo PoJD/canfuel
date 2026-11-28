@@ -14,6 +14,7 @@ normal for this engine, the file is deleted.
 | `vehicle-history.md` | the service record: parts, dates, distances. **Stays when this investigation closes** |
 | `idle-log.md` | **the diary of the idle investigation**: what was done and measured at each stage. **Stays** |
 | `plan.md` | **the planned fixes, in order**. Emptied as the work is done |
+| `lambda-adaptation.md` | **032's negative idle cell**: every reading, what the data say, its causes ranked (since 28/11) |
 
 **The full text this file was condensed from on 20/10/2026** — every
 alignment, every table session by session, every argument and its
@@ -115,7 +116,9 @@ cylinder*):
   near the limiter), S5 4 high in 026 in neutral — its tests in
   `plan.md` 8w since 15/11 (*the owner*; out of the plan from 9/10).
 - **The mixture**: S19 P0172 once and 032's
-  split (idle cell −6 to −9 %, part-load +2 to +9 %;
+  split — **its causes ranked in `lambda-adaptation.md` since 28/11**
+  (the idle's need swings by the day, towards zero after hot running:
+  fuel from the oil through the breather ranked first, proposed): (idle cell −6 to −9 %, part-load +2 to +9 %;
   −1.6 / +3.9 on the first drive after the earth was brushed, 25/11,
   back to −6.3 / +7.8 by 26/11; −3.9 / +4.7 after one drive on the
   probes' new sockets, 26/11; −4.7 cold and **−5.5 / +7.0** after 8ad's
@@ -2311,6 +2314,10 @@ S17 was heard in, though 4's own voltage still rises to 3,350 — so a
 peak in the ratio, not in the signal (*reasoned*; one log).
 
 ### S19. P0172 stored, too rich — with one start that died at once
+
+**032's idle cell — every reading, what the data say and its causes
+ranked — is `lambda-adaptation.md` since 28/11**; this entry keeps
+P0172 and the history below as it stood.
 
 **16556 / P0172, bank 1 too rich, 35-00, not marked sporadic** (P1240 beside it was), found in the fault memory before
 the cold capture on the night of 24/10 (`idle-log.md`), **the first since

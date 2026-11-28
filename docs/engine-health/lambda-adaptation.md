@@ -1,0 +1,425 @@
+# The idle's negative lambda adaptation — what is seen, and its causes ranked
+
+**One working document for one question**: why VCDS block 032's idle
+cell (the additive lambda adaptation) has read negative at every reading
+since August — the ECU taking fuel away at idle — and what makes it.
+The idle is where this engine's main fault is, so the idle cell is what
+this file is about; the part-load cell is kept beside it where it helps.
+
+*Started 28/11/2026 at the owner's request*: everything about the
+adaptation in one place, with **a clean ranking of the possible causes**
+and **what the data show**, kept current like `open.md` (`CLAUDE.md`,
+*Engine health*). It holds the evidence and the ranking; `open.md` S19
+(P0172 and 032's split) points here, and the hypotheses that also bear
+on the idle's roughness (H7, H11, H22) stay in `open.md` with a pointer
+back. Settled forms keep their `refuted.md` entries (C20, C21, C22, C27,
+C30, C31); this file names them and says what of each is left.
+
+**Rules for this file.** Every 032 reading of a session goes into
+*The readings*; every reading, repair or test that bears on a cause
+goes into that cause's evidence and, if it moves anything, into *Where
+it stands* — in the same commit, unasked. A ranking change is agreed
+with the owner. A cause settled against moves to `refuted.md` and its
+row here says where it went. Marks as in `open.md`: *owner*, *general*
+(engine knowledge or a source), *reasoned* (inference), *measured*.
+
+---
+
+## Where it stands — 28 November 2026
+
+**What is seen** (*The readings*, *What the data say*): the idle cell
+**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (29
+since 21/10; −5.5 and −4.7 on the old parts in August and September),
+**never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
+**The new finding of 28/11: the idle's need changes from day to day by
+up to thirteen points** — the cell learns it within a minute or two of
+warm idle and the live regulation then sits within a point of zero, so
+the cell is that day's need, not a slow memory. **It goes towards zero
+after long hot running** (−1.6 after a brisk drive and 30 minutes of
+warm idle, 25/11; −5.5 → −3.9 at the end of 11/11's long warm stop;
+−9.4 → −5.5 after 15/11's motorway pulls and 39-minute warm stop)
+**and away from it after cold, gentle driving** (−14.8 after one
+40-minute morning drive from zero, 12/11; −8.6 → −9.4 on 15/11's
+gentle drive). A fault in a part — the pressure, an injector, a meter's curve,
+the supply — is the same every day and cannot swing thirteen points;
+something the drive fills and hot running empties can.
+
+**Ranked** (*The causes, ranked*; *proposed 28/11, to be agreed with
+the owner*):
+1. **M1 fuel from the oil through the crankcase ventilation** — fuel
+   that cold starts wash into the oil, boiled off once the oil is hot
+   and drawn in with the breather's gas; VW's own first cause for this
+   engine's pattern. Fits the swing and its direction; the oil change
+   of 26/10 does not refute this daily form (C21 refuted the old oil's).
+2. **M2 an electrical offset on the air mass meter's signal** that
+   varies (a contact, an earth, moisture) — C27 against its steady
+   form; **8ae** (the meter's plug renewed, about 1/12) tests it.
+3. **M3 the ECU's supply below the injectors'** (`open.md` H22) — 1–3 %
+   by its mechanism, and the lowest reading came at night with the
+   lights on, against it.
+4. **M4 the front probe read rich by cylinder 3's imbalance**
+   (hydrogen; `open.md` H11's idle form) — a point or two, steady.
+5. **M5 the fuel side: base pressure high, an injector leaking, the
+   return restricted** (`open.md` H7) — steady, and a high pressure
+   would pull the part-load cell negative too.
+6. **M6 the air mass meter's own curve reading high at the idle's
+   small flow** — steady; both meters negative.
+
+M2–M6 can only be a **floor** under the swing: on its best day the
+idle needed about −2.5 % (−1.6 in the cell, −0.4 live, 25/11).
+
+**Next**: **8ae** (the meter's plug; reads M2) with 032 after every drive
+as `plan.md` 8f has it, **each reading set beside the drive before it**
+(cold starts that day, minutes of oil above 90 °C, the last warm idle's
+length) — the one record that reads M1 against M2 with nothing new to
+do; then **the breather test** (*Tests*, T1; *proposed; into `plan.md`
+if the owner agrees*), and **8u**'s gauge for M5 by
+opportunity.
+
+---
+
+## What 032 is, and how it learns
+
+**VW's specification** (`vcds.md`): field 1 the idle cell, **additive**,
+field 2 the part-load cell, **multiplicative**, each −10.0 to +10.0 %;
+negative means the engine ran rich and the ECU takes fuel away. **VW's
+evaluation for low values, for this engine, in its order**: *low at idle
+with part load normal — possible oil dilution*, gone after a motorway
+drive or an oil change; a leaking injector; fuel pressure too high; N80
+permanently open; the air mass meter; the probe's heating or a soiled
+probe. *High*: unmetered air, a blocked injector, low pressure.
+
+**What additive and multiplicative mean** (*general*; Bosch's mixture
+adaptation as described in its patents and the trade, *Sources*): the
+multiplicative cell corrects an error **in proportion to the fuel** —
+an air mass meter's gain, the fuel pressure, an injector's flow; the
+additive cell corrects a **fixed amount** — an injector's opening delay
+per pulse, or a mass per unit of time such as unmetered air or fuel
+vapour drawn in. A fixed amount is a large share of the idle's small
+fuel and a small share at part load, which is why it is learnt at
+idle. **An additive *negative* is therefore fuel the engine gets that
+the ECU did not meter, or air it metered that the engine did not get**
+(*reasoned*).
+
+**Measured on this car** (the relearns from zero: `vcds-mafswap-002-032.csv`
+24/9, `vcds-step8d-drive-014-032-036-2.csv` 10/11,
+`vcds-step8k-drive-032-055-014.csv` 11/11, `vcds-step8n-drive-032-036-001.csv`
+12/11, `vcds-step8z-cold-001-032-070-2.csv` 17/11; *an ad-hoc script, not
+kept*):
+- **The resolution is 0.78 % a step** (1/128): −0.8, −1.6, −2.3, −3.1 …
+  so a change of one step between readings is nothing.
+- **The part-load cell learns first**, to +3.9 to +4.7 within the first
+  minutes of part load, **before the idle cell has moved at all** — so
+  the part-load cell's positive is its own, not a reflex of the idle
+  cell's negative.
+- **The idle cell learns only at a warm idle**: its first step on 17/11
+  came at a coolant of 81 °C (none during the warm-up's idle below it);
+  then a step every 8–16 s while the live regulation stands rich, three
+  to four steps in under a minute (8k, 8n).
+- **Once learnt, the live regulation is flat**: 001's lambda at warm
+  idle −0.3 to −0.7 % in 25 logs, 0 ± 0.5 off idle at every speed band
+  to 3,000 rpm. The first minute of a stop is often a little richer
+  (−1 to −2.3 %), then it settles.
+- **The cell moves both ways within a drive**: −14.8 → −7.0 on 12/11's
+  brisk drive, −6.3 → −3.9 → −4.7 at 10/11's stops, −5.5 → −7.0 at
+  17/11's stop. **So a reading at the end of a drive is the need of its
+  last warm idles.**
+
+---
+
+## The readings
+
+**Before the repairs**: −5.5 (20/8), −4.7 (10/9), old injectors and the
+old MAF (S9's rich trim of that MAF is `refuted.md` §D). **The first
+drive on the new MAF**, from zero (24/9): −2.3 / +3.9, a first drive.
+
+**Every reading since 21/10, end of a drive or cold before one**
+(idle / part load, %; the circumstances in `idle-log.md` under the
+date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
+
+| date | reading | what came before |
+|---|---|---|
+| 21/10 | −6.3 / +5.5 | warm idle, settled |
+| 24/10 | P0172 stored, cleared before 032 was read (`open.md` S19) | |
+| 25/10 | −4.7 / +3.9 midday (from zero the night before); −7.8 / +6.3 evening | |
+| 25/10 night | −7.8 → −8.6 / +7.8; **−12.5 for 40 s with the regulator's hose off** (C20) | |
+| 27/10 | −6.3 / +8.6 cold; **−3.1 / +6.3 → −6.3 within 9 min** at the evening stop; −8.6 / +8.6 night | the day after the oil change |
+| 31/10 | −7.8 / +7.0 | |
+| 3/11 | 0 → −6.3 / +3.1 in one drive; −6.3 / +3.9 | the original map, reset |
+| 9/11 | −7.8 / +6.3 all day | the hydrogen clean |
+| 10/11 | −7.8 / +7.0 → −6.3 / +5.5; from zero −3.9 / +7.0 | both probes new; the relearn drive |
+| 11/11 | −7.0 / +7.0 → from zero −5.5 → **−3.9 / +2.3 at the end of a long warm stop**, −3.1 after it | the canister plumbed back |
+| 12/11 night | from zero **−5.5 / +2.3** | |
+| 12/11 morning | from zero **−14.8 / +2.3** | **one 40-min morning drive** (MFD; how it was driven not recorded) |
+| 12/11 | −14.8 → **−7.0 / +8.6** | the brisk drive with five pulls (`49`) |
+| 12/11 evening | −7.0 → **−4.7 / +6.3** | 67 min of queues and a 15-min stop (`50`) |
+| 14/11 | −8.6 / +7.8 | the new N80 |
+| 15/11 | −8.6 → **−9.4 / +5.5** | a gentle drive |
+| 15/11 | **−5.5 / +6.3** | 8h: a motorway drive with pulls (`53`), then a 39-min warm stop with the loads |
+| 16/11 | from zero −5.5 / +5.5 | one gentle drive (C27) |
+| 17/11 | from zero −4.7 (cold log) → −5.5 → −7.0 at the stop → −6.3 / +7.8 | `54`, the new gasket |
+| 22/11 | −4.7 / +7.8 | five days on 6t's first can |
+| 25/11 night | from zero **−2.3 / +3.9 → −1.6** | **a brisk drive, 30 min of warm idle, the blips** (8aa) |
+| 26/11 | −6.3 / +7.8 cold; −3.9 / +4.7 after 32 min and 8 min of idle | after 25/11's three drives; the probes' sockets (C31) |
+| 26/11 afternoon | −4.7 / +6.3 → **−5.5 / +7.0** | 53 km with pulls, 29 + 11 min of warm idle (`55`) |
+
+## What the data say
+
+**O1 — always negative.** 29 end-of-drive readings, −1.6 to −14.8,
+median −6.3; on two MAFs, two sets of injectors and of probes, both
+maps, three fuels, before and after every repair (*Settled*).
+
+**O2 — it swings by day, by up to thirteen points.** −14.8 and −5.5 on
+the same day from zero (12/11); −1.6 one night and −6.3 the next
+morning (25–26/11). Since the live regulation sits within a point of
+zero once the cell has learnt (*How it learns*), the swing is in what
+the engine needs, not in the learning (*measured*; 25/11: the cell
+−2.3 and the live −0.4 over 28 minutes, so the need that night was
+about −2.7).
+
+**O3 — hot running takes it towards zero, cold short gentle driving
+away from it.** For: 25/11 (−1.6 after the longest warm idle and a
+brisk drive), 11/11 (−5.5 → −3.9 at the long warm stop), 12/11 (−14.8 →
+−7.0 on the brisk drive; −7.0 → −4.7 over the long queue drive), 15/11
+(−9.4 → −5.5, a motorway drive and a 39-minute warm stop); 12/11
+morning (−14.8 from zero after one morning drive, how it was driven
+not recorded), 15/11 (−8.6 → −9.4, gentle). Against or
+neither: 26/11 afternoon (−4.7 → −5.5 after 53 km with pulls and 40
+minutes of warm idle); 27/10 (−3.1 → −6.3 within nine minutes of a
+stop). *Reasoned*: a pattern in about eight drives, not measured
+against a logged history of each day's driving — which the MFD drives
+lack.
+
+**O4 — the split.** The part-load cell is positive on every reading
+(+2.3 to +8.6) and learns first. Across the readings the two go weakly
+together, the idle more negative where part load is more positive
+(r −0.45 without 12/11's −14.8, −0.08 with it). VW's *low at idle with
+part load normal* is this engine's case with the part-load cell on the
+high side of normal.
+
+**O5 — the stop's first minute is richer** (−1 to −2.3 % live, then
+−0.3 to −0.7): something extra at the start of a warm stop that fades
+in a minute or two (*measured*, 25 logs; small).
+
+**O6 — P0172 once** (24/10, `open.md` S19), never since; the idle cell
+reached −14.8 on 12/11 with no code (VW's −10 is the specification, not
+the code's threshold, which is not known).
+
+---
+
+## The causes, ranked
+
+✔ fits, ~ fits weakly, ✘ does not fit, — says nothing.
+
+| | O1 always | O2 the swing | O3 hot → 0 | O4 the split | O5 first minute | O6 P0172 once |
+|---|---|---|---|---|---|---|
+| **M1** fuel from the oil | ✔ | ✔ | ✔ | ~ | ~ | ✔ |
+| **M2** the meter's signal, varying | ✔ | ~ | — | ✔ | — | ~ |
+| **M3** the supply (H22) | ✔ | ✘ | ✘ | ~ | — | — |
+| **M4** the probe and 3's imbalance (H11) | ✔ | ✘ | — | — | — | — |
+| **M5** pressure, a leaking injector, the return (H7) | ✔ | ✘ | ~ | ✘ | — | ✔ |
+| **M6** the meter's own curve | ✔ | ✘ | — | ✔ | — | — |
+
+### M1. Fuel from the oil, drawn in through the crankcase ventilation
+
+**The claim** (*general*: VW's evaluation for this engine names it
+first; GM's bulletins on 2.0 l engines tie P0172 to short trips letting
+fuel collect in the crankcase; a Kia case cured by restricting the PCV
+hose, *Sources*): every cold start and warm-up washes some fuel past the
+rings into the oil; once the oil is hot it boils off and leaves with the
+crankcase gas through the breather into the intake — **fuel the ECU did
+not meter, a mass per unit of time: an additive error, largest against
+the idle's small fuel**. Short cold trips fill the oil, a long hot drive
+empties it.
+
+**For:**
+- O2 and O3, the swing and its direction — the only cause here that
+  predicts either (*reasoned*).
+- **The size is in reach** (*reasoned*, this engine's figures where
+  known): the warm idle burns about 0.22 g/s of fuel (3.2 g/s of air,
+  002 on 24/9), about 0.8 kg an hour, so −7 % is some 55 g an hour; the
+  sump holds about 3.5 kg of oil, and 1–3 % of fuel in it is 35–100 g,
+  enough for an hour of that. At part load the same grams an hour are a
+  few per cent at most of five to ten times the fuel.
+- November: cold mornings, the drives often short (*owner*, the
+  idle-log's dates), the coolant 2 °C at the start on 27/11.
+- O5: the first minute of a stop richest fits gas that the drive's load
+  carried and that the idle's lower flow has not yet thinned
+  (*reasoned*, weak).
+- O6: one P0172 in a window that held a stand of hours and short drives
+  (`open.md` S19).
+
+**Against, and what is not known:**
+- **C21** (`refuted.md`): after the oil change of 26/10 the cell was
+  back at −8.6 the next evening. **It refutes old, accumulated dilution,
+  not this form**: fresh oil takes up its day's fuel within the first
+  cold starts, and the light ends that make the vapour are refilled
+  every morning and boiled off every hot drive, so a steady state comes
+  back within a day (*reasoned*). C21's entry says so since 28/11.
+- **The dipstick has not risen** (`plan.md` 6i; 26/11 about 1 mm under
+  the top mark): 35–100 g of fuel is a millimetre or two on it at most,
+  inside its reading (*reasoned*).
+- **The path at idle is not known** for this car: the breather hose
+  (`06A 103 493 N`, new 12/10) runs from the breather to the intake hose
+  behind the meter (`refuted.md` A15), where the pressure at idle is
+  near the air's; the gas leaves the crankcase pushed by blow-by and
+  the boiling, not drawn — whether there is also a path to the intake
+  manifold is not in this repository.
+- Against O3 once: 26/11 afternoon, −5.5 after a long hot drive.
+- O4: M1 makes the idle cell, not the part-load cell's positive.
+
+**Tests:** T1 the breather test; T2 032 read beside each day's driving
+(nothing new to do); T3 a long motorway drive's reading against a week
+of short trips; T4 an oil analysis with fuel dilution, optional.
+
+### M2. An electrical offset on the air mass meter's signal that varies
+
+**The claim** (*reasoned*; `refuted.md` C27): a contact resistance in
+the meter's plug or an earth the ECU's reference moves with makes the
+ECU read more air than the engine takes — a fixed amount, largest
+against the idle's small flow; a contact that moisture and heat change
+would change it by the day.
+**For:** O1, O4 (an offset over-reads small flows most, and a meter
+reading high at idle and right or low at part load gives the split's
+shape); the plug's lock found broken and the earth by the ECU corroded
+(C27); 25/11's −1.6 came the night the earth's crimps were brushed and
+the ECU's connectors sprayed, and was gone by the next morning — *the
+owner's* second reading of C27, "the earth helped for a day".
+**Against:** one gentle drive after the plug and the earth were cleaned
+put the cell back at −5.5 (C27, 16/11); nothing ties its swing to
+weather or wet (not looked for); O3's direction is not what a contact
+predicts.
+**Tests:** **8ae** — the meter's plug renewed (the parts about 1/12),
+the battery and the ECU left connected; then 032 over the days after
+it, beside the drive (T2): a cell that stays near −2 % whatever the
+driving says M2, one that still swings with the drive says M1. **8af**
+— the earths.
+
+### M3. The ECU's supply below the injectors' (`open.md` H22)
+
+**The claim**: the ECU allows each injector's opening delay from the
+voltage on its own pins; read lower than the injectors get, it allows
+too long and over-fuels every pulse by a fixed time — additive.
+**For:** O1; 004 sits under the battery and loses most of a load's
+step (`open.md` S25, H22).
+**Against:** the mechanism's size is 1–3 % of an idle pulse (H22);
+**O2 and O3**: the gap is largest with the lights on, and 25/11's −1.6
+was learnt at night with the lights on, the least negative reading of
+all.
+**Tests:** `plan.md` 8af, and the cell after the fuse holder and cables
+are renewed (H22's own tests). It can be at most a part of the floor.
+
+### M4. The front probe read rich by cylinder 3's imbalance (`open.md` H11, its hydrogen form)
+
+**The claim** (*general*: the cylinder-imbalance patents — one
+cylinder's unequal burn sends hydrogen, which diffuses through the
+probe's protective layer faster than the other gases and makes it read
+richer than the true mean, and the ECU then leans the mixture,
+*Sources*): 3 is a fifth of a stroke short at idle and 1–3 % at full
+load (`open.md` S1, *Off idle*), so the bias would be at idle.
+**For:** O1, a steady idle-only bias.
+**Against:** **the swell moves neither the regulation nor the
+injection time** (`open.md` S1), though it trebles 3's deficit — a
+hydrogen bias would follow it; the probes renewed 10/11 and the cell
+unchanged (a new probe reads hydrogen too, so that is weak). Its size
+*a point or two* (`open.md` S19).
+**Tests:** none of its own; what removes 3's deficit (`open.md`'s list
+B) reads it.
+
+### M5. The fuel side: pressure high, an injector leaking, the return restricted (`open.md` H7)
+
+**The claim**: VW's second and third causes. More pressure than the
+ECU assumes over-fuels in proportion (multiplicative); a leaking
+injector or a regulator that does not hold adds fuel by the second
+(additive), worst hot; a return restricted backs up the rail.
+**For:** O1; O6's P0172 with the start that died at once (S19: a
+flooded start); VW's list.
+**Against:** **O2** — a part does not swing thirteen points by the day;
+**O4** — a high base pressure pulls the part-load cell negative too, and
+it is positive; the pump delivers an order more than the engine burns,
+so a return restriction raises the rail alike at idle and part load
+(`open.md` S19, *re-reckoned 17/11*); the regulator answers its
+reference (C20); four new injectors (9/2026) and 2 and 3 swapped with
+the cell as before.
+**Tests:** **8u**, the gauge on the rail — 2.5 bar at idle with the
+reference, 3.0 without, at least 2.0 bar ten minutes after switching
+off (`vcds.md`).
+
+### M6. The air mass meter's own curve, high at the idle's small flow
+
+**The claim** (*general*: a hot-film meter's errors act as a gain,
+except at the smallest flows, where the idle's pulsing and backflow
+make it read off): the genuine meter of 24/9 reading a little high at
+idle.
+**For:** O1, O4.
+**Against:** O2; the old meter (rich everywhere, S9) and the new both
+negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
+**Tests:** none cheap; a borrowed meter.
+
+---
+
+## Settled — what is not the cause
+
+- **The purge and N80** — learnt with the valve shut (070, 17/11), the
+  same before and after the new N80 and the canister plumbed back
+  (`refuted.md` C30).
+- **The regulator's vacuum reference** (C20).
+- **Accumulated fuel in old oil** (C21; its daily form is M1).
+- **The remap's MAF scaling**, and the map at idle (C22, C23).
+- **The meter's plug and the ECU's earth as a steady offset** (C27; its
+  varying form is M2).
+- **The probes' wiring and sockets** (C31), **the old probes** (renewed
+  10/11, `open.md` H11), **the old injectors and the old MAF** (both
+  renewed in September and the cell as before), **the fuel itself**
+  (three fuels, `refuted.md` D2), **a large intake leak** (it would push
+  the cell positive, A7).
+- **Oil burnt past the valve stems** (`open.md` H18) as fuel: the oil
+  used is about a millimetre a week on the stick, a thousandth of the
+  fuel (*reasoned*) — too small to show.
+
+---
+
+## Tests
+
+- **T1 — the breather test** (*proposed 28/11; into `plan.md` if the
+  owner agrees*): warm, at idle, VCDS 001 and 032 logging; the
+  breather hose's cuff off the intake hose behind the meter, **the
+  intake's port closed** (a stopper or tape, so that no air enters
+  there) and the hose's end left open in the engine bay, for about a
+  minute, then back; twice. **Read**: 001's lambda stepping towards
+  plus by several per cent (the ECU having to add back fuel the vapour
+  was giving) says M1 through this path; no step says not through this
+  path. Best after a short cold drive, when M1 would be largest. *What
+  it costs*: the crankcase vents into the engine bay for a minute; a
+  smell of fuel at the hose's end is a reading too.
+- **T2 — 032 beside the drive** (no new step: `plan.md` 8f's readings,
+  with that day's cold starts, the minutes of oil above 90 °C and the
+  last warm idle's length written beside each).
+- **T3 — the extremes on purpose**, when the drives allow: 032 after a
+  long motorway drive with a warm idle at the end, and after a week of
+  short trips.
+- **T4 — an oil analysis with fuel dilution** (a laboratory, at the
+  next oil change), optional.
+- **8ae** (M2), **8af** (M2, M3), **8u** (M5) — in `plan.md`.
+
+---
+
+## Sources
+
+- VW's repair manual, Golf Mk4, Motronic (2.0 ltr. engine), display
+  groups 30…49 *Lambda regulation*, as transcribed on
+  workshop-manuals.com, read 25/10/2026 (`vcds.md`).
+- The additive and multiplicative adaptation and what each corrects:
+  Bosch's patents on mixture adaptation, e.g. [EP1382822A2](https://patents.google.com/patent/EP1382822A2/en)
+  and [US 8,903,629](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8903629)
+  (a hot-film meter's error multiplicative, leakage additive per unit of
+  time); the trade's summary, [W220 wiki, *Mixture formation*](https://w220.wiki/Mixture_formation);
+  read 28/11/2026.
+- Hydrogen and a probe read rich by one cylinder's imbalance: Toyota's
+  imbalance patents, e.g. [US 8,650,943](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8650943),
+  [US 8,600,647](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8600647);
+  read 28/11/2026.
+- Fuel in the oil and the crankcase ventilation as a rich trim:
+  [GM's bulletin on fuel in the oil, 2.0 l](https://www.vehicleservicepros.com/tsbs/article/53092623/fuel-in-oil-2019-04-03);
+  [a PCV case on a 2.4 l, diag.net](https://diag.net/discussion/sbtnvzihqakeywpsuroloh2jeh);
+  read 28/11/2026. None is for this engine; the mechanism is general.

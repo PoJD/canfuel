@@ -850,7 +850,11 @@ the oil level has not risen on the dipstick either (`plan.md` 6i).
 Moved here at the owner's decision, 29/10.
 **What it does not refute:** a little fuel in the oil that moves no trim,
 or a source that refills the oil within a day — the dipstick would show
-the second.
+the second. **28/11** (`lambda-adaptation.md` M1): *the dipstick would
+show the second* holds only for large amounts; the daily form — the
+light ends each cold start puts into fresh oil, boiled off by each hot
+drive, a few tens of grams — comes back within a day and does not show
+on the stick, so this entry does not reach it; it is ranked there.
 **What would revive it:** the level rising on the new oil (`plan.md`
 6i), or the idle cell moving towards zero after a later change.
 

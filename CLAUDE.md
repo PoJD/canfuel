@@ -433,6 +433,7 @@ CI is already red, copy XC8's summary from the job log into
 | `idle-log.md` | the diary of the idle investigation | permanent |
 | `vehicle-history.md` | the service book: parts, dates, distances, nothing more | permanent |
 | `vcds.md` | the VCDS blocks used, their specifications, how to record them | permanent |
+| `lambda-adaptation.md` | 032's negative idle cell: every reading, what the data say, its causes ranked; opens with *Where it stands* | ends |
 
 ### Keeping it current — every time, unasked (*the maintainer, 28/10/2026*)
 
@@ -454,9 +455,15 @@ in the same commit.** He must never have to ask for it. The pass:
    reading will…", "not yet", "tonight", "until X" that has since happened —
    replace it with what happened; superseded figures corrected where they
    stand; a settled item moved to `refuted.md`.
-6. Then `grep -n -i "not yet\|next \|tonight\|postpon\|waits\|until"` over
+6. **`lambda-adaptation.md`** (*the maintainer*, 28/11/2026): **whenever
+   anything touches the lambda adaptation** — a 032 reading, a reset, a
+   repair or test bearing on the mixture, a P0171/P0172, a change to
+   H7, H11, H22 or S19 — its readings table, the evidence of every cause
+   it touches, *Where it stands* and the ranking are updated in the
+   same commit, unasked; a ranking change is agreed with him.
+7. Then `grep -n -i "not yet\|next \|tonight\|postpon\|waits\|until"` over
    the folder and read each hit.
-7. **The owner's private page *Pořadí hypotéz volnoběhu*** (Czech; find it
+8. **The owner's private page *Pořadí hypotéz volnoběhu*** (Czech; find it
    with the Artifact tool's `action: "list"`, `read` it, update and publish
    to the same URL): whenever the ranking, a hypothesis's for and against,
    its test or `plan.md`'s order of tests changes, the page is republished
