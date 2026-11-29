@@ -457,6 +457,9 @@ the bus does not show: how it felt and sounded.
   5. 032 and 055 for 20 s and the fault memory at the end.
   Where it can be had, a drive by the same protocol shortly before the
   change.
+- **After every drive with the MFD in: the display photographed into its
+  own album** (*the owner*, 29/11), all three pages, the summary page
+  (DrvHealth, DrvMisf, DrvWeak) above all.
 - **Every drive:**
   - Idle as the day brings it; minutes are fine, hours are not.
   - **Engine lamp flashing**: ease off at once, stop where safe, engine
@@ -1261,6 +1264,15 @@ score` gives each hypothesis's record, read when the ranking is.
   told apart only where a figure belongs to one of them.
 - **8af's renewal, the fuse holder and the cables**: `--expect
   a032_idle_after+@H22 grade=@H22 b7=@H22`.
+
+**Between captures, the display** (*the owner*, 29/11): every drive's
+summary (0x606) photographed into an album of its own and written into
+`docs/engine-health/display.csv` by `tools/displaylog.py`; `compare` sets
+the drives before a change against the drives after it, in their own
+drive-to-drive noise. Ten drives a side read a move about three times
+smaller than one capture; the display has no phases, no VCDS and no
+governor, so the capture stays the reading of what moved, the display how
+far it holds.
 
 ## Standing items — why
 

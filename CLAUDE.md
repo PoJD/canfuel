@@ -651,6 +651,17 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   he made on his own is read on what the hypotheses it touches predict,
   written down before the capture is read. The `--event-en` / `--event-cs`
   of the first capture after it name the change, from `idle-log.md`.
+- **The display's drives, every cloud session, unasked** (*the
+  maintainer*, 29/11): he photographs the MFD after each drive into a
+  shared album of its own (three pages; the summary page — DrvHealth,
+  DrvMisf, DrvWeak and the previous drive's — is the one read). Its link
+  is the owner's and **never goes into the repository**; it is in the
+  private artifact *New Beetle Photo Album*. `tools/displaylog.py fetch
+  LINK --out <scratchpad>` downloads the photographs not yet read; each is
+  looked at and its drive written with `add` (a figure that does not read
+  is left out, never guessed; DrvIdleMin from the live page); `compare`
+  beside every `changecheck.py check` after a change, the drives before
+  against the drives after.
 - **When Claude drives VCDS, it may only read**: measuring blocks, logging,
   reading the fault memory and saving it. **Nothing that writes to a control
   unit, ever** — no clearing, coding, adaptation, basic settings, output tests
@@ -704,6 +715,7 @@ python tools/swellscan.py --floors FILE...   # floor and swell: shares, the long
 python tools/misfshare.py LOG...     # 014 at a standing idle, log by log: share, episodes, the longest silence
 python tools/dipshape.py FILE...     # one weak firing per dip or several
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
+python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N; compare [--at DATE]   # the display's drive summaries from his photographs
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --svg OUT [--lang cs]
 python tools/vcds_log.py --faults FILE
 python tools/injscope.py cal --volts V | capture --label X --out-dir D | read FILE...   # the LHT00SU1 under sigrok (6r), Windows
