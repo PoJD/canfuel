@@ -115,6 +115,19 @@ class RealStopTest(unittest.TestCase):
         back, _ = w.trim(self.cap, rpm, off + 2.0)
         self.assertAlmostEqual(back, off, delta=0.1)
 
+    def test_figure(self):
+        bus = w.bus_profiles([self.cap])
+        st = w.stroke_profiles([self.cap])
+        for lang in ("en", "cs"):
+            svg = w.render_svg(bus, st, {}, ["49"], lang)
+            self.assertTrue(svg.startswith("<svg"))
+            self.assertTrue(svg.rstrip().endswith("</svg>"))
+            self.assertIn(w.SVG_TEXT[lang]["title"], svg)
+            self.assertIn("prefers-color-scheme: dark", svg)
+            self.assertNotIn("<script", svg)
+        self.assertIn(">+0.5<", w.render_svg(bus, st, {}, ["49"], "en"))
+        self.assertIn(">+0,5<", w.render_svg(bus, st, {}, ["49"], "cs"))
+
     def test_coarse_align_agrees_with_cutscan(self):
         p = os.path.join(w.VCDS_DIR, "vcds-step6w-drive-014-020-033-2.csv")
         rpm = w._rpm_samples(cutscan.read_vcds(p))

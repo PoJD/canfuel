@@ -57,6 +57,13 @@ mean is printed beside, for the drift every moment shares.
     3's weak strokes less the controls, so that a mean carried by one
     capture shows as such.
 
+``--svg OUT [--lang cs]``
+    The figure (docs/engine-health/weak-stroke-context.svg): engine speed,
+    the injection and b1 from the bus, the advance, the lambda controller
+    and the air mass from VCDS, each group less the controls with a band
+    of two standard errors on 3's, and the strokes one by one. A light
+    card with a dark variant for a dark page; no script.
+
 ``--coupling``
     How a stroke follows the strokes before it, every moment: the
     correlation of each cylinder's residual with the residual k strokes
@@ -88,6 +95,7 @@ not used.
     python weakcontext.py --split CHANNEL FILE [FILE ...]
     python weakcontext.py --coupling FILE [FILE ...]
     python weakcontext.py --offsets FILE [FILE ...]
+    python weakcontext.py --svg OUT [--lang cs] FILE [FILE ...]
 """
 from __future__ import annotations
 
@@ -867,6 +875,243 @@ def print_vcds(acc, used, out=sys.stdout):
                a, a["control"], out)
 
 
+# --- the figure -------------------------------------------------------------------
+
+#: --svg: the two series' colours, light and dark (cylinder 3 as in
+#: cylinders-share.svg; both checked for colour-blind separation and contrast).
+SVG_C3 = ("#c0503a", "#e0674f")
+SVG_OTHERS = ("#257de0", "#338ced")
+#: --svg: the panels, (source, channel or field, y range, ticks).
+SVG_PANELS = (
+    ("bus", "speed rpm", (-10.0, 5.0), (-10, -5, 0, 5)),
+    ("bus", "injection %", (-0.8, 0.6), (-0.5, 0, 0.5)),
+    ("bus", "b1", (-0.6, 1.2), (-0.5, 0, 0.5, 1.0)),
+    ("vcds", "advance deg BTDC", (-1.0, 1.5), (-1, 0, 1)),
+    ("vcds", "lambda controller %", (-0.8, 0.6), (-0.5, 0, 0.5)),
+    ("vcds", "air g/s", (-0.04, 0.02), (-0.04, -0.02, 0, 0.02)),
+    ("strokes", None, (-6.0, 9.0), (-5, 0, 5)),
+)
+SVG_TEXT = {
+    "en": {
+        "title": "Around a weak stroke: what the bus and VCDS show",
+        "sub1": "Mean of {n3} weak strokes on cylinder 3 and {no} on 1, 4 and 2, "
+                "warm standing idle, {caps}; each less random moments",
+        "sub2": "(0 = no different from any moment). Band: ±2 standard errors on "
+                "cylinder 3. Seconds from the weak stroke.",
+        "c3": "cylinder 3", "others": "cylinders 1, 4, 2",
+        "bus": "On the bus, every stroke",
+        "vcds": "In VCDS, 1–3 samples a second, in 0.3 s bins",
+        "strokes": "Stroke by stroke",
+        "speed rpm": "Engine speed, rpm (0x280, one cycle's mean)",
+        "injection %": "Injection time, % (0x288 b6)",
+        "b1": "Torque the ECU sets, counts (0x280 b1)",
+        "advance deg BTDC": "Ignition advance, ° (003)",
+        "lambda controller %": "Lambda controller, points (001, 033)",
+        "air g/s": "Air mass, g/s (003)",
+        "stroke panel": "Each stroke against its cylinder's median, rpm; k strokes "
+                        "from the weak one (k = −4: the same cylinder a cycle before)",
+        "before": "6 s to ½ s before: nothing moves",
+        "cycle": "last cycle: a little fast, torque taken",
+        "catch": "the catch: +1° of advance",
+        "weak": "k = 0, the weak stroke itself: {v:+.1f}, below the scale",
+        "s": "s", "k": "k",
+    },
+    "cs": {
+        "title": "Kolem slabého taktu: co ukazuje sběrnice a VCDS",
+        "sub1": "Průměr {n3} slabých taktů na válci 3 a {no} na 1, 4 a 2, "
+                "teplý stojící volnoběh, {caps}; vždy minus náhodné okamžiky",
+        "sub2": "(0 = nic jiného než kdykoli jindy). Pás: ±2 směrodatné chyby "
+                "u válce 3. Sekundy od slabého taktu.",
+        "c3": "válec 3", "others": "válce 1, 4, 2",
+        "bus": "Na sběrnici, každý takt",
+        "vcds": "Ve VCDS, 1–3 vzorky za sekundu, po 0,3 s",
+        "strokes": "Takt po taktu",
+        "speed rpm": "Otáčky, ot/min (0x280, průměr přes cyklus)",
+        "injection %": "Doba vstřiku, % (0x288 b6)",
+        "b1": "Moment nastavený ECU, dílky (0x280 b1)",
+        "advance deg BTDC": "Předstih, ° (003)",
+        "lambda controller %": "Lambda regulace, body (001, 033)",
+        "air g/s": "Hmotnost vzduchu, g/s (003)",
+        "stroke panel": "Každý takt proti mediánu svého válce, ot/min; k taktů "
+                        "od slabého (k = −4: týž válec o cyklus dřív)",
+        "before": "6 s až ½ s předem: nic se nehýbe",
+        "cycle": "poslední cyklus: trochu rychleji, ECU ubírá",
+        "catch": "zachycení: +1° předstihu",
+        "weak": "k = 0, sám slabý takt: {v:+.1f}, pod stupnicí",
+        "s": "s", "k": "k",
+    },
+}
+
+
+def _num(v, lang):
+    s = f"{v:g}".replace("-", "−")
+    if not s.startswith("−") and v > 0:
+        s = "+" + s
+    return s.replace(".", ",") if lang == "cs" else s
+
+
+def _less(a, ctl, k):
+    """(a group's mean less the controls', its standard error) at k."""
+    m, c, se, sec = a.mean(k), ctl.mean(k), a.se(k), ctl.se(k)
+    if None in (m, c, se, sec):
+        return None, None
+    return m - c, (se * se + sec * sec) ** 0.5
+
+
+def render_svg(bus, strokes, vcds, captures, lang="en"):
+    """The figure: three bus panels and three VCDS panels in seconds from
+    the weak stroke, and the strokes one by one; each group less the
+    controls. Light, with a dark variant for a dark page; no script."""
+    tx = SVG_TEXT[lang]
+    w, left, right = 780, 64, 24
+    pw = w - left - right
+    ph, gap = 78, 40
+    n3 = bus["3"]["speed rpm"].events
+    no = bus["1, 4, 2"]["speed rpm"].events
+    caps = f"{captures[0]}–{captures[-1]}" if captures else ""
+    tops, y, prev = [], 104, None
+    for src, _, _, _ in SVG_PANELS:
+        y += 48 if src != prev else 0        # a section's header
+        tops.append(y + 22)                  # the panel's title above it
+        y += 22 + ph + gap
+        prev = src
+    h = y
+
+    def xs(o):
+        return left + (o + 6.0) / 10.0 * pw
+
+    def xk(k):
+        return left + (k + STROKE_K) / (2.0 * STROKE_K) * pw
+
+    style = (
+        "<style>"
+        ".bg{fill:#fcfcfb}.t1{fill:#111}.t2{fill:#555}.grid{stroke:#e7e7e7}"
+        ".zero{stroke:#a8a8a8}.band{fill:#8a8a8a;fill-opacity:.07}"
+        f".c3{{stroke:{SVG_C3[0]}}}.c3f{{fill:{SVG_C3[0]}}}"
+        f".ot{{stroke:{SVG_OTHERS[0]}}}.otf{{fill:{SVG_OTHERS[0]}}}.ring{{stroke:#fcfcfb}}"
+        "@media (prefers-color-scheme: dark){"
+        ".bg{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#303030}"
+        ".zero{stroke:#5a5a5a}.band{fill:#bbbbbb;fill-opacity:.08}"
+        f".c3{{stroke:{SVG_C3[1]}}}.c3f{{fill:{SVG_C3[1]}}}"
+        f".ot{{stroke:{SVG_OTHERS[1]}}}.otf{{fill:{SVG_OTHERS[1]}}}.ring{{stroke:#191919}}}}"
+        "</style>")
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
+           f'width="100%" style="max-width:{w}px" '
+           'font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" '
+           f'role="img" aria-label="{tx["title"]}">', style,
+           f'<rect class="bg" width="{w}" height="{h}"/>',
+           f'<text class="t1" x="20" y="30" font-size="17" font-weight="600">'
+           f'{tx["title"]}</text>']
+    sep = "\u202f" if lang == "cs" else ","
+    sub1 = tx["sub1"].format(n3=f"{n3:,}".replace(",", sep),
+                             no=f"{no:,}".replace(",", sep), caps=caps)
+    out.append(f'<text class="t2" x="20" y="50" font-size="12">{sub1}</text>')
+    out.append(f'<text class="t2" x="20" y="66" font-size="12">{tx["sub2"]}</text>')
+    lx = 20
+    for cls, label in (("c3", tx["c3"]), ("ot", tx["others"])):
+        out.append(f'<line class="{cls}" x1="{lx}" x2="{lx + 18}" y1="88" y2="88" '
+                   'stroke-width="2" stroke-linecap="round"/>')
+        out.append(f'<text class="t1" x="{lx + 24}" y="92" font-size="12">{label}</text>')
+        lx += 24 + 8 * len(label) + 24
+    for i, (src, key, (lo, hi), ticks) in enumerate(SVG_PANELS):
+        top = tops[i]
+        if i == 0 or src != SVG_PANELS[i - 1][0]:
+            head = tx[src]
+            out.append(f'<text class="t1" x="20" y="{top - 34}" font-size="13" '
+                       f'font-weight="600">{head}</text>')
+        title = tx["stroke panel"] if src == "strokes" else tx[key]
+        out.append(f'<text class="t1" x="{left}" y="{top - 8}" font-size="12">{title}</text>')
+
+        def ys(v, top=top, lo=lo, hi=hi):
+            return top + ph - (max(lo, min(hi, v)) - lo) / (hi - lo) * ph
+
+        if src != "strokes":
+            a, b = xs(-0.25), xs(0.35)
+            out.append(f'<rect class="band" x="{a:.1f}" y="{top}" width="{b - a:.1f}" '
+                       f'height="{ph}"/>')
+            for sec in range(-6, 5):
+                out.append(f'<line class="{"zero" if sec == 0 else "grid"}" '
+                           f'x1="{xs(sec):.1f}" x2="{xs(sec):.1f}" y1="{top}" '
+                           f'y2="{top + ph}" stroke-width="1"/>')
+        else:
+            for k in range(-STROKE_K, STROKE_K + 1, 4):
+                out.append(f'<line class="{"zero" if k == 0 else "grid"}" '
+                           f'x1="{xk(k):.1f}" x2="{xk(k):.1f}" y1="{top}" '
+                           f'y2="{top + ph}" stroke-width="1"/>')
+        for tk in ticks:
+            out.append(f'<line class="{"zero" if tk == 0 else "grid"}" x1="{left}" '
+                       f'x2="{w - right}" y1="{ys(tk):.1f}" y2="{ys(tk):.1f}" '
+                       'stroke-width="1"/>')
+            out.append(f'<text class="t2" x="{left - 6}" y="{ys(tk) + 4:.1f}" '
+                       f'font-size="10.5" text-anchor="end">{_num(tk, lang)}</text>')
+        # the series
+        series = []
+        for g, cls in (("1, 4, 2", "ot"), ("3", "c3")):
+            pts = []
+            if src == "bus":
+                a, ctl = bus[g][key], bus["control"][key]
+                for k, o in enumerate(OFFSETS):
+                    m, se = _less(a, ctl, k)
+                    if m is not None:
+                        pts.append((xs(o), m, se))
+            elif src == "vcds":
+                if key not in vcds:
+                    continue
+                a, ctl = vcds[key][g], vcds[key]["control"]
+                for k, o in enumerate(VCDS_BINS):
+                    m, se = _less(a, ctl, k)
+                    if m is not None:
+                        pts.append((xs(o), m, se))
+            else:
+                a, ctl = strokes[g], strokes["control"]
+                for j, k in enumerate(range(-STROKE_K, STROKE_K + 1)):
+                    m, se = _less(a, ctl, j)
+                    if m is not None:
+                        pts.append((xk(k), m, se))
+            series.append((g, cls, pts))
+        for g, cls, pts in series:
+            if g == "3" and pts:
+                upper = " ".join(f"{x:.1f},{ys(m + 2 * se):.1f}" for x, m, se in pts)
+                lower = " ".join(f"{x:.1f},{ys(m - 2 * se):.1f}" for x, m, se in reversed(pts))
+                out.append(f'<polygon class="{cls}f" fill-opacity="0.12" '
+                           f'points="{upper} {lower}"/>')
+        for g, cls, pts in series:
+            line = " ".join(f"{x:.1f},{ys(m):.1f}" for x, m, _ in pts)
+            out.append(f'<polyline class="{cls}" points="{line}" fill="none" '
+                       'stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>')
+            if src == "strokes":
+                for x, m, _ in pts:
+                    out.append(f'<circle class="{cls}f ring" cx="{x:.1f}" cy="{ys(m):.1f}" '
+                               'r="4" stroke-width="2"/>')
+        if src == "strokes":
+            m0 = _less(strokes["3"], strokes["control"], STROKE_K)[0]
+            lab = tx["weak"].format(v=m0).replace("-", "−")
+            if lang == "cs":
+                lab = lab.replace(".", ",")
+            out.append(f'<text class="t2" x="{xk(0) + 6:.1f}" y="{top + 12:.1f}" '
+                       f'font-size="10.5">{lab}</text>')
+            for k in range(-STROKE_K, STROKE_K + 1, 4):
+                out.append(f'<text class="t2" x="{xk(k):.1f}" y="{top + ph + 15}" '
+                           f'font-size="10.5" text-anchor="middle">'
+                           f'{tx["k"]} = {_num(k, lang) if k else "0"}</text>')
+        if i == 0:
+            out.append(f'<text class="t2" x="{xs(-3.3):.1f}" y="{top + 14}" '
+                       f'font-size="11" text-anchor="middle">{tx["before"]}</text>')
+        if src != "strokes" and (i + 1 == len(SVG_PANELS) or SVG_PANELS[i + 1][0] != src):
+            for sec in range(-6, 5):
+                lab = f"{_num(sec, lang) if sec else '0'} {tx['s']}"
+                out.append(f'<text class="t2" x="{xs(sec):.1f}" y="{top + ph + 15}" '
+                           f'font-size="10.5" text-anchor="middle">{lab}</text>')
+        if src == "bus" and i == 2:
+            out.append(f'<text class="t2" x="{xs(-0.3):.1f}" y="{top + 12}" font-size="11" '
+                       f'text-anchor="end">{tx["cycle"]}</text>')
+        if src == "vcds" and key == "advance deg BTDC":
+            out.append(f'<text class="t2" x="{xs(0.45):.1f}" y="{top + 12}" font-size="11">'
+                       f'{tx["catch"]}</text>')
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("files", nargs="+")
@@ -877,6 +1122,10 @@ def main(argv=None):
     g.add_argument("--offsets", action="store_true")
     g.add_argument("--coupling", action="store_true")
     g.add_argument("--split", metavar="CHANNEL", choices=BUS)
+    g.add_argument("--svg", metavar="OUT", help="the figure: bus, VCDS and "
+                   "the strokes one by one, every capture given")
+    ap.add_argument("--lang", choices=sorted(SVG_TEXT), default="en",
+                    help="--svg: the figure's language")
     args = ap.parse_args(argv)
     caps = [Capture(p) for p in args.files]
     if args.bus:
@@ -885,6 +1134,12 @@ def main(argv=None):
         print_strokes(stroke_profiles(caps))
     elif args.coupling:
         print_coupling(*coupling(caps))
+    elif args.svg:
+        names = sorted(c.name for c in caps if c.weak())
+        fig = render_svg(bus_profiles(caps), stroke_profiles(caps),
+                         vcds_profiles(caps)[0], names, args.lang)
+        with open(args.svg, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(fig)
     elif args.vcds:
         print_vcds(*vcds_profiles(caps))
     elif args.offsets:

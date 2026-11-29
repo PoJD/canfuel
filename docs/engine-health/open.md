@@ -588,7 +588,10 @@ capture's clock and trimmed on the idle itself to 0.05 s (`vcds.md`,
 *Recording VCDS and the CAN bus together*); 001 or 033 for the lambda
 controller (553 of 3's weak strokes have a sample within the window),
 003 for the air, the throttle and the advance (608), 055 (325), 014's
-load (1,133).
+load (1,133). The figure, `weakcontext.py --svg`:
+
+![Around a weak stroke](weak-stroke-context.svg)
+
 - **Nothing moves in the seconds before.** From 6 s to half a second
   before a weak stroke: **3's own strokes are not getting weaker**
   (within 0.2 rpm of the controls, below them in 17–18 of 28 captures
