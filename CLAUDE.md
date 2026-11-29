@@ -673,6 +673,7 @@ python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the c
 python tools/swellscan.py --floors FILE...   # floor and swell: shares, the longest floor, grade, dips, weak strokes; a pooled line
 python tools/misfshare.py LOG...     # 014 at a standing idle, log by log: share, episodes, the longest silence
 python tools/dipshape.py FILE...     # one weak firing per dip or several
+python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle)
 python tools/vcds_log.py --faults FILE
 python tools/injscope.py cal --volts V | capture --label X --out-dir D | read FILE...   # the LHT00SU1 under sigrok (6r), Windows
 python tools/flash.py --mode loopback | --preserve-eeprom | --identify | --dry-run

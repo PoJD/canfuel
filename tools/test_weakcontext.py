@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Tests for weakcontext.py -- around a weak stroke, by cylinder.
+
+What is held:
+
+- the small pieces: A/C intervals, the means and standard errors, a log
+  header's clock
+- on a real warm stop (`49`): every moment is warm, A/C-off standing idle
+  inside its run; most weak strokes are 3's; the controls do not dip; the
+  weak stroke shows where it is put, and the strokes after it are the
+  ECU's catch
+- the coupling the reading in open.md rests on: a stroke shares its loss
+  with the slot before (k = 1 positive) and is weaker three to five
+  strokes after a strong one on every cylinder (k = 4 negative)
+- the logs of `49` are set where test/fixtures/README.md has them: the
+  drive on engine speed, the standing stop by its header and the trim; a
+  trim started two seconds out comes back
+"""
+
+from __future__ import annotations
+
+import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
+import os
+import unittest
+
+import cutscan
+import cylscan
+import weakcontext as w
+from idledips import FIXTURES
+
+
+class PiecesTest(unittest.TestCase):
+
+    def test_intervals(self):
+        pairs = [(0.0, False), (1.0, True), (2.0, True), (3.0, False), (5.0, True)]
+        self.assertEqual(w._intervals(pairs), [(1.0, 3.0), (5.0, float("inf"))])
+
+    def test_acc(self):
+        a = w.Acc(2)
+        for v in ([1.0, None], [3.0, 2.0], [5.0, None]):
+            a.add(v)
+        self.assertEqual(a.events, 3)
+        self.assertAlmostEqual(a.mean(0), 3.0)
+        self.assertAlmostEqual(a.se(0), 2.0 / 3 ** 0.5)
+        self.assertAlmostEqual(a.mean(1), 2.0)
+        self.assertIsNone(a.se(1))
+
+    def test_header_clock(self):
+        p = os.path.join(w.VCDS_DIR, "vcds-step6q-stop-003.csv")
+        self.assertEqual(w.header_clock(p), 17 * 3600 + 12 * 60 + 46)
+
+
+class RealStopTest(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cap = w.Capture(os.path.join(FIXTURES, "49_warm_drive_z1.txt"))
+
+    def test_moments_are_warm_standing_idle(self):
+        cap = self.cap
+        m = cap.moments()
+        self.assertGreater(len(m), 10000)
+        for t, cyl, e, run, i in m[::97]:
+            self.assertGreaterEqual(cap.oil.at(t), cylscan.WARM_OIL_C)
+            self.assertFalse(cap.ac_between(t - w.PRE_S, t + w.POST_S))
+            self.assertLessEqual(run.T[0], t - w.PRE_S)
+            self.assertGreaterEqual(run.T[-1], t + w.POST_S)
+            self.assertEqual(run.cyl(i), cyl)
+
+    def test_most_weak_strokes_are_3s(self):
+        by = {}
+        for x in self.cap.weak():
+            by[x[1]] = by.get(x[1], 0) + 1
+        self.assertEqual(max(by, key=by.get), 3)
+        self.assertGreater(by[3] / sum(by.values()), 0.4)
+
+    def test_profiles(self):
+        acc = w.bus_profiles([self.cap])
+        ctl = acc["control"]["speed rpm"]
+        for k in range(len(w.OFFSETS)):
+            self.assertLess(abs(ctl.mean(k)), 1.5)
+        k = w.OFFSETS.index(0.1)
+        self.assertLess(acc["3"]["speed rpm"].mean(k) - ctl.mean(k), -5.0)
+        st = w.stroke_profiles([self.cap])["3"]
+        self.assertLessEqual(st.mean(w.STROKE_K), -cylscan.WEAK_RPM)
+        self.assertGreater(st.mean(w.STROKE_K + 3), 1.0)
+        self.assertGreater(st.mean(w.STROKE_K + 4), 1.0)
+
+    def test_coupling(self):
+        corr, rates, per = w.coupling([self.cap])
+        for c in (1, 3, 4, 2):
+            self.assertGreater(corr[c][0], 0.1)
+            self.assertLess(corr[c][3], -0.1)
+        q = rates["3"]
+        self.assertEqual(len(q), 5)
+        self.assertGreater(q[4][1], q[0][1])
+        self.assertEqual(len(per), 1)
+        name, lo, hi, n = per[0]
+        self.assertEqual(name, "49")
+        self.assertGreater(hi, lo)
+
+    def test_offsets_of_49(self):
+        logs = [os.path.join(w.VCDS_DIR, n) for n in w.SESSIONS["49"]]
+        offs, vcs = w.offsets(self.cap, logs)
+        got = {os.path.basename(p): (how, off, r) for p, how, _, off, r in offs}
+        how, off, r = got["vcds-step6w-drive-014-020-033-2.csv"]
+        self.assertEqual(how, "engine speed")
+        self.assertAlmostEqual(off, 304.75, delta=0.2)
+        how, off, r = got["vcds-step6w-stop-014-032-036.csv"]
+        self.assertEqual(how, "header")
+        self.assertAlmostEqual(off, 2255.5, delta=0.3)
+        self.assertGreater(r, w.TRIM_MIN_R)
+        p = os.path.join(w.VCDS_DIR, "vcds-step6w-stop-014-032-036.csv")
+        rpm = w._rpm_samples(vcs[p])
+        back, _ = w.trim(self.cap, rpm, off + 2.0)
+        self.assertAlmostEqual(back, off, delta=0.1)
+
+    def test_coarse_align_agrees_with_cutscan(self):
+        p = os.path.join(w.VCDS_DIR, "vcds-step6w-drive-014-020-033-2.csv")
+        rpm = w._rpm_samples(cutscan.read_vcds(p))
+        self.assertAlmostEqual(w.coarse_align(self.cap, rpm), 304.75, delta=0.2)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -37,7 +37,7 @@ was first recorded counted from the wrong end and corrected on 28/9/2026.
 
 | block | what it carries | what it has been used for |
 |---|---|---|
-| **001** | engine speed · coolant · **lambda control** (−10…+10 %) · basic-setting bits | not logged yet; **the one group that carries both engine speed (to align on) and the lambda correction**, so it can be logged alone at VCDS's fastest (`open.md` S1, *What VCDS saw just before a dip*) |
+| **001** | engine speed · coolant · **lambda control** (−10…+10 %) · basic-setting bits | logged at most captured sessions since 12/10, alone at `32`'s warm idle and through `50`'s queue; **the one group that carries both engine speed (to align on) and the lambda correction**, so it can be logged alone at VCDS's fastest (`open.md` S1, *Around a weak stroke, by cylinder*) |
 | **002** | engine speed · load · injection time · **mass air flow** | full-load air and load; b6 of 0x288 is injection time |
 | **003** | engine speed · **mass air flow** · throttle angle · ignition advance | mass air flow is not on the CAN bus; the idle advance shows the idle control working |
 | **004** | engine speed · **ECM supply voltage** (spec 12.0–14.5 V) · coolant · intake air temperature | the ECM's own view of its supply: the voltage-drop tests in `open.md` H4 |
@@ -331,6 +331,14 @@ error as in its place, and 001's queue log missed `cutscan.align()`'s
 a driving log of the same session gives the capture's start as its header's
 time less its offset (16:19:07.5 on 12/11, from two logs to 0.05 s), and
 the standing log is then trimmed within a few seconds on engine speed.
+**The trim, to 0.05 s** (29/11, `tools/weakcontext.py`'s `trim`): VCDS
+reads the idle in steps of 40 rpm (10 in 055), and where the true speed
+sits near a step's edge the step flips with the 0.8 Hz swing, so its
+correlation with the bus's speed averaged over a cycle peaks sharply
+within a few seconds of the header's whole second — on `55`'s petrol
+station, a driving log whose answer is known, 0.05 s from the alignment
+on the whole drive (r 0.74, against about 0.4 at 0.3 s either side);
+`49`'s stop comes to 2,255.5 s and `55`'s house stop to +5,208.45.
 `cylscan.py --vcds LOG --offset S` takes the offset so found (26/11,
 `55`: the house stop's 014 001 003 aligned 2.6 s out on engine speed,
 which put half its rises on 1 and 4; at +5,208.2 s from the headers, 15

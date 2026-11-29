@@ -37,7 +37,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 28 November 2026
+## Where it stands — 29 November 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -91,6 +91,17 @@ cylinder*):
   on the idle's side — and is the same with the loop closed and open.
   **The common part off idle**: the stroke-to-stroke scatter the same
   on all four, 1 and 2 too, largest at a light pedal (S12's hopping).
+- **What tips a weak stroke** (29/11, S1, *Around a weak stroke, by
+  cylinder*): **nothing on the bus or in VCDS moves in the seconds
+  before one** — not 3's own strokes, the air, the throttle, the idle
+  regulator, the lambda controller or the advance; only a background
+  of a charge a few tenths of a per cent smaller, after as much as
+  before. In the 0.1–0.2 s before, the engine runs a little fast and the
+  ECU takes torque away (the "1 % less injection" of 10/10), and on
+  every cylinder a stroke three or four after a strong one is weaker —
+  by every sign the ECU's spark, and not 3's own; 3 is the one that
+  fails. It catches the
+  weak stroke at once (+1° of advance, speed back within 0.3 s).
 - **Not the swell's cause**, measured: 3's air or fuel as a quantity,
   its spark, the supply voltage, the old probes, the purge's phases
   (`refuted.md` C25), a shared earth (C26); **nor its floor**: injector
@@ -540,7 +551,10 @@ drive clears and an idle does not (H13, H18).
 `dipshape.py`; 10/10–6/11; condensed 17/11, every figure in `git show 5741dfa:docs/engine-health/open.md`,
 under *What comes before a dip* to *The radiator fan's cycle*):
 - **The ECU has trimmed the charge just before a dip** (about 1 % less
-  injection), and **the dips ride a swing of the idle loop at about
+  injection) — *read again 29/11 with every stroke named: the governor's
+  answer to a small overshoot one cycle before, with nothing moving in
+  the seconds before it* (*Around a weak stroke, by cylinder*, below) —
+  and **the dips ride a swing of the idle loop at about
   0.8 Hz** — the lambda controller's period at idle is 1.2 s; 3 answers
   the swing no more than the others (*Each cylinder against the idle's
   0.8 Hz swing*, below).
@@ -559,6 +573,105 @@ under *What comes before a dip* to *The radiator fan's cycle*):
   every 74–90 s at a warm stop; b7 rises 12–18 s before the coolant
   turns down and the grade falls with it (r +0.40 and −0.36) — the fan's
   load, a small effect.
+
+**Around a weak stroke, by cylinder** (29/11, *the owner's question*:
+with every stroke named, what do the bus and VCDS show before and after
+each weak one — the air, the lambda controller, the injection — and how
+far ahead does anything move? `tools/weakcontext.py`, kept, with its
+tests). Every warm standing idle of `19`–`55` (oil 85 °C and more, the
+A/C off, the injector cuts left out): **2,321 weak strokes on 3 and
+1,448 on 1, 4 and 2** (12 rpm under the cylinder's own median, *Every
+stroke named*, below), against 39,104 control moments; each channel
+6 s before to 4 s after, less its own mean 6–10 s before, **and less the
+controls**. VCDS from 41 logs beside 22 captures, each put on the
+capture's clock and trimmed on the idle itself to 0.05 s (`vcds.md`,
+*Recording VCDS and the CAN bus together*); 001 or 033 for the lambda
+controller (553 of 3's weak strokes have a sample within the window),
+003 for the air, the throttle and the advance (608), 055 (325), 014's
+load (1,133).
+- **Nothing moves in the seconds before.** From 6 s to half a second
+  before a weak stroke: **3's own strokes are not getting weaker**
+  (within 0.2 rpm of the controls, below them in 17–18 of 28 captures
+  and above in 10–11), nor the other three's; VCDS's advance, throttle,
+  idle regulator, lambda controller and probe voltage stay inside their
+  noise (about ±0.3°, ±0.06°, ±0.01 g/s, ±0.25 points, ±0.05 V). What stands is a
+  background, not an onset: the injection 0.1–0.35 % and the torque
+  bytes (0x280 b1, b4, b7) up to a sixth of a count lower than 6–10 s
+  before, 014's load 0.05–0.12 points (of about 28) and the air mass
+  0.1–0.5 % — **as much after the stroke as before**, the injection lower
+  in 18–20 of 28 captures before and 15–18 after: a slightly smaller charge the
+  weak strokes come in, not something that runs ahead of each. The deep
+  ones (143, 20 rpm and more) in a charge smaller still: the injection
+  0.4–0.7 % and b7 0.2 count lower from 5 s before. The 0.8 Hz swing
+  shows as before: engine speed 0.6–0.9 rpm under the controls 0.8–1.2 s
+  before and 0.6–1.1 rpm 1.0–1.6 s after, the weak stroke at its crest.
+- **One cycle before, the engine runs a little fast, and the ECU takes
+  torque away.** The three to five strokes before the weak one stand
+  0.5–1.9 rpm above their medians, most of all the same cylinder's one
+  cycle before (+1.7 on 3's, +1.9 on the others'); engine speed 2.8 rpm
+  over the controls 0.1 s before 3's (4.0 before the others'), higher in
+  the last half second **in 26 of 28 captures**. In the same
+  0.1 s the ECU drops b1, b4 and b7 by a quarter of a count against the
+  controls and the injection by 0.5 % (lower in 23 of 28); VCDS's bin
+  round the stroke reads the load 0.4 %, the air mass 0.6 % and the
+  lambda controller 0.37 points (±0.09) lower. **This is the "about 1 %
+  less injection" of 10/10** (*What comes before a dip*, above): the
+  governor answering a small overshoot within the cycle, not a cause
+  seconds ahead. The advance in the bin before, −0.15 ± 0.16° on 3's
+  and −0.4 ± 0.18° on the others', has the sign and is below what VCDS
+  can resolve.
+- **The stroke after a strong one is weaker — on every cylinder**
+  (`--coupling`). Each stroke's residual against the one k strokes
+  before correlates −0.16 to −0.33 at k = 3 and 4 on all four alike (on
+  3 −0.17 and −0.33; at k = 5 −0.03 to −0.21; nothing beyond k = 7), and
+  **a weak stroke on 3 is
+  four times as likely after its own stroke one cycle before was in the
+  strongest fifth as after the weakest fifth** (2.5 % against 0.6 %; on
+  the others 0.62 against 0.13) — more after the strongest fifth than
+  after the weakest two fifths in all 25 captures with enough weak
+  strokes to read (1.1–6.6 % against 0.35–1.9 %). *Reasoned*: the
+  overshoot's answer three or four strokes later, the time the ECU's
+  spark takes (*general*: an idle governor's fast path is the advance;
+  the same spark is seen +1° after a weak stroke, below) — a ringing of
+  the crank or the way 0x280 is computed is not excluded, the overrun's
+  steps being too much the deceleration's to read for it. Either way
+  **it is not 3's own**: the four cylinders have it alike. 3 is the one that fails because it sits
+  nearest its edge — as 17/11 has it, 3 gaining more than the others
+  from the governor's spark (*The advance, the cold fast idle, a warm
+  engine-off and a coast-down*).
+- **After: the ECU catches it at once.** Within 0.1 s b1 +0.8 count
+  (+1.2 after a deep one) and the injection +0.2–0.3 %; VCDS's advance
+  **+1.0° in the first 0.3 s** (±0.18, 3's and the others' alike); the
+  third and fourth strokes after +4.7 and +5.2 rpm (+7.8 and +8.6 after
+  a deep one); engine speed back to the controls' within 0.3 s; the air
+  path does not answer (055, the throttle and the air mass flat); the
+  loop rings once at about 1.2 s.
+- **3's weak strokes and the others' look the same** in every channel,
+  before and after: the same small overshoot, the same answer.
+  Whatever tips a weak stroke tips any cylinder's; 3 has three in five
+  of them.
+- **How fast anything can act** (*general*, *reasoned*): the spark on
+  the next stroke; the injection on the next intake, about a cycle
+  (0.15 s), part of it through the fuel film on the port's wall; the air
+  through the manifold in a few cycles; the lambda controller through the
+  exhaust and the probe in about a second (its 1.2 s period); the purge
+  and the temperatures in seconds to minutes. **The data put the trigger
+  on the scale of one cycle and the ECU's spark**, the 0.8 Hz swing
+  setting the odds and the slightly smaller charge the background. So
+  what makes 3 the weak one is not a quantity that changes in the
+  seconds before each weak stroke: **its cause is read in the floor and
+  the swell, over minutes** (*The swell's shape, and what the common
+  part follows*), not in the seconds before a stroke.
+- **What it changes**: *How the weak strokes follow each other* (11/11,
+  below) read the lull one cycle after a weak stroke on the same
+  cylinder (0.87 ×) as the burn's own coupling, and from it a mixture or
+  dilution limit rather than a spark limit; the catch above gives the
+  same lull, so **that lull no longer tells the two apart** (*reasoned*).
+  The spell — the same cylinder two to six cycles later 1.9–2.5 × as
+  often weak — stands. No hypothesis is moved by it: every form in
+  list B makes 3 the marginal cylinder, and the trigger is common to
+  all four. The fuel counter (0x480) is too coarse at this scale to add
+  anything.
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the
 third research, *the owner's request*; `tools/cylscan.py`, kept, with
@@ -1347,7 +1460,11 @@ lean from diluted. **A weak stroke comes in a spell of seconds on one
 cylinder** (the same cylinder two to six cycles later 1.9–2.5 × as often
 weak), and inside the spell the stroke right after a weak one in the
 same cylinder is less often weak (0.87 ×): *reasoned*, the weak cylinder
-sits at a mixture or dilution limit, not a spark limit.
+sits at a mixture or dilution limit, not a spark limit. *Re-read 29/11
+(Around a weak stroke, by cylinder, above): the ECU's catch after a weak
+stroke — +1° of advance, every cylinder's next strokes stronger — gives
+the same lull, so the lull no longer tells the two limits apart; the
+spell stands.*
 
 **Why the idle got worse in October** (19/10, *reasoned*): the rise
 began about 16–17/10, with the cleaner and the hard driving, not an

@@ -561,10 +561,13 @@ sampling's own limit, so it switches at least that fast. **The 83 rises
 of 014 fall on both sides**: the voltage just before them was lean
 (< 0.45 V) for 42 and rich for 41, and the live correction ran −7 to
 +7 % — so the misfires do not wait for a lean swing. *Sharpened 11/10/2026*
-(`open.md` S1, *What VCDS saw just before a dip*): timed against the
+(`open.md` S1, *What comes before a dip, and what a dip is*): timed against the
 dips on the bus instead of 014's rises, the correction just before a dip
 is about 0.8 % lower than in quiet idle — a slight lean-going side,
-on two sessions. Still nothing against the probes themselves. *What this does not
+on two sessions. *Read again 29/11* (`open.md` S1, *Around a weak
+stroke, by cylinder*): over 553 of cylinder 3's weak strokes in 22
+captures, 0.37 points (±0.09) lower in the 0.3 s round the stroke and
+nothing in the seconds before. Still nothing against the probes themselves. *What this does not
 show:* a shift of the switching point itself, which an even swing hides;
 that is what the rear probe (0.665–0.725 V at a hot idle, H2) and 032
 near zero on a new MAF and new injectors guard against. Both probes date
