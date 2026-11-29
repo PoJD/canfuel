@@ -418,7 +418,8 @@ the harness box. Then, cold, the ignition off, from below:
   undone.
 - **Then a captured drive by the protocol** (*the owner*, 28/11 and
   29/11; Standing items, *After every change*): the laptop session —
-  the USBtin capture from before the ignition and VCDS 014 001 003,
+  the USBtin capture from before the ignition and **VCDS 014 033 036**
+  (the probes, in place of the usual 001 003; *the owner*, 29/11),
   the MFD out — with the pulls, to **a warm stop of at least 25
   minutes** in the everyday state; **8ah at its end**, after the 25
   minutes.
@@ -426,7 +427,8 @@ the harness box. Then, cold, the ignition off, from below:
 **8ah. The air mass meter unplugged, at the end of 8e's warm stop**
 (*the owner*, 28/11), the capture and VCDS still running:
 1. **032 and 055 for 20 s** first (the new probe's reading, before
-   anything is cleared).
+   anything is cleared); **then VCDS on 003 alone** until the end of
+   step 3.
 2. **The meter's plug pulled with the engine running**, nothing else
    touched; **Claude times the two minutes from the bus** —
    `tools/livewatch.py FILE --maf` beside the minute line: the engine
@@ -448,7 +450,7 @@ the bus does not show: how it felt and sounded.
   (*the owner*, 29/11), the laptop session, the MFD out:
   1. 032 and 055 for 20 s and the fault memory, cold, before the start.
   2. The USBtin capture from before the ignition, **VCDS 014 001 003
-     throughout**.
+     throughout** unless the change's step names other groups.
   3. A drive of at least 20 minutes to oil 90 °C, with a motorway
      stretch and **three to five full-throttle pulls in 3rd or 4th** to
      about 5,500 rpm, where it is safe.
@@ -1047,13 +1049,15 @@ ECU runs on a substitute air value from the throttle and engine speed
 (*general*, not read for this ECU), so the same stop's minutes with the
 meter and without it read whether b7 and the hunt follow the meter. **On
 the capture**, because the hunt is read on 0x280 at 10 ms, which VCDS
-cannot give. **VCDS 003 beside it** (*the owner's question*, 28/11): the session's
-003 carries the air the ECU uses (field 2) and the advance (field 4),
+cannot give. **VCDS 003 beside it, alone** (*the owner's question*, 28/11;
+alone from 29/11, the drive before it being on the probes' groups): 003
+carries the air the ECU uses (field 2) and the advance (field 4),
 so with the plug off it shows what the ECU puts in the meter's place —
 a substitute figure, or nothing — and whether the advance, the
-governor's fast hand, moves differently without the meter; at about a
-row a second with three groups it cannot resolve the 0.8 Hz hunt,
-which is the capture's.
+governor's fast hand, moves differently without the meter; read alone it
+comes 3.3 times a second, which gives the spark's gain against the bus
+with the meter and without it (`weakcontext.py --spark`), though not the
+0.8 Hz hunt, which is the capture's.
 **Timed from the bus**: whether the lamp lights at once for a meter
 unplugged is not known for this ECU (a fault may need a debounce, or a
 second detection, before the lamp; *general*), so the step in b6 —
@@ -1246,7 +1250,12 @@ is kept in `docs/engine-health/predictions.csv`, and `changecheck.py
 score` gives each hypothesis's record, read when the ranking is.
 
 - **8e, the new rear probe** (the capture read only to 8ah's pull,
-  `add --until`): `--expect a032_idle_after+@H11 grade=@H11
+  `add --until`; **VCDS on 014 033 036, not 001 003** — *the owner*,
+  29/11: the change is the probe, so the probes are logged, front
+  voltage and controller in 033, the rear in 036; the idle's figures come
+  from the capture and 014, and none of 8e's predictions needs 003; the
+  air, the advance, the spark's gain and the air at full throttle stay
+  empty for this capture): `--expect a032_idle_after+@H11 grade=@H11
   common=@H11 floor_d3=@H11 misf014=@H11` — the rear probe trims the
   front loop, so a better one may take 032's idle cell towards zero
   (H11); the idle should not move.

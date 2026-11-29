@@ -235,6 +235,8 @@ METRICS = (
     ("throttle", "throttle plate (003)", "klapka (003)", "deg", 0, 2),
     ("lambda", "lambda controller (001, 033)", "lambda regulace (001, 033)", "%", 0, 2),
     ("lambda_sd", "its swing, sd", "její rozkmit, sd", "%", 0, 2),
+    ("front_v", "front probe, mean (033)", "přední sonda, průměr (033)", "V", 0, 3),
+    ("rear_v", "rear probe, mean (036)", "zadní sonda, průměr (036)", "V", 0, 3),
     ("idle_reg", "idle regulator (055)", "regulátor volnoběhu (055)", "g/s", 0, 2),
     ("learnt_air", "learnt idle air (055)", "naučený vzduch (055)", "g/s", 0, 2),
     ("supply", "supply (004)", "napájení (004)", "V", 1, 2),
@@ -497,9 +499,11 @@ def vcds_part(wcap, logs):
                 and not wcap.ac_between(tc - 1.0, tc + 1.0))
 
     vals = {k: [] for k in ("advance", "air", "throttle", "lambda", "idle_reg",
-                            "learnt_air", "supply", "load014")}
+                            "learnt_air", "supply", "load014", "front_v",
+                            "rear_v")}
     picks = {"003": ((3, "advance"), (1, "air"), (2, "throttle")),
-             "001": ((2, "lambda"),), "033": ((0, "lambda"),),
+             "001": ((2, "lambda"),), "033": ((0, "lambda"), (1, "front_v")),
+             "036": ((0, "rear_v"),),
              "055": ((1, "idle_reg"), (2, "learnt_air")),
              "004": ((1, "supply"),), "014": ((1, "load014"),)}
     mis = idle = 0.0
