@@ -640,7 +640,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   change; `score` beside the ranking whenever it is re-read; `render` for
   `docs/engine-health/captures.svg` and `render --lang cs` into the
   scratchpad for the owner's page, whose *Před a po změnách* figure is
-  replaced with it. **A change is read on its prediction**; a figure
+  replaced with it. **014's share by cylinder is quoted as the last 30
+  days pooled** (`share014`, *the maintainer*, 29/11), with its end date,
+  and every current statement of it — `open.md` *Where it stands*,
+  `idle-log.md`'s picture, the owner's page — is brought to it at each
+  capture; a figure in a dated reading stays as it was. **A change is read on its prediction**; a figure
   nobody predicted that leaves its range is only watched until a second
   drive repeats it. **Every change on the car gets one captured drive by
   `plan.md`'s protocol** (*Standing items*: the pulls, a 25-minute warm
@@ -714,7 +718,7 @@ python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the c
 python tools/swellscan.py --floors FILE...   # floor and swell: shares, the longest floor, grade, dips, weak strokes; a pooled line
 python tools/misfshare.py LOG...     # 014 at a standing idle, log by log: share, episodes, the longest silence
 python tools/dipshape.py FILE...     # one weak firing per dip or several
-python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
+python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N; compare [--at DATE]   # the display's drive summaries from his photographs
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --svg OUT [--lang cs]
 python tools/vcds_log.py --faults FILE

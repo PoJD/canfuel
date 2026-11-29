@@ -270,7 +270,13 @@ KEYS = tuple(m[0] for m in METRICS if m[0] != "--")
 CIRCUMSTANCES = ("idle_min", "stop_min", "high_s", "oil_idle", "tank",
                  "adapt_fresh", "pulls")
 SPEC = {m[0]: m for m in METRICS if m[0] != "--"}
-FIELDS = ("cap", "date") + KEYS + ("event_en", "event_cs")
+#: 014's rises put to each cylinder (`cylscan.misfires_014`), kept so that
+#: the share can be pooled over any span (`share014`), not compared.
+RISES = tuple(f"rises014_{c}" for c in (1, 3, 4, 2))
+FIELDS = ("cap", "date") + KEYS + RISES + ("event_en", "event_cs")
+#: The share quoted in the documents: every capture of the last this many
+#: days, pooled (the owner, 29/11).
+SHARE_DAYS = 30
 #: The phases of the longest stop, seconds into it: the floor's minutes
 #: and the swells' (the protocol's stop is 25 minutes), and the share of
 #: a phase's windows that must be read for it to count.
@@ -547,6 +553,9 @@ def vcds_part(wcap, logs):
     if idle >= 60.0:
         out["misf014"] = 60.0 * mis / idle
     total = sum(r for _, r in rises)
+    if rises:
+        for c in (1, 3, 4, 2):
+            out[f"rises014_{c}"] = float(sum(r for k, r in rises if k == c))
     if total >= 3:
         out["misf014_3"] = 100.0 * sum(r for c, r in rises if c == 3) / total
     a032 = []
@@ -975,6 +984,33 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp=""):
     return got, outcomes
 
 
+def share014(rows, to=None, days=SHARE_DAYS):
+    """({cylinder: per cent of 014's standing rises}, rises, captures, first
+    date, last date) pooled over the captures dated within `days` up to `to`
+    (the latest capture's date by default)."""
+    dated = [r for r in rows if r.get("date")]
+    if not dated:
+        return None
+    to = to or max(r["date"] for r in dated)
+    sums, caps, dates = {c: 0.0 for c in (1, 3, 4, 2)}, [], []
+    for r in dated:
+        d = _days(r["date"], to)
+        if d is None or not 0 <= d < days:
+            continue
+        got = [value(r, f"rises014_{c}") for c in (1, 3, 4, 2)]
+        if all(v is None for v in got):
+            continue
+        for c, v in zip((1, 3, 4, 2), got):
+            sums[c] += v or 0.0
+        caps.append(r["cap"])
+        dates.append(r["date"])
+    total = sum(sums.values())
+    if not total:
+        return None
+    return ({c: 100.0 * v / total for c, v in sums.items()}, total, caps,
+            min(dates), max(dates))
+
+
 # --- the predictions' record ----------------------------------------------------
 
 def load_predictions(path=PREDICTIONS):
@@ -1153,6 +1189,10 @@ def main(argv=None):
                    help="keep the predictions and their outcome in "
                         "docs/engine-health/predictions.csv under this change")
     sub.add_parser("score", help="each hypothesis's predictions so far")
+    sh = sub.add_parser("share014", help="014's rises by cylinder, the last "
+                        f"{SHARE_DAYS} days pooled")
+    sh.add_argument("--to", help="YYYY-MM-DD; the latest capture's date by default")
+    sh.add_argument("--days", type=int, default=SHARE_DAYS)
     r = sub.add_parser("render", help="the figure")
     r.add_argument("--lang", choices=("en", "cs"), default="en")
     r.add_argument("--out", default=os.path.join(HERE, "..", "docs",
@@ -1180,6 +1220,15 @@ def main(argv=None):
         return 0
     if args.cmd == "score":
         score()
+        return 0
+    if args.cmd == "share014":
+        got = share014(load(), args.to, args.days)
+        if got is None:
+            raise SystemExit("no 014 rises in that span")
+        pct, total, caps, d0, d1 = got
+        print(f"014 standing rises, {d0} to {d1} ({args.days} days; captures "
+              f"{', '.join(caps)}): {total:g} counts; "
+              + ", ".join(f"{c} {pct[c]:.0f} %" for c in (3, 4, 1, 2)))
         return 0
     with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(render(load(), args.lang))

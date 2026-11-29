@@ -39,7 +39,7 @@ class TableTest(unittest.TestCase):
 
     def test_keys(self):
         self.assertEqual(len(cc.KEYS), len(set(cc.KEYS)))
-        self.assertEqual(cc.FIELDS[2:-2], cc.KEYS)
+        self.assertEqual(cc.FIELDS[2:-2], cc.KEYS + cc.RISES)
         for m in cc.METRICS:
             if m[0] == "--":
                 self.assertEqual(len(m), 3)
@@ -136,6 +136,22 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(len(cc.load_predictions(path)), 2)
             tab = cc.score(path, out=io.StringIO())
         self.assertEqual(tab, {"H1": {"hit": 1}, "H2": {"miss": 1}})
+
+
+class ShareTest(unittest.TestCase):
+
+    def test_last_month_pooled(self):
+        rows = [{"cap": "40", "date": "2026-10-01", "rises014_3": "100",
+                 "rises014_4": "0", "rises014_1": "0", "rises014_2": "0"},
+                {"cap": "50", "date": "2026-11-10", "rises014_3": "80",
+                 "rises014_4": "20", "rises014_1": "", "rises014_2": ""},
+                {"cap": "55", "date": "2026-11-26", "rises014_3": "90",
+                 "rises014_4": "0", "rises014_1": "10", "rises014_2": "0"}]
+        pct, total, caps, d0, d1 = cc.share014(rows)
+        self.assertEqual((total, caps, d0, d1), (200.0, ["50", "55"],
+                                                 "2026-11-10", "2026-11-26"))
+        self.assertAlmostEqual(pct[3], 85.0)
+        self.assertIsNone(cc.share014([{"cap": "1"}]))
 
 
 class PhasesTest(unittest.TestCase):

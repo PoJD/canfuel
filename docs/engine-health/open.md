@@ -79,7 +79,7 @@ cylinder*):
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, which swells over 3–8 minutes to −20 to −28 % and
   falls back in half a minute to two minutes; most of the weak strokes
-  and **80–90 % of 014's standing rises are 3's**. **The common part**:
+  and **85 % of 014's standing rises are 3's** (the last 30 days to 26/11, pooled; 4 10 %, 1 3 %, 2 1 %; `changecheck.py share014`). **The common part**:
   the small unevenness on all four, 2.6–3.1 rpm rms at every warm idle
   since 24/9, moved only by a load, the provider's gas and temperature,
   and by no repair.
