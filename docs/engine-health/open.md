@@ -102,6 +102,12 @@ cylinder*):
   the ECU's spark (003's advance follows engine speed at −0.2° per rpm),
   not 3's own; 3 is the one that fails. It catches the
   weak stroke at once (+1° of advance, speed back within 0.3 s).
+- **Every change read the same way from now** (29/11, *the owner*;
+  S1, *Every capture against every capture since 24/9*;
+  `plan.md`, *After a change*): one captured drive by a fixed protocol
+  (the pulls, a warm stop of at least 25 minutes), about sixty figures
+  against every capture since 24/9 by `tools/changecheck.py`, read on
+  the prediction written down before the change.
 - **Not the swell's cause**, measured: 3's air or fuel as a quantity,
   its spark, the supply voltage, the old probes, the purge's phases
   (`refuted.md` C25), a shared earth (C26); **nor its floor**: injector
@@ -252,7 +258,7 @@ S25, H22): the earth point by the ECU not needed by its rule, nothing
 reset. **Next** (`plan.md`): **8e**'s new rear probe when it comes (*the owner*, 24/11:
 the warranty for the failed one refused, the same part bought
 elsewhere; not come by 28/11, expected by Monday 30/11 at the latest),
-**its drive captured, with 8ah — the meter unplugged for two minutes at
+**its drive captured by the protocol, with 8ah — the meter unplugged for two minutes at
 the end of its warm stop** (H23; *the owner*, 28/11); then **8ae**, the
 air mass meter's plug renewed, if its parts come in the week, before
 7/12 (the weekend before the owner cannot work on the car), with 003 at
@@ -1364,6 +1370,21 @@ before) **and held longer** (14.5 and 9.5 minutes unbroken) — **but
 four things changed in those 36 hours, two hard drives among them.
 Read: the canister may sit 3 a little nearer the others between
 swells; not shown to last (`54`: −8.6 %).
+
+**Every capture against every capture since 24/9** (29/11, *the
+owner's request*: every change read by every reading, not by
+`IdleHealth` alone; `tools/changecheck.py`, kept, with its tests). About
+sixty figures a capture — the idle, 3 and the others, the governor on
+the bus, VCDS at the warm standing idle, 032, the cold start, the drive
+off idle and the pulls, the temperatures — in
+`docs/engine-health/captures.csv`, one row a capture from `19`; a new
+capture is set against every earlier one (the median, the range, its
+rank), and a change is read on the prediction `plan.md` writes down
+before it (*After a change*). Below, the twelve figures that read a
+change best, capture by capture; the tables after it are the readings
+made by hand before 29/11.
+
+![Every capture since 24/9](captures.svg)
 
 **Before and after each repair, 24/9 to 14/11** (14/11 night, *the
 owner's question*: did the three fuel cleaners and the oil flush move

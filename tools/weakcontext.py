@@ -784,44 +784,57 @@ def spark(caps, vcds_dir=VCDS_DIR, logs=None):
         if not names:
             continue
         offs, vcs = offsets(cap, [os.path.join(vcds_dir, x) for x in names])
-        inner = [(run.T[0] + SPARK_LOCAL_S, run.T[-1] - SPARK_LOCAL_S)
-                 for run in cap.runs]
-        for p, _, _, off, r in offs:
-            if off is None or r is None or r < TRIM_MIN_R:
+        n += spark_sums(cap, offs, vcs, sums)
+    return spark_rows(sums), n
+
+
+def spark_sums(cap, offs, vcs, sums):
+    """Add one capture's 003 samples to `sums` ({lag: [n, sx, sy, sxx, syy,
+    sxy]}); the samples added. `offs`, `vcs`: offsets()'s answer."""
+    n = 0
+    inner = [(run.T[0] + SPARK_LOCAL_S, run.T[-1] - SPARK_LOCAL_S)
+             for run in cap.runs]
+    for p, _, _, off, r in offs:
+        if off is None or r is None or r < TRIM_MIN_R:
+            continue
+        pts = []
+        for t, f in vcs[p].get("003", ()):
+            try:
+                v = float(f[3].replace(",", "."))
+            except (ValueError, IndexError):
                 continue
-            pts = []
-            for t, f in vcs[p].get("003", ()):
-                try:
-                    v = float(f[3].replace(",", "."))
-                except (ValueError, IndexError):
+            tc = t + off
+            if (any(a <= tc <= b for a, b in inner)
+                    and (cap.oil.at(tc) or 0.0) >= cylscan.WARM_OIL_C
+                    and not cap.ac_between(tc - SPARK_LOCAL_S,
+                                           tc + SPARK_LOCAL_S)):
+                pts.append((tc, v))
+        ts = [t for t, _ in pts]
+        for t, v in pts:
+            lo = bisect.bisect_left(ts, t - SPARK_LOCAL_S)
+            hi = bisect.bisect_right(ts, t + SPARK_LOCAL_S)
+            base = cap.rpm.mean(t - SPARK_LOCAL_S, t + SPARK_LOCAL_S)
+            if hi - lo < 5 or base is None:
+                continue
+            dv = v - sum(x for _, x in pts[lo:hi]) / (hi - lo)
+            n += 1
+            for lag in SPARK_LAGS:
+                sp = cap.speed(t - lag)
+                if sp is None:
                     continue
-                tc = t + off
-                if (any(a <= tc <= b for a, b in inner)
-                        and (cap.oil.at(tc) or 0.0) >= cylscan.WARM_OIL_C
-                        and not cap.ac_between(tc - SPARK_LOCAL_S,
-                                               tc + SPARK_LOCAL_S)):
-                    pts.append((tc, v))
-            ts = [t for t, _ in pts]
-            for t, v in pts:
-                lo = bisect.bisect_left(ts, t - SPARK_LOCAL_S)
-                hi = bisect.bisect_right(ts, t + SPARK_LOCAL_S)
-                base = cap.rpm.mean(t - SPARK_LOCAL_S, t + SPARK_LOCAL_S)
-                if hi - lo < 5 or base is None:
-                    continue
-                dv = v - sum(x for _, x in pts[lo:hi]) / (hi - lo)
-                n += 1
-                for lag in SPARK_LAGS:
-                    sp = cap.speed(t - lag)
-                    if sp is None:
-                        continue
-                    ds = sp - base
-                    a = sums[lag]
-                    a[0] += 1
-                    a[1] += dv
-                    a[2] += ds
-                    a[3] += dv * dv
-                    a[4] += ds * ds
-                    a[5] += dv * ds
+                ds = sp - base
+                a = sums[lag]
+                a[0] += 1
+                a[1] += dv
+                a[2] += ds
+                a[3] += dv * dv
+                a[4] += ds * ds
+                a[5] += dv * ds
+    return n
+
+
+def spark_rows(sums):
+    """[(lag, r, degrees per rpm)] from spark_sums()'s sums."""
     out = []
     for lag in SPARK_LAGS:
         c, sx, sy, sxx, syy, sxy = sums[lag]
@@ -832,7 +845,7 @@ def spark(caps, vcds_dir=VCDS_DIR, logs=None):
         vy = syy / c - (sy / c) ** 2
         if vx > 0 and vy > 0:
             out.append((lag, cov / (vx * vy) ** 0.5, cov / vy))
-    return out, n
+    return out
 
 
 # --- per capture -----------------------------------------------------------------

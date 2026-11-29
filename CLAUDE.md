@@ -621,6 +621,20 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   into the scratchpad for the owner's page, whose *Válec po válci*
   figure is replaced with it. The old captures are not read again:
   `docs/engine-health/cylinders-share.csv` keeps their rows.
+- **Then, every time, the capture against every capture since 24/9**
+  (*the maintainer*, 29/11): its line in `tools/changecheck.py`'s
+  `LOGS`, `changecheck.py add` (with `--event-en` / `--event-cs` when
+  something was changed, `--until` where the end of the session changed
+  the car), `check NN` — **after a change with the `--expect` that
+  `plan.md` Part 2, *After a change*, wrote down before it** — reported
+  to him, the predicted figures first; `render` for
+  `docs/engine-health/captures.svg` and `render --lang cs` into the
+  scratchpad for the owner's page, whose *Před a po změnách* figure is
+  replaced with it. **A change is read on its prediction**; a figure
+  nobody predicted that leaves its range is only watched until a second
+  drive repeats it. **Every change on the car gets one captured drive by
+  `plan.md`'s protocol** (*Standing items*: the pulls, a 25-minute warm
+  stop).
 - **When Claude drives VCDS, it may only read**: measuring blocks, logging,
   reading the fault memory and saving it. **Nothing that writes to a control
   unit, ever** — no clearing, coding, adaptation, basic settings, output tests
@@ -673,6 +687,7 @@ python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the c
 python tools/swellscan.py --floors FILE...   # floor and swell: shares, the longest floor, grade, dips, weak strokes; a pooled line
 python tools/misfshare.py LOG...     # 014 at a standing idle, log by log: share, episodes, the longest silence
 python tools/dipshape.py FILE...     # one weak firing per dip or several
+python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+ KEY- KEY=]; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --svg OUT [--lang cs]
 python tools/vcds_log.py --faults FILE
 python tools/injscope.py cal --volts V | capture --label X --out-dir D | read FILE...   # the LHT00SU1 under sigrok (6r), Windows

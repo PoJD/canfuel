@@ -145,8 +145,9 @@ def rms(v):
 class Capture:
     """One `_z1` capture: cylscan's data, the other signals, the idle runs."""
 
-    def __init__(self, path):
-        frames = canlog.parse_file(path)
+    def __init__(self, path, frames=None):
+        if frames is None:
+            frames = canlog.parse_file(path)
         if not frames or frames[0].ts_ms is None:
             raise SystemExit(f"{path}: no adapter timestamps; only the _z1 "
                              "logs can be read for this")

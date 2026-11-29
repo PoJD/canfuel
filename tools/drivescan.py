@@ -177,10 +177,12 @@ GEAR_EDGES = (13.0, 19.0, 25.5, 32.0)
 
 # --- reading ----------------------------------------------------------------
 
-def read(path):
+def read(path, frames=None):
     """cylscan.read()'s dict with `b7`: 0x280 byte 7 for every sample of
-    `e`, and `e` as cylscan has it: (t, rpm, throttle, speed in 0.001 km/h)."""
-    frames = canlog.parse_file(path)
+    `e`, and `e` as cylscan has it: (t, rpm, throttle, speed in 0.001 km/h).
+    `frames`: the capture already parsed, for a caller that reads more."""
+    if frames is None:
+        frames = canlog.parse_file(path)
     data = cylscan.read(path, frames)
     data["b7"] = [f.data[7] for f in frames
                   if f.can_id == 0x280 and len(f.data) >= 8]

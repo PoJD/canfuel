@@ -243,7 +243,8 @@ the multimeter's black lead **on the battery's plus post**:
 **The owner's intention** (27/11, the date not set): the fuse holder on
 the battery (`1C0 937 549 A`), the main positive cable from the
 battery and the cable to the alternator renewed; 2c's readings (004
-and fuses 10, 29 and 32, the two loads) taken again after it.
+and fuses 10, 29 and 32, the two loads) taken again after it, and **a
+captured drive by the protocol** (Standing items, *After every change*).
 
 **8q. The timing belt renewed at a garage, 7/12** (*the owner's decision*,
 13/11; the date *the owner*, 16/11): the belt, its tensioner and idler, and the water pump.
@@ -254,8 +255,9 @@ and says how many teeth the camshaft sprocket's
 mark is off its mark, which way, and photographs both marks; the
 answer into the chat. Before the garage: **`54`'s warm stop** (17/11,
 after the gasket) is the one the belt is set against. After it: the
-fault memory read, 032/055 for 20 s, and a captured drive to a warm
-stop of ten minutes.
+fault memory read, 032/055 for 20 s, and **a captured drive by the
+protocol** (Standing items, *After every change*: the pulls, a warm stop
+of at least 25 minutes).
 **The alternator refurbished the same visit** (*the owner*, 27/11,
 agreed with the garage by phone): it comes off for the belt anyway and
 goes to the refurbisher next door; a new one only if it proves really
@@ -374,9 +376,10 @@ as another change.
    fault memory read.
 7. **032 and 055 for 20 s at the end of every drive for the next three
    or four days** (8f), the date and the kind of drive with each.
-8. **One drive in the first days with VCDS 014 001 003** (the usual
-   groups) **to a warm stop of about ten minutes**, the everyday state.
-   Nothing extra before the renewal (*the owner*, 28/11).
+8. **One captured drive in the first days, by the protocol**
+   (Standing items, *After every change*; *the owner*, 29/11: every
+   change read so). Nothing extra before the renewal (*the owner*,
+   28/11).
 
 **8e. The new rear probe when it comes** (*the owner*, 11/11, 12/11,
 24/11 and 25/11; `refuted.md` D13; **both probes' sockets renewed
@@ -413,10 +416,12 @@ the harness box. Then, cold, the ignition off, from below:
   with, whether either turns further at the effort they were
   tightened with. Which, and about how far, into the chat; nothing
   undone.
-- **Then a captured drive** (*the owner*, 28/11): the laptop session —
+- **Then a captured drive by the protocol** (*the owner*, 28/11 and
+  29/11; Standing items, *After every change*): the laptop session —
   the USBtin capture from before the ignition and VCDS 014 001 003,
-  the MFD out — to **a warm stop of at least ten minutes** in the
-  everyday state; **8ah at its end**.
+  the MFD out — with the pulls, to **a warm stop of at least 25
+  minutes** in the everyday state; **8ah at its end**, after the 25
+  minutes.
 
 **8ah. The air mass meter unplugged, at the end of 8e's warm stop**
 (*the owner*, 28/11), the capture and VCDS still running:
@@ -439,6 +444,19 @@ the bus does not show: how it felt and sounded.
 
 ## Standing items
 
+- **After every change on the car: one captured drive by the protocol**
+  (*the owner*, 29/11), the laptop session, the MFD out:
+  1. 032 and 055 for 20 s and the fault memory, cold, before the start.
+  2. The USBtin capture from before the ignition, **VCDS 014 001 003
+     throughout**.
+  3. A drive of at least 20 minutes to oil 90 °C, with a motorway
+     stretch and **three to five full-throttle pulls in 3rd or 4th** to
+     about 5,500 rpm, where it is safe.
+  4. **A warm stop of at least 25 minutes** in the everyday state, the
+     A/C off, the parking brake on, nothing touched.
+  5. 032 and 055 for 20 s and the fault memory at the end.
+  Where it can be had, a drive by the same protocol shortly before the
+  change.
 - **Every drive:**
   - Idle as the day brings it; minutes are fine, hours are not.
   - **Engine lamp flashing**: ease off at once, stop where safe, engine
@@ -1172,6 +1190,57 @@ the leak-down names the seat, S1 closes as *acceptable, cause known*
 it** (*general*, *reasoned*): a leaking exhaust seat can burn over time,
 so 014 climbing, P0303 stored without a cut, or the warm idle getting
 worse beyond its spread are read as a seat getting worse.
+
+## After a change — why, and how it is read
+
+**Every change on the car is read by every reading the tools make, not by
+`IdleHealth` alone** (*the owner*, 29/11). `tools/changecheck.py` measures
+the capture after the change — the idle, cylinder 3 and the others, the
+governor on the bus, VCDS at the warm standing idle, 032, the cold start,
+the drive off idle and the pulls, the temperatures; about sixty figures —
+into `docs/engine-health/captures.csv`, and sets each against the same
+figure of **every capture since 24/9** (*the owner's choice*, 29/11):
+the median, the range, the rank, and whether the new one lies below the
+range, above it or inside. `docs/engine-health/captures.svg` draws the
+twelve that read a change best, capture by capture, the changes marked.
+
+**Why the protocol is fixed**: a figure compares only with the same
+figure taken the same way. The 25 minutes because 3's first swell comes
+12–24 minutes into a warm stop (`open.md` S1, *The swell's shape*), so a
+shorter stop cannot show its swells; the pulls because the air a stroke
+at full throttle and the torque the acceleration needs are where a
+timing belt a tooth out would show (`open.md`, *The idle's candidates*,
+A2), and 003 is logged through them; 014 001 003 because they give 014's
+misfires, the lambda controller, the air, the advance and the spark's
+gain together. **One capture can show only a change larger than the
+spread between drives** (the warm grade 46–66 over November's single
+drives): anything smaller wants a second capture or the display's days.
+
+**Each change is predicted before it is made**, and the verdict is read
+on the prediction (`changecheck.py check NN --expect ...`): with some
+sixty figures, one or two fall outside their range on any drive by
+chance, so a figure nobody predicted is only to be watched, and counts
+when a second drive repeats it. *KEY+* and *KEY-* say which way a
+hypothesis moves it, *KEY=* that it should not move.
+
+- **8e, the new rear probe** (H11; the capture read only to 8ah's pull,
+  `add --until`): `--expect a032_idle_after+ grade= common= floor_d3=
+  misf014=` — the rear probe trims the front loop, so a better one may
+  take 032's idle cell towards zero (H11); the idle should not move.
+- **8ae, the meter's plug** (H23): `--expect air- a032_idle_after+
+  grade= floor_d3= common=` — a better contact reading less air, as
+  after 8y, and the idle cell nearer zero (`lambda-adaptation.md` M2);
+  nothing of 3 or the common part, one meter feeding all four.
+- **8q, the belt, the pump and the alternator** (A2, H22, S25): for the
+  belt a tooth out, `--expect common- grade- wot_mg+`, and 3's floor and
+  swells watched beside them; if the belt was right, nothing moves (H0
+  above it). The pump: the coolant's highest and lowest at the stop (the
+  fan's cycle). The alternator and the ribbed belt: b7 and the fuel at
+  idle (what the engine needs to turn its accessories), and 032's idle
+  cell (H22). Three changes at once are told apart only where a figure
+  belongs to one of them.
+- **8af's renewal, the fuse holder and the cables** (H22): `--expect
+  a032_idle_after+ grade= b7=`.
 
 ## Standing items — why
 
