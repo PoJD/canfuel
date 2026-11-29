@@ -2418,7 +2418,9 @@ with no load, 20–25 mV with every consumer on, brief jumps to 120 mV
 - **Changes after:** *not known:* the idle and the mixture — nothing was
   changed that could touch them.
 
-A new source of an oil leak, a hose at the sump the owner takes for the
-oil pump's, under some rubber pulled over it as a makeshift repair from
-before his ownership (`open.md` S28). Which line it is waits for a
-photograph; the garage may be asked at 8q.
+A new source of an oil leak: **the oil cooler's line**, from below at the
+sump forward to the cooler, under some rubber pulled over it as a
+makeshift repair from before his ownership (`open.md` S28; *this said
+"a hose the owner takes for the oil pump's; which line it is waits for a
+photograph" until he named it the same evening*). Not the crankcase
+ventilation, which was renewed; the garage may be asked at 8q.

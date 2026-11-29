@@ -159,11 +159,10 @@ cylinder*):
   refurbished alternator if it mends it).
 - **S28** oil leaking from a hose at the sump under an old makeshift
   repair (*owner*, 29/11; a full symptom at his request): the level 2 mm
-  under the top mark that day, about 0.2 l added; which line it is not
-  known until a photograph; a falling dipstick level no longer reads as
-  oil burnt alone (H18, `plan.md` 6i); the idle and the mixture touched
-  only if it is the breather's line (*reasoned*); asked of the garage at
-  8q.
+  under the top mark that day, about 0.2 l added; **the oil cooler's
+  line** (*owner*), so not the idle's or the mixture's; a falling
+  dipstick level no longer reads as oil burnt alone (H18, `plan.md` 6i);
+  asked of the garage at 8q.
 - **S26** a loud squeal from the engine bay now and then, like a
   bearing dragging, often when the A/C is switched on but not only,
   not tied to the drive (*owner*, 28/11; added at his request); the
@@ -2890,11 +2889,13 @@ leak, a hose at the sump that he takes for the oil pump's**, with **a
 makeshift repair from before his ownership — some rubber pulled over
 it**; he takes it for where the oil is being lost. **The same day the
 level was about 2 mm under the top mark**, and he topped up about 0.2 l
-(26/11 about 1 mm under it, `plan.md` 6i). **Which line it is, is not
-known**: no photograph yet. *General*, as far as known: the AQY's oil
-pump sits inside the sump, driven from the crank, so a hose outside at
-the sump is more likely a line of the crankcase ventilation (its oil
-return) or of the oil cooler than the pump's own.
+(26/11 about 1 mm under it, `plan.md` 6i). **The line is the oil
+cooler's** (*owner*, 29/11, off the car): it runs from below at the sump,
+from a part with an electrical connector, forward to the oil cooler; **not
+the crankcase ventilation**, which sits on top under the cover, at the oil
+separator, all of it renewed with its hoses (`vehicle-history.md`). *This
+said "which line it is, is not known; more likely the breather's return
+or the cooler's" until then.*
 
 **It changes what the dipstick says** (*reasoned*): until now a falling
 level was read as oil burnt, because the engine was taken not to leak
@@ -2902,18 +2903,16 @@ level was read as oil burnt, because the engine was taken not to leak
 leak and burning together**, so 6i's readings since 31/10 no longer
 weigh for H18 (oil past the stem seals) on their own.
 
-**It bears on the idle and the mixture only if the line is the
-breather's** (*reasoned*): a crankcase line that leaks lets air into
-the crankcase that the meter has not counted, which reaches the intake
-through the breather and leans the idle — the opposite sign to 032's
-negative idle cell (`lambda-adaptation.md`); and it is the breather's
-path that M1 (fuel from the oil) runs through. A leak on a pressure line
-(the cooler's) sheds oil only. **The owner expects no effect on the idle
-or the mixture**, the intake's vacuum not reaching that far (*owner*).
+**It bears on the idle and the mixture not at all** (*reasoned*, as
+the owner expected): a line of the oil's pressure circuit to the cooler
+sheds oil and admits no air, and the breather's path (M1 in
+`lambda-adaptation.md`) is elsewhere. Its weight is on the oil: the
+level, and the pressure at the bearings if it got worse.
 
-**Tests**: a photograph of the hose from below and of the rubber over
-it, to name the line; `plan.md` 8q, the garage asked to look at it on
-the lift; 6i's level read as before, now with the leak in mind.
+**Tests**: `plan.md` 8q, the garage asked to look at it on the lift
+(the line, the rubber over it, what renewing it takes); a photograph
+when the car is next up; 6i's level read as before, now with the leak in
+mind.
 
 ---
 
@@ -2984,8 +2983,8 @@ the idle); **S26** (added 28/11, the squeal from the accessory drive:
 no hypothesis here is of the belt or its pulleys, so — everywhere; its
 link is to S25, in *How the symptoms relate*); **S28** (added 29/11, the
 oil leak at a hose by the sump: none of these hypotheses makes an
-outside leak, so — everywhere; it bears on H18's evidence, the dipstick,
-and on M1 in `lambda-adaptation.md` only if the line is the breather's); S24 (G62's reading, a
+outside leak, so — everywhere; the oil cooler's line, it bears only on
+H18's evidence, the dipstick); S24 (G62's reading, a
 sensor's own fault no hypothesis here explained) was never a column and
 closed 12/11 (D12); S7 closed on 31/10 (D2)
 and its column went with it; the closed ones are in

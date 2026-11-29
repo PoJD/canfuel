@@ -74,9 +74,9 @@ reading (27/10, 155,024 km, at the top mark; 11/11 evening about
 1–2 mm under it; **26/11 about 1 mm under it, as the week before**
 (*the owner*; 156,868 km, the bus at the start of that day's captured
 drive); **29/11 about 2 mm under it, about 0.2 l added** (*the owner*;
-S28's leak found the same day); **a photograph of the leaking hose at the
-sump and of the rubber over it**, from below, when the car is next over
-a pit or up; **next about
+S28's leak at the oil cooler's line found the same day); **a photograph
+of the leaking line and of the rubber over it**, from below, when the
+car is next over a pit or up; **next about
 500 km after that**): the car on level ground
 and **at least 5 minutes standing**, the dipstick out, wiped, in, out,
 and **photographed**; the odometer into the chat. Any top-up: the litres and the odometer
@@ -285,9 +285,9 @@ the metal knock; warm, in neutral, the revs raised slowly to about
 back (the flex, the heat shields, hangers and brackets). What they
 found into the chat.
 **And the oil leak at the sump (S28)** (*the owner*, 29/11, if he
-mentions it there): on the lift, the hose at the sump with the old
-rubber over it — which line it is, where it leaks, and what it would
-take to renew it. What they found into the chat.
+mentions it there): on the lift, the oil cooler's line from the sump
+with the old rubber over it — where it leaks, and what it would take to
+renew it. What they found into the chat.
 **And the squeal (S26)** (*the owner*, 28/11): the garage told of a
 loud squeal now and then, often when the A/C comes on; **the ribbed
 belt** looked at when it comes off for the timing belt (glazed,
@@ -573,9 +573,9 @@ does not leak** (*owner*, 31/10, from right under it: the oil on the
 sump is the old cover-joint leak's, and what drips is the gearbox;
 `open.md`, *Other*), so a falling level was read as oil burnt — **until
 29/11**: a hose at the sump leaks under an old makeshift repair
-(`open.md` S28), so the level now falls by the leak and the burning
-together, and only a level steady once the leak is mended reads H18
-again. The photograph names the line. Five minutes standing and
+(`open.md` S28, the oil cooler's line), so the level now falls by the
+leak and the burning together, and only a level steady once the leak is
+mended reads H18 again. Five minutes standing and
 level ground because the stick reads the sump only once the oil has run
 back; the photograph because a millimetre is the stick's resolution.
 

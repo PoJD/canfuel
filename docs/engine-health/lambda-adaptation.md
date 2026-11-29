@@ -82,9 +82,8 @@ opportunity.
 
 ---
 
-**29/11**: an oil leak found at a hose by the sump (`open.md` S28); if it
-is the breather's line it touches M1's path and 8ag, if the oil
-cooler's, nothing here — a photograph decides.
+**29/11**: an oil leak found at the oil cooler's line by the sump
+(`open.md` S28, *owner*) — nothing here: not the breather's path.
 
 ## What 032 is, and how it learns
 
@@ -403,13 +402,10 @@ mends it in use: now and then a drive long enough to hold the oil hot
 for twenty minutes or more, and on winter short trips a shorter oil
 interval (*general*).
 
-**29/11, an oil leak at a hose by the sump** (`open.md` S28, *owner*):
-which line it is waits for a photograph. If it is the crankcase
-ventilation's, the breather's path that M1 runs through has a leak of
-its own: air in that the meter does not count would lean the idle, the
-opposite sign to the idle cell, and 8ag's reading would want the leak
-mended first (*reasoned*); if it is the oil cooler's, it does not touch
-M1. **No change to the ranking.**
+**29/11, an oil leak at the sump** (`open.md` S28): **the oil cooler's
+line** (*owner*), not the crankcase ventilation, which was renewed with
+its hoses — so it does not touch M1's path or 8ag. **No change to the
+ranking.**
 
 **Tests:** T1 the breather test (8ag); T2 032 read beside each day's driving
 (nothing new to do); T3 a long motorway drive's reading against a week
