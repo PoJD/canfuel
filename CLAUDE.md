@@ -546,7 +546,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   (`--groups 014 001 003 --out "C:/Users/Luboš/Downloads/<name> 14-1-3
   YY-MM-DD.CSV"`, in the background). One run does the session: fault memory
   before, the log (reconnecting into `-2`, `-3` … when the ECU drops), fault
-  memory after, then closes VCDS. He clicks nothing.
+  memory after, then closes VCDS. He clicks nothing. **On a drive after a
+  change the session follows `plan.md`'s protocol** (*Standing items*,
+  *After every change*) and **only times it, unasked**: says when the oil
+  reaches 90 °C that the pulls are due, and from the bus when the warm
+  stop has run its 25 minutes — no reading of the figures there.
 - **A laptop session ends fast and does no desk work** (*the maintainer*,
   12/11 night, after waiting nearly ten minutes at the laptop). On the
   laptop Claude **only runs the tools and gets the recordings to GitHub**:
@@ -570,8 +574,12 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   cloud session that finds a capture pushed and unread does the rest
   unasked**: `FILTERED` in `tools/test_canlog.py`, the row in
   `test/fixtures/README.md`, the count in `tools/test_coastscan.py`, any
-  test the capture breaks, then the lamp, the cylinders, the reading and
-  the currency pass (below).
+  test the capture breaks, then the lamp, the cylinders, the cylinder
+  figure, **the capture against every capture since 24/9
+  (`changecheck.py`)**, the reading and the currency pass (below) — all
+  of it **in the cloud, never on the laptop unless he says so**
+  (*the maintainer*, 29/11), and never waiting to be asked: he does not
+  mention it at a repair or a capture.
 - **A queue crawls, it seldom stands** (*the maintainer*, 12/11 night; `50`:
   23 standing idles of 10–58 s in an hour). **On a captured drive Claude
   may ask for one stop of about five minutes** — he pulls in at a petrol
@@ -634,7 +642,13 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   nobody predicted that leaves its range is only watched until a second
   drive repeats it. **Every change on the car gets one captured drive by
   `plan.md`'s protocol** (*Standing items*: the pulls, a 25-minute warm
-  stop).
+  stop). **A change is predicted before it is made, unasked**: whenever a
+  change enters `plan.md` — or he reports one done that had none — its
+  `--expect` and why go into Part 2, *After a change*, in the same commit,
+  and its Part 1 step ends in a captured drive by the protocol; a change
+  he made on his own is read on what the hypotheses it touches predict,
+  written down before the capture is read. The `--event-en` / `--event-cs`
+  of the first capture after it name the change, from `idle-log.md`.
 - **When Claude drives VCDS, it may only read**: measuring blocks, logging,
   reading the fault memory and saving it. **Nothing that writes to a control
   unit, ever** — no clearing, coding, adaptation, basic settings, output tests
