@@ -50,6 +50,26 @@ rows in the TRI file, nothing more:
 Worth doing only if those questions are still open after the timing belt
 (`docs/engine-health/plan.md`, 8q).
 
+## Proposed, firmware only
+
+- **A ring of the last drives' summaries in EEPROM, read out over CAN**
+  (*the owner*, 29/11/2026, proposed by Claude; not started). 0x606/0x607
+  keep this drive and the one before; the owner photographs the display
+  after each drive so that `tools/displaylog.py` can compare drives before
+  and after a change on the car (`docs/engine-health/plan.md`, *After a
+  change*). Kept on the converter instead: about thirty drives' records
+  (warm idle minutes, health, misfires, the weakest cylinder and its
+  deficit, a drive counter), written once at a drive's end, and sent on a
+  request frame from the USBtin, so that the laptop collects them now and
+  then and no photograph is needed. What it would take: the EEPROM's map
+  (`persist.h`: the ring at 0..767 and the drive record's two slots from
+  768 leave little room — the record shrunk or the ring shortened, by
+  decision), the endurance arithmetic of one more write a drive (D120),
+  a frame the converter answers (it transmits only on its own schedule
+  now, `main.c`), a dump tool, and the coupling of any new frame to
+  `mfd15` (`frames.md`). Worth it only if the photographs prove too
+  laborious.
+
 ## Proposed, needing a new board
 
 - **The crank and cam sensors (G28, G40) read directly.** The way the ECU
