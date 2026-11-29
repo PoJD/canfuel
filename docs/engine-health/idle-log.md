@@ -82,8 +82,9 @@ random moments**: zero is "no different from any other moment".
    every cylinder alike, a stroke three or four after a strong one is
    weaker (the bottom panel: k = −4 high, then the weak one); a weak stroke
    on 3 is four times as likely after its own stroke a cycle before was
-   strong. By every sign the ECU's spark, not cylinder 3's own; 3 is the
-   one that fails because it sits nearest its edge.
+   strong. The ECU's spark — 003's advance follows engine speed at about
+   −0.2° per rpm — not cylinder 3's own; 3 is the one that fails because
+   it sits nearest its edge.
 3. **The catch**: +1° of advance and the next strokes stronger within
    0.3 s; the air does not answer a single stroke.
 

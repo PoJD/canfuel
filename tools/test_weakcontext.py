@@ -134,5 +134,22 @@ class RealStopTest(unittest.TestCase):
         self.assertAlmostEqual(w.coarse_align(self.cap, rpm), 304.75, delta=0.2)
 
 
+class SparkTest(unittest.TestCase):
+    """`50`'s queue and last stop, 003 read alone: the advance follows
+    engine speed at once, a degree for a few rpm."""
+
+    def test_spark_follows_speed(self):
+        cap = w.Capture(os.path.join(FIXTURES, "50_queue_drive_z1.txt"))
+        rows, n = w.spark([cap], logs=("vcds-step6q-B-003.csv",
+                                       "vcds-step6q-stop-003.csv"))
+        self.assertGreater(n, 500)
+        best = min(rows, key=lambda x: x[1])
+        self.assertLess(best[1], -0.5)
+        self.assertLessEqual(abs(best[0]), 0.1)
+        self.assertLess(best[2], -0.1)
+        far = [r for lag, r, _ in rows if abs(lag) >= 0.5]
+        self.assertTrue(all(abs(r) < 0.2 for r in far))
+
+
 if __name__ == "__main__":
     unittest.main()

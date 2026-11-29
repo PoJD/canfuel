@@ -99,8 +99,8 @@ cylinder*):
   before. In the 0.1–0.2 s before, the engine runs a little fast and the
   ECU takes torque away (the "1 % less injection" of 10/10), and on
   every cylinder a stroke three or four after a strong one is weaker —
-  by every sign the ECU's spark, and not 3's own; 3 is the one that
-  fails. It catches the
+  the ECU's spark (003's advance follows engine speed at −0.2° per rpm),
+  not 3's own; 3 is the one that fails. It catches the
   weak stroke at once (+1° of advance, speed back within 0.3 s).
 - **Not the swell's cause**, measured: 3's air or fuel as a quantity,
   its spark, the supply voltage, the old probes, the purge's phases
@@ -621,8 +621,9 @@ load (1,133). The figure, `weakcontext.py --svg`:
   less injection" of 10/10** (*What comes before a dip*, above): the
   governor answering a small overshoot within the cycle, not a cause
   seconds ahead. The advance in the bin before, −0.15 ± 0.16° on 3's
-  and −0.4 ± 0.18° on the others', has the sign and is below what VCDS
-  can resolve.
+  and −0.4 ± 0.18° on the others', has the sign the spark's gain below
+  gives for that bin's mean speed, and is below what VCDS resolves round
+  single strokes.
 - **The stroke after a strong one is weaker — on every cylinder**
   (`--coupling`). Each stroke's residual against the one k strokes
   before correlates −0.16 to −0.33 at k = 3 and 4 on all four alike (on
@@ -632,13 +633,18 @@ load (1,133). The figure, `weakcontext.py --svg`:
   strongest fifth as after the weakest fifth** (2.5 % against 0.6 %; on
   the others 0.62 against 0.13) — more after the strongest fifth than
   after the weakest two fifths in all 25 captures with enough weak
-  strokes to read (1.1–6.6 % against 0.35–1.9 %). *Reasoned*: the
-  overshoot's answer three or four strokes later, the time the ECU's
-  spark takes (*general*: an idle governor's fast path is the advance;
-  the same spark is seen +1° after a weak stroke, below) — a ringing of
-  the crank or the way 0x280 is computed is not excluded, the overrun's
-  steps being too much the deceleration's to read for it. Either way
-  **it is not 3's own**: the four cylinders have it alike. 3 is the one that fails because it sits
+  strokes to read (1.1–6.6 % against 0.35–1.9 %). **It is the
+  ECU's spark, measured** (`--spark`, the owner's question whether 003
+  read alone at 8e would show it — it would not, a few minutes giving
+  some twenty weak strokes; every 003 log beside a warm standing idle
+  does): **the advance follows engine speed at once, −0.20° per rpm**
+  (9,377 samples, r −0.72 at no lag, −0.47 at 0.1 s either side,
+  nothing beyond half a second). So the last cycle's 2.8 rpm takes about
+  half a degree away and the weak stroke's −9 rpm gives back nearly two
+  — the overshoot's answer three or four strokes later (a ringing of the
+  crank or of 0x280's own computation is not excluded as a part, the
+  overrun's steps being too much the deceleration's to read for it).
+  **It is not 3's own**: the four cylinders have it alike. 3 is the one that fails because it sits
   nearest its edge — as 17/11 has it, 3 gaining more than the others
   from the governor's spark (*The advance, the cold fast idle, a warm
   engine-off and a coast-down*).

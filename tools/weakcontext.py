@@ -72,6 +72,14 @@ mean is printed beside, for the drift every moment shares.
     of weak strokes on 3 and on the others by the quintile of the same
     cylinder's residual one cycle before.
 
+``--spark``
+    The governor's spark, from every 003 sample at a warm, A/C-off
+    standing idle in the logs `SESSIONS` lists (not only round weak
+    strokes): the advance less its mean over `SPARK_LOCAL_S` either side,
+    against engine speed averaged over one cycle at `SPARK_LAGS` before
+    the sample, less its own mean -- the correlation and the slope, degrees
+    per rpm. How much spark the ECU takes for a stroke's overshoot.
+
 How a log is set against its capture (`offsets`)
 ------------------------------------------------
 
@@ -94,6 +102,7 @@ not used.
     python weakcontext.py --vcds FILE [FILE ...]
     python weakcontext.py --split CHANNEL FILE [FILE ...]
     python weakcontext.py --coupling FILE [FILE ...]
+    python weakcontext.py --spark FILE [FILE ...]
     python weakcontext.py --offsets FILE [FILE ...]
     python weakcontext.py --svg OUT [--lang cs] FILE [FILE ...]
 """
@@ -148,6 +157,10 @@ VCDS_BIN_S = 0.3
 TRIM_S = 4.0
 TRIM_STEP_S = 0.05
 TRIM_MIN_R = 0.4
+#: --spark: the lags read (engine speed this long before the sample), and
+#: the window either side that the advance and the speed are taken from.
+SPARK_LAGS = tuple(round(-0.6 + 0.05 * i, 2) for i in range(25))
+SPARK_LOCAL_S = 5.0
 #: --split: the windows, seconds from the weak stroke.
 SPLIT_WINDOWS = ((-6.0, -3.0), (-3.0, -1.5), (-1.5, -0.5), (-0.5, -0.05),
                  (0.0, 0.5), (0.5, 1.5), (1.5, 4.0))
@@ -759,6 +772,69 @@ def vcds_profiles(caps, vcds_dir=VCDS_DIR):
     return acc, used
 
 
+def spark(caps, vcds_dir=VCDS_DIR, logs=None):
+    """([(lag, r, degrees per rpm)], samples): group 003's advance against
+    engine speed `lag` seconds before it, at a warm, A/C-off standing idle.
+    `logs` narrows SESSIONS' logs to these names (a test)."""
+    sums = {lag: [0, 0.0, 0.0, 0.0, 0.0, 0.0] for lag in SPARK_LAGS}
+    n = 0
+    for cap in caps:
+        names = [x for x in SESSIONS.get(cap.name, ())
+                 if logs is None or x in logs]
+        if not names:
+            continue
+        offs, vcs = offsets(cap, [os.path.join(vcds_dir, x) for x in names])
+        inner = [(run.T[0] + SPARK_LOCAL_S, run.T[-1] - SPARK_LOCAL_S)
+                 for run in cap.runs]
+        for p, _, _, off, r in offs:
+            if off is None or r is None or r < TRIM_MIN_R:
+                continue
+            pts = []
+            for t, f in vcs[p].get("003", ()):
+                try:
+                    v = float(f[3].replace(",", "."))
+                except (ValueError, IndexError):
+                    continue
+                tc = t + off
+                if (any(a <= tc <= b for a, b in inner)
+                        and (cap.oil.at(tc) or 0.0) >= cylscan.WARM_OIL_C
+                        and not cap.ac_between(tc - SPARK_LOCAL_S,
+                                               tc + SPARK_LOCAL_S)):
+                    pts.append((tc, v))
+            ts = [t for t, _ in pts]
+            for t, v in pts:
+                lo = bisect.bisect_left(ts, t - SPARK_LOCAL_S)
+                hi = bisect.bisect_right(ts, t + SPARK_LOCAL_S)
+                base = cap.rpm.mean(t - SPARK_LOCAL_S, t + SPARK_LOCAL_S)
+                if hi - lo < 5 or base is None:
+                    continue
+                dv = v - sum(x for _, x in pts[lo:hi]) / (hi - lo)
+                n += 1
+                for lag in SPARK_LAGS:
+                    sp = cap.speed(t - lag)
+                    if sp is None:
+                        continue
+                    ds = sp - base
+                    a = sums[lag]
+                    a[0] += 1
+                    a[1] += dv
+                    a[2] += ds
+                    a[3] += dv * dv
+                    a[4] += ds * ds
+                    a[5] += dv * ds
+    out = []
+    for lag in SPARK_LAGS:
+        c, sx, sy, sxx, syy, sxy = sums[lag]
+        if c < 30:
+            continue
+        cov = sxy / c - (sx / c) * (sy / c)
+        vx = sxx / c - (sx / c) ** 2
+        vy = syy / c - (sy / c) ** 2
+        if vx > 0 and vy > 0:
+            out.append((lag, cov / (vx * vy) ** 0.5, cov / vy))
+    return out, n
+
+
 # --- per capture -----------------------------------------------------------------
 
 def split(caps, channel):
@@ -1121,6 +1197,7 @@ def main(argv=None):
     g.add_argument("--vcds", action="store_true")
     g.add_argument("--offsets", action="store_true")
     g.add_argument("--coupling", action="store_true")
+    g.add_argument("--spark", action="store_true")
     g.add_argument("--split", metavar="CHANNEL", choices=BUS)
     g.add_argument("--svg", metavar="OUT", help="the figure: bus, VCDS and "
                    "the strokes one by one, every capture given")
@@ -1134,6 +1211,13 @@ def main(argv=None):
         print_strokes(stroke_profiles(caps))
     elif args.coupling:
         print_coupling(*coupling(caps))
+    elif args.spark:
+        rows, n = spark(caps)
+        print(f"{n} samples of 003's advance at a warm standing idle, each "
+              "against engine speed lag s before it")
+        print("    lag s       r   deg per rpm")
+        for lag, r, slope in rows:
+            print(f"  {lag:+7.2f}  {r:+6.3f}  {slope:+8.4f}")
     elif args.svg:
         names = sorted(c.name for c in caps if c.weak())
         fig = render_svg(bus_profiles(caps), stroke_profiles(caps),
