@@ -54,6 +54,43 @@ four hundred of them, read off the CAN bus (`open.md` S1).
 
 **The ECU regulates correctly; the engine has lost the margin** to absorb a
 charge one per cent smaller than usual. Where it went is the open question.
+*Read again 29/11 with every stroke on its cylinder (the next picture): the
+creep and the trim of step 1 are the last engine cycle, 0.1–0.2 s, and
+nothing moves in the seconds before it.*
+
+## Around a weak stroke, in one picture
+
+![Around a weak stroke](weak-stroke-context.svg)
+
+*Added 29/11/2026, at the owner's request; drawn by
+`tools/weakcontext.py --svg`.* The source is `open.md` S1, *Around a weak
+stroke, by cylinder*.
+The owner's question: with every stroke named, what do the bus and VCDS
+show in the seconds before and after a weak stroke — and how far ahead does
+anything move? Each line is the mean of 2,321 weak strokes on cylinder 3
+(red) or 1,448 on 1, 4 and 2 (blue), warm standing idle, `19`–`55`, **less
+random moments**: zero is "no different from any other moment".
+
+1. **Six seconds to half a second before: nothing moves.** Cylinder 3 does
+   not weaken ahead of its weak stroke, and the air, the throttle, the idle
+   regulator, the lambda controller and the advance hold still. Only a
+   background: the charge a few tenths of a per cent smaller — after the
+   stroke as much as before, so a state the weak strokes come in, not a
+   warning.
+2. **The last cycle**: the engine runs about 3 rpm fast, and the ECU takes
+   torque and half a per cent of fuel away — the "one per cent" above. On
+   every cylinder alike, a stroke three or four after a strong one is
+   weaker (the bottom panel: k = −4 high, then the weak one); a weak stroke
+   on 3 is four times as likely after its own stroke a cycle before was
+   strong. By every sign the ECU's spark, not cylinder 3's own; 3 is the
+   one that fails because it sits nearest its edge.
+3. **The catch**: +1° of advance and the next strokes stronger within
+   0.3 s; the air does not answer a single stroke.
+
+**So what makes 3 the weak one does not change in the seconds before each
+weak stroke**; it is read in 3's floor and swell, over minutes. The red
+and blue lines lie on each other: whatever tips a weak stroke tips any
+cylinder's, and 3 has three in five of them.
 
 ## What the idle is made of, in one picture
 
