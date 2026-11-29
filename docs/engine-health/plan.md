@@ -1201,7 +1201,8 @@ the drive off idle and the pulls, the temperatures; about sixty figures —
 into `docs/engine-health/captures.csv`, and sets each against the same
 figure of **every capture since 24/9** (*the owner's choice*, 29/11):
 the median, the range, the rank, and whether the new one lies below the
-range, above it or inside. `docs/engine-health/captures.svg` draws the
+range, above it or inside — and of the captures before the last change
+(below). `docs/engine-health/captures.svg` draws the
 twelve that read a change best, capture by capture, the changes marked.
 
 **Why the protocol is fixed**: a figure compares only with the same
@@ -1216,31 +1217,50 @@ gain together. **One capture can show only a change larger than the
 spread between drives** (the warm grade 46–66 over November's single
 drives): anything smaller wants a second capture or the display's days.
 
-**Each change is predicted before it is made**, and the verdict is read
-on the prediction (`changecheck.py check NN --expect ...`): with some
-sixty figures, one or two fall outside their range on any drive by
-chance, so a figure nobody predicted is only to be watched, and counts
-when a second drive repeats it. *KEY+* and *KEY-* say which way a
-hypothesis moves it, *KEY=* that it should not move.
+**Two comparisons, and why the second decides** (*the owner*, 29/11):
+each figure is set against every capture since 24/9 (the range and the
+rank, the owner's choice) **and against the captures before the last
+change, in its own drive-to-drive noise** — the spread between captures
+one after the other with no change between them. The first keeps the
+whole history in view; but its range holds the old meter, the provider's
+gas and the vacuum gauge, so most figures can never leave it (the grade
+29–113). The second is what one capture can show: a figure that lies two
+of its noise or more from the captures before the change has moved.
+**The circumstances are figures too** — the stop's length, the high revs
+before it, the oil, the tank, whether 032 began at zero — so a capture
+that differs in them is seen to; and **the longest stop is read in two
+fixed phases**, minutes 2–10 and 10–25, the same every time under the
+protocol.
 
-- **8e, the new rear probe** (H11; the capture read only to 8ah's pull,
-  `add --until`): `--expect a032_idle_after+ grade= common= floor_d3=
-  misf014=` — the rear probe trims the front loop, so a better one may
-  take 032's idle cell towards zero (H11); the idle should not move.
-- **8ae, the meter's plug** (H23): `--expect air- a032_idle_after+
-  grade= floor_d3= common=` — a better contact reading less air, as
-  after 8y, and the idle cell nearer zero (`lambda-adaptation.md` M2);
-  nothing of 3 or the common part, one meter feeding all four.
-- **8q, the belt, the pump and the alternator** (A2, H22, S25): for the
-  belt a tooth out, `--expect common- grade- wot_mg+`, and 3's floor and
-  swells watched beside them; if the belt was right, nothing moves (H0
-  above it). The pump: the coolant's highest and lowest at the stop (the
-  fan's cycle). The alternator and the ribbed belt: b7 and the fuel at
-  idle (what the engine needs to turn its accessories), and 032's idle
-  cell (H22). Three changes at once are told apart only where a figure
-  belongs to one of them.
-- **8af's renewal, the fuse holder and the cables** (H22): `--expect
-  a032_idle_after+ grade= b7=`.
+**Each change is predicted before it is made**, and the verdict is read
+on the prediction (`changecheck.py check NN --expect ... --record
+CHANGE`): with some seventy figures, one or two shift by chance on any
+drive, so a figure nobody predicted is only to be watched, and counts
+when a second drive repeats it. *KEY+* and *KEY-* say which way a
+hypothesis moves it, *KEY=* that it should not move, and *@H* which
+hypothesis says so; each outcome — as predicted, against, not shown —
+is kept in `docs/engine-health/predictions.csv`, and `changecheck.py
+score` gives each hypothesis's record, read when the ranking is.
+
+- **8e, the new rear probe** (the capture read only to 8ah's pull,
+  `add --until`): `--expect a032_idle_after+@H11 grade=@H11
+  common=@H11 floor_d3=@H11 misf014=@H11` — the rear probe trims the
+  front loop, so a better one may take 032's idle cell towards zero
+  (H11); the idle should not move.
+- **8ae, the meter's plug**: `--expect air-@H23 a032_idle_after+@H23
+  grade=@H23 floor_d3=@H23 common=@H23` — a better contact reading less
+  air, as after 8y, and the idle cell nearer zero (`lambda-adaptation.md`
+  M2); nothing of 3 or the common part, one meter feeding all four.
+- **8q, the belt, the pump and the alternator**: for the belt a tooth out,
+  `--expect common-@A2 grade-@A2 wot_mg+@A2`, and 3's floor and swells
+  watched beside them; if the belt was right, nothing moves
+  (`common=@H0 grade=@H0`, H0 above it). The pump: the coolant's highest
+  and lowest at the stop (the fan's cycle). The alternator and the
+  ribbed belt: b7 and the fuel at idle (what the engine needs to turn its
+  accessories), and `a032_idle_after+@H22`. Three changes at once are
+  told apart only where a figure belongs to one of them.
+- **8af's renewal, the fuse holder and the cables**: `--expect
+  a032_idle_after+@H22 grade=@H22 b7=@H22`.
 
 ## Standing items — why
 

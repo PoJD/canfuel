@@ -9,30 +9,53 @@ mostly by `IdleHealth` alone; from now on every capture after a change is
 run through every reading the tools make, and each figure is set against
 the same figure of **every capture since 24/9** (the owner's choice).
 
-Three commands
---------------
+Four commands
+-------------
 
-``add CAPTURE [--event-en .. --event-cs ..]``
+``add CAPTURE [--event-en .. --event-cs ..] [--until S]``
     Measure one capture (`measure`) and put its row into `DATA`
     (docs/engine-health/captures.csv), replacing an older row of the same
     capture. Old captures are not read again: the file keeps them. The
     capture's VCDS logs are the files `LOGS` names for it in
-    test/fixtures/vcds; a new capture gets its entry there first.
-``check CAPTURE [--expect KEY+ KEY- ...]``
-    The capture's row against every earlier row that has the figure: the
-    median, the range, how many, the new one's rank, and a verdict --
-    below the range, above it, or inside. ``--expect`` names what the
-    change was predicted to move and which way (plan.md writes it down
-    before the change; ``KEY=`` for a figure predicted not to move);
-    those are printed first and judged; anything else
-    outside the range is only to be watched -- with fifty figures one or
-    two fall outside by chance on any drive.
+    test/fixtures/vcds; a new capture gets its entry there first. The
+    event names the change the capture is the first after.
+``check CAPTURE [--expect KEY+ KEY-@HYP KEY= ...] [--hyp H] [--record CHANGE]``
+    Each figure two ways. **Against every earlier capture since 24/9**
+    (the owner's choice): the median, the range, the rank, and whether the
+    new one lies below the range, above it or inside. **Against the
+    captures before the last change** (`recent`): their mean, and the
+    shift in the figure's own drive-to-drive noise (`noise`, the spread
+    between captures one after the other with no change between) -- the
+    range of everything since 24/9 holds the old meter and the provider's
+    gas, so for most figures it is too wide to leave; the shift is what a
+    single capture can show. ``--expect`` names what the change was
+    predicted to move (plan.md writes it down before the change): KEY+,
+    KEY-, or KEY= for a figure that should not move, each with the
+    hypothesis behind it after an @ (or ``--hyp`` for all); they are
+    printed first and judged on the shift (`outcome`: as predicted,
+    against, not shown). Anything else that shifts by `Z_MOVED` is only to
+    be watched -- with some seventy figures one or two do so by chance on
+    any drive. ``--record`` keeps the predictions and their outcome in
+    `PREDICTIONS` (docs/engine-health/predictions.csv).
+``score``
+    Each hypothesis's record of predictions: as predicted, against, not
+    shown.
 ``render [--lang cs] [--out FILE]``
     The figure (docs/engine-health/captures.svg): the figures that read a
     change best, capture by capture, the events under the axis.
 
 What a row holds (`METRICS`)
 ----------------------------
+
+**The circumstances**, so that a capture is read beside those like it:
+the minutes of warm standing idle and the longest stop, the seconds of
+high revs before it, the oil, the tank's level (0x320 b2, masked), whether
+032 began at zero (adaptations fresh), and the session's date from its
+VCDS logs' headers.
+
+**The longest stop phase by phase**: minutes 2-10 (`EARLY_S`, 3's floor
+as a rule) and 10-25 (`LATE_S`, where its swells come) -- the protocol's
+25-minute stop read the same way every time.
 
 **The idle**, over every warm (oil `IDLE_OIL_C` and over), A/C-off,
 standing window of `swellscan.WINDOW_S` (`swellscan.floors`): the grade
@@ -72,13 +95,15 @@ A figure the capture cannot give (no 003 logged, no stop long enough, no
 pull) is left empty and compared with nothing.
 
     python changecheck.py add test/fixtures/56_..._z1.txt --event-en "8e rear probe" --event-cs "8e zadní sonda"
-    python changecheck.py check 56 --expect a032_idle_after+ rear_probe+
+    python changecheck.py check 56 --expect a032_idle_after+@H11 grade=@H11 --record "8e rear probe"
+    python changecheck.py score
     python changecheck.py render --lang cs --out /tmp/zmeny.svg
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import io
 import math
 import os
@@ -121,6 +146,8 @@ WOT_RPM = (3000.0, 4500.0)
 #: of town driving.
 LIGHT_BAND = "1600-2100, b7 10-27"
 LOAD_BAND = "1600-2100, b7 55-70"
+#: 032's first reading counts as "before" only this long before its last.
+A032_SPAN_S = 600.0
 #: VCDS samples this close to an injector cut are not read.
 CUT_CLEAR_S = 5.0
 #: 014 counts one misfire as this many at idle (misfshare.WEIGHT).
@@ -152,10 +179,14 @@ FIRST = 19
 #: (key, English, Czech, unit, which way is better: -1 lower, +1 higher,
 #: 0 neither, digits). The order is the order printed.
 METRICS = (
-    ("--", "The idle, warm, standing, A/C off", "Volnoběh, teplý, stání, bez klimatizace"),
-    ("idle_min", "minutes of it", "minut", "min", 0, 1),
+    ("--", "Circumstances", "Okolnosti"),
+    ("idle_min", "minutes of warm standing idle", "minut teplého stání", "min", 0, 1),
     ("stop_min", "the longest stop", "nejdelší stání", "min", 0, 1),
     ("high_s", "s above 4,000 rpm in 15 min before it", "s nad 4 000 ot. 15 min před ním", "s", 0, 0),
+    ("oil_idle", "oil at the warm idle", "olej na teplém stání", "C", 0, 0),
+    ("tank", "fuel in the tank at the stop", "palivo v nádrži na stání", "l", 0, 0),
+    ("adapt_fresh", "032 at zero at the start (adaptations fresh)", "032 na nule na začátku (čerstvé adaptace)", "", 0, 0),
+    ("--", "The idle, warm, standing, A/C off", "Volnoběh, teplý, stání, bez klimatizace"),
     ("grade", "grade (IdleHealth scale)", "známka (stupnice IdleHealth)", "", -1, 0),
     ("floor_grade", "grade on 3's floor", "známka na dně trojky", "", -1, 0),
     ("swell_grade", "grade in 3's swells", "známka ve vlnách trojky", "", -1, 0),
@@ -164,6 +195,14 @@ METRICS = (
     ("misf606", "0x606 misfires a minute", "0x606 výpadky za minutu", "/min", -1, 1),
     ("common", "common part", "společná část", "rpm rms", -1, 2),
     ("dips", "dips a minute", "propady za minutu", "/min", -1, 1),
+    ("--", "The longest stop, minutes 2-10 and 10-25", "Nejdelší stání, minuty 2–10 a 10–25"),
+    ("grade_e", "grade, minutes 2-10", "známka, minuty 2–10", "", -1, 0),
+    ("d3_e", "3's level, minutes 2-10", "úroveň trojky, minuty 2–10", "%", 1, 1),
+    ("common_e", "common part, minutes 2-10", "společná část, minuty 2–10", "rpm rms", -1, 2),
+    ("weak3_e", "3's weak strokes per 1000, minutes 2-10", "slabé takty trojky na 1000, minuty 2–10", "", -1, 1),
+    ("grade_l", "grade, minutes 10-25", "známka, minuty 10–25", "", -1, 0),
+    ("d3_l", "3's level, minutes 10-25", "úroveň trojky, minuty 10–25", "%", 1, 1),
+    ("swell_l", "time in 3's swells, minutes 10-25", "čas ve vlnách, minuty 10–25", "%", -1, 0),
     ("--", "Cylinder 3 and the others", "Trojka a ostatní"),
     ("floor_share", "time on 3's floor", "čas na dně trojky", "%", 1, 0),
     ("swell_share", "time in 3's swells", "čas ve vlnách", "%", -1, 0),
@@ -225,8 +264,17 @@ METRICS = (
     ("oil_max", "oil, highest", "olej, nejvýš", "C", 0, 0),
 )
 KEYS = tuple(m[0] for m in METRICS if m[0] != "--")
+#: The circumstances: read beside the rest, never flagged as a move.
+CIRCUMSTANCES = ("idle_min", "stop_min", "high_s", "oil_idle", "tank",
+                 "adapt_fresh", "pulls")
 SPEC = {m[0]: m for m in METRICS if m[0] != "--"}
-FIELDS = ("cap",) + KEYS + ("event_en", "event_cs")
+FIELDS = ("cap", "date") + KEYS + ("event_en", "event_cs")
+#: The phases of the longest stop, seconds into it: the floor's minutes
+#: and the swells' (the protocol's stop is 25 minutes), and the share of
+#: a phase's windows that must be read for it to count.
+EARLY_S = (120.0, 600.0)
+LATE_S = (600.0, 1500.0)
+PHASE_READ = 0.5
 
 
 # --- measuring one capture ----------------------------------------------------
@@ -298,10 +346,19 @@ def idle_part(scap):
     if swell_min:
         out["swells_h"] = 60.0 * swells / swell_min
         out["swell_depth"] = _mean(depths)
+    oils = [r["oil"] for rows_ in fr for r in rows_ if r is not None
+            and r["oil"] == r["oil"]]
+    if oils:
+        out["oil_idle"] = _mean(oils)
     if stops:
         n, read, warm = max(stops, key=lambda s: s[0])
         out["stop_min"] = n * swellscan.WINDOW_S / 60.0
         out["high_s"] = read[0]["high"]
+        out.update(phases(read))
+        tank = [v & 0x7F for t, v in scap.sig["tank"]
+                if read[0]["t"] <= t <= read[-1]["t"] + swellscan.WINDOW_S]
+        if tank:
+            out["tank"] = statistics.median(tank)
         if n * swellscan.WINDOW_S / 60.0 >= SWELL_STOP_MIN:
             first = next((r for r in read if swellscan.is_swell(r)), None)
             # no swell in the stop: the stop's length, a floor at least that long
@@ -321,6 +378,26 @@ def idle_part(scap):
                 and r["fuel"] == r["fuel"]]
         if fuel:
             out["fuel_lh"] = _mean(fuel) * UL_S_TO_LH
+    return out
+
+
+def phases(read):
+    """The longest stop's warm windows, minutes 2-10 and 10-25 (`EARLY_S`,
+    `LATE_S`): each phase counted where `PHASE_READ` of its windows read."""
+    out = {}
+    for (a, b), keys in ((EARLY_S, "e"), (LATE_S, "l")):
+        part = [r for r in read if a <= r["into"] < b]
+        if len(part) < PHASE_READ * (b - a) / swellscan.WINDOW_S:
+            continue
+        out[f"grade_{keys}"] = _mean([r["grade"] for r in part
+                                      if r["grade"] == r["grade"]])
+        out[f"d3_{keys}"] = _mean([r["d3"] for r in part])
+        if keys == "e":
+            out["common_e"] = _mean([r["common"] for r in part
+                                     if r["common"] == r["common"]])
+            out["weak3_e"] = swellscan.weak_per_1000(part)
+        else:
+            out["swell_l"] = 100.0 * sum(1 for r in part if swellscan.is_swell(r)) / len(part)
     return out
 
 
@@ -480,8 +557,11 @@ def vcds_part(wcap, logs):
                 a032.append((h + t, a, b))
     if a032:
         a032.sort()
-        out["a032_idle_before"], out["a032_part_before"] = a032[0][1:]
         out["a032_idle_after"], out["a032_part_after"] = a032[-1][1:]
+        # one reading, or readings close together, is the session's last,
+        # not a reading before it
+        if a032[-1][0] - a032[0][0] >= A032_SPAN_S:
+            out["a032_idle_before"], out["a032_part_before"] = a032[0][1:]
     wot = []
     for p in logs:
         g3 = vcs.get(p, {}).get("003", ())
@@ -575,10 +655,43 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None):
         row["misf606"] = s[2] / 10.0
     wcap = weakcontext.Capture(path, frames)
     row.update(governor_part(wcap))
-    row.update(vcds_part(wcap, logs_of(name, vcds_dir) if logs is None else logs))
+    logs = logs_of(name, vcds_dir) if logs is None else logs
+    row["date"] = session_date(logs)
+    row.update(vcds_part(wcap, logs))
+    if row.get("a032_idle_before") is not None:
+        row["adapt_fresh"] = float(row["a032_idle_before"] == 0.0
+                                   and row.get("a032_part_before") == 0.0)
     row.update(cold_part(wcap, frames))
     row.update(drive_part(path, frames))
-    return {k: (_num(v) if k != "cap" else v) for k, v in row.items()}
+    return {k: (_num(v) if k not in ("cap", "date") else v)
+            for k, v in row.items()}
+
+
+#: A VCDS header's month, in Czech, by the start of its name; July before
+#: June, whose name begins July's.
+_MONTHS = (("led", 1), ("úno", 2), ("bře", 3), ("dub", 4), ("kvě", 5),
+           ("červenec", 7), ("červen", 6), ("srp", 8), ("zář", 9),
+           ("říj", 10), ("lis", 11), ("pro", 12))
+
+
+def session_date(logs):
+    """'YYYY-MM-DD' of the earliest log's header, or None."""
+    got = []
+    for p in logs:
+        try:
+            with open(p, encoding="cp1250") as fh:
+                h = fh.readline().split(",")
+            month = h[2].strip().lower()
+            m = next((n for pre, n in _MONTHS if month.startswith(pre)), None)
+            if m is None:
+                continue
+            got.append((int(h[3]), m, int(h[1]), weakcontext.header_clock(p)))
+        except (OSError, IndexError, ValueError, SystemExit):
+            continue
+    if not got:
+        return None
+    y, m, d, _ = min(got)
+    return f"{y:04d}-{m:02d}-{d:02d}"
 
 
 # --- the data file ----------------------------------------------------------------
@@ -630,35 +743,126 @@ def value(row, key):
 
 # --- the check ------------------------------------------------------------------
 
+#: A figure has moved when it lies this many of its drive-to-drive noise
+#: away from the captures before the last change (`noise`, `recent`).
+Z_MOVED = 2.0
+#: The noise wants this many pairs of captures with no change between.
+NOISE_PAIRS = 5
+PREDICTIONS = os.path.join(HERE, "..", "docs", "engine-health", "predictions.csv")
+PRED_FIELDS = ("change", "cap", "date", "hyp", "key", "expect", "new",
+               "before", "z", "outcome")
+
+
+def _sorted(rows):
+    return sorted(rows, key=lambda r: int(r["cap"]))
+
+
+def events(rows):
+    """The captures that come first after a change, in order."""
+    return [r["cap"] for r in _sorted(rows) if r.get("event_en")]
+
+
+def noise(rows, key):
+    """The drive-to-drive spread of one capture's figure: from the
+    differences between captures one after the other with no change
+    between them, robustly (1.4826 x the median absolute difference, over
+    the square root of two, one capture's own). None with too few pairs."""
+    diffs, last = [], None
+    for r in _sorted(rows):
+        v = value(r, key)
+        if r.get("event_en"):
+            last = None             # a change: no pair across it
+        if v is None:
+            continue
+        if last is not None:
+            diffs.append(abs(v - last))
+        last = v
+    if len(diffs) < NOISE_PAIRS:
+        return None
+    sd = 1.4826 * statistics.median(diffs) / math.sqrt(2.0)
+    return sd if sd > 0 else None
+
+
+def recent(rows, cap):
+    """The captures before the last change up to `cap`: from the change
+    before it (or the first capture) to the capture before that change."""
+    ev = [int(c) for c in events(rows) if int(c) <= int(cap)]
+    if not ev:
+        return []
+    last = ev[-1]
+    start = ev[-2] if len(ev) > 1 else FIRST
+    return [r for r in rows if start <= int(r["cap"]) < last]
+
+
 def compare(rows, cap, key):
-    """(new, median, lowest, highest, n, rank from the lowest, verdict) of
-    one figure: the capture against every earlier capture that has it.
-    Verdict: "below", "above", "inside", or None where it cannot be read."""
+    """{new, median, lo, hi, n, rank, verdict} against every earlier
+    capture since `FIRST` -- verdict "below", "above", "inside" or None --
+    and {before, n_before, z} against the captures before the last change,
+    z in drive-to-drive noise."""
     new_row = next((r for r in rows if r["cap"] == cap), None)
     if new_row is None:
         raise SystemExit(f"capture {cap} is not in {DATA}; add it first")
     new = value(new_row, key)
     ref = [value(r, key) for r in rows if int(r["cap"]) < int(cap)]
     ref = [v for v in ref if v is not None]
-    if new is None or len(ref) < 3:
-        return new, None, None, None, len(ref), None, None
-    lo, hi = min(ref), max(ref)
-    verdict = "below" if new < lo else "above" if new > hi else "inside"
-    rank = 1 + sum(1 for v in ref if v < new)
-    return new, statistics.median(ref), lo, hi, len(ref), rank, verdict
+    out = {"new": new, "median": None, "lo": None, "hi": None, "n": len(ref),
+           "rank": None, "verdict": None, "before": None, "n_before": 0,
+           "z": None}
+    if new is None:
+        return out
+    if len(ref) >= 3:
+        out.update(median=statistics.median(ref), lo=min(ref), hi=max(ref),
+                   rank=1 + sum(1 for v in ref if v < new),
+                   verdict="below" if new < min(ref) else
+                   "above" if new > max(ref) else "inside")
+    before = [value(r, key) for r in recent(rows, cap)]
+    before = [v for v in before if v is not None]
+    if before:
+        m = sum(before) / len(before)
+        out.update(before=m, n_before=len(before))
+        sd = noise(rows, key)
+        if sd:
+            out["z"] = (new - m) / (sd * math.sqrt(1.0 + 1.0 / len(before)))
+    return out
+
+
+def outcome(expect, z):
+    """"hit", "miss" or "not shown" of a prediction (+1, -1, 0) on z."""
+    if z is None:
+        return "not read"
+    moved = 0 if abs(z) < Z_MOVED else (1 if z > 0 else -1)
+    if expect == 0:
+        return "hit" if moved == 0 else "miss"
+    if moved == 0:
+        return "not shown"
+    return "hit" if moved == expect else "miss"
 
 
 WORDS = {
     "en": {"below": "below the range", "above": "above the range",
            "inside": "inside", None: "not read", "better": "better",
-           "worse": "worse", "expected": "expected", "against": "AGAINST the prediction",
-           "watch": "to watch", "not_yet": "not shown by this drive", "head": ("figure", "new", "median", "range", "n", "rank", "verdict"),
-           "pred": "Predicted", "rest": "Everything else", "of": "of"},
+           "worse": "worse", "hit": "as predicted", "miss": "AGAINST the prediction",
+           "not shown": "not shown by this drive", "not read": "not read",
+           "watch": "moved -- to watch",
+           "head": ("figure", "new", "before", "shift", "all since 24/9", "range",
+                    "rank", "verdict"),
+           "pred": "Predicted", "rest": "Everything else", "of": "of",
+           "title": "capture {cap} ({date}); before the last change: {before}; "
+                    "days since that change: {days}",
+           "shift": "shift: in drive-to-drive noise against the captures before "
+                    "the last change; {z} or more is a move"},
     "cs": {"below": "pod rozsahem", "above": "nad rozsahem",
            "inside": "v rozsahu", None: "nelze", "better": "lepší",
-           "worse": "horší", "expected": "podle předpovědi", "against": "PROTI předpovědi",
-           "watch": "sledovat", "not_yet": "tato jízda neukázala", "head": ("ukazatel", "nová", "medián", "rozsah", "n", "pořadí", "verdikt"),
-           "pred": "Předpovězené", "rest": "Ostatní", "of": "z"},
+           "worse": "horší", "hit": "podle předpovědi", "miss": "PROTI předpovědi",
+           "not shown": "tato jízda neukázala", "not read": "nelze",
+           "watch": "posun -- sledovat",
+           "head": ("ukazatel", "nová", "před", "posun", "vše od 24/9", "rozsah",
+                    "pořadí", "verdikt"),
+           "pred": "Předpovězené", "rest": "Ostatní", "of": "z",
+           "title": "nahrávka {cap} ({date}); před poslední změnou: {before}; "
+                    "dní od té změny: {days}",
+           "shift": "posun: v šumu mezi jízdami proti nahrávkám před poslední "
+                    "změnou; od {z} je to pohyb"},
 }
 
 
@@ -679,59 +883,139 @@ def _fmtv(v, digits, lang):
     return s.replace(".", ",") if lang == "cs" else s
 
 
-def check(rows, cap, expect=(), lang="en", out=sys.stdout):
-    """Print the capture against the ones before it. `expect`: ["key+",
-    "key-", ...]. Returns {key: verdict word}."""
+def parse_expect(expect, hyp=""):
+    """[(key, +1/-1/0, hypothesis)] from ["KEY+", "KEY-@H11", "KEY=", ...]."""
+    out = []
+    for e in expect:
+        item, _, h = e.partition("@")
+        key, sign = item[:-1], item[-1:]
+        if key not in SPEC or sign not in ("+", "-", "="):
+            raise SystemExit(f"--expect {e}: KEY+, KEY- or KEY= (not to move), "
+                             f"@HYP optional, KEY one of {', '.join(KEYS)}")
+        out.append((key, {"+": 1, "-": -1, "=": 0}[sign], h or hyp))
+    return out
+
+
+def _days(a, b):
+    try:
+        d0 = datetime.date.fromisoformat(a)
+        d1 = datetime.date.fromisoformat(b)
+    except (TypeError, ValueError):
+        return None
+    return (d1 - d0).days
+
+
+def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp=""):
+    """Print the capture against the ones before it. `expect`: see
+    `parse_expect`. Returns ({key: compare()}, [(key, expect, hyp,
+    outcome)])."""
     tx = WORDS[lang]
     li = 1 if lang == "en" else 2
-    pred = {}
-    for e in expect:
-        key, sign = e[:-1], e[-1]
-        if key not in SPEC or sign not in "+-=":
-            raise SystemExit(f"--expect {e}: KEY+, KEY- or KEY= (not to move), "
-                             f"KEY one of {', '.join(KEYS)}")
-        pred[key] = {"+": 1, "-": -1, "=": 0}[sign]
-    got = {}
+    pred = parse_expect(expect, hyp)
+    pkeys = {k for k, _, _ in pred}
+    got, outcomes = {}, []
+    row = next((r for r in rows if r["cap"] == cap), None)
+    if row is None:
+        raise SystemExit(f"capture {cap} is not in {DATA}; add it first")
+    before = [r["cap"] for r in _sorted(recent(rows, cap))]
+    ev = [c for c in events(rows) if int(c) <= int(cap)]
+    ev_row = next((r for r in rows if ev and r["cap"] == ev[-1]), None)
+    days = _days(ev_row.get("date") if ev_row else None, row.get("date"))
 
-    def line(key):
+    def line(key, exp=None):
         spec = SPEC[key]
-        new, med, lo, hi, n, rank, verdict = compare(rows, cap, key)
+        c = compare(rows, cap, key)
+        got[key] = c
         d = spec[5]
-        word = tx[verdict]
-        if verdict in ("below", "above") and spec[4]:
-            moved = -1 if verdict == "below" else 1
+        word = tx[c["verdict"]]
+        if c["verdict"] in ("below", "above") and spec[4]:
+            moved = -1 if c["verdict"] == "below" else 1
             word += f", {tx['better'] if moved == spec[4] else tx['worse']}"
-        if key in pred:
-            if verdict in ("below", "above"):
-                moved = -1 if verdict == "below" else 1
-                word += f" -- {tx['expected'] if moved == pred[key] else tx['against']}"
-            elif verdict == "inside":
-                word += (f" -- {tx['expected']}" if pred[key] == 0
-                         else f" -- {tx['not_yet']}")
-        elif verdict in ("below", "above"):
-            word += f" -- {tx['watch']}"
-        rng = ("-" if lo is None else f"{_fmtv(lo, d, lang)}..{_fmtv(hi, d, lang)}")
-        rk = "-" if rank is None else f"{rank} {tx['of']} {n + 1}"
+        z = c["z"]
+        if exp is not None:
+            word += f" -- {tx[outcome(exp, z)]}"
+        elif z is not None and abs(z) >= Z_MOVED and key not in CIRCUMSTANCES:
+            better = ""
+            if spec[4]:
+                better = f", {tx['better'] if (z > 0) == (spec[4] > 0) else tx['worse']}"
+            word += f" -- {tx['watch']}{better}"
+        rng = ("-" if c["lo"] is None else
+               f"{_fmtv(c['lo'], d, lang)}..{_fmtv(c['hi'], d, lang)}")
+        rk = "-" if c["rank"] is None else f"{c['rank']} {tx['of']} {c['n'] + 1}"
+        zs = "-" if z is None else f"{z:+.1f}".replace(".", "," if lang == "cs" else ".")
+        bf = ("-" if c["before"] is None else
+              f"{_fmtv(c['before'], d, lang)} ({c['n_before']})")
         label = f"{spec[li]}" + (f" ({unit(spec, lang)})" if unit(spec, lang) else "")
-        print(f"  {label[:52]:52} {_fmtv(new, d, lang):>8} {_fmtv(med, d, lang):>8} "
-              f"{rng:>16} {n:3d} {rk:>9}  {word}", file=out)
-        got[key] = verdict
+        print(f"  {label[:50]:50} {_fmtv(c['new'], d, lang):>8} {bf:>12} {zs:>6} "
+              f"{_fmtv(c['median'], d, lang):>8} {rng:>16} {rk:>9}  {word}",
+              file=out)
 
     h = tx["head"]
-    print(f"capture {cap} against every earlier capture since {FIRST}:", file=out)
-    print(f"  {h[0]:52} {h[1]:>8} {h[2]:>8} {h[3]:>16} {h[4]:>3} {h[5]:>9}  {h[6]}",
-          file=out)
+    print(tx["title"].format(cap=cap, date=row.get("date") or "-",
+                             before=", ".join(before) or "-",
+                             days="-" if days is None else days), file=out)
+    print(tx["shift"].format(z=Z_MOVED), file=out)
+    print(f"  {h[0]:50} {h[1]:>8} {h[2]:>12} {h[3]:>6} {h[4]:>8} {h[5]:>16} "
+          f"{h[6]:>9}  {h[7]}", file=out)
     if pred:
         print(f"{tx['pred']}:", file=out)
-        for key in pred:
-            line(key)
+        for key, exp, hy in pred:
+            line(key, exp)
+            outcomes.append((key, exp, hy, outcome(exp, got[key]["z"])))
         print(f"{tx['rest']}:", file=out)
     for m in METRICS:
         if m[0] == "--":
             print(f"-- {m[li]}", file=out)
-        elif m[0] not in pred:
+        elif m[0] not in pkeys:
             line(m[0])
-    return got
+    return got, outcomes
+
+
+# --- the predictions' record ----------------------------------------------------
+
+def load_predictions(path=PREDICTIONS):
+    if not os.path.exists(path):
+        return []
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def record(change, rows, cap, got, outcomes, path=PREDICTIONS):
+    """Put one change's predictions and what came of them into `path`,
+    replacing the same change's rows on the same capture."""
+    old = [r for r in load_predictions(path)
+           if not (r["change"] == change and r["cap"] == cap)]
+    date = next((r.get("date") or "" for r in rows if r["cap"] == cap), "")
+    sign = {1: "+", -1: "-", 0: "="}
+    for key, exp, hy, oc in outcomes:
+        c = got[key]
+        old.append({"change": change, "cap": cap, "date": date, "hyp": hy,
+                    "key": key, "expect": sign[exp],
+                    "new": _fmt(key, c["new"]),
+                    "before": _fmt(key, c["before"]),
+                    "z": "" if c["z"] is None else f"{c['z']:.2f}",
+                    "outcome": oc})
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, PRED_FIELDS, lineterminator="\n")
+        w.writeheader()
+        for r in sorted(old, key=lambda r: (int(r["cap"]), r["change"], r["key"])):
+            w.writerow(r)
+
+
+def score(path=PREDICTIONS, out=sys.stdout):
+    """Each hypothesis: its predictions that came true, went against it,
+    or were not shown. Returns {hyp: {outcome: n}}."""
+    tab = {}
+    for r in load_predictions(path):
+        h = r["hyp"] or "-"
+        tab.setdefault(h, {}).setdefault(r["outcome"], 0)
+        tab[h][r["outcome"]] += 1
+    print("hypothesis   as predicted  against  not shown  not read", file=out)
+    for h in sorted(tab):
+        t = tab[h]
+        print(f"  {h:10} {t.get('hit', 0):12d} {t.get('miss', 0):8d} "
+              f"{t.get('not shown', 0):10d} {t.get('not read', 0):9d}", file=out)
+    return tab
 
 
 # --- the figure ---------------------------------------------------------------------
@@ -859,6 +1143,12 @@ def main(argv=None):
     c.add_argument("cap")
     c.add_argument("--expect", nargs="*", default=[])
     c.add_argument("--lang", choices=sorted(WORDS), default="en")
+    c.add_argument("--hyp", default="",
+                   help="the hypothesis an --expect without @HYP belongs to")
+    c.add_argument("--record", metavar="CHANGE",
+                   help="keep the predictions and their outcome in "
+                        "docs/engine-health/predictions.csv under this change")
+    sub.add_parser("score", help="each hypothesis's predictions so far")
     r = sub.add_parser("render", help="the figure")
     r.add_argument("--lang", choices=("en", "cs"), default="en")
     r.add_argument("--out", default=os.path.join(HERE, "..", "docs",
@@ -876,7 +1166,16 @@ def main(argv=None):
                   f"of {len(KEYS)} figures")
         return 0
     if args.cmd == "check":
-        check(load(), args.cap.split("_")[0], args.expect, args.lang)
+        rows = load()
+        cap = args.cap.split("_")[0]
+        got, outcomes = check(rows, cap, args.expect, args.lang, hyp=args.hyp)
+        if args.record:
+            if not outcomes:
+                raise SystemExit("--record wants --expect")
+            record(args.record, rows, cap, got, outcomes)
+        return 0
+    if args.cmd == "score":
+        score()
         return 0
     with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(render(load(), args.lang))

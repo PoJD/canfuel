@@ -6,8 +6,12 @@ What is held:
 - the table of figures is whole: every key once, the data file's columns
   in the same order, every figure printable in both languages
 - the verdict: below, above or inside the range of the earlier captures,
-  better or worse by the figure's own sense, and a prediction read --
-  KEY+, KEY-, KEY= -- with too few earlier captures nothing judged
+  better or worse by the figure's own sense; the shift against the
+  captures before the last change, in the drive-to-drive noise of captures
+  with no change between (the pair across a change left out); a
+  prediction -- KEY+, KEY-, KEY=, with its hypothesis -- read on the
+  shift, kept, and scored by hypothesis
+- the longest stop's phases, minutes 2-10 and 10-25
 - the slow swing is read in its band and nowhere else
 - each capture finds its own VCDS logs and no other session's
 - on a real capture (`49`) the row carries what the other tools give:
@@ -22,6 +26,8 @@ import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
 import io
 import math
 import os
+import statistics
+import tempfile
 import unittest
 
 import changecheck as cc
@@ -33,7 +39,7 @@ class TableTest(unittest.TestCase):
 
     def test_keys(self):
         self.assertEqual(len(cc.KEYS), len(set(cc.KEYS)))
-        self.assertEqual(cc.FIELDS[1:-2], cc.KEYS)
+        self.assertEqual(cc.FIELDS[2:-2], cc.KEYS)
         for m in cc.METRICS:
             if m[0] == "--":
                 self.assertEqual(len(m), 3)
@@ -44,53 +50,107 @@ class TableTest(unittest.TestCase):
             self.assertIn(key, cc.SPEC)
 
 
-def _rows(values, key="grade"):
-    return [{"cap": str(19 + i), key: "" if v is None else str(v)}
+def _rows(values, key="grade", event_at=None):
+    rows = [{"cap": str(19 + i), key: "" if v is None else str(v)}
             for i, v in enumerate(values)]
+    if event_at is not None:
+        rows[event_at - 19]["event_en"] = "a change"
+    return rows
+
+
+#: 19-27 before a change at 28, 28-29 after it.
+BEFORE = [60, 62, 58, 61, 59, 60, 63, 57, 60]
 
 
 class CheckTest(unittest.TestCase):
 
-    def test_compare(self):
+    def test_compare_against_everything(self):
         rows = _rows([60, 55, 65, 50, 70, 40])
-        new, med, lo, hi, n, rank, verdict = cc.compare(rows, "24", "grade")
-        self.assertEqual((new, lo, hi, n, rank, verdict),
+        c = cc.compare(rows, "24", "grade")
+        self.assertEqual((c["new"], c["lo"], c["hi"], c["n"], c["rank"], c["verdict"]),
                          (40.0, 50.0, 70.0, 5, 1, "below"))
-        self.assertEqual(med, 60.0)
-        rows = _rows([60, 55, 65, 50, 70, 62])
-        self.assertEqual(cc.compare(rows, "24", "grade")[-1], "inside")
-        rows = _rows([60, 55, None, 62])
-        self.assertIsNone(cc.compare(rows, "22", "grade")[-1])  # two earlier
+        self.assertEqual(c["median"], 60.0)
+        self.assertEqual(cc.compare(_rows([60, 55, 65, 50, 70, 62]), "24",
+                                    "grade")["verdict"], "inside")
+        self.assertIsNone(cc.compare(_rows([60, 55, None, 62]), "22",
+                                     "grade")["verdict"])   # two earlier
 
     def test_later_captures_are_not_the_reference(self):
         rows = _rows([60, 55, 65, 40, 10, 100])
-        self.assertEqual(cc.compare(rows, "22", "grade")[4], 3)
+        self.assertEqual(cc.compare(rows, "22", "grade")["n"], 3)
+
+    def test_recent_and_noise(self):
+        rows = _rows(BEFORE + [40, 42], event_at=28)
+        self.assertEqual([r["cap"] for r in cc.recent(rows, "28")],
+                         [str(c) for c in range(19, 28)])
+        self.assertEqual([r["cap"] for r in cc.recent(rows, "29")],
+                         [str(c) for c in range(19, 28)])
+        # the pair across the change (60 -> 40) is not noise
+        diffs = [abs(b - a) for a, b in zip(BEFORE, BEFORE[1:])] + [2.0]
+        sd = 1.4826 * statistics.median(diffs) / math.sqrt(2.0)
+        self.assertAlmostEqual(cc.noise(rows, "grade"), sd)
+        c = cc.compare(rows, "28", "grade")
+        self.assertAlmostEqual(c["before"], sum(BEFORE) / len(BEFORE))
+        self.assertLess(c["z"], -cc.Z_MOVED)
+
+    def test_outcome(self):
+        self.assertEqual(cc.outcome(-1, -3.0), "hit")
+        self.assertEqual(cc.outcome(1, -3.0), "miss")
+        self.assertEqual(cc.outcome(1, 0.5), "not shown")
+        self.assertEqual(cc.outcome(0, 0.5), "hit")
+        self.assertEqual(cc.outcome(0, 2.5), "miss")
+        self.assertEqual(cc.outcome(1, None), "not read")
 
     def test_words(self):
-        rows = _rows([60, 55, 65, 50, 70, 40])
+        rows = _rows(BEFORE + [40, 42], event_at=28)
         out = io.StringIO()
-        got = cc.check(rows, "24", ["grade-", "common="], out=out)
+        got, oc = cc.check(rows, "28", ["grade-@H1", "grade_e="], out=out)
         text = out.getvalue()
-        self.assertEqual(got["grade"], "below")
-        self.assertIn("below the range, better -- expected", text)
+        self.assertEqual(got["grade"]["verdict"], "below")
+        self.assertIn("as predicted", text)
+        self.assertEqual(oc[0], ("grade", -1, "H1", "hit"))
+        self.assertEqual(oc[1][3], "not read")       # no grade_e in these rows
         out = io.StringIO()
-        cc.check(rows, "24", ["grade+"], out=out)
+        cc.check(rows, "28", ["grade+"], out=out)
         self.assertIn("AGAINST the prediction", out.getvalue())
-        rows = _rows([60, 55, 65, 50, 70, 62])
         out = io.StringIO()
-        cc.check(rows, "24", ["grade="], out=out)
-        self.assertIn("inside -- expected", out.getvalue())
-        out = io.StringIO()
-        cc.check(rows, "24", ["grade-"], lang="cs", out=out)
-        self.assertIn("tato jízda neukázala", out.getvalue())
+        cc.check(rows, "28", ["grade="], lang="cs", out=out)
+        self.assertIn("PROTI předpovědi", out.getvalue())
         with self.assertRaises(SystemExit):
-            cc.check(rows, "24", ["nonsense+"], out=io.StringIO())
+            cc.check(rows, "28", ["nonsense+"], out=io.StringIO())
 
     def test_unpredicted_is_watched(self):
-        rows = _rows([60, 55, 65, 50, 70, 90])
+        rows = _rows(BEFORE + [90], event_at=28)
         out = io.StringIO()
-        cc.check(rows, "24", [], out=out)
-        self.assertIn("above the range, worse -- to watch", out.getvalue())
+        cc.check(rows, "28", [], out=out)
+        self.assertIn("moved -- to watch, worse", out.getvalue())
+
+    def test_record_and_score(self):
+        rows = _rows(BEFORE + [40, 42], event_at=28)
+        got, oc = cc.check(rows, "28", ["grade-@H1", "grade+@H2"],
+                           out=io.StringIO())
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "p.csv")
+            cc.record("a change", rows, "28", got, oc, path)
+            cc.record("a change", rows, "28", got, oc, path)   # replaced, not doubled
+            self.assertEqual(len(cc.load_predictions(path)), 2)
+            tab = cc.score(path, out=io.StringIO())
+        self.assertEqual(tab, {"H1": {"hit": 1}, "H2": {"miss": 1}})
+
+
+class PhasesTest(unittest.TestCase):
+
+    def test_phases(self):
+        read = []
+        for k in range(50):                       # 25 minutes of windows
+            read.append({"into": 30.0 * k, "grade": 50.0, "common": 3.0,
+                         "d3": -8.0 if k < 20 else -20.0, "n": 400,
+                         "w1": 0, "w2": 0, "w3": 2, "w4": 0})
+        got = cc.phases(read)
+        self.assertAlmostEqual(got["d3_e"], -8.0)
+        self.assertAlmostEqual(got["weak3_e"], 20.0)   # 2 of 100 strokes
+        self.assertAlmostEqual(got["swell_l"], 100.0)
+        self.assertNotIn("grade_l", cc.phases(read[:24]))   # too little late
 
 
 class BandTest(unittest.TestCase):
@@ -105,6 +165,11 @@ class BandTest(unittest.TestCase):
 
 
 class LogsTest(unittest.TestCase):
+
+    def test_session_date(self):
+        self.assertEqual(cc.session_date(cc.logs_of("55")), "2026-11-26")
+        self.assertEqual(cc.session_date(cc.logs_of("19")), "2026-09-24")
+        self.assertIsNone(cc.session_date([]))
 
     def test_logs_of(self):
         names = [os.path.basename(p) for p in cc.logs_of("51")]
@@ -137,6 +202,11 @@ class RealCaptureTest(unittest.TestCase):
         self.assertEqual(r["a032_idle_before"], -14.8)
         self.assertEqual(r["a032_idle_after"], -7.0)
         self.assertGreaterEqual(r["pulls"], 3)
+        self.assertEqual(r["date"], "2026-11-12")
+        self.assertEqual(r["adapt_fresh"], 0.0)
+        self.assertTrue(90.0 < r["oil_idle"] < 110.0)
+        self.assertTrue(0.0 < r["tank"] < 60.0)
+        self.assertIsNotNone(r["grade_e"])
         self.assertIsNone(r.get("spark_gain"))      # no 003 in 49's logs
 
     def test_until(self):

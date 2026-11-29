@@ -1379,8 +1379,15 @@ the bus, VCDS at the warm standing idle, 032, the cold start, the drive
 off idle and the pulls, the temperatures — in
 `docs/engine-health/captures.csv`, one row a capture from `19`; a new
 capture is set against every earlier one (the median, the range, its
-rank), and a change is read on the prediction `plan.md` writes down
-before it (*After a change*). Below, the twelve figures that read a
+rank) **and against the captures before the last change, in each
+figure's own drive-to-drive noise** — the range since 24/9 holds the old
+meter and the provider's gas, so for most figures only the second can
+show a single capture's move; beside them the circumstances (the stop,
+the revs before it, the oil, the tank, 032 at zero) and the longest stop
+in two fixed phases, minutes 2–10 and 10–25. A change is read on the
+prediction `plan.md` writes down before it (*After a change*), and each
+prediction's outcome is kept by hypothesis
+(`docs/engine-health/predictions.csv`, `changecheck.py score`). Below, the twelve figures that read a
 change best, capture by capture; the tables after it are the readings
 made by hand before 29/11.
 
