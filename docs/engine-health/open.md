@@ -157,6 +157,13 @@ cylinder*):
 - **S25** the supply sagging at idle under load, the MFD down to 12.1 V
   (*owner*, 27/11; added at his request, to be closed after 8q's
   refurbished alternator if it mends it).
+- **S28** oil leaking from a hose at the sump under an old makeshift
+  repair (*owner*, 29/11; a full symptom at his request): the level 2 mm
+  under the top mark that day, about 0.2 l added; which line it is not
+  known until a photograph; a falling dipstick level no longer reads as
+  oil burnt alone (H18, `plan.md` 6i); the idle and the mixture touched
+  only if it is the breather's line (*reasoned*); asked of the garage at
+  8q.
 - **S26** a loud squeal from the engine bay now and then, like a
   bearing dragging, often when the A/C is switched on but not only,
   not tied to the drive (*owner*, 28/11; added at his request); the
@@ -273,7 +280,8 @@ reads both), and the garage asked to place S17's knock and S14's
 puffing on the exhaust (*the owner*, 27/11), and S26's squeal at the ribbed belt, its tensioner and the pulleys (28/11); then **item 9** by what those show (the coolant's CO₂
 test, the stethoscope, the garage session with the intake off);
 standing: **8f** at every VCDS session, **6i** the oil level
-every 500 km (26/11 about 1 mm under the top mark, as the week before), the MFD's `IdleHealth` and `Misfires` at warm stops;
+every 500 km (26/11 about 1 mm under the top mark, 29/11 about 2 mm and
+0.2 l added, S28's leak found), the MFD's `IdleHealth` and `Misfires` at warm stops;
 by opportunity (*the owner*, 15/11): **8u** the fuel pressure, **8v** the plugs at their change,
 **8w** the cylinder 4 knock window, and (17/11) **6r** the owner's scope
 on G28/G40 another day, best before 8q (its injectors 3 and 4 dropped 26/11
@@ -2700,8 +2708,11 @@ from right under the engine** (*owner*): **the engine leaks nowhere** —
 the oil there is what is left of the earlier leak at the cover joint
 (S10, closed) — and **the gearbox leaks**, the oil coming from it. *This
 said "whether it is what ran down from the cover joint or a leak of its
-own is not known" until then.* **It bears on `plan.md` 6i**: with no
-engine leak, a falling dipstick level is oil burnt, not lost.
+own is not known" until then.* **Superseded 29/11 (S28)**: the owner found
+oil leaking from a hose at the sump under an old makeshift repair, so the
+engine does leak, and a falling dipstick level is no longer read as oil
+burnt alone. *This said "with no engine leak, a falling dipstick level is
+oil burnt, not lost" until then.*
 
 ### S25. The supply sags at idle under load — the MFD down to 12.1 V
 
@@ -2871,6 +2882,39 @@ it does not come back** — if it stays, with the timing belt's side,
 the pump and the alternator renewed, the compressor, the steering pump
 and the ribbed belt's tensioner are what is left.
 
+### S28. Oil leaking from a hose at the sump, under an old makeshift repair
+
+*Added 29/11 at the owner's request, a full symptom "for safety".* **What
+is seen** (*owner*, 29/11, looking from below): **a new source of an oil
+leak, a hose at the sump that he takes for the oil pump's**, with **a
+makeshift repair from before his ownership — some rubber pulled over
+it**; he takes it for where the oil is being lost. **The same day the
+level was about 2 mm under the top mark**, and he topped up about 0.2 l
+(26/11 about 1 mm under it, `plan.md` 6i). **Which line it is, is not
+known**: no photograph yet. *General*, as far as known: the AQY's oil
+pump sits inside the sump, driven from the crank, so a hose outside at
+the sump is more likely a line of the crankcase ventilation (its oil
+return) or of the oil cooler than the pump's own.
+
+**It changes what the dipstick says** (*reasoned*): until now a falling
+level was read as oil burnt, because the engine was taken not to leak
+(31/10, *Other* below, `plan.md` 6i); **with a leak, a falling level is
+leak and burning together**, so 6i's readings since 31/10 no longer
+weigh for H18 (oil past the stem seals) on their own.
+
+**It bears on the idle and the mixture only if the line is the
+breather's** (*reasoned*): a crankcase line that leaks lets air into
+the crankcase that the meter has not counted, which reaches the intake
+through the breather and leans the idle — the opposite sign to 032's
+negative idle cell (`lambda-adaptation.md`); and it is the breather's
+path that M1 (fuel from the oil) runs through. A leak on a pressure line
+(the cooler's) sheds oil only. **The owner expects no effect on the idle
+or the mixture**, the intake's vacuum not reaching that far (*owner*).
+
+**Tests**: a photograph of the hose from below and of the rubber over
+it, to name the line; `plan.md` 8q, the garage asked to look at it on
+the lift; 6i's level read as before, now with the leak in mind.
+
 ---
 
 ## How the symptoms relate — what is measured
@@ -2938,7 +2982,10 @@ its column went with it).
 Left out: S16 (the gearbox side, shown not to touch
 the idle); **S26** (added 28/11, the squeal from the accessory drive:
 no hypothesis here is of the belt or its pulleys, so — everywhere; its
-link is to S25, in *How the symptoms relate*); S24 (G62's reading, a
+link is to S25, in *How the symptoms relate*); **S28** (added 29/11, the
+oil leak at a hose by the sump: none of these hypotheses makes an
+outside leak, so — everywhere; it bears on H18's evidence, the dipstick,
+and on M1 in `lambda-adaptation.md` only if the line is the breather's); S24 (G62's reading, a
 sensor's own fault no hypothesis here explained) was never a column and
 closed 12/11 (D12); S7 closed on 31/10 (D2)
 and its column went with it; the closed ones are in

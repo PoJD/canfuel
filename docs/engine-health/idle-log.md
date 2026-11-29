@@ -2409,3 +2409,16 @@ out of every ring's crimp, rust on the lower nuts; `open.md` S25). **Then
 the ripple** on V~ across the battery: 0.1 mV off, about 17 mV at idle
 with no load, 20–25 mV with every consumer on, brief jumps to 120 mV
 (*owner*).
+
+## 29 November 2026 — an oil leak found at the sump; oil topped up
+
+- **Repairs:** engine oil topped up, about 0.2 l (*the owner*).
+- **Tests:** the underside looked at; the dipstick read about 2 mm under
+  the top mark before the top-up.
+- **Changes after:** *not known:* the idle and the mixture — nothing was
+  changed that could touch them.
+
+A new source of an oil leak, a hose at the sump the owner takes for the
+oil pump's, under some rubber pulled over it as a makeshift repair from
+before his ownership (`open.md` S28). Which line it is waits for a
+photograph; the garage may be asked at 8q.

@@ -25,7 +25,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 28 November 2026
+## Where it stands — 29 November 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (29
@@ -81,6 +81,10 @@ do; then **the breather test** (`plan.md` **8ag**, *the owner*, 28/11;
 opportunity.
 
 ---
+
+**29/11**: an oil leak found at a hose by the sump (`open.md` S28); if it
+is the breather's line it touches M1's path and 8ag, if the oil
+cooler's, nothing here — a photograph decides.
 
 ## What 032 is, and how it learns
 
@@ -398,6 +402,14 @@ it**, which an oil analysis reads (T4) and a dipstick does not. What
 mends it in use: now and then a drive long enough to hold the oil hot
 for twenty minutes or more, and on winter short trips a shorter oil
 interval (*general*).
+
+**29/11, an oil leak at a hose by the sump** (`open.md` S28, *owner*):
+which line it is waits for a photograph. If it is the crankcase
+ventilation's, the breather's path that M1 runs through has a leak of
+its own: air in that the meter does not count would lean the idle, the
+opposite sign to the idle cell, and 8ag's reading would want the leak
+mended first (*reasoned*); if it is the oil cooler's, it does not touch
+M1. **No change to the ranking.**
 
 **Tests:** T1 the breather test (8ag); T2 032 read beside each day's driving
 (nothing new to do); T3 a long motorway drive's reading against a week
