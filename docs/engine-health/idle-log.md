@@ -2449,8 +2449,8 @@ ventilation, which was renewed; the garage may be asked at 8q.
 0x607 at the first power-up held the drive before, not photographed, as
 50 / 2.3 / −5.0 — the shallowest weakest on 0x606 or 0x607; at the
 second, the first drive as 89 / 7.9 / −13.5. 156,953 km after the second
-drive; the refill with plain fuel on the way home, about 10 km on
-(*owner*). The new rear probe (`plan.md` 8e) came the same day, to go in
+drive; the refill with plain fuel on the way home, about 10 km on, the
+drive home not captured (*owner*). The new rear probe (`plan.md` 8e) came the same day, to go in
 that evening if it works out, with a new corrugated sleeve over the
 probes' harness; the meter's plug parts (8ae) expected 1/12 (*owner*).
 `open.md` S1, the display table.

@@ -72,7 +72,7 @@ fuel a drive against the tens of grams M1 needs.
 M2–M6 can only be a **floor** under the swing: on its best day the
 idle needed about −2.5 % (−1.6 in the cell, −0.4 live, 25/11).
 
-**Next**: **8e**'s captured drive with **8ah** (the meter unplugged at its warm stop; 032 read before it, then reset by the clearing; the probe came 30/11, and the drive home of 30/11 may be captured before it, with 032 before and after), then **8ae** (the meter's plug, its parts expected 1/12; reads M2) with 032 after every drive
+**Next**: **8e**'s captured drive with **8ah** (the meter unplugged at its warm stop; 032 read before it, then reset by the clearing; the probe came 30/11, its capture tonight or on 1/12; a capture before the probe, if one comes, with 032 before and after), then **8ae** (the meter's plug, its parts expected 1/12; reads M2) with 032 after every drive
 as `plan.md` 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to

@@ -21,9 +21,9 @@ One at a time; Claude says after each whether the next is needed.
 Captures only where an item asks for one. **Now: 8e**, **the new rear
 probe, come 30/11, in the same evening if it works out** (*the owner*),
 **its drive captured, with 8ah, the meter unplugged, at the end of its
-warm stop**; **before it, if it works out, the drive home of 30/11
-captured** — the end of 6t's second tank (*the owner*, 30/11; below,
-8e). **Then 8ae**, after 8e's captured drive,
+warm stop**, **tonight or on 1/12** (*the owner*, 30/11: the drive home
+not captured); a capture before the probe goes in, if one comes, is
+8e's before and reads the end of 6t's second tank (below, 8e). **Then 8ae**, after 8e's captured drive,
 the air mass meter's plug renewed, **its parts expected 1/12 — before
 7/12; the weekend before, 5–6/12, the owner cannot work on the car**; **8q, the timing belt at a garage, 7/12**; then item 9; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
@@ -380,15 +380,14 @@ day as another change, and **only after 8e's captured drive**.
    change read so). Nothing extra before the renewal (*the owner*,
    28/11).
 
-**8e, before: the drive home of 30/11 captured, if it works out** (*the
-owner*, 30/11; before the probe goes in): the laptop session as 8e's
-own — the USBtin capture from before the ignition, **VCDS 014 033 036**,
-032 and 055 for 20 s before the drive, the MFD out; once the oil is at
-90 °C, **two or three full-throttle pulls** where it is safe; **a warm
-stop of at least 25 minutes before the fill** (at least 10 if time is
-short), at the petrol station, the everyday state, the A/C off; **032
-and 055 for 20 s at its end**; then the engine off, the fill, and the
-capture on home or "konec".
+**8e, before: a capture before the probe goes in, if one comes** (*the
+owner*, 30/11: the drive home not captured, the next capture tonight or
+on 1/12): the laptop session as 8e's own — the USBtin capture from
+before the ignition, **VCDS 014 033 036**, 032 and 055 for 20 s before
+the drive, the MFD out; once the oil is at 90 °C, **two or three
+full-throttle pulls** where it is safe; **a warm stop of at least 25
+minutes**, the everyday state, the A/C off; **032 and 055 for 20 s at
+its end**.
 
 **8e. The new rear probe** (*the owner*, 11/11, 12/11,
 24/11 and 25/11; `refuted.md` D13; **both probes' sockets renewed
@@ -1240,13 +1239,14 @@ score` gives each hypothesis's record, read when the ranking is.
   the probes' harness, the same evening, is part of the same change and
   predicted to move nothing (mechanical protection; the joints are those
   of 25–26/11, `refuted.md` C31).
-- **6t's end: the drive home of 30/11, if captured, before 8e** (*the
-  owner*, 30/11; else 8e's capture reads it with the probe, *the owner's
-  decision* the same day; `55`, 26/11, about 15 l left, was the capture
-  on the treated tank): the second 44K Platinum tank driven down to
-  about 4 l and its warm stop before the fill, then plain fuel; logged
-  as 8e's capture will be (014 033 036), so it is 8e's before as well,
-  032 before and after it. `--expect
+- **6t's end: the first capture after the tank** (*the owner*, 30/11:
+  the drive home not captured; the next capture tonight or on 1/12) —
+  before the new probe, if one comes first, logged as 8e's capture will
+  be (014 033 036) so it is 8e's before as well; else 8e's capture reads
+  it with the probe (*the owner's decision* the same day). `55`, 26/11,
+  about 15 l left, was the capture on the treated tank; the second 44K
+  Platinum tank was driven down to 4.7 l by 30/11 and refilled with
+  plain fuel. `--expect
   floor_share+@H13 swells_h-@H13 swell_depth+@H13` — if the cleaner
   moved deposit on 3, the stop spends longer on 3's floor and its swells
   come rarer and shallower; **only a change past the spread counts** —
