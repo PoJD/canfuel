@@ -2424,3 +2424,28 @@ makeshift repair from before his ownership (`open.md` S28; *this said
 "a hose the owner takes for the oil pump's; which line it is waits for a
 photograph" until he named it the same evening*). Not the crankcase
 ventilation, which was renewed; the garage may be asked at 8q.
+
+## 30 November 2026 — two drives after three days in the frost; the second 44K tank at its end
+
+- **Tests:** two drives read on the MFD and photographed (the display's
+  album 09:17–09:18 and 09:52), the everyday state (no other said):
+  after three days standing outside in frost, a cold start, driven off
+  at once (*owner*); the first drive to 3.5 min of warm idle; a warm
+  restart, a short standing idle, the second drive to 8.4 min of warm
+  idle.
+- **Changes after:**
+  - *measured:* the first drive's end `IdleHealth` 82–85, `Misfires` 16,
+    3 −7.0 then −10.5 % (1 +3.0, 2 +11.5, 4 −4.0), 0x606 88 / 7.6 a
+    minute / −12.5 %; **the warm restart's short idle about 40, calm**,
+    less so through the second drive and at its end (*owner*); the
+    second drive's end 68–75, `Misfires` 6, 3 −11.5 % (1 +6.0, 2 +8.0,
+    4 −2.0), 0x606 75 / 6.5 / −12.0 %; oil 101 °C, coolant 98 °C, the
+    supply 13.4 V; the tank 4.7 l, 44 km of range;
+  - *felt:* the cold start OK (*owner*);
+  - *not known:* the second can's effect — 6t's captures read it.
+
+0x607 at the first power-up held the drive before, not photographed, as
+50 / 2.3 / −5.0 — the shallowest weakest on 0x606 or 0x607; at the
+second, the first drive as 89 / 7.9 / −13.5. 156,953 km after the second
+drive; the refill with plain fuel on the way home, about 10 km on
+(*owner*). `open.md` S1, the display table.

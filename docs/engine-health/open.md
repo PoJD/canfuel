@@ -37,7 +37,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 29 November 2026
+## Where it stands — 30 November 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -287,7 +287,10 @@ on G28/G40 another day, best before 8q (its injectors 3 and 4 dropped 26/11
 night: 3's contact 2 not reached with the upper intake on, *the owner*); **6t** two cans of
 BG 44K Platinum and two captured drives at the second tank's end, before 8q (the
 first can in 18/11 at 156,365 km, into about 25 l; **the second 22/11
-evening into a full tank at 156,539 km**; the first tank's last stop: 3's
+evening into a full tank at 156,539 km**; **the second tank at its end
+30/11**, 4.7 l indicated at 156,953 km, the refill with plain fuel due
+within about 10 km (*owner*), two short drives on the display as
+before, S1's table; the first tank's last stop: 3's
 first swell only after about 24 minutes of warm idle, the second can's
 first after about 12, as before, on 23/11's morning drive inside 11.5
 minutes of warm idle and in the afternoon by about 17, on 24–25/11 night after about 24, S1, *The swell's shape*); and **6s** GM's
@@ -438,6 +441,7 @@ error):
 | 25/11 midday | display, 0x604–0x607 (photos, the album 11:59–12:00) | relearning (after 8aa; 032 not read) | **a long drive with breaks, and long standing idles after them** (*owner*); the photographs at **42.5 min of warm idle in the drive** (`DrvIdleMin`); oil 100 °C, coolant 99 °C; the supply 13.6 V; the everyday state (no other said) | **`IdleHealth` 96 and 95, `Misfires` 8 (14 the most)**, `CylWeak` 4; **4 the weakest at −12.0 %, 3 at −8.0, 1 +4.0, 2 +15.5 %** (`CylNamed`) — a spell of 4's after a long drive, as 22/11 night's, 23/11 afternoon's and 24–25/11 night's; 0x606 **67 / 6.0 a minute / −13.5 %**, 0x607 the part before the last break **69 / 6.8 / −12.5 %**. *Owner*: nothing as calm as the night before. **One day, not a change of S1** |
 | 26/11 early | display, 0x604–0x607 (photos, the album 05:38–06:05), VCDS 014 033 036 | kept (032 −6.3 / +7.8 cold before, −3.9 / +4.7 warm after) | `plan.md` 8ac, **the first drive on both probes' new sockets** (the old rear probe on): about 32 min of town, a steady stretch and hard driving to 4,960 rpm, then a warm standing idle, VCDS to 05:46, the display to about 25.5 min of warm idle (06:05); oil 98–100 °C, coolant 97–99 °C; the supply 13.0–13.2 V; the everyday state (no other said) | **the first 8 min 3 at −7.5 to +1 %, mostly −2.5 to +0.5, 4 the weakest at −4 to −8.5** (1 +5 to +10.5, `CylNamed` set only in the first minute) — a spell of 4's after a hard drive, as 22/11 night's, 23/11 afternoon's, 24–25/11 night's and 25/11 midday's; **53–82**; 014 10 misfires in 8.4 min (0.14 % of combustions); **3's swell at about 20 min, to −18.5 %** (4 +1 to +3, 1 +12 to +15, 46–56 in it), gone within about two minutes; at 06:05 3 −7.0, 43–48; `Misfires` 2–4; 0x606 at 25.5 min **53 / 3.1 a minute / −7.0 %**, 0x607 the previous drive (25/11, the old sockets) **82 / 5.2 / −11.0 %**. *Owner*: a very calm idle until the swell. **One stop, not a change of S1**: 8aa's stop read 56 / 3.4 / −7.5 on the old sockets |
 | 26/11 afternoon | `55`, VCDS 014 020 033, 026 014, 014 001 003 | 032 −4.7 / +6.3 cold before, **−5.5 / +7.0 after** | 8ad, **the captured drive on the probes' new sockets**: about 33 min of town and motorway with full-throttle pulls, a queue, then **a warm stop of 29 min at a petrol station** (two sweeps in neutral near its end), a queue home and **11 min at the house**; oil 96–102 °C, the everyday state, the A/C off, **no cut** | petrol station **75, 65, 69, 66, 68, 73, 56, 58, 56, 51, 65** a minute in 3's swell, **54, 47, 42, 43, 52, 44, 41, 47** after its fall at 14:58:40, 59 and 47 in the second swell, 43, 37, 46 after it; after the sweeps **36, 33, 37, 44** — the calmest of the drive; the house **69, 67, 67, 65, 59, 67, 57, 64, 58, 68, 75** (3's swell from the ninth minute); 014 0.23 % at the station (S3, 26/11). **One drive, as before**: 1 the strongest, 4 the weakest for minutes at the house (S1, 26/11) |
+| 30/11 | display, 0x604–0x607 (photos, the display's album 09:17–09:18 and 09:52) | not read | **the end of 6t's second can**: 4.7 l indicated, 44 km of range, 156,953 km after the second drive (*owner*); **after three days outside in frost**, the cold start OK and **driven off at once** (*owner*); the first drive to 3.5 min of warm idle (`DrvIdleMin`), oil 98 °C; then **a warm restart** (the minutes off not said) and a short standing idle, the second drive to 8.4 min of warm idle, oil 101 °C, coolant 98 °C; the supply 13.4 V; the everyday state (no other said) | the first drive's end: **`IdleHealth` 82 and 85, `Misfires` 16**, `CylWeak` 3; **3 −7.0 then −10.5, 4 −4.0, 1 +3.0, 2 +11.5 %** (`CylNamed`); 0x606 **88 / 7.6 a minute / −12.5 %** (0x607 at the next power-up held it as 89 / 7.9 / −13.5); 0x607 at the first power-up, the drive before (not photographed; which, not known) **50 / 2.3 / −5.0** — the shallowest weakest read on 0x606 or 0x607. **At the warm restart's short idle about 40, calm** (*owner*), **less so through the second drive and at its end** (*owner*): **75 and 68**, `Misfires` 6, `CylWeak` 3; **3 −11.5, 4 −2.0, 1 +6.0, 2 +8.0 %** (named); 0x606 **75 / 6.5 / −12.0 %** at 8.4 min — as 23/11 morning's 74 / 6.2 / −11.5 at 11.5 min; 3 after each drive as after 23/11 afternoon's short drive (−11 to −14). **Short stops after a drive; nothing new at the treated tank's end** — 6t's captures read it |
 
 **The dips themselves on the original map** (3/11, `42` against `24`–`40`;
 standing idles settled 30 s and more, oil 93 °C and over, dips against the
@@ -761,7 +765,8 @@ strokes — a step 12 rpm or more under the cylinder's own median — per
   outside 4's spells 1 less 4 about +3 to +7, **in them +13 to +16**
   (22/11 night, 23/11 afternoon, 24–25/11 night, 25/11 midday, 26/11
   early) — always after a brisk or long drive; 25/11 morning's gentle
-  drives +6.5. **So it is new against November and back at the level
+  drives +6.5; **30/11, at the treated tank's end** (4.7 l), +7 and +8
+  after two short drives, one block each — not faded. **So it is new against November and back at the level
   of before the VW leads** — at `55` a steady offset through both
   stops, not a spell. **It is an idle matter only**: off idle 1 less 4
   is +3 to +4 % at b7 45–90 on `55` as on every drive since 24/9
@@ -801,8 +806,10 @@ strokes — a step 12 rpm or more under the cylinder's own median — per
   (`idledips.py` `drive_summary()`, every capture, against the
   display's 0x606): `44`–`54` Health 54–76, Misf 4.2–8.8 a minute (mean
   6.6), the weakest −9 to −15 %; **since 22/11 on the display 48–74,
-  2.5–7.6 (mean about 4.6), −7 to −13.5; `55` 61, 5.0, −10.5**. *Reasoned*:
-  **the same idle, with perhaps a little less of 3's swell** — fewer
+  2.5–7.6 (mean about 4.6), −7 to −13.5; `55` 61, 5.0, −10.5**;
+  **at the tank's end (30/11) 75, 6.5, −12.0** over 8.4 minutes, as
+  23/11 morning's 74, 6.2, −11.5 over 11.5 — short stops after a
+  drive. *Reasoned*: **the same idle, with perhaps a little less of 3's swell** — fewer
   misfires a minute and shallower swells since the second can — but
   every figure lies inside the spread of single November drives
   (`49`: 54, 4.2, −9), and the stops differ in length and in what came
@@ -1230,7 +1237,12 @@ cuts left out).
   `37` → `38` −15.2 → −13.4), and twice 3 began to deepen 1.5–2.5
   minutes after the restart — after `51`'s fill to −26 % within five.
   It bounds an effect the size of a fall, not one of 2–3 points; no warm
-  restart after 5–30 minutes is on record. *Reasoned*: what builds the
+  restart after 5–30 minutes is in a capture. **On the display** (3 not
+  read at those moments): a warm restart's first standing idle read
+  60–70, then 50–60 after about five minutes off (18/11 eve), 40–60
+  after about ten (19/11 eve) and **about 40, calm** (30/11, the minutes
+  off not said; *owner*) — an idle with no drive just before it, where a
+  stop straight after a drive starts rough (*After high revs*). *Reasoned*: what builds the
   swell survives minutes without combustion — a layer, a seat held off,
   a pool — which item 9's leak-down on an engine switched off in a
   swell relies on.
@@ -4027,6 +4039,11 @@ hard use burns them off (*general*).
   not move. **The next stop, on the second can the same night, swelled after
   about 12 minutes**, as before (S1, the display table): the late swell
   did not repeat. 6t's captures read it.
+- **The end of 6t's second can, 30/11** (the display, 4.7 l left; S1,
+  the display table): two short drives, the second's warm idle 75 / 6.5
+  / −12.0 over 8.4 minutes, as 23/11 morning's 74 / 6.2 / −11.5 over
+  11.5, 3 at −10.5 and −11.5 % at the drives' ends, 1 less 4 +7 and +8:
+  neither for nor against, stops this short. 6t's captures read it.
 - **18/10 has not come back** in six days of hard driving, a strong 44K
   tank among them (`refuted.md` D10) — what a flake that burnt off does.
   Weak: one episode, and its absence.

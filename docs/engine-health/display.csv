@@ -1,2 +1,4 @@
 time,drv_min,drv_health,drv_misf,drv_weak,weak_cyl,prv_health,prv_misf,prv_weak,note
 2026-11-26 06:05,25.5,53,3.1,-7,3,82,5.2,-11,
+2026-11-30 09:17,3.5,88,7.6,-12.5,3,50,2.3,-5,after three days outside in frost; driven off at once from the cold start (owner)
+2026-11-30 09:52,8.4,75,6.5,-12,3,89,7.9,-13.5,"a warm restart: IdleHealth about 40 at its short idle, less calm through the drive and at its end (owner); the tank 4.7 l, 6t's second at its end"
