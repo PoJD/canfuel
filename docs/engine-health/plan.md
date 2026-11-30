@@ -1245,8 +1245,8 @@ score` gives each hypothesis's record, read when the ranking is.
   be (014 033 036) so it is 8e's before as well; else 8e's capture reads
   it with the probe (*the owner's decision* the same day). `55`, 26/11,
   about 15 l left, was the capture on the treated tank; the second 44K
-  Platinum tank was driven down to 4.7 l by 30/11 and refilled with
-  plain fuel. `--expect
+  Platinum tank was driven down to 2.0 l indicated and refilled with
+  plain fuel on 30/11 afternoon at 156,962 km. `--expect
   floor_share+@H13 swells_h-@H13 swell_depth+@H13` — if the cleaner
   moved deposit on 3, the stop spends longer on 3's floor and its swells
   come rarer and shallower; **only a change past the spread counts** —
@@ -1255,7 +1255,8 @@ score` gives each hypothesis's record, read when the ranking is.
   swells clearly shallower and rarer; `55` read the swells' depth at
   the shallow end (−17 to −19) and their share at 12 %, inside the
   spread. 1 less 4 is read beside it (`open.md` S1, *The long view of 1
-  and 4*): +12 on `55`, +7 and +8 on the display at the tank's end; a
+  and 4*): +12 on `55`, +7 to +9.5 on the display at the tank's end and
+  just after the fill (five short stops); a
   fade after the tank points at the cleaner, a level one at 4's valve
   side or its lead. If 8e's capture has to read it, the probe is
   predicted to move none of these, so a move is the cleaner's or

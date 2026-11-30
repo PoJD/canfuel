@@ -65,6 +65,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 22 Nov 2026 | **156,539 km**, the fill with the second can of 6t (the album 23:16) |
 | At 26 Nov 2026 | **156,868 → 156,921 km**, the captured drive of 8ad (the bus, 0x520, capture `55`) |
 | At 30 Nov 2026 | **156,953 km** (*owner*, off the cluster), after the morning's two drives; 6t's second tank at its end, 4.7 l indicated |
+| At 30 Nov 2026, the fill | **156,962 km** (the display's album, 16:55), the cluster's trip 0.3 km, zeroed at the fill (*reasoned*); 6t's second tank down to 2.0 l indicated before it, plain fuel after |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet

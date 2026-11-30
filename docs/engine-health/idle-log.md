@@ -2450,7 +2450,31 @@ ventilation, which was renewed; the garage may be asked at 8q.
 50 / 2.3 / −5.0 — the shallowest weakest on 0x606 or 0x607; at the
 second, the first drive as 89 / 7.9 / −13.5. 156,953 km after the second
 drive; the refill with plain fuel on the way home, about 10 km on, the
-drive home not captured (*owner*). The new rear probe (`plan.md` 8e) came the same day, to go in
+drive home not captured (*owner*; the next entry). The new rear probe (`plan.md` 8e) came the same day, to go in
 that evening if it works out, with a new corrugated sleeve over the
 probes' harness; the meter's plug parts (8ae) expected 1/12 (*owner*).
 `open.md` S1, the display table.
+
+## 30 November 2026 afternoon — home on the treated tank's last litres; the fill with plain fuel
+
+- **Tests:** three short drives home read on the MFD and photographed
+  (the display's album 16:45, 17:09–17:10 and 17:16), **short idles
+  only** (*owner*), the everyday state (no other said): from work to the
+  petrol station, 1.2 min of warm idle; after the fill to a parcel stop,
+  1.6 min; then home, 0.5 min.
+- **Changes after:**
+  - *measured:* at the station `IdleHealth` 60–70, `Misfires` 6, 3 −7.0 %
+    (1 +4.5, 2 +7.5, 4 −4.5), 0x606 72 / 6.9 / −7.0 %, the tank 2.0 l;
+    after the fill 67–76, `Misfires` 6, `CylWeak` 4, 3 and 4 level at
+    −6.0 % (1 +1.5, 2 +10.5), 0x606 70 / 7.3 / −7.5 %; at home 75,
+    `Misfires` 3, 3 −10.5 % (1 +4.5, 2 +11.0, 4 −5.0), 0x606 73 / 7.3 /
+    −10.5 %; oil 96–98 °C, coolant 93 °C, the supply 13.5 V;
+  - *not known:* the second can's effect — read on the first capture
+    after the tank (`plan.md`, *After a change*).
+
+**6t's second tank ended** at the fill, 2.0 l indicated before it, plain
+fuel after; the cluster's trip 0.3 km at 156,962 km (16:55), zeroed at
+the fill. 0x607 at each power-up held the drive before as the EEPROM
+had it — the station drive as 84 / 13.8 / not known, written early in
+its minute of idle (`docs/firmware/frames.md`, 0x606). The new rear
+probe goes in that night (*owner*). `open.md` S1, the display table.
