@@ -3897,9 +3897,22 @@ for the new rear probe's own fault, S23):
   — 3's own fall (S1, *Every stroke named*), before the clear that reset
   032. Left as an anomaly (*the owner*, 10/11 night).
 
+**The rear probe's trim, and the idle** (30/11, *the owner's
+question*: could a worn rear probe have pulled the idle lean, so a new
+one calms it?): the rear probe trims the front loop slowly, and **a
+low reading — lean behind the converter — makes the ECU richer, not
+leaner** (*general*; M5.9.2's own trim not known). **The old rear
+probe sinks at long warm stops** (0.14–0.19 V median, 12/11; `refuted.md`
+D13), so if it trims at all it adds fuel there — where 3's swells come;
+and **on 10/11 the new rear probe held a healthy 0.59–0.60 V for 18
+minutes and the idle did not calm** (marks 3–5 above). 8e's prediction
+stands (`plan.md`, *After a change*: 032's idle cell towards zero, the
+idle unchanged); **a clear calm on its capture, past the noise, would
+be against it** and for the owner's variant.
+
 **Against**: a four-gas analyser would read what the rear probe
 cannot — **declined by the owner** (10/11). Nothing planned; 036 watched
-at VCDS sessions (`plan.md` 8f). Ranked A5.
+at VCDS sessions (`plan.md` 8f). Ranked A4 (*This said A5 until 30/11; the ranking has had it A4 since 17/11.*)
 
 ### H12. Driveline play read as misfires
 
@@ -4475,6 +4488,27 @@ so a load would widen the gap and enrich more (*reasoned*).
   the injectors' own feed (fuse 32) would act directly, but that feed
   read steady and near the battery. Measurable only fast: the
   analyser across the drop itself (8-bit, about 0.08 V a step, coarse).
+- **More fuel, a calmer idle?** (30/11, *the owner's question*, his own
+  "many assumptions"): the gap widest with the loads on, when the idle
+  is calmest — so does the engine idle better with the fuel the gap
+  adds, the idle being lean-limited? An engine does idle steadier a
+  little rich of λ 1 (*general*), and "the true idle mixture lean" is
+  H11's idle form; **but here, against** (*reasoned*, on readings
+  already in these files): (1) **the loop takes it back** — a warm
+  idle is closed-loop, the controller returns the mean to λ 1 within
+  seconds and 032 learns a steady offset within a minute or two
+  (`lambda-adaptation.md`), and the 15/11 logs show the controller
+  taking a little more away as 004 falls (above, H22's sign), so the
+  1–3 % the mechanism allows, alike on all four, does not stay in the
+  charge for the minutes a loads-on calm lasts; (2) **what calms is the
+  charge a stroke** (S1, *Load smooths it*): the A/C alone calmed it
+  more than every other load together on 27/10 (35–50 against about
+  57), though the lights and the heaters make most of the gap (27/11;
+  the A/C's own share of the gap not measured), and off idle 3's step
+  lies at the same b7 with the loop closed and open (S1, *Off idle*,
+  F); (3) **the provider's gas calmed it most** (14–29, 9/11) with no
+  fuel added — a charge easier to light, not a richer one. Not a new
+  hypothesis (*not added*; the owner decides).
 - **Tests:** `plan.md` 8af — the branch the ECU's fuses share with the
   lights found; 2c's readings taken again after the fuse holder and the
   cables are renewed (the owner's intention) or the branch mended: the
