@@ -2442,10 +2442,14 @@ ventilation, which was renewed; the garage may be asked at 8q.
     4 −2.0), 0x606 75 / 6.5 / −12.0 %; oil 101 °C, coolant 98 °C, the
     supply 13.4 V; the tank 4.7 l, 44 km of range;
   - *felt:* the cold start OK (*owner*);
-  - *not known:* the second can's effect — 6t's captures read it.
+  - *not known:* the second can's effect — read on 8e's capture, the
+    first after the tank, with the new rear probe (*the owner's
+    decision*, 30/11: no captures of 6t's own; `55` was the capture on
+    the second tank).
 
 0x607 at the first power-up held the drive before, not photographed, as
 50 / 2.3 / −5.0 — the shallowest weakest on 0x606 or 0x607; at the
 second, the first drive as 89 / 7.9 / −13.5. 156,953 km after the second
 drive; the refill with plain fuel on the way home, about 10 km on
-(*owner*). `open.md` S1, the display table.
+(*owner*). The new rear probe (`plan.md` 8e) came the same day, to go in
+that evening if it works out (*owner*). `open.md` S1, the display table.

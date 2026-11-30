@@ -19,16 +19,17 @@ The full previous version, before it was condensed on 20/10/2026:
 
 One at a time; Claude says after each whether the next is needed.
 Captures only where an item asks for one. **Now: 8e**, **the new rear
-probe when it comes** (bought 24/11; not come by 28/11, expected by
-Monday 30/11 at the latest, *the owner*), **its drive captured, with
-8ah, the meter unplugged, at the end of its warm stop**. **Then 8ae**,
+probe, come 30/11, in the same evening if it works out** (*the owner*),
+**its drive captured, with 8ah, the meter unplugged, at the end of its
+warm stop** — the first capture after 6t's second tank, so it reads 6t's
+end too (*the owner's decision*, 30/11). **Then 8ae**,
 the air mass meter's plug renewed, **if its parts come in the week —
 before 7/12; the weekend before, 5–6/12, the owner cannot work on the
 car**; **8q, the timing belt at a garage, 7/12**; then item 9; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
-G28 and G40 another day, best before 8q, **6t**, the second tank of BG 44K Platinum driven down and two captured drives at its end, before 8q,
+G28 and G40 another day, best before 8q,
 and **6s**, the cleaner drawn in (17/11). *What is done is `idle-log.md` and
 `vehicle-history.md`; a step leaves this file when it is done.*
 
@@ -121,17 +122,6 @@ fx2lafw finding it.
 - **The 5V pin's wire off row 10** before the car.
 - **The laptop on its own battery**, not on its charger, while the
   analyser's earth is on the car.
-
-**6t. Two cans of BG 44K Platinum, before 8q** (*the owner*, 17/11
-evening): the same product as in October, **208** and "Platinum" on the
-can. *Both are in: the first 18/11 into about 25 l, the second 22/11 evening into a
-full tank of 51.38 l at 156,539 km. The second tank at its end 30/11: 4.7 l
-indicated, 44 km of range, at 156,953 km.* Each tank driven as usual, mixed — revved at times, some longer idles (*the owner*, 18/11 evening; until then briskly throughout). Nothing else changed meanwhile —
-no oil change, no other cleaner. **At the end of the second tank, before
-7/12, two captured drives** (or one with two stops), each to a warm stop
-of at least ten minutes, the everyday state, as 6's captures: **one
-after a brisk stretch, one after a gentle one or a queue**. A capture before then is welcome
-(6's captures) and is not 6t's reading.
 
 **6s. The valves' carbon cleaned from the intake, GM's way** (*the
 owner*, 17/11 evening; by opportunity). Outdoors, the engine warm:
@@ -392,8 +382,7 @@ as another change.
 **8e. The new rear probe when it comes** (*the owner*, 11/11, 12/11,
 24/11 and 25/11; `refuted.md` D13; **both probes' sockets renewed
 25–26/11 night**, `idle-log.md`). **A new rear probe, Bosch `0 258 010 032`, bought
-24/11 from another shop, not come by 28/11, expected by Monday 30/11 at
-the latest** (*the owner*, 25/11, 27/11 and 28/11); the butt
+24/11 from another shop, come 30/11** (*the owner*); the butt
 sleeves bought at GME 25/11; the old rear probe on the car
 until then. 032
 and 055 read before it goes in (8f). It
@@ -891,45 +880,6 @@ scope's laptop session set up and built its tools there, and committed
 them for the cloud session to read. The battery's calibration in the
 car was not done on 26/11.
 
-**6t, the 44K again** (*the owner's decision*, 17/11 evening;
-`open.md` S1, *The floor and the common part read apart*): the level of
-3's floor has not moved since 24/9, but the time 3 spends on it rose
-from 0–20 % of the warm idle to 21–81 % across the week of 23–29/10 —
-two tanks of 44K, the regulator's hose, the EPR flushes and new oil —
-and not after the Liqui Moly can of 15/10, which the flake of 18/10
-followed. The same product, so the result compares with October's;
-nothing else changed, so it is the fuel's side alone; the capture before
-8q, so the belt's comparison starts from it and the two do not merge.
-**Driven mixed, not briskly throughout** (*the owner's decision*, 18/11
-evening): his reasoning, that the cleaner may act better where the burn
-is less complete. On this engine the injector sprays onto the back of
-the intake valve at every load, so the intake side gets the cleaner
-however the car is driven (*general*); the exhaust valve and its seat
-see only what survives the burn, and a misfiring stroke on 3 at idle
-passes its charge, the cleaner in it, out unburnt (*reasoned*; how
-much that cleans is not known). What it costs little: October's two tanks were
-not revved throughout either — much of the first on the motorway (*the
-owner*, 18/11 evening) — so the comparison with them is about as like
-for like as before; the reading against `44`–`54` by kind of stop stands.
-*This said October's tanks were driven briskly until the owner's
-correction the same evening.*
-Read against the stops of the same kind on `44`–`54`, not against one
-(*the owner's point*, 17/11: the time on the floor runs 8–81 % by
-capture, 28 % pooled over `44`–`54` and 10 % over `19`–`43`; after a
-brisk drive `49` 81 %, `44` 58 %, `51` 41 %, `54` 34 %; after a gentle
-one or a queue `50` 8 %, `52` 14 %): the time on the floor, its level,
-the swells' depth and share. **Only a change past that spread counts**
-— the floor above about 80 % at more than one stop, or the swells
-clearly shallower and rarer. If it moves nothing,
-the oil's side (an EPR flush with the next oil change) is what is left
-of that week. **Read on them too, since 26/11** (`open.md` S1, *The
-long view of 1 and 4*): 1 less 4 at the warm stops, back at the level
-of before the VW leads from some time between 17/11 and 22/11, within
-the two cans; it fading as the treated tank runs out would point at
-the cleaner. `55` (26/11, about 15 l left in the tank) already reads
-the swells' depth at the shallow end (−17 to −19) and their share at
-12 %, inside the spread, so it counts as neither yet.
-
 **6s, the cleaner drawn in** (*the owner*, 17/11 evening; the fourth
 research, `open.md`, *What the forums say*, searched again 17/11): GM's
 PIP5029F and its successor 16-NA-383 are the one documented procedure
@@ -1271,6 +1221,25 @@ score` gives each hypothesis's record, read when the ranking is.
   common=@H11 floor_d3=@H11 misf014=@H11` — the rear probe trims the
   front loop, so a better one may take 032's idle cell towards zero
   (H11); the idle should not move.
+  **The same capture reads 6t's end** (*the owner's decision*, 30/11:
+  no captures of 6t's own; `55`, 26/11, about 15 l left, was the capture
+  on the treated tank): the second 44K Platinum tank driven down to
+  4.7 l by 30/11 and refilled with plain fuel. `--expect
+  floor_share+@H13 swells_h-@H13 swell_depth+@H13` — if the cleaner
+  moved deposit on 3, the stop spends longer on 3's floor and its swells
+  come rarer and shallower; **only a change past the spread counts** —
+  the floor above about 80 % at more than one stop (the time on the
+  floor ran 8–81 % by capture, 28 % pooled over `44`–`54`), or the
+  swells clearly shallower and rarer; `55` read the swells' depth at
+  the shallow end (−17 to −19) and their share at 12 %, inside the
+  spread. 1 less 4 is read beside it (`open.md` S1, *The long view of 1
+  and 4*): +12 on `55`, +7 and +8 on the display at the tank's end; a
+  fade after the tank points at the cleaner, a level one at 4's valve
+  side or its lead. The probe is predicted to move none of these, so a
+  move is the cleaner's or chance; nothing moving leaves the oil's side
+  (an EPR flush with the next oil change) as what is left of October's
+  44K week. *6t's full reasoning: `git show ec6af41:docs/engine-health/plan.md`,
+  6t in both parts.*
 - **8ae, the meter's plug**: `--expect air-@H23 a032_idle_after+@H23
   grade=@H23 floor_d3=@H23 common=@H23` — a better contact reading less
   air, as after 8y, and the idle cell nearer zero (`lambda-adaptation.md`
