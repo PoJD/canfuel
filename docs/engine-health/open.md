@@ -263,12 +263,12 @@ after 8e's new rear probe (*the owner*). **8ab ended 27/11** with the supply rea
 S25, H22): the earth point by the ECU not needed by its rule, nothing
 reset. **Next** (`plan.md`): **8e**'s new rear probe (*the owner*, 24/11:
 the warranty for the failed one refused, the same part bought
-elsewhere; **come 30/11, in the same evening if it works out**, the
-probes' harness into a new corrugated sleeve with it), **its drive
-captured by the protocol, tonight or on 1/12, with 8ah — the meter
-unplugged for two minutes at the end of its warm stop** (H23; *the
-owner*, 28/11; 30/11: a capture before the probe, if one comes, is its
-before and reads 6t's end, below); then **8ae**, the
+elsewhere; **come 30/11, in that night**, the probes' harness into a
+new corrugated sleeve with it), **its drive captured by the protocol
+that night or on 1/12 morning — 032 and 055 its first step, the battery
+left in (*the owner*, 30/11) — with 8ah, the meter unplugged for two
+minutes at the end of its warm stop** (H23; *the owner*, 28/11); the
+same capture reads 6t's end (below); then **8ae**, the
 air mass meter's plug renewed, after 8e's captured drive (its parts
 expected 1/12), before
 7/12 (the weekend before the owner cannot work on the car), with 003 at
@@ -294,11 +294,10 @@ first can in 18/11 at 156,365 km, into about 25 l; **the second 22/11
 evening into a full tank at 156,539 km**; **the second tank at its end
 30/11**, 2.0 l indicated before the fill with plain fuel that
 afternoon at 156,962 km (*owner*; the display's album), five short
-drives on the display as before, S1's table); **its end read by the first capture after the tank**, tonight
-or on 1/12 (*the owner*, 30/11: the drive home not captured) — before
-the new probe if it comes first, else 8e's capture with the probe (*the
-owner's decision*, the same day; `55`, 26/11, about 15 l left, the
-capture on the treated tank; `plan.md`, *After a change*); the first tank's last stop: 3's
+drives on the display as before, S1's table); **its end read on 8e's
+capture**, with the new rear probe (*the owner's decision*, 30/11: the
+drive home not captured; `55`, 26/11, about 15 l left, the capture on
+the treated tank; `plan.md`, *After a change*); the first tank's last stop: 3's
 first swell only after about 24 minutes of warm idle, the second can's
 first after about 12, as before, on 23/11's morning drive inside 11.5
 minutes of warm idle and in the afternoon by about 17, on 24–25/11 night after about 24, S1, *The swell's shape*); and **6s** GM's
@@ -797,8 +796,8 @@ strokes — a step 12 rpm or more under the cylinder's own median — per
   **(2) lead or plug 4 again** — before the VW leads 4's idle deficit
   came with misfires (30–44 % of 014's rises), which this one has not,
   so weakly against. **What tells**: the first capture after the
-  treated tank (before the new rear probe if one comes first, else 8e's
-  with it; `plan.md`, *After a change*) reads 1 less 4 beside 3; if it fades as the
+  treated tank, 8e's with the new rear probe (`plan.md`, *After a
+  change*), reads 1 less 4 beside 3; if it fades as the
   cleaner's tank is used up, the cleaner; if it stays, 4's valve side
   or its lead. **No mark changes** (*the owner*, 26/11: kept in S1).
 - **The idle over time, and whether the cleaner shows** (26/11 evening,
@@ -826,9 +825,8 @@ strokes — a step 12 rpm or more under the cylinder's own median — per
   every figure lies inside the spread of single November drives
   (`49`: 54, 4.2, −9), and the stops differ in length and in what came
   before; **not shown beyond chance, not excluded either**. The first
-  capture after the treated tank is the reading — before the new rear
-  probe if one comes first, else 8e's with it (`plan.md`, *After a
-  change*).
+  capture after the treated tank is the reading — 8e's, with the new
+  rear probe (`plan.md`, *After a change*).
 - **Cylinder 3 is the weak one in every warm idle on record, 10–20 %
   under the mean** — from 24/9 on (`19`, the first warm idle long
   enough to read), on three sets of plugs and of leads, two MAFs and
@@ -4072,9 +4070,8 @@ hard use burns them off (*general*).
   11.5, 3 at −10.5 and −11.5 % at the drives' ends, 1 less 4 +7 and +8;
   the afternoon's three to the fill and after it alike (stops of a
   minute or two): neither for nor against, stops this short. **The first capture after
-  the treated tank reads it**, tonight or on 1/12 — before the new rear
-  probe if it comes first, else 8e's with it (*the owner*, 30/11; `55`
-  was the capture on the second tank); `--expect floor_share+@H13
+  the treated tank reads it** — 8e's, with the new rear probe (*the
+  owner's decision*, 30/11; `55` was the capture on the second tank); `--expect floor_share+@H13
   swells_h-@H13 swell_depth+@H13` (`plan.md`, *After a change*).
 - **18/10 has not come back** in six days of hard driving, a strong 44K
   tank among them (`refuted.md` D10) — what a flake that burnt off does.
