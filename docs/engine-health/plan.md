@@ -18,8 +18,8 @@ The full previous version, before it was condensed on 20/10/2026:
 ## Step 3 — the idle is not fixed
 
 One at a time; Claude says after each whether the next is needed.
-Captures only where an item asks for one. **Now: 8e**, **the new rear
-probe, in the night of 30/11** (*the owner*), **its drive captured that
+Captures only where an item asks for one. **Now: 8e's captured drive**
+— the new rear probe in since the night of 30/11 (*the owner*) — **that
 night or on 1/12 in the morning, 032 and 055 its first step, with 8ah,
 the meter unplugged, at the end of its warm stop**; the same capture
 reads the end of 6t's second tank (*the owner*, 30/11). **Then 8ae**, after 8e's captured drive,
@@ -382,21 +382,15 @@ day as another change, and **only after 8e's captured drive**.
 **8e. The new rear probe** (*the owner*, 11/11, 12/11,
 24/11 and 25/11; `refuted.md` D13; **both probes' sockets renewed
 25–26/11 night**, `idle-log.md`). **A new rear probe, Bosch `0 258 010 032`, bought
-24/11 from another shop, come 30/11** (*the owner*); **new corrugated
-sleeve bought 30/11** for the probes' harness (*the owner*); the butt
-sleeves bought at GME 25/11; the old rear probe on the car
-until then. **032 and 055 not read before it goes in** (*the owner*,
-30/11): the battery stays connected and nothing is cleared, so they are
-read cold as **the first step of its captured drive** — still the old
-probe's learning if the engine has not run between; if it is started
-to check the fitting, for how long into the chat. It
-is fitted as the first was: Bosch's paste on the thread only, nothing
-in the connector, the lead clear of the exhaust and not pressed into
-the harness box. **The probes' harness into the new corrugated sleeve**
-the same evening, the taped broken end of the old one replaced: a size
-that closes over the butt sleeves without squeezing them, no joint at a
-sharp bend, the sleeve's ends taped to the harness; a photograph. Then,
-cold, the ignition off, from below:
+24/11 from another shop, **fitted the night of 30/11, the probes'
+harness in a new corrugated sleeve over the joints of 25–26/11** (*the
+owner*). **032 and 055 not read before it went in** (*the owner*,
+30/11): the battery stayed connected and nothing was cleared, so they
+are read cold as **the first step of its captured drive** — still the
+old probe's learning if the engine has not run between; if it was
+started to check the fitting, for how long into the chat. A photograph
+of the sleeve. Then, cold, the ignition off, from below, when it can
+be done (the lead's run clear of the exhaust before the drive):
 
 - **The rear probe's lead, all the way to its connector**: where it
   runs, whether it touches or lies within a finger's width of the

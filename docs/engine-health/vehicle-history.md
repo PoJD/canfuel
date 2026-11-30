@@ -199,6 +199,7 @@ Owner-supplied from service records or from his own work.
 | **Fuel cleaner, BG 44K Platinum** (`208`), the first of `plan.md` 6t's two cans, poured in at a 4 l top-up of OMV: about **25 l in the tank** with it (21 l indicated before, 24–25 after; *owner*) | **18/11/2026** at 156,365 km, by the owner | — |
 | **Fuel cleaner, BG 44K Platinum** (`208`), the second of `plan.md` 6t's two cans, into a full tank: **51.38 l** to the click, 0.2 l indicated before (the album 23:16), 51 l on the MFD after (*owner*) | **22/11/2026** evening at 156,539 km, by the owner | — |
 | Engine oil **topped up, about 0.2 l**, the level about 2 mm under the top mark; the same day **an oil leak found at the oil cooler's line from the sump, under a makeshift rubber repair from before his ownership** (`open.md` S28) | **29/11/2026**, by the owner; the odometer not given | S28 |
+| **Rear oxygen probe, new**: Bosch `0 258 010 032`, bought 24/11 from another shop (the first of its kind failed, `open.md` S23, its warranty refused); **the old rear probe off**; **the probes' harness in a new corrugated sleeve**, pulled over the joints of 25–26/11 (the old sleeve broken at its end, taped since); the battery left connected, nothing cleared, 032 and 055 to be read cold at the start of the next drive (`plan.md` 8e) | **30/11/2026** night, by the owner; the odometer not given (156,962 km at the afternoon's fill) | 0 |
 
 ### Notes to the table
 

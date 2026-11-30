@@ -263,9 +263,9 @@ after 8e's new rear probe (*the owner*). **8ab ended 27/11** with the supply rea
 S25, H22): the earth point by the ECU not needed by its rule, nothing
 reset. **Next** (`plan.md`): **8e**'s new rear probe (*the owner*, 24/11:
 the warranty for the failed one refused, the same part bought
-elsewhere; **come 30/11, in that night**, the probes' harness into a
-new corrugated sleeve with it), **its drive captured by the protocol
-that night or on 1/12 morning — 032 and 055 its first step, the battery
+elsewhere; **fitted the night of 30/11**, the probes' harness in a new
+corrugated sleeve over the joints of 25–26/11), **its drive captured by
+the protocol that night or on 1/12 morning — 032 and 055 its first step, the battery
 left in (*the owner*, 30/11) — with 8ah, the meter unplugged for two
 minutes at the end of its warm stop** (H23; *the owner*, 28/11); the
 same capture reads 6t's end (below); then **8ae**, the

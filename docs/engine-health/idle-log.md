@@ -2478,3 +2478,18 @@ the fill. 0x607 at each power-up held the drive before as the EEPROM
 had it — the station drive as 84 / 13.8 / not known, written early in
 its minute of idle (`docs/firmware/frames.md`, 0x606). The new rear
 probe goes in that night (*owner*). `open.md` S1, the display table.
+
+## 30 November 2026 night — the new rear probe (8e)
+
+- **Repairs:** a new rear oxygen probe, Bosch `0 258 010 032`, fitted
+  by the owner, the old rear probe off; the probes' harness put into a
+  new corrugated sleeve over the joints of 25–26/11; the battery left
+  connected, nothing cleared.
+- **Changes after:**
+  - *not known:* whether 032's idle cell or the idle moves — read on
+    the captured drive (`plan.md` 8e and *After a change*), whose first
+    step is 032 and 055 cold, still the old probe's learning.
+
+The captured drive the same night or on 1/12 morning, with 8ah at the
+end of its warm stop; it reads 6t's end as well (*the owner's
+decision*, 30/11).
