@@ -21,11 +21,11 @@ One at a time; Claude says after each whether the next is needed.
 Captures only where an item asks for one. **Now: 8e**, **the new rear
 probe, come 30/11, in the same evening if it works out** (*the owner*),
 **its drive captured, with 8ah, the meter unplugged, at the end of its
-warm stop** — the first capture after 6t's second tank, so it reads 6t's
-end too (*the owner's decision*, 30/11). **Then 8ae**,
-the air mass meter's plug renewed, **if its parts come in the week —
-before 7/12; the weekend before, 5–6/12, the owner cannot work on the
-car**; **8q, the timing belt at a garage, 7/12**; then item 9; **8u, 8v, 8w by
+warm stop**; **before it, if it works out, the drive home of 30/11
+captured** — the end of 6t's second tank (*the owner*, 30/11; below,
+8e). **Then 8ae**, after 8e's captured drive,
+the air mass meter's plug renewed, **its parts expected 1/12 — before
+7/12; the weekend before, 5–6/12, the owner cannot work on the car**; **8q, the timing belt at a garage, 7/12**; then item 9; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
@@ -353,8 +353,9 @@ hose's end. Nothing reset.
 
 **8ae. The air mass meter's plug renewed** (*the owner*, 26/11; the
 parts ordered 26/11: the housing `1J0 973 999 A` and three repair
-wires `000 979 026 E`, `vehicle-history.md`). Never on the same day
-as another change.
+wires `000 979 026 E`, `vehicle-history.md`; **expected 1/12**, a
+corrugated sleeve for it bought 30/11, *the owner*). Never on the same
+day as another change, and **only after 8e's captured drive**.
 1. **Before**, the engine cold, the ignition on: 032 and 055 for 20 s,
    the fault memory read and saved.
 2. **The battery and the ECU stay connected** (*the owner*: it can be
@@ -379,16 +380,31 @@ as another change.
    change read so). Nothing extra before the renewal (*the owner*,
    28/11).
 
-**8e. The new rear probe when it comes** (*the owner*, 11/11, 12/11,
+**8e, before: the drive home of 30/11 captured, if it works out** (*the
+owner*, 30/11; before the probe goes in): the laptop session as 8e's
+own — the USBtin capture from before the ignition, **VCDS 014 033 036**,
+032 and 055 for 20 s before the drive, the MFD out; once the oil is at
+90 °C, **two or three full-throttle pulls** where it is safe; **a warm
+stop of at least 25 minutes before the fill** (at least 10 if time is
+short), at the petrol station, the everyday state, the A/C off; **032
+and 055 for 20 s at its end**; then the engine off, the fill, and the
+capture on home or "konec".
+
+**8e. The new rear probe** (*the owner*, 11/11, 12/11,
 24/11 and 25/11; `refuted.md` D13; **both probes' sockets renewed
 25–26/11 night**, `idle-log.md`). **A new rear probe, Bosch `0 258 010 032`, bought
-24/11 from another shop, come 30/11** (*the owner*); the butt
+24/11 from another shop, come 30/11** (*the owner*); **new corrugated
+sleeve bought 30/11** for the probes' harness (*the owner*); the butt
 sleeves bought at GME 25/11; the old rear probe on the car
 until then. 032
 and 055 read before it goes in (8f). It
 is fitted as the first was: Bosch's paste on the thread only, nothing
 in the connector, the lead clear of the exhaust and not pressed into
-the harness box. Then, cold, the ignition off, from below:
+the harness box. **The probes' harness into the new corrugated sleeve**
+the same evening, the taped broken end of the old one replaced: a size
+that closes over the butt sleeves without squeezing them, no joint at a
+sharp bend, the sleeve's ends taped to the harness; a photograph. Then,
+cold, the ignition off, from below:
 
 - **The rear probe's lead, all the way to its connector**: where it
   runs, whether it touches or lies within a finger's width of the
@@ -1220,11 +1236,17 @@ score` gives each hypothesis's record, read when the ranking is.
   empty for this capture): `--expect a032_idle_after+@H11 grade=@H11
   common=@H11 floor_d3=@H11 misf014=@H11` — the rear probe trims the
   front loop, so a better one may take 032's idle cell towards zero
-  (H11); the idle should not move.
-  **The same capture reads 6t's end** (*the owner's decision*, 30/11:
-  no captures of 6t's own; `55`, 26/11, about 15 l left, was the capture
+  (H11); the idle should not move. **The new corrugated sleeve** over
+  the probes' harness, the same evening, is part of the same change and
+  predicted to move nothing (mechanical protection; the joints are those
+  of 25–26/11, `refuted.md` C31).
+- **6t's end: the drive home of 30/11, if captured, before 8e** (*the
+  owner*, 30/11; else 8e's capture reads it with the probe, *the owner's
+  decision* the same day; `55`, 26/11, about 15 l left, was the capture
   on the treated tank): the second 44K Platinum tank driven down to
-  4.7 l by 30/11 and refilled with plain fuel. `--expect
+  about 4 l and its warm stop before the fill, then plain fuel; logged
+  as 8e's capture will be (014 033 036), so it is 8e's before as well,
+  032 before and after it. `--expect
   floor_share+@H13 swells_h-@H13 swell_depth+@H13` — if the cleaner
   moved deposit on 3, the stop spends longer on 3's floor and its swells
   come rarer and shallower; **only a change past the spread counts** —
@@ -1235,8 +1257,9 @@ score` gives each hypothesis's record, read when the ranking is.
   spread. 1 less 4 is read beside it (`open.md` S1, *The long view of 1
   and 4*): +12 on `55`, +7 and +8 on the display at the tank's end; a
   fade after the tank points at the cleaner, a level one at 4's valve
-  side or its lead. The probe is predicted to move none of these, so a
-  move is the cleaner's or chance; nothing moving leaves the oil's side
+  side or its lead. If 8e's capture has to read it, the probe is
+  predicted to move none of these, so a move is the cleaner's or
+  chance. Nothing moving leaves the oil's side
   (an EPR flush with the next oil change) as what is left of October's
   44K week. *6t's full reasoning: `git show ec6af41:docs/engine-health/plan.md`,
   6t in both parts.*
