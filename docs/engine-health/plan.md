@@ -701,12 +701,12 @@ the ECU's fuses do not share with fuse 32, the one 2c found.
 **8q, the timing belt at a garage, 7/12** (*the owner's decision*, 13/11,
 after 8i): 8i read the cam's OT mark set and the crank pulley's one
 notch 30–60° of crank from the groove on the block by eye
-(`open.md`, the row A1) — 2.2–4.3 teeth of 13.85° (1.0–3.0 by the
+(`open.md` H24) — 2.2–4.3 teeth of 13.85° (1.0–3.0 by the
 owner's fingers) with the cam advanced if those are the true marks;
 the groove is not one of VW's references (the same row, 17/11) (the direction the owner's, read
 off the part), which the flat full-load pulls and the air the engine takes at full
 throttle argue against (485 mg a stroke at 5,200 rpm against 496 at
-2,400, 85–90 g/s at the top; the row A1); the
+2,400, 85–90 g/s at the top; H24); the
 piston at plug 1 that would have settled it was declined. The belt
 is nine years old (10/2017), so renewing it loses nothing either way,
 and the owner leaves the work to a garage. **What makes it a test**:
@@ -791,8 +791,8 @@ guard and checks it by the flywheel's mark; the damper's outer ring can
 slip on its rubber, so the notch alone could carry 8i's error into the
 mechanic's count.
 
-**6r, the scope** (the fourth research, 17/11; `open.md` H4 and the
-row A1): G28 against G40 puts the cam's phase on the crank's wheel with
+**6r, the scope** (the fourth research, 17/11; `open.md` H4 and
+H24): G28 against G40 puts the cam's phase on the crank's wheel with
 no marks read, so a tooth shows as 13.85° between before and after the
 belt; no trace of a healthy AQY was found, so it is read before against
 after. **Injectors 3 and 4 dropped** (*the owner's decision*, 26/11
@@ -1150,7 +1150,7 @@ score` gives each hypothesis's record, read when the ranking is.
   air, as after 8y, and the idle cell nearer zero (`lambda-adaptation.md`
   M2); nothing of 3 or the common part, one meter feeding all four.
 - **8q, the belt, the pump and the alternator**: for the belt a tooth out,
-  `--expect common-@belt grade-@belt wot_mg+@belt`, and 3's floor and swells
+  `--expect common-@H24 grade-@H24 wot_mg+@H24`, and 3's floor and swells
   watched beside them; if the belt was right, nothing moves
   (`common=@H0 grade=@H0`, H0 below it since 1/12). The pump: the coolant's highest
   and lowest at the stop (the fan's cycle). The alternator and the
