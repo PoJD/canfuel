@@ -50,8 +50,10 @@ default     every standing idle run (warm ones, or ``--all``): each
 How a cylinder gets its name: with no cut in the run, **the strongest slot
 is cylinder 2** -- true at every injector cut in the corpus (`31`, `41`,
 `43`, `44`, `46`) -- and the firing order 1-3-4-2 names the rest. A run
-whose strongest slot does not stand `NAME_MARGIN_RPM` clear is reported
-unnamed.
+whose strongest slot does not stand `NAME_MARGIN_RPM` clear over its whole
+length is named from its minute-long windows when every window that stands
+clear agrees (`NAME_WINDOW_STROKES`: a stop whose first minutes after the
+pulls name it, then an even floor), and is otherwise reported unnamed.
 
     python cylscan.py FILE [FILE ...]
     python cylscan.py --minutes FILE
@@ -99,6 +101,17 @@ MIN_RUN_S = 30.0
 MAX_GAP_S = 0.1
 #: The strongest slot has to stand this far above the next for a name.
 NAME_MARGIN_RPM = 1.5
+#: A run whose whole length does not name it is read in windows of this many
+#: strokes (about a minute at idle); where every window that stands
+#: `NAME_WINDOW_MARGIN_RPM` clear gives the same slot, that slot names the
+#: whole run -- the count is phase-locked, so a slot stays its cylinder
+#: through a run. The window's margin is above the wheel's own alternation
+#: (`WHEEL_ALT` x idle, about 1.7 rpm), which on an even floor makes 2's or
+#: 3's slot the strongest by itself. A decision (1/12/2026, `58`): 3's weak
+#: first minutes after the pulls name the stop, and the even floor after
+#: them would otherwise unname the whole of it.
+NAME_WINDOW_STROKES = 1600
+NAME_WINDOW_MARGIN_RPM = 2.0
 #: A cylinder is out where a slot's mean step over `CUT_SLOT_STROKES` of its
 #: own strokes is below `CUT_STEP_RPM`; that many cycles each side are left
 #: out with it.
@@ -213,7 +226,24 @@ class Run:
         self.S = [None] + [self.R[i] - self.R[i - 1] for i in range(1, n)]
         self.cut = _cut_mask(self.S)
         self.slot2, self.margin = _strongest(self.S, self.cut)
+        self.by_windows = False
+        if self.margin < NAME_MARGIN_RPM:
+            self._name_by_windows()
         self.E = _residual(self.T, self.S, self.cut)
+
+    def _name_by_windows(self):
+        """`NAME_WINDOW_STROKES`: name the run from the windows that stand
+        clear, when they all agree; the margin is then the least of theirs."""
+        w = NAME_WINDOW_STROKES
+        clear = []
+        for i0 in range(0, len(self.S) - w + 1, w):
+            q, m = _strongest(self.S[i0:i0 + w], self.cut[i0:i0 + w])
+            if m >= NAME_WINDOW_MARGIN_RPM:
+                clear.append(((q + i0) % 4, m))
+        if clear and len({q for q, _ in clear}) == 1:
+            self.slot2 = clear[0][0]
+            self.margin = min(m for _, m in clear)
+            self.by_windows = True
 
     def __len__(self):
         return len(self.R)

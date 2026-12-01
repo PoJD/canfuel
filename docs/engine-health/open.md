@@ -73,19 +73,33 @@ cylinder*):
   S1, *Before and after each repair*): the warm grade **113 on the old
   meter (24/9 morning), 83 on the new one to 9/10, 61–67 since the plugs,
   leads and intake gasket of 10–12/10**, and **55 on 26/11** (`55`), the
-  lowest captured mean, **54 on 1/12** (`56`) — about half of where it started, by two repairs,
+  lowest captured mean then, **54 on 1/12** (`56`) and **42 the same
+  night** (`58`, a 38-minute stop with 3 level for 32 of them, below) —
+  about half of where it started, by two repairs,
   the new meter (H23) and the plugs and leads; flat since mid-October, nothing
   above 80 warm on a capture since `39` (18/10).
 - **It is two things on top of each other.** **Cylinder 3's part**: a
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, which swells over 3–8 minutes to −20 to −28 % and
   falls back in half a minute to two minutes; most of the weak strokes
-  and **86 % of 014's standing rises are 3's** (the last 30 days to 1/12, pooled; 4 9 %, 1 4 %, 2 1 %; `changecheck.py share014`). **The common part**:
+  and **85 % of 014's standing rises are 3's** (the last 30 days to 1/12, pooled; 4 10 %, 1 4 %, 2 2 %; `changecheck.py share014`).
+  **But the floor is not fixed** (1/12 night, `58`; S1, *Thirty-two
+  minutes level*): six minutes into a 38-minute stop 3 came up within a
+  minute and stayed level with the others for 32 minutes — 3's floor
+  −0.9 %, the grade on it 36, both the best on record; 014 counted ten
+  single misfires there and none was 3's. Nothing had been changed; the
+  same morning's 27-minute stop (`56`) had 3's floor at −9.4 %. One
+  drive, not predicted: watched until a second repeats it. **The common part**:
   the small unevenness on all four, 2.6–3.1 rpm rms at every warm idle
   since 24/9, moved only by a load, the provider's gas and temperature,
   and by no repair; **calmer on the days 032's idle cell is more
   negative** (r +0.72 on 16 captures, `lambda-adaptation.md` O10, 1/12)
   — a correlation, not a cause.
+- **The outside air** (1/12 night, *the owner's request*; S1, *The
+  outside air*): colder days go with a calmer idle only because they
+  came with the repairs (the day's mean against the capture's order ρ
+  −0.90); held for the order, nothing is left beyond chance, and 1/12
+  gave both a 2.5- and a 32.5-minute floor at −3.5 °C.
 - **Load helps 3**: a fifth to a quarter of a stroke short at idle,
   1–3 % at full load; no misfire at full throttle, and the car's
   acceleration needs the rated torque to within a tenth (*Off idle*).
@@ -171,7 +185,9 @@ cylinder*):
   probes' new sockets, 26/11; −4.7 cold and **−5.5 / +7.0** after 8ad's
   drive the same afternoon; **1/12 −5.5 / +4.7 cold, −4.7 / +7.0 on the
   new rear probe, 0.0 / −0.8 after the owner's clear and −4.7 / +5.5
-  fifteen minutes of driving later**).
+  fifteen minutes of driving later**; **the evening's two drives
+  −4.7 / +5.5 cold and −5.5 / +6.3 at the football stop, −6.3 / +6.3
+  cold and −6.3 / +7.0 on the drive home**).
 - **The drive**: S12, one symptom since 25/11 (*the owner*): a hard
   jerk at a crawl and on moving off, the speed wandering at a constant
   pedal (S20 until then; better since the pedal, 27/10), and a hopping
@@ -304,10 +320,17 @@ less 4 back to +3.7 from `55`'s +12 — the cleaner's, by the plan's
 reading — and nothing of the cleaner on 3 (S1, *The long view of 1 and
 4*). **H11 settled 1/12** (`refuted.md` C32, *the owner's decision*:
 settled after 8e's new rear probe; the ranking re-read for S29
-otherwise unchanged). **Next** (`plan.md`):
-**8ae**, the air mass meter's plug renewed (its parts here since 1/12;
-perhaps that night, after two captured drives that are 8f's second
-and third since 8ah's clear), before 7/12 (the weekend before the owner cannot work on the car),
+otherwise unchanged). **8f's second and third drives since the clear
+captured 1/12 evening** (`57` to football, `58` and `59` home; S1,
+*Thirty-two minutes level*): the fault memory empty at every read, the
+lamp never lit running; to football a short drive with one warm stop
+of 2.5 minutes, 3 −15 %, 014 11 of 12 on 3; home, five pulls and a
+38-minute stop, **3 level with the others for 32 of its minutes** and
+014's ten misfires there none of them 3's; 032's idle cell −6.3 %
+cold and warm, the part-load cell +6.3 and +7.0 (S19). **Next**
+(`plan.md`): **8ae**, the air mass meter's plug renewed (its parts
+here since 1/12; its two captured drives before it done 1/12 evening),
+before 7/12 (the weekend before the owner cannot work on the car),
 with one captured drive by the protocol and 032 over the days after
 it; **8af**, the ECU's supply branch mapped at the fuse panel and the
 body's earth read, another day (*the owner*, 27/11); **8ag**, the
@@ -840,7 +863,60 @@ strokes — a step 12 rpm or more under the cylinder's own median — per
 | `54` (17/11, the new lower gasket, **injectors 2 and 3 swapped**; the two warm stops) | +4, +3 | **−12, −10** | +2, +2 | +6, +5 | 5 / 18 / 4 / 1 and 8 / 15 / 2 / 1 | 63 % |
 | `55` (26/11, 8ad, after the earth brushed and the probes' sockets; the petrol station's 24 min before the sweeps, and the house) | **+10**, +7 | **−11, −9** | −2, **−6** | +3, +9 | 1 / 12 / 2 / 1 and 2 / 8 / 4 / 1 | 69 % |
 | `56` (1/12, 8e, the new rear probe, the treated tank ended; the 27-minute stop to 8ah's pull, and the drive home's two stops) | +6, +5, +7 | **−12, −8, −16** | +2, +1, +2 | +5, +2, +7 | 4 / 14 / 2 / 2, 5 / 5 / 2 / 1 and 4 / 30 / 5 / 1 | 64 %, 38 %, 74 % |
+| `57` (1/12 evening, 8f, to football: the destination's 2.5 minutes, oil 94 °C) | −1 | **−15** | +3 | +12 | 13 / 30 / 4 / 0 | 64 % |
+| `58` (1/12 night, 8f, home from football: **the 38-minute stop after the pulls**, named by its first minutes, `cylscan.py`'s `NAME_WINDOW_STROKES`) | +6 | **−3** | −1 | −2 | 2 / 4 / 3 / 1 | 42 % |
 
+- **Thirty-two minutes level** (1/12 night, `58`, 8f's third drive
+  since 8ah's clear; nothing changed on the car since `56`): **the
+  first warm stop on record where 3 does not stay the weak one.** A
+  short drive with five pulls (to 6,482 rpm), then 38 minutes standing
+  (22:48:31–23:26:47 on VCDS's clock, and five more in `59`), oil
+  97–99 °C, the A/C off, outside about −3 °C (*the owner*). **The first
+  six minutes as after every pull**: 3 −14 to −20 % a minute, 6–14 weak
+  strokes a minute, 34 of 014's 40 rises there 3's. **Then, from about
+  22:54:30, 3 came up within one minute** (−13.6 → −3.8 %) and climbed
+  to about 0 by the eighteenth minute, where it stayed to the end: **3's
+  floor −0.9 %** (every capture since 24/9: −9.6 to −6.3), **its
+  longest unbroken floor 32.5 minutes** (0–14.5), one swell an hour
+  counted (the one after the pulls), 3's weak strokes 0–1 a minute, the
+  grade on the floor **36**, the lowest on record (37–130), the whole
+  stop's 42 (`changecheck.py check 58`). **2 fell as 3 rose**: from +9
+  to +13 % in the first minutes to −5 to −9 % from the fifteenth, its
+  lowest on record (+2.5 to +15.2); 1 the strongest, +6 to +8; 4 about
+  0. The order of the four is not a slipped count: the first minutes'
+  four figures are not a permutation of the last's, and the strongest
+  slot faded over eight minutes rather than jumping. **The common part
+  did not move** (3.01 rpm rms, inside 1.85–3.58), nor the governor
+  (797 rpm, b7 21.9, injection 35.7, 1.08 l/h), nor the lambda
+  controller (−0.35 %, its swing 1.34). So **3's floor is not fixed**:
+  for half an hour, with nothing changed, 3 burnt as the others did,
+  and what the idle has left then is the common part alone. **Not
+  predicted, one drive**: watched until a second drive repeats it
+  (`plan.md`, *After a change*). The day's other stops do not have it:
+  `56`'s 27 minutes the same morning 3's floor −9.4 % and its longest
+  floor 2.5 minutes; `57`'s 2.5 minutes −15 %; the same day's −3.5 °C
+  mean outside, so not the day's temperature (*The outside air*, below).
+  *Reasoned*: whatever holds 3 back on its floor let go, all at once,
+  six minutes into the stop — the same kind of step as 3's swells
+  falling (*3's deficit moves over minutes, and falls in a step*) but
+  from the floor to level, and for half an hour.
+- **The outside air** (1/12 night, *the owner's request*: the day's
+  mean in Prague beside every capture, against the floor's length, the
+  swells and the grade). The daily mean at Praha-Ruzyně (Meteostat,
+  `docs/engine-health/weather.csv`) runs from +16 °C (24/9) to −3.5
+  (1/12), and over the same weeks the repairs came: the temperature
+  and the capture's order go together (Spearman ρ −0.90 over 30
+  captures). Read raw, a colder day goes with a calmer idle — the grade
+  ρ +0.63, the longest floor −0.71, the time on 3's floor −0.67, the
+  time in swells +0.52; **held for the capture's order, almost all of
+  it goes** (ρ +0.22, −0.26, −0.27, +0.32; the calmest minute −0.01;
+  014's misfires +0.07) — inside what 30 captures give by chance (about
+  ±0.36). Only the swells an hour keep +0.6 (+0.4 held for the stop's
+  length too), on 11 captures. **So the day's temperature cannot be
+  told from the repairs on these captures**, and the one day that holds
+  them apart, 1/12 (`56` and `58`, both −3.5 °C, nothing changed
+  between), gave a floor of 2.5 minutes and one of 32.5. What would
+  tell it: a capture on a mild day after this, with nothing changed.
 - **26/11 (`55`; *the owner's question*: is 1 now the strongest, and
   apart from 3's swell are 4 and 3 now the weakest?)**: **yes at this
   drive's stops, and it is a return rather than something new.** At the
@@ -951,7 +1027,8 @@ strokes — a step 12 rpm or more under the cylinder's own median — per
   pattern**; with 4's fade above, 6t's tanks touched 4's spell and not
   3. 6t is done (`plan.md`).
 - **Cylinder 3 is the weak one in every warm idle on record, 10–20 %
-  under the mean** — from 24/9 on (`19`, the first warm idle long
+  under the mean** — **but for 32 minutes of `58`'s stop (1/12 night,
+  *Thirty-two minutes level*, above)** — from 24/9 on (`19`, the first warm idle long
   enough to read), on three sets of plugs and of leads, two MAFs and
   both maps. **And before the injectors were changed (23/9), as far as
   the short idles of August can say** (*the owner's question*, 12/11:
@@ -1847,7 +1924,24 @@ completing rather than load (`refuted.md` C19).
 | `53` (15/11, 8h's ten minutes of plain idle; after the count above; the three strokes 12 rpm and more down all 3's) | 18 | 1 | **11** | 4 | 2 |
 | `54` (17/11, the new lower gasket, injectors 2 and 3 swapped: the second stop, 07:17–07:24; after the count above; 14 of 16 strokes 12 rpm and more down 3's) | 23 | 2 | **16** | 4 | 1 |
 | `55` (26/11, 8ad: the petrol station's first 18.5 min, the sweeps in neutral, the queue home, the house stop set by its header's clock, `cylscan.py --offset`; after the count above; 60 of 67 strokes 12 rpm and more down 3's) | 105 | 2 | **93 (89 %)** | 8 | 2 |
+| `57` (1/12 evening, 8f, to football: the destination's stop; after the count above) | 12 | 0 | **11** | 1 | 0 |
+| `58` (1/12 night, 8f, home from football: the cold idle and the 38-minute stop; after the count above) | 51 | 4 | **34** | 11 | 2 |
+| of them on 3's level floor, from 22:56 (the stop's minute 8) to its end | 9 | 2 | **0** | 5 | 2 |
 
+  **014 on `58`'s level floor** (*the owner*, at the laptop: 014 still
+  rose now and then on the calm floor, about 23:18 and after): **ten
+  single misfires** (each a count of 12) in the 34 minutes from 22:57
+  to the stop's end — 22:57:12, 23:02:08, 23:03:58, 23:05:24, 23:06:06,
+  23:09:08, 23:12:20, 23:17:37, 23:22:32 and 23:28:37 (VCDS's clock),
+  about one in three minutes — **none of them 3's**: 4 five, 1 two, 2
+  two, and the last in `59`, not named. Each is one stroke 12–18 rpm
+  down on a cylinder that otherwise gave its share; at 27 % load such a
+  stroke is counted one time in two to seven (*How deep a stroke is
+  counted*, below). So on a floor where 3 burns as the others do, 014
+  counts what is left — the odd weak stroke of any cylinder, at the
+  rate of the common part — and **S3's count is 3's swells and floor,
+  not a floor of its own**. The first six minutes of the same stop gave
+  34 of 40 on 3.
   Where the weakest stroke is at least 12 rpm under its median — the
   name is surest there — 3 has 63 % and 4 34 % of 580 up to 18/10, **3
   has 82 % and 4 15 % of 197 since**; 1 and 2 together 3 %. **So 014's
@@ -2030,6 +2124,17 @@ completing rather than load (`refuted.md` C19).
   g/s before 8ah's pull, as since 8y — so the ECU's own load figures on
   the bus did not rise with it; what 014's figure is reckoned from is
   not known here.
+
+- **1/12 evening and night (`57`, `58`, 8f's second and third drives
+  since the clear)**: to football 15 misfires in 3.1 minutes standing,
+  0.31 % of combustions, 11 of 12 rises on 3; **home, 60 in 44.2
+  minutes, 0.09 %, the lowest share of any long stop** (`misfshare.py`),
+  0.7 episodes a minute, the longest silence 5.8 min — **34 of the first
+  40 rises 3's in the six minutes after the pulls, then ten single
+  misfires in 34 minutes on a floor where 3 was level, none of them
+  3's** (*What 014 counts, by cylinder*). The last 30 days pooled, to
+  1/12 night: **3 85 %, 4 10 %, 1 4 %, 2 2 %** (`changecheck.py
+  share014`).
 
 - **On the new N80** (14–15/11, `51`, `52`; condensed 17/11, the phases
   in `git show 5741dfa:docs/engine-health/open.md`, this list): at the pump's idle 0.29 % of combustions, at the
@@ -2862,6 +2967,27 @@ gets hot enough at the back to carry it off as vapour, so it condenses
 in the silencer and drips. **Not a symptom** (*the owner's decision*);
 it would bear on H20 only if water kept dripping after a long warm
 drive.
+
+**A whistle in the cabin now and then** (*owner*, 1/12: heard from
+time to time, from the cabin rather than the engine bay; a phone video
+of it, 3.8 s, at the football stop, 20:33:32, the engine idling warm,
+19 s after `57` ended — the album). **What the recording holds**
+(1/12 night, a spectrum of its sound): the engine at 787–806 rpm (its
+firing at 26.2 Hz and the harmonics); **the whistle a pure tone at
+about 600 Hz, with its second and third harmonics at 1,200 and
+1,800 Hz** — narrow, not a squeal's broad band; **its pitch did not
+follow the engine** (605 → 593 Hz over 2.3 s while the engine rose
+from 786 to 800 rpm), it beat at about 50 Hz, and **it stopped within a
+quarter of a second** 2.3 s into the clip, the engine running on
+unchanged. Beside it, all through the clip, a steady tone at about
+320 Hz that follows engine speed exactly (24.2 orders of the crank,
+and one at about 1,150 Hz, 87 orders) — something the belt or the
+crank turns, heard at every idle or not is not known. *Reasoned*: a
+tone that keeps its own pitch while the engine's changes and switches
+off at once is air through a narrow gap or an electric motor, not a
+bearing or a belt (those follow engine speed); whether it is S26's
+squeal or something else is the owner's to say. **Not a symptom until
+he decides** (asked 1/12 night).
 
 **The brake pedal is soft and long** (*owner*, 9/10): hydraulics, not the
 servo and not the engine — a matter for a garage.

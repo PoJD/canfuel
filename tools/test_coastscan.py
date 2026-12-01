@@ -140,7 +140,7 @@ class AgainstTheFixtures(unittest.TestCase):
     def test_a_log_without_timestamps_is_skipped_rather_than_guessed_at(self):
         self.assertEqual(samples(os.path.join(FIXTURES, "03_drive.txt")), [])
 
-    def test_the_corpus_holds_1241_overrun_fuel_cuts(self):
+    def test_the_corpus_holds_1291_overrun_fuel_cuts(self):
         """Four in 17_drive_property_z1, 72 in the hour of 19, 33 in 24,
         17 and 15 in the two halves of session A, 25 and 26, and 13 and 26
         in the two halves of its second run, 27 and 28, 22 in session B,
@@ -160,12 +160,13 @@ class AgainstTheFixtures(unittest.TestCase):
         before the loads of 8h, 53, and 67 in the first drive on the new
         lower manifold gasket, 54, and 67 in the captured drive on the
         USBtin's new harness, 55, and 46 in the new rear probe's captured
-        drive, 56.
+        drive, 56, and 21 in the captured drive to football, 57, and 27 and
+        2 in the two parts of the drive home, 58 and 59.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(len(self.cuts), 1241)
+        self.assertEqual(len(self.cuts), 1291)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -194,7 +195,10 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "53_8h_loads_z1.txt": 31,
                                         "54_8z_first_drive_z1.txt": 67,
                                         "55_8ad_harness_drive_z1.txt": 67,
-                                        "56_8e_rear_probe_drive_z1.txt": 46})
+                                        "56_8e_rear_probe_drive_z1.txt": 46,
+                                        "57_8f_football_drive_z1.txt": 21,
+                                        "58_8f_home_drive_z1.txt": 27,
+                                        "59_8f_home_drive_end_z1.txt": 2})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.63-16.66 s after the lift across the corpus, never at once.

@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 86 % of them are 3's over the last 30 days (to 1/12; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 85 % of them are 3's over the last 30 days (to 1/12 night; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -2541,3 +2541,41 @@ lamp, lit by the brake unit while the ECU flagged its torque on the
 bus. **H11 settled** at the owner's yes the same day (`refuted.md`
 C32; his word of 26/11 that it is settled after 8e). Next: 8ae, the
 meter's plug.
+
+## 1 December 2026 evening and night — 8f's second and third drives since 8ah's clear, captured
+
+- **Tests:** two captured drives (the laptop; the MFD out; the A/C
+  off): **to football** (`57`, 20:06–20:33 on VCDS's clock), 032 and
+  055 cold, 014 020 033 through a 25-minute town drive with no pulls in
+  3rd or 4th and a stop of 2.5 minutes at the destination, 032 and 055
+  idling at the end; **home** (`58`, `59`, 22:26–23:33), 032 and 055
+  cold, 014 020 033 through a short drive, five pulls (to 6,482 rpm),
+  **a warm stop of 43 minutes** (22:48–23:31), oil 97–99 °C, outside
+  about −3 °C, and 032 and 055 on the drive home; the fault memory read
+  before and after every log. The owner's phone video of a whistle
+  heard in the cabin, 20:33:32 at the football stop (the album).
+- **Changes after:**
+  - *measured:* the fault memory empty at every read, the engine lamp
+    lit only before each start; **032 −4.7 / +5.5 → −5.5 / +6.3, then
+    −6.3 / +6.3 → −6.3 / +7.0**; the football stop 3 −15 %, the grade
+    86, 014 11 of 12 on 3; **the stop home: the first six minutes after
+    the pulls 3 −14 to −20 %, then 3 level with the others for 32
+    minutes** (3's floor −0.9 %, the grade on it 36, both the best on
+    record; the whole stop 42), 2 down to −5 to −9 %, 1 the strongest;
+    014 34 of its first 40 rises on 3, then ten single misfires on the
+    level floor, none of them 3's; the common part 3.01 rpm rms and the
+    governor as before. The whistle in the video: a tone of about
+    600 Hz with its harmonics, not following engine speed (`open.md`
+    *Other*).
+  - *felt:* the livewatch lines at the laptop: the stop swell-free from
+    about 22:55 to the end (*owner*, as the laptop's note has it).
+  - *not known:* the blower and seat heater's state at either stop.
+
+**Reading** (`open.md` S1, *Thirty-two minutes level*; S3; nothing was
+changed, so no prediction is read): one drive in which 3's floor let go
+six minutes into a stop and stayed level for half an hour — watched
+until a second drive repeats it; the same day's temperature gave a
+floor of 2.5 minutes that morning, so not the frost (S1, *The outside
+air*). 032 one step further from zero each drive since the clear, not
+yet held (`plan.md` 8f).
+

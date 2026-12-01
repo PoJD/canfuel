@@ -29,7 +29,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 ## Where it stands — 1 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
-**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (29
+**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (31
 since 21/10; −5.5 and −4.7 on the old parts in August and September),
 **never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
 **The new finding of 28/11: the idle's need changes from day to day by
@@ -88,8 +88,25 @@ clear is not known, and it was +5.5 within the drive. **8ah**: b6 is
 reckoned from the meter's reading and only the loop and the cell take
 an offset out (M2). No ranking change.
 
-**Next**: **8ae** (the meter's plug, its parts here since 1/12, perhaps that night after two captured
-drives that settle 032 after 8ah's clear; reads M2) with 032 after every drive
+**1/12 evening and night** (`57`, `58`; 8f's second and third drives
+since the clear): **−5.5 / +6.3 after a 25-minute town drive and 2.5
+minutes of warm idle, −6.3 / +7.0 after 43 minutes of warm idle at oil
+97–99 °C** — the idle cell one step further from zero each drive since
+the clear (−4.7, −5.5, −6.3), so not yet held for three drives (8f).
+**Against M1's direction, one reading**: the longest hot stop of the
+three moved the cell not towards zero but nowhere (−6.3 cold, −6.3
+after); 25/11's 30 minutes took it to −1.6. The day had three cold
+starts at about −3 °C, the most fuel washed into the oil of any day on
+record (*reasoned*), so M1 would have the most to boil off, and 43
+minutes did not boil enough off to show — or M1 is not what moves the
+cell. Not enough to re-rank alone; set beside 8ae's readings. The same
+stop held cylinder 3 level for 32 minutes (`open.md` S1, *Thirty-two
+minutes level*) with the cell at its median, −6.3, and the common part
+at its own, 3.01 rpm rms (O10 sets the cell against the common part,
+not against 3; this night adds nothing to it).
+
+**Next**: **8ae** (the meter's plug, its parts here since 1/12, its two
+captured drives before it done 1/12 evening; reads M2) with 032 after every drive
 as `plan.md` 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
@@ -194,6 +211,8 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 26/11 | −6.3 / +7.8 cold; −3.9 / +4.7 after 32 min and 8 min of idle | after 25/11's three drives; the probes' sockets (C31) |
 | 26/11 afternoon | −4.7 / +6.3 → **−5.5 / +7.0** | 53 km with pulls, 29 + 11 min of warm idle (`55`) |
 | 1/12 night | −5.5 / +4.7 cold → **−4.7 / +7.0** warm, the same before the clear; after the owner's clear **0.0 / −0.8**, then **−4.7 / +5.5** at the end | **the new rear probe** (8e, the battery left in, so the cold reading the old probe's): 34 km with pulls and 27 min of warm idle (`56`); 8ah's minutes with the meter off, then the clear; the end after about 15 min of brisk driving home with two 4-min stops. 055 −1.21 → −1.33 → −1.43, −1.39 after the clear (not reset), −1.24 at the end |
+| 1/12 evening | −4.7 / +5.5 cold → **−5.5 / +6.3** | the day's second cold start (`57`, about 18 h after `56`'s; −3.5 °C the day's mean), a 25-min town drive, oil 90 °C for the last 7 min, 2.5 min of warm idle; 8f's second drive since the clear. 055 −1.24 → −1.29 |
+| 1/12 night | −6.3 / +6.3 cold → **−6.3 / +7.0** | the day's third cold start (`58`, after about 2 h parked, −3 °C), a short drive with five pulls, **43 min of warm idle at oil 97–99 °C**, read about 1½ min into the drive home; 8f's third drive since the clear. 055 −1.32 → −1.23 |
 
 ## What the data say
 

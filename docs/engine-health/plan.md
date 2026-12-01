@@ -20,11 +20,9 @@ The full previous version, before it was condensed on 20/10/2026:
 One at a time; Claude says after each whether the next is needed.
 Captures only where an item asks for one. **Now: 8ae**, the air mass
 meter's plug renewed (8e's captured drive and 8ah done 1/12), **its
-parts here since 1/12** (*the owner*), **perhaps the night of 1/12
-after two captured drives that evening** (to football and back, about
-30 min each, *the owner*; snow allowing) — **they are 8f's second and
-third drives since 8ah's clear**, so 032 is settled before the plug;
-before 7/12 at the latest; the weekend before, 5–6/12, the owner
+parts here since 1/12** (*the owner*), **the two captured drives
+before it done 1/12 evening** (to football and back, 8f's second and
+third since 8ah's clear); before 7/12 at the latest; the weekend before, 5–6/12, the owner
 cannot work on the car; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a

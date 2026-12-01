@@ -67,6 +67,8 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 30 Nov 2026 | **156,953 km** (*owner*, off the cluster), after the morning's two drives; 6t's second tank at its end, 4.7 l indicated |
 | At 30 Nov 2026, the fill | **156,962 km** (the display's album, 16:55), the cluster's trip 0.3 km, zeroed at the fill (*reasoned*); 6t's second tank down to 2.0 l indicated before it, plain fuel after |
 | At 1 Dec 2026 | **156,969 → 157,009 km**, 8e's captured drive on the new rear probe (the bus, 0x520, capture `56`); **157,003 km** on the cluster at 8ah (the album, 01:42:34) |
+| At 1 Dec 2026, evening | **157,009 → 157,021 km**, 8f's captured drive to football (the bus, 0x520, capture `57`) |
+| At 1 Dec 2026, night | **157,021 → 157,034 km**, 8f's captured drive home from football, to about 1½ minutes into the drive home (the bus, 0x520, captures `58` and `59`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet

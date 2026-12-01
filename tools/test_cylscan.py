@@ -114,6 +114,42 @@ class Deviation(unittest.TestCase):
         run = pattern_run(self.steps({1: 0.0, 3: 0.0, 4: 0.0, 2: 0.0}))
         self.assertFalse(run.named)
 
+    def phases_run(self, phases, rpm=800.0):
+        """A Run of `pattern_run`'s kind through several phases, each
+        (strokes, deviations by cylinder)."""
+        level, ev, k = rpm, [], 0
+        for n, d in phases:
+            p = self.steps(d, rpm)
+            for _ in range(n):
+                level += p[k % 4]
+                if k % 4 == 3:
+                    level = rpm
+                ev.append((k * 30.0 / rpm, level, k))
+                k += 1
+        return Run(ev)
+
+    def test_a_weak_start_names_an_even_floor_after_it(self):
+        # `58`'s stop: 3 weak for its first minutes, then level for the
+        # rest -- the whole run's margin is too small, its first windows
+        # name it
+        even = {1: 0.0, 3: 0.0, 4: 0.0, 2: 0.0}
+        run = self.phases_run([(2000, {1: 1.0, 3: -4.0, 4: 0.0, 2: 3.0}),
+                               (8000, even)])
+        self.assertTrue(run.named)
+        self.assertTrue(run.by_windows)
+        i0 = 2400
+        got = deviation(run, i0)
+        for c in FIRING_ORDER:
+            self.assertAlmostEqual(got[c], 0.0, delta=0.4)
+        self.assertLess(deviation(run, 1, 1990)[3], -9.0)
+
+    def test_windows_that_disagree_name_nothing(self):
+        # a weak 3 at the start, a weak 1 later: one slot cannot hold both
+        run = self.phases_run([(2000, {1: 1.0, 3: -4.0, 4: 0.0, 2: 3.0}),
+                               (4000, {1: -4.0, 3: 3.0, 4: 0.0, 2: 1.0}),
+                               (6000, {1: 0.0, 3: 0.0, 4: 0.0, 2: 0.0})])
+        self.assertFalse(run.named)
+
     def test_a_weak_three_is_not_read_as_a_weak_four(self):
         # `46`'s shape: 3 gives 10 % less, 4 hardly less, 2 and 1 more
         d = {1: 1.2, 3: -3.5, 4: -0.9, 2: 3.2}
