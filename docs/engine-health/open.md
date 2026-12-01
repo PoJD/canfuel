@@ -4847,7 +4847,7 @@ the new plug the same way; and **a terminal not home shows at once** —
 the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
 
 - **Tests:** **8ae** — the plug renewed, 003 at a warm stop against
-  3.06 g/s (`plan.md` 8ae, step 8; **3.05 g/s on 8ah's 17 s before the
+  3.06 g/s (`plan.md` 8ae, step 9; **3.05 g/s on 8ah's 17 s before the
   pull**, a fourth log since 8y) and 032 over the days after. **8ah
   done 1/12** (above). **The 2018 meter cannot be refitted** (C2's
   test): the owner has thrown it away (*owner*, 28/11).

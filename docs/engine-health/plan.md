@@ -360,27 +360,35 @@ day as another change (8e's captured drive done 1/12).
    memory read and saved (on the night of a captured drive, the
    drive's closing 032 and 055 are the before, and this read
    repeats them with the engine off).
-2. **The battery and the ECU stay connected** (*the owner*: it can be
+2. **The new terminals' plating checked before anything else**: gold,
+   as the old ones in the car's half are (*the owner*, 1/12); **tin is
+   not fitted** — gold terminals are then got elsewhere and the step
+   waits for them (*the owner*, 1/12).
+3. **The battery and the ECU stay connected** (*the owner*: it can be
    done so); the ignition off and the key out.
-3. **The old plug photographed** from the wire side and from the front,
+4. **The factory corrugated sleeve freed from the plug**: it is
+   heat-sealed into the housing's back at the factory, so there is no
+   wire side to photograph until it is taken apart (*the owner*,
+   1/12); **the old plug
+   photographed** from the wire side and from the front,
    **each wire's colour against its pin number** written down before
    anything is cut.
-4. **One wire at a time**: cut the old wire about 10 cm from the plug,
+5. **One wire at a time**: cut the old wire about 10 cm from the plug,
    cut a repair wire in half, join it with a butt sleeve and
    heat-shrink, the joints staggered as on the probes' sockets, the
    terminal pushed into the new housing at the same pin number until
    it clicks; then the next wire. The red contact lock pressed home
    last; each wire pulled gently to check it holds.
-5. **The colour of the new terminals** (gold or tin) into the chat,
-   and a photograph of the new plug.
-6. **Plugged onto the meter until it clicks**, the engine started, the
+6. **A photograph of the new plug**; the sleeve closed again over the
+   joints.
+7. **Plugged onto the meter until it clicks**, the engine started, the
    fault memory read. **If the engine nearly stalls or runs rough, or
    the amber ASR lamp lights** (the triangle in a circle of arrows, as
    at 8ah), a terminal is not home: the engine off, the plug and each
    terminal checked, the fault memory read.
-7. **032 and 055 for 20 s at the end of every drive for the next three
+8. **032 and 055 for 20 s at the end of every drive for the next three
    or four days** (8f), the date and the kind of drive with each.
-8. **One captured drive in the first days, by the protocol**
+9. **One captured drive in the first days, by the protocol**
    (Standing items, *After every change*; *the owner*, 29/11: every
    change read so). Nothing extra before the renewal (*the owner*,
    28/11).
@@ -970,14 +978,17 @@ as more air at idle's small flow — not cylinder 3 (*reasoned*: one
 meter for all four). **Kept apart from other changes**: with the battery and the
 ECU connected the adaptations are not reset, so a step in 032 after it
 is the plug's, against the 032 read before it. **One wire at a
-time** so that no two pins swap; the meter's pins are gold-plated, so
-the new terminals' plating is recorded — on the rear probe's old socket the
+time** so that no two pins swap; the meter's pins are gold-plated, and
+**so are the old terminals in the car's half** (*the owner*, 1/12,
+read off the plug); a tin terminal on a gold pin is not fitted (*the
+owner*, 1/12), so
+the new terminals' plating is checked first — on the rear probe's old socket the
 gold-coloured contacts were clean and the tin-coloured ones corroded
 (`vehicle-history.md`, its photographs), and tin against gold is a
 pairing that corrodes (*general*), which matters over years, not for
 this reading. **The reading**: 032's idle cell nearer zero and staying
 there over the days after it revives C27's plug form; as before
-leaves the plug out. **And the meter's own reading** (step 8;
+leaves the plug out. **And the meter's own reading** (step 9;
 `lambda-adaptation.md` O9, M2): 003's air at a warm idle has been
 3.06 g/s on all three logs since 8y (17/11, 24–25/11, 26/11), so those
 are the before and no log is taken for it (*the owner*, 28/11); a step
@@ -991,7 +1002,7 @@ in the 17 s before the pull. **What 8ah gives 8ae** (`open.md` H23,
 contacts stroke by stroke, as C2 read the old one's (no flicker on 20
 captures); **a terminal not home shows at once** — the engine nearly
 stalling, the ASR lamp lit by the brake unit, P0102 and P0112 — hence
-step 6's check; and **G42, the intake air temperature, is on the same
+step 7's check; and **G42, the intake air temperature, is on the same
 plug** (P0112 at the pull), most likely contact 1, so its wire is
 renewed with the others. **Why the roughness is not predicted to move**
 (*reasoned*): with the meter off the idle ran lean by a third's error
