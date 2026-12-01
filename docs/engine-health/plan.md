@@ -20,8 +20,12 @@ The full previous version, before it was condensed on 20/10/2026:
 One at a time; Claude says after each whether the next is needed.
 Captures only where an item asks for one. **Now: 8ae**, the air mass
 meter's plug renewed (8e's captured drive and 8ah done 1/12), **its
-parts expected 1/12 — before 7/12; the weekend before, 5–6/12, the
-owner cannot work on the car**; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
+parts here since 1/12** (*the owner*), **perhaps the night of 1/12
+after two captured drives that evening** (to football and back, about
+30 min each, *the owner*; snow allowing) — **they are 8f's second and
+third drives since 8ah's clear**, so 032 is settled before the plug;
+before 7/12 at the latest; the weekend before, 5–6/12, the owner
+cannot work on the car; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
@@ -349,11 +353,13 @@ hose's end. Nothing reset.
 
 **8ae. The air mass meter's plug renewed** (*the owner*, 26/11; the
 parts ordered 26/11: the housing `1J0 973 999 A` and three repair
-wires `000 979 026 E`, `vehicle-history.md`; **expected 1/12**, a
+wires `000 979 026 E`, `vehicle-history.md`; **arrived 1/12**, a
 corrugated sleeve for it bought 30/11, *the owner*). Never on the same
 day as another change (8e's captured drive done 1/12).
-1. **Before**, the engine cold, the ignition on: 032 and 055 for 20 s,
-   the fault memory read and saved.
+1. **Before**, the ignition on: 032 and 055 for 20 s, the fault
+   memory read and saved (on the night of a captured drive, the
+   drive's closing 032 and 055 are the before, and this read
+   repeats them with the engine off).
 2. **The battery and the ECU stay connected** (*the owner*: it can be
    done so); the ignition off and the key out.
 3. **The old plug photographed** from the wire side and from the front,

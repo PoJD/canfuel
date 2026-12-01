@@ -305,8 +305,9 @@ reading — and nothing of the cleaner on 3 (S1, *The long view of 1 and
 4*). **H11 settled 1/12** (`refuted.md` C32, *the owner's decision*:
 settled after 8e's new rear probe; the ranking re-read for S29
 otherwise unchanged). **Next** (`plan.md`):
-**8ae**, the air mass meter's plug renewed (its parts expected 1/12),
-before 7/12 (the weekend before the owner cannot work on the car),
+**8ae**, the air mass meter's plug renewed (its parts here since 1/12;
+perhaps that night, after two captured drives that are 8f's second
+and third since 8ah's clear), before 7/12 (the weekend before the owner cannot work on the car),
 with one captured drive by the protocol and 032 over the days after
 it; **8af**, the ECU's supply branch mapped at the fuse panel and the
 body's earth read, another day (*the owner*, 27/11); **8ag**, the

@@ -88,7 +88,8 @@ clear is not known, and it was +5.5 within the drive. **8ah**: b6 is
 reckoned from the meter's reading and only the loop and the cell take
 an offset out (M2). No ranking change.
 
-**Next**: **8ae** (the meter's plug, its parts expected 1/12; reads M2) with 032 after every drive
+**Next**: **8ae** (the meter's plug, its parts here since 1/12, perhaps that night after two captured
+drives that settle 032 after 8ah's clear; reads M2) with 032 after every drive
 as `plan.md` 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
