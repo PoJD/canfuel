@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 85 % of them are 3's over the last 30 days (to 26/11; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 86 % of them are 3's over the last 30 days (to 1/12; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -2493,3 +2493,50 @@ probe goes in that night (*owner*). `open.md` S1, the display table.
 The captured drive the same night or on 1/12 morning, with 8ah at the
 end of its warm stop; it reads 6t's end as well (*the owner's
 decision*, 30/11).
+
+## 1 December 2026 night — 8e's captured drive on the new rear probe, and 8ah, the air mass meter unplugged
+
+- **Tests:** the captured drive by the protocol (`56`, 00:43–02:09 on
+  VCDS's clock, the laptop; the MFD out): 032 and 055 cold first, VCDS
+  014 033 036 through a cold drive, full-throttle pulls in 3rd and 4th
+  (01:03–01:12) and a warm stop of 27 min (01:13:42–01:41:10), the
+  everyday state, the A/C off; 032 and 055 warm; then **8ah**, VCDS 003
+  alone: **the meter's plug off at 01:41:10, back at 01:43:30**, the
+  engine off and started again at 01:45:04–01:45:09, two minutes more at
+  idle; the fault memory read; 032 and 055 before and after the
+  owner's clear; 014 033 036 home; 032 and 055 at the end. The amber
+  lamp photographed at 01:42:34 (the album).
+- **Changes after:**
+  - *measured:* the new rear probe healthy (no code, 0.5–0.7 V
+    driving), **swinging with the front at the warm idle** from the
+    stop's third minute (`open.md` S29); **032 −5.5 / +4.7 cold, −4.7 /
+    +7.0 warm**, 0.0 / −0.8 after the clear and −4.7 / +5.5 at the end;
+    the stop's grade 54 as on `55`, 92 → 64 in its first ten minutes
+    after the pulls, 37–50 after, one swell (−19.9 %), 3's floor −9.4 %,
+    1 less 4 +3.7 (`55` +12); 014 0.27 % of combustions, 88 % of its
+    rises on 3; the engine lamp never lit running. **With the meter
+    off**: the ECU's substitute air 2.77 g/s against 3.05, the plate
+    opened 2.6° → 4.3°, about 3.8 g/s taken; **`IdleHealth` 42 → 199**,
+    3 −10 → −30 %, weak strokes on 3 9 → 134 per 1000 and on the others
+    0–3 → 34–65; b6 −13 %, the fuel counter +8 %; the ASR lamp from
+    2.4 s after the pull to the restart; **P0102 (G70) and P0112 (G42)
+    stored, sporadic, cleared by the owner**. Back to 57 with the plug
+    on, 45 after the restart.
+  - *felt:* at the pull the engine nearly stalled, then ran on roughly;
+    the rear probe on VCDS 0.5–0.6 V, dipping to 0.1–0.3 V (*owner*).
+  - *not known:* what 014 would have counted with the meter off (003
+    alone); whether the lambda loop was active without the meter (033
+    not logged then).
+
+**8e's reading** (`plan.md`, *After a change*; `changecheck.py check
+56`): the idle as predicted, unmoved; 032's idle cell towards zero not
+shown (−4.7 against −5.5, inside the noise); 3's floor deeper than on
+`55`, against the prediction by two of its noise. **6t's end on the
+same capture**: 1 less 4 back to the VW leads' level, 3 not helped
+(`open.md` S1, *The long view of 1 and 4*); 6t done. **8ah**: the
+substitute reads about a third too little air, the idle runs lean and
+every cylinder misfires, 3 first — little margin to lean, 3 the least;
+b7 and b6 follow the meter (`open.md` H23). The amber lamp is the ASR
+lamp, lit by the brake unit while the ECU flagged its torque on the
+bus. H11 proposed to settle (*the owner's* word of 26/11), waiting for
+his yes. Next: 8ae, the meter's plug.

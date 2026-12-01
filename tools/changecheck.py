@@ -172,6 +172,9 @@ LOGS = {
     "47": ("step8d-",), "48": ("step8d-end",), "49": ("step6w-",),
     "50": ("step6q-",), "51": ("step8a-",), "52": ("step8a2-",),
     "53": ("step8h-",), "54": ("step8z-",), "55": ("step8ad-",),
+    # 8e's drive to 8ah's pull (read with --until): 032 warm before the clear
+    # is the new probe's reading; 8ah's 003 and the logs after it are not 8e's
+    "56": ("step8e-start", "step8e-drive", "step8ah-warm"),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19

@@ -1,1 +1,9 @@
 change,cap,date,hyp,key,expect,new,before,z,outcome
+6t,56,2026-12-01,H13,floor_share,+,25.9,50.0,-0.88,not shown
+6t,56,2026-12-01,H13,swell_depth,+,-19.85,-18.32,,not read
+6t,56,2026-12-01,H13,swells_h,-,2.22,5.29,,not read
+8e,56,2026-12-01,H11,a032_idle_after,+,-4.70,-5.50,0.36,not shown
+8e,56,2026-12-01,H11,common,=,2.985,2.827,0.35,hit
+8e,56,2026-12-01,H11,floor_d3,=,-9.43,-7.41,-2.02,miss
+8e,56,2026-12-01,H11,grade,=,54.5,54.5,0.00,hit
+8e,56,2026-12-01,H11,misf014,=,3.997,2.799,0.24,hit

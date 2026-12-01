@@ -509,7 +509,15 @@ them; and contact 3, the meter's earth to the ECU (pin 12), carries the
 meter's heater current as well as its signal's reference, so a contact
 resistance there would offset the signal by the heater current times
 that resistance, more with more air (*reasoned*, not this meter's
-data) — a steady form, M2's; 8ae renews it.
+data) — a steady form, M2's; 8ae renews it. **1/12** (8ah, `open.md`
+H23): the plug pulled with the engine running stored P0112 (G42) beside
+P0102 (G70), so the intake air temperature sender is in the meter and
+on this plug — contact 1's 4.6 V is most likely G42's line held up by
+the ECU (*reasoned* from the code). And **b6 follows the meter's
+signal within one 10-ms frame** (it rose from 33 to 53 in one frame as
+the plug went back), so b6 is no slow mean: a flicker on the meter's
+side would have reached it within a frame, which narrows the "if" on
+b6 above to whether each injection gets its own value.
 
 ### C3. "The bad cold start is the pump's check valve, or still there" — answered: it was the old injectors
 
@@ -1675,7 +1683,8 @@ else had moved.
 **What it does not refute:** the wires from the sockets to the ECU's
 pins and their insulation (left to `plan.md` 6n, with the ECU's plug
 off); a glitch shorter than VCDS's sample; both probes reading alike
-off true (H11, read again after 8e's new rear probe, *the owner*).
+off true (H11, read again after 8e's new rear probe, *the owner*;
+read 1/12 on `56`, the idle and 032 unmoved, proposed to settle).
 **What would revive it:** 032's idle cell moving to near zero and
 staying there with nothing else changed, or a probe code; the scatter
 off idle changing at a light load after work on the probes' wiring.

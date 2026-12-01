@@ -18,13 +18,10 @@ The full previous version, before it was condensed on 20/10/2026:
 ## Step 3 — the idle is not fixed
 
 One at a time; Claude says after each whether the next is needed.
-Captures only where an item asks for one. **Now: 8e's captured drive**
-— the new rear probe in since the night of 30/11 (*the owner*) — **that
-night or on 1/12 in the morning, 032 and 055 its first step, with 8ah,
-the meter unplugged, at the end of its warm stop**; the same capture
-reads the end of 6t's second tank (*the owner*, 30/11). **Then 8ae**, after 8e's captured drive,
-the air mass meter's plug renewed, **its parts expected 1/12 — before
-7/12; the weekend before, 5–6/12, the owner cannot work on the car**; **8q, the timing belt at a garage, 7/12**; then item 9; **8u, 8v, 8w by
+Captures only where an item asks for one. **Now: 8ae**, the air mass
+meter's plug renewed (8e's captured drive and 8ah done 1/12), **its
+parts expected 1/12 — before 7/12; the weekend before, 5–6/12, the
+owner cannot work on the car**; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
@@ -354,7 +351,7 @@ hose's end. Nothing reset.
 parts ordered 26/11: the housing `1J0 973 999 A` and three repair
 wires `000 979 026 E`, `vehicle-history.md`; **expected 1/12**, a
 corrugated sleeve for it bought 30/11, *the owner*). Never on the same
-day as another change, and **only after 8e's captured drive**.
+day as another change (8e's captured drive done 1/12).
 1. **Before**, the engine cold, the ignition on: 032 and 055 for 20 s,
    the fault memory read and saved.
 2. **The battery and the ECU stay connected** (*the owner*: it can be
@@ -371,7 +368,10 @@ day as another change, and **only after 8e's captured drive**.
 5. **The colour of the new terminals** (gold or tin) into the chat,
    and a photograph of the new plug.
 6. **Plugged onto the meter until it clicks**, the engine started, the
-   fault memory read.
+   fault memory read. **If the engine nearly stalls or runs rough, or
+   the amber ASR lamp lights** (the triangle in a circle of arrows, as
+   at 8ah), a terminal is not home: the engine off, the plug and each
+   terminal checked, the fault memory read.
 7. **032 and 055 for 20 s at the end of every drive for the next three
    or four days** (8f), the date and the kind of drive with each.
 8. **One captured drive in the first days, by the protocol**
@@ -379,32 +379,12 @@ day as another change, and **only after 8e's captured drive**.
    change read so). Nothing extra before the renewal (*the owner*,
    28/11).
 
-**8e. The new rear probe** (*the owner*, 11/11, 12/11,
-24/11 and 25/11; `refuted.md` D13; **both probes' sockets renewed
-25–26/11 night**, `idle-log.md`). **A new rear probe, Bosch `0 258 010 032`, bought
-24/11 from another shop, **fitted the night of 30/11, the probes'
-harness in a new corrugated sleeve over the joints of 25–26/11** (*the
-owner*). **032 and 055 not read before it went in** (*the owner*,
-30/11): the battery stayed connected and nothing was cleared, so they
-are read cold as **the first step of its captured drive** — still the
-old probe's learning if the engine has not run between; if it was
-started to check the fitting, for how long into the chat. A photograph
-of the sleeve. Then, cold, the ignition off, from below, when it can
-be done (the lead's run clear of the exhaust before the drive):
+**8e's checks left, when the car is next up** (the new rear probe in
+since 30/11 night, its captured drive done 1/12; **the rear probe's
+lead photographed from the probe to its connector**, the album 1/12
+00:04–00:19, in its sleeve along the floor, clear of the converter):
+cold, the ignition off, from below:
 
-- **The rear probe's lead, all the way to its connector**: where it
-  runs, whether it touches or lies within a finger's width of the
-  exhaust or the converter, any melted, shiny or hardened
-  insulation. **Photographs** of the run and of anything found.
-- **If P0137 comes back after**, cold and the ignition off: the
-  connector off and **the signal wire from the harness-side socket to
-  the ECU's pin** read for continuity and for a leak to earth, the
-  lead flexed by the exhaust. Nothing measured with the engine
-  running, nobody under the car with it on.
-- **Nothing sprayed or greased into either probe's connector**, ever
-  again — no contact cleaner, no dielectric grease; **the probe's own
-  lead and its connector never sealed airtight** (no heat-shrink with
-  glue, no silicone over them). The tape over the harness side stays.
 - **Both probes' harness on to the ECU** (the owner's own look,
   10/11): from each probe's connector along the loom as far as it
   can be followed — where it runs, what it is tied to, anything it
@@ -415,33 +395,15 @@ be done (the lead's run clear of the exhaust before the drive):
   with, whether either turns further at the effort they were
   tightened with. Which, and about how far, into the chat; nothing
   undone.
-- **Then a captured drive by the protocol** (*the owner*, 28/11 and
-  29/11; Standing items, *After every change*): the laptop session —
-  the USBtin capture from before the ignition and **VCDS 014 033 036**
-  (the probes, in place of the usual 001 003; *the owner*, 29/11),
-  the MFD out — with the pulls, to **a warm stop of at least 25
-  minutes** in the everyday state; **8ah at its end**, after the 25
-  minutes.
-
-**8ah. The air mass meter unplugged, at the end of 8e's warm stop**
-(*the owner*, 28/11), the capture and VCDS still running:
-1. **032 and 055 for 20 s** first (the new probe's reading, before
-   anything is cleared); **then VCDS on 003 alone** until the end of
-   step 3.
-2. **The meter's plug pulled with the engine running**, nothing else
-   touched; **Claude times the two minutes from the bus** —
-   `tools/livewatch.py FILE --maf` beside the minute line: the engine
-   lamp (0x480 b1 bit 3), or a step held three seconds in the injection
-   time (0x288 b6) or the torque byte (0x280 b7), when the plug comes
-   off (`--start-now` from his word) — and **says when to plug it back**; the
-   owner says when it is back on (*the owner*, 28/11). He announces the pull too
-   (*the owner*, 28/11); the bus's moment is the one timed, his the
-   check, and if the bus shows nothing within about ten seconds, his.
-3. **The engine off and started again**; two minutes more at idle.
-4. The fault memory read and saved; **the owner clears it** (which
-   resets 032).
-The plug back and the restart into the chat as they happen, and what
-the bus does not show: how it felt and sounded.
+- **If P0137 comes back**, cold and the ignition off: the connector
+  off and **the signal wire from the harness-side socket to the
+  ECU's pin** read for continuity and for a leak to earth, the lead
+  flexed by the exhaust. Nothing measured with the engine running,
+  nobody under the car with it on.
+- **Nothing sprayed or greased into either probe's connector**, ever
+  again — no contact cleaner, no dielectric grease; **the probe's own
+  lead and its connector never sealed airtight** (no heat-shrink with
+  glue, no silicone over them). The tape over the harness side stays.
 
 ## Standing items
 
@@ -592,24 +554,10 @@ the temperature they were fitted at. **The rear probe's
 lead** (`refuted.md` D13 (S23)): 0.000 V at full load is not the gas, so the
 signal failed on its way to the ECU, and it came back at a cooler idle
 — heat on a lead or a connector the likeliest (*reasoned*); the lead was
-tidied by the owner when the probe was fitted, so its run is looked at
-first, the connector second; a lead and connector found sound leave the
-new probe itself. Cold, so it can be touched.
-
-**8e's new probe, and its harness with it** (*the owner*, 24/11 and 25/11): the
-warranty claim for the failed new rear probe was refused 24/11 (no
-company registration number for a professional fitting); the same part
-was then bought elsewhere at about half the price. The old rear probe
-has read healthy since it was refitted 12/11 — no P0137, never zero
-outside the overrun — and its sinking at long warm stops is the one
-sign against it (`refuted.md` D13). The rear probe has no direct hand
-in the idle's mixture, so fitting it before 8q does not blur the belt's
-before-and-after; 032 read before and after (8f) shows any shift its
-trim makes. **The sockets** were renewed before it, 25–26/11 night, with the old
-rear probe on (*the owner*), so that the probe and the sockets do not
-change together: 8ac and 8ad read the wiring alone (26/11; nothing
-moved, `refuted.md` C31), the new probe its own part after — and H11,
-both probes shifted, is read again after it (*the owner*, 26/11).
+tidied by the owner when the probe was fitted, so its run was looked at
+first — **photographed 1/12 with the new probe in, in its sleeve and
+clear of the converter** (the album 00:04–00:19); the connector second.
+Cold, so it can be touched.
 
 **S12's jerk by the clock**: the bus cannot show a jerk at a crawl, so only its time
 lets a capture or a VCDS log be read at that moment — the stroke, the
@@ -1004,35 +952,6 @@ change because the stop's first minute runs a little richer on its own
 (`lambda-adaptation.md` O5). The port is closed so that no unmetered
 air enters there, which would push the lambda the same way.
 
-**8ah, the meter unplugged** (`open.md` H23; *the owner*, 28/11): the
-old meter's idle hunted about 60 % more at 0.5–1.2 Hz than the new
-one's, with the same relative swing of the fuel and the ECU's idle
-torque byte twice as high — read as the meter reaching the idle
-through the governor's load and torque model. With the plug pulled the
-ECU runs on a substitute air value from the throttle and engine speed
-(*general*, not read for this ECU), so the same stop's minutes with the
-meter and without it read whether b7 and the hunt follow the meter. **On
-the capture**, because the hunt is read on 0x280 at 10 ms, which VCDS
-cannot give. **VCDS 003 beside it, alone** (*the owner's question*, 28/11;
-alone from 29/11, the drive before it being on the probes' groups): 003
-carries the air the ECU uses (field 2) and the advance (field 4),
-so with the plug off it shows what the ECU puts in the meter's place —
-a substitute figure, or nothing — and whether the advance, the
-governor's fast hand, moves differently without the meter; read alone it
-comes 3.3 times a second, which gives the spark's gain against the bus
-with the meter and without it (`weakcontext.py --spark`), though not the
-0.8 Hz hunt, which is the capture's.
-**Timed from the bus**: whether the lamp lights at once for a meter
-unplugged is not known for this ECU (a fault may need a debounce, or a
-second detection, before the lamp; *general*), so the step in b6 —
-the ECU switching to its substitute air — is the second sign.
-**Why the restart** (*reasoned*): an ECU that has seen the
-meter fail may keep its substitute until the next start, so the minutes
-after the plug goes back are read only after a restart. **032 read
-first** because the clearing resets it, and the new probe's drive is
-what that reading is for. Done once before, in summer, by ear and with
-no record, and nothing was heard (*the owner*).
-
 **8ae, the air mass meter's plug** (*the owner*, 26/11): the meter's
 renewal on 24/9 is one of the two repairs that ever moved the idle
 (`open.md` S1), and its plug was found with its contact lock broken and
@@ -1059,7 +978,20 @@ are the before and no log is taken for it (*the owner*, 28/11); a step
 after the renewal — the meter reading less for the same idle — is the
 plug's contact 3 or its crimps, the offset M2 needs; none says the plug
 is not it. One log is enough to see a step of two display steps
-(0.13 g/s) against three that read the same.
+(0.13 g/s) against three that read the same. **8ah adds a fourth** (1/12, `56`): 3.05 g/s
+in the 17 s before the pull. **What 8ah gives 8ae** (`open.md` H23,
+*8ah, the meter unplugged*): **b6 follows the meter's signal within one
+10-ms frame**, so a capture after the renewal reads the new plug's
+contacts stroke by stroke, as C2 read the old one's (no flicker on 20
+captures); **a terminal not home shows at once** — the engine nearly
+stalling, the ASR lamp lit by the brake unit, P0102 and P0112 — hence
+step 6's check; and **G42, the intake air temperature, is on the same
+plug** (P0112 at the pull), most likely contact 1, so its wire is
+renewed with the others. **Why the roughness is not predicted to move**
+(*reasoned*): with the meter off the idle ran lean by a third's error
+and every cylinder misfired, but a contact's error is a few per cent,
+which the lambda loop takes out at a steady idle within seconds — and a
+poor earth reads high, the rich side.
 
 **8w, the cylinder 4 knock window** (`open.md` S4, S5, H5): the ECU
 books anything at cylinder 4's crank angle to cylinder 4 — G66 loose
@@ -1213,41 +1145,6 @@ hypothesis says so; each outcome — as predicted, against, not shown —
 is kept in `docs/engine-health/predictions.csv`, and `changecheck.py
 score` gives each hypothesis's record, read when the ranking is.
 
-- **8e, the new rear probe** (the capture read only to 8ah's pull,
-  `add --until`; **VCDS on 014 033 036, not 001 003** — *the owner*,
-  29/11: the change is the probe, so the probes are logged, front
-  voltage and controller in 033, the rear in 036; the idle's figures come
-  from the capture and 014, and none of 8e's predictions needs 003; the
-  air, the advance, the spark's gain and the air at full throttle stay
-  empty for this capture): `--expect a032_idle_after+@H11 grade=@H11
-  common=@H11 floor_d3=@H11 misf014=@H11` — the rear probe trims the
-  front loop, so a better one may take 032's idle cell towards zero
-  (H11); the idle should not move. **The new corrugated sleeve** over
-  the probes' harness, the same evening, is part of the same change and
-  predicted to move nothing (mechanical protection; the joints are those
-  of 25–26/11, `refuted.md` C31).
-- **6t's end, read on 8e's capture** (*the owner's decision*, 30/11: no
-  captures of 6t's own, the drive home not captured, the probe in that
-  night and its capture that night or on 1/12 morning). `55`, 26/11,
-  about 15 l left, was the capture on the treated tank; the second 44K
-  Platinum tank was driven down to 2.0 l indicated and refilled with
-  plain fuel on 30/11 afternoon at 156,962 km. `--expect
-  floor_share+@H13 swells_h-@H13 swell_depth+@H13` — if the cleaner
-  moved deposit on 3, the stop spends longer on 3's floor and its swells
-  come rarer and shallower; **only a change past the spread counts** —
-  the floor above about 80 % at more than one stop (the time on the
-  floor ran 8–81 % by capture, 28 % pooled over `44`–`54`), or the
-  swells clearly shallower and rarer; `55` read the swells' depth at
-  the shallow end (−17 to −19) and their share at 12 %, inside the
-  spread. 1 less 4 is read beside it (`open.md` S1, *The long view of 1
-  and 4*): +12 on `55`, +7 to +9.5 on the display at the tank's end and
-  just after the fill (five short stops); a
-  fade after the tank points at the cleaner, a level one at 4's valve
-  side or its lead. The probe is predicted to move none of these, so a
-  move is the cleaner's or chance. Nothing moving leaves the oil's side
-  (an EPR flush with the next oil change) as what is left of October's
-  44K week. *6t's full reasoning: `git show ec6af41:docs/engine-health/plan.md`,
-  6t in both parts.*
 - **8ae, the meter's plug**: `--expect air-@H23 a032_idle_after+@H23
   grade=@H23 floor_d3=@H23 common=@H23` — a better contact reading less
   air, as after 8y, and the idle cell nearer zero (`lambda-adaptation.md`

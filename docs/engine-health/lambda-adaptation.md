@@ -25,7 +25,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 30 November 2026
+## Where it stands — 1 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (29
@@ -72,7 +72,20 @@ fuel a drive against the tens of grams M1 needs.
 M2–M6 can only be a **floor** under the swing: on its best day the
 idle needed about −2.5 % (−1.6 in the cell, −0.4 live, 25/11).
 
-**Next**: **8e**'s captured drive with **8ah** (the meter unplugged at its warm stop; 032 read cold as its first step, the battery left in, so still the old probe's learning — *the owner*, 30/11 — then reset by the clearing; the probe fitted the night of 30/11, its capture that night or on 1/12 morning), then **8ae** (the meter's plug, its parts expected 1/12; reads M2) with 032 after every drive
+**1/12** (`56`, 8e and 8ah; *The readings*): **−5.5 / +4.7 cold on the
+old probe's learning, −4.7 / +7.0 warm on the new rear probe** — the
+probe moved neither cell past its swing (M4, `open.md` H11); **after the
+owner's clear the cells read 0.0 / −0.8 and were back at −4.7 / +5.5
+after about fifteen minutes of brisk driving** — the idle's need learnt
+anew within one short drive, as after every reset, so a clear does not
+touch what makes it. The part-load cell's −0.8, read about three
+minutes after the clear at idle, is its first negative reading (*the
+owner* noticed it); whether learnt in those minutes or left by the
+clear is not known, and it was +5.5 within the drive. **8ah**: b6 is
+reckoned from the meter's reading and only the loop and the cell take
+an offset out (M2). No ranking change.
+
+**Next**: **8ae** (the meter's plug, its parts expected 1/12; reads M2) with 032 after every drive
 as `plan.md` 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
@@ -176,6 +189,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 25/11 night | from zero **−2.3 / +3.9 → −1.6** | **a brisk drive, 30 min of warm idle, the blips** (8aa) |
 | 26/11 | −6.3 / +7.8 cold; −3.9 / +4.7 after 32 min and 8 min of idle | after 25/11's three drives; the probes' sockets (C31) |
 | 26/11 afternoon | −4.7 / +6.3 → **−5.5 / +7.0** | 53 km with pulls, 29 + 11 min of warm idle (`55`) |
+| 1/12 night | −5.5 / +4.7 cold → **−4.7 / +7.0** warm, the same before the clear; after the owner's clear **0.0 / −0.8**, then **−4.7 / +5.5** at the end | **the new rear probe** (8e, the battery left in, so the cold reading the old probe's): 34 km with pulls and 27 min of warm idle (`56`); 8ah's minutes with the meter off, then the clear; the end after about 15 min of brisk driving home with two 4-min stops. 055 −1.21 → −1.33 → −1.43, −1.39 after the clear (not reset), −1.24 at the end |
 
 ## What the data say
 
@@ -442,6 +456,16 @@ that current times the resistance.
 put the cell back at −5.5 (C27, 16/11); nothing ties its swing to
 weather or wet (not looked for); O3's direction is not what a contact
 predicts.
+**8ah, 1/12** (`open.md` H23, *8ah, the meter unplugged*): **the
+injection byte b6 is reckoned from the meter's reading** — it fell 13 %
+with the ECU's substitute air and rose in one 10-ms frame when the plug
+went back, b6 ÷ g/s the same throughout — while the ECU's fuel counter
+rose 8 %: a slower correction (the lambda loop, *reasoned*) on top. So
+an offset on the meter goes straight into the fuel and only the loop
+and the idle cell take it out — M2's path, measured; and **a contact's
+offset is the rich side** (a poor earth reads high), the side the idle
+cell takes away. The substitute's third too little air made the idle
+lean and every cylinder misfire: a scale far beyond a contact's.
 **Tests:** **8ae** — the meter's plug renewed (the parts about 1/12),
 the battery and the ECU left connected; then 032 over the days after
 it, beside the drive (T2): a cell that stays near −2 % whatever the
@@ -474,7 +498,8 @@ load (`open.md` S1, *Off idle*), so the bias would be at idle.
 **Against:** **the swell moves neither the regulation nor the
 injection time** (`open.md` S1), though it trebles 3's deficit — a
 hydrogen bias would follow it; the probes renewed 10/11 and the cell
-unchanged (a new probe reads hydrogen too, so that is weak). Its size
+unchanged (a new probe reads hydrogen too, so that is weak); **the new
+rear probe of 30/11 and the cell as before** (−4.7 warm, `56`). Its size
 *a point or two* (`open.md` S19).
 **Tests:** none of its own; what removes 3's deficit (`open.md`'s list
 B) reads it.

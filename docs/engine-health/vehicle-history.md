@@ -66,6 +66,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 26 Nov 2026 | **156,868 → 156,921 km**, the captured drive of 8ad (the bus, 0x520, capture `55`) |
 | At 30 Nov 2026 | **156,953 km** (*owner*, off the cluster), after the morning's two drives; 6t's second tank at its end, 4.7 l indicated |
 | At 30 Nov 2026, the fill | **156,962 km** (the display's album, 16:55), the cluster's trip 0.3 km, zeroed at the fill (*reasoned*); 6t's second tank down to 2.0 l indicated before it, plain fuel after |
+| At 1 Dec 2026 | **156,969 → 157,009 km**, 8e's captured drive on the new rear probe (the bus, 0x520, capture `56`); **157,003 km** on the cluster at 8ah (the album, 01:42:34) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet
@@ -199,7 +200,7 @@ Owner-supplied from service records or from his own work.
 | **Fuel cleaner, BG 44K Platinum** (`208`), the first of `plan.md` 6t's two cans, poured in at a 4 l top-up of OMV: about **25 l in the tank** with it (21 l indicated before, 24–25 after; *owner*) | **18/11/2026** at 156,365 km, by the owner | — |
 | **Fuel cleaner, BG 44K Platinum** (`208`), the second of `plan.md` 6t's two cans, into a full tank: **51.38 l** to the click, 0.2 l indicated before (the album 23:16), 51 l on the MFD after (*owner*) | **22/11/2026** evening at 156,539 km, by the owner | — |
 | Engine oil **topped up, about 0.2 l**, the level about 2 mm under the top mark; the same day **an oil leak found at the oil cooler's line from the sump, under a makeshift rubber repair from before his ownership** (`open.md` S28) | **29/11/2026**, by the owner; the odometer not given | S28 |
-| **Rear oxygen probe, new**: Bosch `0 258 010 032`, bought 24/11 from another shop (the first of its kind failed, `open.md` S23, its warranty refused); **the old rear probe off**; **the probes' harness in a new corrugated sleeve**, pulled over the joints of 25–26/11 (the old sleeve broken at its end, taped since); the battery left connected, nothing cleared, 032 and 055 to be read cold at the start of the next drive (`plan.md` 8e) | **30/11/2026** night, by the owner; the odometer not given (156,962 km at the afternoon's fill) | 0 |
+| **Rear oxygen probe, new**: Bosch `0 258 010 032`, bought 24/11 from another shop (the first of its kind failed, `open.md` S23, its warranty refused); **the old rear probe off**; **the probes' harness in a new corrugated sleeve**, pulled over the joints of 25–26/11 (the old sleeve broken at its end, taped since); the battery left connected, nothing cleared, 032 and 055 to be read cold at the start of the next drive (`plan.md` 8e); **photographed**: the new probe beside the old on the desk (the album 30/11 23:46), the lead from below in its sleeve along the floor to its clipped connector, clear of the converter (1/12 00:04–00:19); **healthy on its first drive**, no code, 0.5–0.7 V driving (`56`, 1/12; `open.md` S29 for its swing at a warm idle) | **30/11/2026** night, by the owner; 156,969 km at the next start (the bus, `56`) | 0 |
 
 ### Notes to the table
 
