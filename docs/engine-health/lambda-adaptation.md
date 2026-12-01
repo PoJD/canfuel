@@ -359,7 +359,10 @@ about a per cent of λ; an offset of tens of millivolts on its wires
 moves the regulated λ by a fraction of that, and the controller's own
 swing at idle is 1.3–2.6 % sd (033) with nothing in it ahead of a weak
 stroke (`open.md` S1, *Around a weak stroke*). Only a probe reading far
-off true could, and it would not switch.
+off true could, and it would not switch. **The direct test — the front probe
+unplugged for two minutes at a captured warm stop, the loop open — was
+declined** (*the owner*, 1/12: nobody under the car with the engine
+running).
 
 ## The causes, ranked
 
