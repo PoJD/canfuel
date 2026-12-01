@@ -1,0 +1,6 @@
+2026-12-01 01:48:20  01-Motor, fault memory before (read by vcds_log.py)
+2 závad nalezeno.
+16496 - snimac teploty nasavaneho vzduchu (G42) 
+            P0112 - 35-10 - signal prilis maly - Sporadická
+16486 - meric hmotnosti vzduchu (G70) 
+            P0102 - 35-10 - signal prilis maly - Sporadická
