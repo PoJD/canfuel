@@ -362,7 +362,10 @@ stroke (`open.md` S1, *Around a weak stroke*). Only a probe reading far
 off true could, and it would not switch. **The direct test — the front probe
 unplugged for two minutes at a captured warm stop, the loop open — was
 declined** (*the owner*, 1/12: nobody under the car with the engine
-running).
+running). **The swing about the mean does matter** (1/12, `open.md` S1,
+*The lambda controller's swing and the weak strokes*): the weak
+strokes fall twice as often in the loop's lean half as in its rich
+half — the idle sits close to its lean limit, though its mean is held.
 
 ## The causes, ranked
 

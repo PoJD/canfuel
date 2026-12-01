@@ -45,6 +45,31 @@ class PiecesTest(unittest.TestCase):
         self.assertAlmostEqual(a.mean(1), 2.0)
         self.assertIsNone(a.se(1))
 
+    def test_detrended(self):
+        pts = [(float(t), 10.0 + (1.0 if t % 2 else -1.0)) for t in range(30)]
+        d = w.detrended(pts, span=5.0)
+        self.assertAlmostEqual(sum(v for _, v in d[5:25]) / 20, 0.0, places=1)
+        self.assertGreater(d[11][1], 0.5)
+        self.assertLess(d[12][1], -0.5)
+
+    def test_phase_bins_and_figures(self):
+        # the controller -2 % at even seconds, +2 % at odd; 3 weak only on the lean ones
+        pts = [(float(t), -2.0 if t % 2 == 0 else 2.0) for t in range(400)]
+        strokes = []
+        for t in range(400):
+            for j in range(80):
+                cyl = (1, 3, 4, 2)[j % 4]
+                weak = cyl == 3 and t % 2 == 0 and j % 8 == 1
+                strokes.append((t + 0.001 * j, cyl, -20.0 if weak else 0.5 * (-1) ** j))
+        bins = w.phase_bins(strokes, pts)
+        self.assertFalse(bins["middle"])
+        f = w.phase_figures(bins)
+        self.assertGreater(f["lean"][1], 100.0)
+        self.assertEqual(f["rich"][1], 0.0)
+        self.assertEqual(f["lean"][2], 0.0)
+        # a stroke farther than the tolerance from every sample is left out
+        self.assertEqual(sum(map(len, w.phase_bins([(0.5, 3, 0.0)], pts).values())), 0)
+
     def test_header_clock(self):
         p = os.path.join(w.VCDS_DIR, "vcds-step6q-stop-003.csv")
         self.assertEqual(w.header_clock(p), 17 * 3600 + 12 * 60 + 46)

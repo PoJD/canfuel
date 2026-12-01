@@ -99,12 +99,20 @@ cylinder*):
   before one** — not 3's own strokes, the air, the throttle, the idle
   regulator, the lambda controller or the advance; only a background
   of a charge a few tenths of a per cent smaller, after as much as
-  before. In the 0.1–0.2 s before, the engine runs a little fast and the
+  before. **But the phase of the lambda loop's swing does
+  tip them** (1/12, the bullet above): sorted by the swing, the lean
+  half holds twice the weak strokes of the rich half. In the 0.1–0.2 s before, the engine runs a little fast and the
   ECU takes torque away (the "1 % less injection" of 10/10), and on
   every cylinder a stroke three or four after a strong one is weaker —
   the ECU's spark (003's advance follows engine speed at −0.2° per rpm),
   not 3's own; 3 is the one that fails. It catches the
   weak stroke at once (+1° of advance, speed back within 0.3 s).
+- **The lambda loop's own swing tips the weak strokes** (1/12, S1, *The
+  lambda controller's swing and the weak strokes*): in the swing's lean
+  half 3 has 18.7 weak strokes per 1000 against 9.7 in the rich half,
+  the others 3.2 against 1.6 — far outside chance; the common part's
+  spread only 4 % apart. The mean mixture is held at λ 1; the idle
+  sits close to its lean limit.
 - **Little margin to lean, 3 the least** (1/12, 8ah; H23): with the
   air mass meter unplugged the ECU's substitute read about a third less
   air than the engine took, the idle ran lean, **`IdleHealth` 42 → 199,
@@ -722,6 +730,50 @@ load (1,133). The figure, `weakcontext.py --svg`:
   list B makes 3 the marginal cylinder, and the trigger is common to
   all four. The fuel counter (0x480) is too coarse at this scale to add
   anything.
+
+**The lambda controller's swing and the weak strokes** (1/12, *the
+owner's question*: does the ECU reckon the mixture wrong, and is that
+the idle? `tools/weakcontext.py --phase`, kept, with its tests). At a
+warm standing idle the loop holds the mean mixture at λ 1 and swings
+about it, ±2–3 % sd on 001 and 033; each stroke of every named warm
+idle with a lambda log beside it (23 logs of 15 captures, `29`–`56`) is
+given the controller's value of the nearest sample within 0.15 s, less
+its own level over ±5 s, and sorted into the lean phase (the controller
+taking 1 % or more away), the middle and the rich phase (adding 1 % or
+more). *Measured*:
+
+| the controller at the stroke | strokes | 3's weak per 1000 | 1, 2, 4 weak per 1000 | 1, 2, 4 spread, rpm |
+|---|---|---|---|---|
+| lean phase | 20,159 | **18.7** | **3.2** | 3.28 |
+| middle | 42,191 | 12.0 | 2.5 | 3.30 |
+| rich phase | 21,070 | **9.7** | **1.6** | 3.15 |
+
+- **Not chance**: with the controller shifted 3–22 s against the
+  strokes (104 shifts, no phase shared) the lean-less-rich difference
+  is +0.04 ± 1.84 for 3's weak strokes against +8.97 here, +0.08 ± 0.52
+  for the others' against +1.53, and 0.00 ± 0.04 rpm for their spread
+  against +0.14 — none of the 104 as large, one for the others' weak
+  strokes. The logs of 001 alone (0.3 s a sample, `50`, `32`) give the
+  same, stronger: 3 26 against 12, the others 5.5 against 3.2.
+- **The order in time is the mixture's**: the controller is already in
+  its lean phase 0.15 s before the weak stroke (3 18.6 against 9.1 per
+  1000) — when that stroke's fuel is injected — and the relation turns
+  over 0.45–0.6 s after (3 9.2 against 17.6), the swing's other half
+  and the loop answering the misfire's oxygen.
+- **So the idle sits close to its lean limit, 3 closest** (*reasoned*):
+  the few per cent between the swing's lean and rich halves halve or
+  double the weak strokes, on 3 and on the others alike; 8ah's 15–20 %
+  leaner trebled 3's deficit and gave 3 fourteen times its weak strokes
+  (H23). The mean mixture is not reckoned wrong — the loop holds it —
+  but the swing's lean half is where the weak strokes fall. **The
+  common part is touched only a little**: the spread of 1, 2 and 4
+  differs by 4 % between the phases, so the swing is not what makes it.
+- This is what the averages round a weak stroke above could not show:
+  the controller's mean in the bin round the stroke 0.37 points lower,
+  read then as the governor's answer — part of it is the phase. *Not
+  read*: which cylinder's charge goes lean first in the swing, and
+  whether a slightly richer idle (a tuner's change of the map, not
+  ours) would halve 3's weak strokes.
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the
 third research, *the owner's request*; `tools/cylscan.py`, kept, with

@@ -28,6 +28,19 @@ printed less the controls**, so what is left moved around that group's
 weak strokes and not at a moment picked at random; the controls' own
 mean is printed beside, for the drift every moment shares.
 
+``--phase``
+    The strokes against the lambda controller's own swing (1/12, *the
+    owner's question*: does the ECU reckon the mixture wrong?). Every
+    moment is given the controller's value (001 or 033) of the nearest
+    VCDS sample within `PHASE_TOL_S`, less the mean of the samples
+    `PHASE_DETREND_S` either side, so only the swing about λ 1 is left;
+    the moments are split at ±`PHASE_BAND_PCT` into the lean phase (the
+    controller taking fuel away), the middle and the rich phase, and
+    each phase gives 3's and the others' weak strokes per 1000 and the
+    spread of the others' residuals (the common part's). The same is
+    read with the controller shifted by `PHASE_NULL_LAGS`, where no
+    stroke shares a phase with its sample, for the spread chance gives.
+
 ``--bus``
     The bus channels: engine speed averaged over one engine cycle; the
     injection time (0x288 b6, about 0.08 ms a count), and the fuel
@@ -162,6 +175,17 @@ TRIM_MIN_R = 0.4
 SPARK_LAGS = tuple(round(-0.6 + 0.05 * i, 2) for i in range(25))
 SPARK_LOCAL_S = 5.0
 #: --split: the windows, seconds from the weak stroke.
+#: --phase: the nearest VCDS sample within this much of a stroke.
+PHASE_TOL_S = 0.15
+#: --phase: the controller's level, the mean of its samples this far either side.
+PHASE_DETREND_S = 5.0
+#: --phase: lean and rich at this much of the controller under and over its level.
+PHASE_BAND_PCT = 1.0
+#: --phase: the shifts that read chance (no phase shared at 3 s and more).
+PHASE_NULL_LAGS = tuple(round(k * 0.37, 2) for k in range(8, 60)) + \
+    tuple(round(-k * 0.37, 2) for k in range(8, 60))
+PHASES = ("lean", "middle", "rich")
+
 SPLIT_WINDOWS = ((-6.0, -3.0), (-3.0, -1.5), (-1.5, -0.5), (-0.5, -0.05),
                  (0.0, 0.5), (0.5, 1.5), (1.5, 4.0))
 
@@ -221,6 +245,8 @@ SESSIONS = {
     "55": ("vcds-step8ad-drive-b-014-020-033.csv",
            "vcds-step8ad-home-014-020-033.csv",
            "vcds-step8ad-home-stop-014-001-003.csv"),
+    "56": ("vcds-step8e-drive-2-014-033-036.csv",
+           "vcds-step8e-home-014-033-036.csv"),
 }
 VCDS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "..", "test", "fixtures", "vcds")
@@ -850,6 +876,79 @@ def spark_rows(sums):
 
 # --- per capture -----------------------------------------------------------------
 
+def detrended(pts, span=PHASE_DETREND_S):
+    """[(t, v - the mean of the samples within span either side)]."""
+    ts = [t for t, _ in pts]
+    out = []
+    for t, v in pts:
+        a, b = bisect.bisect_left(ts, t - span), bisect.bisect_right(ts, t + span)
+        out.append((t, v - sum(x for _, x in pts[a:b]) / (b - a)))
+    return out
+
+
+def phase_bins(strokes, pts, lag=0.0, tol=PHASE_TOL_S, band=PHASE_BAND_PCT):
+    """{phase: [(cylinder, residual)]}: each stroke (t, cylinder, residual)
+    put to the phase of the nearest of `pts` (t, detrended controller %)
+    within tol of t + lag."""
+    ts = [t for t, _ in pts]
+    out = {k: [] for k in PHASES}
+    for t, cyl, e in strokes:
+        x = t + lag
+        i = bisect.bisect_left(ts, x)
+        near = [j for j in (i - 1, i) if 0 <= j < len(ts) and abs(ts[j] - x) <= tol]
+        if not near:
+            continue
+        v = pts[min(near, key=lambda j: abs(ts[j] - x))][1]
+        out["lean" if v <= -band else "rich" if v >= band else "middle"].append((cyl, e))
+    return out
+
+
+def phase_figures(bins, depth=cylscan.WEAK_RPM):
+    """{phase: (strokes, 3's weak per 1000, the others' weak per 1000, the
+    others' residuals' spread rpm)} or None where a phase is too thin."""
+    out = {}
+    for k, xs in bins.items():
+        three = [e for c, e in xs if c == 3]
+        rest = [e for c, e in xs if c != 3]
+        if len(three) < 50 or len(rest) < 150:
+            out[k] = None
+            continue
+        out[k] = (len(xs), 1000.0 * sum(e <= -depth for e in three) / len(three),
+                  1000.0 * sum(e <= -depth for e in rest) / len(rest),
+                  statistics.pstdev(rest))
+    return out
+
+
+def phase_series(caps, vcds_dir=VCDS_DIR):
+    """[(strokes, detrended controller samples)], one per log of SESSIONS
+    that carries the controller and aligns."""
+    out = []
+    for cap in caps:
+        names = SESSIONS.get(cap.name, ())
+        if not names:
+            continue
+        mom = [(t, c, e) for t, c, e, _, _ in cap.moments()]
+        if not mom:
+            continue
+        offs, vcs = offsets(cap, [os.path.join(vcds_dir, n) for n in names])
+        for p, how, first, off, r in offs:
+            if off is None or r is None or r < TRIM_MIN_R:
+                continue
+            pts = vcds_samples(vcs[p], off).get("lambda controller %")
+            if pts and len(pts) > 10:
+                out.append((mom, detrended(pts)))
+    return out
+
+
+def phase(series, lag=0.0):
+    """phase_figures over every log of `series` pooled, at one shift."""
+    pooled = {k: [] for k in PHASES}
+    for mom, pts in series:
+        for k, xs in phase_bins(mom, pts, lag).items():
+            pooled[k].extend(xs)
+    return phase_figures(pooled)
+
+
 def split(caps, channel):
     """[(capture, weak strokes on 3, [3 less controls in each SPLIT_WINDOW])]."""
     out = []
@@ -1211,6 +1310,8 @@ def main(argv=None):
     g.add_argument("--offsets", action="store_true")
     g.add_argument("--coupling", action="store_true")
     g.add_argument("--spark", action="store_true")
+    g.add_argument("--phase", action="store_true",
+                   help="the strokes against the lambda controller's swing")
     g.add_argument("--split", metavar="CHANNEL", choices=BUS)
     g.add_argument("--svg", metavar="OUT", help="the figure: bus, VCDS and "
                    "the strokes one by one, every capture given")
@@ -1231,6 +1332,26 @@ def main(argv=None):
         print("    lag s       r   deg per rpm")
         for lag, r, slope in rows:
             print(f"  {lag:+7.2f}  {r:+6.3f}  {slope:+8.4f}")
+    elif args.phase:
+        series = phase_series(caps)
+        print(f"{sum(len(m) for m, _ in series)} strokes on {len(series)} logs; "
+              "the lambda controller's swing about its level, lean at "
+              f"-{PHASE_BAND_PCT:g} % and under, rich at +{PHASE_BAND_PCT:g} and over")
+        print("    lag s  phase    strokes  3 weak/1000  others weak/1000  others' spread rpm")
+        for lag in (-0.3, -0.15, 0.0, 0.15, 0.3, 0.45, 0.6):
+            for k, f in phase(series, lag).items():
+                if f:
+                    print(f"  {lag:+6.2f}  {k:7} {f[0]:8d} {f[1]:12.1f} {f[2]:17.1f} {f[3]:19.2f}")
+        obs = phase(series)
+        nul = [phase(series, lag) for lag in PHASE_NULL_LAGS]
+        print("lean less rich at no shift, against the shifts of 3 s and more:")
+        for i, name in ((1, "3's weak strokes per 1000"),
+                        (2, "the others' weak strokes per 1000"),
+                        (3, "the others' spread, rpm")):
+            d = obs["lean"][i] - obs["rich"][i]
+            v = [n["lean"][i] - n["rich"][i] for n in nul if n["lean"] and n["rich"]]
+            print(f"  {name:34} {d:+7.2f}  chance {statistics.mean(v):+.2f} "
+                  f"sd {statistics.pstdev(v):.2f}, as large {sum(abs(x) >= abs(d) for x in v)} of {len(v)}")
     elif args.svg:
         names = sorted(c.name for c in caps if c.weak())
         fig = render_svg(bus_profiles(caps), stroke_profiles(caps),
