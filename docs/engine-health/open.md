@@ -141,7 +141,7 @@ cylinder*):
   gasket and injectors 2 and 3 swapped** (17/11, `54`; S1, *Before and
   after each repair*, *The first stop on the new gasket*). The original
   map since 3/11.
-- **The timing belt's marks** (8i, 13/11, the row A2): the cam's mark
+- **The timing belt's marks** (8i, 13/11, the row A1): the cam's mark
   set, the crank pulley's notch 30–60° of crank from the groove on the
   block by eye, 2–5 cm along the rim by the owner's fingers; the air
   the engine takes at full throttle argues against more than about a
@@ -211,8 +211,8 @@ cylinder*):
 dilution form) and H13 deposits, H4 the injector loom at 3, H20
 coolant into 3 (H3 and H7's injector out 17/11, *agreed with the
 owner*).
-**A, the common part** — H0 normal for this engine, the timing belt a
-tooth out, H8 the throttle and idle control, H7 the
+**A, the common part** — the timing belt a tooth out (first again
+since 1/12, *the owner's decision*), H0 normal for this engine, H8 the throttle and idle control, H7 the
 rail's pressure, H2 a leak ahead of the converter, H18 the stem seals,
 **H22 the ECU's supply below the injectors'** (added 27/11, *agreed
 with the owner*: S19 and S25, not the roughness), **H23 a poor connector
@@ -243,7 +243,7 @@ warm engine-off and a coast-down*): **VW's own belt procedure for the
 AQY has no mark on the block** — the damper against the bottom belt
 guard and the flywheel in the gearbox window — and a tooth is 13.85°
 of crank, so 8i's two readings meet only at two teeth, which the air
-and the empty fault memory argue against (the belt's row, A2); **3 gains more than the
+and the empty fault memory argue against (the belt's row, A1 since 1/12); **3 gains more than the
 others from the governor's spark** (a burn phased later), **is level
 through the cold fast idle** and drops within a minute of its end,
 and **is not reset by a warm engine-off**. **Re-ranked the same
@@ -808,7 +808,7 @@ more). *Measured*:
     slow, diluted burning at the lowest manifold pressure — which a
     little more load, a faster-burning gas or a richer phase all calm;
     on all four, most on 3. **What raises dilution at the lowest load on
-    all four** is the valve timing (the belt a tooth out, A2, read at
+    all four** is the valve timing (the belt a tooth out, A1, read at
     8q) and the exhaust side; on 3 alone, its seat (H1).
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the
@@ -5160,7 +5160,7 @@ drives, `19`–`50`; warm (oil 80 °C and over).*
   night): the timing belt, H0 and the rest of the common part act on
   all four alike, which a comparison between cylinders cannot see.
   D alone touches the belt, weakly against (no tilt of the full-load
-  torque from low speed to high; the row A2, A1 until 17/11).
+  torque from low speed to high; the row A1, A2 from 17/11 to 1/12).
 
 - **F. Load in finer steps, each cylinder by itself, and the lambda
   control** (*the owner's questions*, 25/11: is the trouble wherever the
@@ -5318,7 +5318,7 @@ been through. What was reported as fixed: a new battery, a new Bosch coil, a
 new lambda probe, **original VW leads instead of aftermarket ones**, rings
 and a head going-over, a sticking bucket tappet, the timing belt a tooth out.
 Most of these are already done here; the belt's marks were read 13/11
-(not settled; the full-throttle air against 30–60°, the row A2) and the belt is to be renewed (`plan.md` 8q).
+(not settled; the full-throttle air against 30–60°, the row A1) and the belt is to be renewed (`plan.md` 8q).
 
 **A remap that made the idle worse** (searched 28/10 at the owner's
 request, Czech and English): **no AQY, 2.0 8v or Motronic M5.9.2 case
@@ -5560,14 +5560,14 @@ count of P030x by cylinder that singles out 3 (H0). What is new:
   a guess) 1.0–3.0; with the cam's mark set the error is a whole number
   of teeth, so **the two readings meet only at two** (27.7°), which the
   full-throttle air, the acceleration and the empty fault memory argue
-  against (*reasoned*; the row A2).
+  against (*reasoned*; the row A1).
 - **The ECU compares the cam's phase with the crank's**: VW's fault
   table for the family lists **16724 / P0340 and 17748 / P1340,
   "Camshaft position/crankshaft position sensor – Incorrect
   assignment"**, beside 16725 / P0341 (Ross-Tech names a misfitted belt
   for 17748); the table covers M5.9.2 and ME7.5 together and gives no
   tolerance, and VW's list of measuring blocks has no phase. *SSP 175's
-  "G40 only identifies cylinder 1" (the row A2) did not say the ECU
+  "G40 only identifies cylinder 1" (the row A1) did not say the ECU
   never compares them.* An empty memory weighs more against two teeth
   than against one (*reasoned*).
   **Read again 29/11** (*the owner's question*: when does VW say the
@@ -5716,6 +5716,13 @@ nor 032 past its noise; **A5–A9 move up to A4–A8**, nothing else moves.
 8ah reads the whole of list B alike (any leaning reaches 3 first) and
 H23's governor form neither way (H23); S29 bears only on H2's second
 zone.
+**Re-ranked 1/12 later the same day** (*the owner's decision*): **the
+belt a tooth out back above H0 (A1, H0 A2)** — the lambda swing's
+weak strokes are a low-load, diluted burn on all four, gone at a little
+more load (S1, *The lambda controller's swing*, split four ways), and
+the valve timing sets the dilution at the lowest load; 8q reads it on
+7/12. The belt keeps its row and no H number (it has never had one: its
+evidence is this row and S1); the predictions tag it `belt`.
 `changecheck.py score`: H11 3 as predicted, 1 against, 1 not shown;
 H13 (6t) 1 not shown, 2 not read.
 
@@ -5748,8 +5755,8 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
-| A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. **17/11, the fourth research**: still no healthy M5.9.2 log found; it gains only as the belt loses | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
-| A2 | **the timing belt a tooth out** | The common part is a constant — the same within 5 % at every warm idle since 24/9, answering only to a load, the gas and temperature — which a fixed fault on all four gives and a source that varies by the day does not (S1, *The swell's shape*); the cam's timing sets the burnt gas kept at idle. **The marks, 8i (13/11)**: the cam's OT mark set; the crank pulley's only notch 30–60° of crank behind the groove on the block by eye and borescope, **2–3 cm along the rim, more likely more, not over 5 cm** by the owner's fingers the same evening (14–41°, if the pulley is 14–16 cm across — the diameter a guess); the cam advanced if both are the true marks (the direction the owner's, read off the part), and if they are not, the direction is open too (*the owner*, 14/11). **VW's references, read 17/11** (*What the forums say*, searched again 17/11): the damper's mark against the bottom belt guard's, the flywheel's in the gearbox window, **none on the block** — so the groove 8i read against is not one of VW's, unless it was the guard's; **a pulley bolted on turned** (*the owner*) is excluded by design, the damper and crank sprocket fitting one way only, but not the damper's outer ring slipped on its rubber. **A tooth is 13.85° of crank**: 30–60° is 2.2–4.3 teeth and 14–41° 1.0–3.0, the two meeting only at two. **Against more than about a tooth**: settled full throttle takes 496 mg of air a stroke at 2,400 rpm, 520 at 3,600–4,400, 485 at 5,200, 452 at 5,600 (85–90 g/s at the top, every 003 log; 84–90 g/s at 5,000–5,500 in sixteen logs from 9/2026 to 9/11), and the acceleration needs 0.94 of b7 with no tilt by gear or band (83 pulls; `drivescan.py --pulls`) — two teeth of advance or more would take the top of the filling away (*general*); a tooth or less is not excluded with no healthy AQY to set it against. The ECU compares the phases: a joint M5.9.2/ME7.5 fault table lists 16724 / P0340 and 17748 / P1340, the cam and crank senders' incorrect assignment, beside 16725 / P0341 for G40's signal out of place — none ever stored here; VW's Golf IV 2.0 table has 16725 alone, and no tolerance is published anywhere (29/11), so the empty memory rules out a large error only — one tooth, perhaps two, may pass (*reasoned*; *What the forums say*). Belt from 10/2017. Kept first by the owner from 13/11 until **17/11 evening, when he agreed H0 above it** (the fourth research: the marks read against no VW reference) | **8q**: the mechanic's count of teeth before the old belt comes off, against VW's references (the flywheel's mark or the piston at plug 1), and the common part by capture before (`54`'s warm stop, 17/11, after the gasket: 2.96 rpm rms) and after the new belt, 7/12 (`plan.md` 8q) — and 3's floor and swells beside it, a cylinder at its edge perhaps answering to a tooth more than the rest (*the owner's question*, 17/11) |
+| A1 | **the timing belt a tooth out** | The common part is a constant — the same within 5 % at every warm idle since 24/9, answering only to a load, the gas and temperature — which a fixed fault on all four gives and a source that varies by the day does not (S1, *The swell's shape*); the cam's timing sets the burnt gas kept at idle. **The marks, 8i (13/11)**: the cam's OT mark set; the crank pulley's only notch 30–60° of crank behind the groove on the block by eye and borescope, **2–3 cm along the rim, more likely more, not over 5 cm** by the owner's fingers the same evening (14–41°, if the pulley is 14–16 cm across — the diameter a guess); the cam advanced if both are the true marks (the direction the owner's, read off the part), and if they are not, the direction is open too (*the owner*, 14/11). **VW's references, read 17/11** (*What the forums say*, searched again 17/11): the damper's mark against the bottom belt guard's, the flywheel's in the gearbox window, **none on the block** — so the groove 8i read against is not one of VW's, unless it was the guard's; **a pulley bolted on turned** (*the owner*) is excluded by design, the damper and crank sprocket fitting one way only, but not the damper's outer ring slipped on its rubber. **A tooth is 13.85° of crank**: 30–60° is 2.2–4.3 teeth and 14–41° 1.0–3.0, the two meeting only at two. **Against more than about a tooth**: settled full throttle takes 496 mg of air a stroke at 2,400 rpm, 520 at 3,600–4,400, 485 at 5,200, 452 at 5,600 (85–90 g/s at the top, every 003 log; 84–90 g/s at 5,000–5,500 in sixteen logs from 9/2026 to 9/11), and the acceleration needs 0.94 of b7 with no tilt by gear or band (83 pulls; `drivescan.py --pulls`) — two teeth of advance or more would take the top of the filling away (*general*); a tooth or less is not excluded with no healthy AQY to set it against. The ECU compares the phases: a joint M5.9.2/ME7.5 fault table lists 16724 / P0340 and 17748 / P1340, the cam and crank senders' incorrect assignment, beside 16725 / P0341 for G40's signal out of place — none ever stored here; VW's Golf IV 2.0 table has 16725 alone, and no tolerance is published anywhere (29/11), so the empty memory rules out a large error only — one tooth, perhaps two, may pass (*reasoned*; *What the forums say*). Belt from 10/2017. Kept first by the owner from 13/11 until **17/11 evening, when he agreed H0 above it** (the fourth research: the marks read against no VW reference) | **8q**: the mechanic's count of teeth before the old belt comes off, against VW's references (the flywheel's mark or the piston at plug 1), and the common part by capture before (`54`'s warm stop, 17/11, after the gasket: 2.96 rpm rms) and after the new belt, 7/12 (`plan.md` 8q) — and 3's floor and swells beside it, a cylinder at its edge perhaps answering to a tooth more than the rest (*the owner's question*, 17/11) |
+| A2 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. **17/11, the fourth research**: still no healthy M5.9.2 log found; it gains only as the belt loses | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dates from this throttle (*owner*). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (`plan.md` 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
