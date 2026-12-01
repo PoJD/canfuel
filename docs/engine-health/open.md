@@ -83,7 +83,9 @@ cylinder*):
   and **86 % of 014's standing rises are 3's** (the last 30 days to 1/12, pooled; 4 9 %, 1 4 %, 2 1 %; `changecheck.py share014`). **The common part**:
   the small unevenness on all four, 2.6–3.1 rpm rms at every warm idle
   since 24/9, moved only by a load, the provider's gas and temperature,
-  and by no repair.
+  and by no repair; **calmer on the days 032's idle cell is more
+  negative** (r +0.72 on 16 captures, `lambda-adaptation.md` O10, 1/12)
+  — a correlation, not a cause.
 - **Load helps 3**: a fifth to a quarter of a stroke short at idle,
   1–3 % at full load; no misfire at full throttle, and the car's
   acceleration needs the rated torque to within a tenth (*Off idle*).

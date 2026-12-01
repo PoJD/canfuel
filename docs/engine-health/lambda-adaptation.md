@@ -333,6 +333,34 @@ reads it directly**: 003 at a warm stop after the plug's renewal
 
 ---
 
+
+**O10 — the common part is calmer when the idle cell is more negative**
+(1/12, *the owner's question*: is the mixture reckoned wrong in general,
+and is that the common part? `changecheck.py`'s `common` against
+`a032_idle_after`, `captures.csv`): **r +0.72 on 16 captures** (`24`–`56`),
+**+0.65 on the 12 without fresh adaptations**, about 0.07 rpm rms of the
+common part per point of the cell — 2.6–2.8 at −7.8 to −9.4, 3.0–3.2 at
+−2.3 to −5.5. No circumstance in the file carries it (the oil at the
+stop r +0.31 and +0.22, the stop's length, the high revs before it, the
+tank, b7, the injection, 055: all under 0.4 with one or the other).
+**So it is the other way round to "the mixture reckoned wrong makes it
+rough"**: the more fuel the ECU takes away at idle, the calmer the
+idle. *Reasoned*, not tested: if the cell is M1's fuel from the oil, the
+breather brings that share of the idle's fuel already as vapour, mixed
+with the air — a gaseous fuel burns more evenly from stroke to stroke
+than one laid as a film in the port, as the provider's gas calmed the
+common part on 9/11 (`open.md` S1); if it is an offset on the meter (M2)
+or the supply (M3), nothing in the mechanism would calm the idle. One
+correlation over 16 drives, not a cause; read again at every capture.
+**And a wrong reckoning cannot reach the idle's mean mixture** while the
+loop is closed (*general*, the switching probe): the front probe swings
+fully, 0.06–0.73 V, about λ 1, a narrow-band probe's step lying within
+about a per cent of λ; an offset of tens of millivolts on its wires
+moves the regulated λ by a fraction of that, and the controller's own
+swing at idle is 1.3–2.6 % sd (033) with nothing in it ahead of a weak
+stroke (`open.md` S1, *Around a weak stroke*). Only a probe reading far
+off true could, and it would not switch.
+
 ## The causes, ranked
 
 ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing.
