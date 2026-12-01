@@ -113,6 +113,10 @@ cylinder*):
   the others 3.2 against 1.6 — far outside chance; the common part's
   spread only 4 % apart. The mean mixture is held at λ 1; the idle
   sits close to its lean limit.
+- **And only at the lowest load** (1/12, the same section): at b7 over
+  25 the phase effect is gone, with the A/C on 3 has no weak strokes —
+  a low-load, diluted, slow burn on all four, most on 3; the valve
+  timing (8q) is one thing that sets it.
 - **Little margin to lean, 3 the least** (1/12, 8ah; H23): with the
   air mass meter unplugged the ECU's substitute read about a third less
   air than the engine took, the idle ran lean, **`IdleHealth` 42 → 199,
@@ -774,6 +778,38 @@ more). *Measured*:
   read*: which cylinder's charge goes lean first in the swing, and
   whether a slightly richer idle (a tuner's change of the map, not
   ours) would halve 3's weak strokes.
+- **Split four ways** (1/12, *the owner's request*; every named idle
+  stroke of the same 15 captures, warm unless said, A/C off; chance
+  from 64 shifts of 3–15 s; *ad-hoc scripts, not kept* — `--phase`
+  pools only):
+  - **Load decides it.** At b7 21 and under (the lowest third of the
+    warm idle) 3 has 24.7 weak strokes per 1000 in the lean phase
+    against 8.9 in the rich, the others 5.0 against 1.2 (4.6 and 3.2
+    of chance's spread); **at b7 over 25, 13.8 against 11.9 and 1.9
+    against 2.6 — no phase effect left**; with the A/C on (52,000
+    strokes) 3 has no weak stroke in either phase. The high-b7 strokes
+    come from other moments of other stops, so not a clean split, but
+    the sign is the low-load lean limit's.
+  - **3's floor and its swell**: on the floor (3 above −10 %) 6.6
+    against 4.2, within chance; between −10 and −15 % 22.6 against
+    8.8; in the swell 33.5 against 18.4. The swell brings 3 nearer the
+    limit and the swing tips more of it over; the ratio, about two,
+    does not single out dilution (H1) from a fuel deficit (H4, H13).
+  - **Cold**: everything weaker (oil under 60 °C: 3 41.8 against 25.5,
+    4 26.6 against 11.6, the others 14.0 against 6.0); **4's cold
+    weakness answers the swing as 1 and 2 do**, nothing of its own.
+  - **By cylinder in time**: 3's lean-phase excess peaks with the
+    controller 0.15 s before to at the stroke and turns over by +0.3 s;
+    1's and 4's peak 0.1–0.2 s later. A later fuel arrival on 3 (fuel
+    held in a deposit, H13) would look so, but 3's own misfires make the
+    controller rise after them, which pulls its curve early — **not
+    read either way**.
+  - *Reasoned*: the idle's weak strokes are a low-load combustion's —
+    slow, diluted burning at the lowest manifold pressure — which a
+    little more load, a faster-burning gas or a richer phase all calm;
+    on all four, most on 3. **What raises dilution at the lowest load on
+    all four** is the valve timing (the belt a tooth out, A2, read at
+    8q) and the exhaust side; on 3 alone, its seat (H1).
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the
 third research, *the owner's request*; `tools/cylscan.py`, kept, with
