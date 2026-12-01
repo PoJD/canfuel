@@ -41,7 +41,7 @@ rows in the TRI file, nothing more:
 - **A wideband lambda controller with an analog output.** Lambda is not on
   the bus (`can-decoding.md`, *What is NOT on the bus*), so this would be the
   first live view of the mixture — the engine-health questions about the
-  mixture and the probes (`docs/engine-health/open.md`, S19 and H11). It
+  mixture and the probes (`docs/engine-health/open.md`, S19; H11, settled 1/12, in `refuted.md` C32). It
   needs a sensor boss in the exhaust.
 - **A fuel pressure sender, 0–5 V, on the rail.** The rail pressure is
   measured once with a gauge today (`docs/engine-health/plan.md`, 8u); live,

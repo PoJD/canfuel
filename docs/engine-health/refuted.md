@@ -1683,8 +1683,7 @@ else had moved.
 **What it does not refute:** the wires from the sockets to the ECU's
 pins and their insulation (left to `plan.md` 6n, with the ECU's plug
 off); a glitch shorter than VCDS's sample; both probes reading alike
-off true (H11, read again after 8e's new rear probe, *the owner*;
-read 1/12 on `56`, the idle and 032 unmoved, proposed to settle).
+off true (H11, settled 1/12 after 8e's new rear probe, C32).
 **What would revive it:** 032's idle cell moving to near zero and
 staying there with nothing else changed, or a probe code; the scatter
 off idle changing at a light load after work on the probes' wiring.
@@ -1695,6 +1694,49 @@ harness*, *Why a probe's fault shows most at a light load*, *8h, the
 loads at a warm stop*, *Opened*, *The drive after the sockets* and *The
 captured drive on the sockets* — is in `git show 1c9d9b8:docs/engine-health/open.md`,
 the heading *H21*.
+
+### C32. "Both lambda probes read alike off true — the front one rich in the idle's cool exhaust, so the idle's true mixture lean" (`open.md` H11) — replaced
+
+**Believed:** from 10/10 (*the owner's request*, a weak hypothesis
+written down so that it is not argued again; *the owner's suspicion*,
+9/11, of its idle-only form): a front probe reading richer than the
+mixture only at idle — the coolest, slowest exhaust — makes the ECU
+lean the idle (032's negative idle cell) with part load untouched, and
+the idle's true mixture lean; the rear probe would show it behind the
+converter. Ranked A4 in list A from 17/11.
+**Replaced:** both probes new on 10/11 (Bosch `0 258 006 978` front,
+`0 258 010 032` rear); the rear one failed (D13) and the old rear went
+back 12/11; both probes' sockets renewed 25–26/11 (C31); **a new rear
+probe, the same part, fitted 30/11 night** (*the owner*;
+`vehicle-history.md`).
+**Measured after it:** on 10/11 the five marks set beforehand failed
+(032's idle cell back at −6.3, `IdleHealth` 48–90, 3 the weak one
+again; the second spoilt by D13); **on 8e's captured drive, 1/12**
+(`56`, `changecheck.py check 56`, recorded under 8e): the new rear
+probe healthy, 032's idle cell −4.7 % warm against −5.5 cold before —
+inside its drive-to-drive noise, not towards zero — and **the idle as
+before** (the grade 54 as on `55`, the common part 2.98 rpm rms, 014
+88 % on 3; 3 as predicted on three figures, against on one, its floor
+−9.4 % against −7.4, not shown on one). **Settled against by the
+owner, 1/12** — his word of 26/11 that H11 is settled after 8e's new
+rear probe, and Claude's proposal the same day.
+**What it does not refute:** **the hydrogen form** — cylinder 3's
+uneven burn making a new front probe read rich too, a point or two at
+idle — kept as a cause of the idle cell in `lambda-adaptation.md` M4;
+a probe slower from rich to lean than back (not compensated, SSP 175);
+the rear probe's swing at a warm idle, which is `open.md` S29 (the
+converter's store or air between the probes, H2's second zone).
+**What would revive it:** 032's idle cell near zero after a new front
+probe alone, or a four-gas reading at idle lean where the front probe
+reads stoichiometric.
+
+**The entry as it stood in `open.md` until 1/12** — the fit table
+(S1 ~, S2 ~, S3 ~, S12 ~, S14 ~, S19 ~, S29 ~, the rest —), *What is
+left: the idle-only form*, *How a probe can read rich at idle only*,
+*Both probes replaced, 10/11*, *The rear probe's trim, and the idle*
+and *8e read, 1/12* — is in `git show cd6675e:docs/engine-health/open.md`,
+the heading *H11*; the full text before 17/11's condensing in
+`git show 5e1ddf2:docs/engine-health/open.md`.
 
 ## D. Symptoms closed
 

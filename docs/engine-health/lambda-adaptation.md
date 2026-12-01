@@ -11,7 +11,8 @@ adaptation in one place, with **a clean ranking of the possible causes**
 and **what the data show**, kept current like `open.md` (`CLAUDE.md`,
 *Engine health*). It holds the evidence and the ranking; `open.md` S19
 (P0172 and 032's split) points here, and the hypotheses that also bear
-on the idle's roughness (H7, H11, H22) stay in `open.md` with a pointer
+on the idle's roughness (H7, H22; H11 until it was settled 1/12,
+`refuted.md` C32) stay in `open.md` with a pointer
 back. Settled forms keep their `refuted.md` entries (C20, C21, C22, C27,
 C30, C31); this file names them and says what of each is left.
 
@@ -57,7 +58,8 @@ something the drive fills and hot running empties can.
    by its mechanism, and the lowest reading came at night with the
    lights on, against it.
 4. **M4 the front probe read rich by cylinder 3's imbalance**
-   (hydrogen; `open.md` H11's idle form) — a point or two, steady.
+   (hydrogen; H11's form that `refuted.md` C32 does not refute) — a
+   point or two, steady.
 5. **M5 the fuel side: base pressure high, an injector leaking, the
    return restricted** (`open.md` H7) — steady, and a high pressure
    would pull the part-load cell negative too.
@@ -74,7 +76,8 @@ idle needed about −2.5 % (−1.6 in the cell, −0.4 live, 25/11).
 
 **1/12** (`56`, 8e and 8ah; *The readings*): **−5.5 / +4.7 cold on the
 old probe's learning, −4.7 / +7.0 warm on the new rear probe** — the
-probe moved neither cell past its swing (M4, `open.md` H11); **after the
+probe moved neither cell past its swing (M4; H11 settled the same day
+at the owner's word, `refuted.md` C32); **after the
 owner's clear the cells read 0.0 / −0.8 and were back at −4.7 / +5.5
 after about fifteen minutes of brisk driving** — the idle's need learnt
 anew within one short drive, as after every reset, so a clear does not
@@ -486,7 +489,7 @@ all.
 **Tests:** `plan.md` 8af, and the cell after the fuse holder and cables
 are renewed (H22's own tests). It can be at most a part of the floor.
 
-### M4. The front probe read rich by cylinder 3's imbalance (`open.md` H11, its hydrogen form)
+### M4. The front probe read rich by cylinder 3's imbalance (H11's hydrogen form, not refuted by `refuted.md` C32)
 
 **The claim** (*general*: the cylinder-imbalance patents — one
 cylinder's unequal burn sends hydrogen, which diffuses through the
@@ -547,7 +550,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
 - **The meter's plug and the ECU's earth as a steady offset** (C27; its
   varying form is M2).
 - **The probes' wiring and sockets** (C31), **the old probes** (renewed
-  10/11, `open.md` H11), **the old injectors and the old MAF** (both
+  10/11; **both probes alike off true**, H11, settled 1/12 after the new
+  rear probe of 30/11, C32), **the old injectors and the old MAF** (both
   renewed in September and the cell as before), **the fuel itself**
   (three fuels, `refuted.md` D2), **a large intake leak** (it would push
   the cell positive, A7).

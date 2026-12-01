@@ -2538,5 +2538,6 @@ substitute reads about a third too little air, the idle runs lean and
 every cylinder misfires, 3 first — little margin to lean, 3 the least;
 b7 and b6 follow the meter (`open.md` H23). The amber lamp is the ASR
 lamp, lit by the brake unit while the ECU flagged its torque on the
-bus. H11 proposed to settle (*the owner's* word of 26/11), waiting for
-his yes. Next: 8ae, the meter's plug.
+bus. **H11 settled** at the owner's yes the same day (`refuted.md`
+C32; his word of 26/11 that it is settled after 8e). Next: 8ae, the
+meter's plug.
