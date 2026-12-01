@@ -88,8 +88,13 @@ cylinder*):
   minute and stayed level with the others for 32 minutes — 3's floor
   −0.9 %, the grade on it 36, both the best on record; 014 counted ten
   single misfires there and none was 3's. Nothing had been changed; the
-  same morning's 27-minute stop (`56`) had 3's floor at −9.4 %. One
-  drive, not predicted: watched until a second repeats it. **The common part**:
+  same night's 27-minute stop (`56`, 20 hours earlier) had 3's floor
+  at −9.4 % to its end. One drive, not predicted: watched until a
+  second repeats it. **The owner reads it** as partly the temperature
+  and the cleaner (6t), or deposits going a little at a time (H13);
+  the step within a minute fits deposit that moves better than a slow
+  clean, and the next long stops tell them apart (S1, *Thirty-two
+  minutes level*). **The common part**:
   the small unevenness on all four, 2.6–3.1 rpm rms at every warm idle
   since 24/9, moved only by a load, the provider's gas and temperature,
   and by no repair; **calmer on the days 032's idle cell is more
@@ -208,6 +213,9 @@ cylinder*):
   not tied to the drive (*owner*, 28/11; added at his request); the
   owner suspects the alternator under a larger load, the ribbed belt
   slipping as likely (*general*), perhaps the water pump (*owner*);
+  **recorded once from the cabin, 1/12** (the owner's video): a tone
+  of about 600 Hz whose pitch does not follow engine speed and which
+  stops at once — the belt slipping rather than a bearing (*reasoned*);
   asked of the garage at 8q, 7/12; **the owner expects it gone after
   8q** (the belts, the pump, the alternator refurbished), and if it is
   not, it stays open.
@@ -893,13 +901,32 @@ strokes — a step 12 rpm or more under the cylinder's own median — per
   and what the idle has left then is the common part alone. **Not
   predicted, one drive**: watched until a second drive repeats it
   (`plan.md`, *After a change*). The day's other stops do not have it:
-  `56`'s 27 minutes the same morning 3's floor −9.4 % and its longest
+  `56`'s 27 minutes the same night, 20 hours earlier, 3's floor −9.4 % and its longest
   floor 2.5 minutes; `57`'s 2.5 minutes −15 %; the same day's −3.5 °C
   mean outside, so not the day's temperature (*The outside air*, below).
   *Reasoned*: whatever holds 3 back on its floor let go, all at once,
   six minutes into the stop — the same kind of step as 3's swells
   falling (*3's deficit moves over minutes, and falls in a step*) but
   from the floor to level, and for half an hour.
+  **The owner's reading** (1/12 night): only `58` had a stop this long
+  that evening, so the football stop cannot be set against it;
+  **partly the temperature and partly the cleaner** (6t, its second
+  treated tank ended 30/11), the new rear probe most likely not, **or
+  simply more driving, the deposits going a little at a time** (H13).
+  *What the captures say to each* (*reasoned*): the long stops before
+  it are the comparison — `56`'s 27 minutes the same night (oil 98–99
+  °C, after pulls as on `58`, the same −3.5 °C day) held 3 at about −9 %
+  from its tenth minute to its end, `55`'s 29 and `53`'s 39 minutes as
+  well, so the change came between `56` and `58`, about 20 hours and
+  25 km apart; the day's temperature was the same for both. **The
+  cleaner** fits that window (its tank ended between them) if it acts
+  late; **deposits going a little at a time** would show as a trend
+  over drives, where `58` is a step within one minute — a step fits
+  deposit that moves (a flake off a seat, H1's and H13's shared form,
+  18/10's flake) better than a slow clean. What tells them apart: the
+  next long stops — level again and staying so is the clean or the
+  cleaner; back to −9 % and level only now and then is something that
+  moves.
 - **The outside air** (1/12 night, *the owner's request*: the day's
   mean in Prague beside every capture, against the floor's length, the
   swells and the grade). The daily mean at Praha-Ruzyně (Meteostat,
@@ -2968,27 +2995,6 @@ in the silencer and drips. **Not a symptom** (*the owner's decision*);
 it would bear on H20 only if water kept dripping after a long warm
 drive.
 
-**A whistle in the cabin now and then** (*owner*, 1/12: heard from
-time to time, from the cabin rather than the engine bay; a phone video
-of it, 3.8 s, at the football stop, 20:33:32, the engine idling warm,
-19 s after `57` ended — the album). **What the recording holds**
-(1/12 night, a spectrum of its sound): the engine at 787–806 rpm (its
-firing at 26.2 Hz and the harmonics); **the whistle a pure tone at
-about 600 Hz, with its second and third harmonics at 1,200 and
-1,800 Hz** — narrow, not a squeal's broad band; **its pitch did not
-follow the engine** (605 → 593 Hz over 2.3 s while the engine rose
-from 786 to 800 rpm), it beat at about 50 Hz, and **it stopped within a
-quarter of a second** 2.3 s into the clip, the engine running on
-unchanged. Beside it, all through the clip, a steady tone at about
-320 Hz that follows engine speed exactly (24.2 orders of the crank,
-and one at about 1,150 Hz, 87 orders) — something the belt or the
-crank turns, heard at every idle or not is not known. *Reasoned*: a
-tone that keeps its own pitch while the engine's changes and switches
-off at once is air through a narrow gap or an electric motor, not a
-bearing or a belt (those follow engine speed); whether it is S26's
-squeal or something else is the owner's to say. **Not a symptom until
-he decides** (asked 1/12 night).
-
 **The brake pedal is soft and long** (*owner*, 9/10): hydraulics, not the
 servo and not the engine — a matter for a garage.
 
@@ -3158,6 +3164,27 @@ idle with every consumer on is the moment the belt carries the most;
 it would not show in the ripple, which was low (S25). **It bears on the
 idle not at all** that is known: the alternator's torque on the crank
 is H4's and the supply's side, common to all four.
+
+**Recorded once** (*owner*, 1/12: "the whistling that comes now and
+then", heard in the cabin rather than at the engine bay; a phone video,
+3.8 s, at the football stop, 20:33:32, the engine idling warm, 19 s
+after `57` ended — the album; **S26, the owner's word**, 1/12 night).
+Its sound: the engine at 787–806 rpm (its firing at 26.2 Hz and the
+harmonics); **the squeal a pure tone at about 600 Hz, with its second
+and third harmonics at 1,200 and 1,800 Hz**, narrow; **its pitch did
+not follow the engine** (605 → 593 Hz over 2.3 s while the engine rose
+from 786 to 800 rpm), it beat at about 50 Hz, and **it stopped within
+a quarter of a second** 2.3 s in, the engine running on unchanged.
+Beside it, all through the clip, a steady tone at about 320 Hz that
+follows engine speed exactly (24.2 orders of the crank, and one at
+about 1,150 Hz, 87 orders): something the belt or the crank turns,
+heard at every idle or not is not known. *Reasoned*: **a bearing's
+tone follows the speed it turns at, so not a bearing**; a ribbed belt
+slipping squeals by stick-slip, at a pitch set by the belt and pulley's
+own resonance rather than by engine speed, and stops the instant the
+belt grips again — **the recording fits the belt slipping**, as the
+squeal after a load switched on does (below). The bus has no capture
+of that moment (`57` ended 19 s before).
 
 **On the bus** (*reasoned*): the A/C's state is on the bus (0x288 b2 bit 3,
 `canlog.py --states`; `docs/firmware/can-decoding.md`, *The bus byte by

@@ -2552,7 +2552,7 @@ meter's plug.
   cold, 014 020 033 through a short drive, five pulls (to 6,482 rpm),
   **a warm stop of 43 minutes** (22:48–23:31), oil 97–99 °C, outside
   about −3 °C, and 032 and 055 on the drive home; the fault memory read
-  before and after every log. The owner's phone video of a whistle
+  before and after every log. The owner's phone video of S26's squeal
   heard in the cabin, 20:33:32 at the football stop (the album).
 - **Changes after:**
   - *measured:* the fault memory empty at every read, the engine lamp
@@ -2564,9 +2564,10 @@ meter's plug.
     record; the whole stop 42), 2 down to −5 to −9 %, 1 the strongest;
     014 34 of its first 40 rises on 3, then ten single misfires on the
     level floor, none of them 3's; the common part 3.01 rpm rms and the
-    governor as before. The whistle in the video: a tone of about
-    600 Hz with its harmonics, not following engine speed (`open.md`
-    *Other*).
+    governor as before. The squeal in the video (S26, the owner's
+    word): a tone of about 600 Hz with its harmonics, not following
+    engine speed — a belt slipping rather than a bearing (`open.md`
+    S26).
   - *felt:* the livewatch lines at the laptop: the stop swell-free from
     about 22:55 to the end (*owner*, as the laptop's note has it).
   - *not known:* the blower and seat heater's state at either stop.
