@@ -4687,6 +4687,24 @@ caught within a second:
   on it** (*measured*). The fuel counter rose 8 % while b6 fell 13 %:
   something on top of b6 added about a fifth — the lambda loop most
   likely (*reasoned*; 033 was not logged at 8ah).
+- **Why the lambda loop did not mend it** (*the owner's question*,
+  1/12; the same data in 2–10 s windows): the fuel on top of b6 (the
+  counter ÷ b6 × rpm) rose **from ×1.00 to about ×1.20 within 5–10 s
+  of the pull and then stayed flat for two minutes** (13.1–13.5 against
+  11.0–11.1 before), while the plate settled at 4.3° by 20 s and the
+  grade sat at 171–212 in every window to the end — **no further
+  correction and no recovery**. The loop trims the fuel reckoned from
+  the meter; without the meter that base was a third short, and the
+  correction stopped at about a fifth: **either the controller at its
+  limit, or the ECU running its substitute open-loop with a fixed
+  enrichment** — which, is not known (033 not logged; *general*: Bosch
+  limits the controller's reach, this ECU's limit not read). **The
+  governor could not help either**: the air it added (2.6° → 4.3°) did
+  not bring fuel with it, the substitute hardly moving with the plate
+  (2.77 g/s), where the meter would have — the air path and the fuel
+  path were cut apart. **The plug back joined them at once**: b6 up in
+  one frame, the extra correction gone within 5 s (the ratio back to
+  10.0–10.3), the plate closed over about 50 s.
 - **So the idle ran lean** (*reasoned*): about 8 % more fuel for a
   quarter or more more air, λ roughly 1.15–1.2 if the counter is the
   fuel injected. **The moment the meter came back the fuel rose (b6 31
