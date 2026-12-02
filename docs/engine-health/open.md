@@ -153,7 +153,11 @@ the common part and 032 as predicted, unmoved; 003 at full throttle a
 fifth lower on `60` and back on `61` (that night's, not the plug's); on
 `62` the calmest minutes 2–10 of twenty long stops (48), 014 0.09 % of
 combustions, 020 on 4 alone and nothing above 5,300 rpm, 026 in neutral
-reversed (S4, S5). The display: no drive since 30/11.
+reversed (S4, S5). **The display, 2/12 evening** (the first drive
+after 8ae on it, 13.2 minutes of warm idle): 70 / 10.0 misfires a
+minute / −14.5 % on 3 — the misfires outside the display's range so
+far, one drive: watched; the stop rough for its first minutes (3 to
+about −25 %), then calm (S1).
 
 **Next** (`plan.md`, *the owner*, 2/12: only confirmed steps):
 **Step 1, the timing belt, the water pump and the alternator at the
@@ -428,7 +432,10 @@ after a drive with high revs a long warm stop starts rough and settles
 within 5–8 minutes; **the rough minutes are 3's swell**, so "3 is
 worst" and "a warm stop starts rough" are one observation. How a stop
 starts is not predictable from the drive before it on the display
-(*the owner*, 19/11); not split by a test (*the owner's decision*).
+(*the owner*, 19/11); not split by a test (*the owner's decision*). 2/12 evening, the display (*owner*): a 12–13-minute warm stop
+after the drive home, 3 swelling to about −25 % and `IdleHealth` above
+100 at times in its first minutes, then calm to the end; the drive
+70 / 10.0 a minute / −14.5 %.
 
 **The first captured stop on the canister** (12/11, `49`): the swell
 as before (3 to −23 %, 37 of 40 rises on 3), then a step to −6 % and a

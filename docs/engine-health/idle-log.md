@@ -2602,8 +2602,8 @@ yet held (`plan.md` 8f).
 - **Changes after:**
   - *felt:* the meter seems to read a little more — perhaps the cold
     engine, whose idle takes more air (*the owner*).
-  - *not known:* everything else until the captured drive by the
-    protocol; 032 not read since `58`'s drive home (−6.3 / +7.0).
+  - *not known:* everything else, read on the captured drive by the
+    protocol (the entry below); 032 not read since `58`'s drive home (−6.3 / +7.0).
 
 ## 2 December 2026 night — 8ae's captured drive on the meter's renewed plug
 
@@ -2684,3 +2684,30 @@ yet held (`plan.md` 8f).
     carries a once-per-cycle beat.
   - *not known:* what the tapping is; **part of S22** (*the owner*, 2/12).
 
+
+## 2 December 2026 evening — home from work on the MFD, 8ae's first display drive
+
+- **Tests:** the drive home read on the MFD and photographed (the
+  display's album 17:14–17:15), no capture, no VCDS, the everyday state
+  (no other said): about a minute of warm idle on the way, **12–13
+  minutes at the end** (*owner*); 0x606 counted 13.2.
+- **Changes after:**
+  - *measured:* 0x606 **70 / 10.0 a minute / −14.5 %, cylinder 3** —
+    the most misfires and the deepest weakest of the display's drives
+    since 26/11 (3.1–7.6 a minute, −7.0 to −13.5 %); at the end
+    `IdleHealth` 67–73, `Misfires` 9, 3 −16.5 % (1 +8.0, 2 +8.0, 4
+    +0.5); oil 99 °C, coolant 97 °C, the supply 13.2 V;
+  - *felt:* **the stop's first minutes 3 in its swell to about −25 %
+    and `IdleHealth` above 100 at times, then calmer**, staying so to
+    the end; nothing out of the ordinary (*owner*);
+  - *not known:* 032 (no VCDS); what the swell's depth and the stop's
+    rough start owed to the day's cold or the drive before it.
+
+0x607 at the power-up showed 255 / 0.0 / not known: a record of a drive
+with warm idle too short to grade, not the 30/11 drive home — which
+drive, not known (the MFD was out for `60`–`62`). The rough start that
+settles is S1's (*After high revs, and the rough start of a warm stop*),
+not a new symptom. One display drive after 8ae against two before it
+with five minutes of warm idle (`displaylog.py compare`): nothing to
+read yet; the misfires a minute outside the display's range so far,
+watched until a second drive repeats it. `open.md` S1.
