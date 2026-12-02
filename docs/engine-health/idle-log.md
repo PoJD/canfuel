@@ -2737,8 +2737,14 @@ watched until a second drive repeats it. `open.md` S1.
     −6 %** (*owner*); **the car jerking at a crawl at the moments the
     display's pedal flicked 0–6 %** (the video, 00:09; `open.md` S12,
     the idle switch);
+  - *measured, at the end* (00:44): the drive **82 / 8.3 a minute /
+    −16.0 %, cylinder 3, over 28.3 minutes of warm idle**; the live page
+    `IdleHealth` 56–60, `Misfires` 3, 1 +6.0, 2 +7.5, 3 −12.5, 4 −1.0 %,
+    oil 98 °C;
+  - *felt, at the end:* calm moments, never below 46, often about 100 in
+    3's swells (*owner*);
   - *not known:* whether the cooler oil at the pulls made the stop's
-    start rougher (one drive); the drive's end figures.
+    start rougher (one drive).
 
 The rough start that settles is S1's (*After high revs*), deeper than
 usual. Torque, Power and the pedal behaved by the rule of 2/12 (*owner*).

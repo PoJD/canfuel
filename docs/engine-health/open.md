@@ -454,7 +454,13 @@ day before; `62` after it 5.5 / 6 %, to −16 %; November's `50` 12.4 /
 the nights of 1–2/12 were the coldest of the series (the swells' time
 follows the cold, *The swell's shape*). The display's two drives of 2/12
 both started their stops with 3 at −25 to −28 %. Watched, not read as
-8ae's (a figure nobody predicted, until a second capture repeats it).
+8ae's (a figure nobody predicted, until a second capture repeats it). **The display's drives** (`displaylog.py
+compare`, five minutes of warm idle and more, two before 2/12 and two
+after, 3/12): `DrvHealth` 64 → 76, `DrvMisf` 4.8 → 9.2 a minute,
+`DrvWeak` −9.5 → −15.3 % — the same way as the owner's reading, two
+drives a side and no noise to set it against yet. The night drive of
+2–3/12: 82 / 8.3 / −16.0 % over 28 minutes, the stop often about 100 in
+3's swells and never below 46 (*owner*).
 
 **The first captured stop on the canister** (12/11, `49`): the swell
 as before (3 to −23 %, 37 of 40 rises on 3), then a step to −6 % and a
