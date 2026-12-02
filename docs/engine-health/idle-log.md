@@ -2586,6 +2586,11 @@ yet held (`plan.md` 8f).
   the housing `1J0 973 999 A`, three repair wires `000 979 026 E`
   joined wire by wire into the harness; the battery and the ECU left
   connected, nothing cleared (*the owner*; `vehicle-history.md`).
+  The album (1/12 23:57 to 2/12 02:47): all five contacts on new yellow
+  leads, each crimped to the old wire with an insulated red butt
+  connector, staggered, taped one by one, the bundle taped and back in
+  its corrugated sleeve; the old terminals tinned with yellow contact
+  tips, none burnt or green — no fault visible on the old contacts.
 - **Tests:** the new plug's car half measured with a voltmeter, the
   ignition on, the engine not running: **the same contacts live as at
   8y (15/11: 4 at 5.002 V, 1 at 4.6 V against 3), and contact 3
