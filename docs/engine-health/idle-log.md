@@ -2734,9 +2734,9 @@ watched until a second drive repeats it. `open.md` S1.
     −18.0 %; 0x607 70 / 10.0 / −14.5 %, the drive home of 17:14 — the
     drive record fix of 2.0 at work;
   - *felt:* **within about two minutes `IdleHealth` 60, then 50, 3 at
-    −6 %** (*owner*); **the jerk at a crawl at the moments the display's
-    pedal flicked 0–6 %** (the video, 00:09; `open.md` S30, rewritten
-    the same night);
+    −6 %** (*owner*); **the car jerking at a crawl at the moments the
+    display's pedal flicked 0–6 %** (the video, 00:09; `open.md` S12,
+    the idle switch);
   - *not known:* whether the cooler oil at the pulls made the stop's
     start rougher (one drive); the drive's end figures.
 

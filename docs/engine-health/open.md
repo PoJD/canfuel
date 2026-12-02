@@ -58,9 +58,7 @@ sockets), H9, H10, H14 (C23 its idle half, C33 its full load, 2/12), H15, H17, H
 purge times the swell), C26 (a shared sender earth), C27 (the meter's
 plug or the ECU's earth makes 032's idle cell) and C29 (injector 3).
 **H12 became a symptom, S30** (*the owner*, 2/12: the jerk is the
-driveline's play); **S30 rewritten 3/12** (*the owner*): the jerk goes
-with the throttle body's idle switch flicking under a light foot,
-measured on every capture since 25 (S30).
+driveline's play, its cause plain).
 
 **What is known about the idle**:
 - **It came a long way, then stood** (S1, *From the beginning*): two
@@ -129,8 +127,8 @@ measured on every capture since 25 (S30).
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading (−1.6 once, after the earth was brushed), the part-load cell
   +2 to +9 %.
-- **The drive**: **S30** a jerk at a crawl and on moving off, with the
-  idle switch flicking under a light foot (*the owner*, 3/12); S12 — the speed wandering at a held
+- **The drive**: **S30** a jerk at a crawl and on moving off, the
+  driveline's play (*the owner*, 2/12); S12 — the speed wandering at a held
   pedal, a hopping at a light pedal.
 - **S22** a tick once per engine cycle, warm, and in waves at about
   2,400 rpm in neutral; **S25** the supply sagging at idle under load;
@@ -444,6 +442,19 @@ highest warm reading in a long time, 3 −23.5 to −28 %, `Misfires` 13,
 oil 96 °C; **within about two minutes 60, then 50, 3 at −6 %**. The same
 rough start, deeper; whether the cooler oil at the pulls made it so is
 one drive, not known.
+
+**3's swells more frequent since 8ae** (*owner*, 3/12: "it may be
+chance, but it is since the meter's plug was renewed"). The captures
+(`changecheck.py`'s swells an hour and time in them, stops of ten warm
+minutes and more): `60`, the first after 8ae, **11.8 an hour, 42 % of
+the time, to −23.6 %**, against `56` 2.2 / 7 % and `58` 1.6 / 8 % the
+day before; `62` after it 5.5 / 6 %, to −16 %; November's `50` 12.4 /
+41 % and `54` 11.4 / 30 %. So more than the two calm drives before 8ae,
+**not outside November's range**, and the second capture after it calm;
+the nights of 1–2/12 were the coldest of the series (the swells' time
+follows the cold, *The swell's shape*). The display's two drives of 2/12
+both started their stops with 3 at −25 to −28 %. Watched, not read as
+8ae's (a figure nobody predicted, until a second capture repeats it).
 
 **The first captured stop on the canister** (12/11, `49`): the swell
 as before (3 to −23 %, 37 of 40 rises on 3), then a step to −6 % and a
@@ -870,6 +881,36 @@ rise, no cylinder of its own: the edge where the ECU passes between its
 closed-throttle control and part load (*reasoned*). **What would tell**:
 the hopping with the pedal held clearly off its rest, with "teď".
 
+**The edge is the throttle body's idle switch, and the engine swings
+with it** (*measured*, 3/12; ad-hoc scans over `tools/torquesim.py`'s
+`load()`, every `_z1` capture). **The owner, 2–3/12 night** (the
+display's video, 00:09): at a crawl he feels the car jerking at the
+moments the display's pedal flicks 0–6 % — the flick firmware 2.0
+smooths on the display (`docs/firmware/frames.md`, *The pedal*); the
+engine still gets it.
+- **A switch, not the plate**: 0x280 b5 never takes a value between
+  its rest and the first step — 35, then 45 and up on the new throttle
+  body; 38, then 44 and up on the original (`17`, `19`, `24`). The ECU
+  holds the rest value while the idle switch is closed (*general*: this
+  throttle body carries one; not from a datasheet). **The new throttle
+  body (2/10) is new with its switch, and its switch clicks audibly;
+  the original's never clicked** (*owner*, 3/12: he took it as worn).
+- **At a crawl it flicks in a rhythm, and the engine swings with it**:
+  runs of four or more flicks 0.3–0.5 s apart, mostly in 2nd, on every
+  capture with driving since 25; b7 swings 5–8 Nm and engine speed tens
+  of rpm in step (`50` at 14 km/h: b5 35 ↔ 55 every 0.39 s, b7 31 ↔ 39,
+  1,926 ↔ 1,951 rpm). **The engine's speed about its trend over 0.4 s in
+  2nd is 1.3–1.8 times as unsteady while the switch flicks** (rms 9.0
+  against 5.6 on `47`, 10.0 / 5.6 on `50`, 8.5 / 6.0 on `55`, 10.2 / 8.0
+  on `62`) — a loop through the driver's foot: the torque step moves the
+  car, the foot moves on the pedal, the switch flips again (*reasoned*).
+- **The new throttle body flicks far more often**: 11–20 % of 0.4-s
+  windows in 2nd at 8–35 km/h since 2/10, 0–0.5 % on the original's
+  three captures with driving — three drives with little 2nd gear (46,
+  277, 109 s), so a lead, not a measurement. The new switch opens 10 raw
+  counts above rest where the original opened 6; the cable was taken up
+  1–2/10 and slackened 27/10 (`vehicle-history.md`).
+
 **The speed wandering at a held pedal** (S20 until 25/11): hard to hold
 the speed steady since the job of 1–2/10, which fitted the new throttle
 (Pierburg `7.03703.13.0`) and took up the cable's slack; seen also
@@ -1123,63 +1164,28 @@ not planned): the owner's catalyst check, 046, with the new rear probe
 minute at 2,000 rpm in neutral; S17's flex looked at on the lift at
 Step 1.
 
-### S30. A jerk at a crawl and on moving off — with the idle switch flicking
+### S30. The driveline's play — a jerk at a crawl and on moving off
 
-*Added 2/12 at the owner's decision* out of S12, whose first part it
-was, as **the driveline's play** (*the owner*: "the car still jerks, but
-that really is the driveline's play"); H12 (driveline play) became this
-symptom the same day, its entry in
+*Added 2/12 at the owner's decision* (*the owner*: "the car still
+jerks, but that really is the driveline's play"), out of S12, whose
+first part it was. **No hypothesis**: the cause is named in the
+symptom, plain to the owner, so H12 (driveline play) became this
+symptom the same day; its entry as it stood is in
 `git show 0150ac1:docs/engine-health/open.md`, the heading *H12*.
-**Rewritten 3/12 at the owner's decision**: until then this heading
-read *The driveline's play — a jerk at a crawl and on moving off*.
-**No hypothesis**: the cause is named in the symptom.
 
 **The jerk** (*owner*, reopened 10/11; its earlier forms, play and a
 sticking pedal, closed in `refuted.md` D6): now and then, creeping
 gently or moving off, **one hard jerk, as if the throttle were let go**;
-not every time. **The owner, 2–3/12 night** (the display's video,
-00:09): he feels the jerking **at the moments the display's pedal
-flicks 0–6 %** — the flicking firmware 2.0 smooths on the display (`docs/firmware/frames.md`, *The pedal*);
-the engine still sees it.
-
-**What the bus shows** (*measured*, 3/12; ad-hoc scans over
-`tools/torquesim.py`'s `load()`, every `_z1` capture):
-- **The flicking is the throttle body's idle switch, not the plate.**
-  0x280 b5 never takes a value between its rest and the first step: 35,
-  then 45 and up on the new throttle body (2/10); 38, then 44 and up on
-  the original (`17`, `19`, `24`) — a value the ECU holds at rest while
-  the switch is closed (*general*: this throttle body carries an idle
-  switch; not from a datasheet). A light foot on the edge opens and
-  closes it, and the ECU changes between idle and part-load control
-  each time.
-- **At a crawl it flicks in a rhythm, and the engine swings with it.**
-  Runs of four or more flicks 0.3–0.5 s apart, mostly in 2nd, on every
-  capture with driving since 25; b7 swings 5–8 Nm and engine speed tens
-  of rpm in step (`50` at 14 km/h: b5 35 ↔ 55 every 0.39 s, b7 31 ↔ 39,
-  1,926 ↔ 1,951 rpm). **The engine's speed about its trend over 0.4 s
-  in 2nd is 1.3–1.8 times as unsteady while the switch flicks** (rms 9.0
-  against 5.6 on `47`, 10.0 / 5.6 on `50`, 8.5 / 6.0 on `55`, 10.2 / 8.0
-  on `62`) — a loop through the driver's foot: the torque step moves the
-  car, the foot moves on the pedal, the switch flips again (*reasoned*).
-- **The new throttle body flicks far more often**: 11–20 % of 0.4-s
-  windows in 2nd at 8–35 km/h since 2/10, 0–0.5 % on the original's
-  three captures with driving. Three drives with little 2nd gear (46,
-  277, 109 s) and a different driving, so a lead, not a measurement;
-  the cable was also taken up 1–2/10 and slackened 27/10
-  (`vehicle-history.md`), and the new switch opens 10 raw counts above
-  rest where the original opened 6. **The owner** thinks the original
-  did it too.
-- **What it cannot show**: the jerk itself (0x1A0 steps below
-  10 km/h); a "teď" at a jerk on a captured drive ties a felt jerk to a
-  flick.
-
-**Before 3/12** (kept): on `47` 014 counted seven single misfires on the
-road, **each in a window holding a moving-off** — one stroke in four
-missing in first gear is a torque step a driver feels, and at a crawl
-014's rises are two thirds 3's (*Off idle*, C); after an overrun into a
-pull 3 is no weaker than in steady driving, and the strokes half a
-stroke short are four times as many there **on all four alike** — a
-load reversal through the driveline, not a cylinder.
+not every time; not the pedal. **The bus cannot show a jerk at a crawl**
+(0x1A0 steps below 10 km/h); on `47` 014 counted seven single misfires
+on the road, **each in a window holding a moving-off** — one stroke in
+four missing in first gear is a torque step a driver feels, and at a
+crawl 014's rises are two thirds 3's (*Off idle*, C). **The owner's
+reading, 2/12**: the jerk is **the driveline's play** (until 2/12 he
+read it as 3's). **Measured against it in part**: after an
+overrun into a pull 3 is no weaker than in steady driving, and the
+strokes half a stroke short are four times as many there **on all four
+alike** — a load reversal through the driveline, not a cylinder.
 **The traction control** (*a note to S12, now S30's*, *the owner's decision*,
 16/11): its torque request twice since September, both at a
 full-throttle 1→2 change with real wheelspin; never at a light pedal or
@@ -1212,7 +1218,7 @@ crank pulley's damper fine by eye. **Tests**: none planned;
 | S4 ↔ S5 | **very likely one thing** | same window, same speeds; S5 needs no combustion |
 | S4/S5 ↔ S1/S3 | **none measured** | no retard and no 026 signal at idle; 014's misfires sat on 3 and 4 until the VW leads and on 3 since (S3, *What 014 counts, by cylinder*; *this said "all four alike since" until 12/11*), and lead 4's end was the loosest (`refuted.md` C24) |
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
-| S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; since 3/12 the owner reads the jerk as the idle switch's flicking, not the driveline (S30) |
+| S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; the owner reads the jerk as the driveline's play (S30) |
 | S3 on the road ↔ S17, S5 | **possible, one engine-speed band** (6/11) | 014's road episodes at 21–32 % load: 2000–2400 rpm about twice 1600–1800 and 2400–2600 (S17); the bus shows no stroke-to-stroke roughness peak there |
 | S17 ↔ S5 | **possible** (27/11, *reasoned*; with S14, the owner's guess) | on 26/11 4's excess over 1 in 026 stood out most at 2,000–2,700 rpm, S17's band of 15/10; one log, and S17's band is wide (*owner*, 27/11) |
 | S25 ↔ S1 | **weak, against** (*reasoned*) | the idle is calmer with the loads on, at a lower supply (H4); the supply feeds all four (S25) |
@@ -1269,9 +1275,8 @@ own store, its likeliest reading, is no hypothesis of the idle.
 decision*: the symptoms are what he sees or feels; its reading — the
 idle calmer with the new meter of 24/9 — is H23's reason for being, and
 its column went with it).
-Left out: **S30** (added 2/12, rewritten 3/12: the jerk with the idle
-switch flicking — its cause is named in it, and no hypothesis here is of
-the throttle body's switch or the driveline); **S26** (added 28/11, the squeal from the accessory drive:
+Left out: **S30** (added 2/12, the driveline's play: its cause is
+named in it, and no hypothesis here is of the driveline); **S26** (added 28/11, the squeal from the accessory drive:
 no hypothesis here is of the belt or its pulleys, so — everywhere; its
 link is to S25, in *How the symptoms relate*); **S28** (added 29/11, the
 oil leak at a hose by the sump: none of these hypotheses makes an
@@ -3260,9 +3265,8 @@ drives, `19`–`50`; warm (oil 80 °C and over).*
     (list A), largest at the light pedal where the owner feels the
     hopping (S12). A mixture thrown about by the probes or their wiring
     (H11, `refuted.md` C32; H21, the probes' wiring, until 26/11, `refuted.md` C31) would do that; so would an engine's ordinarily slower,
-    more diluted burn at a light charge, the driveline's play at a
-    small torque (H0), or the idle switch flicking under a light foot
-    (S30, 3/12). No healthy AQY's figure is here to set it
+    more diluted burn at a light charge and the driveline's play at a
+    small torque (H0, S30). No healthy AQY's figure is here to set it
     against. **What would split them**: **this table read again after
     8e's sockets** (renewed 25–26/11 night), the before being
     `19`–`54`, beside 032's idle cell — **not read on 8ac** (26/11,
@@ -3875,8 +3879,7 @@ rose slightly; put back the same day (`refuted.md` D9).
   after; two or three full-throttle pulls once the oil is at 90 °C; no
   injector cut (`tools/cylscan.py` names the cylinders); **"konec"**
   into the chat ends it; a stop of about five minutes when Claude asks
-  for one; **"teď"** at once at a hard jerk at a crawl (S30: it ties
-  the jerk to the idle switch's flick) or the hopping
+  for one; **"teď"** at once at a hard jerk at a crawl (S30) or the hopping
   at a light pedal (S12: only the time lets a capture be read at that
   moment).
 - **The oil level about every 500 km** (6i; H18, S28): level ground, at
