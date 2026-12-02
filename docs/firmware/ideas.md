@@ -71,6 +71,28 @@ Worth doing only if those questions are still open after the timing belt
   `mfd15` (`frames.md`). Worth it only if the photographs prove too
   laborious.
 
+- **Torque and Power as a driver reads them** (*the owner*, 2/12/2026;
+  being tuned in simulation, nothing in `src/` yet). Today the driving gate
+  (`frames.md`, *The driving gate*) drops to a hard zero the instant the
+  pedal reaches rest, tenths go out ten times a second, and the overrun
+  clamps at zero. His three asks: no hard zero while driving (in a queue
+  the figure flips between zero and a value; on `50` a light foot on the
+  pedal's edge flips 0x280 b5 every 220 ms at the median), whole numbers
+  at about four a second, and engine braking below zero with the standing
+  idle still a hard zero. **The candidate**, `tools/torquesim.py`, every
+  number a knob: standing or cranking a hard zero as now; moving with the
+  pedal pressed the signed net torque; the pedal at rest (debounced) only
+  the negative part, faded out towards idle so the governor's lift never
+  shows; a first-order filter; whole Nm and kW published at 4 Hz with a
+  hysteresis. The engine braking it shows is the ECU's b7 under the drag
+  line (−8 to −13 Nm at 2,000–3,000 rpm with the fuel cut, to about −39
+  at the top of a pull's overrun), not a measured braking torque.
+  **The decision the owner keeps**: this relaxes a rule `frames.md`
+  calls fixed, and it changes 0x601's layout (signed, whole units) and
+  `mfd15/tri/S-AQY.TRI` in the same breath, with `test_txframes.c`'s
+  offsets, the gate's tests in `test_compute.c` and the twin in
+  `tools/replay.py`.
+
 ## Proposed, needing a new board
 
 - **The crank and cam sensors (G28, G40) read directly.** The way the ECU
