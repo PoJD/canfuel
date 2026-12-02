@@ -3082,8 +3082,27 @@ floor, in the swell and after the fall. The tick was not reported
 heard at that stop, so this is the cover's usual sound, not the tick
 caught; a telephone through speech compression.
 
+**Off idle, in neutral, 2/12** (*the owner*: heard often, a clacking
+or tapping in waves at those speeds, one valve of cylinder 3 his
+suspicion; **part of S22, not a new symptom** — *the owner's
+decision*, 2/12). Recorded in `62`'s second sweep from the driver's
+seat (the album, 10:23:47, 12.7 s; the bus about 2,370–2,480 rpm held;
+*an ad-hoc script, not kept*): in the 2–12 kHz envelope **the
+once-per-cycle line (20 Hz) stands 11–18 times the median of 3–100 Hz
+in 3 s windows, and above the firing line** (2–8 times), which at
+11/11's idle was the larger; in half-second windows it waxes and
+wanes, 4–10 times, every 1.5–2.5 s — the owner's waves — with the
+band's level steady. **Not comparable in size** with 11/11's 7 or
+18/10's 16.4: another place (the cabin, not the engine bay), another
+speed. *Reasoned*: a once-per-cycle beat at 2,400 rpm with no load
+fits a lifter or a valve (H1) as well as one injector (H7); one
+cylinder's burn differing (3) is the third reading, and at no load
+3's deficit is the idle's; one microphone does not name the
+cylinder. It adds where the tick is heard, not what it is.
+
 **Tests**: **the stethoscope on the cam cover above each
-cylinder, hot** (`plan.md` 9); VW's tappet check in item 9's garage
+cylinder, hot** (`plan.md` 9), **at idle and held at about 2,400 rpm
+in neutral** (2/12); VW's tappet check in item 9's garage
 session.
 
 ### Other — not symptoms, but they touch this file

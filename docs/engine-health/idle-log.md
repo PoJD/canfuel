@@ -2682,5 +2682,5 @@ yet held (`plan.md` 8f).
     or in the sweeps**; 026 in neutral 1 over 4 at 1,400–2,600 rpm, the
     reverse of 26/11 (`open.md` S1, S3, S4, S5); the video's sound
     carries a once-per-cycle beat.
-  - *not known:* what the tapping is (asked of the owner).
+  - *not known:* what the tapping is; **part of S22** (*the owner*, 2/12).
 

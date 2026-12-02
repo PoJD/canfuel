@@ -309,7 +309,8 @@ hose's end. Nothing reset.
   a kit.
 - **A stethoscope (or a long screwdriver) on the cam cover above
   cylinder 3 and above cylinder 4, hot**, against 1 and 2: a tick or
-  a hiss on one, at idle.
+  a hiss on one, at idle, **and again held at about 2,400 rpm in
+  neutral**.
 - **One garage session with the upper intake off, straight after a
   drive** — the leak-down at the earliest about half an hour after the
   engine stops, the time the intake, the lead, the plug and the
@@ -1035,7 +1036,7 @@ outside the cylinder (the stethoscope, the capture).
 
 **Item 9's other tests** (*agreed with the owner*, 4/11): the cheapest tests that name a part on 3 without an
 injector swap or a plug change. **The CO₂ test** for H20, the cheapest
-of all; **the stethoscope** for a lifter or valve on 3 (H1), **and on 4 since 12/11 night** (`open.md` S4, *Why 4*: 4 gives 2–4 % less than 1 at every load and has a noise in its knock window in neutral, which a valve, lifter or lobe on 4 would give together; the tappet check already covers all eight); **the warm
+of all; **the stethoscope** for a lifter or valve on 3 (H1), **and on 4 since 12/11 night** (`open.md` S4, *Why 4*: 4 gives 2–4 % less than 1 at every load and has a noise in its knock window in neutral, which a valve, lifter or lobe on 4 would give together; the tappet check already covers all eight), **held at about 2,400 rpm in neutral as well since 2/12** (`open.md` S22, *Off idle*: the owner's tapping in waves there, a once-per-cycle beat in his recording, which one microphone cannot place); **the warm
 leak-down** decides H1's seat — VW gives no procedure for this engine,
 so the garage's own, the four against each other: where it hisses names
 the leak (tailpipe an exhaust valve, throttle an inlet valve, the oil
