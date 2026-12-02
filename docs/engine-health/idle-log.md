@@ -2586,7 +2586,11 @@ yet held (`plan.md` 8f).
   the housing `1J0 973 999 A`, three repair wires `000 979 026 E`
   joined wire by wire into the harness; the battery and the ECU left
   connected, nothing cleared (*the owner*; `vehicle-history.md`).
-- **Tests:** a test start: without a fault (*the owner*).
+- **Tests:** the new plug's car half measured with a voltmeter, the
+  ignition on, the engine not running: **the same contacts live as at
+  8y (15/11: 4 at 5.002 V, 1 at 4.6 V against 3), and contact 3
+  earth** (*the owner*; no figures given), so no pin swapped; a test
+  start: without a fault (*the owner*).
 - **Changes after:**
   - *felt:* the meter seems to read a little more — perhaps the cold
     engine, whose idle takes more air (*the owner*).
