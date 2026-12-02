@@ -29,7 +29,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 ## Where it stands — 2 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
-**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (34
+**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (35
 since 21/10; −5.5 and −4.7 on the old parts in August and September),
 **never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
 **The new finding of 28/11: the idle's need changes from day to day by
@@ -148,6 +148,15 @@ Three readings on the new plug, all inside the swing and following the
 drive: **M2's "a cell near −2 % whatever the drive" is not what is
 seen so far** (T2). 055 −1.31 → −1.05. No ranking change.
 
+**2/12 evening** (8ae's fourth drive, home from work on the MFD, no
+capture; read that night with the engine off): **−5.5 / +7.8**, a step
+back from `62`'s −3.9 after a day parked, a cold start and a drive home
+that ended in 12–13 minutes of warm idle at oil 99 °C. Set beside the
+drives before it, as T2 asks: shorter and cooler than `62`'s 11 minutes
+at 102–105 °C (−3.9) and `60`'s 25 minutes (−4.7), longer than `57`'s
+2.5 minutes (−5.5) — **in M1's order, not against it**, and the fourth
+reading on the new plug inside the swing. 055 −1.09. No ranking change.
+
 **Next**: 032 after every drive to about 5/12
 as `open.md`, *Routine*, 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
@@ -258,6 +267,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 2/12 | −6.3 / +7.8 cold → **−4.7 / +7.0** | **8ae, the meter's plug renewed** the night before (nothing reset; `60`): a cold drive, fourteen pulls in 3rd–5th, **25 min of warm idle at oil 94–100 °C**, a drive with a 1½-min key-off at a petrol station, 4.5 min of idle at the house, read there. 055 −1.19 → −1.38 |
 | 2/12 morning | **−5.5 / +7.8** (at the end only) | 8ae's second drive (`61`): one cold start, a town drive, three pulls, **short warm stops only** (1–1½ min, oil 90–94 °C), read while driving home (1,400 rpm) at "konec". 055 −1.32 |
 | 2/12 late morning | −6.3 / +7.8 warm start → **−3.9 / +7.0** | 8ae's third drive (`62`), about 40 min after `61`'s end, the engine still warm (oil 58 °C): a town drive, **eight pulls**, two sweeps in neutral to about 3,500 rpm, **an 11-min warm stop at oil 102–105 °C**, read as he drove off. 055 −1.31 → −1.05 |
+| 2/12 evening | **−5.5 / +7.8** (read at home that night, the ignition on, the engine off) | the drive home from work on the MFD, no capture: a cold start after the day parked (*reasoned*), about a minute of warm idle on the way, **12–13 min of warm idle at the end** at oil 99 °C (`idle-log.md`, *2 December 2026 evening*). Photographed 23:44 (the album). 055 −1.09; the fault memory empty (*owner*) |
 
 ## What the data say
 

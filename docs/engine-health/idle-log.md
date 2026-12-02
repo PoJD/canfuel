@@ -2688,7 +2688,8 @@ yet held (`plan.md` 8f).
 ## 2 December 2026 evening — home from work on the MFD, 8ae's first display drive
 
 - **Tests:** the drive home read on the MFD and photographed (the
-  display's album 17:14–17:15), no capture, no VCDS, the everyday state
+  display's album 17:14–17:15), no capture and no VCDS on the drive,
+  032 055 and the fault memory read that night; the everyday state
   (no other said): about a minute of warm idle on the way, **12–13
   minutes at the end** (*owner*); 0x606 counted 13.2.
 - **Changes after:**
@@ -2700,8 +2701,11 @@ yet held (`plan.md` 8f).
   - *felt:* **the stop's first minutes 3 in its swell to about −25 %
     and `IdleHealth` above 100 at times, then calmer**, staying so to
     the end; nothing out of the ordinary (*owner*);
-  - *not known:* 032 (no VCDS); what the swell's depth and the stop's
-    rough start owed to the day's cold or the drive before it.
+  - *measured, that night:* **032 −5.5 / +7.8, 055 −1.09** (read at
+    home at about 23:44, the ignition on, the engine off, photographed
+    into the album); the fault memory empty (*owner*, not photographed);
+  - *not known:* what the swell's depth and the stop's rough start owed
+    to the day's cold or the drive before it.
 
 0x607 at the power-up showed 255 / 0.0 / not known: most likely the
 30/11 drive home (half a minute of warm idle), as the EEPROM kept it —
