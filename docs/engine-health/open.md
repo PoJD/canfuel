@@ -917,6 +917,8 @@ engine still gets it.
   older cable-throttle engines, no AQY source found) — is not what this
   car does. What the ECU changes at the flick (the advance, most likely,
   *reasoned*) is not on the bus; 003 logged at a crawl would show it.
+- **No test** (*the owner's decision*, 3/12: he lives with it; the
+  switch's flicking is not the idle's).
 
 **The speed wandering at a held pedal** (S20 until 25/11): hard to hold
 the speed steady since the job of 1–2/10, which fitted the new throttle
