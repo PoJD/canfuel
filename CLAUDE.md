@@ -20,8 +20,14 @@ is `git show bfbdd8d:CLAUDE.md`.*
 ## Language and address
 
 **Everything in this repository is written in English** — code, identifiers,
-comments, CLI help, documentation, commit messages, file names. Conversation
-with the maintainer may be in Czech; nothing written to disk ever is.
+comments, CLI help, documentation, commit messages, file names. Nothing
+written to disk is ever in Czech.
+
+**Every message to the maintainer is in Czech** — the final answer and
+every short line between tool calls ("teď stahuju video…") alike, in every
+session, from the first message on, whatever language the files, tools or
+this file are in (*the maintainer*, 3/12/2026, after interim lines and once
+a whole answer had slipped into English).
 
 **The maintainer is a man and is addressed informally**: in Czech *tykání*
 and masculine forms throughout (*udělal jsi*, *naměřil jsi*).
