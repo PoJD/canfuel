@@ -2583,7 +2583,7 @@ yet held (`plan.md` 8f).
 ## 2 December 2026 night — 8ae, the air mass meter's plug renewed
 
 - **Repairs:** **the air mass meter's plug renewed** (`plan.md` 8ae):
-  the housing `1J0 973 999 A`, three repair wires `000 979 026 E`
+  the housing `1J0 973 999 A`, three repair wires `000 979 026 E` (a terminal at each end, cut in two: six leads, five used, one spare; *the owner*)
   joined wire by wire into the harness; the battery and the ECU left
   connected, nothing cleared (*the owner*; `vehicle-history.md`).
   The album (1/12 23:57 to 2/12 02:47): all five contacts on new yellow
