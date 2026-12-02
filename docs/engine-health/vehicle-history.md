@@ -70,6 +70,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 1 Dec 2026, evening | **157,009 → 157,021 km**, 8f's captured drive to football (the bus, 0x520, capture `57`) |
 | At 1 Dec 2026, night | **157,021 → 157,034 km**, 8f's captured drive home from football, to about 1½ minutes into the drive home (the bus, 0x520, captures `58` and `59`) |
 | At 2 Dec 2026, night | **157,035 → 157,074 km**, 8ae's captured drive on the meter's renewed plug, to the house (the bus, 0x520, capture `60`) |
+| At 2 Dec 2026, morning | **157,074 → 157,094 km**, 8ae's second captured drive, to about four minutes before its end (the bus, 0x520, capture `61`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet

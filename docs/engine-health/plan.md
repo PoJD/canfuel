@@ -19,8 +19,8 @@ The full previous version, before it was condensed on 20/10/2026:
 
 One at a time; Claude says after each whether the next is needed.
 Captures only where an item asks for one. **Now: 032 after every
-drive to about 5/12** — 8ae's days after (its captured drive done 2/12,
-`60`); **VCDS 003 on the next captured drive's pulls**; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
+drive to about 5/12** — 8ae's days after (its captured drives done 2/12,
+`60` and `61`); **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
@@ -347,16 +347,12 @@ hose's end. Nothing reset.
   most likely closed as *acceptable, cause known*.
 
 **8ae's days after — the air mass meter's plug renewed** (the night
-of 1–2/12, *the owner*; its captured drive done 2/12):
+of 1–2/12, *the owner*; its captured drives done 2/12, `60` and `61`):
 - **032 and 055 for 20 s at the end of every drive to about 5/12**
   (8f), the date and the kind of drive with each.
 - **If the engine nearly stalls or runs rough, or the amber ASR lamp
   lights**, a terminal is not home: the engine off, the plug and
   each terminal checked, the fault memory read.
-
-**The next captured drive — 003 on the pulls**: VCDS **014 001 003**
-through the pulls (in place of 014 020 033 there), the pulls as
-always — two or three in 3rd or 4th once the oil is at 90 °C.
 
 **8e's checks left, when the car is next up** (the new rear probe in
 since 30/11 night, its captured drive done 1/12; **the rear probe's
@@ -938,7 +934,9 @@ and its old plug had a broken lock with pieces inside (`refuted.md`
 C27), so a contact resistance under the meter's current was not
 excluded; a renewed plug takes it out. **The drive read it**
 (`open.md` H23, *8ae read*): the idle, 3 and the common part as
-predicted, unmoved; the meter's idle air and 032 not moved. **Why 032
+predicted, unmoved; the meter's idle air and 032 not moved; **its
+full-throttle air a fifth low on `60` and back at about 520 mg a stroke
+on the second drive** (`61`), so that was `60`'s night's. **Why 032
 is read for the days after**: with the battery and the ECU connected
 nothing was reset, so a step the cell's own swing hides on one drive
 shows over four or five — **a cell nearer zero and staying there**
@@ -947,16 +945,6 @@ revives C27's plug form, as before leaves the plug out
 terminal not fully home shows at once (8ah: the engine nearly
 stalling, the ASR lamp, P0102/P0112), and the new terminals were
 crimped at home.
-
-**003 on the next captured drive's pulls** (2/12, `60`): the meter read
-about a fifth less air a stroke at full throttle than up to 17/11, half
-of it already on 8aa's drive of 24–25/11, while the fuel at full
-throttle and the car's acceleration did not move (`open.md` H23, *8ae
-read*). One drive does not say whether it holds or what it follows: a
-second log at the same pulls does, and **the same as `60` says it
-stays; back at about 500 mg a stroke says it was that night's**. 020
-and 033 at the pulls are given up for one drive because 020 was read on
-8ad and 8z and 033 on 8e (*reasoned*).
 
 **8w, the cylinder 4 knock window** (`open.md` S4, S5, H5): the ECU
 books anything at cylinder 4's crank angle to cylinder 4 — G66 loose

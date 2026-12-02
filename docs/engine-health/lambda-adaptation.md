@@ -29,7 +29,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 ## Where it stands — 2 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
-**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (32
+**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (33
 since 21/10; −5.5 and −4.7 on the old parts in August and September),
 **never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
 **The new finding of 28/11: the idle's need changes from day to day by
@@ -54,7 +54,7 @@ something the drive fills and hot running empties can.
 2. **M2 an electrical offset on the air mass meter's signal** that
    varies (a contact, an earth, moisture) — C27 against its steady
    form; **8ae** (the meter's plug renewed the night of 1–2/12, its
-   captured drive 2/12) moved neither the cell nor the meter's idle
+   captured drives 2/12) moved neither the cell nor the meter's idle
    reading; the days after it read the rest.
 3. **M3 the ECU's supply below the injectors'** (`open.md` H22) — 1–3 %
    by its mechanism, and the lowest reading came at night with the
@@ -121,6 +121,19 @@ long hot stop took the cell a step towards zero, as 25/11's did and
 fifth less air than to 17/11, half of it already on 8aa's drive of
 24–25/11 (O9, `open.md` H23, *8ae read*) — the part-load cell, +7.0,
 did not move with it. 055 −1.19 → −1.38. No ranking change.
+
+**2/12 morning** (`61`, 8ae's second drive, about four hours after
+`60`'s end; one cold start, a town drive with only short warm stops of
+1–1½ minutes at oil 90–94 °C, three pulls, read while driving home at
+"konec", 1,400 rpm): **−5.5 / +7.8** (no cold reading before it), one step
+back from `60`'s −4.7 — **M1's direction**: a drive with no long hot
+stop leaves the cell further from zero than one with 25 minutes of it,
+as on `57` (−5.5 after 2.5 minutes of warm idle) against `56` and `60`.
+Not a step towards zero after the renewal: two readings on the new plug,
+−4.7 and −5.5, both inside the swing. **Off idle**: 003 at full
+throttle back at 508–525 mg a stroke (O9, `open.md` H23, *8ae read*),
+so `60`'s fifth less was that night's. 055 −1.38 → −1.32. No ranking
+change.
 
 **Next**: 032 after every drive to about 5/12
 as `plan.md` 8f has it, **each reading set beside the drive before it**
@@ -230,10 +243,11 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 1/12 evening | −4.7 / +5.5 cold → **−5.5 / +6.3** | the day's second cold start (`57`, about 18 h after `56`'s; −3.5 °C the day's mean), a 25-min town drive, oil 90 °C for the last 7 min, 2.5 min of warm idle; 8f's second drive since the clear. 055 −1.24 → −1.29 |
 | 1/12 night | −6.3 / +6.3 cold → **−6.3 / +7.0** | the day's third cold start (`58`, after about 2 h parked, −3 °C), a short drive with five pulls, **43 min of warm idle at oil 97–99 °C**, read about 1½ min into the drive home; 8f's third drive since the clear. 055 −1.32 → −1.23 |
 | 2/12 | −6.3 / +7.8 cold → **−4.7 / +7.0** | **8ae, the meter's plug renewed** the night before (nothing reset; `60`): a cold drive, fourteen pulls in 3rd–5th, **25 min of warm idle at oil 94–100 °C**, a drive with a 1½-min key-off at a petrol station, 4.5 min of idle at the house, read there. 055 −1.19 → −1.38 |
+| 2/12 morning | **−5.5 / +7.8** (at the end only) | 8ae's second drive (`61`): one cold start, a town drive, three pulls, **short warm stops only** (1–1½ min, oil 90–94 °C), read while driving home (1,400 rpm) at "konec". 055 −1.32 |
 
 ## What the data say
 
-**O1 — always negative.** 29 end-of-drive readings, −1.6 to −14.8,
+**O1 — always negative.** 30 end-of-drive readings, −1.6 to −14.8,
 median −6.3; on two MAFs, two sets of injectors and of probes, both
 maps, three fuels, before and after every repair (*Settled*).
 
@@ -371,7 +385,9 @@ longest unchanged value 15 s, `54`'s and `55`'s 17–18), so the owner's
 "wavers less" is not in the log. **At full throttle**, where no row
 above looks, the meter read about a fifth less a stroke than up to
 17/11, in two steps (8aa's drive of 24–25/11 and `60`), while the fuel
-at full throttle did not move (`open.md` H23, *8ae read*).
+at full throttle did not move — **and back at 508–525 mg a stroke on
+the next drive** (`61`, 2/12 morning), so it was that night's, not the
+meter's (`open.md` H23, *8ae read*).
 
 ---
 
@@ -550,7 +566,8 @@ lean and every cylinder misfire: a scale far beyond a contact's.
 **Tests:** **8ae** — the meter's plug renewed the night of 1–2/12,
 the battery and the ECU left connected; **its captured drive 2/12**
 (`60`): neither the cell (−6.3 cold, −4.7 at the end) nor the meter's
-idle reading (3.07 g/s) moved; then 032 over the days after it, beside
+idle reading (3.07 g/s) moved, nor on the second drive (`61`, −5.5 at
+the end after short stops only); then 032 over the days after it, beside
 the drive (T2): a cell that stays near −2 % whatever the
 driving says M2, one that still swings with the drive says M1. **8af**
 — the earths.

@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 83 % of them are 3's over the last 30 days (to 2/12; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 82 % of them are 3's over the last 30 days (to 2/12 morning; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -2634,5 +2634,29 @@ yet held (`plan.md` 8f).
     spread and the longest held value as on `54` and `55`); at the house
     the idle restless again, the meter perhaps reading a little less
     (*the owner*).
-  - *not known:* whether the full-throttle reading holds (003 on the
-    next captured drive's pulls); 032 over the days after.
+  - *not known:* whether the full-throttle reading holds — it did not:
+    back at about 520 mg a stroke on the next drive's pulls (`61`, the
+    entry below); 032 over the days after.
+
+## 2 December 2026 morning — 8ae's second captured drive, 003 on the pulls
+
+- **Tests:** a captured drive (`61`, about 08:15–09:07, the MFD out,
+  the A/C off, the everyday state), VCDS 014 001 003 from the start to
+  "konec", 032 and 055 at the end, the fault memory before and after; a
+  cold idle on the spot, a town drive with short warm stops only (1–1½
+  minutes, oil 90–94 °C; no long stop, *the owner*: an appointment),
+  three full-throttle pulls (08:49–09:02).
+- **Changes after:**
+  - *measured:* the fault memory empty, the engine lamp lit only before
+    the start; **032 −5.5 / +7.8 at the end** (driving), 055 −1.32 g/s;
+    **003 at full throttle back where it was to 17/11**: 508–525 mg a
+    stroke at 4,000–5,500 rpm (`60` 422–433), 94.3 g/s at most, the
+    highest on record — so `60`'s fifth less was that night's, not the
+    plug's or the meter's; the fuel and the acceleration as before (the
+    torque the pulls need over b7's 0.92); at the short warm stops 3
+    −10 to −13 %, **4 −3 to −7 %**, 014's warm rises 18 of 29 on 3 and
+    9 on 4; the cold idle **3 −17.6 %**, the lowest on record, and 12
+    of its 16 rises of 014 on 4 (`open.md` S1, S3, H23).
+  - *not known:* the idle's grade and 3's swells (no stop long enough);
+    032 over the days after 8ae.
+
