@@ -910,6 +910,13 @@ engine still gets it.
   277, 109 s), so a lead, not a measurement. The new switch opens 10 raw
   counts above rest where the original opened 6; the cable was taken up
   1–2/10 and slackened 27/10 (`vehicle-history.md`).
+- **Not a fuel cut** (*measured*, 3/12, `50` at 841–843 s): the
+  injection time (0x288 b6) holds at 43–45 through every flick; only b7
+  swings. The forums' form — a switch stuck closed above the overrun
+  cut's engine speed, the fuel cut on and off (*general*, VW forums of
+  older cable-throttle engines, no AQY source found) — is not what this
+  car does. What the ECU changes at the flick (the advance, most likely,
+  *reasoned*) is not on the bus; 003 logged at a crawl would show it.
 
 **The speed wandering at a held pedal** (S20 until 25/11): hard to hold
 the speed steady since the job of 1–2/10, which fitted the new throttle
