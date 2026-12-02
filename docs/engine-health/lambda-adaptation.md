@@ -499,7 +499,9 @@ all three logs since 8y cleaned the plug and the ECU's earth, (the idle
 cell's median under a point nearer zero, inside the swing); O1, O4 (an offset over-reads small flows most, and a meter
 reading high at idle and right or low at part load gives the split's
 shape); the plug's lock found broken and the earth by the ECU corroded
-(C27); 25/11's −1.6 came the night the earth's crimps were brushed and
+(C27); the old plug taken apart at 8ae (2/12, *the owner*): its
+housing brittle, the lock in pieces, the terminals loose in it though
+not corroded — felt, not measured; 25/11's −1.6 came the night the earth's crimps were brushed and
 the ECU's connectors sprayed, and was gone by the next morning — *the
 owner's* second reading of C27, "the earth helped for a day".
 **Not a flicker** (28/11, `refuted.md` C2): the injection time on the

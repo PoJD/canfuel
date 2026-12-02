@@ -2590,7 +2590,10 @@ yet held (`plan.md` 8f).
   leads, each crimped to the old wire with an insulated red butt
   connector, staggered, taped one by one, the bundle taped and back in
   its corrugated sleeve; the old terminals tinned with yellow contact
-  tips, none burnt or green — no fault visible on the old contacts.
+  tips, none burnt or green. In the hand (*the owner*): the old
+  terminals loose in a brittle housing, the lock falling to pieces as
+  it came out, the wires sound; the new terminals closed tubes, not
+  gold-plated, gripping tighter than the old split springs.
 - **Tests:** the new plug's car half measured with a voltmeter, the
   ignition on, the engine not running: **the same contacts live as at
   8y (15/11: 4 at 5.002 V, 1 at 4.6 V against 3), and contact 3

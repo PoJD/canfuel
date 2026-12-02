@@ -4880,7 +4880,11 @@ measure, the idle's hunt.
 - **For:** 24/9's calmer idle and its reading above; the meter's own
   reading **4–6 % lower on all three logs since 8y** cleaned the plug and
   the ECU's earth (`lambda-adaptation.md` O9); the plug's lock broken
-  with pieces inside (C27); the swap of 24/9 renewed the meter's half of
+  with pieces inside (C27); **the old plug taken apart at 8ae** (2/12,
+  *the owner*): the housing brittle, the lock falling to pieces as it
+  came out, **the terminals loose in the housing** though not corroded,
+  the wires undamaged — the plug, not the wiring, was worn (felt, not
+  measured: no resistance read across it); the swap of 24/9 renewed the meter's half of
   every contact too, so its change was a contact's as well as a
   sensor's (*reasoned*). S12 ~: the same model sets the torque at a
   crawl.
@@ -4999,7 +5003,9 @@ the new plug the same way; and **a terminal not home shows at once** —
 the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
 
 - **Tests:** **8ae** — **the plug renewed the night of 1–2/12**
-  (*the owner*; the test start without a fault); its captured drive
+  (*the owner*; the test start without a fault; the new terminals
+  are closed tubes, not gold-plated, and grip tighter than the old
+  split springs); its captured drive
   next: 003 at a warm stop against 3.06 g/s (`plan.md` 8ae's drive; **3.05 g/s on 8ah's 17 s before the
   pull**, a fourth log since 8y) and 032 over the days after. **8ah
   done 1/12** (above). **The 2018 meter cannot be refitted** (C2's
