@@ -1,28 +1,48 @@
 # Release notes — the converter firmware
 
-**A release is a flash of the converter in the car.** Each one gets a
-section here, newest first. Its date, commit and hex hash come from the
-`flashed:` line `tools/flash.py` prints, the same line as the row in
+## Versions
+
+**The firmware is numbered `MAJOR.MINOR`** (*the owner*, 2/12/2026). Each
+version has a section here, newest first, and an annotated git tag `vMAJOR.MINOR`
+on its commit.
+
+- **MAJOR goes up when the display's TRI file must change with the firmware**
+  (a frame's layout, a new field): the two are flashed and uploaded
+  together. mfd15 carries the same tag on the TRI that goes with it.
+- **MINOR goes up for everything else**: a fix, a constant, a rule that
+  leaves every frame's layout as it was.
+- **The three flashes before numbering began are 1.0, 1.1 and 1.2**,
+  numbered and tagged afterwards. By the rule above two of them would have
+  been majors; the rule applies from 2.0 on.
+
+**A version is cut when its code is ready to flash**: the section gets its
+number, the tag goes on the commit, and a new, empty *Next* section opens
+above it. A change to `src/` or `mplab/Makefile` after the tag is a new
+version, never a moved tag. `tools/flash.py`'s `flashed:` line names the
+version (`version 2.0`), or `2.0+changes` when the hex differs from its tag.
+
+**Every change to anything that ends up in the hex adds a line under *Next*,
+in the commit that makes it.** To check that nothing is missing:
+`git log v<last>.. -- src mplab/Makefile`.
+
+**When a version goes into the car**, its section gets the flash date and
+the hex hash from the `flashed:` line, the same line as the row in
 `flashing.md`'s table.
-
-Between flashes, every change to anything that ends up in the hex (`src/`,
-`mplab/Makefile`) adds a line under *Next flash*, in the commit that makes
-it. When the change also needs `mfd15/tri/S-AQY.TRI` changed, the line says
-so. The two must then be flashed and uploaded together.
-
-At a flash, *Next flash* gets the date, the commit and the hash, and a new,
-empty *Next flash* section is opened above it.
-
-To check that nothing is missing, run `git log <last flash's commit>.. -- src
-mplab/Makefile`. Every commit it lists belongs under *Next flash*.
 
 ---
 
-## Next flash — not yet in the car
+## Next — not cut yet
 
-Since `32a8ff4` (22/11/2026). **Needs the `S-AQY.TRI` of 2/12/2026 uploaded at
-the same time** (mfd15 `06bbba3`). The old TRI reads the new 0x601 as
-nonsense, and the new TRI reads the old 0x601 as nonsense.
+Nothing since 2.0.
+
+---
+
+## 2.0 — cut 2/12/2026, not yet in the car
+
+Tag `v2.0` (the firmware of `25226b7`). Changes since 1.2. **Major: needs the
+`S-AQY.TRI` tagged `v2.0` in mfd15 uploaded at the same time.** The old TRI
+reads the new 0x601 as nonsense, and the new TRI reads the old 0x601 as
+nonsense.
 
 ### Torque and Power as a driver reads them (2/12/2026, `25226b7`)
 
@@ -71,21 +91,25 @@ the rule.
 
 ---
 
-## 22/11/2026 — `32a8ff4`
+## 1.2 — flashed 22/11/2026
 
-The hex hash is in `flashing.md`.
+Tag `v1.2` (`32a8ff4`). The hex hash is in `flashing.md`.
 
 - **0x605**: each cylinder's share of a standing idle.
 - **0x606/0x607**: this drive's and the previous drive's warm idles, kept in
   the EEPROM.
 - Board 2's `VDD_NUMERATOR_C`.
 
-## 4/11/2026 — `5ace55a`
+## 1.1 — flashed 4/11/2026
+
+Tag `v1.1` (`5ace55a`).
 
 - **0x604 layout 2**: `Misfires` and `MisfAvg` in place of `IdleRough` and
   `StartHealth`.
 
-## 24/9/2026 — the tree of `efe8573`
+## 1.0 — flashed 24/9/2026
+
+Tag `v1.0` (`efe8573`, whose firmware is its parent's).
 
 - The first flash with `REFUEL_RISE_L` = 4 and 0x604, the engine-health
   frame.

@@ -459,11 +459,32 @@ def git_state() -> tuple[str, bool]:
     return commit, dirty
 
 
+def firmware_version() -> str:
+    """The release the hex is, by the newest `vMAJOR.MINOR` tag reachable
+    from HEAD (docs/firmware/changelog.md, *Versions*).
+
+    The tag names the firmware, so only `src/` and `mplab/Makefile` are
+    compared: commits of documents after the tag leave it the same release.
+    A hex that differs from its tag is `<tag>+changes`, never the tag."""
+    def git(*a: str) -> tuple[int, str]:
+        done = subprocess.run(["git", *a], cwd=REPO, text=True,
+                              capture_output=True)
+        return done.returncode, done.stdout.strip()
+    rc, tags = git("tag", "--merged", "HEAD", "--list", "v*",
+                   "--sort=-version:refname")
+    if rc != 0 or not tags:
+        return "<untagged>"
+    tag = tags.splitlines()[0]
+    rc, _ = git("diff", "--quiet", tag, "HEAD", "--", "src", "mplab/Makefile")
+    return tag[1:] if rc == 0 else tag[1:] + "+changes"
+
+
 def provenance_line(date: str, commit: str, dirty: bool, mode: str,
-                    sha256: str, built: bool) -> str:
+                    sha256: str, built: bool, version: str | None = None) -> str:
     """The one line that records what went into the part."""
-    line = "flashed: %s  commit %s%s  mode %s  hex sha256 %s" % (
-        date, commit, "+dirty" if dirty else "", mode, sha256)
+    line = "flashed: %s  %scommit %s%s  mode %s  hex sha256 %s" % (
+        date, "version %s  " % version if version else "",
+        commit, "+dirty" if dirty else "", mode, sha256)
     if not built:
         line += "  (--no-build: the commit is the tree's, not the hex's)"
     return line
@@ -666,8 +687,10 @@ def _main(args: argparse.Namespace, hex_path: Path, rep: "Report") -> int:
     commit, dirty = git_state()
     print()
     print(provenance_line(datetime.date.today().isoformat(), commit, dirty,
-                          args.mode, hex_sha256(hex_path), not args.no_build))
-    print("  ^ into docs/firmware/flashing.md, *What is in the car*.")
+                          args.mode, hex_sha256(hex_path), not args.no_build,
+                          firmware_version()))
+    print("  ^ into docs/firmware/flashing.md, *What is in the car*, and the")
+    print("    version's section of docs/firmware/changelog.md.")
     print()
     print("Put JP2 back on. JP1 decides whether the LEDs light and whether")
     print("0x603 is transmitted; steps 6 and 7 both want it fitted.")

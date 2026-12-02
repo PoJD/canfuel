@@ -395,6 +395,12 @@ class Provenance(unittest.TestCase):
         self.assertEqual(line, "flashed: 2026-10-23  commit abcdef012345  "
                                "mode normal  hex sha256 " + "0" * 64)
 
+    def test_the_version_leads_when_known(self):
+        line = flash.provenance_line("2026-12-02", "abcdef012345", False,
+                                     "normal", "0" * 64, True, "2.0")
+        self.assertTrue(line.startswith(
+            "flashed: 2026-12-02  version 2.0  commit abcdef012345  "))
+
     def test_dirty_and_no_build_are_said(self):
         line = flash.provenance_line("2026-10-23", "abcdef012345", True,
                                      "loopback", "1" * 64, False)
