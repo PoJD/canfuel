@@ -79,15 +79,11 @@ threshold the device carries had to be dug out of the git log
 | 2026-09-24 | the tree of `efe8573` (`src/` as at its parent) | normal, `--preserve-eeprom` | not recorded | `efe8573`'s message: "Used for this flash"; no hash was printed then. Carries `REFUEL_RISE_L` = 4 and 0x604 |
 | 2026-11-04 | `5ace55a` | normal, `--preserve-eeprom`, `--power-from-programmer` (the board out of the car, unpowered) | `5b49d97da3cbb483313c1d737c2b442b6bc7ed61f64175656f33ff0907b34d4c` | `flash.py`'s `flashed:` line; EEData read back identical. 0x604 layout 2 (`Misfires`, `MisfAvg`) |
 | 2026-11-22 | `32a8ff4` | normal, `--preserve-eeprom`, `--power-from-programmer` (the board out of the car, unpowered) | `8c9d5e2155c46b2360e2c8858d0d34fd78b31c4691acfe593d56789efaf80f6b` | `flash.py`'s `flashed:` line, read off the owner's photograph; `PASS`. 0x605 (the cylinders), 0x606/0x607 (the drive record), board 2's `VDD_NUMERATOR_C`. On the display straight after: VddConv 5.00, the trip, average and tank as before the flash, 0x605-0x607 at "not known" |
+| 2026-12-02 | `9701046` (version 2.0, firmware of `25226b7`) | normal, `--preserve-eeprom`, `--power-from-programmer` (the board in its place in the car) | `36fc19822aaf25a6ce16840aeb284526d01551b44c3d5f3d39d43160a9ba7eaa` | `flash.py`'s `flashed:` line, read off the owner's photograph of 23:19; `PASS`, and its `released from reset` check is printed only on the `--preserve-eeprom` path. The torque rule of 2/12/2026 with 0x601's new layout, and the drive record written only after a minute of warm idle |
 
 **What the repository holds that the car does not** is
 `git log <the last row's commit>.. -- src mplab/Makefile`; anything it lists
-is in no converter yet. Not flashed since 22/11 (*the owner*, 2/12: at some
-later flash): the drive record written only after a minute of warm idle with
-a grade (`HIST_MIN_IDLE_S`, `frames.md` 0x606); the torque rule of 2/12/2026
-and 0x601's new layout with the pedal (`frames.md`, *0x601*) — **flashed
-together with `mfd15/tri/S-AQY.TRI` of the same day, never one without the
-other**: the old TRI reads the new 0x601 as nonsense.
+is in no converter yet. Nothing since 2.0 (2/12/2026).
 
 The oil scale moved to `raw − 60` in `decode.c` on 15/10 with no flash of
 its own; the display reads oil off 0x420 itself.

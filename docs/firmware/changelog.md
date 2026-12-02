@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 2.0 | `25226b7` | `06bbba3` | not yet |
+| 2.0 | `25226b7` | `06bbba3` | 2/12/2026 |
 | 1.2 | `32a8ff4` | `cb390a1` | 22/11/2026 |
 | 1.1 | `5ace55a` | — | 4/11/2026 |
 | 1.0 | `efe8573` | — | 24/9/2026 |
@@ -52,7 +52,9 @@ Nothing since 2.0.
 
 ---
 
-## 2.0 — cut 2/12/2026, not yet in the car
+## 2.0 — flashed 2/12/2026
+
+The hex hash is in `flashing.md`.
 
 Changes since 1.2. **Major: needs mfd15's `S-AQY.TRI` of `06bbba3` uploaded
 at the same time.** The old TRI
