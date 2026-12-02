@@ -459,24 +459,40 @@ def git_state() -> tuple[str, bool]:
     return commit, dirty
 
 
-def firmware_version() -> str:
-    """The release the hex is, by the newest `vMAJOR.MINOR` tag reachable
-    from HEAD (docs/firmware/changelog.md, *Versions*).
+CHANGELOG = REPO / "docs" / "firmware" / "changelog.md"
 
-    The tag names the firmware, so only `src/` and `mplab/Makefile` are
-    compared: commits of documents after the tag leave it the same release.
-    A hex that differs from its tag is `<tag>+changes`, never the tag."""
-    def git(*a: str) -> tuple[int, str]:
-        done = subprocess.run(["git", *a], cwd=REPO, text=True,
+
+def version_table(text: str) -> list[tuple[str, str]]:
+    """[(version, firmware commit)] from changelog.md's *Versions* table,
+    in the order written there, newest first."""
+    rows = []
+    for line in text.splitlines():
+        m = re.match(r"\|\s*(\d+\.\d+)\s*\|\s*`([0-9a-f]{7,40})`\s*\|", line)
+        if m:
+            rows.append((m.group(1), m.group(2)))
+    return rows
+
+
+def firmware_version() -> str:
+    """The version the tree's firmware is, by changelog.md's table (no git
+    tags: a cloud session cannot push them).
+
+    Only `src/` and `mplab/Makefile` are compared, so commits of documents
+    after a version leave it the same version. A tree matching none of them
+    is the newest version `+changes`."""
+    try:
+        rows = version_table(CHANGELOG.read_text(encoding="utf-8"))
+    except OSError:
+        rows = []
+    if not rows:
+        return "<no version table>"
+    for version, commit in rows:
+        done = subprocess.run(["git", "diff", "--quiet", commit, "--",
+                               "src", "mplab/Makefile"], cwd=REPO,
                               capture_output=True)
-        return done.returncode, done.stdout.strip()
-    rc, tags = git("tag", "--merged", "HEAD", "--list", "v*",
-                   "--sort=-version:refname")
-    if rc != 0 or not tags:
-        return "<untagged>"
-    tag = tags.splitlines()[0]
-    rc, _ = git("diff", "--quiet", tag, "HEAD", "--", "src", "mplab/Makefile")
-    return tag[1:] if rc == 0 else tag[1:] + "+changes"
+        if done.returncode == 0:
+            return version
+    return rows[0][0] + "+changes"
 
 
 def provenance_line(date: str, commit: str, dirty: bool, mode: str,

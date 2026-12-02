@@ -401,6 +401,18 @@ class Provenance(unittest.TestCase):
         self.assertTrue(line.startswith(
             "flashed: 2026-12-02  version 2.0  commit abcdef012345  "))
 
+    def test_the_version_table_reads_newest_first(self):
+        text = ("| Version | Firmware commit | mfd15 TRI commit | In the car |\n"
+                "|---|---|---|---|\n"
+                "| 2.0 | `25226b7` | `06bbba3` | not yet |\n"
+                "| 1.2 | `32a8ff4` | `cb390a1` | 22/11/2026 |\n")
+        self.assertEqual(flash.version_table(text),
+                         [("2.0", "25226b7"), ("1.2", "32a8ff4")])
+
+    def test_the_changelog_has_a_version_table(self):
+        self.assertTrue(flash.version_table(
+            flash.CHANGELOG.read_text(encoding="utf-8")))
+
     def test_dirty_and_no_build_are_said(self):
         line = flash.provenance_line("2026-10-23", "abcdef012345", True,
                                      "loopback", "1" * 64, False)

@@ -119,9 +119,9 @@ they need; engine-health points at firmware freely.
   carries no progress — where the build is, is asked, not read),
   `can-decoding.md`, `frames.md` (all eight frames and the torque/driving-gate
   reasoning), `refuel-reset.md`, `timing.md`, `optimisation.md`,
-  `flashing.md`, `changelog.md` (release notes, versions `MAJOR.MINOR` with git tags
-  `vMAJOR.MINOR` — MAJOR when the TRI must change with it; *Next*, which
-  every change to the hex extends in the same commit),
+  `flashing.md`, `changelog.md` (release notes, versions `MAJOR.MINOR` — MAJOR when the
+  TRI must change with it — mapped to commits in its own table, **no git
+  tags**; *Next*, which every change to the hex extends in the same commit),
   `fuel-check.md`, `refuted.md`, `open.md`, `ideas.md`
   (extensions proposed, built or declined), `datasheets/`.
 - **`docs/engine-health/`** — see *Engine health* below.
