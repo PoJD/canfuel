@@ -1110,7 +1110,22 @@ exhaust's, not this probe's. **What can give it** (*reasoned*): the
 converter's store too small at idle's flow (new since 10/9, with a
 universal front pipe); air drawn in between the front probe and the
 converter at idle (H2's second zone, S17's flex). **It bears on the idle
-not at all**, except through the ECU's rear trim. **Tests** (proposed,
+not at all**, except through the ECU's rear trim. **The idle or the
+belt?** (*the owner's question*, 2/12; *reasoned*): the rear swings
+with the front because the front loop's lean and rich halves pass the
+converter's store, not because of how the gas was burnt — measured not
+to go with 3's part (above), and a tooth of cam timing changes the
+burnt gas kept on all four, not the oxygen the loop swings about its
+set point, so H24 has no path to it (its column —). "A rear probe
+that follows the front means a worn converter" is the road rule
+(*general*), but this converter passed the ECU's own test, 046, on
+24/9 and 10/11 (`refuted.md` C5, D13), and the swing begins only in
+the third minute of a stop, steady while driving and for the first two
+minutes — what a store that shrinks as the converter cools at idle's
+small flow gives (*general*: the store is the washcoat's and falls
+with its temperature); a universal converter may carry less of it
+(*general*, not measured). A 036 at a warm stop after 8q costs nothing
+and would show the belt's no-effect. **Tests** (proposed,
 not planned): the owner's catalyst check, 046, with the new rear probe
 (his, never Claude's); 036 beside 033 at a captured warm stop with a
 minute at 2,000 rpm in neutral; S17's flex looked at on the lift at
