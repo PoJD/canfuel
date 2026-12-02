@@ -2580,3 +2580,16 @@ floor of 2.5 minutes that morning, so not the frost (S1, *The outside
 air*). 032 one step further from zero each drive since the clear, not
 yet held (`plan.md` 8f).
 
+## 2 December 2026 night — 8ae, the air mass meter's plug renewed
+
+- **Repairs:** **the air mass meter's plug renewed** (`plan.md` 8ae):
+  the housing `1J0 973 999 A`, three repair wires `000 979 026 E`
+  joined wire by wire into the harness; the battery and the ECU left
+  connected, nothing cleared (*the owner*; `vehicle-history.md`).
+- **Tests:** a test start: without a fault (*the owner*).
+- **Changes after:**
+  - *felt:* the meter seems to read a little more — perhaps the cold
+    engine, whose idle takes more air (*the owner*).
+  - *not known:* everything else until the captured drive by the
+    protocol; 032 not read since `58`'s drive home (−6.3 / +7.0).
+

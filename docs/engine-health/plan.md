@@ -18,12 +18,10 @@ The full previous version, before it was condensed on 20/10/2026:
 ## Step 3 — the idle is not fixed
 
 One at a time; Claude says after each whether the next is needed.
-Captures only where an item asks for one. **Now: 8ae**, the air mass
-meter's plug renewed (8e's captured drive and 8ah done 1/12), **its
-parts here since 1/12** (*the owner*), **the two captured drives
-before it done 1/12 evening** (to football and back, 8f's second and
-third since 8ah's clear); before 7/12 at the latest; the weekend before, 5–6/12, the owner
-cannot work on the car; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
+Captures only where an item asks for one. **Now: 8ae's captured
+drive** — the air mass meter's plug renewed the night of 1–2/12
+(*the owner*; `idle-log.md`), its drive by the protocol next, then 032
+after every drive for three or four days; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
@@ -349,47 +347,17 @@ hose's end. Nothing reset.
   leak-down names 3's exhaust seat, the car is driven as it is and S1
   most likely closed as *acceptable, cause known*.
 
-**8ae. The air mass meter's plug renewed** (*the owner*, 26/11; the
-parts ordered 26/11: the housing `1J0 973 999 A` and three repair
-wires `000 979 026 E`, `vehicle-history.md`; **arrived 1/12**, a
-corrugated sleeve for it bought 30/11, *the owner*). Never on the same
-day as another change (8e's captured drive done 1/12).
-1. **Before**, the ignition on: 032 and 055 for 20 s, the fault
-   memory read and saved (on the night of a captured drive, the
-   drive's closing 032 and 055 are the before, and this read
-   repeats them with the engine off).
-2. **The new terminals' plating checked before anything else**: gold,
-   as the old ones in the car's half are (*the owner*, 1/12); **tin is
-   not fitted** — gold terminals are then got elsewhere and the step
-   waits for them (*the owner*, 1/12).
-3. **The battery and the ECU stay connected** (*the owner*: it can be
-   done so); the ignition off and the key out.
-4. **The factory corrugated sleeve freed from the plug**: it is
-   heat-sealed into the housing's back at the factory, so there is no
-   wire side to photograph until it is taken apart (*the owner*,
-   1/12); **the old plug
-   photographed** from the wire side and from the front,
-   **each wire's colour against its pin number** written down before
-   anything is cut.
-5. **One wire at a time**: cut the old wire about 10 cm from the plug,
-   cut a repair wire in half, join it with a butt sleeve and
-   heat-shrink, the joints staggered as on the probes' sockets, the
-   terminal pushed into the new housing at the same pin number until
-   it clicks; then the next wire. The red contact lock pressed home
-   last; each wire pulled gently to check it holds.
-6. **A photograph of the new plug**; the sleeve closed again over the
-   joints.
-7. **Plugged onto the meter until it clicks**, the engine started, the
-   fault memory read. **If the engine nearly stalls or runs rough, or
-   the amber ASR lamp lights** (the triangle in a circle of arrows, as
-   at 8ah), a terminal is not home: the engine off, the plug and each
-   terminal checked, the fault memory read.
-8. **032 and 055 for 20 s at the end of every drive for the next three
+**8ae's drive — the air mass meter's plug renewed** (the night of
+1–2/12, *the owner*; the test start without a fault):
+1. **One captured drive by the protocol** (Standing items, *After every
+   change*), **VCDS 014 001 003 throughout** — 003 for the meter's air
+   at the warm idle; 032 and 055 and the fault memory cold before and
+   at the end.
+2. **If the engine nearly stalls or runs rough, or the amber ASR lamp
+   lights**, a terminal is not home: the engine off, the plug and
+   each terminal checked, the fault memory read.
+3. **032 and 055 for 20 s at the end of every drive for the next three
    or four days** (8f), the date and the kind of drive with each.
-9. **One captured drive in the first days, by the protocol**
-   (Standing items, *After every change*; *the owner*, 29/11: every
-   change read so). Nothing extra before the renewal (*the owner*,
-   28/11).
 
 **8e's checks left, when the car is next up** (the new rear probe in
 since 30/11 night, its captured drive done 1/12; **the rear probe's
@@ -986,7 +954,7 @@ gold-coloured contacts were clean and the tin-coloured ones corroded
 pairing that corrodes (*general*), which matters over years, not for
 this reading. **The reading**: 032's idle cell nearer zero and staying
 there over the days after it revives C27's plug form; as before
-leaves the plug out. **And the meter's own reading** (step 9;
+leaves the plug out. **And the meter's own reading** (the captured drive;
 `lambda-adaptation.md` O9, M2): 003's air at a warm idle has been
 3.06 g/s on all three logs since 8y (17/11, 24–25/11, 26/11), so those
 are the before and no log is taken for it (*the owner*, 28/11); a step

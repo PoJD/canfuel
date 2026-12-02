@@ -53,7 +53,7 @@ something the drive fills and hot running empties can.
    of 26/10 does not refute this daily form (C21 refuted the old oil's).
 2. **M2 an electrical offset on the air mass meter's signal** that
    varies (a contact, an earth, moisture) — C27 against its steady
-   form; **8ae** (the meter's plug renewed, about 1/12) tests it.
+   form; **8ae** (the meter's plug renewed the night of 1–2/12, its captured drive next) tests it.
 3. **M3 the ECU's supply below the injectors'** (`open.md` H22) — 1–3 %
    by its mechanism, and the lowest reading came at night with the
    lights on, against it.
@@ -105,8 +105,10 @@ minutes level*) with the cell at its median, −6.3, and the common part
 at its own, 3.01 rpm rms (O10 sets the cell against the common part,
 not against 3; this night adds nothing to it).
 
-**Next**: **8ae** (the meter's plug, its parts here since 1/12, its two
-captured drives before it done 1/12 evening; reads M2) with 032 after every drive
+**Next**: **8ae's captured drive** (the meter's plug renewed the night
+of 1–2/12, the battery and the ECU left connected, so 032 is not reset
+and the drive's readings are set against `58`'s last, −6.3 / +7.0;
+reads M2) with 032 after every drive
 as `plan.md` 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
@@ -348,7 +350,7 @@ not. **Against reading it as the plug's**: three logs; the stops after
 8z's gasket came the next night (a leak sealed would raise the reading,
 not lower it). It is M2's first trace in the meter's own figure. **8ae
 reads it directly**: 003 at a warm stop after the plug's renewal
-(`plan.md` 8ae, step 9), against the three logs since 8y as the before
+(`plan.md` 8ae's drive), against the three logs since 8y as the before
 (*the owner*, 28/11).
 
 ---
@@ -523,7 +525,7 @@ and the idle cell take it out — M2's path, measured; and **a contact's
 offset is the rich side** (a poor earth reads high), the side the idle
 cell takes away. The substitute's third too little air made the idle
 lean and every cylinder misfire: a scale far beyond a contact's.
-**Tests:** **8ae** — the meter's plug renewed (the parts about 1/12),
+**Tests:** **8ae** — the meter's plug renewed the night of 1–2/12,
 the battery and the ECU left connected; then 032 over the days after
 it, beside the drive (T2): a cell that stays near −2 % whatever the
 driving says M2, one that still swings with the drive says M1. **8af**

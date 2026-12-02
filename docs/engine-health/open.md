@@ -336,11 +336,10 @@ of 2.5 minutes, 3 −15 %, 014 11 of 12 on 3; home, five pulls and a
 38-minute stop, **3 level with the others for 32 of its minutes** and
 014's ten misfires there none of them 3's; 032's idle cell −6.3 %
 cold and warm, the part-load cell +6.3 and +7.0 (S19). **Next**
-(`plan.md`): **8ae**, the air mass meter's plug renewed (its parts
-here since 1/12; its two captured drives before it done 1/12 evening),
-before 7/12 (the weekend before the owner cannot work on the car),
-with one captured drive by the protocol and 032 over the days after
-it; **8af**, the ECU's supply branch mapped at the fuse panel and the
+(`plan.md`): **8ae's captured drive** — the air mass meter's plug
+renewed the night of 1–2/12 (*the owner*: the test start without a
+fault; the meter felt to read a little more, cold), its drive by the
+protocol and 032 over the days after it; **8af**, the ECU's supply branch mapped at the fuse panel and the
 body's earth read, another day (*the owner*, 27/11); **8ag**, the
 breather test after a short cold drive, by opportunity
 (`lambda-adaptation.md` M1; *the owner*, 28/11); then **8q**, the
@@ -4999,8 +4998,9 @@ C2 found none on 20 captures, and a capture after the renewal reads
 the new plug the same way; and **a terminal not home shows at once** —
 the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
 
-- **Tests:** **8ae** — the plug renewed, 003 at a warm stop against
-  3.06 g/s (`plan.md` 8ae, step 9; **3.05 g/s on 8ah's 17 s before the
+- **Tests:** **8ae** — **the plug renewed the night of 1–2/12**
+  (*the owner*; the test start without a fault); its captured drive
+  next: 003 at a warm stop against 3.06 g/s (`plan.md` 8ae's drive; **3.05 g/s on 8ah's 17 s before the
   pull**, a fourth log since 8y) and 032 over the days after. **8ah
   done 1/12** (above). **The 2018 meter cannot be refitted** (C2's
   test): the owner has thrown it away (*owner*, 28/11).
