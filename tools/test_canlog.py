@@ -201,7 +201,8 @@ class TestFixtureContent(unittest.TestCase):
                 "55_8ad_harness_drive_z1.txt",
                 "56_8e_rear_probe_drive_z1.txt",
                 "57_8f_football_drive_z1.txt", "58_8f_home_drive_z1.txt",
-                "59_8f_home_drive_end_z1.txt"}
+                "59_8f_home_drive_end_z1.txt",
+                "60_8ae_drive_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus
@@ -562,7 +563,9 @@ class TestFixtureContent(unittest.TestCase):
         only for 1.6 s at 8ah's restart. Its 0x42 is the brake unit's ASR
         lamp (b1 bit 1) from 2.4 s after the air mass meter's plug came off
         until that restart -- lit, not frozen, and the gate rejects it all the
-        same.
+        same. 60_8ae_drive_z1, started before the ignition and keyed off for
+        about a minute and a half at a petrol station, has it at the key-on
+        after that silence.
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -570,7 +573,8 @@ class TestFixtureContent(unittest.TestCase):
                     "37_item5_drive3_z1.txt", "39_drive_home_z1.txt",
                     "50_queue_drive_z1.txt", "51_n80_drive_z1.txt",
                     "54_8z_first_drive_z1.txt",
-                    "56_8e_rear_probe_drive_z1.txt")
+                    "56_8e_rear_probe_drive_z1.txt",
+                    "60_8ae_drive_z1.txt")
         for name, frames in self.frames.items():
             gates = {f.data[1] for f in frames if f.can_id == 0x1A0}
             if name in boundary:

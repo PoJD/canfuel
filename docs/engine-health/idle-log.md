@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 85 % of them are 3's over the last 30 days (to 1/12 night; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 83 % of them are 3's over the last 30 days (to 2/12; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -2605,3 +2605,34 @@ yet held (`plan.md` 8f).
   - *not known:* everything else until the captured drive by the
     protocol; 032 not read since `58`'s drive home (−6.3 / +7.0).
 
+## 2 December 2026 night — 8ae's captured drive on the meter's renewed plug
+
+- **Tests:** a captured drive by the protocol (`60`, about 03:08–04:23,
+  the MFD out, the A/C off, the everyday state, outside about −3 °C):
+  032 and 055 cold
+  before, VCDS 014 001 003 from before the start to a key-off at a
+  petrol station and again to the house, 032 and 055 at the end, the
+  fault memory before and after each log; a cold drive, fourteen
+  full-throttle pulls in 3rd–5th (03:28–03:38), **25 minutes of warm
+  idle** (03:39–04:05, oil 94–100 °C), the drive to the petrol station,
+  a 1½-minute key-off, 4.5 minutes of idle at the house.
+- **Changes after:**
+  - *measured:* the fault memory empty at all six reads, the engine
+    lamp never lit running, no near-stall, no ASR lamp; **032 −6.3 /
+    +7.8 cold, −4.7 / +7.0 at the end**, 055 −1.19 → −1.38 g/s;
+    **003's air at the warm idle 3.07 g/s** (the median 3.06, as on
+    every log since 8y; 3.10 with the radiator fan running, 3.02
+    without); **at full throttle 003 about a fifth lower a stroke than
+    up to 17/11** (half of it already on 8aa's drive of 24–25/11),
+    the fuel injected and the acceleration as before; the grade 66,
+    3 −14 % with four swells to −20…−26 %, 3's floor −6.5 %, the
+    common part 2.70 rpm rms; 014 0.52 % of combustions at the warm
+    stop, 85 % of its rises 3's; **at the house 4 at −9 % beside 3's
+    −11 %**, 24 of 014's 38 rises 4's (`open.md` S1, S3, H23).
+  - *felt:* the idle's air wavering less, sometimes holding a value for
+    several seconds (*the owner*, maybe placebo) — not in the log (its
+    spread and the longest held value as on `54` and `55`); at the house
+    the idle restless again, the meter perhaps reading a little less
+    (*the owner*).
+  - *not known:* whether the full-throttle reading holds (003 on the
+    next captured drive's pulls); 032 over the days after.

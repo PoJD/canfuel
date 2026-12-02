@@ -18,10 +18,9 @@ The full previous version, before it was condensed on 20/10/2026:
 ## Step 3 — the idle is not fixed
 
 One at a time; Claude says after each whether the next is needed.
-Captures only where an item asks for one. **Now: 8ae's captured
-drive** — the air mass meter's plug renewed the night of 1–2/12
-(*the owner*; `idle-log.md`), its drive by the protocol next, then 032
-after every drive for three or four days; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
+Captures only where an item asks for one. **Now: 032 after every
+drive to about 5/12** — 8ae's days after (its captured drive done 2/12,
+`60`); **VCDS 003 on the next captured drive's pulls**; **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
@@ -347,17 +346,17 @@ hose's end. Nothing reset.
   leak-down names 3's exhaust seat, the car is driven as it is and S1
   most likely closed as *acceptable, cause known*.
 
-**8ae's drive — the air mass meter's plug renewed** (the night of
-1–2/12, *the owner*; the test start without a fault):
-1. **One captured drive by the protocol** (Standing items, *After every
-   change*), **VCDS 014 001 003 throughout** — 003 for the meter's air
-   at the warm idle; 032 and 055 and the fault memory cold before and
-   at the end.
-2. **If the engine nearly stalls or runs rough, or the amber ASR lamp
-   lights**, a terminal is not home: the engine off, the plug and
-   each terminal checked, the fault memory read.
-3. **032 and 055 for 20 s at the end of every drive for the next three
-   or four days** (8f), the date and the kind of drive with each.
+**8ae's days after — the air mass meter's plug renewed** (the night
+of 1–2/12, *the owner*; its captured drive done 2/12):
+- **032 and 055 for 20 s at the end of every drive to about 5/12**
+  (8f), the date and the kind of drive with each.
+- **If the engine nearly stalls or runs rough, or the amber ASR lamp
+  lights**, a terminal is not home: the engine off, the plug and
+  each terminal checked, the fault memory read.
+
+**The next captured drive — 003 on the pulls**: VCDS **014 001 003**
+through the pulls (in place of 014 020 033 there), the pulls as
+always — two or three in 3rd or 4th once the oil is at 90 °C.
 
 **8e's checks left, when the car is next up** (the new rear probe in
 since 30/11 night, its captured drive done 1/12; **the rear probe's
@@ -932,49 +931,32 @@ change because the stop's first minute runs a little richer on its own
 (`lambda-adaptation.md` O5). The port is closed so that no unmetered
 air enters there, which would push the lambda the same way.
 
-**8ae, the air mass meter's plug** (*the owner*, 26/11): the meter's
-renewal on 24/9 is one of the two repairs that ever moved the idle
-(`open.md` S1), and its plug was found with its contact lock broken and
-pieces of it inside (15–16/11, `refuted.md` C27); the contacts were
-measured then only without current (0.2–0.5 Ω, the leads' own), so a
-contact resistance under the meter's own current, which C27's plug form
-needs, is not excluded. **A renewed plug takes it out.** What it can
-move is 032's idle cell (S19) — an offset on the meter's signal reads
-as more air at idle's small flow — not cylinder 3 (*reasoned*: one
-meter for all four). **Kept apart from other changes**: with the battery and the
-ECU connected the adaptations are not reset, so a step in 032 after it
-is the plug's, against the 032 read before it. **One wire at a
-time** so that no two pins swap; the meter's pins are gold-plated, and
-**so are the old terminals in the car's half** (*the owner*, 1/12,
-read off the plug); a tin terminal on a gold pin is not fitted (*the
-owner*, 1/12), so
-the new terminals' plating is checked first — on the rear probe's old socket the
-gold-coloured contacts were clean and the tin-coloured ones corroded
-(`vehicle-history.md`, its photographs), and tin against gold is a
-pairing that corrodes (*general*), which matters over years, not for
-this reading. **The reading**: 032's idle cell nearer zero and staying
-there over the days after it revives C27's plug form; as before
-leaves the plug out. **And the meter's own reading** (the captured drive;
-`lambda-adaptation.md` O9, M2): 003's air at a warm idle has been
-3.06 g/s on all three logs since 8y (17/11, 24–25/11, 26/11), so those
-are the before and no log is taken for it (*the owner*, 28/11); a step
-after the renewal — the meter reading less for the same idle — is the
-plug's contact 3 or its crimps, the offset M2 needs; none says the plug
-is not it. One log is enough to see a step of two display steps
-(0.13 g/s) against three that read the same. **8ah adds a fourth** (1/12, `56`): 3.05 g/s
-in the 17 s before the pull. **What 8ah gives 8ae** (`open.md` H23,
-*8ah, the meter unplugged*): **b6 follows the meter's signal within one
-10-ms frame**, so a capture after the renewal reads the new plug's
-contacts stroke by stroke, as C2 read the old one's (no flicker on 20
-captures); **a terminal not home shows at once** — the engine nearly
-stalling, the ASR lamp lit by the brake unit, P0102 and P0112 — hence
-step 7's check; and **G42, the intake air temperature, is on the same
-plug** (P0112 at the pull), most likely contact 1, so its wire is
-renewed with the others. **Why the roughness is not predicted to move**
-(*reasoned*): with the meter off the idle ran lean by a third's error
-and every cylinder misfired, but a contact's error is a few per cent,
-which the lambda loop takes out at a steady idle within seconds — and a
-poor earth reads high, the rich side.
+**8ae, the air mass meter's plug** (*the owner*, 26/11; renewed the
+night of 1–2/12, its captured drive 2/12, `60`): the meter's renewal on
+24/9 is one of the two repairs that ever moved the idle (`open.md` S1),
+and its old plug had a broken lock with pieces inside (`refuted.md`
+C27), so a contact resistance under the meter's current was not
+excluded; a renewed plug takes it out. **The drive read it**
+(`open.md` H23, *8ae read*): the idle, 3 and the common part as
+predicted, unmoved; the meter's idle air and 032 not moved. **Why 032
+is read for the days after**: with the battery and the ECU connected
+nothing was reset, so a step the cell's own swing hides on one drive
+shows over four or five — **a cell nearer zero and staying there**
+revives C27's plug form, as before leaves the plug out
+(`lambda-adaptation.md` M2, T2). **Why the step 2 check stays**: a
+terminal not fully home shows at once (8ah: the engine nearly
+stalling, the ASR lamp, P0102/P0112), and the new terminals were
+crimped at home.
+
+**003 on the next captured drive's pulls** (2/12, `60`): the meter read
+about a fifth less air a stroke at full throttle than up to 17/11, half
+of it already on 8aa's drive of 24–25/11, while the fuel at full
+throttle and the car's acceleration did not move (`open.md` H23, *8ae
+read*). One drive does not say whether it holds or what it follows: a
+second log at the same pulls does, and **the same as `60` says it
+stays; back at about 500 mg a stroke says it was that night's**. 020
+and 033 at the pulls are given up for one drive because 020 was read on
+8ad and 8z and 033 on 8e (*reasoned*).
 
 **8w, the cylinder 4 knock window** (`open.md` S4, S5, H5): the ECU
 books anything at cylinder 4's crank angle to cylinder 4 — G66 loose
@@ -1128,10 +1110,6 @@ hypothesis says so; each outcome — as predicted, against, not shown —
 is kept in `docs/engine-health/predictions.csv`, and `changecheck.py
 score` gives each hypothesis's record, read when the ranking is.
 
-- **8ae, the meter's plug**: `--expect air-@H23 a032_idle_after+@H23
-  grade=@H23 floor_d3=@H23 common=@H23` — a better contact reading less
-  air, as after 8y, and the idle cell nearer zero (`lambda-adaptation.md`
-  M2); nothing of 3 or the common part, one meter feeding all four.
 - **8q, the belt, the pump and the alternator**: for the belt a tooth out,
   `--expect common-@H24 grade-@H24 wot_mg+@H24`, and 3's floor and swells
   watched beside them; if the belt was right, nothing moves

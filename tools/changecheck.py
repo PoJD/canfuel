@@ -178,6 +178,9 @@ LOGS = {
     # 8f's second and third drives since 8ah's clear; 59, the last five
     # minutes of 58's stop and the start home, is not read on its own
     "57": ("step8f-football",), "58": ("step8f-home",),
+    # 8ae's drive: the warm stop on the first log, the house's stop on the
+    # second, after a key-off the capture's clock is a minute short over
+    "60": ("step8ae-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
