@@ -547,8 +547,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   YY-MM-DD.CSV"`, in the background). One run does the session: fault memory
   before, the log (reconnecting into `-2`, `-3` … when the ECU drops), fault
   memory after, then closes VCDS. He clicks nothing. **On a drive after a
-  change the session follows `plan.md`'s protocol** (*Standing items*,
-  *After every change*) and **only times it, unasked**: says when the oil
+  change the session follows `plan.md`'s protocol** (*The protocol after
+  every change*) and **only times it, unasked**: says when the oil
   reaches 90 °C that the pulls are due, and from the bus when the warm
   stop has run its 25 minutes — no reading of the figures there.
 - **A laptop session ends fast and does no desk work** (*the maintainer*,
@@ -647,8 +647,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   capture; a figure in a dated reading stays as it was. **A change is read on its prediction**; a figure
   nobody predicted that leaves its range is only watched until a second
   drive repeats it. **Every change on the car gets one captured drive by
-  `plan.md`'s protocol** (*Standing items*: the pulls, a 25-minute warm
-  stop). **A change is predicted before it is made, unasked**: whenever a
+  `plan.md`'s protocol** (*The protocol after every change*: the pulls, a
+  25-minute warm stop). **A change is predicted before it is made, unasked**: whenever a
   change enters `plan.md` — or he reports one done that had none — its
   `--expect` and why go into Part 2, *After a change*, in the same commit,
   and its Part 1 step ends in a captured drive by the protocol; a change

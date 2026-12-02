@@ -149,10 +149,10 @@ drive: **M2's "a cell near −2 % whatever the drive" is not what is
 seen so far** (T2). 055 −1.31 → −1.05. No ranking change.
 
 **Next**: 032 after every drive to about 5/12
-as `plan.md` 8f has it, **each reading set beside the drive before it**
+as `open.md`, *Routine*, 8f has it, **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
-do; then **the breather test** (`plan.md` **8ag**, *the owner*, 28/11;
+do; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
 *Tests*, T1), and **8u**'s gauge for M5 by
 opportunity.
 
@@ -491,7 +491,7 @@ empties it.
   cold starts, and the light ends that make the vapour are refilled
   every morning and boiled off every hot drive, so a steady state comes
   back within a day (*reasoned*). C21's entry says so since 28/11.
-- **The dipstick has not risen** (`plan.md` 6i; 26/11 about 1 mm under
+- **The dipstick has not risen** (`open.md`, *Routine*, the oil level; 26/11 about 1 mm under
   the top mark): 35–100 g of fuel is a millimetre or two on it at most,
   inside its reading (*reasoned*).
 - **The path at idle is not known** for this car: the breather hose
@@ -598,7 +598,7 @@ step (`open.md` S25, H22).
 **O2 and O3**: the gap is largest with the lights on, and 25/11's −1.6
 was learnt at night with the lights on, the least negative reading of
 all.
-**Tests:** `plan.md` 8af, and the cell after the fuse holder and cables
+**Tests:** `open.md`, *Kept for later*, 8af, and the cell after the fuse holder and cables
 are renewed (H22's own tests). It can be at most a part of the floor.
 
 ### M4. The front probe read rich by cylinder 3's imbalance (H11's hydrogen form, not refuted by `refuted.md` C32)
@@ -675,7 +675,7 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
 
 ## Tests
 
-- **T1 — the breather test** (`plan.md` **8ag**, *the owner*,
+- **T1 — the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*,
   28/11): warm, at idle, VCDS 001 and 032 logging; the
   breather hose's cuff off the intake hose behind the meter, **the
   intake's port closed** (a stopper or tape, so that no air enters
@@ -686,7 +686,7 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   path. Best after a short cold drive, when M1 would be largest. *What
   it costs*: the crankcase vents into the engine bay for a minute; a
   smell of fuel at the hose's end is a reading too.
-- **T2 — 032 beside the drive** (no new step: `plan.md` 8f's readings,
+- **T2 — 032 beside the drive** (no new step: `open.md`, *Routine*, 8f's readings,
   with that day's cold starts, the minutes of oil above 90 °C, the
   last warm idle's length and **the tank's level** (O7) written beside
   each).
@@ -695,7 +695,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   short trips.
 - **T4 — an oil analysis with fuel dilution** (a laboratory, at the
   next oil change), optional.
-- **8ae** (M2), **8af** (M2, M3), **8u** (M5) — in `plan.md`.
+- **The earth point by the ECU renewed** (M2) — `plan.md` Step 2;
+  **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 
 ---
 

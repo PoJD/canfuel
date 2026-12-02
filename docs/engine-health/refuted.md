@@ -1246,8 +1246,9 @@ in `lambda-adaptation.md` M2, and 8ae reads it.
 rings were not renewed — under current, 004 stood only 0.1–0.2 V under
 the ECU's fuses with every consumer on, the gap growing about 0.1 V
 with the loads, under 8ab's 0.2 V rule; the earth point by the ECU was
-left untouched and nothing reset (`plan.md` 8af keeps it, behind the
-body's own reading). C27 as it was; what would revive it stands.
+left untouched and nothing reset (`plan.md` 8af kept it, behind the
+body's own reading; since 2/12 the earth point is `plan.md` Step 2, and
+8af is in `open.md`, *Kept for later*). C27 as it was; what would revive it stands.
 
 ### C28. "A small unmetered air leak at runner 3 — the lower manifold's gasket — makes cylinder 3's floor" (`open.md` H3) — replaced
 
@@ -1578,7 +1579,7 @@ since 24/9 (`53`: +7 / −11 / −2 / +5 for 1 / 3 / 4 / 2). An injector
 short at idle, or its ring, would have taken the deficit to 2
 (`plan.md` 8z's reading).
 **What it does not refute:** the rail's pressure (`open.md` H7, list A
-A4, `plan.md` 8u), which reaches all four; the injector's wiring and
+A4, `open.md`, *Kept for later*, 8u), which reaches all four; the injector's wiring and
 the ECU's driver for 3, which stayed with the cylinder (`open.md` H4,
 6n).
 **What would revive it:** the deficit moving to 2 on later stops, as
@@ -1681,7 +1682,7 @@ owner on that one captured drive** (26/11 evening), where two drives of
 032 back at −6 % had been agreed: the cell was moving back and nothing
 else had moved.
 **What it does not refute:** the wires from the sockets to the ECU's
-pins and their insulation (left to `plan.md` 6n, with the ECU's plug
+pins and their insulation (left to 6n, `open.md`, *Kept for later*, with the ECU's plug
 off); a glitch shorter than VCDS's sample; both probes reading alike
 off true (H11, settled 1/12 after 8e's new rear probe, C32).
 **What would revive it:** 032's idle cell moving to near zero and

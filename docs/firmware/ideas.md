@@ -44,11 +44,12 @@ rows in the TRI file, nothing more:
   mixture and the probes (`docs/engine-health/open.md`, S19; H11, settled 1/12, in `refuted.md` C32). It
   needs a sensor boss in the exhaust.
 - **A fuel pressure sender, 0–5 V, on the rail.** The rail pressure is
-  measured once with a gauge today (`docs/engine-health/plan.md`, 8u); live,
+  to be measured once with a gauge (`docs/engine-health/open.md`, *Kept for
+  later*, 8u); live,
   it would show whether it moves when the idle stumbles (H7).
 
 Worth doing only if those questions are still open after the timing belt
-(`docs/engine-health/plan.md`, 8q).
+(`docs/engine-health/plan.md`, Step 1).
 
 ## Proposed, firmware only
 
@@ -79,7 +80,7 @@ Worth doing only if those questions are still open after the timing belt
   one for a Hall sensor, a capture timer, and a tap on the wiring to the ECU
   that cannot load the signal the engine runs on. A new revision of the
   frozen board; the oscilloscope work on G28 and G40 planned in
-  `docs/engine-health/plan.md` (6r) would show what such an input has to
+  `docs/engine-health/open.md` (*Kept for later*, 6r) would show what such an input has to
   take.
 - **K-line, to read VCDS block 014 without VCDS.** Settled that it cannot be
   done over CAN (`refuted.md` B13), which says what the K-line route would
