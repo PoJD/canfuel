@@ -301,7 +301,9 @@ bool hist_save(hist_store_t *h, const hist_record_t *rec, uint32_t now_ms)
     uint16_t base, crc;
     uint8_t i;
 
-    if (h->be == NULL || rec->idle_s == 0u) {
+    /* Not empty, and not before it says something (config.h, 0x606). */
+    if (h->be == NULL || rec->idle_s < (uint16_t)HIST_MIN_IDLE_S ||
+        rec->health == (uint8_t)HEALTH_UNKNOWN) {
         return false;
     }
     if (h->have_write_ms && (uint32_t)(now_ms - h->last_write_ms) < HIST_INTERVAL_MS) {

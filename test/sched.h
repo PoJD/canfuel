@@ -42,6 +42,7 @@
 #include "config.h"
 #include "decode.h"
 #include "logread.h"
+#include "persist.h"
 #include "txframes.h"
 
 /* The EEPROM write blocks for twelve bytes at the 4 ms typical of DS39977C
@@ -91,7 +92,30 @@ typedef struct {
     size_t         two_in_one_pass; /* MUST stay zero                        */
     uint32_t       min_send_gap_ms; /* the closest two frames ever came      */
     uint32_t       last_send_ms;
+    /* The drive record (0x606/0x607) as main.c keeps it: compute_hist() and
+     * hist_save() in slot 26, on an EEPROM in RAM. What a power-off at any
+     * moment would leave for 0x607 is the last record written. */
+    size_t         hist_writes;
+    size_t         hist_writes_ungraded;    /* Health still 255 when written */
+    uint32_t       hist_first_write_ms;     /* from the recording's start    */
+    hist_record_t  hist_first;
 } sched_result_t;
+
+static uint8_t sched_hist_cell[HIST_BASE_ADDR + 2u * HIST_SLOT_BYTES];
+
+static uint8_t sched_hist_read(uint16_t addr, void *ctx)
+{
+    (void)ctx;
+    return addr < sizeof sched_hist_cell ? sched_hist_cell[addr] : 0xFFu;
+}
+
+static void sched_hist_write(uint16_t addr, uint8_t value, void *ctx)
+{
+    (void)ctx;
+    if (addr < sizeof sched_hist_cell) {
+        sched_hist_cell[addr] = value;
+    }
+}
 
 enum { SCHED_TX_FUEL = 0, SCHED_TX_ENGINE, SCHED_TX_TRIP, SCHED_TX_DIAG,
        SCHED_TX_HEALTH, SCHED_TX_CYL, SCHED_TX_DRIVE, SCHED_TX_PREV };
@@ -155,6 +179,9 @@ static inline bool sched_run(const char *name, sched_opts_t o,
     uint32_t jseed = 0x2545F491u;
     bool     shadow_have = false;
     uint16_t shadow_prev = 0;
+    persist_backend_t hist_be;
+    hist_store_t hs;
+    hist_record_t hist_prev;
 
     if (!log_load(name, &lf, true)) {
         return false;
@@ -167,6 +194,11 @@ static inline bool sched_run(const char *name, sched_opts_t o,
     memset(r, 0, sizeof *r);
     decode_init(&r->st);
     compute_init(&r->cp);
+    memset(sched_hist_cell, 0xFF, sizeof sched_hist_cell);
+    hist_be.read = sched_hist_read;
+    hist_be.write = sched_hist_write;
+    hist_be.ctx = NULL;
+    (void)hist_load(&hs, &hist_be, &hist_prev);
 
     first = (uint32_t)lf.frames[0].ts_ms;
     last  = (uint32_t)lf.frames[lf.count - 1].ts_ms;
@@ -239,6 +271,20 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 sched_sent(r, SCHED_TX_DRIVE, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_PREV) {
                 sched_sent(r, SCHED_TX_PREV, now, &in_pass);
+            } else if (slot == (uint8_t)TX_SLOT_HIST) {
+                hist_record_t d;
+
+                compute_hist(&r->cp, &d);
+                if (hist_save(&hs, &d, now)) {
+                    if (r->hist_writes == 0u) {
+                        r->hist_first = d;
+                        r->hist_first_write_ms = now - first;
+                    }
+                    r->hist_writes++;
+                    if (d.health == (uint8_t)HEALTH_UNKNOWN) {
+                        r->hist_writes_ungraded++;
+                    }
+                }
             }
 
             slot++;

@@ -330,6 +330,32 @@ static void test_the_cylinder_frame_survives_the_scheduler(void)
     }
 }
 
+/* 0x607 shows what the EEPROM held at power-up, so every record written
+ * is what a drive ending there would leave. On 30/11 the drive home, a warm
+ * restart, had half a minute of warm idle; its record was written at the
+ * first warm second, before IdleHealth had a grade (it converges on the
+ * drive's whole idle), the next not due for five minutes, and on 2/12 0x607
+ * showed 255 / 0.0 / not known in place of the drive before it. No record
+ * may go to the EEPROM before HIST_MIN_IDLE_S of warm idle with a grade
+ * (config.h, 0x606). Driven through decode_frame(), compute_*() and
+ * compute_hist() as main.c does: `59` is a warm restart, as 30/11's was,
+ * `54` a drive whose warm idle follows a cold one. */
+static void sched_check_hist(const char *log)
+{
+    sched_result_t s = run(log, 1, true);
+
+    TT_TRUE(s.hist_writes > 0u);
+    TT_EQ(s.hist_writes_ungraded, 0u);
+    TT_TRUE(s.hist_first.health != (uint8_t)HEALTH_UNKNOWN);
+    TT_TRUE(s.hist_first.idle_s >= (uint16_t)HIST_MIN_IDLE_S);
+}
+
+static void test_no_drive_record_is_written_before_it_says_something(void)
+{
+    sched_check_hist("59_8f_home_drive_end_z1.txt");
+    sched_check_hist("54_8z_first_drive_z1.txt");
+}
+
 static void test_never_two_frames_in_one_pass(void)
 {
     sched_result_t r = run(DRIVE, 1, true);
@@ -366,6 +392,7 @@ int main(void)
     TT_RUN(test_a_pass_with_no_time_in_it_changes_nothing);
     TT_RUN(test_never_two_frames_in_one_pass);
     TT_RUN(test_the_cylinder_frame_survives_the_scheduler);
+    TT_RUN(test_no_drive_record_is_written_before_it_says_something);
     TT_RUN(test_a_silent_bus_reaches_the_eeprom_not_at_all);
     return TT_SUMMARY();
 }

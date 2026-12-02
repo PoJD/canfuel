@@ -432,6 +432,32 @@ static void test_an_empty_drive_is_never_written(void)
     TT_EQ(total, 0u);
 }
 
+/* Under HIST_MIN_IDLE_S of warm idle, or with no grade yet, a drive leaves
+ * the previous drive's record where it is (config.h, 0x606; 30/11). */
+static void test_a_drive_too_short_to_say_anything_is_not_written(void)
+{
+    hist_store_t h;
+    hist_record_t prev, d = drive(1356u, 67u);
+
+    full_erase();
+    (void)hist_load(&h, &full_be, &prev);
+    TT_TRUE(hist_save(&h, &d, 0u));             /* the drive before */
+
+    TT_TRUE(hist_load(&h, &full_be, &prev));    /* the next power-up */
+    d = drive((uint16_t)(HIST_MIN_IDLE_S - 1u), 70u);
+    TT_FALSE(hist_save(&h, &d, 0u));
+    d = drive(1u, HEALTH_UNKNOWN);
+    TT_FALSE(hist_save(&h, &d, 0u));
+    d = drive((uint16_t)HIST_MIN_IDLE_S * 10u, HEALTH_UNKNOWN);
+    TT_FALSE(hist_save(&h, &d, 0u));
+    TT_TRUE(hist_load(&h, &full_be, &prev));
+    TT_EQ(prev.idle_s, 1356u);
+    TT_EQ(prev.health, 67u);
+
+    d = drive((uint16_t)HIST_MIN_IDLE_S, 70u);   /* a minute, graded */
+    TT_TRUE(hist_save(&h, &d, 0u));
+}
+
 static void test_five_minutes_between_writes_and_only_on_change(void)
 {
     hist_store_t h;
@@ -492,6 +518,7 @@ int main(void)
     TT_RUN(test_a_virgin_part_has_no_previous_drive);
     TT_RUN(test_a_drive_survives_the_next_power_up);
     TT_RUN(test_an_empty_drive_is_never_written);
+    TT_RUN(test_a_drive_too_short_to_say_anything_is_not_written);
     TT_RUN(test_five_minutes_between_writes_and_only_on_change);
     TT_RUN(test_the_slots_alternate_and_a_torn_one_falls_back);
     return TT_SUMMARY();

@@ -510,8 +510,13 @@ publishes the same.
 two alternating slots at 768, in the 256 bytes the trip ring leaves free,
 each with a sequence number and a CRC-16, so a write torn by the ignition
 leaves the other slot. **Written at most once in five minutes, only when it
-changed, and never empty**: a drive with no warm idle leaves the last one
-that had some, which is then what 0x607 shows. Up to five minutes of a drive
+changed, and not before it says something** (`HIST_MIN_IDLE_S` of warm idle
+and a converged Health): a drive with less leaves the last one that had them,
+which is then what 0x607 shows. Until 2/12/2026 the first write came at the
+first warm second; the owner's drive home of 30/11, a warm restart with half a
+minute of warm idle, left that second over the drive before it, and 0x607
+read 255 / 0.0 / not known at the next power-up (`src/config.h`, 0x606, has
+the decision; `test_no_drive_record_is_written_before_it_says_something`). Up to five minutes of a drive
 can miss the EEPROM at ignition-off; for a summary that is the design. The
 write blocks for nine bytes' worth of EEPROM cycles in slot 26, which sends
 nothing, as the trip record's slot 22 does.

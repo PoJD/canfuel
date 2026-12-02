@@ -155,8 +155,8 @@ typedef struct {
 bool hist_load(hist_store_t *h, const persist_backend_t *be, hist_record_t *out);
 
 /* Write when HIST_INTERVAL_MS has passed since the last write of this
- * power-up (the first may come at once), the record changed, and it is not
- * empty (idle_s zero). True when it wrote. */
+ * power-up (the first may come at once), the record changed, and it holds
+ * HIST_MIN_IDLE_S of warm idle with a Health. True when it wrote. */
 bool hist_save(hist_store_t *h, const hist_record_t *rec, uint32_t now_ms);
 
 /* Exposed for the tests. CRC-16/CCITT-FALSE: poly 0x1021, init 0xFFFF. */

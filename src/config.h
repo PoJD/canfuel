@@ -391,8 +391,18 @@
  *   0-1 IdleS   2 Health   3 Misf   4 Weak   5 WeakCyl   6 seq   7-8 CRC-16
  *
  * WRITTEN AT MOST ONCE IN HIST_INTERVAL_MS, ONLY WHEN IT CHANGED, AND NEVER
- * EMPTY (IdleS zero): a drive with no warm idle leaves the last one that had
- * some in place. The first write of a drive may come at once. Endurance: the
+ * BEFORE IT SAYS SOMETHING: not before HIST_MIN_IDLE_S of warm idle and a
+ * converged Health. A drive with less leaves the previous drive's record in
+ * place, so 0x607 shows the last drive that had one. The first write that
+ * qualifies may come at once. DECISION, 2/12/2026: until then the first
+ * write came at the first warm second, and the next five minutes later; a
+ * drive with less warm idle than that left a one-second record over the
+ * previous drive's -- Health 255 after a warm restart (the grade converges
+ * on the drive's whole idle, cold included), and Misf from one second (0
+ * or 254). The owner's drive home of 30/11 did it: half a minute of warm
+ * idle, and 0x607 read 255 / 0.0 / not known at the next power-up. A
+ * minute, not more, so a drive with a short stop still leaves a figure; not
+ * less, so Misf rests on at least a minute's events. Endurance: the
  * data EEPROM is specified for 100 K erase/write cycles a byte minimum
  * (DS39977C Table 31-1, D120); two slots at one write in five minutes is
  * 200 K writes, over 16,000 hours of the converter powered. A write is
@@ -402,6 +412,7 @@
  * design, not a fault. */
 #define HIST_WARM_OIL_C100      8500    /* oil at 85 C                       */
 #define HIST_INTERVAL_MS        300000UL /* five minutes                     */
+#define HIST_MIN_IDLE_S         60u     /* a minute of warm idle, at least   */
 #define HIST_BASE_ADDR          768u
 #define HIST_SLOT_BYTES         16u
 #define HIST_RECORD_BYTES       9u
