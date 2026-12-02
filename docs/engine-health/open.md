@@ -57,7 +57,8 @@ H11 (C32, the probes), H16 (C30, the purge path), H21 (C31, the probes'
 sockets), H9, H10, H14 (C23 its idle half, C33 its full load, 2/12), H15, H17, H19, and the forms C25 (the
 purge times the swell), C26 (a shared sender earth), C27 (the meter's
 plug or the ECU's earth makes 032's idle cell) and C29 (injector 3).
-**H12 stays open** (*the owner*, 2/12: the jerk is the driveline's play).
+**H12 became a symptom, S30** (*the owner*, 2/12: the jerk is the
+driveline's play, its cause plain).
 
 **What is known about the idle**:
 - **It came a long way, then stood** (S1, *From the beginning*): two
@@ -126,7 +127,8 @@ plug or the ECU's earth makes 032's idle cell) and C29 (injector 3).
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading (−1.6 once, after the earth was brushed), the part-load cell
   +2 to +9 %.
-- **The drive**: S12 — a jerk at a crawl, the speed wandering at a held
+- **The drive**: **S30** a jerk at a crawl and on moving off, the
+  driveline's play (*the owner*, 2/12); S12 — the speed wandering at a held
   pedal, a hopping at a light pedal.
 - **S22** a tick once per engine cycle, warm, and in waves at about
   2,400 rpm in neutral; **S25** the supply sagging at idle under load;
@@ -832,32 +834,15 @@ lower joint** (`refuted.md` C28). Left: the throttle's own air past the
 nearly shut plate (*general*) or a leak ahead of the probe (H2). No test
 planned.
 
-### S12. The drive's unevenness — a jerk at a crawl and on moving off, the speed wandering at a held pedal, a hopping at a light pedal
+### S12. The drive's unevenness — the speed wandering at a held pedal, a hopping at a light pedal
 
 *Condensed 2/12/2026 at the owner's request; the full text, S20's
 included, is in `git show fc201d5:docs/engine-health/open.md`, this
 heading. One symptom since 25/11* (*the owner's decision*: S20, the speed
 wandering, joined it; each hypothesis kept the stronger of its two
-marks, the ranking unchanged).
-
-**The jerk** (*owner*, reopened 10/11; its earlier forms, play and a
-sticking pedal, closed in `refuted.md` D6): now and then, creeping
-gently or moving off, **one hard jerk, as if the throttle were let go**;
-not every time; not the pedal. **The bus cannot show a jerk at a crawl**
-(0x1A0 steps below 10 km/h); on `47` 014 counted seven single misfires
-on the road, **each in a window holding a moving-off** — one stroke in
-four missing in first gear is a torque step a driver feels, and at a
-crawl 014's rises are two thirds 3's (*Off idle*, C). **The owner's
-reading, 2/12**: the jerk is **the driveline's play** (H12, kept open;
-until 2/12 he read it as 3's). **Measured against it in part**: after an
-overrun into a pull 3 is no weaker than in steady driving, and the
-strokes half a stroke short are four times as many there **on all four
-alike** — a load reversal through the driveline, not a cylinder.
-**The traction control** (*a note to S12*, *the owner's decision*,
-16/11): its torque request twice since September, both at a
-full-throttle 1→2 change with real wheelspin; never at a light pedal or
-at 3→4; a misfire cannot fool it (it takes torque away); a rear wheel's
-one-sample dip is the only thing on the bus that could.
+marks, the ranking unchanged). **The jerk at a crawl left it for S30 on
+2/12** (*the owner's decision*: the driveline's play); S12's marks
+re-read on it and kept, the hopping and the wandering carrying them.
 
 **The hopping at a light pedal** (*owner*, 25/11): a small hopping at a
 light, steady pedal, like a bad lambda probe but milder. **Off idle the
@@ -1123,6 +1108,42 @@ not planned): the owner's catalyst check, 046, with the new rear probe
 minute at 2,000 rpm in neutral; S17's flex looked at on the lift at
 Step 1.
 
+### S30. The driveline's play — a jerk at a crawl and on moving off
+
+*Added 2/12 at the owner's decision* (*the owner*: "the car still
+jerks, but that really is the driveline's play"), out of S12, whose
+first part it was. **No hypothesis**: the cause is named in the
+symptom, plain to the owner, so H12 (driveline play) became this
+symptom the same day; its entry as it stood is in
+`git show 0150ac1:docs/engine-health/open.md`, the heading *H12*.
+
+**The jerk** (*owner*, reopened 10/11; its earlier forms, play and a
+sticking pedal, closed in `refuted.md` D6): now and then, creeping
+gently or moving off, **one hard jerk, as if the throttle were let go**;
+not every time; not the pedal. **The bus cannot show a jerk at a crawl**
+(0x1A0 steps below 10 km/h); on `47` 014 counted seven single misfires
+on the road, **each in a window holding a moving-off** — one stroke in
+four missing in first gear is a torque step a driver feels, and at a
+crawl 014's rises are two thirds 3's (*Off idle*, C). **The owner's
+reading, 2/12**: the jerk is **the driveline's play** (until 2/12 he
+read it as 3's). **Measured against it in part**: after an
+overrun into a pull 3 is no weaker than in steady driving, and the
+strokes half a stroke short are four times as many there **on all four
+alike** — a load reversal through the driveline, not a cylinder.
+**The traction control** (*a note to S12, now S30's*, *the owner's decision*,
+16/11): its torque request twice since September, both at a
+full-throttle 1→2 change with real wheelspin; never at a light pedal or
+at 3→4; a misfire cannot fool it (it takes torque away); a rear wheel's
+one-sample dip is the only thing on the bus that could.
+
+**What H12 held** (kept here): **not the idle's dips** — the MAF swap
+halved the dips; play repeats every 360°, the pairs 1+4 and 2+3, while
+the dips sit on 3 and 4, 180° apart; the puffs come with the dips, and
+play makes no unburnt charge. **The clutch minutes** (12/10): pedal up
+no rougher than down — not the gearbox side (`refuted.md` D15). The
+crank pulley's damper fine by eye. **Tests**: none planned;
+"teď" at a jerk on a captured drive.
+
 ---
 
 
@@ -1141,7 +1162,7 @@ Step 1.
 | S4 ↔ S5 | **very likely one thing** | same window, same speeds; S5 needs no combustion |
 | S4/S5 ↔ S1/S3 | **none measured** | no retard and no 026 signal at idle; 014's misfires sat on 3 and 4 until the VW leads and on 3 since (S3, *What 014 counts, by cylinder*; *this said "all four alike since" until 12/11*), and lead 4's end was the loosest (`refuted.md` C24) |
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
-| S12 ↔ S3 | **possible** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off (S12) |
+| S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; the owner reads the jerk as the driveline's play (S30) |
 | S3 on the road ↔ S17, S5 | **possible, one engine-speed band** (6/11) | 014's road episodes at 21–32 % load: 2000–2400 rpm about twice 1600–1800 and 2400–2600 (S17); the bus shows no stroke-to-stroke roughness peak there |
 | S17 ↔ S5 | **possible** (27/11, *reasoned*; with S14, the owner's guess) | on 26/11 4's excess over 1 in 026 stood out most at 2,000–2,700 rpm, S17's band of 15/10; one log, and S17's band is wide (*owner*, 27/11) |
 | S25 ↔ S1 | **weak, against** (*reasoned*) | the idle is calmer with the loads on, at a lower supply (H4); the supply feeds all four (S25) |
@@ -1164,7 +1185,8 @@ Each lists what it explains, what speaks against it, and the test that
 settles it. ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing.
 
 **The columns are the open symptoms that bear on the engine**: S1, S2, S3,
-S4, S5, S11, **S12** (reopened 10/11 night, the jerk at a crawl; since
+S4, S5, S11, **S12** (reopened 10/11 night, the jerk at a crawl, which
+left it for S30 on 2/12; since
 25/11 with S20, added 26/10, merged into it, each row keeping the
 stronger of its two marks), S14, S19; S21 (added 6/11, its column dropped when it
 closed 15/11, `refuted.md` D14); **S22** (added 9/11, closed
@@ -1197,7 +1219,8 @@ own store, its likeliest reading, is no hypothesis of the idle.
 decision*: the symptoms are what he sees or feels; its reading — the
 idle calmer with the new meter of 24/9 — is H23's reason for being, and
 its column went with it).
-Left out: **S26** (added 28/11, the squeal from the accessory drive:
+Left out: **S30** (added 2/12, the driveline's play: its cause is
+named in it, and no hypothesis here is of the driveline); **S26** (added 28/11, the squeal from the accessory drive:
 no hypothesis here is of the belt or its pulleys, so — everywhere; its
 link is to S25, in *How the symptoms relate*); **S28** (added 29/11, the
 oil leak at a hose by the sump: none of these hypotheses makes an
@@ -2039,29 +2062,6 @@ the advance in a 10 s window does not go with the common part in it
 only its row-to-row jitter leans that way (+0.45), as a governor
 answering would give too. Nothing for the regulation narrowing the
 margin; the order of spark and speed step is finer than VCDS reads.
-
-### H12. Driveline play read as misfires
-
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ~ | — | ✘ | ~ | ~ | ~ | — | ✔ | ✘ | — | — | — | — | — |
-
-**Against:** the MAF swap halved the dips; play repeats every 360°, the pairs
-1+4 and 2+3, while the dips sit on 3 and 4, 180° apart; the puffs come with
-the dips, and play makes no unburnt charge. **The clutch minutes** (12/10):
-pedal up no rougher than down — not the gearbox side (S16, closed 2/12, `refuted.md` D15). The crank
-pulley's damper fine by eye.
-
-*Until 27/10 evening S12 counted for this hypothesis; it turned out to be
-a sticking pedal (`refuted.md` D6).*
-
-**Kept open by the owner, 2/12** (*the owner*: "the car still jerks, but
-that really is the driveline's play"): **his reading of S12's jerk is
-now the driveline's play, not cylinder 3** — which fits what the bus
-measured on a load reversal (S12: the strokes half a stroke short four
-times as many after an overrun into a pull, on all four alike). As a
-cause of the idle's dips it stays against, as above; it stands for
-S12's jerk. Its *Where it stands* line read "H12 done" until 2/12.
 
 ### H13. Deposits after years of gentle driving — inlet valves, chambers, ring lands
 
@@ -3210,7 +3210,7 @@ drives, `19`–`50`; warm (oil 80 °C and over).*
     hopping (S12). A mixture thrown about by the probes or their wiring
     (H11, `refuted.md` C32; H21, the probes' wiring, until 26/11, `refuted.md` C31) would do that; so would an engine's ordinarily slower,
     more diluted burn at a light charge and the driveline's play at a
-    small torque (H0, H12). No healthy AQY's figure is here to set it
+    small torque (H0, S30). No healthy AQY's figure is here to set it
     against. **What would split them**: **this table read again after
     8e's sockets** (renewed 25–26/11 night), the before being
     `19`–`54`, beside 032's idle cell — **not read on 8ac** (26/11,
@@ -3823,7 +3823,7 @@ rose slightly; put back the same day (`refuted.md` D9).
   after; two or three full-throttle pulls once the oil is at 90 °C; no
   injector cut (`tools/cylscan.py` names the cylinders); **"konec"**
   into the chat ends it; a stop of about five minutes when Claude asks
-  for one; **"teď"** at once at a hard jerk at a crawl or the hopping
+  for one; **"teď"** at once at a hard jerk at a crawl (S30) or the hopping
   at a light pedal (S12: only the time lets a capture be read at that
   moment).
 - **The oil level about every 500 km** (6i; H18, S28): level ground, at

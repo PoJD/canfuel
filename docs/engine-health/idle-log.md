@@ -504,7 +504,7 @@ moving again: S6 reopened.
 From below nothing seen at the front joint or 3 and 4's pipes; the blanked
 boss behind the front probe is an old probe, leads cut. The exhaust test
 cold found nothing: H2 not refuted, a crack may open only hot. **The clutch
-makes no difference** (`open.md` H12). The hiss (S11) closed at the owner's
+makes no difference** (`open.md` S30, H12 until 2/12). The hiss (S11) closed at the owner's
 decision. A tick in neutral, cold, pedal up: S16, not pursued.
 
 **The idle speed** (`refuted.md` D9): two minutes at each stage, then back

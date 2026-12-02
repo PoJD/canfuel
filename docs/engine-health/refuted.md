@@ -2898,7 +2898,7 @@ brisk drive (*owner*, 12/11; *reasoned*, not measured).
 
 **Closed at the owner's decision, 2/12**: never pursued since 12/10, and
 shown not to touch the idle (the idle graded the same with the pedal up
-and down, `open.md` H12). **Heard again and taken further → it
+and down, `open.md` S30, H12 until 2/12). **Heard again and taken further → it
 reopens.** The entry as it stood in `open.md`:
 
 *Owner*, 12/10: a regular tick at a cold idle in neutral, **gone with the
