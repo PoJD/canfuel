@@ -157,6 +157,7 @@ and how it is being found — and has an end date.
 | **`docs/firmware/install.md`** | **from three clones to a working device — start here if you are building one** |
 | `docs/firmware/can-decoding.md` | signal table, the traps, verified values, and the answered and parked questions |
 | `docs/firmware/frames.md` | layout of frames 0x600–0x607, FuelNow, Range, torque, the diagnostic, engine-health, cylinder and drive frames |
+| `docs/firmware/torquesim/` | **Torque, Power and the pedal on the display, today against the proposed rule — simulations to play in the browser**: [a queue](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html); `tools/torquesim.py` makes them, `docs/firmware/ideas.md` has the proposal |
 | `docs/firmware/refuel-reset.md` | resetting the average on refuelling, and the tank audit |
 | `docs/firmware/timing.md` | what every part costs in cycles, and the margins |
 | `docs/firmware/optimisation.md` | **read before changing any loop or any arithmetic** — what was optimised, why, and what is deliberately left alone |

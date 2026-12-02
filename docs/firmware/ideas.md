@@ -92,6 +92,20 @@ Worth doing only if those questions are still open after the timing belt
   `mfd15/tri/S-AQY.TRI` in the same breath, with `test_txframes.c`'s
   offsets, the gate's tests in `test_compute.c` and the twin in
   `tools/replay.py`.
+  **The pedal as a sensor of its own** (*the owner*, 2/12/2026): 0x280
+  b5 as 0–100 % of its measured travel (35 at rest to the full-throttle
+  plateau 218 on this throttle body), whole percent at 10 Hz. Its first
+  step off rest is 6 %, so the shown value **crosses 0–6 % slowly**
+  (`--pedal-band-s`, 0.6 s) and above it follows at 400 %/s: no 0 ↔ 6
+  jump, at most about 0.9 s to 90 % on a full-throttle tip-in (*the
+  owner* accepts a second). It needs a byte: 0x601 repacked as Power
+  (whole kW, signed, one byte), Pedal, Torque (whole Nm, signed), Flow,
+  VddConv. **The simulations, to play in a browser**:
+  [a queue, `50`](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking,
+  `62`](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html) — `docs/firmware/torquesim/`, remade by
+  `python tools/torquesim.py test/fixtures/50_queue_drive_z1.txt --start 690
+  --out docs/firmware/torquesim/queue.html` (and `62` from 1140 s,
+  `drive.html`) whenever a knob moves.
 
 ## Proposed, needing a new board
 

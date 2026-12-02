@@ -85,7 +85,8 @@ def pedal_pct(b5: int) -> float:
     return min(max((b5 - PEDAL_REST) * 100.0 / (PEDAL_FULL - PEDAL_REST), 0.0), 100.0)
 
 DEFAULTS = dict(tau_up=0.4, tau_down=0.6, publish_ms=250, idle_lo=1000.0,
-                idle_hi=1400.0, hyst=0.7, negative=True, rest_ms=300)
+                idle_hi=1400.0, hyst=0.7, negative=True, rest_ms=300,
+                pedal_band=6.0, pedal_band_s=0.6, pedal_fast=400.0, pedal_ms=100)
 
 
 def drag_nm(rpm: float) -> float:
@@ -232,6 +233,65 @@ def proposed(seg, p):
     return out, filt
 
 
+# --- the pedal ------------------------------------------------------------
+
+def pedal_shown(seg, p):
+    """[(t, raw %, shown %)] every pedal_ms. The pedal's first step off rest
+    is 6 % (b5 35 -> 45-46), and a light foot on the edge flips it every
+    220 ms at the median (`50`); the owner wants no 0 <-> 6 jump (2/12). So
+    the shown value moves through the band 0..pedal_band slowly, crossing it
+    in pedal_band_s, and above it at pedal_fast %/s, which is all but
+    immediate: the band costs at most pedal_band_s of lag, a full-throttle
+    tip-in included."""
+    slow = p["pedal_band"] / max(p["pedal_band_s"], 1e-3)
+    y, prev_t, out = 0.0, None, []
+    next_pub = seg[0][0]
+    for t, _, _, _, ped, _, _ in seg:
+        x = pedal_pct(ped)
+        dt = 0.0 if prev_t is None else t - prev_t
+        prev_t = t
+        # Spend dt moving towards x, slowly inside the band, fast above it.
+        while dt > 1e-9 and abs(x - y) > 1e-9:
+            up = x > y
+            in_band = y < p["pedal_band"] - 1e-9 if up else y <= p["pedal_band"] + 1e-9
+            rate = slow if in_band else p["pedal_fast"]
+            edge = p["pedal_band"] if (in_band and up) or (not in_band and not up) else x
+            goal = min(x, edge) if up else max(x, edge)
+            need = abs(goal - y) / rate
+            if need <= dt:
+                y, dt = goal, dt - need
+            else:
+                y += (rate * dt) if up else -(rate * dt)
+                dt = 0.0
+        if t >= next_pub:
+            next_pub += p["pedal_ms"] / 1000.0
+            out.append((t, int(round(x)), int(round(y))))
+    return out
+
+
+def band_jumps(series, idx, band):
+    """Updates that cross the band in one step: from at most 1 % to the
+    band's top or more, or back."""
+    lo, hi = 1, band - 1
+    return sum(1 for a, b in zip(series, series[1:])
+               if (a[idx] <= lo and b[idx] >= hi) or (a[idx] >= hi and b[idx] <= lo))
+
+
+def lag_to(series, level):
+    """The longest time the shown value took to reach `level` % after the
+    raw value did, over every rise through it."""
+    worst, since = 0.0, None
+    for t, raw, shown in series:
+        if raw >= level and since is None and shown < level:
+            since = t
+        if since is not None and shown >= level:
+            worst = max(worst, t - since)
+            since = None
+        if raw < level:
+            since = None
+    return worst
+
+
 # --- figures --------------------------------------------------------------
 
 def changes_per_s(series, idx):
@@ -259,7 +319,7 @@ def jumps(series, idx, step):
     return sum(1 for a, b in zip(series, series[1:]) if abs(b[idx] - a[idx]) >= step)
 
 
-def summary(seg, td, pr):
+def summary(seg, td, pr, pd, p):
     span = seg[-1][0] - seg[0][0]
     lines = [f"{span:.0f} s, {len(seg)} samples of 0x280",
              f"{'':28}{'today':>10}{'proposed':>10}",
@@ -270,7 +330,9 @@ def summary(seg, td, pr):
              f"{'jumps of 5 kW or more':28}{jumps(td, 2, 5):>10}{jumps(pr, 2, 5):>10}",
              f"{'to/from zero, moving':28}{zero_flips_moving(td, seg, 1):>10}{zero_flips_moving(pr, seg, 1):>10}",
              f"{'torque min .. max, Nm':28}{min(r[1] for r in td):>5.0f}..{max(r[1] for r in td):<4.0f}"
-             f"{min(r[1] for r in pr):>5}..{max(r[1] for r in pr)}"]
+             f"{min(r[1] for r in pr):>5}..{max(r[1] for r in pr)}",
+             f"{'pedal: 0 <-> band in one step':28}{band_jumps(pd, 1, p['pedal_band']):>10}{band_jumps(pd, 2, p['pedal_band']):>10}",
+             f"{'pedal: lag to 90 %, s':28}{'0':>10}{lag_to(pd, 90):>10.2f}"]
     return "\n".join(lines)
 
 
@@ -285,7 +347,7 @@ def decimate(rows, step_s=0.05):
     return out
 
 
-def page(path, seg, td, pr, filt, p, text) -> str:
+def page(path, seg, td, pr, filt, pd, p, text) -> str:
     t0 = seg[0][0]
     raw = [[round(t - t0, 2), round(v, 1), int(br), rpm, round(pedal_pct(ped), 1),
             b7, round(drag_nm(rpm) / TORQUE_NM_PER_BIT, 1), int(cut)]
@@ -295,6 +357,7 @@ def page(path, seg, td, pr, filt, p, text) -> str:
         "raw": raw,
         "today": [[round(t - t0, 2), a, b] for t, a, b in td],
         "prop": [[round(t - t0, 2), a, b] for t, a, b in pr],
+        "pedal": [[round(t - t0, 2), a, b] for t, a, b in pd],
         "filt": [[round(t - t0, 2), round(y, 2)] for t, y in decimate(filt)],
         "params": p, "summary": text,
     }
@@ -328,7 +391,8 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:8px;paddin
 <section class="mfd">
  <div class="tile"><div class="k">Speed km/h</div><div class="v" id="vS">–</div></div>
  <div class="tile"><div class="k">RPM</div><div class="v" id="vR">–</div></div>
- <div class="tile"><div class="k">Pedal %</div><div class="v" id="vP">–</div></div>
+ <div class="tile today"><div class="k">Pedal % — raw</div><div class="v" id="vP">–</div></div>
+ <div class="tile prop"><div class="k">Pedal % — shown</div><div class="v" id="vP1">–</div></div>
  <div class="tile today"><div class="k">Torque Nm — today</div><div class="v" id="vT0">–</div></div>
  <div class="tile prop"><div class="k">Torque Nm — proposed</div><div class="v" id="vT1">–</div></div>
  <div class="tile today"><div class="k">Power kW — today</div><div class="v" id="vW0">–</div></div>
@@ -337,7 +401,7 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:8px;paddin
 <div class="ctl"><button id="play">▶ Play</button>
 <select id="rate"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select>
 <input type="range" id="pos" min="0" max="1000" value="0"><span id="tm" class="mut"></span></div>
-<div class="lg mut"><span><i style="background:var(--b)"></i>today (as sent, 10/s, tenths)</span><span><i style="background:var(--a)"></i>proposed (as shown)</span><span><i style="background:var(--d)"></i>proposed, filtered</span><span><i style="background:var(--c)"></i>speed / rpm / pedal</span><span><i style="background:var(--z)"></i>brake, fuel cut (shaded)</span></div>
+<div class="lg mut"><span><i style="background:var(--b)"></i>today (as sent; the pedal raw)</span><span><i style="background:var(--a)"></i>proposed (as shown)</span><span><i style="background:var(--d)"></i>proposed, filtered</span><span><i style="background:var(--c)"></i>speed / rpm / b7</span><span><i style="background:var(--z)"></i>brake, fuel cut (shaded)</span></div>
 <canvas id="cv"></canvas>
 <pre id="sum"></pre>
 <p class="mut">Click or drag on the traces to move the cursor. The engine-braking figure is the ECU's b7 under the drag line; the real braking torque of a closed throttle is likely larger and has not been measured.</p>
@@ -346,14 +410,14 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:8px;paddin
 const D=/*DATA*/;
 const $=id=>document.getElementById(id);
 const raw=D.raw, T=raw[raw.length-1][0];
-$('sub').textContent=`${D.name}, from ${D.start} s, ${Math.round(T)} s · proposed: tau ${D.params.tau_up}/${D.params.tau_down} s, every ${D.params.publish_ms} ms, idle fade ${D.params.idle_lo}–${D.params.idle_hi} rpm, hysteresis ${D.params.hyst}, pedal rest after ${D.params.rest_ms} ms, negative ${D.params.negative}`;
+$('sub').textContent=`${D.name}, from ${D.start} s, ${Math.round(T)} s · proposed: tau ${D.params.tau_up}/${D.params.tau_down} s, every ${D.params.publish_ms} ms, idle fade ${D.params.idle_lo}–${D.params.idle_hi} rpm, hysteresis ${D.params.hyst}, pedal rest after ${D.params.rest_ms} ms; pedal band 0–${D.params.pedal_band} % in ${D.params.pedal_band_s} s, then ${D.params.pedal_fast} %/s; negative ${D.params.negative}`;
 $('sum').textContent=D.summary;
 function at(arr,t){let lo=0,hi=arr.length-1;if(t<arr[0][0])return null;while(lo<hi){const m=(lo+hi+1)>>1;if(arr[m][0]<=t)lo=m;else hi=m-1}return arr[lo]}
 const cv=$('cv'),cx=cv.getContext('2d');
 const panes=[
  {h:90,lab:'speed km/h',lines:[{a:raw,i:1,c:'--c'}],shade:true},
  {h:80,lab:'rpm',lines:[{a:raw,i:3,c:'--c'}]},
- {h:70,lab:'pedal %',lines:[{a:raw,i:4,c:'--c'}]},
+ {h:90,lab:'pedal % (raw · shown)',lines:[{a:D.pedal,i:1,c:'--b',step:true},{a:D.pedal,i:2,c:'--a',step:true}]},
  {h:90,lab:'b7 · drag line',lines:[{a:raw,i:5,c:'--c'},{a:raw,i:6,c:'--z'}]},
  {h:150,lab:'Torque Nm',lines:[{a:D.today,i:1,c:'--b',step:true},{a:D.filt,i:1,c:'--d'},{a:D.prop,i:1,c:'--a',step:true}],zero:true},
  {h:120,lab:'Power kW',lines:[{a:D.today,i:2,c:'--b',step:true},{a:D.prop,i:2,c:'--a',step:true}],zero:true},
@@ -372,7 +436,7 @@ function draw(){cx.clearRect(0,0,W,H);let y0=0;cx.font='11px system-ui';
   cx.textAlign='left';cx.fillText(p.lab,L+4,y0+12);y0+=p.h+G}
  cx.strokeStyle=css('--fg');cx.lineWidth=1;cx.beginPath();cx.moveTo(X(cur),0);cx.lineTo(X(cur),H);cx.stroke();show()}
 function show(){const r=at(raw,cur)||raw[0],a=at(D.today,cur),b=at(D.prop,cur);
- $('vS').textContent=r[1].toFixed(0);$('vR').textContent=r[3];$('vP').textContent=r[4].toFixed(0);
+ $('vS').textContent=r[1].toFixed(0);$('vR').textContent=r[3];const pp=at(D.pedal,cur);$('vP').textContent=pp?pp[1]:'–';$('vP1').textContent=pp?pp[2]:'–';
  $('vT0').textContent=a?a[1].toFixed(1):'–';$('vW0').textContent=a?a[2].toFixed(1):'–';
  $('vT1').textContent=b?b[1]:'–';$('vW1').textContent=b?b[2]:'–';
  $('tm').textContent=cur.toFixed(1)+' s';$('pos').value=Math.round(cur/T*1000)}
@@ -402,6 +466,10 @@ def main(argv=None) -> int:
     ap.add_argument("--idle-hi", type=float, default=DEFAULTS["idle_hi"], help="rpm, pedal at rest: full above")
     ap.add_argument("--hyst", type=float, default=DEFAULTS["hyst"], help="Nm / kW the value must leave the shown one by")
     ap.add_argument("--rest-ms", type=float, default=DEFAULTS["rest_ms"], help="ms the pedal must stay at rest to count")
+    ap.add_argument("--pedal-band", type=float, default=DEFAULTS["pedal_band"], help="%%, the band crossed slowly")
+    ap.add_argument("--pedal-band-s", type=float, default=DEFAULTS["pedal_band_s"], help="s to cross it")
+    ap.add_argument("--pedal-fast", type=float, default=DEFAULTS["pedal_fast"], help="%%/s above it")
+    ap.add_argument("--pedal-ms", type=int, default=DEFAULTS["pedal_ms"], help="the pedal's publish period")
     ap.add_argument("--no-negative", dest="negative", action="store_false", help="no engine braking: clamp at zero")
     a = ap.parse_args(argv)
 
@@ -412,16 +480,18 @@ def main(argv=None) -> int:
         raise SystemExit("the window holds too little of 0x280")
     p = dict(tau_up=a.tau_up, tau_down=a.tau_down, publish_ms=a.publish_ms,
              idle_lo=a.idle_lo, idle_hi=a.idle_hi, hyst=a.hyst, negative=a.negative,
-             rest_ms=a.rest_ms)
+             rest_ms=a.rest_ms, pedal_band=a.pedal_band, pedal_band_s=a.pedal_band_s,
+             pedal_fast=a.pedal_fast, pedal_ms=a.pedal_ms)
     td = today(seg)
     pr, filt = proposed(seg, p)
-    text = summary(seg, td, pr)
+    pd = pedal_shown(seg, p)
+    text = summary(seg, td, pr, pd, p)
     if a.summary or not a.out:
         print(f"{os.path.basename(a.file)} from {start:.0f} s")
         print(text)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as fh:
-            fh.write(page(a.file, seg, td, pr, filt, p, text))
+            fh.write(page(a.file, seg, td, pr, filt, pd, p, text))
         print(f"wrote {a.out}")
     return 0
 
