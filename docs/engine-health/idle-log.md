@@ -2703,9 +2703,13 @@ yet held (`plan.md` 8f).
   - *not known:* 032 (no VCDS); what the swell's depth and the stop's
     rough start owed to the day's cold or the drive before it.
 
-0x607 at the power-up showed 255 / 0.0 / not known: a record of a drive
-with warm idle too short to grade, not the 30/11 drive home — which
-drive, not known (the MFD was out for `60`–`62`). The rough start that
+0x607 at the power-up showed 255 / 0.0 / not known: most likely the
+30/11 drive home (half a minute of warm idle), as the EEPROM kept it —
+`hist_save()` writes a drive's first record at its first second of warm
+idle, before the grade has converged, and the next only five minutes
+later, so a drive with less warm idle than that leaves its first second
+(`src/config.h`, 0x606; the station drive of 30/11 the same). The
+captured drives between, the MFD and the converter out, cannot touch it. The rough start that
 settles is S1's (*After high revs, and the rough start of a warm stop*),
 not a new symptom. One display drive after 8ae against two before it
 with five minutes of warm idle (`displaylog.py compare`): nothing to
