@@ -117,6 +117,24 @@ typedef struct {
     uint8_t  weak_cyl;
 } hist_record_t;
 
+/* Torque, Power and the pedal as 0x601 carries them (config.h, the gate of
+ * 2/12/2026). Stepped on every 0x280 by compute_on_engine(); none of it is
+ * persisted. tools/torquesim.py mirrors it exactly. */
+typedef struct {
+    int32_t  y_cnm;             /* the filtered torque, 0.01 Nm, signed       */
+    int32_t  shown_cnm;         /* shown_nm x 100, for the hysteresis         */
+    int16_t  shown_d;           /* shown_kw x 10, the same                    */
+    int16_t  shown_nm;          /* whole Nm, what goes on the wire            */
+    int16_t  shown_kw;          /* whole kW                                   */
+    uint16_t pedal_cp;          /* the pedal shown, 0.01 %                    */
+    uint32_t prev_ms;           /* the previous 0x280                         */
+    uint32_t rest_ms;           /* the pedal at rest since                    */
+    uint32_t pub_ms;            /* the last publication                       */
+    bool     have_prev;
+    bool     resting;           /* rest_ms means something                    */
+    bool     have_pub;
+} torque_t;
+
 typedef struct {
     /* --- the trip accumulators, cleared on refuelling and persisted ----- */
     uint32_t total_ul;          /* microlitres since the last reset         */
@@ -180,6 +198,7 @@ typedef struct {
 
     /* --- engine health, for 0x604 --------------------------------------- */
     health_t health;
+    torque_t tq;
 } compute_t;
 
 /* Empty accumulators, nothing known yet. */
@@ -257,15 +276,21 @@ uint16_t compute_range_km(const compute_t *c);
 uint32_t compute_trip_ml(const compute_t *c);       /* 0.001 l             */
 uint32_t compute_trip_m(const compute_t *c);        /* metres              */
 
-/* These two only need the bus state, so they carry no accumulator.
+/* Torque, Power and the pedal (config.h, the gate of 2/12/2026).
  *
- * Power takes the torque the caller has already computed rather than computing
- * it again. It is the same number both times, and txframes_gather transmits
- * both, so working it out twice cost 1,042 cycles -- 11 % of the slot the
- * gather runs in --
- * for nothing. Passing zero is not a way to disable it: the gates live in
- * compute_torque_d(), and a zero torque is exactly what makes power zero. */
-uint16_t compute_torque_d(const decode_state_t *st);  /* 0.1 Nm, net       */
+ * compute_torque_target_cnm() is the instantaneous figure the filter is
+ * driven towards: the net torque, signed, with the pedal at rest only its
+ * negative part, faded out towards idle; zero standing or cranking, where
+ * compute_torque_hard_zero() also says the filter is cleared. Public so the
+ * tests can hold the rule state by state. The three getters are what 0x601
+ * carries: whole Nm and kW, signed, published at most every
+ * TORQUE_PUBLISH_MS, and the pedal shown, 0-100 %. */
+bool     compute_torque_hard_zero(const decode_state_t *st);
+int32_t  compute_torque_target_cnm(const decode_state_t *st, bool pedal_at_rest);
+uint16_t compute_pedal_raw_cp(uint8_t b5);          /* 0.01 %, unfiltered */
+int16_t  compute_torque_nm(const compute_t *c);
+int16_t  compute_power_kw(const compute_t *c);
+uint8_t  compute_pedal_pct(const compute_t *c);
 
 /* Apply TORQUE_TRIM_PCT, carried as 1/256, to a scaled value. Public only so
  * that a test can drive it with trims this build was not compiled with: the
@@ -274,7 +299,5 @@ uint16_t compute_torque_d(const decode_state_t *st);  /* 0.1 Nm, net       */
  * wrapping, which only a trim past -100 % could ask for and the range check in
  * config.h already refuses. */
 uint32_t compute_trim_apply(uint32_t value, int16_t trim_q8);
-uint16_t compute_power_d(const decode_state_t *st,
-                         uint16_t torque_d);          /* 0.1 kW            */
 
 #endif /* COMPUTE_H */

@@ -622,59 +622,203 @@ uint32_t compute_trip_m(const compute_t *c)
     return div_const(c->total_mm, DIVC_1000);
 }
 
-uint16_t compute_torque_d(const decode_state_t *st)
+bool compute_torque_hard_zero(const decode_state_t *st)
+{
+    /* Cranking is not running, and b7 is not torque while the starter turns
+     * the engine -- see TORQUE_MIN_RPM. This also covers the engine being off,
+     * where rpm is zero. A standing car is a hard zero whatever the pedal does
+     * (config.h, the gate): in neutral the crank drives nothing. */
+    return decode_rpm(st) < TORQUE_MIN_RPM || st->speed_mmh <= STANDSTILL_MMH;
+}
+
+static uint32_t mag_s32(int32_t v)
+{
+    return (v < 0) ? (uint32_t)(-v) : (uint32_t)v;
+}
+
+static int32_t signed_as(int32_t sign_of, uint32_t mag)
+{
+    return (sign_of < 0) ? -(int32_t)mag : (int32_t)mag;
+}
+
+int32_t compute_torque_target_cnm(const decode_state_t *st, bool pedal_at_rest)
 {
     /* Drag torque -- friction, pumping, alternator -- is not constant; it
      * rises with engine speed and is modelled linearly. The four calibration
      * points come out of the warm free-revving holds, see config.h. */
     uint32_t rpm = decode_rpm(st);
-    uint32_t drag_cnm;
-    uint32_t net_cnm;
+    uint32_t drag_cnm, mag, w;
+    int32_t net;
 
-    /* Cranking is not running, and b7 is not torque while the starter turns
-     * the engine -- see TORQUE_MIN_RPM. This also covers the engine being off,
-     * where rpm is zero. */
-    if (rpm < TORQUE_MIN_RPM) {
+    if (compute_torque_hard_zero(st)) {
         return 0;
     }
 
-    /* TORQUE AND POWER ARE SHOWN ONLY WHILE THE CAR IS MOVING AND THE DRIVER
-     * IS ASKING FOR TORQUE. THIS RULE IS FIXED AND IS NOT TO BE RELAXED,
-     * WHATEVER A FUTURE DRAG REFIT SAYS.
-     *
-     * IT IS AN OR AND NOT AN AND, and the difference is two states the car is
-     * not in: revving in neutral at a standstill, and the last few seconds of
-     * every roll to a stop, where the idle governor lifts b7 back above the
-     * drag line while the pedal never moves. Both are the same fault -- the
-     * drag line is systematically low at idle, because no straight line in rpm
-     * passes through both idle and the free-revving holds -- so idle is
-     * asserted here rather than fitted, for every state the engine idles in.
-     * config.h holds the two thresholds, the measurement behind each, the
-     * worked stop, and what the rule costs on a pull-away. */
-    if (st->speed_mmh <= STANDSTILL_MMH || st->throttle <= THROTTLE_REST) {
-        return 0;
-    }
-
-    /* A shift of 16 is three byte moves and no loop at all, which is why the
-     * slope is scaled by 2**16 rather than by 10,000. rpm is under 16384, so
-     * the product cannot leave 32 bits. */
-    drag_cnm = (uint32_t)DRAG_TORQUE_BASE_CNM +
-               (mul_u32_u16(rpm, (uint16_t)DRAG_TORQUE_SLOPE_Q16) >> 16);
-
-    if (st->torque_ind_cnm <= drag_cnm) {
-        return 0;               /* on the overrun the engine is being driven */
-    }
-    net_cnm = st->torque_ind_cnm - drag_cnm;
+    /* A shift of 16 is byte moves and no loop at all, which is why the
+     * slope is scaled by 2**16 rather than by 10,000 -- but only when the
+     * product sits in a variable first: shifted straight off the call's
+     * return, XC8 v4.00 emits a sixteen-step rotate loop (the listing, until
+     * 2/12/2026). rpm is under 16384, so the product cannot leave 32 bits. */
+    drag_cnm = mul_u32_u16(rpm, (uint16_t)DRAG_TORQUE_SLOPE_Q16);
+    drag_cnm = (uint32_t)DRAG_TORQUE_BASE_CNM + (drag_cnm >> 16);
+    net = (int32_t)st->torque_ind_cnm - (int32_t)drag_cnm;
 
     /* The owner's own gain, zero unless somebody set it -- config.h argues
-     * why it exists and why it is a fixed constant rather than a live
-     * correction factor. It goes on NET torque, where a dynamometer measures,
-     * and power inherits it because compute_power_d() is handed this result.
-     * It is applied before the division to tenths so the trim keeps the
-     * hundredth the drag subtraction was carried in. */
-    net_cnm = compute_trim_apply(net_cnm, TORQUE_TRIM_Q8);
+     * why it exists. On the magnitude, so engine braking scales with it. */
+    mag = compute_trim_apply(mag_s32(net), TORQUE_TRIM_Q8);
 
-    return clamp_u16(div_const_round(net_cnm, 5u, DIVC_10), 0xFFFFu);
+    if (!pedal_at_rest) {
+        return signed_as(net, mag);
+    }
+    /* The pedal at rest: engine braking only, faded out towards idle, where
+     * the governor lifts b7 above the drag line with nobody asking. */
+    if (net >= 0 || rpm <= TORQUE_IDLE_LO_RPM) {
+        return 0;
+    }
+    if (rpm >= TORQUE_IDLE_LO_RPM + TORQUE_IDLE_FADE_RPM) {
+        return -(int32_t)mag;
+    }
+    w = (uint32_t)((uint16_t)(rpm - TORQUE_IDLE_LO_RPM) * (uint16_t)TORQUE_IDLE_FADE_Q8) >> 8;
+    return -(int32_t)(mul_u32_u16(mag, (uint16_t)w) >> 8);
+}
+
+uint16_t compute_pedal_raw_cp(uint8_t b5)
+{
+    if (b5 <= PEDAL_RAW_REST) {
+        return 0u;
+    }
+    if (b5 >= PEDAL_RAW_FULL) {
+        return (uint16_t)PEDAL_FULL_CP;
+    }
+    return (uint16_t)(mul_u32_u16((uint32_t)(b5 - PEDAL_RAW_REST),
+                                  (uint16_t)PEDAL_SCALE_Q8) >> 8);
+}
+
+/* The pedal shown: slowly through the band 0..PEDAL_BAND_CP, fast above it,
+ * one regime per frame (config.h, the pedal). dt is at most
+ * TORQUE_DT_MAX_MS, so every step fits a uint16. */
+static void pedal_step(torque_t *t, uint16_t x, uint16_t dt)
+{
+    uint16_t y = t->pedal_cp;
+    uint16_t lim, step;
+
+    if (x > y) {
+        if (y < (uint16_t)PEDAL_BAND_CP) {
+            lim = (x < (uint16_t)PEDAL_BAND_CP) ? x : (uint16_t)PEDAL_BAND_CP;
+            step = (uint16_t)(dt * PEDAL_SLOW_CP_PER_MS);
+        } else {
+            lim = x;
+            step = (uint16_t)(dt * PEDAL_FAST_CP_PER_MS);
+        }
+        y = (lim - y > step) ? (uint16_t)(y + step) : lim;
+    } else if (x < y) {
+        if (y > (uint16_t)PEDAL_BAND_CP) {
+            lim = (x > (uint16_t)PEDAL_BAND_CP) ? x : (uint16_t)PEDAL_BAND_CP;
+            step = (uint16_t)(dt * PEDAL_FAST_CP_PER_MS);
+        } else {
+            lim = x;
+            step = (uint16_t)(dt * PEDAL_SLOW_CP_PER_MS);
+        }
+        y = (y - lim > step) ? (uint16_t)(y - step) : lim;
+    }
+    t->pedal_cp = y;
+}
+
+/* One 0x280: the pedal, the filter, and every TORQUE_PUBLISH_MS what 0x601
+ * shows. No loop and no division but the two constant ones. */
+static void torque_step(torque_t *t, const decode_state_t *st, uint32_t now_ms)
+{
+    uint32_t dt = 0u;
+    uint32_t d_mag, step, p_d;
+    int32_t d;
+    bool at_rest, hard;
+
+    if (t->have_prev) {
+        dt = elapsed(now_ms, t->prev_ms);
+        if (dt > TORQUE_DT_MAX_MS) {
+            dt = TORQUE_DT_MAX_MS;
+        }
+    }
+    t->prev_ms = now_ms;
+    t->have_prev = true;
+
+    pedal_step(t, compute_pedal_raw_cp(st->throttle), (uint16_t)dt);
+
+    /* The pedal at rest counts once it has stayed there PEDAL_REST_MS. */
+    if (st->throttle > THROTTLE_REST) {
+        t->resting = false;
+    } else if (!t->resting) {
+        t->resting = true;
+        t->rest_ms = now_ms;
+    }
+    at_rest = t->resting && elapsed(now_ms, t->rest_ms) >= PEDAL_REST_MS;
+
+    hard = compute_torque_hard_zero(st);
+    if (hard) {
+        t->y_cnm = 0;
+    } else {
+        d = compute_torque_target_cnm(st, at_rest) - t->y_cnm;
+        d_mag = mag_s32(d);
+        /* |d| is under 2**16 (b7 at most 27,030 cNm, the drag under 6,000)
+         * and the factor under 2**16 (config.h checks it), so the product
+         * fits 32 bits. The step is rounded UP: truncated, it would stall
+         * wherever |d| * factor < 2**16, up to 0.4 Nm short of a held
+         * target, and the display would read one under it for good. The
+         * factor is below 2**16, so the rounded step never passes d. */
+        step = (mul_u32_u16(d_mag, (uint16_t)((uint16_t)dt *
+                   (uint16_t)((d > 0) ? TORQUE_ALPHA_UP_Q16 : TORQUE_ALPHA_DOWN_Q16)))
+                + 0xFFFFu) >> 16;
+        t->y_cnm += signed_as(d, step);
+    }
+
+    /* Publish on a TORQUE_PUBLISH_MS grid; a gap longer than two periods
+     * starts the grid again rather than catching up. */
+    if (t->have_pub && elapsed(now_ms, t->pub_ms) < TORQUE_PUBLISH_MS) {
+        return;
+    }
+    if (t->have_pub && elapsed(now_ms, t->pub_ms) < 2u * TORQUE_PUBLISH_MS) {
+        t->pub_ms += TORQUE_PUBLISH_MS;
+    } else {
+        t->pub_ms = now_ms;
+    }
+    t->have_pub = true;
+
+    if (hard) {
+        t->shown_nm = 0;
+        t->shown_cnm = 0;
+        t->shown_kw = 0;
+        t->shown_d = 0;
+        return;
+    }
+    if (mag_s32(t->y_cnm - t->shown_cnm) >= TORQUE_HYST_CNM) {
+        uint32_t nm = div_const_round(mag_s32(t->y_cnm), 50u, DIVC_100);
+        t->shown_nm = (int16_t)signed_as(t->y_cnm, nm);
+        t->shown_cnm = signed_as(t->y_cnm, mul_u32_u16(nm, 100u));
+    }
+    /* power_d [0.1 kW] = torque_cnm * rpm / 95500; |y| * rpm < 2**30 as
+     * divconst.py requires (the trim's ceiling included). */
+    p_d = div_const_round(mul_u32_u16(mag_s32(t->y_cnm), (uint16_t)decode_rpm(st)),
+                          POWER_DIVISOR / 2u, DIVC_95500);
+    if (mag_s32(signed_as(t->y_cnm, p_d) - (int32_t)t->shown_d) >= POWER_HYST_D) {
+        uint32_t kw = div_const_round(p_d, 5u, DIVC_10);
+        t->shown_kw = (int16_t)signed_as(t->y_cnm, kw);
+        t->shown_d = (int16_t)signed_as(t->y_cnm, mul_u32_u16(kw, 10u));
+    }
+}
+
+int16_t compute_torque_nm(const compute_t *c)
+{
+    return c->tq.shown_nm;
+}
+
+int16_t compute_power_kw(const compute_t *c)
+{
+    return c->tq.shown_kw;
+}
+
+uint8_t compute_pedal_pct(const compute_t *c)
+{
+    return (uint8_t)div_const_round(c->tq.pedal_cp, 50u, DIVC_100);
 }
 
 uint32_t compute_trim_apply(uint32_t value, int16_t trim_q8)
@@ -695,25 +839,6 @@ uint32_t compute_trim_apply(uint32_t value, int16_t trim_q8)
 
     delta = mul_u32_u16(value, (uint16_t)(-trim_q8)) >> 8;
     return (delta >= value) ? 0u : value - delta;
-}
-
-uint16_t compute_power_d(const decode_state_t *st, uint16_t torque_d)
-{
-    /* power [kW] = torque [Nm] * rpm / 9550, rearranged for the scaled units.
-     * The MFD15 cannot do this itself -- math channels only exist on the
-     * MFD28 and MFD32.
-     *
-     * The torque comes in from the caller because it is transmitted as well,
-     * so computing it here too was 1,042 cycles of the gather slot spent
-     * getting the same answer a second time. Every gate -- cranking, idle,
-     * overrun -- is inside compute_torque_d(), and each of them returns zero,
-     * which is exactly what makes this return zero. */
-    uint32_t rpm = decode_rpm(st);
-    /* rpm comes from a uint16 quarter-count shifted down by two, so it is
-     * under 16384 and fits the uint16 mul_u32_u16 takes. */
-    return clamp_u16(div_const_round(mul_u32_u16(mul_u32_u16(torque_d, 10u),
-                                                 (uint16_t)rpm),
-                                     POWER_DIVISOR / 2u, DIVC_95500), 0xFFFFu);
 }
 
 /* --- engine health, 0x604 ----------------------------------------------- */
@@ -997,8 +1122,9 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
     uint32_t baseline;
     bool     settled;
 
-    /* The gate: standing, pedal released, engine turning. The same two
-     * thresholds as the torque rule, as a strict complement of it. Leaving it
+    /* The gate: standing, pedal released, engine turning -- STANDSTILL_MMH
+     * as in the torque rule's hard zero, THROTTLE_REST as in its pedal at
+     * rest. Leaving it
      * forgets the baseline and the settle clock, but NOT the grade: the grade
      * belongs to the start, and a drive between two idles is part of one. */
     if (st->speed_mmh > STANDSTILL_MMH || st->throttle > THROTTLE_REST ||
@@ -1180,6 +1306,7 @@ void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms)
      * braces rather than a fix. */
     start_watch(&c->health, st, now_ms);
     idle_grade(&c->health, st, now_ms);
+    torque_step(&c->tq, st, now_ms);
 }
 
 uint8_t compute_idle_rough(const compute_t *c)

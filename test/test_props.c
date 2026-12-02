@@ -121,7 +121,9 @@ static void test_no_state_can_break_a_getter(void)
         (void)compute_range_km(&c);
         (void)compute_trip_ml(&c);
         (void)compute_trip_m(&c);
-        (void)compute_power_d(&st, compute_torque_d(&st));
+        (void)compute_torque_target_cnm(&st, false);
+        (void)compute_torque_target_cnm(&st, true);
+        compute_on_engine(&c, &st, c.last_data_ms);
 
         /* And the whole gather, which is what main.c actually calls. */
         txframes_gather(&v, &c, &st, 503, c.last_data_ms);
@@ -395,8 +397,9 @@ static void test_an_empty_core_is_all_zeroes(void)
     TT_EQ(v.fuel_avg_d, 0);
     TT_EQ(v.fuel_tank_d, 0);
     TT_EQ(v.range_km, 0);
-    TT_EQ(v.power_d, 0);
-    TT_EQ(v.torque_d, 0);
+    TT_EQ(v.power_kw, 0);
+    TT_EQ(v.torque_nm, 0);
+    TT_EQ(v.pedal_pct, 0);
     TT_EQ(v.flow_c, 0);
     TT_EQ(v.trip_ml, 0);
     TT_EQ(v.trip_m, 0);

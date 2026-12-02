@@ -82,7 +82,10 @@ threshold the device carries had to be dug out of the git log
 `git log <the last row's commit>.. -- src mplab/Makefile`; anything it lists
 is in no converter yet. Not flashed since 22/11 (*the owner*, 2/12: at some
 later flash): the drive record written only after a minute of warm idle with
-a grade (`HIST_MIN_IDLE_S`, `frames.md` 0x606).
+a grade (`HIST_MIN_IDLE_S`, `frames.md` 0x606); the torque rule of 2/12/2026
+and 0x601's new layout with the pedal (`frames.md`, *0x601*) — **flashed
+together with `mfd15/tri/S-AQY.TRI` of the same day, never one without the
+other**: the old TRI reads the new 0x601 as nonsense.
 
 The oil scale moved to `raw − 60` in `decode.c` on 15/10 with no flash of
 its own; the display reads oil off 0x420 itself.

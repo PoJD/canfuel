@@ -628,7 +628,7 @@ any of these goes over its ceiling:
 
 | Budget | Now | Ceiling |
 |---|---|---|
-| one received frame, decoded and accumulated | 1.35 ms | 1.5 ms |
+| one received frame, decoded and accumulated | 2.55 ms | 3.6 ms |
 | `compute_tick`, worst case | 0.64 ms | 1.0 ms |
 | slot 0: the A/D, the gather and 0x600 | 2.40 ms | 3.6 ms |
 | slot 1: 0x601 | 0.19 ms | 0.5 ms |
@@ -655,6 +655,19 @@ in slots 14 and 26, once a second. **The drive record's EEPROM write** is
 nine bytes at 4 ms typical (DS39977C D122), 36 ms of blocked receive, at most
 once in five minutes, in slot 26, which sends nothing: the trip record's
 argument, a quarter shorter and fifteen times rarer.
+
+**The torque rule of 2/12/2026 raised the receive ceiling from 1.5 to
+3.6 ms, and that is intended.** Its filter has to see every 0x280 — the
+filter's step is the time since the last one — so `torque_step()` sits in the
+receive path, and the tool counts all of it on every frame: the pedal, the
+target with every arm, the filter, **and the publish**, which runs once in 250
+ms (`TORQUE_PUBLISH_MS`), one 0x280 in 25, and carries the three constant
+divisions (Nm, the power, kW). The frames that do publish are moving-car
+frames, on which the idle grade and the start watch, the other two large
+pieces of the same path, return at their gates; so the figure is an upper
+bound twice over. Against the FIFO it is still small: 2.55 ms is under one
+frame of traffic at 357 a second, and eight buffers hold 22 ms. The ceiling
+follows the rule below, about 1.4x over the count.
 
 **The ceilings sit about 1.5x above what the code costs today**, and they have
 come down as the algorithms underneath them got cheaper: 1.4 -> 1.0, 1.7 -> 1.0

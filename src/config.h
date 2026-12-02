@@ -1030,8 +1030,8 @@
  * of reach and this is a constant somebody sets once, knowingly.
  *
  * APPLIED TO NET TORQUE, after the drag line is subtracted, which is where a
- * dynamometer measures. Power follows it because compute_power_d() is handed
- * the trimmed torque; nothing else moves, and in particular the FUEL figures
+ * dynamometer measures. Power follows it because it is worked out from the
+ * trimmed torque (compute.c, torque_step()); nothing else moves, and in particular the FUEL figures
  * are untouched -- this is not a fuel trim and must never become one.
  *
  * GRANULARITY IS 0.39 %, and that is deliberate rather than a limitation. The
@@ -1128,19 +1128,33 @@ changing instead."
 #define DRAG_TORQUE_SLOPE_Q16   45252l      /* 0.6905 cNm per rpm, x 2**16  */
 
 #if DRAG_TORQUE_SLOPE_Q16 > 65535
-#error "DRAG_TORQUE_SLOPE_Q16 no longer fits the uint16 compute_torque_d() multiplies by. Rescale the fixed point rather than widening the product."
+#error "DRAG_TORQUE_SLOPE_Q16 no longer fits the uint16 compute_torque_target_cnm() multiplies by. Rescale the fixed point rather than widening the product."
 #endif
 
-/* THE DRIVING GATE. Torque and power are displayed only while the car is
- * MOVING and the driver is ASKING FOR TORQUE. Standing still shows zero
- * whatever the pedal is doing, and a released pedal shows zero whatever the
- * speed is. This is A FIXED REQUIREMENT, NOT A CALIBRATION: it holds on cold
- * oil and on hot, at any idle speed the ECU chooses, and it is not to be
- * relaxed or made conditional by any future refit of the drag line.
- * test_compute.c asserts both halves directly and test_txframes.c asserts
- * them on the assembled frame.
+/* THE DRIVING GATE, AS THE OWNER SET IT ON 2/12/2026 (it replaced the rule of
+ * 15/10, below, which he found too sharp in a queue: the figure flipped
+ * between zero and a value every time a light foot crossed the pedal's rest).
  *
- * IT USED TO BE AN AND AND IT IS NOW AN OR, and that is the whole change.
+ *   STANDING OR CRANKING: a HARD ZERO, the filter cleared -- as before.
+ *   MOVING, THE PEDAL PRESSED: the net torque, b7 less the drag line, SIGNED.
+ *   MOVING, THE PEDAL AT REST (debounced, PEDAL_REST_MS): only the NEGATIVE
+ *     part -- engine braking -- faded out between TORQUE_IDLE_LO_RPM and
+ *     TORQUE_IDLE_LO_RPM + TORQUE_IDLE_FADE_RPM, so the idle governor's lift
+ *     (the roll to a stop below) never shows and nothing jumps at the fade.
+ *   Then a first-order filter (TORQUE_TAU_UP_MS rising, TORQUE_TAU_DOWN_MS
+ *   falling), published every TORQUE_PUBLISH_MS in whole Nm and kW, moved
+ *   only when the filtered value leaves the shown one by a hysteresis.
+ *
+ * Tuned in simulation, tools/torquesim.py, on `50`'s queue and `62`'s drive
+ * (docs/firmware/torquesim/); the owner's decision on every number. The
+ * engine braking shown is the ECU's own b7 under the drag line (-8 to -13 Nm
+ * at 2,000-3,000 rpm with the fuel cut, `50`), not a measured braking torque.
+ * The two halves of the old rule below still hold where they matter: a
+ * standing car is a hard zero, and a released pedal never shows a positive
+ * figure. test_compute.c and test_torque.c hold the rule.
+ *
+ * THE RULE OF 15/10/2026, kept for its measurements. IT USED TO BE AN AND AND
+ * BECAME AN OR, and that was the whole change.
  * Gating on "standing AND released" left two states on the display that the
  * car is not in:
  *
@@ -1233,6 +1247,84 @@ changing instead."
  * 500 is clear of anything the running engine does. A DECISION -- no datasheet
  * says where cranking ends. */
 #define TORQUE_MIN_RPM          500u
+
+/* THE DISPLAY RULE OF 2/12/2026 (the gate above). Every number the owner's,
+ * tuned in tools/torquesim.py; none is a measurement of the car.
+ *
+ * TORQUE_IDLE_LO_RPM, TORQUE_IDLE_FADE_RPM: with the pedal at rest the engine
+ * braking shows in full above 1,400 rpm and fades to nothing at 1,000. Idle
+ * is 780-830 rpm warm and up to 1,310 cold standing (06_trip_reset), but a
+ * cold idle is standing and the hard zero covers it; the roll to a stop
+ * reaches the governor below 900 rpm (17). The fade is a multiplication:
+ * w = (rpm - LO) x TORQUE_IDLE_FADE_Q8 >> 8 is 0..256, 256/400 = 0.64 and
+ * 164/256 = 0.6406 -- 256 is reached 0.6 rpm early.
+ *
+ * TORQUE_TAU_*_MS: the filter's time constants. A step of the filter is
+ * y += (x - y) x dt / tau, with dt / tau as dt x 2**16 / tau, a compile-time
+ * constant times the frame's interval, so the frame needs a multiplication
+ * and no division. dt is held to TORQUE_DT_MAX_MS so that the factor stays
+ * under one: 0x280 comes every 10 ms (`50`), so a longer interval is a gap.
+ *
+ * TORQUE_PUBLISH_MS: what 0x601 carries moves at most four times a second;
+ * the frame still goes every 100 ms. TORQUE_HYST_CNM, POWER_HYST_D: the shown
+ * figure moves only when the filtered one leaves it by 0.7 Nm or 0.7 kW, so
+ * its last digit does not walk between two values. */
+#define TORQUE_IDLE_LO_RPM      1000u
+#define TORQUE_IDLE_FADE_RPM    400u
+#define TORQUE_IDLE_FADE_Q8     164u        /* 256 / TORQUE_IDLE_FADE_RPM, x 256 */
+#define TORQUE_TAU_UP_MS        400u
+#define TORQUE_TAU_DOWN_MS      600u
+#define TORQUE_ALPHA_UP_Q16     ((65536UL + TORQUE_TAU_UP_MS / 2u) / TORQUE_TAU_UP_MS)
+#define TORQUE_ALPHA_DOWN_Q16   ((65536UL + TORQUE_TAU_DOWN_MS / 2u) / TORQUE_TAU_DOWN_MS)
+#define TORQUE_DT_MAX_MS        100u
+#define TORQUE_PUBLISH_MS       250u
+#define TORQUE_HYST_CNM         70u         /* 0.7 Nm                         */
+#define POWER_HYST_D            7u          /* 0.7 kW                         */
+
+#if TORQUE_IDLE_FADE_Q8 * TORQUE_IDLE_FADE_RPM < 65536u - 256u || \
+    TORQUE_IDLE_FADE_Q8 * TORQUE_IDLE_FADE_RPM > 65536u + 256u
+#error "TORQUE_IDLE_FADE_Q8 is not 65536 / TORQUE_IDLE_FADE_RPM: recompute it."
+#endif
+#if TORQUE_ALPHA_UP_Q16 * TORQUE_DT_MAX_MS > 65535u || TORQUE_ALPHA_DOWN_Q16 * TORQUE_DT_MAX_MS > 65535u
+#error "dt x alpha must fit the uint16 the filter multiplies by: shorten TORQUE_DT_MAX_MS or lengthen the taus."
+#endif
+
+/* THE PEDAL, 0x601 byte 1 (the owner, 2/12/2026): 0x280 b5 as 0-100 % of
+ * its travel. PEDAL_RAW_REST and PEDAL_RAW_FULL are measured on the throttle
+ * body fitted 2/10/2026: 35 at rest (217,610 frames of 62_8ae_work), 218 the
+ * full-throttle plateau (4,651 frames of 62, 8,896 of 40_refit_drive); the
+ * old body read 38 and 211 (17), so both move with the part and want
+ * measuring again after another. % x 100 = (b5 - 35) x PEDAL_SCALE_Q8 >> 8,
+ * PEDAL_SCALE_Q8 = 10000 x 256 / 183, a compile-time division.
+ *
+ * Its first step off rest is 6 % -- nothing between 35 and 45 ever appears --
+ * and a light foot on the edge flips it every 220 ms at the median (`50`'s
+ * queue). So the shown value crosses 0..PEDAL_BAND_CP (hundredths of a per
+ * cent) at PEDAL_SLOW_CP_PER_MS, the whole band in 0.6 s, and above it moves
+ * at PEDAL_FAST_CP_PER_MS, 400 % a second: no 0 <-> 6 jump, and a
+ * full-throttle tip-in reaches 90 % within about 0.9 s (the owner accepts a
+ * second). One regime per 0x280 frame: a frame that would cross the band's
+ * edge stops on it, 10 ms at most of the other rate lost.
+ *
+ * PEDAL_REST_MS: the pedal counts as at rest for the torque rule only once
+ * it has stayed there this long, the same flipping. */
+#define PEDAL_RAW_REST          35u
+#define PEDAL_RAW_FULL          218u
+#define PEDAL_SCALE_Q8          ((10000UL * 256UL + (PEDAL_RAW_FULL - PEDAL_RAW_REST) / 2u) / \
+                                 (PEDAL_RAW_FULL - PEDAL_RAW_REST))
+#define PEDAL_FULL_CP           10000u      /* 100.00 %                      */
+#define PEDAL_BAND_CP           600u        /* 6.00 %                        */
+#define PEDAL_SLOW_CP_PER_MS    1u          /* the band in 600 ms            */
+#define PEDAL_FAST_CP_PER_MS    40u         /* 400 % a second                */
+#define PEDAL_REST_MS           300u
+
+/* Power goes on the wire in ONE byte, offset: raw = kW + POWER_OFFSET_KW, so
+ * -64..191 kW. A DECISION over a signed byte: the display's own reference
+ * files carry signed fields only two bytes wide (mfd15, tri/reference), so a
+ * one-byte two's complement is unproven there while an offset (initOffset)
+ * is what CLT already uses. Torque stays two bytes, signed (Math1 in
+ * S-LINKG4X is one such field, big endian). */
+#define POWER_OFFSET_KW         64
 
 /* power [kW] = torque [Nm] * rpm / 9550, rearranged for the scaled units:
  * power_d [0.1 kW] = torque_cnm * rpm / 95500 */

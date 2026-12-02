@@ -83,7 +83,7 @@ EXPECTED_HZ = {TX_FUEL: 10.0, TX_ENGINE: 10.0, TX_TRIP: 1.0, TX_DIAG: 1.0,
                TX_HEALTH: 1.0}
 FRAME_NAME = {
     TX_FUEL:   "0x600 fuel   (FuelNow, FuelAvg, FuelTank, Range)",
-    TX_ENGINE: "0x601 engine (Power, Torque, Flow, VddConv)",
+    TX_ENGINE: "0x601 engine (Power, Pedal, Torque, Flow, VddConv)",
     TX_TRIP:   "0x602 trip   (litres, metres)",
     TX_DIAG:   "0x603 diag   (errors, reset cause, uptime)",
     TX_HEALTH: "0x604 health (idle grade, start) -- not behind JP1",
@@ -848,16 +848,21 @@ def mode_scenarios(sender: Adapter, listener: Adapter, log) -> Report:
     rep.check("FuelNow never exceeds the gauge", got <= 999, f"read {got}")
     health.check("B")
 
-    # -- C: the driving gate ------------------------------------------------
+    # -- C: the hard zero standing -----------------------------------------
+    # 0x601 since 2/12/2026: b0 Power in kW + 64, b1 the pedal %, b2-b3
+    # Torque in whole Nm, two's complement (docs/firmware/frames.md).
     print("\n  C  standing still with the throttle shut shows zero torque")
     idle = bs.Condition(speed_kmh=0.005, rpm=800, throttle=bs.THROTTLE_REST,
                         torque_b7=42, flow_ul_s=330)
     settle(bs.Stream(tpl, idle), sender, both, 5)
     eng = listener.last.get(TX_ENGINE, bytes(8))
     rep.check("Torque reads exactly zero", be16(eng, 2) == 0,
-              f"read {be16(eng, 2) / 10:.1f} Nm")
-    rep.check("Power reads exactly zero", be16(eng, 0) == 0,
-              f"read {be16(eng, 0) / 10:.1f} kW")
+              f"read {be16(eng, 2)} (raw)")
+    rep.check("Power reads exactly zero", eng[0] == 64,
+              f"read {eng[0] - 64} kW")
+    # b5 38 is the old throttle body's rest; the scale's zero is the new
+    # one's 35, so 38 reads 1.6 %, shown as 2.
+    rep.check("Pedal reads its rest", eng[1] <= 2, f"read {eng[1]} %")
     rep.note("b7 is 42 here, the value the air conditioning raises it to -- "
              "the gate must still hold")
     health.check("C")

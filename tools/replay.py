@@ -337,6 +337,10 @@ def summarise(path: str, *, fix_doubled: bool = True) -> dict:
     # nothing else in this file needs it.
     import idledips
     result.update(idledips.health_summary(path))
+    # 0x601's Torque, Power and pedal, frame by frame: torquesim's integer
+    # twin of compute.c's torque_step(), folded as replay_core.h folds it.
+    import torquesim
+    result.update(torquesim.torque_summary(path))
     return result
 
 
@@ -426,6 +430,15 @@ TOLERANCE = {
     "drv_misf":     (0, 0.0),
     "drv_weak":     (0, 0.0),
     "drv_weak_cyl": (0, 0.0),
+    # 0x601 after every 0x280 (torquesim.torque_summary()): a hash of the
+    # whole stream, so one frame's difference anywhere in a log is a mismatch.
+    "tq_hash":      (0, 0.0),
+    "tq_moves":     (0, 0.0),
+    "tq_min":       (0, 0.0),
+    "tq_max":       (0, 0.0),
+    "kw_min":       (0, 0.0),
+    "kw_max":       (0, 0.0),
+    "pedal_max":    (0, 0.0),
 }
 
 

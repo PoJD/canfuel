@@ -647,81 +647,72 @@ static void test_a_short_trip_does_not_seed_the_basis(void)
 
 /* --- torque and power --------------------------------------------------- */
 
+/* The target torque, before the filter: what compute_on_engine() steers the
+ * shown value towards. Most tests below pin it directly, because the rule
+ * lives there; the filter, the grid and the pedal are tested further down
+ * through compute_on_engine(), the way main.c drives them. */
+static int32_t target(const decode_state_t *st, bool at_rest)
+{
+    return compute_torque_target_cnm(st, at_rest);
+}
+
+/* Feeds 0x280 every 10 ms, as the car sends it, from *now for ms. */
+static void feed_280(compute_t *c, const decode_state_t *st, uint32_t *now,
+                     uint32_t ms)
+{
+    uint32_t end = *now + ms;
+    for (; *now < end; *now += 10u) {
+        compute_on_engine(c, st, *now);
+    }
+}
+
 /* The drag line is fitted on the four warm free-revving holds, 13 to 16. All
  * four are stationary in neutral, so the crank drives nothing and the net
  * torque is zero at each -- which is what makes them a calibration and not
  * just data. The line is a least-squares fit rather than a two-point
  * interpolation, so the residuals are real: up to 1.8 counts of b7, about
- * 1.9 Nm. The test asserts that, rather than an exact zero it cannot have. */
+ * 1.9 Nm, either way now that engine braking is shown below zero. */
 static void test_drag_model_sits_on_the_warm_free_rev_holds(void)
 {
+    static const struct { uint16_t rpm; uint8_t b7, b5; } hold[] = {
+        { 1536u, 19u, 48u },            /* 13_rev1500_z1, oil 101 C */
+        { 1850u, 21u, 51u },            /* 14_rev1850_z1, oil 103 C */
+        { 2372u, 26u, 56u },            /* 15_rev2372_z1, oil 104 C */
+        { 2926u, 27u, 61u },            /* 16_rev2926_z1, oil 106 C */
+    };
     decode_state_t st;
+    uint8_t i;
+
     decode_init(&st);
-
-    /* THE HOLDS ARE FED AS IF THE CAR WERE MOVING, and it was not: all four
-     * were stationary in neutral. The gate returns zero for a standing car
-     * whatever the pedal is doing, so replaying them at their real speed would
-     * make every assertion below pass on the gate and test nothing. The drag
-     * line is a function of engine speed alone, so feeding the hold's rpm and
-     * b7 with the gate held open is exactly the drag line under test -- which
-     * is the point of running these four through it. The throttle is each
-     * hold's own value, 48 to 61, so only the speed is fictional. */
-    st.speed_mmh = 20000u;              /* 20 km/h -- the gate is open */
-
-    /* 13_rev1500_z1, oil 101 C. Model is above the point, so it clamps. */
-    st.rpm_q4 = 1536u * 4u;
-    st.torque_ind_cnm = 19u * TORQUE_CNM_PER_BIT;
-    st.throttle = 48u;
-    TT_EQ(compute_torque_d(&st), 0);
-
-    /* 14_rev1850_z1, oil 103 C. */
-    st.rpm_q4 = 1850u * 4u;
-    st.torque_ind_cnm = 21u * TORQUE_CNM_PER_BIT;
-    st.throttle = 51u;
-    TT_EQ(compute_torque_d(&st), 0);
-
-    /* 15_rev2372_z1, oil 104 C. The one point the line falls below, by 1.4
-     * counts. Phantom torque, bounded by the fit's largest residual -- 1.8
-     * counts, written in counts so that it follows the scale. */
-    st.rpm_q4 = 2372u * 4u;
-    st.torque_ind_cnm = 26u * TORQUE_CNM_PER_BIT;
-    st.throttle = 56u;
-    TT_TRUE(compute_torque_d(&st) <= 18u * TORQUE_CNM_PER_BIT / 100u);
-
-    /* 16_rev2926_z1, oil 106 C. */
-    st.rpm_q4 = 2926u * 4u;
-    st.torque_ind_cnm = 27u * TORQUE_CNM_PER_BIT;
-    st.throttle = 61u;
-    TT_EQ(compute_torque_d(&st), 0);
-}
-
-/* compute_power_d() takes the torque the caller already has, because
- * txframes_gather transmits both and must not work it out twice. Every test
- * below wants "the power for this bus state", so the pairing lives here once
- * rather than at nineteen call sites. */
-static uint16_t power_d(const decode_state_t *st)
-{
-    return compute_power_d(st, compute_torque_d(st));
+    /* THE HOLDS ARE FED AS IF THE CAR WERE MOVING, and it was not: a standing
+     * car is a hard zero, so replaying them at their real speed would make
+     * every assertion pass on the rule and test nothing. The drag line is a
+     * function of engine speed alone; only the speed here is fictional. */
+    st.speed_mmh = 20000u;
+    for (i = 0; i < (uint8_t)(sizeof hold / sizeof hold[0]); i++) {
+        int32_t t;
+        st.rpm_q4 = (uint16_t)(hold[i].rpm * 4u);
+        st.torque_ind_cnm = (uint16_t)(hold[i].b7 * TORQUE_CNM_PER_BIT);
+        st.throttle = hold[i].b5;
+        t = target(&st, false);
+        TT_TRUE(t <= (int32_t)(18u * TORQUE_CNM_PER_BIT / 10u));
+        TT_TRUE(t >= -(int32_t)(18u * TORQUE_CNM_PER_BIT / 10u));
+    }
 }
 
 /* ===================================================================== *
- *  THE DRIVING GATE -- A FIXED REQUIREMENT, NOT A CALIBRATION.
+ *  THE RULE OF 2/12/2026 -- A FIXED REQUIREMENT, NOT A CALIBRATION.
  *
- *  Torque and power are displayed only while the car is MOVING and the
- *  driver is ASKING FOR TORQUE. Standing still shows zero whatever the
- *  pedal does; a released pedal shows zero whatever the speed is. Cold or
- *  hot, at whatever idle speed the ECU picks, whatever a future refit does
- *  to the drag line. These tests exist so that the rule cannot be relaxed
- *  by accident: if one of them goes red, the fix is the code, NOT the test.
- *
- *  It is an OR and not an AND, and both halves are load-bearing. The drag
- *  line cannot deliver either on its own: in neutral net torque is zero at
- *  idle and at every free-revving hold, but b7 falls 24.96 -> 18.81 between
- *  798 and 1536 rpm, so no straight line in rpm passes through both and one
- *  of the two has to be asserted. See config.h.
+ *  A standing car is a hard zero whatever the pedal does; so is cranking.
+ *  Moving with the pedal pressed shows the net torque. Moving with the
+ *  pedal at rest shows only engine braking -- the net torque where it is
+ *  below zero -- faded out between TORQUE_IDLE_LO_RPM and the fade's top,
+ *  and never a positive number: the governor lifts b7 over the drag line
+ *  near idle with nobody asking. These tests hold the rule; if one goes
+ *  red, the fix is the code, NOT the test.
  * ===================================================================== */
 
-static void test_the_gate_zero_at_a_standstill_warm(void)
+static void test_the_rule_zero_at_a_standstill_warm(void)
 {
     decode_state_t st;
     decode_init(&st);
@@ -731,29 +722,29 @@ static void test_the_gate_zero_at_a_standstill_warm(void)
     st.torque_ind_cnm = 25u * TORQUE_CNM_PER_BIT;
     st.speed_mmh = 5u;                  /* raw 1 -- what standing really sends */
     st.throttle = THROTTLE_REST;
-    TT_EQ(compute_torque_d(&st), 0);
-    TT_EQ(power_d(&st), 0);
+    TT_TRUE(compute_torque_hard_zero(&st));
+    TT_EQ(target(&st, true), 0);
+    TT_EQ(target(&st, false), 0);
 }
 
-static void test_the_gate_zero_at_a_standstill_cold(void)
+static void test_the_rule_zero_at_a_standstill_cold(void)
 {
     decode_state_t st;
     decode_init(&st);
 
-    /* 02_idle_60s: b7 = 29 on 85 C oil. Without the gate this cooler engine is
-     * the worse case -- 10.9 Nm -- which is exactly why the gate is not a
-     * tolerance on the drag fit. */
+    /* 02_idle_60s: b7 = 29 on 85 C oil -- 10.9 Nm over the line, which is
+     * why standing is a rule and not a tolerance on the drag fit. */
     st.rpm_q4 = 797u * 4u;
     st.torque_ind_cnm = 29u * TORQUE_CNM_PER_BIT;
     st.speed_mmh = 5u;
     st.throttle = THROTTLE_REST;
-    TT_EQ(compute_torque_d(&st), 0);
-    TT_EQ(power_d(&st), 0);
+    TT_TRUE(compute_torque_hard_zero(&st));
+    TT_EQ(target(&st, false), 0);
 }
 
-/* A cold engine idles fast. 06_trip_reset reaches 1310 rpm standing still with
- * the throttle at rest, so the gate must not be a narrow window around 800. */
-static void test_the_gate_covers_a_fast_cold_idle(void)
+/* A cold engine idles fast: 06_trip_reset reaches 1310 rpm standing with the
+ * pedal at rest, 17_drive_property_z1 1449 coming down off a blip. */
+static void test_the_rule_covers_a_fast_cold_idle(void)
 {
     decode_state_t st;
     decode_init(&st);
@@ -762,25 +753,16 @@ static void test_the_gate_covers_a_fast_cold_idle(void)
 
     st.rpm_q4 = 1310u * 4u;
     st.torque_ind_cnm = 60u * TORQUE_CNM_PER_BIT;
-    TT_EQ(compute_torque_d(&st), 0);
+    TT_EQ(target(&st, true), 0);
 
-    /* 17_drive_property_z1 reaches 1449 rpm standing with the throttle shut,
-     * coming down off a blip. Still zero. */
     st.rpm_q4 = 1449u * 4u;
     st.torque_ind_cnm = 47u * TORQUE_CNM_PER_BIT;
-    TT_EQ(compute_torque_d(&st), 0);
+    TT_EQ(target(&st, true), 0);
 }
 
 /* STANDING STILL WITH THE PEDAL DOWN IS STILL ZERO. In neutral the crank
- * drives nothing -- which is exactly what makes the four free-revving holds a
- * calibration rather than data -- so a revving parked car has no net output to
- * show. 1,528 samples of 17_drive_property_z1 are this state and every one of
- * them used to display a number.
- *
- * This is the half that costs something: pulling away reads zero until the car
- * moves, a median of 0.7 s after the pedal leaves rest. Accepted deliberately,
- * see config.h. */
-static void test_the_gate_holds_while_the_car_is_still_stationary(void)
+ * drives nothing, so a revving parked car has no net output to show. */
+static void test_the_rule_holds_while_the_car_is_still_stationary(void)
 {
     decode_state_t st;
     decode_init(&st);
@@ -788,75 +770,112 @@ static void test_the_gate_holds_while_the_car_is_still_stationary(void)
     st.torque_ind_cnm = 57u * TORQUE_CNM_PER_BIT;
     st.speed_mmh = 5u;                  /* still reading 1 on the bus */
     st.throttle = 48u;                  /* the pedal has moved, the car has not */
-    TT_EQ(compute_torque_d(&st), 0);
-    TT_EQ(power_d(&st), 0);
+    TT_EQ(target(&st, false), 0);
 
     /* 16_rev2926_z1, a free-revving hold: parked, 2926 rpm, pedal well down. */
     st.rpm_q4 = 2926u * 4u;
     st.torque_ind_cnm = 27u * TORQUE_CNM_PER_BIT;
     st.throttle = 61u;
-    TT_EQ(compute_torque_d(&st), 0);
-    TT_EQ(power_d(&st), 0);
+    TT_EQ(target(&st, false), 0);
 }
 
-/* A RELEASED PEDAL IS ZERO AT ANY SPEED. b7 does reach 133 at throttle 38 in
- * 17_drive_property_z1 -- at 4522 rpm, mid-gearchange, in a frame where 0x1A0
- * was not reporting a valid speed at all. It is the pedal and the load byte
- * disagreeing for a few frames, not a state the car sits in, and the gate is
- * what stops it reaching the display. */
-static void test_the_gate_holds_off_the_throttle_however_fast(void)
+/* A RELEASED PEDAL NEVER SHOWS A POSITIVE NUMBER. b7 does reach 133 at
+ * throttle 38 in 17_drive_property_z1 -- at 4522 rpm, mid-gearchange, the
+ * pedal and the load byte disagreeing for a few frames. */
+static void test_a_released_pedal_shows_nothing_positive(void)
 {
     decode_state_t st;
     decode_init(&st);
-    st.speed_mmh = 40000u;              /* 40 km/h */
+    st.speed_mmh = 40000u;
     st.throttle = THROTTLE_REST;
 
     st.rpm_q4 = 2500u * 4u;
     st.torque_ind_cnm = 120u * TORQUE_CNM_PER_BIT;
-    TT_EQ(compute_torque_d(&st), 0);
-    TT_EQ(power_d(&st), 0);
+    TT_EQ(target(&st, true), 0);
 
-    /* the spike itself */
     st.rpm_q4 = 4522u * 4u;
     st.torque_ind_cnm = 133u * TORQUE_CNM_PER_BIT;
-    TT_EQ(compute_torque_d(&st), 0);
-    TT_EQ(power_d(&st), 0);
+    TT_EQ(target(&st, true), 0);
 }
 
-/* THE ROLL TO A STOP, WHICH IS WHAT THE OR WAS FOR. Real frames out of one
- * stop in 17_drive_property_z1, throttle at 38 throughout. High in the
- * deceleration the ECU cuts fuel and b7 sits below the drag line, so the old
- * AND gate answered zero too; once engine speed drops onto the idle governor
- * b7 climbs 7 -> 27 with the pedal still untouched, and the old gate showed up
- * to 9.5 Nm for the last few seconds of every stop before snapping to zero at
- * the standstill. */
-static void test_rolling_to_a_stop_off_the_throttle_shows_zero(void)
+/* ENGINE BRAKING IS SHOWN BELOW ZERO. Off the pedal at 2500 rpm the ECU
+ * cuts fuel and b7 falls far under the drag line; the difference is the
+ * engine holding the car back, and the owner asked to see it. */
+static void test_engine_braking_shows_below_zero(void)
 {
-    static const struct { uint16_t rpm; uint8_t b7; uint32_t mmh; } roll[] = {
-        { 1358u,   7u, 19550u },        /* fuel cut, b7 far below the line   */
-        {  898u,  17u, 13530u },        /* back on the governor, was 1.5 Nm  */
-        {  792u,  25u,  7970u },        /* was 8.0 Nm                        */
-        {  783u,  27u,  3750u },        /* was 9.5 Nm                        */
-        {  776u,  27u,     5u },        /* standing at last -- always zero   */
-    };
     decode_state_t st;
-    uint8_t i;
+    uint32_t drag;
+    decode_init(&st);
+    st.speed_mmh = 60000u;
+    st.throttle = THROTTLE_REST;
+    st.rpm_q4 = 2500u * 4u;
+    st.torque_ind_cnm = 7u * TORQUE_CNM_PER_BIT;
+    /* drag at 2500 rpm = 9.66 + 17.26 = 26.91 Nm, b7 7.42 Nm: -19.5 Nm */
+    drag = DRAG_TORQUE_BASE_CNM + (2500u * DRAG_TORQUE_SLOPE_Q16 >> 16);
+    TT_EQ(target(&st, true), (int32_t)(7u * TORQUE_CNM_PER_BIT) - (int32_t)drag);
+    TT_NEAR(target(&st, true), -1949, 5);
+    /* The same frame with the pedal pressed is the same number: the pedal
+     * decides only whether a positive figure may show. */
+    TT_EQ(target(&st, false), target(&st, true));
+}
+
+/* THE ROLL TO A STOP. Real frames out of one stop in 17_drive_property_z1,
+ * pedal at rest throughout: fuel cut high up, then the governor lifts b7
+ * 7 -> 27 near idle. The braking shows and fades; the governor's lift never
+ * shows; standing is zero. */
+static void test_rolling_to_a_stop_fades_to_zero(void)
+{
+    decode_state_t st;
+    int32_t t;
 
     decode_init(&st);
     st.throttle = THROTTLE_REST;
-    for (i = 0; i < (uint8_t)(sizeof roll / sizeof roll[0]); i++) {
-        st.rpm_q4 = (uint16_t)(roll[i].rpm * 4u);
-        st.torque_ind_cnm = (uint16_t)(roll[i].b7 * TORQUE_CNM_PER_BIT);
-        st.speed_mmh = roll[i].mmh;
-        TT_EQ(compute_torque_d(&st), 0);
-        TT_EQ(power_d(&st), 0);
-    }
+
+    /* 1358 rpm, fuel cut: braking, inside the fade -- below zero but less
+     * than the full net. */
+    st.rpm_q4 = 1358u * 4u;
+    st.torque_ind_cnm = 7u * TORQUE_CNM_PER_BIT;
+    st.speed_mmh = 19550u;
+    t = target(&st, true);
+    TT_TRUE(t < 0);
+    TT_TRUE(t > target(&st, false));
+
+    /* Back on the governor, at and under TORQUE_IDLE_LO_RPM: zero. */
+    st.rpm_q4 = 898u * 4u;
+    st.torque_ind_cnm = 17u * TORQUE_CNM_PER_BIT;
+    st.speed_mmh = 13530u;
+    TT_EQ(target(&st, true), 0);
+    st.rpm_q4 = 792u * 4u;
+    st.torque_ind_cnm = 25u * TORQUE_CNM_PER_BIT;
+    st.speed_mmh = 7970u;
+    TT_EQ(target(&st, true), 0);
+    st.rpm_q4 = 776u * 4u;
+    st.torque_ind_cnm = 27u * TORQUE_CNM_PER_BIT;
+    st.speed_mmh = 5u;
+    TT_EQ(target(&st, true), 0);
 }
 
-/* ...and the gate does open. Moving with the pedal down is the one state that
- * shows a number, and without this the five tests above would all pass on a
- * compute_torque_d() that returned zero unconditionally. */
-static void test_the_gate_opens_when_moving_with_the_pedal_down(void)
+/* The fade's two ends: nothing at TORQUE_IDLE_LO_RPM, all of it from the
+ * top of the fade up. */
+static void test_the_braking_fade_ends(void)
+{
+    decode_state_t st;
+    decode_init(&st);
+    st.throttle = THROTTLE_REST;
+    st.speed_mmh = 30000u;
+    st.torque_ind_cnm = 0u;
+
+    st.rpm_q4 = (uint16_t)(TORQUE_IDLE_LO_RPM * 4u);
+    TT_EQ(target(&st, true), 0);
+    st.rpm_q4 = (uint16_t)((TORQUE_IDLE_LO_RPM + TORQUE_IDLE_FADE_RPM) * 4u);
+    TT_EQ(target(&st, true), target(&st, false));
+    st.rpm_q4 = (uint16_t)((TORQUE_IDLE_LO_RPM + TORQUE_IDLE_FADE_RPM / 2u) * 4u);
+    TT_NEAR(target(&st, true), target(&st, false) / 2, 30);
+}
+
+/* ...and the rule does open. Moving with the pedal down shows a number, and
+ * without this the tests above would all pass on a target of constant zero. */
+static void test_the_rule_opens_when_moving_with_the_pedal_down(void)
 {
     decode_state_t st;
     decode_init(&st);
@@ -864,39 +883,26 @@ static void test_the_gate_opens_when_moving_with_the_pedal_down(void)
     st.torque_ind_cnm = 120u * TORQUE_CNM_PER_BIT;
     st.speed_mmh = 40000u;
     st.throttle = 90u;
-    TT_TRUE(compute_torque_d(&st) > 0u);
-    TT_TRUE(power_d(&st) > 0u);
+    TT_TRUE(target(&st, false) > 0);
 }
 
-/* Neither threshold is an equality. A standing car does not send zero -- 0x1A0
- * raw speed is 1 in every log while stationary -- and the pedal at rest reads
- * exactly 38, with 44 the next value that appears anywhere in the fixtures. */
-static void test_gate_thresholds_are_not_equalities(void)
+/* The speed threshold is not an equality: 0x1A0 sends raw 1 standing. */
+static void test_the_standstill_threshold_is_not_an_equality(void)
 {
     decode_state_t st;
     decode_init(&st);
-    st.rpm_q4 = 798u * 4u;
-    st.torque_ind_cnm = 29u * TORQUE_CNM_PER_BIT;
-
-    /* the speed threshold, with the pedal down so only speed can gate */
+    st.rpm_q4 = 1500u * 4u;
+    st.torque_ind_cnm = 60u * TORQUE_CNM_PER_BIT;
     st.throttle = 90u;
-    st.speed_mmh = 0u;                  /* engine off / no reading yet */
-    TT_EQ(compute_torque_d(&st), 0);
-    st.speed_mmh = 5u;                  /* raw 1, the real standing value */
-    TT_EQ(compute_torque_d(&st), 0);
-    st.speed_mmh = STANDSTILL_MMH;      /* the boundary itself gates */
-    TT_EQ(compute_torque_d(&st), 0);
-    st.speed_mmh = STANDSTILL_MMH + 1u;
-    TT_TRUE(compute_torque_d(&st) > 0u);
 
-    /* the throttle threshold, with the car moving so only the pedal can gate */
-    st.speed_mmh = 40000u;
-    st.throttle = 0u;                   /* no frame seen yet */
-    TT_EQ(compute_torque_d(&st), 0);
-    st.throttle = THROTTLE_REST;        /* the boundary itself gates */
-    TT_EQ(compute_torque_d(&st), 0);
-    st.throttle = THROTTLE_REST + 1u;
-    TT_TRUE(compute_torque_d(&st) > 0u);
+    st.speed_mmh = 0u;
+    TT_EQ(target(&st, false), 0);
+    st.speed_mmh = 5u;
+    TT_EQ(target(&st, false), 0);
+    st.speed_mmh = STANDSTILL_MMH;      /* the boundary itself is standing */
+    TT_EQ(target(&st, false), 0);
+    st.speed_mmh = STANDSTILL_MMH + 1u;
+    TT_TRUE(target(&st, false) > 0);
 }
 
 static void test_torque_above_drag(void)
@@ -905,55 +911,64 @@ static void test_torque_above_drag(void)
     decode_init(&st);
     st.rpm_q4 = 3000u * 4u;
     st.torque_ind_cnm = 15000;              /* 150.00 Nm indicated */
-    st.speed_mmh = 60000u;                  /* moving, and the pedal is down,  */
+    st.speed_mmh = 60000u;
     st.throttle = 90u;
     /* drag at 3000 rpm = 9.66 + 20.71 = 30.37 Nm, so 119.63 net */
-    TT_NEAR(compute_torque_d(&st), 1196, 2);
+    TT_NEAR(target(&st, false), 11963, 20);
 }
 
+/* Through compute_on_engine(), held: the filter settles on the target and
+ * the display shows whole units near 119.6 Nm and 37.6 kW. Which whole unit
+ * is the hysteresis's to say: approached from below, 119.63 sits 0.63 Nm over
+ * a shown 119, inside TORQUE_HYST_CNM, and stays there. */
 static void test_power(void)
 {
+    compute_t c;
     decode_state_t st;
+    uint32_t now = 0u;
+    compute_init(&c);
     decode_init(&st);
     st.rpm_q4 = 3000u * 4u;
     st.torque_ind_cnm = 15000;
     st.speed_mmh = 60000u;
     st.throttle = 90u;
-    /* 119.63 Nm at 3000 rpm = 37.6 kW */
-    TT_NEAR(power_d(&st), 376, 2);
+    feed_280(&c, &st, &now, 5000u);
+    TT_NEAR(compute_torque_nm(&c), 120, 1);
+    TT_NEAR(compute_power_kw(&c), 38, 1);
+    TT_NEAR(c.tq.y_cnm, 11963, 20);     /* the filter itself has arrived */
 }
 
 static void test_engine_off_makes_no_torque(void)
 {
+    compute_t c;
     decode_state_t st;
+    uint32_t now = 0u;
+    compute_init(&c);
     decode_init(&st);
-    TT_EQ(compute_torque_d(&st), 0);
-    TT_EQ(power_d(&st), 0);
+    TT_EQ(target(&st, false), 0);
+    feed_280(&c, &st, &now, 1000u);
+    TT_EQ(compute_torque_nm(&c), 0);
+    TT_EQ(compute_power_kw(&c), 0);
+    TT_EQ(compute_pedal_pct(&c), 0);
 }
 
-/* THE RATINGS, FROM THE PLATEAU THE ENGINE ACTUALLY REACHES. The scale is
- * set by what b7 reads when the engine makes its factory figures -- held
- * full-throttle pulls in 4th, 19_postfix_drive_z1, median b7 in a +-150 rpm
- * window: 185 at 2400 rpm and 191 at 5200. The AQY is rated 170 Nm at 2400
- * and 85 kW at 5200, so those two readings must reproduce those two figures.
- * This is the first version of these tests with a measurement behind them;
- * the one before asserted that b7 = 255 reaches the ratings, which the pulls
- * refuted -- the plateau is 185-206 and 255 is never reached. See config.h.
- *
- * The tolerance is 2 %: the two ratings agree on the scale to 0.6 %, and 1.06
- * is a decision inside that bracket, so a scale or a drag line that moves
- * either figure by more than the bracket is a change that has to explain
- * itself. A change to TORQUE_CNM_PER_BIT or to the drag line cannot put the
- * ratings out of reach -- or overshoot them -- without a red test. */
+/* THE RATINGS, FROM THE PLATEAU THE ENGINE ACTUALLY REACHES. Held
+ * full-throttle pulls in 4th, 19_postfix_drive_z1: median b7 185 at 2400 rpm
+ * and 191 at 5200. The AQY is rated 170 Nm at 2400 and 85 kW at 5200, so
+ * those readings must reproduce those figures within 2 % -- the bracket the
+ * two ratings leave the scale. See config.h. */
 static void test_the_plateau_reproduces_the_rated_power(void)
 {
     decode_state_t st;
+    int32_t t;
     decode_init(&st);
     st.rpm_q4 = 5200u * 4u;
     st.torque_ind_cnm = 191u * TORQUE_CNM_PER_BIT;
-    st.speed_mmh = 137000u;                 /* 4th gear at 5200 rpm          */
-    st.throttle = 211u;                     /* and the pedal on the floor    */
-    TT_NEAR(power_d(&st), 850u, 17u);       /* 85.0 kW, +-2 % */
+    st.speed_mmh = 137000u;
+    st.throttle = 211u;
+    t = target(&st, false);
+    TT_NEAR((t * 5200 + (int32_t)POWER_DIVISOR / 2) / (int32_t)POWER_DIVISOR,
+            850, 17);                       /* 85.0 kW, +-2 % */
 }
 
 static void test_the_plateau_reproduces_the_rated_torque(void)
@@ -962,9 +977,210 @@ static void test_the_plateau_reproduces_the_rated_torque(void)
     decode_init(&st);
     st.rpm_q4 = 2400u * 4u;
     st.torque_ind_cnm = 185u * TORQUE_CNM_PER_BIT;
-    st.speed_mmh = 63400u;                  /* 4th gear at 2400 rpm          */
+    st.speed_mmh = 63400u;
     st.throttle = 211u;
-    TT_NEAR(compute_torque_d(&st), 1700u, 34u);        /* 170.0 Nm, +-2 % */
+    TT_NEAR(target(&st, false), 17000, 340);   /* 170.0 Nm, +-2 % */
+}
+
+/* --- the filter, the grid and the hysteresis ----------------------------- */
+
+/* THE SHOWN VALUE CHANGES AT MOST EVERY TORQUE_PUBLISH_MS. A ramp in b7 at
+ * 0x280's own rate moves the target every 10 ms; the display may not. */
+static void test_torque_is_published_on_its_grid(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u, last_change = 0u;
+    int16_t last = 0;
+    uint16_t changes = 0u, i;
+
+    compute_init(&c);
+    decode_init(&st);
+    st.rpm_q4 = 2500u * 4u;
+    st.speed_mmh = 50000u;
+    st.throttle = 120u;
+    for (i = 0; i < 400u; i++, now += 10u) {
+        st.torque_ind_cnm = (uint16_t)((40u + i / 4u) * TORQUE_CNM_PER_BIT);
+        compute_on_engine(&c, &st, now);
+        if (compute_torque_nm(&c) != last) {
+            if (changes > 0u) {
+                TT_TRUE(now - last_change >= TORQUE_PUBLISH_MS);
+            }
+            last = compute_torque_nm(&c);
+            last_change = now;
+            changes++;
+        }
+    }
+    TT_TRUE(changes >= 10u);            /* it does move, four times a second */
+}
+
+/* The filter rises with TORQUE_TAU_UP_MS: after one time constant of a step
+ * the filtered value is about 63 % of the way, after five it has arrived. */
+static void test_the_filter_follows_a_step(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+    int32_t goal;
+
+    compute_init(&c);
+    decode_init(&st);
+    st.rpm_q4 = 2500u * 4u;
+    st.speed_mmh = 50000u;
+    st.throttle = 120u;
+    st.torque_ind_cnm = 140u * TORQUE_CNM_PER_BIT;
+    goal = target(&st, false);
+    feed_280(&c, &st, &now, TORQUE_TAU_UP_MS);
+    TT_NEAR(c.tq.y_cnm, goal * 63 / 100, goal / 20);
+    feed_280(&c, &st, &now, 4u * TORQUE_TAU_UP_MS);
+    TT_NEAR(c.tq.y_cnm, goal, goal / 100);
+}
+
+/* Hysteresis: a target that wanders by less than TORQUE_HYST_CNM around a
+ * shown whole number does not flip it. */
+static void test_torque_hysteresis_holds_a_wobble(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+    int16_t held;
+    uint16_t i;
+
+    compute_init(&c);
+    decode_init(&st);
+    st.rpm_q4 = 2000u * 4u;
+    st.speed_mmh = 50000u;
+    st.throttle = 120u;
+    st.torque_ind_cnm = 8000u;
+    feed_280(&c, &st, &now, 5000u);
+    held = compute_torque_nm(&c);
+    for (i = 0; i < 300u; i++, now += 10u) {
+        /* +-0.5 Nm around the settled value, every other frame */
+        st.torque_ind_cnm = (uint16_t)((i & 1u) ? 8050u : 7950u);
+        compute_on_engine(&c, &st, now);
+        TT_EQ(compute_torque_nm(&c), held);
+    }
+}
+
+/* STANDING IS A HARD ZERO THE MOMENT IT STARTS, not after the filter. */
+static void test_a_stop_zeroes_the_shown_values_at_once(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+
+    compute_init(&c);
+    decode_init(&st);
+    st.rpm_q4 = 2500u * 4u;
+    st.speed_mmh = 50000u;
+    st.throttle = 120u;
+    st.torque_ind_cnm = 120u * TORQUE_CNM_PER_BIT;
+    feed_280(&c, &st, &now, 3000u);
+    TT_TRUE(compute_torque_nm(&c) > 50);
+    st.speed_mmh = 5u;
+    feed_280(&c, &st, &now, TORQUE_PUBLISH_MS + 10u);
+    TT_EQ(compute_torque_nm(&c), 0);
+    TT_EQ(compute_power_kw(&c), 0);
+    TT_EQ(c.tq.y_cnm, 0);
+}
+
+/* The pedal must stay at rest PEDAL_REST_MS before a positive figure is
+ * withdrawn: a foot lifted and set down again between two frames is not
+ * a release. */
+static void test_the_pedal_rest_is_debounced(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+    int32_t before;
+
+    compute_init(&c);
+    decode_init(&st);
+    st.rpm_q4 = 2000u * 4u;
+    st.speed_mmh = 50000u;
+    st.throttle = 60u;
+    st.torque_ind_cnm = 60u * TORQUE_CNM_PER_BIT;
+    feed_280(&c, &st, &now, 3000u);
+    before = c.tq.y_cnm;
+    TT_TRUE(before > 0);
+    st.throttle = THROTTLE_REST;
+    feed_280(&c, &st, &now, PEDAL_REST_MS - 50u);
+    TT_NEAR(c.tq.y_cnm, before, 2);     /* still steering at the same target */
+    feed_280(&c, &st, &now, 3000u);
+    TT_EQ(compute_torque_nm(&c), 0);    /* released: towards zero */
+}
+
+/* --- the pedal ----------------------------------------------------------- */
+
+/* b5 from rest 35 to plateau 218, as hundredths of a per cent. */
+static void test_the_pedal_scale(void)
+{
+    TT_EQ(compute_pedal_raw_cp(0u), 0u);
+    TT_EQ(compute_pedal_raw_cp(PEDAL_RAW_REST), 0u);
+    TT_EQ(compute_pedal_raw_cp(THROTTLE_REST), 163u);   /* 38: 1.6 % */
+    TT_NEAR(compute_pedal_raw_cp(90u), 3005u, 2u);      /* 30.05 % */
+    TT_EQ(compute_pedal_raw_cp(PEDAL_RAW_FULL), PEDAL_FULL_CP);
+    TT_EQ(compute_pedal_raw_cp(255u), PEDAL_FULL_CP);
+}
+
+/* THE FIRST STEP OFF REST CLIMBS SLOWLY. b5 jumps 35 -> 46 (6 %) in one
+ * frame; the display walks there at PEDAL_SLOW_CP_PER_MS instead of
+ * jumping, and does not jump back either. */
+static void test_the_pedal_creeps_through_its_first_band(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+    uint8_t prev = 0u;
+    uint16_t i;
+
+    compute_init(&c);
+    decode_init(&st);
+    st.rpm_q4 = 1500u * 4u;
+    st.speed_mmh = 20000u;
+    st.throttle = PEDAL_RAW_REST;
+    feed_280(&c, &st, &now, 500u);
+    TT_EQ(compute_pedal_pct(&c), 0u);
+    st.throttle = 46u;
+    for (i = 0; i < 100u; i++, now += 10u) {
+        uint8_t p;
+        compute_on_engine(&c, &st, now);
+        p = compute_pedal_pct(&c);
+        TT_TRUE(p >= prev && p - prev <= 1);   /* one per cent at a time */
+        prev = p;
+    }
+    TT_EQ(compute_pedal_pct(&c), 6u);
+    st.throttle = PEDAL_RAW_REST;
+    for (i = 0; i < 100u; i++, now += 10u) {
+        uint8_t p;
+        compute_on_engine(&c, &st, now);
+        p = compute_pedal_pct(&c);
+        TT_TRUE(p <= prev && prev - p <= 1);
+        prev = p;
+    }
+    TT_EQ(compute_pedal_pct(&c), 0u);
+}
+
+/* ...and above the band it follows fast: a stamp from rest to the floor
+ * reads full within a second. */
+static void test_the_pedal_follows_a_stamp_within_a_second(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+
+    compute_init(&c);
+    decode_init(&st);
+    st.rpm_q4 = 1500u * 4u;
+    st.speed_mmh = 20000u;
+    st.throttle = PEDAL_RAW_REST;
+    feed_280(&c, &st, &now, 500u);
+    st.throttle = PEDAL_RAW_FULL;
+    feed_280(&c, &st, &now, 1000u);
+    TT_EQ(compute_pedal_pct(&c), 100u);
+    st.throttle = 140u;
+    feed_280(&c, &st, &now, 300u);
+    TT_NEAR(compute_pedal_pct(&c), 57u, 1u);
 }
 
 /* The owner's optional gain on torque and power. These exist because
@@ -1028,25 +1244,22 @@ static void test_the_trim_saturates_at_zero_rather_than_wrapping(void)
 
 /* 06_trip_reset holds b7 = 191-192 through the whole start, while rpm climbs
  * from 187 to 881. Without the cranking gate that is ~125 Nm and ~9 kW on the
- * display at every start. */
+ * display at every start. Car rolling and pedal down, so that only cranking
+ * can gate. */
 static void test_cranking_is_not_torque(void)
 {
     decode_state_t st;
     decode_init(&st);
     st.torque_ind_cnm = 192u * TORQUE_CNM_PER_BIT;
-
-    /* Throttle open and the car rolling, so that what is under test here is
-     * the CRANKING gate alone and not the driving gate, which would otherwise
-     * hide it by returning zero for its own reasons. */
     st.speed_mmh = 20000u;
     st.throttle = 60u;
 
     st.rpm_q4 = 288u * 4u;                  /* starter turning it over */
-    TT_EQ(compute_torque_d(&st), 0);
-    TT_EQ(power_d(&st), 0);
+    TT_TRUE(compute_torque_hard_zero(&st));
+    TT_EQ(target(&st, false), 0);
 
     st.rpm_q4 = 797u * 4u;                  /* running -- the gate is clear */
-    TT_TRUE(compute_torque_d(&st) > 0u);
+    TT_TRUE(target(&st, false) > 0);
 }
 
 /* --- tank, median and the refuelling reset ------------------------------ */
@@ -1921,19 +2134,29 @@ int main(void)
     TT_RUN(test_a_short_trip_does_not_seed_the_basis);
 
     TT_RUN(test_drag_model_sits_on_the_warm_free_rev_holds);
-    TT_RUN(test_the_gate_zero_at_a_standstill_warm);
-    TT_RUN(test_the_gate_zero_at_a_standstill_cold);
-    TT_RUN(test_the_gate_covers_a_fast_cold_idle);
-    TT_RUN(test_the_gate_holds_while_the_car_is_still_stationary);
-    TT_RUN(test_the_gate_holds_off_the_throttle_however_fast);
-    TT_RUN(test_rolling_to_a_stop_off_the_throttle_shows_zero);
-    TT_RUN(test_the_gate_opens_when_moving_with_the_pedal_down);
-    TT_RUN(test_gate_thresholds_are_not_equalities);
+    TT_RUN(test_the_rule_zero_at_a_standstill_warm);
+    TT_RUN(test_the_rule_zero_at_a_standstill_cold);
+    TT_RUN(test_the_rule_covers_a_fast_cold_idle);
+    TT_RUN(test_the_rule_holds_while_the_car_is_still_stationary);
+    TT_RUN(test_a_released_pedal_shows_nothing_positive);
+    TT_RUN(test_engine_braking_shows_below_zero);
+    TT_RUN(test_rolling_to_a_stop_fades_to_zero);
+    TT_RUN(test_the_braking_fade_ends);
+    TT_RUN(test_the_rule_opens_when_moving_with_the_pedal_down);
+    TT_RUN(test_the_standstill_threshold_is_not_an_equality);
     TT_RUN(test_torque_above_drag);
     TT_RUN(test_power);
     TT_RUN(test_engine_off_makes_no_torque);
     TT_RUN(test_the_plateau_reproduces_the_rated_power);
     TT_RUN(test_the_plateau_reproduces_the_rated_torque);
+    TT_RUN(test_torque_is_published_on_its_grid);
+    TT_RUN(test_the_filter_follows_a_step);
+    TT_RUN(test_torque_hysteresis_holds_a_wobble);
+    TT_RUN(test_a_stop_zeroes_the_shown_values_at_once);
+    TT_RUN(test_the_pedal_rest_is_debounced);
+    TT_RUN(test_the_pedal_scale);
+    TT_RUN(test_the_pedal_creeps_through_its_first_band);
+    TT_RUN(test_the_pedal_follows_a_stamp_within_a_second);
     TT_RUN(test_a_repeated_value_is_not_a_step);
     TT_RUN(test_steps_inside_the_deadband_grade_zero);
     TT_RUN(test_the_gate_is_the_torque_rules_gate);

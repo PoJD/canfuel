@@ -2,19 +2,22 @@
 """Torque and Power on the display, today's and a proposed one, side by side.
 
 Written 2/12/2026 at the owner's request, for tuning 0x601's Torque and
-Power in simulation before anything goes into `src/`:
+Power in simulation before anything goes into `src/`; the rule it settled
+went into the firmware the same day (`config.h`, *The driving gate*):
 
-1. today the driving gate (`frames.md`, *The driving gate*) drops to a hard
+1. the gate of 15/10/2026 (`frames.md`, *The gate of 15/10/2026, replaced*) dropped to a hard
    zero the instant the pedal reaches rest, so in a queue the figure jumps
    between zero and a real value;
 2. tenths, ten times a second, read as raw: whole numbers at four a second;
 3. engine braking could show as a negative torque, the standing idle a hard
    zero as now.
 
-``today`` mirrors `src/compute.c` `compute_torque_d()` / `compute_power_d()`
-as gathered every 100 ms (TX_FAST_MS); ``proposed`` is the candidate, every
-knob a command-line option (the names the constants would carry in
-`config.h`). Neither changes anything on the car.
+``today`` is the rule of 15/10/2026 that the firmware carried until 2/12
+(the old `compute_torque_d()` / `compute_power_d()`, every 100 ms);
+``proposed`` is the tuning model, floating point, every knob a command-line
+option. With the defaults it is what the firmware now does, up to integer
+rounding; `Firmware` below is the exact integer twin of `compute.c`, held to
+the C core bit for bit by `replay.py --host-build`.
 
     python tools/torquesim.py test/fixtures/50_queue_drive_z1.txt \
         --start 690 --seconds 300 --out sim.html
@@ -155,7 +158,7 @@ def auto_start(samples, seconds: float) -> float:
 
 def today(seg):
     """[(t, torque Nm, power kW)] every TX_FAST_MS, tenths, as
-    compute_torque_d() and compute_power_d() give them."""
+    the rule of 15/10/2026 gave them."""
     out = []
     next_t = seg[0][0]
     for t, v, _, rpm, ped, b7, _ in seg:
@@ -231,6 +234,166 @@ def proposed(seg, p):
                     shown_p = int(round(pw))
             out.append((t, shown_t, shown_p))
     return out, filt
+
+
+# --- the firmware, to the bit ----------------------------------------------
+#
+# proposed() and pedal_shown() above are the TUNING model: floating point,
+# every knob an option, the page drawn from them. What follows is the twin of
+# what src/compute.c actually does with the defaults -- integer arithmetic in
+# the same order, the same rounding, the same grid -- so that
+# `replay.py --host-build` can hold the C core to it exactly over every
+# timestamped fixture (torque_summary()). The constants are src/config.h's,
+# verbatim; test_torquesim.py checks they still are.
+
+FW = dict(
+    TORQUE_CNM_PER_BIT=106, DRAG_TORQUE_BASE_CNM=966, DRAG_TORQUE_SLOPE_Q16=45252,
+    STANDSTILL_MMH=100, THROTTLE_REST=38, TORQUE_MIN_RPM=500, POWER_DIVISOR=95500,
+    TORQUE_IDLE_LO_RPM=1000, TORQUE_IDLE_FADE_RPM=400, TORQUE_IDLE_FADE_Q8=164,
+    TORQUE_TAU_UP_MS=400, TORQUE_TAU_DOWN_MS=600, TORQUE_DT_MAX_MS=100,
+    TORQUE_PUBLISH_MS=250, TORQUE_HYST_CNM=70, POWER_HYST_D=7,
+    PEDAL_RAW_REST=35, PEDAL_RAW_FULL=218, PEDAL_FULL_CP=10000, PEDAL_BAND_CP=600,
+    PEDAL_SLOW_CP_PER_MS=1, PEDAL_FAST_CP_PER_MS=40, PEDAL_REST_MS=300,
+    TORQUE_TRIM_PCT=0,
+)
+_ALPHA_UP = (65536 + FW["TORQUE_TAU_UP_MS"] // 2) // FW["TORQUE_TAU_UP_MS"]
+_ALPHA_DOWN = (65536 + FW["TORQUE_TAU_DOWN_MS"] // 2) // FW["TORQUE_TAU_DOWN_MS"]
+_PEDAL_SCALE_Q8 = ((10000 * 256 + (FW["PEDAL_RAW_FULL"] - FW["PEDAL_RAW_REST"]) // 2)
+                   // (FW["PEDAL_RAW_FULL"] - FW["PEDAL_RAW_REST"]))
+
+
+def _sign(v, mag):
+    return -mag if v < 0 else mag
+
+
+def fw_target_cnm(rpm, speed_mmh, ind_cnm, at_rest):
+    """compute_torque_target_cnm(): None for the hard zero."""
+    if rpm < FW["TORQUE_MIN_RPM"] or speed_mmh <= FW["STANDSTILL_MMH"]:
+        return None
+    drag = FW["DRAG_TORQUE_BASE_CNM"] + ((rpm * FW["DRAG_TORQUE_SLOPE_Q16"]) >> 16)
+    net = ind_cnm - drag
+    mag = abs(net)                       # TORQUE_TRIM_PCT is 0
+    if not at_rest:
+        return net
+    lo = FW["TORQUE_IDLE_LO_RPM"]
+    if net >= 0 or rpm <= lo:
+        return 0
+    if rpm >= lo + FW["TORQUE_IDLE_FADE_RPM"]:
+        return -mag
+    w = ((rpm - lo) * FW["TORQUE_IDLE_FADE_Q8"]) >> 8
+    return -((mag * w) >> 8)
+
+
+def fw_pedal_raw_cp(b5):
+    if b5 <= FW["PEDAL_RAW_REST"]:
+        return 0
+    if b5 >= FW["PEDAL_RAW_FULL"]:
+        return FW["PEDAL_FULL_CP"]
+    return ((b5 - FW["PEDAL_RAW_REST"]) * _PEDAL_SCALE_Q8) >> 8
+
+
+class Firmware:
+    """torque_step(): one 0x280 at a time; nm, kw and pedal_pct() are what
+    0x601 carries."""
+
+    def __init__(self):
+        self.y = 0
+        self.shown_cnm = self.shown_d = 0
+        self.nm = self.kw = 0
+        self.pedal_cp = 0
+        self.prev_ms = self.rest_ms = self.pub_ms = None
+        self.resting = False
+
+    def pedal_pct(self):
+        return (self.pedal_cp + 50) // 100
+
+    def _pedal(self, x, dt):
+        y, band = self.pedal_cp, FW["PEDAL_BAND_CP"]
+        slow, fast = dt * FW["PEDAL_SLOW_CP_PER_MS"], dt * FW["PEDAL_FAST_CP_PER_MS"]
+        if x > y:
+            lim, step = (min(x, band), slow) if y < band else (x, fast)
+            y = y + step if lim - y > step else lim
+        elif x < y:
+            lim, step = (max(x, band), fast) if y > band else (x, slow)
+            y = y - step if y - lim > step else lim
+        self.pedal_cp = y
+
+    def step(self, now_ms, rpm, speed_mmh, b5, ind_cnm):
+        dt = 0
+        if self.prev_ms is not None:
+            dt = min((now_ms - self.prev_ms) & 0xFFFFFFFF, FW["TORQUE_DT_MAX_MS"])
+        self.prev_ms = now_ms
+        self._pedal(fw_pedal_raw_cp(b5), dt)
+
+        if b5 > FW["THROTTLE_REST"]:
+            self.resting = False
+        elif not self.resting:
+            self.resting, self.rest_ms = True, now_ms
+        at_rest = self.resting and now_ms - self.rest_ms >= FW["PEDAL_REST_MS"]
+
+        x = fw_target_cnm(rpm, speed_mmh, ind_cnm, at_rest)
+        hard = x is None
+        if hard:
+            self.y = 0
+        else:
+            d = x - self.y
+            f = dt * (_ALPHA_UP if d > 0 else _ALPHA_DOWN)
+            self.y += _sign(d, (abs(d) * f + 0xFFFF) >> 16)
+
+        pub = FW["TORQUE_PUBLISH_MS"]
+        if self.pub_ms is not None and now_ms - self.pub_ms < pub:
+            return
+        if self.pub_ms is not None and now_ms - self.pub_ms < 2 * pub:
+            self.pub_ms += pub
+        else:
+            self.pub_ms = now_ms
+        if hard:
+            self.nm = self.kw = self.shown_cnm = self.shown_d = 0
+            return
+        if abs(self.y - self.shown_cnm) >= FW["TORQUE_HYST_CNM"]:
+            nm = (abs(self.y) + 50) // 100
+            self.nm = _sign(self.y, nm)
+            self.shown_cnm = _sign(self.y, nm * 100)
+        p_d = (abs(self.y) * rpm + FW["POWER_DIVISOR"] // 2) // FW["POWER_DIVISOR"]
+        if abs(_sign(self.y, p_d) - self.shown_d) >= FW["POWER_HYST_D"]:
+            kw = (p_d + 5) // 10
+            self.kw = _sign(self.y, kw)
+            self.shown_d = _sign(self.y, kw * 10)
+
+
+def firmware_stream(frames):
+    """(t_ms, nm, kw, pedal %) after every 0x280, decoded as decode.c does."""
+    fw = Firmware()
+    speed_mmh = 0
+    for f in frames:
+        d = f.data
+        if f.can_id == 0x1A0 and len(d) >= 4:
+            if (d[1] & 0x40) and not (d[1] & 0x03):
+                speed_mmh = (d[2] | d[3] << 8) * 5
+        elif f.can_id == 0x280 and len(d) >= 8:
+            fw.step(f.ts_ms, (d[2] | d[3] << 8) >> 2, speed_mmh, d[5],
+                    d[7] * FW["TORQUE_CNM_PER_BIT"])
+            yield f.ts_ms, fw.nm, fw.kw, fw.pedal_pct()
+
+
+def torque_summary(path):
+    """What test/build/replay_host prints for 0x601's stream (replay_core.h,
+    replay_torque()); empty for a log with no timestamps."""
+    frames = parse_file(path, fix_doubled=True)
+    if not frames or frames[0].ts_ms is None:
+        return {}
+    h, moves, last = 2166136261, 0, 0
+    lo_t = hi_t = lo_k = hi_k = hi_p = 0
+    for _, nm, kw, pd in firmware_stream(frames):
+        if nm != last:
+            moves, last = moves + 1, nm
+        for b in ((nm >> 8) & 0xFF, nm & 0xFF, kw & 0xFF, pd):
+            h = ((h ^ b) * 16777619) & 0xFFFFFFFF
+        lo_t, hi_t = min(lo_t, nm), max(hi_t, nm)
+        lo_k, hi_k = min(lo_k, kw), max(hi_k, kw)
+        hi_p = max(hi_p, pd)
+    return {"tq_hash": h, "tq_moves": moves, "tq_min": lo_t, "tq_max": hi_t,
+            "kw_min": lo_k, "kw_max": hi_k, "pedal_max": hi_p}
 
 
 # --- the pedal ------------------------------------------------------------

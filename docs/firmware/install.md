@@ -958,7 +958,7 @@ from, and `CLAUDE.md` is explicit that twins do not catch a shared fault.
 |---|---|---|
 | A | traffic stops for 2 s, then returns with the counter from zero | everything derived from the bus goes to 0 and **VddConv does not**; it recovers within a second; an ECU counter restart invents no fuel (trap 2) |
 | B | 2 km/h, then 60 km/h, then a wild flow at 5 km/h | FuelNow switches unit at 4 km/h and stops at **99.9**, rather than wrapping |
-| C | standing still, throttle at rest, b7 raised to 42 | Torque and Power read **exactly zero** — the driving gate, with the value the air conditioning produces |
+| C | standing still, throttle at rest, b7 raised to 42 | Torque and Power read **exactly zero** — the rule's hard zero standing, with the value the air conditioning produces |
 | D | an unaccepted identifier flooded **alongside** real traffic | the six hardware acceptance filters hold |
 | E | standing still, then the tank rises 12 L | **the refuelling reset fires** and the trip clears — otherwise only testable at a petrol station |
 
@@ -1361,11 +1361,12 @@ free-revving holds it was fitted on were at 101–106 °C, which is where the
 engine runs (`docs/firmware/can-decoding.md` question 7).
 
 **Torque and power must read zero whenever the car is standing still, and
-whenever the pedal is released at any speed** — cold or warm. That is the
-driving gate (`frames.md`), a fixed requirement rather than a side effect of
+never above zero with the pedal released** — cold or warm; released at speed
+they may read below zero, which is engine braking. That is the rule of
+2/12/2026 (`frames.md`), a fixed requirement rather than a side effect of
 the drag fit, and it is worth checking on the first drive: if a stationary
-car shows a number, or a number survives lifting off, something is wrong with
-the speed or throttle decoding, not with the calibration.
+car shows a number, or a positive number survives lifting off, something is
+wrong with the speed or throttle decoding, not with the calibration.
 
 **The tank was the other one, and it is closed — as a decision, not as a
 measurement.** 6 L from a jerrycan into a nearly empty tank settled at 5 L on

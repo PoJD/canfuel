@@ -28,7 +28,42 @@ typedef struct {
      * back and diffs the whole log. test_compute.c holds the rule itself. */
     uint32_t       refuel_ul;
     uint32_t       refuel_mm;
+    /* What 0x601 would carry after every 0x280: Torque, Power and the pedal
+     * as compute_torque_nm(), compute_power_kw() and compute_pedal_pct()
+     * read them, folded into an FNV-1a hash over four bytes a frame (Torque
+     * big-endian, Power and the pedal one byte each) plus the extremes.
+     * tools/torquesim.py, torque_summary(), folds the same stream from its
+     * integer twin, and replay.py --host-build holds the two to the bit. */
+    uint32_t       tq_hash;
+    uint32_t       tq_moves;
+    int16_t        tq_min, tq_max, kw_min, kw_max, tq_last;
+    uint8_t        pedal_max;
 } replay_result_t;
+
+static inline uint32_t replay_fnv(uint32_t h, uint8_t b)
+{
+    return (h ^ b) * 16777619u;
+}
+
+static inline void replay_torque(replay_result_t *r)
+{
+    int16_t nm = compute_torque_nm(&r->cp);
+    int16_t kw = compute_power_kw(&r->cp);
+    uint8_t pd = compute_pedal_pct(&r->cp);
+    if (nm != r->tq_last) {
+        r->tq_moves++;
+        r->tq_last = nm;
+    }
+    r->tq_hash = replay_fnv(r->tq_hash, (uint8_t)((uint16_t)nm >> 8));
+    r->tq_hash = replay_fnv(r->tq_hash, (uint8_t)nm);
+    r->tq_hash = replay_fnv(r->tq_hash, (uint8_t)kw);
+    r->tq_hash = replay_fnv(r->tq_hash, pd);
+    if (nm < r->tq_min) { r->tq_min = nm; }
+    if (nm > r->tq_max) { r->tq_max = nm; }
+    if (kw < r->kw_min) { r->kw_min = kw; }
+    if (kw > r->kw_max) { r->kw_max = kw; }
+    if (pd > r->pedal_max) { r->pedal_max = pd; }
+}
 
 /* Synthetic clock for the five oldest fixtures, which carry no timestamps at
  * all: n * 49.5 ms, rounded to whole milliseconds because that is the
@@ -65,6 +100,10 @@ static inline bool replay_log(const char *name, replay_result_t *r)
     r->timestamped = lf.timestamped;
     r->refuel_ul = 0;
     r->refuel_mm = 0;
+    r->tq_hash = 2166136261u;
+    r->tq_moves = 0;
+    r->tq_min = r->tq_max = r->kw_min = r->kw_max = r->tq_last = 0;
+    r->pedal_max = 0;
 
     for (i = 0; i < lf.count; i++) {
         const log_frame_t *f = &lf.frames[i];
@@ -85,6 +124,7 @@ static inline bool replay_log(const char *name, replay_result_t *r)
              * nothing else reads it in between. test_scheduler.c drives the
              * slot the way main.c does. */
             compute_cyl_update(&r->cp);
+            replay_torque(r);
         }
 
         if (f->can_id != CAN_ID_FUEL) {

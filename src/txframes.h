@@ -30,8 +30,9 @@ typedef struct {
     uint16_t fuel_tank_d;       /* 0.1 l, damped                           */
     uint16_t range_km;          /* 1 km                                    */
     /* 0x601 */
-    uint16_t power_d;           /* 0.1 kW                                  */
-    uint16_t torque_d;          /* 0.1 Nm, drag already removed            */
+    int16_t  power_kw;          /* whole kW, signed; + POWER_OFFSET_KW on the wire */
+    uint8_t  pedal_pct;         /* the pedal shown, 0-100 %                */
+    int16_t  torque_nm;         /* whole Nm, signed, drag already removed  */
     uint16_t flow_c;            /* 0.01 l/h                                */
     uint16_t vdd_c;             /* 0.01 V, measured by the PIC on itself   */
     /* 0x602 */

@@ -928,7 +928,7 @@ drag [Nm] = 9.66 + 0.00690  x rpm        at 1.06 Nm/bit
 It replaced a cold-oil line (56–85 °C) that overstated drag by 4 counts at
 idle and 10 at 2930 rpm, and took the share of `17_drive_property_z1` showing
 a torque from 49 % to 78 %. The idle point is excluded and covered by the
-driving gate instead (`frames.md`).
+torque rule instead (`frames.md`, *The rule of 2/12/2026*).
 
 **Why it was open, and why it is not.** The question was whether real
 driving runs the oil hotter than the holds, so that drag there is lower and

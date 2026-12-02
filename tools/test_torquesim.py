@@ -1,4 +1,4 @@
-"""tools/torquesim.py: today's rule as compute_torque_d() has it, and the
+"""tools/torquesim.py: the rule of 15/10/2026 (`today`), the
 proposed rule's corners (a hard zero standing, no positive figure with the
 pedal at rest, engine braking below zero, whole numbers)."""
 import os
@@ -66,3 +66,43 @@ class Pedal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Firmware(unittest.TestCase):
+    """The integer twin of compute.c's torque_step(). Its agreement with the
+    C core is `replay.py --host-build`'s (tq_hash over every fixture); here
+    only that it carries config.h's constants and the rule's shape."""
+
+    def test_the_constants_are_config_hs(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            os.pardir, "src", "config.h")
+        found = {}
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) >= 3 and parts[0] == "#define":
+                    found[parts[1]] = parts[2].rstrip("uUlL")
+        for name, value in ts.FW.items():
+            self.assertEqual(int(found[name]), value, name)
+
+    def test_standing_and_cranking_are_hard_zeros(self):
+        self.assertIsNone(ts.fw_target_cnm(800, 5, 3000, True))
+        self.assertIsNone(ts.fw_target_cnm(288, 20000, 20000, False))
+
+    def test_a_released_pedal_shows_only_braking(self):
+        self.assertEqual(ts.fw_target_cnm(2500, 40000, 120 * 106, True), 0)
+        self.assertLess(ts.fw_target_cnm(2500, 40000, 7 * 106, True), 0)
+        self.assertEqual(ts.fw_target_cnm(900, 40000, 0, True), 0)
+
+    def test_the_pedal_scale(self):
+        self.assertEqual(ts.fw_pedal_raw_cp(35), 0)
+        self.assertEqual(ts.fw_pedal_raw_cp(38), 163)
+        self.assertEqual(ts.fw_pedal_raw_cp(218), 10000)
+
+    def test_a_held_pull_settles_in_whole_units(self):
+        fw = ts.Firmware()
+        for t in range(0, 5000, 10):
+            fw.step(t, 3000, 60000, 90, 15000)
+        self.assertIn(fw.nm, (119, 120))
+        self.assertIn(fw.kw, (37, 38))
+        self.assertEqual(fw.pedal_pct(), 30)

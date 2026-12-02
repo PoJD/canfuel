@@ -70,8 +70,18 @@ int main(int argc, char **argv)
         printf("tank_d=%u\n", v.fuel_tank_d);
         printf("range_km=%u\n", v.range_km);
         printf("flow_c=%u\n", v.flow_c);
-        printf("torque_d=%u\n", v.torque_d);
-        printf("power_d=%u\n", v.power_d);
+        printf("torque_nm=%d\n", v.torque_nm);
+        printf("power_kw=%d\n", v.power_kw);
+        printf("pedal_pct=%u\n", v.pedal_pct);
+        if (r.timestamped) {
+            printf("tq_hash=%lu\n", (unsigned long)r.tq_hash);
+            printf("tq_moves=%lu\n", (unsigned long)r.tq_moves);
+            printf("tq_min=%d\n", r.tq_min);
+            printf("tq_max=%d\n", r.tq_max);
+            printf("kw_min=%d\n", r.kw_min);
+            printf("kw_max=%d\n", r.kw_max);
+            printf("pedal_max=%u\n", r.pedal_max);
+        }
 
         /* The health frame's inputs, unclamped where the oracle is: the
          * grade as the accumulator carries it, the idle clock in ms. Only a

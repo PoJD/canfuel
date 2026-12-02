@@ -319,10 +319,14 @@ speed — and it is not cylinder identification.
 `config.h`): `TORQUE_CNM_PER_BIT` (1.06) and the drag line are **one
 calibration — never move one alone**; the drag line is fitted on warm oil and
 **idle is asserted, not fitted**; b7 is *indicated* torque and **b7 = 255 is
-not full scale**. **The driving gate is a fixed requirement, not a
-calibration**: torque and power are shown only while the car moves **and**
-the pedal is off its rest (`compute_torque_d()`); the tests that hold it are
-fixed in the code, never in the test. `TORQUE_TRIM_PCT` stays 0. The tank
+not full scale**. **The torque rule of 2/12/2026 is a fixed requirement, not
+a calibration** (*the maintainer*): standing or cranking a hard zero; moving
+with the pedal pressed the signed net torque; the pedal at rest only engine
+braking, faded out towards idle, never a positive figure; filtered, whole Nm
+and kW at four a second (`torque_step()`, `frames.md`); the tests that hold
+it are fixed in the code, never in the test. Its constants live in
+`config.h` and in `tools/torquesim.py`'s `FW` together — `replay.py
+--host-build` holds the two to the bit. `TORQUE_TRIM_PCT` stays 0. The tank
 calibration is closed as a decision; do not reopen it.
 
 **`docs/firmware/refuted.md`** — read before reintroducing a good idea; only
@@ -723,6 +727,6 @@ python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --d
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing), --svg OUT [--lang cs]
 python tools/vcds_log.py --faults FILE
 python tools/injscope.py cal --volts V | capture --label X --out-dir D | read FILE...   # the LHT00SU1 under sigrok (6r), Windows
-python tools/torquesim.py FILE --start S --out X.html   # 0x601's Torque and Power, today against the proposed rule, a page to play; --summary, every knob an option
+python tools/torquesim.py FILE --start S --out X.html   # 0x601's Torque, Power and Pedal, the old gate against the rule's tuning model, a page to play; --summary, every knob an option
 python tools/flash.py --mode loopback | --preserve-eeprom | --identify | --dry-run
 ```

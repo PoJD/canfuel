@@ -22,10 +22,17 @@ both (the Format column in the TRI file, 0 = big endian).
 
 | Bytes | Value | Step |
 |---|---|---|
-| 0–1 | Power | 0.1 kW |
-| 2–3 | Torque | 0.1 Nm |
+| 0 | Power | 1 kW, offset +64 (`POWER_OFFSET_KW`): 64 is zero, below it engine braking |
+| 1 | Pedal | 1 % of the pedal's travel |
+| 2–3 | Torque | 1 Nm, signed (two's complement): below zero is engine braking |
 | 4–5 | Flow | 0.01 l/h |
 | 6–7 | VddConv | 0.01 V |
+
+**Layout of 2/12/2026.** Until then bytes 0–1 were Power and 2–3 Torque,
+both unsigned in tenths; the owner asked for whole numbers, engine braking
+below zero and the pedal as a sensor of its own, and the pedal took the byte
+Power no longer needs. Torque, Power and the pedal change at most four times a
+second whatever 0x601's own period (*Torque and Power*, below).
 
 Flow is carried separately in 0x601 even when FuelNow is currently sending
 l/100 km, so the display can show the instantaneous flow whatever unit FuelNow
@@ -714,7 +721,7 @@ is the entire point of a range gauge.
 ## Torque and Power
 
 ```
-torque [Nm] = (b7 - drag_b7(rpm)) x 1.06, gated, trimmed      power [kW] = torque x rpm / 9550
+torque [Nm] = (b7 - drag_b7(rpm)) x 1.06, by the rule, trimmed, filtered      power [kW] = torque x rpm / 9550
 ```
 
 The MFD15 cannot compute power itself — per the manual, math channels exist
@@ -827,7 +834,7 @@ which is hard over away from stoichiometric. That is an inference from block
 **What `python tools/b7scan.py` prints, and nothing here is typed by hand:**
 
 - cranking asks for b7 = 192 below 900 rpm with the throttle at rest — the
-  driving gate keeps it off the display;
+  rule's hard zero keeps it off the display;
 - the largest b7 this engine has been seen to **make** is **206, at 4402 rpm
   in `19`**, 80.8 % of full scale; 198 in `24`; 206 again, at 4280 rpm, in
   `42` on the original map;
@@ -913,64 +920,86 @@ above all four holds and brings the understatement back.
 Torque is clamped at zero rather than going negative on the overrun, and is
 zero below 500 rpm, where the starter turns the engine and b7 reads 191–192.
 
-### The driving gate — torque is shown only while the car is being driven
+### The rule of 2/12/2026 — what the display shows, and when
 
-**Torque and power are displayed only while the car is moving *and* the driver
-is asking for torque. Standing still shows zero whatever the pedal is doing,
-and a released pedal shows zero whatever the speed is. This is a fixed
-requirement, not a calibration**, and no future refit of the drag line relaxes
-it. It holds on cold oil and hot, at whatever idle speed the ECU picks.
+Set by the owner on 2/12/2026 and tuned in simulation before it went into
+`src/` (`tools/torquesim.py`; the two pages are linked from `README.md`).
+**The rule is a fixed requirement, not a calibration**; the tests that hold it
+are fixed in the code (`test_compute.c`, *The rule of 2/12/2026*), never in the
+test. `src/config.h`, *The driving gate*, carries every constant and why.
 
-```c
-if (speed_mmh <= STANDSTILL_MMH || throttle <= THROTTLE_REST) return 0;
-```
+- **Standing or cranking is a hard zero**, at once and whatever the pedal
+  does: speed at or below `STANDSTILL_MMH`, or engine speed under
+  `TORQUE_MIN_RPM`. The filter is cleared with it, so pulling away starts
+  from zero. In neutral the crank drives nothing, so a revving parked car has
+  no output to show.
+- **Moving with the pedal pressed**: the net torque, b7 less the drag line,
+  **signed** — a light pedal downhill can read a little below zero, which is
+  true.
+- **Moving with the pedal at rest**: **engine braking only** — the net torque
+  where it is below zero, faded out between `TORQUE_IDLE_LO_RPM` and the top
+  of `TORQUE_IDLE_FADE_RPM`, never a positive figure. Near idle the governor
+  lifts b7 over the drag line with nobody asking (the roll to a stop below),
+  and the fade keeps that out. The pedal counts as at rest only once it has
+  stayed there `PEDAL_REST_MS`: a light foot on the edge flips b5 every 220 ms
+  at the median in `50`'s queue.
+- **Filtered, then published on a grid**: a first-order filter, faster rising
+  (`TORQUE_TAU_UP_MS`) than falling (`TORQUE_TAU_DOWN_MS`), on every 0x280;
+  the shown value is taken from it every `TORQUE_PUBLISH_MS`, in whole units,
+  and moves only when the filter has left the shown figure by
+  `TORQUE_HYST_CNM` (Power `POWER_HYST_D`). Power is the filtered torque at
+  the engine speed of the moment.
 
-**It is an OR, and it used to be an AND.** Gating on "standing *and* released"
-left two states showing a number the car is not in:
+**Why it replaced the gate of 15/10/2026.** That gate showed zero the
+instant the pedal reached rest, at any speed: in a crawling queue the display
+jumped between zero and a real value several times a second, and the tenths,
+ten times a second, read as noise. Over 300 s of `50`'s queue the simulation
+counts the flips from zero while moving at 426 under the old gate and 31 under
+this one, and steps of 10 Nm or more at 248 and 53. The figures are
+`torquesim.py --summary`'s; they are a snapshot of the simulation, not a
+specification.
 
-- **Revving in neutral at a standstill.** The crank drives nothing — which is
-  what makes the free-revving holds a calibration — so the honest answer is
-  zero. 1,528 samples of `17_drive_property_z1` are this state.
-- **The last few seconds of every roll to a stop.** Once engine speed drops
-  onto the idle governor b7 climbs while the pedal never moves. One stop out
-  of `17`, throttle at 38 throughout:
+#### The pedal — 0x601 b1
 
-  | speed | rpm | b7 | old gate, at 1.06 Nm/bit |
-  |---|---|---|---|
-  | 19.6 km/h | 1358 | 7 | 0.0 Nm |
-  | 13.5 km/h | 898 | 17 | 2.2 Nm |
-  | 8.0 km/h | 792 | 25 | 11.4 Nm |
-  | 3.8 km/h | 783 | 27 | 13.6 Nm |
-  | standing | 776 | 27 | 0.0 Nm |
+b5 between its rest on the throttle body fitted 2/10/2026 (`PEDAL_RAW_REST`,
+35, 217,610 frames of `62`) and its full-throttle plateau (`PEDAL_RAW_FULL`,
+218), as a percentage. **Its first step off rest is a jump**: b5 goes 35 →
+45–46, 6 % in one frame, and a light foot flips it back and forth. The owner
+did not want 0 ↔ 6 on the display (2/12), so the shown value crosses the band
+up to `PEDAL_BAND_CP` slowly (`PEDAL_SLOW_CP_PER_MS`) and moves above it
+fast (`PEDAL_FAST_CP_PER_MS`). The cost is lag on a tip-in, under a second
+from rest to the floor, which he accepted.
 
-  The apparent threshold is engine speed returning to idle, not road speed;
-  in first gear the two coincide near 4–8 km/h, which is gearing.
+#### The roll to a stop
 
-Both are one fault: the drag line is low at idle, 14 against a measured 25 in
-b7 at 800 rpm, so idle has to be asserted in every state the engine idles in.
+Real frames out of one stop in `17_drive_property_z1`, the pedal at rest
+throughout. High up the ECU cuts fuel and b7 sits below the drag line — the
+engine braking this rule shows. Once engine speed drops onto the idle
+governor, b7 climbs while the pedal never moves:
 
-**What it costs**, because it is not free: over `17` the share of samples
-displaying zero goes **28.4 % → 58.0 %** (worst case, six minutes of
-first-gear pottering), and **pulling away reads zero until the car moves**, a
-median of 0.7 s after the pedal leaves rest, 1.75 s at worst. Accepted
-deliberately.
+| speed | rpm | b7 | net, at 1.06 Nm/bit |
+|---|---|---|---|
+| 19.6 km/h | 1358 | 7 | below zero: braking, inside the fade |
+| 13.5 km/h | 898 | 17 | 2.2 Nm |
+| 8.0 km/h | 792 | 25 | 11.4 Nm |
+| 3.8 km/h | 783 | 27 | 13.6 Nm |
+| standing | 776 | 27 | hard zero |
 
-Both thresholds are measured, and neither is an equality:
+The rows from 898 rpm down are the governor's lift and show zero: the pedal is
+at rest and nothing positive shows then. The drag line is low at idle, 14
+against a measured 25 in b7 at 800 rpm, so idle has to be asserted rather
+than fitted.
 
-- **Speed.** A stationary car sends raw speed **1** (0.005 km/h), never 0 —
-  7953 frames of it in `06_trip_reset` — and the next value that ever appears
-  is above 40. The gate is 0.1 km/h.
-- **Throttle.** 0x280 b5 is exactly **38** at rest on the original throttle
-  body, and the next value above it that ever appears is **44**. **On the
-  new one, fitted 2/10/2026, rest is 35** and nothing appears between 36
-  and 44 (`27`, `28`), so the gate at 38 sits in the empty gap for both
-  parts and needs no change. It is the pedal and not the load, which is
-  what lets it gate on its own.
+⚠ **The b7 = 133 spike** at throttle 38 in `17` — 4522 rpm, mid-gearchange,
+0x1A0 without a valid speed — is the pedal and the load byte disagreeing for
+a few frames; with the pedal at rest nothing positive shows, so it does not
+reach the display (`refuted.md` B9).
 
-⚠ **The b7 = 133 spike is not a counter-example**, though reading it as one is
-what made the gate an AND. It is at 4522 rpm during a gearchange, in a frame
-where 0x1A0 had no valid speed; bucketed by engine speed, mean b7 at throttle
-38 is 14–17 everywhere above 1000 rpm, below the drag line (`refuted.md` B9).
+Both thresholds are measured, and neither is an equality: a stationary car
+sends raw speed **1** (0.005 km/h), never 0, and the next value that ever
+appears is above 40; b5 at rest is 38 on the original throttle body and 35 on
+the one fitted 2/10/2026, with nothing between 36 and 44, so `THROTTLE_REST`
+at 38 sits in the empty gap for both.
 
 **The construction is not ours.** SAE J1979 carries *actual engine percent
 torque* (PID 0x62) and *engine friction percent torque* (PID 0x8E) as separate
@@ -981,11 +1010,20 @@ Electronics](https://www.csselectronics.com/pages/obd2-pid-table-on-board-diagno
 which agree; J1979 itself is paywalled and has not been read. Evidence, not a
 specification — the rule stands on its own.
 
-Eight tests in `test_compute.c` and two in `test_txframes.c` assert it, the
-latter end to end off the real idle logs including the one with the A/C on.
-One replays the stop above frame by frame, and one asserts that the gate does
-*open*. If one goes red, the fix is the code. The holds a drag refit needs
-will display zero, correctly; the refit is done off the raw log.
+**The twin.** `tools/torquesim.py`'s `Firmware` is the integer twin of
+`torque_step()`; `replay.py --host-build` holds the C core to it bit for bit
+over every timestamped fixture (`tq_hash`, a hash of 0x601's three fields
+after every 0x280). The holds a drag refit needs display zero, correctly; the
+refit is done off the raw log.
+
+### The gate of 15/10/2026, replaced
+
+Torque and power were shown only while the car moved **and** the pedal was off
+its rest, zero otherwise, in tenths every 100 ms. It was an OR of two zero
+conditions, and before that an AND, which left the revving parked car and the
+roll to a stop showing a number; that history is in `git log`. What it cost — over `17` the share of samples displaying zero
+went from 28.4 % to 58.0 %, and the queue's flicker above — is what the rule
+of 2/12/2026 answers.
 
 ---
 

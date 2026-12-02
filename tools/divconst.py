@@ -34,23 +34,24 @@ import sys
 # wrong answer rather than an overflow anybody would notice.
 DIVISORS = {
     10: (1 << 32,
-         "compute_torque_d, cNm to tenths -- full range, costs nothing"),
+         "torque_step, tenths of a kW to kW -- full range, costs nothing"),
     100: (1 << 32,
-          "compute_flow_lh_c and compute_tank_d -- full range"),
+          "compute_flow_lh_c, compute_tank_d, cNm to Nm -- full range"),
     1000: (1 << 32,
            "microlitres to millilitres and millimetres to metres; the trip "
            "accumulators are unbounded 32-bit, so this must be the full range"),
     3600: (1 << 32,
            "v[0.001 km/h] * t[ms] -> mm -- full range"),
-    # torque_d is at most (255 * TORQUE_CNM_PER_BIT - DRAG_TORQUE_BASE_CNM) / 10,
-    # i.e. under 2610 tenths of an Nm at 106 cNm/bit, and TORQUE_TRIM_PCT's
-    # ceiling of +100 % can double that to 5220. rpm comes from a uint16
-    # quarter-rpm counter so it is under 16384. torque_d * 10 * rpm is
-    # therefore under 5220 * 10 * 16384 = 8.6e8 even with the trim at its limit.
+    # The filtered torque never passes its target, and the target's magnitude
+    # is at most 255 * TORQUE_CNM_PER_BIT = 27,030 cNm driving and the drag line
+    # at 16,383 rpm, 12,278 cNm, braking; TORQUE_TRIM_PCT's ceiling of +100 %
+    # can double that to 54,060. rpm comes from a uint16 quarter-rpm counter so
+    # it is under 16384. |torque| * rpm is therefore under 54,060 * 16384 =
+    # 8.9e8 even with the trim at its limit.
     # 2**30 = 1.07e9 is a round bound above that and comfortably below the
     # 2**32 that would need a 33-bit magic. A larger scale must re-check this.
     95500: (1 << 30,
-            "POWER_DIVISOR; torque_d * 10 * rpm < 2**30, see the note above"),
+            "POWER_DIVISOR; |torque cNm| * rpm < 2**30, see the note above"),
 }
 
 U32 = 1 << 32

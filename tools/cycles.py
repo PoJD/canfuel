@@ -102,6 +102,12 @@ LOOPS = {
     # by 100, where 2**8 > 100 makes that impossible, so they keep a 5-iteration
     # rotate. If either stops appearing here, divconst.h changed shift.
     "_compute_tank_d":    [(None, 5,                  "DIVC_100 shift")],
+    # 0x601 since 2/12/2026: the pedal's hundredths of a per cent to whole
+    # per cent, and in torque_step cNm to Nm (DIVC_100) and tenths of a kW to
+    # kW (DIVC_10, shift 3). Two loops one after the other, not nested.
+    "_compute_pedal_pct": [(None, 5,                  "DIVC_100 shift")],
+    "_torque_step":       [(None, 5,                  "DIVC_100 shift, cNm to Nm"),
+                           (None, 3,                  "DIVC_10 shift, tenths to kW")],
     "_compute_flow_lh_c": [(None, 5,                  "DIVC_100 shift")],
     # The same thing again, and for the same reason: RANGE_BASIS_Q4 and
     # RANGE_BASIS_SHIFT are both 4, and a shift that is not a multiple of eight
@@ -163,9 +169,8 @@ NOT_LOOPS = {
     "_ports_init",
     "_leds_update",
     "_compute_on_fuel",
-    # Three functions here contain a rotate loop rather than only control flow,
-    # and the shortfall is named rather than hidden. compute_torque_d has
-    # DIVC_10 (shift 3) inline, about 15 cycles; tank_sample has
+    # Two functions here contain a rotate loop rather than only control flow,
+    # and the shortfall is named rather than hidden. tank_sample has
     # TANK_DAMP_SHIFT (7) and tank_rest_filter has TANK_REST_SHIFT (4),
     # together under 60. The two used to sit in tank_sample together; the
     # settled-level filter was pulled out so the refuelling rule's settling
@@ -174,7 +179,13 @@ NOT_LOOPS = {
     # the spans are not reliably ordered against the surrounding control flow
     # -- which is the trade this table exists to make explicit.
     "_tank_rest_filter",
-    "_compute_torque_d",
+    # The torque rule of 2/12/2026. compute_torque_target_cnm's two backward
+    # gotos jump to its shared `return 0'; pedal_step's is XC8 merging the two
+    # arms' final store. Neither is a loop. (The drag line's >> 16 used to be
+    # a sixteen-step rotate here, off the call's return; a variable first
+    # makes it byte moves -- compute.c says so.)
+    "_compute_torque_target_cnm",
+    "_pedal_step",
     # cyl_frame writes its stroke count out rather than looping (compute.c);
     # what is left is the phase correction's >> CYL_PLL_SHIFT (4), a rotate on
     # a 32-bit value in each of two branches, about 30 cycles a change.
@@ -208,7 +219,11 @@ BUDGETS = {
     # added about 0.5 ms to this figure, which counts every instruction of
     # cyl_frame -- both arms of each if -- and its three possible commits.
     # docs/firmware/timing.md, *The cylinder frame*, has the argument.
-    "rx_frame": ("one received frame, decoded and accumulated", 1500.0),
+    # 3.6 ms since 2/12/2026: the torque rule's filter and its four-a-second
+    # publish (three constant divisions) run on every 0x280, and the tool
+    # counts the publish on every frame. docs/firmware/timing.md, *The guard
+    # rail*, has the argument.
+    "rx_frame": ("one received frame, decoded and accumulated", 3600.0),
     "compute_tick": ("compute_tick, worst case (with the tank sample)", 1000.0),
     # The transmit slots. Each is TX_SLOT_MS = 25 ms wide and holds one frame,
     # so the ceilings are about what the work costs rather than about the slot:

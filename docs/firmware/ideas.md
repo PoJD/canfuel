@@ -20,6 +20,21 @@ the converter, the display and the board.
   owner's idea, frames 0x606 (this drive) and 0x607 (the previous one),
   built 22/11/2026: warm idle time, mean `IdleHealth`, misfires a minute,
   the weakest cylinder's mean deviation. `frames.md`, *0x606 and 0x607*.
+- **Torque and Power as a driver reads them, and the pedal** — the
+  owner's three asks of 2/12/2026 (no hard zero while driving, whole
+  numbers about four times a second, engine braking below zero with the
+  standing idle still a hard zero) and the pedal as a sensor of its own
+  with no 0 ↔ 6 % jump; tuned in simulation with `tools/torquesim.py` and
+  built the same day, 0x601 repacked as Power, Pedal, Torque, Flow,
+  VddConv. `frames.md`, *The rule of 2/12/2026*. The engine braking it
+  shows is the ECU's b7 under the drag line, not a measured braking
+  torque. **The simulations, to play in a browser**:
+  [a queue, `50`](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking,
+  `62`](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html) — `docs/firmware/torquesim/`, remade by
+  `python tools/torquesim.py test/fixtures/50_queue_drive_z1.txt --start 690
+  --out docs/firmware/torquesim/queue.html` (and `62` from 1140 s,
+  `drive.html`) whenever a knob moves; a knob that moves moves in
+  `config.h` and in `torquesim.py`'s `FW` with it.
 
 ## Declined
 
@@ -70,42 +85,6 @@ Worth doing only if those questions are still open after the timing belt
   now, `main.c`), a dump tool, and the coupling of any new frame to
   `mfd15` (`frames.md`). Worth it only if the photographs prove too
   laborious.
-
-- **Torque and Power as a driver reads them** (*the owner*, 2/12/2026;
-  being tuned in simulation, nothing in `src/` yet). Today the driving gate
-  (`frames.md`, *The driving gate*) drops to a hard zero the instant the
-  pedal reaches rest, tenths go out ten times a second, and the overrun
-  clamps at zero. His three asks: no hard zero while driving (in a queue
-  the figure flips between zero and a value; on `50` a light foot on the
-  pedal's edge flips 0x280 b5 every 220 ms at the median), whole numbers
-  at about four a second, and engine braking below zero with the standing
-  idle still a hard zero. **The candidate**, `tools/torquesim.py`, every
-  number a knob: standing or cranking a hard zero as now; moving with the
-  pedal pressed the signed net torque; the pedal at rest (debounced) only
-  the negative part, faded out towards idle so the governor's lift never
-  shows; a first-order filter; whole Nm and kW published at 4 Hz with a
-  hysteresis. The engine braking it shows is the ECU's b7 under the drag
-  line (−8 to −13 Nm at 2,000–3,000 rpm with the fuel cut, to about −39
-  at the top of a pull's overrun), not a measured braking torque.
-  **The decision the owner keeps**: this relaxes a rule `frames.md`
-  calls fixed, and it changes 0x601's layout (signed, whole units) and
-  `mfd15/tri/S-AQY.TRI` in the same breath, with `test_txframes.c`'s
-  offsets, the gate's tests in `test_compute.c` and the twin in
-  `tools/replay.py`.
-  **The pedal as a sensor of its own** (*the owner*, 2/12/2026): 0x280
-  b5 as 0–100 % of its measured travel (35 at rest to the full-throttle
-  plateau 218 on this throttle body), whole percent at 10 Hz. Its first
-  step off rest is 6 %, so the shown value **crosses 0–6 % slowly**
-  (`--pedal-band-s`, 0.6 s) and above it follows at 400 %/s: no 0 ↔ 6
-  jump, at most about 0.9 s to 90 % on a full-throttle tip-in (*the
-  owner* accepts a second). It needs a byte: 0x601 repacked as Power
-  (whole kW, signed, one byte), Pedal, Torque (whole Nm, signed), Flow,
-  VddConv. **The simulations, to play in a browser**:
-  [a queue, `50`](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking,
-  `62`](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html) — `docs/firmware/torquesim/`, remade by
-  `python tools/torquesim.py test/fixtures/50_queue_drive_z1.txt --start 690
-  --out docs/firmware/torquesim/queue.html` (and `62` from 1140 s,
-  `drive.html`) whenever a knob moves.
 
 ## Proposed, needing a new board
 

@@ -47,11 +47,13 @@ void txframes_gather(tx_values_t *v, const compute_t *c,
     v->fuel_tank_d = compute_tank_d(c);
     v->range_km    = compute_range_km(c);
 
-    /* Torque first and then power from it: they are the same number and both
-     * go on the wire, so power no longer computes it again. */
-    v->torque_d = compute_torque_d(st);
-    v->power_d  = compute_power_d(st, v->torque_d);
-    v->flow_c   = compute_flow_lh_c(c);
+    /* Torque, Power and the pedal are worked out on every 0x280
+     * (compute_on_engine(), config.h's gate of 2/12/2026); here they are only
+     * read. */
+    v->torque_nm = compute_torque_nm(c);
+    v->power_kw  = compute_power_kw(c);
+    v->pedal_pct = compute_pedal_pct(c);
+    v->flow_c    = compute_flow_lh_c(c);
 }
 
 /* The trip totals live here rather than in the gather because 0x602 is
@@ -86,8 +88,12 @@ void txframes_fuel(const tx_values_t *v, uint8_t *out)
 
 void txframes_engine(const tx_values_t *v, uint8_t *out)
 {
-    put_be16(out + 0, v->power_d);
-    put_be16(out + 2, v->torque_d);
+    int16_t p = (int16_t)(v->power_kw + POWER_OFFSET_KW);
+
+    /* Power in one byte, offset (config.h, POWER_OFFSET_KW): -64..191 kW. */
+    out[0] = (uint8_t)((p < 0) ? 0 : (p > 255) ? 255 : p);
+    out[1] = v->pedal_pct;
+    put_be16(out + 2, (uint16_t)v->torque_nm);  /* two's complement */
     put_be16(out + 4, v->flow_c);
     put_be16(out + 6, v->vdd_c);
 }
