@@ -2719,3 +2719,27 @@ not a new symptom. One display drive after 8ae against two before it
 with five minutes of warm idle (`displaylog.py compare`): nothing to
 read yet; the misfires a minute outside the display's range so far,
 watched until a second drive repeats it. `open.md` S1.
+
+## 2–3 December 2026 night — the first drive on firmware 2.0, pulls from 80 °C of oil
+
+- **Tests:** a drive on the MFD after the converter's firmware 2.0 (flashed about
+  23:19, `docs/firmware/flashing.md`), no capture, no VCDS; photographs
+  and a 13-second video of the display (the display's album
+  23:56–00:16); **pulls begun at about 80 °C of oil** instead of 90
+  (*owner*), then a warm stop.
+- **Changes after:**
+  - *measured:* the stop's first minutes **`IdleHealth` 118–132**, 3
+    −23.5 to −28 %, `Misfires` 13, oil 96 °C, coolant 97 °C, the supply
+    13.6 V; the drive at 5.1 minutes of warm idle 106 / 11.3 a minute /
+    −18.0 %; 0x607 70 / 10.0 / −14.5 %, the drive home of 17:14 — the
+    drive record fix of 2.0 at work;
+  - *felt:* **within about two minutes `IdleHealth` 60, then 50, 3 at
+    −6 %** (*owner*); **the jerk at a crawl at the moments the display's
+    pedal flicked 0–6 %** (the video, 00:09; `open.md` S30, rewritten
+    the same night);
+  - *not known:* whether the cooler oil at the pulls made the stop's
+    start rougher (one drive); the drive's end figures.
+
+The rough start that settles is S1's (*After high revs*), deeper than
+usual. Torque, Power and the pedal behaved by the rule of 2/12 (*owner*).
+
