@@ -23,7 +23,7 @@ header (*MOTR HS V04*) — flash **AM29F200** (2 Mbit, 256 KB), EEPROM
 **24C02**. The part number and the version both match this car, which
 is what makes it worth writing down. **No map definition** (damos, XDF,
 A2L) for M5.9.2 was found in the open; definitions are sold, and are
-tied to one software version (`open.md` H14).
+tied to one software version (`refuted.md` C33).
 
 **Cylinder numbering.** Cylinder 1 is at the timing-belt end; standing at the
 engine, **cylinder 4 is the one at the far right** (*owner*, 28/9/2026). VCDS

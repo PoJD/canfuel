@@ -52,12 +52,12 @@ converter, S7 the cold start (the fuel), S8 the top end, S9 the rich
 trim, S10 the oil leak at the back of the head, S13 the throttle's
 routine, S15 the sputter, S18 cylinder 3 out with a tick, S21 P0440 and
 the summer overpressure, S23 the new rear probe's signal at zero, S24
-the coolant reading. **Hypotheses settled**: H3 (C28, the lower gasket),
+the coolant reading, S16 the tick in neutral (D15, 2/12). **Hypotheses settled**: H3 (C28, the lower gasket),
 H11 (C32, the probes), H16 (C30, the purge path), H21 (C31, the probes'
-sockets), H9, H10, H14's idle forms, H15, H17, H19, and the forms C25 (the
+sockets), H9, H10, H14 (C23 its idle half, C33 its full load, 2/12), H15, H17, H19, and the forms C25 (the
 purge times the swell), C26 (a shared sender earth), C27 (the meter's
-plug or the ECU's earth makes 032's idle cell) and C29 (injector 3);
-H12 done.
+plug or the ECU's earth makes 032's idle cell) and C29 (injector 3).
+**H12 stays open** (*the owner*, 2/12: the jerk is the driveline's play).
 
 **What is known about the idle**:
 - **It came a long way, then stood** (S1, *From the beginning*): two
@@ -135,7 +135,6 @@ H12 done.
   resonance and a metal knock on the exhaust (the flex suspected);
   **S29** the rear probe swinging with the front at a warm idle (the
   exhaust's, not the idle's).
-- **Not pursued**: S16 a tick in neutral, cold, clutch up.
 
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*):
 **B, cylinder 3** — H1 a seat on 3 (its dilution form), H13 deposits,
@@ -741,7 +740,7 @@ gives under load.*
 to 13.5–15 °CA, on tip-ins after a coast or a gearchange and on hard
 pulls, **never at idle**; within VW's 0–15 while driving. Cylinders 1–3
 read zero in almost every sample below 5,300 rpm. **The same on both
-maps** (3/11; the advance at 3,500 rpm 19.5° on both, H14), on every set
+maps** (3/11; the advance at 3,500 rpm 19.5° on both, `refuted.md` C33), on every set
 of leads and with the injectors swapped (17/11).
 
 **By speed** (full load, 014 at 80 % and over; the share of samples that
@@ -797,7 +796,7 @@ tappet check, on 4 as well as 3 (*Kept for later*, 9); 026 in neutral
 after any work on 4's valve gear; 8w (G66, 4's spells at a warm stop).
 
 **In the hypotheses** (12/11; no fit-table symbol changed): H5 stays,
-weakened at the top; H13 and H14 stay (the middle band is not the
+weakened at the top; H13 and H14 stay (H14 closed 2/12, `refuted.md` C33; the middle band is not the
 remap's); H6 fits that S4 changes between logs; the shared sender earth
 is against (`refuted.md` C26); H1 nothing — 3 retards least. **The
 idle's ranking is untouched**: S4 is outside it (*owner's decision*,
@@ -849,7 +848,8 @@ not every time; not the pedal. **The bus cannot show a jerk at a crawl**
 on the road, **each in a window holding a moving-off** — one stroke in
 four missing in first gear is a torque step a driver feels, and at a
 crawl 014's rises are two thirds 3's (*Off idle*, C). **The owner's
-reading**: the jerk is 3's. **Measured against it in part**: after an
+reading, 2/12**: the jerk is **the driveline's play** (H12, kept open;
+until 2/12 he read it as 3's). **Measured against it in part**: after an
 overrun into a pull 3 is no weaker than in steady driving, and the
 strokes half a stroke short are four times as many there **on all four
 alike** — a load reversal through the driveline, not a cylinder.
@@ -908,14 +908,6 @@ phone in the cabin through a downhill in 2nd (does the rhythm follow
 engine speed?), the clutch in briefly on the same hill where safe;
 **asked of the garage at Step 1**. Otherwise the owner's to watch
 (*owner's decision*, 4/10).
-
-### S16. A tick in neutral, cold, with the clutch pedal up
-
-*Owner*, 12/10: a regular tick at a cold idle in neutral, **gone with the
-pedal down** — the gearbox side. **Not pursued** (*owner's decision*): the
-idle graded the same pedal up and down (H12). Out of the fit tables.
-*Reasoned* (6/11): gearbox rattle in neutral is excited by the crank's
-unevenness at idle, so the tick could be S1 heard through the gearbox.
 
 ### S17. A new exhaust sound, from a new place
 
@@ -1001,7 +993,7 @@ every comparison alike.
 **The remap.** The ECU (VW `06A 906 018 EJ`, Bosch `0 261 206 327`) was
 remapped in 6/2018, "mild"; **written back to the original on 3/11** at
 the tuner; the files compared privately, never in this repository: only
-full load changed (H14). The tuner: the map should not affect the idle.
+full load changed (`refuted.md` C33). The tuner: the map should not affect the idle.
 
 **Water under the tailpipe during the clean** (9/11): expected after half
 an hour at 2,000 rpm with no load (*general*). Not a symptom (*the owner's
@@ -1151,7 +1143,6 @@ Step 1.
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
 | S12 ↔ S3 | **possible** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off (S12) |
 | S3 on the road ↔ S17, S5 | **possible, one engine-speed band** (6/11) | 014's road episodes at 21–32 % load: 2000–2400 rpm about twice 1600–1800 and 2400–2600 (S17); the bus shows no stroke-to-stroke roughness peak there |
-| S16 ↔ S1 | **untested** (*general*) | a gearbox's rattle in neutral is driven by the crank's unevenness at idle (S16) |
 | S17 ↔ S5 | **possible** (27/11, *reasoned*; with S14, the owner's guess) | on 26/11 4's excess over 1 in 026 stood out most at 2,000–2,700 rpm, S17's band of 15/10; one log, and S17's band is wide (*owner*, 27/11) |
 | S25 ↔ S1 | **weak, against** (*reasoned*) | the idle is calmer with the loads on, at a lower supply (H4); the supply feeds all four (S25) |
 | S26 ↔ S25 | **possible** (*reasoned*) | a ribbed belt slipping under load would leave the alternator short at the moment S25 is seen; the squeal follows loads switched on (S26) |
@@ -1206,8 +1197,7 @@ own store, its likeliest reading, is no hypothesis of the idle.
 decision*: the symptoms are what he sees or feels; its reading — the
 idle calmer with the new meter of 24/9 — is H23's reason for being, and
 its column went with it).
-Left out: S16 (the gearbox side, shown not to touch
-the idle); **S26** (added 28/11, the squeal from the accessory drive:
+Left out: **S26** (added 28/11, the squeal from the accessory drive:
 no hypothesis here is of the belt or its pulleys, so — everywhere; its
 link is to S25, in *How the symptoms relate*); **S28** (added 29/11, the
 oil leak at a hose by the sump: none of these hypotheses makes an
@@ -2059,11 +2049,19 @@ margin; the order of spark and speed step is finer than VCDS reads.
 **Against:** the MAF swap halved the dips; play repeats every 360°, the pairs
 1+4 and 2+3, while the dips sit on 3 and 4, 180° apart; the puffs come with
 the dips, and play makes no unburnt charge. **The clutch minutes** (12/10):
-pedal up no rougher than down — not the gearbox side (S16). The crank
+pedal up no rougher than down — not the gearbox side (S16, closed 2/12, `refuted.md` D15). The crank
 pulley's damper fine by eye.
 
 *Until 27/10 evening S12 counted for this hypothesis; it turned out to be
 a sticking pedal (`refuted.md` D6).*
+
+**Kept open by the owner, 2/12** (*the owner*: "the car still jerks, but
+that really is the driveline's play"): **his reading of S12's jerk is
+now the driveline's play, not cylinder 3** — which fits what the bus
+measured on a load reversal (S12: the strokes half a stroke short four
+times as many after an overrun into a pull, on all four alike). As a
+cause of the idle's dips it stays against, as above; it stands for
+S12's jerk. Its *Where it stands* line read "H12 done" until 2/12.
 
 ### H13. Deposits after years of gentle driving — inlet valves, chambers, ring lands
 
@@ -2242,150 +2240,6 @@ hard use burns them off (*general*).
 BG 44K, **the second run out 29/10, the idle no calmer at its end** —
 everyday about 70 on 27/10 and 70–100 on 28/10 (S1's table); the
 EPR flushes and fresh oil, done 26/10).
-
-### H14. The remap of 6/2018 — at full load only (S4, S19's part-load cell)
-
-*Added 16/10 at the owner's request as the idle's ignition or its margin;*
-**the idle half refuted 3/11** by the tuner's files and the drive on the
-original map (`refuted.md` C23, *agreed with the owner*). What is left is
-what the remap did change: the corner of highest load.
-
-| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S29 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ✘ | — | ✘ | ✘ | ~ | ✘ | — | ✘ | ✘ | — | ~ | — | — | — |
-
-**What the remap changed** (the two whole flashes from the tuner, 3/11;
-compared byte for byte, the files not kept here; the tables with every
-cell in the owner's private artifact *Beetle AQY remap diff*). Both
-images carry the same identification, `06A906018EJ … 0261206327
-1037352075 … M5.92`. **462 bytes differ**: 257 are erased flash (0xFF)
-written 0x00 after the calibration, most likely the tuning tool's
-checksum area, and **205 sit in five 16-point tables**, every one of them
-only in its **last three or four columns and from the fifth row down**:
-
-| table (address, size) | by its shape (*reasoned*, no map definition) | the remap |
-|---|---|---|
-| T1 (`0x09C03`, 16×16) | a fuel factor, values about 128 = 1.0 | **−6 to −7 counts, about −5 %** |
-| T2 (`0x09E09`, 16×16) | a fuel factor on other inputs | **−4 counts, about −3 %** |
-| T3 (`0x0B750`, 16×16) | ignition advance, rising with speed, falling with load | **+1 to +4 counts** |
-| T4 (`0x0B8C6`, 16×12) | a smaller ignition table | **+1 to +3 counts** |
-| T5 (`0x0B9AA`, 16×16) | a second ignition table, a little higher than T3 | **+1 to +5 counts** |
-
-Taking the rows as engine speed and the columns as load, which is how the
-advance tables fall: **less fuel and more advance at high speed and the
-highest load, nothing anywhere else.** At Bosch's usual 0.75° a count,
-+0.75 to +3.75° (*general*; this ECU's scale not read). **Not touched**:
-the idle region of all five, and every other byte — so not the idle
-speed, the idle advance, the misfire detection (route 6), the limiter,
-the overrun cut or the MAF's curve (`refuted.md` C22). A classic mild
-remap of a naturally aspirated engine. The axes are stored as
-increments; no map definition for this software is public (searched
-3/11; the image names its source `DAMOS39M / 39M02G3-S`).
-
-**The axes, fitted** (3/11, *reasoned* from measurement): T3 laid over
-the advance VCDS 003 read on the original map (`vcds-step5a-*`, 1,642
-samples without knock retard, 16 full-throttle points at 2500–6250 rpm).
-**Rows: 40 rpm a count** (the full-throttle line fits to 0.85–1.1° RMS;
-part load alone gives 42). **Advance: 0.75° a count, offset about −25°**
-(a free fit gives 0.8–0.9; 0.75 with −24 to −26.5 fits nearly as well,
-and part load alone gives −25). **Load: full throttle sits at about 120
-counts of the column axis** (115–130); at the usual 0.75 % a count
-that is about 90 % relative fill, which is assumed, not fitted. Read
-that way:
-
-| table | the change begins at | full throttle at ≈120 | reached |
-|---|---|---|---|
-| T1 fuel −5 % | 1400 rpm, column 90 | between columns 110 and 130 | **yes, wholly** — and heavy part load (≈108) too |
-| T2 fuel −3 % | other axis types, units not known | — | not known |
-| T3 advance | 1880 rpm; column 130 (+1), 140 (+2), 160 up (+4) | just below 130 | **practically not**, half a count at most |
-| T5 advance | the same columns | just below 130 | **practically not** |
-| T4 advance | 1880 rpm; column 110 (+1), 120 (+2) | on 120 | **yes, +2 counts ≈ +1.5°**, if the ECU uses it |
-
-So **the advance at full throttle reads the same on both maps because
-the added advance lies above the load the engine reaches**; and **T1's
-leaner fuel reaches full throttle and heavy part load**, where the
-lambda loop runs and the multiplicative cell of 032 would learn it back
-— the remap's +5.5 to +8.6 % (S19). T4's lower values fit a knock-safe
-table that advance falls back to; raising it would let more advance stay
-under knock, which fits cylinder 4's deeper retard on the remap
-(*reasoned*, not settled).
-
-**What the remap was worth** (*the owner's question*, 3/11; *reasoned*).
-At full throttle the lambda loop is off, so T1's −5 % did reach the
-mixture there — but **the learnt multiplicative trim (032's part-load
-cell) is applied in open loop too** (*general*, Bosch Motronic), and on
-the remap it had learnt +5.5 to +8.6 %, so at full throttle it gave back
-most or all of what T1 took, as far as that cell was T1's and not the
-MAF's. The added advance lies above the load the engine reaches (T3,
-T5); only T4's +1.5° is reached, if that table is used. **Measured**:
-the same full-load air, advance and b7 plateau on both maps. So **the
-gain was small to nothing on any channel read here**; what is not read
-is the full-load lambda itself (no wideband probe) and T2's inputs, and
-there was no dynamometer.
-
-**Where it still reaches** (*reasoned*):
-- **S4**: more advance and less fuel at full load is what makes knock;
-  on the remap cylinder 4 retarded to 11.2°, on the original to 6.0° on
-  3/11 — **and to 12.7° on 12/11**, mostly at 3,500–4,600 rpm where the
-  two maps' advance is the same (S4, *Since 12/11*). *This said "the
-  remap deepened 4's retard" until 12/11*: the depth is not the map's;
-  it did not make 4 the one that retards either.
-- **S19's part-load cell**: +5.5 to +8.6 % on the remap, +3.1 after one
-  drive on the original, +3.9 after two, **+6.3 on 6/11, settled**
-  (S19). If T1/T2's leaner corner reached loads the lambda loop runs at,
-  the cell would have fallen to about +1 to +3 on the original map; it
-  did not, so **the map does not explain it**.
-- **Against both**: VCDS 003 reads the same full-load advance on both
-  maps (below), so either the engine does not reach those columns, or
-  knock control takes the advance back.
-
-**The pulls of the second drive, 3/11 evening** (`43`,
-`vcds-step5b-pull-014-003-020.csv`; the pull in 4th asked for the
-converter, `docs/firmware/can-decoding.md` question 8): two in 4th from
-2,250–2,380 rpm to 5,760 at 91–97 °C of oil, then full-throttle runs in
-2nd–5th at 101–105 °C. **The pulls in 4th were short of air**: 33.6 g/s
-at 2,400, 66 at 4,500, 74 at 5,000 and **flat at 75–76 g/s from 5,000
-up**, against `42`'s 76 / 82–83 / 85–87 and this drive's own later
-runs, 79–81 at 4,500 and 86–89 at 5,200 (`vcds-step5b-warm-014-055-003.csv`);
-the advance 1–5° higher, as a lower load asks. **b7 155 at 2,400 and
-167–171 from 4,000 to 5,200**, against 169 and 183–187 on `42`'s first
-pulls and 185 and 192–198 on `19`; the later runs read 192–196 at
-4,500–5,000, as `42`'s and `19`'s did. So 2,400 rpm was held long enough
-but not on full air: **the torque scale is neither confirmed nor moved**.
-`42` showed the same in kind, smaller (its first runs 181–192 against
-196–206 later, on 5–11 % more air, `idle-log.md`). **What admits less
-air on the first pulls of a drive is not read**: no group logged has
-the intake air temperature, and a MAF reading low would lower b7 the
-same way, since the ECU computes b7 from its load (*reasoned*). **Not
-pursued, not a symptom** (*the owner*, 3/11): perhaps the engine needs
-to be warm for longer before it takes its full air; he felt the pulls
-of this drive weaker too.
-
-**The ECU** (`vcds.md`): Bosch M5.9.2, hardware `0261206327`, software
-`1037352075` V04, 256 KB flash. No map definition is public.
-
-**The drive on the original map, 3/11** — the measurements behind
-`refuted.md` C23 (`42` and `vcds-step5a-*`, fresh adaptations), on
-what the cleaner and the adaptations cannot move:
-
-| | remap | original map, 3/11 |
-|---|---|---|
-| warm idle advance (`idleadvance.py`) | median 3.0–3.8°, p10 0–0.8, p90 6.0–6.8 | **3.0°**, 0.8, 6.8 |
-| full-load advance, 3500 / 4500 / 5000 / 5500 rpm (003) | 19.5 / 21.8 / 22.5 / 23.6° (`40`) | **19.5 / 21.0–21.8 / 21.8–22.5 / 24.0–25.1°** |
-| full-load air, the same speeds | 58 / 77 / 81 / 88 g/s | **55–56 / 76 / 82–83 / 85–87 g/s** |
-| b7 at full throttle in 3rd, 4000 / 4500 / 5200 rpm | 187 / 192 / 187 (`40`) | **185 / 189 / 187** |
-| the overrun cut (`coastscan.py`) | 0.8–1.6 s after the lift, back at 1,300–2,400 rpm | **0.76–1.39 s, back at 1,463–1,848** on the coasts that ran down to idle |
-| 014 at idle / under load | counting / 15 in about 4,300 | **0 / 0 in 1,388** |
-| 020, cylinder 4 at full load | 40 %, to 11.2° (`40`) | **41 %, to 6.0°** (S4) |
-| `IdleHealth`, warm | 80–105 on the display (28/10–2/11), 61–67 on `40` | **54 ± 3** settled into a stop, 63–77 near home |
-
-**Read** (*reasoned*): **the advance, the air, b7 and the cut are the
-remap's to within a VCDS step**, at idle and at full load. **014's zero
-and `IdleHealth` inside the stop are not the map's**: the files show the
-idle region and the detection untouched, so they are the fresh
-adaptations or the engine on the day; 5b read them again: **014 counted
-on `43`** at `42`'s load, so its zero was the fresh adaptations (S3). The idle cell
-of 032 came back at once (S19), so the split is not the map's either.
 
 ### H18. Oil past the valve-stem seals, drawn in at idle
 

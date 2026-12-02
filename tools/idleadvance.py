@@ -2,7 +2,7 @@
 """Ignition advance at a steady warm idle, from every VCDS log with group 003.
 
 Written on 17/10/2026 for the owner's question whether the remap's advance
-looks aggressive against VW's figure (docs/engine-health/open.md H14), and
+looks aggressive against VW's figure (docs/engine-health/refuted.md C33), and
 kept for the reason idledips.py gives for itself: an ad-hoc script that is
 not kept produces numbers nobody can check.
 

@@ -1108,7 +1108,7 @@ The last reading on the remap: the baseline 3/11 is read against
   - *not known:* the idle once 032 has settled; what the map changed,
     until the tuner's files.
 
-The map's own channels did not move, 014 did (`open.md` H14, S3).
+The map's own channels did not move, 014 did (`refuted.md` C33, S3).
 
 ## 3/11 evening — the second drive on the original map, to football
 

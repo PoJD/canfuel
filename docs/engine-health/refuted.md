@@ -550,7 +550,7 @@ parts: no lamp, no hesitation. *Owner-reported.* Cleared on the new parts.
 full throttle on the motorway, pulls to the 6500 rpm limiter in 2nd, no
 lamp (*owner*). **The lamp was on the remap**, after 6/2018 (*owner*,
 18/10/2026), so the remap had not switched off misfire detection under
-load (`open.md` H14 route 6).
+load (C33, route 6).
 
 ### C5. "The oxygen sensors failed again" / "the new converter is failing" — measured
 
@@ -951,7 +951,7 @@ as a MAF curve the remap was scaled for in 2018, with the 2018 sensor in
 the car; ranked second for the idle from 28/10.
 **Refuted by** the tuner's two whole flashes, original and remap,
 compared byte for byte on 3/11: **the remap changed five tables, all at
-high speed and the highest load, and no other byte** (`open.md` H14) —
+high speed and the highest load, and no other byte** (C33, the remap's tables) —
 no MAF curve; and by the drive on the original map (`42`): **032's idle
 cell back at −6.3 % after one drive**, the full-load air the same on
 both maps. Moved here at the owner's decision, 3/11.
@@ -970,10 +970,10 @@ table untouched**, and the idle speed, the idle advance, the misfire
 detection, the limiter and the overrun cut not touched at all — the
 tuner's "the map should not affect the idle" (*owner*, 3/11) is what the
 bytes say. The drive on the original map agrees on every channel the
-map could move (`open.md` H14, the table). **014 at zero on that drive
+map could move (C33, the table). **014 at zero on that drive
 is therefore not the map's** (S3): the fresh adaptations or the day.
 Moved here at the owner's decision, 3/11; **H14 stays in `open.md` for
-full load** (S4, S19's part-load cell), which the remap did change.
+full load** (S4, S19's part-load cell), which the remap did change — closed there 2/12, C33.
 **What it does not refute:** an effect at idle through the adaptations
 learnt on the remap — which the reset of 3/11 cleared anyway.
 **What would revive it:** a read of the ECU showing it does not hold
@@ -1738,6 +1738,174 @@ left: the idle-only form*, *How a probe can read rich at idle only*,
 and *8e read, 1/12* — is in `git show cd6675e:docs/engine-health/open.md`,
 the heading *H11*; the full text before 17/11's condensing in
 `git show 5e1ddf2:docs/engine-health/open.md`.
+
+### C33. "The remap of 6/2018 makes cylinder 4's knock retard or S19's part-load cell" (`open.md` H14, its full-load half) — replaced
+
+**Believed:** from 16/10 (*the owner's request*); its idle half went to
+C23 on 3/11, and the full-load half stayed open for S4 and S19's
+part-load cell, the corner of highest load being the only one the remap
+changed.
+**Replaced:** the original map written back at the tuner on 3/11
+(`vehicle-history.md`).
+**Measured after it:** **S4 on the original map on every drive since**
+— cylinder 4 retarding at 3,000–4,700 rpm to 12.7° on 12/11 (`49`),
+12.0 on 26/11 (`55`), 9.0 on 2/12 (`62`), against 11.2° on the remap
+(`40`), mostly where the two maps' advance is the same (`open.md` S4);
+**S19's part-load cell +6.3 % settled on the original map**, where the
+remap's leaner corner should have left it at about +1 to +3; the
+full-load air, advance and b7 the same on both maps (the table below).
+**Settled against by the owner, 2/12/2026.**
+**What it does not refute:** that the remap deepened 4's retard while
+it was on (11.2° against 6.0° on 3/11, then 12.7° on the original map
+on 12/11 — the depth reads as the day's, not the map's).
+**What would revive it:** a read of the ECU showing it does not hold
+the original after all (as C23).
+
+**The entry as it stood in `open.md` until 2/12**, moved here whole:
+
+*Added 16/10 at the owner's request as the idle's ignition or its margin;*
+**the idle half refuted 3/11** by the tuner's files and the drive on the
+original map (`refuted.md` C23, *agreed with the owner*). What is left is
+what the remap did change: the corner of highest load.
+
+| S1 | S1s | S2 | S3 | S4 | S5 | S11 | S12 | S14 | S17 | S19 | S22 | S25 | S29 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ✘ | — | ✘ | ✘ | ~ | ✘ | — | ✘ | ✘ | — | ~ | — | — | — |
+
+**What the remap changed** (the two whole flashes from the tuner, 3/11;
+compared byte for byte, the files not kept here; the tables with every
+cell in the owner's private artifact *Beetle AQY remap diff*). Both
+images carry the same identification, `06A906018EJ … 0261206327
+1037352075 … M5.92`. **462 bytes differ**: 257 are erased flash (0xFF)
+written 0x00 after the calibration, most likely the tuning tool's
+checksum area, and **205 sit in five 16-point tables**, every one of them
+only in its **last three or four columns and from the fifth row down**:
+
+| table (address, size) | by its shape (*reasoned*, no map definition) | the remap |
+|---|---|---|
+| T1 (`0x09C03`, 16×16) | a fuel factor, values about 128 = 1.0 | **−6 to −7 counts, about −5 %** |
+| T2 (`0x09E09`, 16×16) | a fuel factor on other inputs | **−4 counts, about −3 %** |
+| T3 (`0x0B750`, 16×16) | ignition advance, rising with speed, falling with load | **+1 to +4 counts** |
+| T4 (`0x0B8C6`, 16×12) | a smaller ignition table | **+1 to +3 counts** |
+| T5 (`0x0B9AA`, 16×16) | a second ignition table, a little higher than T3 | **+1 to +5 counts** |
+
+Taking the rows as engine speed and the columns as load, which is how the
+advance tables fall: **less fuel and more advance at high speed and the
+highest load, nothing anywhere else.** At Bosch's usual 0.75° a count,
++0.75 to +3.75° (*general*; this ECU's scale not read). **Not touched**:
+the idle region of all five, and every other byte — so not the idle
+speed, the idle advance, the misfire detection (route 6), the limiter,
+the overrun cut or the MAF's curve (`refuted.md` C22). A classic mild
+remap of a naturally aspirated engine. The axes are stored as
+increments; no map definition for this software is public (searched
+3/11; the image names its source `DAMOS39M / 39M02G3-S`).
+
+**The axes, fitted** (3/11, *reasoned* from measurement): T3 laid over
+the advance VCDS 003 read on the original map (`vcds-step5a-*`, 1,642
+samples without knock retard, 16 full-throttle points at 2500–6250 rpm).
+**Rows: 40 rpm a count** (the full-throttle line fits to 0.85–1.1° RMS;
+part load alone gives 42). **Advance: 0.75° a count, offset about −25°**
+(a free fit gives 0.8–0.9; 0.75 with −24 to −26.5 fits nearly as well,
+and part load alone gives −25). **Load: full throttle sits at about 120
+counts of the column axis** (115–130); at the usual 0.75 % a count
+that is about 90 % relative fill, which is assumed, not fitted. Read
+that way:
+
+| table | the change begins at | full throttle at ≈120 | reached |
+|---|---|---|---|
+| T1 fuel −5 % | 1400 rpm, column 90 | between columns 110 and 130 | **yes, wholly** — and heavy part load (≈108) too |
+| T2 fuel −3 % | other axis types, units not known | — | not known |
+| T3 advance | 1880 rpm; column 130 (+1), 140 (+2), 160 up (+4) | just below 130 | **practically not**, half a count at most |
+| T5 advance | the same columns | just below 130 | **practically not** |
+| T4 advance | 1880 rpm; column 110 (+1), 120 (+2) | on 120 | **yes, +2 counts ≈ +1.5°**, if the ECU uses it |
+
+So **the advance at full throttle reads the same on both maps because
+the added advance lies above the load the engine reaches**; and **T1's
+leaner fuel reaches full throttle and heavy part load**, where the
+lambda loop runs and the multiplicative cell of 032 would learn it back
+— the remap's +5.5 to +8.6 % (S19). T4's lower values fit a knock-safe
+table that advance falls back to; raising it would let more advance stay
+under knock, which fits cylinder 4's deeper retard on the remap
+(*reasoned*, not settled).
+
+**What the remap was worth** (*the owner's question*, 3/11; *reasoned*).
+At full throttle the lambda loop is off, so T1's −5 % did reach the
+mixture there — but **the learnt multiplicative trim (032's part-load
+cell) is applied in open loop too** (*general*, Bosch Motronic), and on
+the remap it had learnt +5.5 to +8.6 %, so at full throttle it gave back
+most or all of what T1 took, as far as that cell was T1's and not the
+MAF's. The added advance lies above the load the engine reaches (T3,
+T5); only T4's +1.5° is reached, if that table is used. **Measured**:
+the same full-load air, advance and b7 plateau on both maps. So **the
+gain was small to nothing on any channel read here**; what is not read
+is the full-load lambda itself (no wideband probe) and T2's inputs, and
+there was no dynamometer.
+
+**Where it still reaches** (*reasoned*):
+- **S4**: more advance and less fuel at full load is what makes knock;
+  on the remap cylinder 4 retarded to 11.2°, on the original to 6.0° on
+  3/11 — **and to 12.7° on 12/11**, mostly at 3,500–4,600 rpm where the
+  two maps' advance is the same (S4, *Since 12/11*). *This said "the
+  remap deepened 4's retard" until 12/11*: the depth is not the map's;
+  it did not make 4 the one that retards either.
+- **S19's part-load cell**: +5.5 to +8.6 % on the remap, +3.1 after one
+  drive on the original, +3.9 after two, **+6.3 on 6/11, settled**
+  (S19). If T1/T2's leaner corner reached loads the lambda loop runs at,
+  the cell would have fallen to about +1 to +3 on the original map; it
+  did not, so **the map does not explain it**.
+- **Against both**: VCDS 003 reads the same full-load advance on both
+  maps (below), so either the engine does not reach those columns, or
+  knock control takes the advance back.
+
+**The pulls of the second drive, 3/11 evening** (`43`,
+`vcds-step5b-pull-014-003-020.csv`; the pull in 4th asked for the
+converter, `docs/firmware/can-decoding.md` question 8): two in 4th from
+2,250–2,380 rpm to 5,760 at 91–97 °C of oil, then full-throttle runs in
+2nd–5th at 101–105 °C. **The pulls in 4th were short of air**: 33.6 g/s
+at 2,400, 66 at 4,500, 74 at 5,000 and **flat at 75–76 g/s from 5,000
+up**, against `42`'s 76 / 82–83 / 85–87 and this drive's own later
+runs, 79–81 at 4,500 and 86–89 at 5,200 (`vcds-step5b-warm-014-055-003.csv`);
+the advance 1–5° higher, as a lower load asks. **b7 155 at 2,400 and
+167–171 from 4,000 to 5,200**, against 169 and 183–187 on `42`'s first
+pulls and 185 and 192–198 on `19`; the later runs read 192–196 at
+4,500–5,000, as `42`'s and `19`'s did. So 2,400 rpm was held long enough
+but not on full air: **the torque scale is neither confirmed nor moved**.
+`42` showed the same in kind, smaller (its first runs 181–192 against
+196–206 later, on 5–11 % more air, `idle-log.md`). **What admits less
+air on the first pulls of a drive is not read**: no group logged has
+the intake air temperature, and a MAF reading low would lower b7 the
+same way, since the ECU computes b7 from its load (*reasoned*). **Not
+pursued, not a symptom** (*the owner*, 3/11): perhaps the engine needs
+to be warm for longer before it takes its full air; he felt the pulls
+of this drive weaker too.
+
+**The ECU** (`vcds.md`): Bosch M5.9.2, hardware `0261206327`, software
+`1037352075` V04, 256 KB flash. No map definition is public.
+
+**The drive on the original map, 3/11** — the measurements behind
+`refuted.md` C23 (`42` and `vcds-step5a-*`, fresh adaptations), on
+what the cleaner and the adaptations cannot move:
+
+| | remap | original map, 3/11 |
+|---|---|---|
+| warm idle advance (`idleadvance.py`) | median 3.0–3.8°, p10 0–0.8, p90 6.0–6.8 | **3.0°**, 0.8, 6.8 |
+| full-load advance, 3500 / 4500 / 5000 / 5500 rpm (003) | 19.5 / 21.8 / 22.5 / 23.6° (`40`) | **19.5 / 21.0–21.8 / 21.8–22.5 / 24.0–25.1°** |
+| full-load air, the same speeds | 58 / 77 / 81 / 88 g/s | **55–56 / 76 / 82–83 / 85–87 g/s** |
+| b7 at full throttle in 3rd, 4000 / 4500 / 5200 rpm | 187 / 192 / 187 (`40`) | **185 / 189 / 187** |
+| the overrun cut (`coastscan.py`) | 0.8–1.6 s after the lift, back at 1,300–2,400 rpm | **0.76–1.39 s, back at 1,463–1,848** on the coasts that ran down to idle |
+| 014 at idle / under load | counting / 15 in about 4,300 | **0 / 0 in 1,388** |
+| 020, cylinder 4 at full load | 40 %, to 11.2° (`40`) | **41 %, to 6.0°** (S4) |
+| `IdleHealth`, warm | 80–105 on the display (28/10–2/11), 61–67 on `40` | **54 ± 3** settled into a stop, 63–77 near home |
+
+**Read** (*reasoned*): **the advance, the air, b7 and the cut are the
+remap's to within a VCDS step**, at idle and at full load. **014's zero
+and `IdleHealth` inside the stop are not the map's**: the files show the
+idle region and the detection untouched, so they are the fresh
+adaptations or the engine on the day; 5b read them again: **014 counted
+on `43`** at `42`'s load, so its zero was the fresh adaptations (S3). The idle cell
+of 032 came back at once (S19), so the split is not the map's either.
+
+---
 
 ## D. Symptoms closed
 
@@ -2725,6 +2893,19 @@ drive spends its part load, and a purge gas that changes with how hot
 and how full the canister is moves it with the drive; H16, *Read 12/11,
 the captured stop*). The owner's reading: the canister emptied by the
 brisk drive (*owner*, 12/11; *reasoned*, not measured).
+
+### D15. S16 — a tick in neutral, cold, with the clutch pedal up — closed 2/12/2026
+
+**Closed at the owner's decision, 2/12**: never pursued since 12/10, and
+shown not to touch the idle (the idle graded the same with the pedal up
+and down, `open.md` H12). **Heard again and taken further → it
+reopens.** The entry as it stood in `open.md`:
+
+*Owner*, 12/10: a regular tick at a cold idle in neutral, **gone with the
+pedal down** — the gearbox side. **Not pursued** (*owner's decision*): the
+idle graded the same pedal up and down (H12). Out of the fit tables.
+*Reasoned* (6/11): gearbox rattle in neutral is excited by the crank's
+unevenness at idle, so the tick could be S1 heard through the gearbox.
 
 ### D9. "A higher idle quiets the misfires" — measured, 12/10/2026
 The specified idle raised from 780 to 830 rpm, the ECU's limit (VW's
