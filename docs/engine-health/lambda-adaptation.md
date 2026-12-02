@@ -29,7 +29,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 ## Where it stands — 2 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
-**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (33
+**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (34
 since 21/10; −5.5 and −4.7 on the old parts in August and September),
 **never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
 **The new finding of 28/11: the idle's need changes from day to day by
@@ -54,7 +54,7 @@ something the drive fills and hot running empties can.
 2. **M2 an electrical offset on the air mass meter's signal** that
    varies (a contact, an earth, moisture) — C27 against its steady
    form; **8ae** (the meter's plug renewed the night of 1–2/12, its
-   captured drives 2/12) moved neither the cell nor the meter's idle
+   captured drives 2/12, three) moved neither the cell nor the meter's idle
    reading; the days after it read the rest.
 3. **M3 the ECU's supply below the injectors'** (`open.md` H22) — 1–3 %
    by its mechanism, and the lowest reading came at night with the
@@ -134,6 +134,19 @@ Not a step towards zero after the renewal: two readings on the new plug,
 throttle back at 508–525 mg a stroke (O9, `open.md` H23, *8ae read*),
 so `60`'s fifth less was that night's. 055 −1.38 → −1.32. No ranking
 change.
+
+**2/12 late morning** (`62`, 8ae's third drive, to work, about 40
+minutes after `61`'s end): **−6.3 / +7.8 before** (the ignition on,
+the engine still warm, oil 58 °C) **→ −3.9 / +7.0 at the end**, read
+as he drove off after **eight pulls, two sweeps in neutral and an
+11-minute warm stop at oil 102–105 °C**. **M1's direction again**, and
+the clearest of the three on the new plug: −4.7 after 25 minutes of
+hot idle (`60`), −5.5 after short stops only (`61`), −3.9 after the
+hottest oil of the three; and between `61`'s end and this start the
+cell went from −5.5 to −6.3 on a short drive home with no hot stop.
+Three readings on the new plug, all inside the swing and following the
+drive: **M2's "a cell near −2 % whatever the drive" is not what is
+seen so far** (T2). 055 −1.31 → −1.05. No ranking change.
 
 **Next**: 032 after every drive to about 5/12
 as `plan.md` 8f has it, **each reading set beside the drive before it**
@@ -244,10 +257,11 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 1/12 night | −6.3 / +6.3 cold → **−6.3 / +7.0** | the day's third cold start (`58`, after about 2 h parked, −3 °C), a short drive with five pulls, **43 min of warm idle at oil 97–99 °C**, read about 1½ min into the drive home; 8f's third drive since the clear. 055 −1.32 → −1.23 |
 | 2/12 | −6.3 / +7.8 cold → **−4.7 / +7.0** | **8ae, the meter's plug renewed** the night before (nothing reset; `60`): a cold drive, fourteen pulls in 3rd–5th, **25 min of warm idle at oil 94–100 °C**, a drive with a 1½-min key-off at a petrol station, 4.5 min of idle at the house, read there. 055 −1.19 → −1.38 |
 | 2/12 morning | **−5.5 / +7.8** (at the end only) | 8ae's second drive (`61`): one cold start, a town drive, three pulls, **short warm stops only** (1–1½ min, oil 90–94 °C), read while driving home (1,400 rpm) at "konec". 055 −1.32 |
+| 2/12 late morning | −6.3 / +7.8 warm start → **−3.9 / +7.0** | 8ae's third drive (`62`), about 40 min after `61`'s end, the engine still warm (oil 58 °C): a town drive, **eight pulls**, two sweeps in neutral to about 3,500 rpm, **an 11-min warm stop at oil 102–105 °C**, read as he drove off. 055 −1.31 → −1.05 |
 
 ## What the data say
 
-**O1 — always negative.** 30 end-of-drive readings, −1.6 to −14.8,
+**O1 — always negative.** 31 end-of-drive readings, −1.6 to −14.8,
 median −6.3; on two MAFs, two sets of injectors and of probes, both
 maps, three fuels, before and after every repair (*Settled*).
 
@@ -567,7 +581,8 @@ lean and every cylinder misfire: a scale far beyond a contact's.
 the battery and the ECU left connected; **its captured drive 2/12**
 (`60`): neither the cell (−6.3 cold, −4.7 at the end) nor the meter's
 idle reading (3.07 g/s) moved, nor on the second drive (`61`, −5.5 at
-the end after short stops only); then 032 over the days after it, beside
+the end after short stops only) or the third (`62`, −3.9 after the
+hottest stop, 3.16 g/s at its warm idle); then 032 over the days after it, beside
 the drive (T2): a cell that stays near −2 % whatever the
 driving says M2, one that still swings with the drive says M1. **8af**
 — the earths.

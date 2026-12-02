@@ -82,7 +82,7 @@ cylinder*):
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, which swells over 3–8 minutes to −20 to −28 % and
   falls back in half a minute to two minutes; most of the weak strokes
-  and **82 % of 014's standing rises are 3's** (the last 30 days to 2/12 morning, pooled; 4 12 %, 1 4 %, 2 1 %; `changecheck.py share014`).
+  and **82 % of 014's standing rises are 3's** (the last 30 days to 2/12, `62`, pooled; 4 12 %, 1 4 %, 2 1 %; `changecheck.py share014`).
   **But the floor is not fixed** (1/12 night, `58`; S1, *Thirty-two
   minutes level*): six minutes into a 38-minute stop 3 came up within a
   minute and stayed level with the others for 32 minutes — 3's floor
@@ -354,7 +354,15 @@ swells to −20…−26 %, 014 0.52 % of combustions, 78 % of its rises 3's;
 the stop at the house, after a key-off, **4 at −9 % beside 3's −11 %**,
 24 of 014's 38 rises 4's; **`61`'s short warm stops 4 at −3 to −7 %**
 beside 3's −10 to −13 %, 9 of 014's 29 warm rises 4's, and at its cold
-idle 12 of 16 — watched (S1, S3). **Next** (`plan.md`): 032 at the end of every
+idle 12 of 16 — watched (S1, S3). **The third, to work** (`62`, 2/12
+late morning, *the owner*'s request): eight pulls, two sweeps in
+neutral and then a warm stop of 11 minutes, oil 102–105 °C — **the
+grade 48 over minutes 2–10, the lowest of twenty such stops**, 3 −10 %
+with few swells, **014 0.09 % of combustions**, 12 of its 18 warm rises
+3's; **4 never led** (−5.8 % at most) and **020 read no retard on any
+cylinder through the stop**; on the pulls **020 retarded 4 alone**, and
+nothing at all above 5,300 rpm (S4); 026 in neutral **1 over 4 at
+1,400–2,600 rpm**, the reverse of 26/11 (S5). **Next** (`plan.md`): 032 at the end of every
 drive to about 5/12;
 **8af**, the ECU's supply branch mapped at the fuse panel and the
 body's earth read, another day (*the owner*, 27/11); **8ag**, the
@@ -891,6 +899,7 @@ strokes — a step 12 rpm or more under the cylinder's own median — per
 | `58` (1/12 night, 8f, home from football: **the 38-minute stop after the pulls**, named by its first minutes, `cylscan.py`'s `NAME_WINDOW_STROKES`) | +6 | **−3** | −1 | −2 | 2 / 4 / 3 / 1 | 42 % |
 | `60` (2/12, 8ae, the meter's renewed plug: the 25-minute stop after fourteen pulls, and the house's 4.5 minutes after a key-off) | +5, +6 | **−14, −11** | +3, **−9** | +6, **+14** | 3 / 19 / 5 / 0 and 3 / 18 / 16 / 0 | 67 % |
 | `61` (2/12 morning, 8ae's second drive: three short warm stops of 1–1½ minutes, oil 90–94 °C, no long stop) | +5, +5, +5 | **−13, −11, −10** | −3, −4, **−7** | +11, +10, +12 | 8 / 26 / 7 / 0 in all | 63 % |
+| `62` (2/12 late morning, 8ae's third drive, to work: **the 11-minute stop after two sweeps in neutral**, oil 102–105 °C; and two short stops at 101–102 °C) | +6, −2, +3 | **−11, −7, −7** | 0, +4, +1 | +5, +5, +3 | 3 / 7 / 1 / 2 in the long stop | 55 % |
 
 - **Thirty-two minutes level** (1/12 night, `58`, 8f's third drive
   since 8ah's clear; nothing changed on the car since `56`): **the
@@ -1971,12 +1980,15 @@ completing rather than load (`refuted.md` C19).
 | `55` (26/11, 8ad: the petrol station's first 18.5 min, the sweeps in neutral, the queue home, the house stop set by its header's clock, `cylscan.py --offset`; after the count above; 60 of 67 strokes 12 rpm and more down 3's) | 105 | 2 | **93 (89 %)** | 8 | 2 |
 | `57` (1/12 evening, 8f, to football: the destination's stop; after the count above) | 12 | 0 | **11** | 1 | 0 |
 | `58` (1/12 night, 8f, home from football: the cold idle and the 38-minute stop; after the count above) | 51 | 4 | **34** | 11 | 2 |
+| of them on 3's level floor, from 22:56 (the stop's minute 8) to its end | 9 | 2 | **0** | 5 | 2 |
 | `60` (2/12, 8ae: the cold idle and the 25-minute warm stop; after the count above) | 202 | 9 | **172 (85 %)** | 19 | 2 |
 | `60`, the stop at the house after the key-off (its own log, set by engine speed 60.2 s after the first: the capture's clock a minute short) | 38 | 0 | 13 | **24** | 1 |
 | `61` (2/12 morning, 8ae's second drive: the cold idle, oil 38 °C) | 16 | 0 | 4 | **12** | 0 |
 | `61`, the idles warming up (oil 60–90 °C) | 10 | 0 | 3 | **7** | 0 |
 | `61`, the short warm stops (oil 90–94 °C) | 29 | 2 | **18 (62 %)** | 9 | 0 |
-| of them on 3's level floor, from 22:56 (the stop's minute 8) to its end | 9 | 2 | **0** | 5 | 2 |
+| `62` (2/12 late morning, 8ae's third drive: the cold idle, oil 57 °C) | 26 | 0 | **24** | 2 | 0 |
+| `62`, warm (oil 92–105 °C): the short stops, the sweeps and the 11-minute stop, the last two set by their headers' clocks | 18 | 1 | **12** | 3 | 2 |
+| of them the 11-minute stop (`vcds-step8ae-work-stop-*`) | 13 | 1 | **8** | 2 | 2 |
 
   **014 on `58`'s level floor** (*the owner*, at the laptop: 014 still
   rose now and then on the calm floor, about 23:18 and after): **ten
@@ -2212,6 +2224,23 @@ completing rather than load (`refuted.md` C19).
   30 days pooled, to 2/12 morning: **3 82 %, 4 12 %, 1 4 %, 2 1 %**
   (`changecheck.py share014`).
 
+- **2/12 late morning (`62`, 8ae's third drive, to work)**: the warm
+  stop of 11 minutes after two sweeps in neutral to about 3,500 rpm,
+  oil 102–105 °C: **13 misfires in 9.4 minutes logged, 0.09 % of
+  combustions**, 1.3 episodes a minute, the longest silence 2.6 min
+  (`misfshare.py`) — **1.3 a minute, the fourth lowest of 27 warm
+  stops** (`changecheck.py`; `60` 0.52 %, `61` 0.33 %); 8 of its 13 rises 3's, 2 on 4, 2
+  on 2, 1 on 1; the bus 3 −9.6 to −15.6 % a minute, the stop's
+  minutes 2–10 graded 48, the lowest of twenty stops (S1). The cold
+  idle on the spot (oil 57 °C, 4½ minutes, the engine warm from the
+  morning) **24 of 26 on 3** — unlike `61`'s cold idle, 12 of 16 on 4;
+  the bus there 3 −12 to −16 %. The last 30 days pooled, to 2/12
+  (`62`): **3 82 %, 4 12 %, 1 4 %, 2 1 %** (`changecheck.py
+  share014`). *Reasoned*: the calmest stop of the drive came after
+  the sweeps on 26/11 too (`55`, 36, 33, 37, 44 a minute) — two stops,
+  not a rule; whether a few minutes at 2,000–3,500 rpm in neutral
+  calm the next stop is watched.
+
 - **On the new N80** (14–15/11, `51`, `52`; condensed 17/11, the phases
   in `git show 5741dfa:docs/engine-health/open.md`, this list): at the pump's idle 0.29 % of combustions, at the
   second stop one count in 7.7 minutes; the next day's warm stop **89
@@ -2310,6 +2339,9 @@ the share of samples in which each cylinder retards, and its most):
 | **12/11** (`vcds-step6w-*-2`) | **4 29 %, to 12.7**; 1 1 % | 4 53 %, to 12.7 | **4 84 %, to 7.5; 2 57 %, to 6.0**; 1 and 3 9 % |
 | 17/11 (`vcds-step8z-pulls-*-2`, the new lower gasket, injectors 2 and 3 swapped; the limiter in 2nd and 3rd) | 4 19 %, to 6.0; 1 2 % | 4 30 %, to 9.0; 1 13 %, 3 9 % | **4 96 %, to 9.7; 2 44 %, to 9.7**; 1 28 %, 3 16 % |
 | 26/11 (`vcds-step8ad-drive-b-*`, 8ad, the probes' new sockets; pulls in 3rd–5th to 6,438 rpm, oil 92 °C) | 4 24 %, to 12.0; 2 1 % | 4 40 %, to 3.7; 2 10 %, 3 3 % | **4 51 %, to 6.0; 2 51 %, to 5.2**; 3 22 %, to 6.0; 1 never |
+| 1/12 evening (`vcds-step8f-football-*`, 16 full-load samples in all) | none in 8 | 1, 2, 4 in one of 3 (4 to 3.0) | 2 and 4 in 2 of 5, 4 to 5.2 |
+| 1/12 night (`vcds-step8f-home-drive-*-2`, five pulls, 56 samples) | 4 1 of 29 | none in 14 | 4 38 %, to 5.2; 1–3 never |
+| **2/12** (`vcds-step8ae-work-014-020-033`, 8ae, eight pulls to 6,410 rpm, oil 95–102 °C, 68 samples) | **4 28 %, to 9.0** | 4 26 %, to 4.5 | **none in 24** |
 
 - **17/11** (`54`): as 12/11 — 4 the most, 2 beside it only above
   5,300 rpm; over every full-load sample above 3,000 rpm 4 in 36 %,
@@ -2333,6 +2365,24 @@ the share of samples in which each cylinder retards, and its most):
   mixture or charge change on all four (H11, now `refuted.md` C32; the probes' new joints, `refuted.md` C31)
   better than a noise of 4's alone (H5); the tip-ins are S4's oldest
   form. No mark changes.
+- **2/12 — "retard on all cylinders"?** (*the owner*, at the laptop,
+  10:21: the last tests showed retard on all four). **Read over every
+  020 log since 17/11** (full load, 014 at 80 % and over): **all four
+  at once only on 17/11** (`54`, 5 samples at 5,840–6,320 rpm, 2.2–7.5
+  °CA each), and on 17/11 1, 2 and 3 each in 10–18 samples, mostly at
+  the limiter; **26/11 2, 3 and 4 together in 19 samples, 1 never**;
+  1/12 evening 1, 2 and 4 in one sample (4,880 rpm); **1/12 night and
+  2/12 4 alone**. So the owner's memory fits 17/11 and, three of four,
+  26/11 — **not the last two drives**. **2/12 itself**: 4 alone, in 17 %
+  of 68 full-load samples above 3,000 rpm, mean 0.75 °CA, to 9.0 at
+  3,000–4,700 rpm; **above 5,300 rpm not one sample on any cylinder**
+  in 24 (26/11 4 and 2 in half of 82); off full load five single 0.7°
+  steps on 4 at tip-ins; none at idle in 1,000 samples, none in either
+  sweep. *Reasoned*: the top band's retard on 2 and 3 has come and gone
+  between drives (17/11 and 26/11 yes, 1/12 and 2/12 no) with nothing
+  changed at the knock sensors, which fits charge, fuel and air
+  temperature on the day better than a fault; 4's at 3,000–4,700 rpm
+  stays on every drive. No mark changes.
 - **2 retards only above 5,300 rpm and never without 4** (0 of 43
   samples on its own; *26/11 7 of 82, above*); 1 and 3 there in one sample in eleven. On 3/11's
   pulls to the same speeds 2 was in 9 %. So at the limiter all four
@@ -2460,6 +2510,23 @@ before** — 4 over 1 by 10–16 % at 1,000–2,000 rpm, **53 % at
 2,000–2,700**, 24 % at 2,700–3,350, and 1 over 4 by a fifth above
 3,350; at idle all four 0.32–0.45 V. On the probes' new sockets and
 the brushed earth, so neither is in S5 (*reasoned*).
+**2/12, warm, standing, the second of two sweeps** (`62`, 8ae,
+`vcds-step8ae-work-sweep-026-014-020.csv`, 124 samples off idle, oil
+about 102 °C; the owner "a few more speeds than asked"): **not as
+before** — **1 over 4 by about a fifth at 1,400–2,600 rpm** (4 at
+0.75–0.85 of 1; 26/11 4 over 1 by 10–92 %), **4 over 1 by 43–46 % at
+2,600–3,200** (26/11 12–43 %), by 13 % at 3,200–3,500 and 1 over 4
+above; at idle all four 0.36–0.51 V. Between the two, 1 reads higher
+at every band to 3,500 rpm (2.4 against 1.8 V at 1,700–2,000, 4.3
+against 3.0 at 2,300–2,600) and 3 lower (1.2 against 2.0–2.1 at
+2,000–2,600); 020 at zero on all four throughout. *Reasoned*: S5's
+excess on 4 at 2,000–2,700 rpm was the reading behind G66 and S17's
+resonance (`plan.md` 8w); a band that moves between two warm sweeps
+a week apart with nothing done at the sensors points at a source that
+depends on the day — a part resonating with temperature, or the
+engine's own noise at the speeds held — more than at a sensor's
+contact, which does not choose a speed. One sweep: watched; the
+garage's sweep at 8q places the resonance.
 
 ### S11. A hiss at the back of the engine at a warm idle
 

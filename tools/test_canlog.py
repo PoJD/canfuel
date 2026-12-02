@@ -202,7 +202,8 @@ class TestFixtureContent(unittest.TestCase):
                 "56_8e_rear_probe_drive_z1.txt",
                 "57_8f_football_drive_z1.txt", "58_8f_home_drive_z1.txt",
                 "59_8f_home_drive_end_z1.txt",
-                "60_8ae_drive_z1.txt", "61_8ae_drive2_z1.txt"}
+                "60_8ae_drive_z1.txt", "61_8ae_drive2_z1.txt",
+                "62_8ae_work_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus

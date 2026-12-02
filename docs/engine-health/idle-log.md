@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 82 % of them are 3's over the last 30 days (to 2/12 morning; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 82 % of them are 3's over the last 30 days (to 2/12, `62`; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -2659,4 +2659,28 @@ yet held (`plan.md` 8f).
     of its 16 rises of 014 on 4 (`open.md` S1, S3, H23).
   - *not known:* the idle's grade and 3's swells (no stop long enough);
     032 over the days after 8ae.
+
+## 2 December 2026 late morning — 8ae's third captured drive, to work, two sweeps and a warm stop
+
+- **Tests:** a captured drive (`62`, about 09:49–10:37, the MFD out,
+  the A/C off, the everyday state; *the owner*'s request), the engine
+  still warm from `61`; VCDS 032 055 before and at the end, 014 001
+  003 from the start, **014 020 033 on eight full-throttle pulls**
+  (10:07–10:12, to 6,410 rpm), **two sweeps in neutral to about 3,500
+  rpm** (the second on 026 014 020), then **014 020 033 through an
+  11-minute warm stop** (oil 102–105 °C); the fault memory at every
+  log; **a 13-second video from the driver's seat at about 2,400 rpm
+  in neutral** (the album, 10:23:47), of a tapping he hears often.
+- **Changes after:**
+  - *measured:* the fault memory empty, the engine lamp lit only before
+    the start; **032 −6.3 / +7.8 before → −3.9 / +7.0 at the end**, 055
+    −1.31 → −1.05; **the stop's minutes 2–10 graded 48, the lowest of
+    twenty such stops**, 3 −10 % with few swells, 014 0.09 % of
+    combustions, 12 of its 18 warm rises 3's; the cold idle 3 −12 to −16
+    %, 24 of 26 rises 3's; **020: 4 alone on the pulls (to 9.0 °CA at
+    3,000–4,700 rpm), none on any cylinder above 5,300 rpm, none at idle
+    or in the sweeps**; 026 in neutral 1 over 4 at 1,400–2,600 rpm, the
+    reverse of 26/11 (`open.md` S1, S3, S4, S5); the video's sound
+    carries a once-per-cycle beat.
+  - *not known:* what the tapping is (asked of the owner).
 

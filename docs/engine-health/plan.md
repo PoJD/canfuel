@@ -20,7 +20,7 @@ The full previous version, before it was condensed on 20/10/2026:
 One at a time; Claude says after each whether the next is needed.
 Captures only where an item asks for one. **Now: 032 after every
 drive to about 5/12** — 8ae's days after (its captured drives done 2/12,
-`60` and `61`); **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
+`60`, `61` and `62`); **8q, the timing belt at a garage, 7/12**; then item 9; **8e's checks under the car** when it is next up; **8u, 8v, 8w by
 opportunity** (*the owner*, 15/11), **8af, the ECU's supply branch,
 another day** (*the owner*, 27/11), **8ag, the breather test, after a
 short cold drive, by opportunity** (*the owner*, 28/11), and **6r**, the owner's scope on
@@ -347,7 +347,7 @@ hose's end. Nothing reset.
   most likely closed as *acceptable, cause known*.
 
 **8ae's days after — the air mass meter's plug renewed** (the night
-of 1–2/12, *the owner*; its captured drives done 2/12, `60` and `61`):
+of 1–2/12, *the owner*; its captured drives done 2/12, `60`, `61` and `62`):
 - **032 and 055 for 20 s at the end of every drive to about 5/12**
   (8f), the date and the kind of drive with each.
 - **If the engine nearly stalls or runs rough, or the amber ASR lamp
@@ -936,7 +936,9 @@ excluded; a renewed plug takes it out. **The drive read it**
 (`open.md` H23, *8ae read*): the idle, 3 and the common part as
 predicted, unmoved; the meter's idle air and 032 not moved; **its
 full-throttle air a fifth low on `60` and back at about 520 mg a stroke
-on the second drive** (`61`), so that was `60`'s night's. **Why 032
+on the second drive** (`61`), so that was `60`'s night's; on the
+third (`62`) 032's idle cell −3.9 after the hottest stop of the three,
+following the drive (`lambda-adaptation.md`, M1's direction). **Why 032
 is read for the days after**: with the battery and the ECU connected
 nothing was reset, so a step the cell's own swing hides on one drive
 shows over four or five — **a cell nearer zero and staying there**
@@ -959,7 +961,9 @@ as often as 4. **The loose part may be S17's resonance** (*the owner*,
 behind the converter; metal knocking on metal when he moved the
 exhaust by hand under the car, 25–26/11, the flex behind the manifold
 suspected): placing it tells whether it is the source of S5's excess,
-which on 26/11 stood out most against 1 at 2,000–2,700 rpm, and a
+which on 26/11 stood out most against 1 at 2,000–2,700 rpm — and on
+2/12 (`62`) was reversed there, 1 over 4, 4's excess left only at
+2,600–3,200 (`open.md` S5): the band moves between days — and a
 broken flex would also be H2's second zone (`open.md` S17). A sweep up
 to 3,500 rpm because the band is wide. At a garage because the sweep
 needs a second person and the flex is best seen on a lift; **at 8q's
@@ -984,7 +988,12 @@ after a drive in the old captures (`cylscan.py --minutes`) against
 the new ones before calling it new. **8ad, 26/11** (`55`): 4 led one
 minute of the petrol station's 29 with 020 at zero, and five of the
 first eight at the house, where 020 was not logged (001 003 instead) —
-so the spells' 020 is still not read; hence the item stays. **Read 25/11** (`cylscan.py
+so the spells' 020 is still not read; hence the item stays. **8ae's
+third drive, 2/12** (`62`): an 11-minute warm stop after eight pulls
+and two sweeps, 020 logged with 014 through 9.4 minutes of it — **020
+at zero on all four throughout**, but **4 never led** (−5.8 % at most,
+in the stop's seventh minute, 3 at −9.5 beside it): a stop without a
+spell, so the item stays for one with. **Read 25/11** (`cylscan.py
 --minutes` on `19`–`54`; a minute counted where 4 is the weakest of
 the four and at −5 % or under): **6 of about 410 warm minutes**, and
 only in `19` (the old MAF, 4 to −16 %, ahead of 3's −10 to −12) clearly
