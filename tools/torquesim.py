@@ -73,7 +73,16 @@ THROTTLE_REST = 38                  # THROTTLE_REST
 TORQUE_MIN_RPM = 500                # TORQUE_MIN_RPM
 TX_FAST_MS = 100                    # 0x601's period
 POWER_DIVISOR = 9550.0
-PEDAL_PCT_PER_BIT = 0.4             # 0x280 b5, for the page only
+# 0x280 b5 as a percentage of the pedal's travel, for the page: rest and the
+# full-throttle plateau measured on the throttle body fitted 2/10/2026 (35 at
+# rest, 217,610 frames of `62`; 218 floored, 4,651 frames of `62` and 8,896
+# of `40`; the old one 38 and 211, `17`). The first value off rest is 45-46.
+PEDAL_REST = 35
+PEDAL_FULL = 218
+
+
+def pedal_pct(b5: int) -> float:
+    return min(max((b5 - PEDAL_REST) * 100.0 / (PEDAL_FULL - PEDAL_REST), 0.0), 100.0)
 
 DEFAULTS = dict(tau_up=0.4, tau_down=0.6, publish_ms=250, idle_lo=1000.0,
                 idle_hi=1400.0, hyst=0.7, negative=True, rest_ms=300)
@@ -278,7 +287,7 @@ def decimate(rows, step_s=0.05):
 
 def page(path, seg, td, pr, filt, p, text) -> str:
     t0 = seg[0][0]
-    raw = [[round(t - t0, 2), round(v, 1), int(br), rpm, round(max(ped - THROTTLE_REST, 0) * PEDAL_PCT_PER_BIT, 1),
+    raw = [[round(t - t0, 2), round(v, 1), int(br), rpm, round(pedal_pct(ped), 1),
             b7, round(drag_nm(rpm) / TORQUE_NM_PER_BIT, 1), int(cut)]
            for t, v, br, rpm, ped, b7, cut in decimate(seg)]
     data = {
@@ -319,7 +328,7 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:8px;paddin
 <section class="mfd">
  <div class="tile"><div class="k">Speed km/h</div><div class="v" id="vS">–</div></div>
  <div class="tile"><div class="k">RPM</div><div class="v" id="vR">–</div></div>
- <div class="tile"><div class="k">Pedal % (approx.)</div><div class="v" id="vP">–</div></div>
+ <div class="tile"><div class="k">Pedal %</div><div class="v" id="vP">–</div></div>
  <div class="tile today"><div class="k">Torque Nm — today</div><div class="v" id="vT0">–</div></div>
  <div class="tile prop"><div class="k">Torque Nm — proposed</div><div class="v" id="vT1">–</div></div>
  <div class="tile today"><div class="k">Power kW — today</div><div class="v" id="vW0">–</div></div>
