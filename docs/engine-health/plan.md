@@ -231,8 +231,10 @@ ranking is.
 
 - **Step 1, the belt, the pump and the alternator**: for the belt a
   tooth out, `--expect common-@H24 grade-@H24 wot_mg+@H24`, and 3's
-  floor and swells watched beside them; if the belt was right, nothing
-  moves (`common=@H0 grade=@H0`). The pump: the coolant's highest and
+  floor and swells watched beside them — **the time in swells read with
+  the day's temperature and the high revs held**, never raw: it follows
+  the outside air (`open.md` S1, *From the beginning*); if the belt was
+  right, nothing moves (`common=@H0 grade=@H0`). The pump: the coolant's highest and
   lowest at the stop (the fan's cycle). The alternator and the ribbed
   belt: b7 and the fuel at idle, and `a032_idle_after+@H22`. Three
   changes at once are told apart only where a figure belongs to one of

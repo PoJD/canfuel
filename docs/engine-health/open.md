@@ -69,15 +69,15 @@ H12 done.
   stops — `58` (42 over the whole stop) and `62` (48 over minutes 2–10)
   — came with nothing changed.
 - **The fifth research, 2/12** (*the owner's request*; S1, *From the
-  beginning*): with the circumstances held, **one thing moves with the
-  date since 12/10 — the time 3 spends in its swells** (46 % of the long
-  stops of October, 28 % of mid-November's, **6–12 % on four of the five
-  long stops since 26/11**) — a hint (p 0.05, the split chosen after
-  looking), watched. 3's floor, the swell's depth, its weak strokes, 014
-  and the common part do not move. **A steady fall over ten weeks**, not
-  a step at a repair: it fits a deposit going a little at a time (H13,
-  with H1's seat) or the cold, which the captures cannot tell apart (ρ
-  −0.9). The ranking is not re-read on it (the owner's to agree).
+  beginning*): since 12/10 **one figure falls — the time 3 spends in its
+  swells** (46 % of the long stops of October, 28 % of mid-November's,
+  **6–12 % on four of the five long stops since 26/11**); 3's floor, the
+  swell's depth, its weak strokes, 014 and the common part do not move.
+  **Re-read the same day with the outside air held**: the fall follows
+  the day's temperature (about 1.4 points per °C, t 3.3), not the date
+  (t 0.05) nor the cleaners' tanks — **the cold, not a deposit going**;
+  the high revs before a stop shorten its swells most (t −5.7). The
+  ranking re-read on it, unchanged (*The idle's candidates, ranked*).
 - **It is two things on top of each other.** **Cylinder 3's part**: a
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, swelling over 3–8 minutes to −20 to −28 % and falling
@@ -240,15 +240,35 @@ by permutation; scripts not kept).
   p 0.08) because more of the stop is floor, while minutes 2–10, which
   nearly always hold a swell, are not (60.7 against 61.5).
 - **No repair since 12/10 stands out from that slope**: it is steady
-  over ten weeks, not a step. What changed as steadily: **the outside
-  air** (+9 → −3.5 °C, ρ −0.9 with the date — not separable, *The
-  outside air*), the cleaners (DFI 15/10, 44K 23–24/10, the hydrogen
+  over ten weeks, not a step. What changed as steadily: the outside air
+  (+9 → −3.5 °C), the cleaners (DFI 15/10, 44K 23–24/10, the hydrogen
   9/11, the 44K Platinum 18 and 22/11), and more pulls under the
-  protocol. *Reasoned*: a slow fall fits a deposit going a little at a
-  time (H13, with H1's seat that fouls and burns clean) or the cold; it
-  does not fit a part changed. **What tells**: a mild day with nothing
-  changed (the cold), and the long stops after the belt, predicted to
-  move the common part, not the swells.
+  protocol.
+- **Re-read the same day, the outside air held** (2/12, *the owner's
+  request* to re-read the ranking on it; the fifteen long stops
+  12/10–1/12 with the day's mean at Ruzyně, `60` and `62` having none
+  yet; the stop's length and the high revs held): **the time in swells
+  follows the day's temperature — about 1.4 points per °C, t 3.3, from
+  2.7 to 4.3 leaving out any one stop — and the date adds nothing once
+  the temperature is held** (t 0.05; the 44K Platinum's tank as a step,
+  t 0.1). In November alone, where the temperature (0.5–7.2 °C) did not
+  run with the date, the temperature leads weakly (t 1.5) and the date
+  not at all (t 0.2). **The high revs before a stop shorten its swells
+  most** (−4.6 points per e-fold of the seconds above 4,000 rpm, t −5.7):
+  a working drive clears it, as known. **Nothing else follows either**:
+  the swells an hour, their depth, 3's floor, its weak strokes (t 1.2
+  for the temperature), 014's misfires (t 0.8), the grade and the common
+  part. So **the cold, not a deposit going, is the better reading of the
+  fall**: on a cold day 3's swells are shorter, not fewer. *Reasoned*:
+  a cooler bay, charge and rail — what a swell that comes 12–24 minutes
+  into a warm stop, with the heat soaking in, would answer to; it fits
+  H1's warm seat as it fits the burn at 3's edge, and gives H13 nothing
+  of its own. Caveats: fifteen stops and five terms; a daily mean at
+  the airport, not the bay's air; `60`'s 42 % lies well above what a
+  cold day predicts (that night's, as its air at full throttle was),
+  `62`'s 6 % below. **What tells**: a mild day with nothing changed; and
+  **the swells' time after the belt is read with the day's temperature
+  and the high revs held**, never raw.
 - **The circumstances, measured**: a longer stop reads calmer (about −6
   points of grade per e-fold of its minutes, t −2.6); high revs before
   it read rougher (+2.6 per e-fold of seconds above 4,000 rpm, t 2.1);
@@ -381,8 +401,11 @@ stroke's work against the four's mean, warm:
 - **The outside air** (1/12; `weather.csv`, Praha-Ruzyně): raw, a colder
   day goes with a calmer idle, but the temperature and the captures'
   order go together (ρ −0.90); held for the order nothing is left beyond
-  chance, and 1/12 gave a 2.5- and a 32.5-minute floor at −3.5 °C. What
-  would tell: a capture on a mild day with nothing changed.
+  chance in the grade or the longest floor, and 1/12 gave a 2.5- and a
+  32.5-minute floor at −3.5 °C. **The time in swells is the exception**
+  (2/12, *From the beginning*): with the stop's length and the high revs
+  held, it follows the temperature and not the date. What would tell: a
+  capture on a mild day with nothing changed.
 - **The long view of 1 and 4** (26/11–1/12): 1 less 4 at a warm idle
   +7 to +18 % with the old leads, about +3 from the VW leads (21/10),
   **+12 on `55`**, back to +3.7 on `56` after the treated tanks ended —
@@ -391,8 +414,9 @@ stroke's work against the four's mean, warm:
   without misfires.
 - **The idle over time** (26/11): the minima the same as before (the
   calmest minutes 25–33), the swells perhaps a little fewer and
-  shallower since the second 44K can — the hint *From the beginning*
-  reads on every capture.
+  shallower since the second 44K can — on every capture since 12/10
+  the swells' depth is flat and their time follows the day's
+  temperature (*From the beginning*).
 
 **The idle speed target** is fixed warm at 780 rpm; the engine sits
 15–18 above it; the actual speed does not tell a calm idle from a rough
@@ -545,8 +569,9 @@ warm standing idle in 30 s windows, `swellscan.py --floors`):
 - **The DFI can, the hydrogen**: a day's relief at most, nothing kept;
   **the 44K week** (23–27/10) cannot be read apart from four other
   changes, but 014's share of combustions halved inside it and held.
-  **No cleaner shows on the bus** beyond that and the slow fall of the
-  time in swells (*From the beginning*).
+  **No cleaner shows on the bus** beyond that: the slow fall of the
+  time in swells goes with the cold, not the cleaners' tanks (*From the
+  beginning*).
 
 **Each cylinder against the idle's 0.8 Hz swing, and how the weak
 strokes follow each other** (11/11–14/11): 3 answers the swing no more
@@ -2061,6 +2086,12 @@ and the oil in the same week. *Another can was not planned until
 21–81 % across that same week, and not after the Liqui Moly can of
 15/10 (S1, *The floor and the common part read apart*), so **two more
 cans of BG 44K Platinum** (`plan.md` 6t, *the owner's decision*).
+**2/12, the fifth research** (S1, *From the beginning*): **against the
+slow clean** — the time in 3's swells has fallen since October, but with
+the stop's length and the high revs held it follows the day's
+temperature, not the date and not the 44K Platinum's tank (t 0.1 as a
+step); the swells an hour, their depth, 3's floor and 014 are flat. What
+a deposit going a little at a time would have shown is not there.
 
 **The ring form, for the floor** (17/11 evening, *the owner's
 question*; *reasoned*): carbon in 3's ring grooves keeping a ring
@@ -3798,8 +3829,18 @@ more load (S1, *The lambda controller's swing*, split four ways), and
 the valve timing sets the dilution at the lowest load; 8q reads it on
 7/12. **Numbered H24 the same day** at the owner's request (until then
 a row of this table only); the predictions tag it `H24`.
+**Re-read 2/12** (the fifth research, *the owner's request*;
+S1, *From the beginning*): **unchanged**. The one figure that fell over
+ten weeks, the time in 3's swells, follows the day's temperature with
+the stop and the high revs held, not the date and not the 44K
+Platinum's tank, so **H13's slow clean gains nothing**; a swell that is
+shorter on a cold day and after a working drive fits H1's warm seat
+that burns itself clean as before, and H4's wire (a floor at most) and
+H20 (the coolant held at its own temperature) have nothing in it.
+List A: the common part flat with the date and the temperature alike.
 `changecheck.py score`: H11 3 as predicted, 1 against, 1 not shown;
-H13 (6t) 1 not shown, 2 not read.
+H13 (6t) 1 not shown, 2 not read; H23 (8ae) 3 as predicted, 1 not
+shown, 1 not read.
 
 **B. One cylinder — what makes 3 worse than the rest:**
 
