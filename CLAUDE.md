@@ -119,7 +119,9 @@ they need; engine-health points at firmware freely.
   carries no progress — where the build is, is asked, not read),
   `can-decoding.md`, `frames.md` (all eight frames and the torque/driving-gate
   reasoning), `refuel-reset.md`, `timing.md`, `optimisation.md`,
-  `flashing.md`, `fuel-check.md`, `refuted.md`, `open.md`, `ideas.md`
+  `flashing.md`, `changelog.md` (release notes: a section per flash, and
+  *Next flash*, which every change to the hex extends in the same commit),
+  `fuel-check.md`, `refuted.md`, `open.md`, `ideas.md`
   (extensions proposed, built or declined), `datasheets/`.
 - **`docs/engine-health/`** — see *Engine health* below.
 

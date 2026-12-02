@@ -67,7 +67,8 @@ parses, including the three failures, and needs no programmer to run.
 
 ## What is in the car
 
-**One row per flash of the converter in the car, newest last**, copied from
+**One row per flash of the converter in the car, newest last**; the release
+notes for each, and for the next, are `changelog.md`. Copied from
 the `flashed:` line `flash.py` prints. Added 23/10/2026 when the refuelling
 threshold the device carries had to be dug out of the git log
 (`refuel-reset.md`, the fill of 23/10). Bench flashes do not belong here.
