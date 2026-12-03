@@ -164,8 +164,11 @@ about −25 %), then calm (S1).
 garage on 7/12** — the charging and the ripple before and after, the
 mechanic's count of teeth before the old belt comes off, the garage
 asked about S17, S14, S28 and S26 — then a captured drive by the
-protocol; **Step 2, the earth point by the ECU renewed** (new crimped
-rings, read under current before and after), then a captured drive.
+protocol; **Step 2, the air mass meter's plug measured from behind**
+(the earth's drop and the signal with a multimeter, then the scope for
+dropouts; no change to the car); **Step 3, the earth point by the ECU
+renewed** (new crimped rings, read under current before and after),
+then a captured drive.
 The routine (032 after every drive to about 5/12, the display, the oil
 level) and every test kept for later: *The plan, the routine, and what
 is kept for later*, at the end of this file.
@@ -1014,7 +1017,7 @@ richer, not leaner (an unburnt charge reads lean); a meaningful intake
 leak would push the other way (`refuted.md` A7). **Left**: fuel from the
 oil through the breather (M1, ranked first, *agreed with the owner*;
 8ag), a leaking injector or high fuel pressure (8u), the ECU's supply
-(H22) and its earth — **renewed in `plan.md` Step 2**, read on this cell
+(H22) and its earth — **renewed in `plan.md` Step 3**, read on this cell
 over three drives.
 
 ### S22. A tick once per engine cycle — reopened 11/11 night
@@ -1089,7 +1092,7 @@ fuse holder on the battery is sound** (20–40 mV to each output under full
 load; its photographs show splayed strands at the crimps and rust on the
 lower row of nuts). **The earth enters only between the fuses and 004**
 (0.1–0.2 V under full load) — the earth point by the ECU is renewed in
-`plan.md` Step 2. **The ripple** (V~ across the posts): about 17 mV with
+`plan.md` Step 3. **The ripple** (V~ across the posts): about 17 mV with
 no load, 20–25 mV with everything on — **the rectifier's diodes most
 likely sound** (a failed diode gives hundreds of millivolts).
 
@@ -1101,7 +1104,7 @@ idle with everything on may be this machine's normal**; the battery at
 the battery's own). **It bears on the idle weakly**: the idle is calmer
 with the loads on, and the supply feeds all four (H4, H22). **Tests**:
 the charging and the ripple before and after the refurbished alternator
-(`plan.md` Step 1); the ECU's earth (Step 2); the fuse panel's map and
+(`plan.md` Step 1); the ECU's earth (Step 3); the fuse panel's map and
 the owner's renewal of the holder and cables (*Kept for later*, 8af).
 
 ### S26. A loud squeal from the engine bay now and then — the accessory drive
@@ -2575,7 +2578,7 @@ so a load would widen the gap and enrich more (*reasoned*).
   F); (3) **the provider's gas calmed it most** (14–29, 9/11) with no
   fuel added — a charge easier to light, not a richer one. Not a new
   hypothesis (*not added*; the owner decides).
-- **Tests:** **`plan.md` Step 2** — the earth point by the ECU renewed,
+- **Tests:** **`plan.md` Step 3** — the earth point by the ECU renewed,
   read under current before and after, and 032's idle cell over the
   three drives after it (`--expect a032_idle_after+@H22`); then, another
   day, *Kept for later*, 8af — the branch the ECU's fuses share with the
@@ -2774,7 +2777,10 @@ C2 found none on 20 captures, and a capture after the renewal reads
 the new plug the same way; and **a terminal not home shows at once** —
 the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
 
-- **Tests:** **8ae** — **the plug renewed the night of 1–2/12**
+- **Tests:** **`plan.md` Step 2** (*the owner*, 3/12, after the belt):
+  the plug measured from behind with the engine running — the earth's
+  drop in mV at idle and 3,000 rpm, the signal against 003, the scope
+  for dropouts and spikes. **8ae** — **the plug renewed the night of 1–2/12**
   (*the owner*; the test start without a fault; the new terminals
   are closed tubes, not gold-plated, and grip tighter than the old
   split springs); **its captured drive done 2/12** (`60`, *8ae read*,
@@ -3850,7 +3856,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
-| A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` Step 2: the earth point by the ECU renewed, read on 032's idle cell over three drives; the shared branch found and mended (*Kept for later*, 8af) another day |
+| A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` Step 3: the earth point by the ECU renewed, read on 032's idle cell over three drives; the shared branch found and mended (*Kept for later*, 8af) another day |
 | A8 | **H23** the air mass meter's connector | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. **8ah (1/12)**: b7 and b6 follow the meter, but a third too little air drowned the governor's form in a lean misfire on all four, so it is read neither way; a contact's few per cent is the lambda loop's to take out. **8ae (2/12, `60`)**: the renewed plug moved neither the idle (as predicted) nor the idle's air or 032 (not shown); 003 at full throttle a fifth lower than to 17/11, half of it already on 24–25/11, while the fuel and the acceleration at full throttle did not move, and **back at about 520 mg on the second drive** (`61`): `60`'s night's (H23, *8ae read*). Added last, *at the owner's request*, 28/11 | 032 over the days after 8ae (003 at full throttle back at about 520 mg on `61`) (the 2018 meter thrown away, *owner*, 28/11; 8ah done 1/12, 8ae 2/12) |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
@@ -3878,8 +3884,9 @@ large leak the gauge can see.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
 confirmed steps (*the owner*): **Step 1, the timing belt, the water pump
-and the alternator at a garage, 7/12; Step 2, the earth point by the
-ECU renewed**, each read by a captured drive by the protocol. Everything
+and the alternator at a garage, 7/12; Step 2, the air mass meter's
+plug measured from behind; Step 3, the earth point by the ECU
+renewed**, Steps 1 and 3 each read by a captured drive by the protocol. Everything
 below is routine or kept for later; none of it is a step until the
 owner puts it into the plan. The full steps of each item, as they stood
 on 2/12, are in `git show fc201d5:docs/engine-health/plan.md`, under its

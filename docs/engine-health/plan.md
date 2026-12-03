@@ -58,7 +58,33 @@ The plan as it stood before that, every item with its full steps:
 the fault memory read and 032/055 for 20 s; then **a captured drive by
 the protocol** (below).
 
-## Step 2 — the earth point by the ECU renewed
+## Step 2 — the air mass meter's plug measured from behind
+
+After Step 1's captured drive, any day before Step 3; nothing on the car
+is changed. The plug's rear cover off, the plug left on the meter;
+**every probe from behind, along the wire, never between two pins**;
+the scope's earth clip and the multimeter's black lead **only on the
+battery's minus post or bare body metal**.
+
+1. **Which pin is which**, ignition on, engine off, the multimeter
+   against the battery's minus: each of the five pins' voltage. The
+   figures into the chat before going on.
+2. **The earth's drop**: warm, the engine running, the multimeter on
+   **mV DC** between **the meter's earth pin** (from 1, about 0 V) and
+   the battery's minus post — at idle, then held at about 3,000 rpm in
+   neutral; then the same with the black lead on bare metal by the
+   earth point by the ECU (the dashboard's top off, as for Step 3).
+   Each figure into the chat.
+3. **The signal**: at a warm idle, the multimeter on **the signal pin**
+   (from 1, about 1–2 V) against the battery's minus, VCDS 003 running
+   at the same time; the multimeter's figure and 003's g/s read
+   together, three times a minute apart.
+4. **The scope**: the LHT00SU1's input straight on the signal pin, **no
+   divider**; `injscope.py capture --label maf --count 40` at a warm
+   idle, then 40 more held at about 3,000 rpm in neutral.
+5. 032 and 055 for 20 s and the fault memory.
+
+## Step 3 — the earth point by the ECU renewed
 
 Another day after Step 1's captured drive, never on the day of another
 change. The dashboard's top off; the battery stays connected for the
@@ -77,7 +103,8 @@ readings.
    heat-shrink over each barrel; the bolt, its flange and the body
    under it to bare metal; the rings back as found (the smaller
    connector's the lower), tightened, nothing between the faces.
-4. The battery on; **the same readings as in 1**.
+4. The battery on; **the same readings as in 1**, and Step 2's
+   reading 2 again.
 5. **A captured drive by the protocol** (below); 032 and 055 for 20 s
    at the end of the next three drives after it, the date and the kind
    of drive with each.
@@ -161,6 +188,45 @@ to look at.
 
 ## Step 2 — why, and how it is read
 
+**The owner's decision** (3/12): the plug's rear cover comes off (found
+at 8ae), so its pins can be reached from behind with the meter running.
+**Why**: H23 and `lambda-adaptation.md` M2 claim a contact on the
+meter's earth (contact 3, which carries the heater's current as well
+as the signal's reference) that lifts the signal, more with more air;
+five captures of twenty-five read 10–15 % less at full throttle with
+the same acceleration (H23, *Not one night*); and the idle has been
+worse on the display since 8ah and 8ae (S1, *3's swells more frequent
+since 8ae*), while 003's warm idle air (3.07 g/s), 032's idle cell and
+b6 did not move — so a fault there would be faster than VCDS and b6
+average, or come and go. **No change, so no `--expect`.**
+
+**Which pin** (*general*, Bosch's five-pin meter as VW fits it; not
+from a datasheet): 1 the intake air temperature (G42; 4.6 V with the
+plug off, 15/11), 2 +12 V, 3 the earth to the ECU (its pin 12), 4 the
+5 V reference, 5 the signal — **hence reading 1 first**; the step
+names the pins by what they read, not by number. **Why from behind and
+the clip on the battery**: a probe slipping from +12 V onto the
+reference or the signal puts 12 V into the ECU's input.
+
+**How it is read**:
+- **The earth's drop** (2): a few mV is a sound contact; **tens of mV
+  rising with engine speed** is the contact M2 describes, its size the
+  heater's current times its resistance — and the drop from the meter to
+  the ECU's earth is the one the signal carries. Read again after
+  Step 3's rings (Step 3, 4).
+- **The signal against 003** (3): one point of the meter's curve, kept
+  beside 003's g/s for the next time; no healthy figure for this meter
+  is in this repository.
+- **The scope** (4): eight bits over ±10 V is a step of 78 mV, about 5 %
+  of an idle signal near 1.5 V — **too coarse for an offset of a few per
+  cent**, which 2 measures; it is for **dropouts and spikes**, a
+  contact breaking for milliseconds that b6's 10-ms frames and 003
+  would smooth over. A steady trace with the intake's pulsing is sound;
+  a drop towards 0 V or a jump of a step or more that is not the
+  pulsing is a contact.
+
+## Step 3 — why, and how it is read
+
 **The owner's decision** (2/12): the earth point by the ECU — two brown
 wires, one from each of the ECU's connectors, on a flanged bolt — was
 found corroded on 16/11 (verdigris on the crimps and the wires behind
@@ -239,7 +305,7 @@ ranking is.
   belt: b7 and the fuel at idle, and `a032_idle_after+@H22`. Three
   changes at once are told apart only where a figure belongs to one of
   them.
-- **Step 2, the earth point's rings**: `--expect a032_idle_after+@H22
+- **Step 3, the earth point's rings**: `--expect a032_idle_after+@H22
   grade=@H22`, and 032's idle cell over the three drives after it
   against C27's threshold — nearer zero than the −3.9 to −9.4 % of
   every drive since 16/11 but 25/11's −1.6; the common part and 3's

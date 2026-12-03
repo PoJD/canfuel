@@ -1247,7 +1247,7 @@ rings were not renewed — under current, 004 stood only 0.1–0.2 V under
 the ECU's fuses with every consumer on, the gap growing about 0.1 V
 with the loads, under 8ab's 0.2 V rule; the earth point by the ECU was
 left untouched and nothing reset (`plan.md` 8af kept it, behind the
-body's own reading; since 2/12 the earth point is `plan.md` Step 2, and
+body's own reading; since 2/12 the earth point is `plan.md` Step 3, and
 8af is in `open.md`, *Kept for later*). C27 as it was; what would revive it stands.
 
 ### C28. "A small unmetered air leak at runner 3 — the lower manifold's gasket — makes cylinder 3's floor" (`open.md` H3) — replaced

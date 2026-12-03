@@ -714,7 +714,9 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   short trips.
 - **T4 — an oil analysis with fuel dilution** (a laboratory, at the
   next oil change), optional.
-- **The earth point by the ECU renewed** (M2) — `plan.md` Step 2;
+- **The air mass meter's plug measured from behind** (M2: the earth's
+  drop under the heater's current) — `plan.md` Step 2;
+- **The earth point by the ECU renewed** (M2) — `plan.md` Step 3;
   **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 
 ---
