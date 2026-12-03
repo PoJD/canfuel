@@ -596,6 +596,15 @@ hottest stop, 3.16 g/s at its warm idle); then 032 over the days after it, besid
 the drive (T2): a cell that stays near −2 % whatever the
 driving says M2, one that still swings with the drive says M1. **8af**
 — the earths.
+**Off idle, 3/12** (`open.md` H23, *Not one night: five drives of
+twenty-five*; *measured*): on five captures of twenty-five with pulls
+the ECU's b7, its injection byte and the fuel a stroke from the counter
+at full throttle read 10–15 % low and recovered through the drive, the
+acceleration the same — the meter reading less at a large flow, which
+the heater-current form of M2 predicts; **the part-load cell was the
+same on those drives (6.3–8.6) and so was the idle cell**, so whatever
+moves the large-flow reading leaves the cells alone. Neither for nor
+against M2's idle form; no ranking change.
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 

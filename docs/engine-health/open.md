@@ -2832,7 +2832,40 @@ highest of sixteen logs); the torque the pulls need over b7's 0.92.
 **So `60`'s fifth less was that night's**, as `plan.md` had it, not the
 renewed plug's and not a meter drifting; what made it that night (and
 on 8aa's drive) is not known — one cold night at −3 °C does not
-explain it (above). Nothing to follow.
+explain it (above). Nothing to follow. *(This said so until 3/12; the
+reading below shows `60` was one of five.)*
+
+**Not one night: five drives of twenty-five** (3/12, *the owner's
+question*: "the ECU sometimes shows a lower b7, the injection all
+right — does it go with a worse idle?"; *measured*, ad-hoc scans of
+every capture with pulls, 0x280 b5 ≥ 200 at 4,000–5,000 rpm; not made
+a symptom, *the owner's decision*, 3/12). **b7 at full throttle falls
+in two groups**: 181–196 on twenty captures, **163–171 on `44`, `49`,
+`55`, `56` and `60`**. On those five the injection byte b6 fell with it
+and **the fuel a stroke from the counter (0x480) was about a tenth
+less**, 47.7–50.8 µl against 51.3–58.1 — so the fuel did not stay as
+it was (`60`'s "fuel as before" above was set against `55` and `56`,
+two of the five) — while **the acceleration did not weaken**: the
+torque the pulls need over b7's 1.08–1.29 against 0.81–1.04, which
+is the owner's "it pulls the same". The meter reading less at a large
+flow, the load and the fuel reckoned from it (*reasoned*; 003 on `60`
+showed it; the other four had no 003 at full throttle), and full
+throttle's rich mixture a tenth leaner without a loss of pull
+(*general*). **It recovers within a drive**: on `60` the first pulls
+151, the last 171–175 (oil 90 → 105 °C); `54`'s 171–183 later
+187–192; `61` 191–196 from its first pull. **Not the weather**: `56`
+(−3.5 °C mean) low and `58` the same day normal; `49` (+6.9 °C) low.
+**Not the idle**: on the five `IdleHealth` 54–73 (mean 62) against
+48–79 (mean 67) on the normal drives of the same weeks; 3's deficit,
+the swells, 014 and both of 032's cells the same (the part-load cell
+6.3–8.6 on both — the loop saw no lean part load on those drives, so
+the under-reading is at a large flow); no rank correlation of the pull
+ratio with any idle figure (|ρ| ≤ 0.18 on twenty-one). **Not more
+knock** (S4): 020 at full load on cylinder 4 1.9 °CA mean on `49` and
+1.1–1.7 on `55`, against 0.0–2.3 on the normal drives with 020.
+What makes the five is not known; it fits the contact this hypothesis
+is about, reading worst where the heater draws most (above), and a
+contact that warms or dries through a drive.
 
 ### H24. The timing belt a tooth out — the valve timing sets the burnt gas kept at idle, on all four (S1, S3)
 
