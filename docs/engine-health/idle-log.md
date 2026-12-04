@@ -2763,7 +2763,7 @@ usual. Torque, Power and the pedal behaved by the rule of 2/12 (*owner*).
   inside and the positive feed's ring sanded, contact spray on them**
   (none was bright; "a little help perhaps, no big change expected",
   *the owner*); **the battery out, so 032 and 055 reset**;
-  098 run after it (*the owner*).
+  098 run after it, done (*the owner*).
 - **Tests:** 032 and 055 read just before, ignition on, engine off:
   **−5.5 / +8.6 %, 055 −1.35 g/s** (the album 20:56).
 - **Changes after:**
