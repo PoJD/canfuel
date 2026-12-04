@@ -19,20 +19,31 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## The earth point C — renewed 4/12, its readings
+## The earth point C — renewed 4/12, its readings ("plan C")
 
-1. **At the first warm idle**, VCDS **004** logged a minute and a
-   multimeter on the battery's posts read beside it: with every
-   consumer on but the A/C, then with one seat heater only.
-2. **The earth's drop**, the same warm idle with every consumer on:
-   the multimeter on **mV DC**, black lead on the battery's minus post,
-   red on the point's stud, then on each new ring. The figures into
-   the chat.
-3. **The warm standing idle**: VCDS 014 001 003 throughout, at least 25
-   minutes in the everyday state.
-4. **032 and 055 for 20 s at the end of each of the next three
-   drives**, the date and the kind of drive with each.
-5. **A captured drive by the protocol** (below) before 7/12 if the
+**The laptop session he names "plan C"**; the MFD stays in, no capture
+(unless the idle looks very different, *the owner*); Claude drives VCDS,
+reading only. Logs to `C:/Users/Luboš/Downloads/`, named `planC <groups>
+YY-MM-DD.CSV`.
+1. **Before the start**, ignition on: the fault memory
+   (`vcds_log.py --faults`). 032 and 055 were reset 4/12; not read.
+2. **The start and 5–10 minutes of gentle driving round the house**:
+   VCDS **014 001 003** logging from the start.
+3. **He stops and says he is ready**: 014 001 003 stopped, **004**
+   logging. A multimeter on the battery's posts, **each figure into the
+   chat as it is read**:
+   - every consumer on but the A/C (lights, rear window heater, blower,
+     seat heaters, wipers), about a minute;
+   - one seat heater only, about a minute.
+   **The earth point C itself is not measured** — it cannot be reached
+   without the left headlight out (*the owner*).
+4. **The warm stop** in the everyday state, as long as he likes, at
+   least 25 minutes where he can: **014 001 003** again; `IdleHealth`
+   from the MFD, his reading.
+5. **At the end**: 032 and 055 for 20 s, the fault memory, VCDS closed.
+6. **The next three drives**: 032 and 055 for 20 s at the end of each,
+   the date and the kind of drive with each.
+7. **A captured drive by the protocol** (below) before 7/12 if the
    roads allow; otherwise Step 1's captured drive reads both changes.
 
 ## Step 1 — the timing belt at a garage, 7/12
@@ -162,7 +173,10 @@ corroded through** (`idle-log.md`, 4/12). Whose earth it is, the
 wiring diagram says; until then it is read as an earth the ECU, a
 sensor or the injectors may share. **What it can show**: H22 (`open.md`)
 — 004 0.1–0.2 V under the fuses on the earth side with every consumer
-on (27/11, 2c), hence 004 against the battery under the same loads;
+on (27/11, 2c), hence 004 against the battery under the same loads
+(the point's own drop needs the left headlight out, so it is not read;
+the battery's clamps and the positive feed's ring were cleaned the same
+evening, so a smaller gap is the two together);
 C27's threshold — the idle cell nearer zero than the −3.9 to −9.4 % of
 every drive since 16/11 but 25/11's −1.6, over three drives, since the
 battery reset it and a first drive from zero reads near zero anyway;

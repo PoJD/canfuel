@@ -2759,7 +2759,10 @@ usual. Torque, Power and the pedal behaved by the rule of 2/12 (*owner*).
   insulated crimp rings** (a size larger than the wire, the only ones at
   home; "everything holds", *the owner*), the stud and nut cleaned, the
   rings back under the plastic retainer and greased over
-  (`vehicle-history.md`); **the battery out, so 032 and 055 reset**;
+  (`vehicle-history.md`); **the battery's two clamps sanded bright
+  inside and the positive feed's ring sanded, contact spray on them**
+  (none was bright; "a little help perhaps, no big change expected",
+  *the owner*); **the battery out, so 032 and 055 reset**;
   098 run after it (*the owner*).
 - **Tests:** 032 and 055 read just before, ignition on, engine off:
   **−5.5 / +8.6 %, 055 −1.35 g/s** (the album 20:56).
@@ -2775,4 +2778,5 @@ black inside the barrels** (`photos/earth-point-c-old-crimp-2026-12-04.jpg`)
 worse than the earth point by the ECU (16/11). Whose earth it is the
 wiring diagram says; the wires are thin, so not a main strap. Read on
 004 against the battery and 032 over three drives (`plan.md`, *The
-earth point C*).
+earth point C*, "plan C"); the point's own drop is not read, the left
+headlight would have to come out again (*the owner*).

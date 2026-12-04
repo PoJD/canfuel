@@ -150,7 +150,8 @@ at the air mass meter.
 **Last done**: **the earth point C in the engine bay renewed** (4/12,
 the owner's own; `idle-log.md`): two thin brown wires' crimps
 corroded through, cut back to bright copper on new rings; the battery
-out, so 032 (−5.5 / +8.6 just before) and 055 reset; read on 004
+out, so 032 (−5.5 / +8.6 just before) and 055 reset; the battery's
+clamps and the positive feed's ring sanded bright the same evening; read on 004
 against the battery, 032 over three drives and the display (`plan.md`,
 *The earth point C*; its prediction in Part 2). **Before it**: **8ae, the meter's plug renewed** (1–2/12) and its three
 captured drives on 2/12 (`60`–`62`; `idle-log.md`): the idle, 3's floor,
@@ -165,8 +166,8 @@ far, one drive: watched; the stop rough for its first minutes (3 to
 about −25 %), then calm (S1).
 
 **Next** (`plan.md`, *the owner*, 2/12: only confirmed steps):
-**the earth point C's readings** — 004 against the battery and the
-earth's drop at the first warm idle, 032 at the end of three drives, a
+**the earth point C's readings ("plan C", the battery's clamps
+cleaned with it)** — 004 against the battery at the first warm idle, 032 at the end of three drives, a
 captured drive before 7/12 if the roads allow; then
 **Step 1, the timing belt, the water pump and the alternator at the
 garage on 7/12** — the charging and the ripple before and after, the
