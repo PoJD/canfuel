@@ -19,6 +19,22 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
+## The earth point C — renewed 4/12, its readings
+
+1. **At the first warm idle**, VCDS **004** logged a minute and a
+   multimeter on the battery's posts read beside it: with every
+   consumer on but the A/C, then with one seat heater only.
+2. **The earth's drop**, the same warm idle with every consumer on:
+   the multimeter on **mV DC**, black lead on the battery's minus post,
+   red on the point's stud, then on each new ring. The figures into
+   the chat.
+3. **The warm standing idle**: VCDS 014 001 003 throughout, at least 25
+   minutes in the everyday state.
+4. **032 and 055 for 20 s at the end of each of the next three
+   drives**, the date and the kind of drive with each.
+5. **A captured drive by the protocol** (below) before 7/12 if the
+   roads allow; otherwise Step 1's captured drive reads both changes.
+
 ## Step 1 — the timing belt at a garage, 7/12
 
 **Before the garage**, warm, a multimeter on the battery's posts:
@@ -137,6 +153,23 @@ it since 26/11 night). `open.md`'s tests are reference, **not a to-do
 list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
+
+## The earth point C — why, and how it is read
+
+**The owner's own work** (4/12, before the belt): an earth point in the
+engine bay under the battery tray, two thin brown wires, **both crimps
+corroded through** (`idle-log.md`, 4/12). Whose earth it is, the
+wiring diagram says; until then it is read as an earth the ECU, a
+sensor or the injectors may share. **What it can show**: H22 (`open.md`)
+— 004 0.1–0.2 V under the fuses on the earth side with every consumer
+on (27/11, 2c), hence 004 against the battery under the same loads;
+C27's threshold — the idle cell nearer zero than the −3.9 to −9.4 % of
+every drive since 16/11 but 25/11's −1.6, over three drives, since the
+battery reset it and a first drive from zero reads near zero anyway;
+M2 (`lambda-adaptation.md`) if the meter's earth runs here — then 003's
+idle air moves too. **Why before the belt**: it was done; Step 1's
+drive would otherwise read three changes, and the earth is told apart
+there only on 004 and 032.
 
 ## Step 1 — why, and how it is read
 
@@ -305,6 +338,13 @@ ranking is.
   belt: b7 and the fuel at idle, and `a032_idle_after+@H22`. Three
   changes at once are told apart only where a figure belongs to one of
   them.
+- **The earth point C** (4/12, the owner's own, written before any
+  reading): `--expect a032_idle_after+@H22 grade=@H22`; 004 nearer the
+  battery with every consumer on than 27/11's 0.5 V under fuse 32;
+  032's idle cell over three drives against C27's threshold; 3's floor
+  and swells, the common part and 003's idle air watched, predicted by
+  nothing. The display's drives (`displaylog.py compare --at 2026-12-04`)
+  read it whether or not a capture comes before the belt.
 - **Step 3, the earth point's rings**: `--expect a032_idle_after+@H22
   grade=@H22`, and 032's idle cell over the three drives after it
   against C27's threshold — nearer zero than the −3.9 to −9.4 % of

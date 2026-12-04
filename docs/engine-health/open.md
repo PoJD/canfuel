@@ -39,7 +39,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 3 December 2026
+## Where it stands — 4 December 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -147,7 +147,12 @@ H7 the rail's pressure, H2 a leak ahead of the converter, H18 the stem
 seals, H22 the ECU's supply below the injectors', H23 a poor connector
 at the air mass meter.
 
-**Last done**: **8ae, the meter's plug renewed** (1–2/12) and its three
+**Last done**: **the earth point C in the engine bay renewed** (4/12,
+the owner's own; `idle-log.md`): two thin brown wires' crimps
+corroded through, cut back to bright copper on new rings; the battery
+out, so 032 (−5.5 / +8.6 just before) and 055 reset; read on 004
+against the battery, 032 over three drives and the display (`plan.md`,
+*The earth point C*; its prediction in Part 2). **Before it**: **8ae, the meter's plug renewed** (1–2/12) and its three
 captured drives on 2/12 (`60`–`62`; `idle-log.md`): the idle, 3's floor,
 the common part and 032 as predicted, unmoved; 003 at full throttle a
 fifth lower on `60` and back on `61` (that night's, not the plug's); on
@@ -160,6 +165,9 @@ far, one drive: watched; the stop rough for its first minutes (3 to
 about −25 %), then calm (S1).
 
 **Next** (`plan.md`, *the owner*, 2/12: only confirmed steps):
+**the earth point C's readings** — 004 against the battery and the
+earth's drop at the first warm idle, 032 at the end of three drives, a
+captured drive before 7/12 if the roads allow; then
 **Step 1, the timing belt, the water pump and the alternator at the
 garage on 7/12** — the charging and the ripple before and after, the
 mechanic's count of teeth before the old belt comes off, the garage
@@ -1104,7 +1112,8 @@ idle with everything on may be this machine's normal**; the battery at
 the battery's own). **It bears on the idle weakly**: the idle is calmer
 with the loads on, and the supply feeds all four (H4, H22). **Tests**:
 the charging and the ripple before and after the refurbished alternator
-(`plan.md` Step 1); the ECU's earth (Step 3); the fuse panel's map and
+(`plan.md` Step 1); the earth point C in the engine bay, renewed 4/12 (004
+against the battery after it, `plan.md`); the ECU's earth (Step 3); the fuse panel's map and
 the owner's renewal of the holder and cables (*Kept for later*, 8af).
 
 ### S26. A loud squeal from the engine bay now and then — the accessory drive
@@ -2578,7 +2587,10 @@ so a load would widen the gap and enrich more (*reasoned*).
   F); (3) **the provider's gas calmed it most** (14–29, 9/11) with no
   fuel added — a charge easier to light, not a richer one. Not a new
   hypothesis (*not added*; the owner decides).
-- **Tests:** **`plan.md` Step 3** — the earth point by the ECU renewed,
+- **Tests:** **the earth point C in the engine bay**, renewed by the
+  owner 4/12 (its crimps corroded through): 004 against the battery
+  under every consumer and 032 over three drives (`plan.md`, *The earth
+  point C*); **`plan.md` Step 3** — the earth point by the ECU renewed,
   read under current before and after, and 032's idle cell over the
   three drives after it (`--expect a032_idle_after+@H22`); then, another
   day, *Kept for later*, 8af — the branch the ECU's fuses share with the

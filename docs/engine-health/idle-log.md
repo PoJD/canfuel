@@ -2749,3 +2749,30 @@ watched until a second drive repeats it. `open.md` S1.
 The rough start that settles is S1's (*After high revs*), deeper than
 usual. Torque, Power and the pedal behaved by the rule of 2/12 (*owner*).
 
+
+## 4 December 2026 evening — the earth point C in the engine bay renewed
+
+- **Repairs:** **the earth point C** under the battery tray by the left
+  headlight, reached with the battery and the left headlight out (the
+  same point discussed on the forums, *the owner*): **two thin brown
+  wires' rings cut off, each wire cut back to bright copper, new yellow
+  insulated crimp rings** (a size larger than the wire, the only ones at
+  home; "everything holds", *the owner*), the stud and nut cleaned, the
+  rings back under the plastic retainer and greased over
+  (`vehicle-history.md`); **the battery out, so 032 and 055 reset**;
+  098 run after it (*the owner*).
+- **Tests:** 032 and 055 read just before, ignition on, engine off:
+  **−5.5 / +8.6 %, 055 −1.35 g/s** (the album 20:56).
+- **Changes after:**
+  - *not known:* everything; the first drive is a short slow one round
+    the house on summer tyres in the frost, the MFD in, no capture
+    unless the idle looks very different (*the owner*).
+
+**As found** (the album 21:41–22:15): the retainer's cap full of dirt
+and leaves; **both old crimps green with verdigris and the strands
+black inside the barrels** (`photos/earth-point-c-old-crimp-2026-12-04.jpg`)
+— corroded through the crimp, as the probes' sockets were (26/11) and
+worse than the earth point by the ECU (16/11). Whose earth it is the
+wiring diagram says; the wires are thin, so not a main strap. Read on
+004 against the battery and 032 over three drives (`plan.md`, *The
+earth point C*).
