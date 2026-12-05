@@ -884,7 +884,8 @@ not known; 27/10 cannot test the tooth errors (no capture, so its
 overrun cuts before the sixth minute are not known). **The rule, now**:
 a reset neither quiets 014 nor makes a counting one worse — 014 on fresh
 adaptations compares with settled drives (*reasoned*, from these
-sessions).
+sessions). *Its first half superseded 5/12 (below): a reset can quiet
+it.*
 **4/10 A looked at again** (*the owner's question*, 2/11; captures `27`,
 `28`, VCDS `sessionA2`, `sessionA2-hot`). **The detection was on**:
 VCDS read *aktivováno* on 1,069 of 1,084 idle samples of the quiet part,
@@ -901,6 +902,25 @@ cuts, all shut at 2,000–2,900 rpm (`coastscan.py` on `25`), much like 4/10
 A's 13 at 2,000–3,000 that left it quiet; only the hard drive's cuts from
 3,500–5,300 rpm came before 4/10 A counted. What switched it on is not
 known; it stays the one exception.
+**5/12/2026 — a second quiet session after a disconnect** ("plan C",
+`open.md` S3; `vcds-stepplanC-*-014-001-003*.csv`): the battery out
+4/12 (032 and 055 reset, 098 run), then **014 at zero through 28
+minutes of warm idle, full pulls in 2nd to the limiter with engine
+braking, and two restarts**, *aktivováno* throughout, while the
+display's estimate read 8–13 misfires a minute live and 5.9–9.7 over
+its drives — as on the drives before 4/12, so again the detector, not
+the engine. 055 −1.18 at the end, past −0.93, which the refuted
+threshold would have counted. **Against the overrun's tooth-error
+adaptation as the switch**: the cuts from the limiter that preceded 4/10
+A's counting did not switch this one on within 15 minutes (the cuts not
+seen: no capture; at 96–99 °C coolant and from the limiter, *reasoned*).
+"It often does not count after a battery disconnect" (*the owner*).
+**So the rule of 2/11 holds only in its second half**: a reset does
+not make a counting 014 worse, **but it can quiet it** — 4/10 A, 17/11
+(`54`, zero until a restart after the pulls) and 5/12 — so **a quiet
+014 on fresh adaptations is again no evidence of a repair**, as `open.md`
+S3's closing rule asks for settled adaptations anyway. 4/10 A is no
+longer the one exception; what turns the count on stays not known.
 
 ### C20. "The fuel pressure regulator does not answer its vacuum reference, or leaks through its diaphragm" (`open.md` H7) — measured
 

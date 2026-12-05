@@ -19,31 +19,12 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## The earth point C — renewed 4/12, its readings ("plan C")
+## The earth point C — renewed 4/12, its readings
 
-**The laptop session he names "plan C"**; the MFD stays in, no capture
-(unless the idle looks very different, *the owner*); Claude drives VCDS,
-reading only. Logs to `C:/Users/Luboš/Downloads/`, named `planC <groups>
-YY-MM-DD.CSV`.
-1. **Before the start**, ignition on: the fault memory
-   (`vcds_log.py --faults`). 032 and 055 were reset 4/12; not read.
-2. **The start and 5–10 minutes of gentle driving round the house**:
-   VCDS **014 001 003** logging from the start.
-3. **He stops and says he is ready**: 014 001 003 stopped, **004**
-   logging. A multimeter on the battery's posts, **each figure into the
-   chat as it is read**:
-   - every consumer on but the A/C (lights, rear window heater, blower,
-     seat heaters, wipers), about a minute;
-   - one seat heater only, about a minute.
-   **The earth point C itself is not measured** — it cannot be reached
-   without the left headlight out (*the owner*).
-4. **The warm stop** in the everyday state, as long as he likes, at
-   least 25 minutes where he can: **014 001 003** again; `IdleHealth`
-   from the MFD, his reading.
-5. **At the end**: 032 and 055 for 20 s, the fault memory, VCDS closed.
-6. **The next three drives**: 032 and 055 for 20 s at the end of each,
+"Plan C" was done 5/12 (`idle-log.md`); what is left:
+1. **The next three drives**: 032 and 055 for 20 s at the end of each,
    the date and the kind of drive with each.
-7. **A captured drive by the protocol** (below) before 7/12 if the
+2. **A captured drive by the protocol** (below) before 7/12 if the
    roads allow; otherwise Step 1's captured drive reads both changes.
 
 ## Step 1 — the timing belt at a garage, 7/12
@@ -171,17 +152,14 @@ kelvin at most (`open.md` S3, *What it costs the converter*).
 engine bay under the battery tray, two thin brown wires, **both crimps
 corroded through** (`idle-log.md`, 4/12). Whose earth it is, the
 wiring diagram says; until then it is read as an earth the ECU, a
-sensor or the injectors may share. **What it can show**: H22 (`open.md`)
-— 004 0.1–0.2 V under the fuses on the earth side with every consumer
-on (27/11, 2c), hence 004 against the battery under the same loads
-(the point's own drop needs the left headlight out, so it is not read;
-the battery's clamps and the positive feed's ring were cleaned the same
-evening, so a smaller gap is the two together);
-C27's threshold — the idle cell nearer zero than the −3.9 to −9.4 % of
-every drive since 16/11 but 25/11's −1.6, over three drives, since the
-battery reset it and a first drive from zero reads near zero anyway;
-M2 (`lambda-adaptation.md`) if the meter's earth runs here — then 003's
-idle air moves too. **Why before the belt**: it was done; Step 1's
+sensor or the injectors may share. **Read 5/12** ("plan C"): 004 as far
+under the battery as on 27/11 (`open.md` H22) and 003's idle air as on
+`61`–`62` — neither moved; 032's first reading from zero −3.1. **What
+is left to read**: C27's threshold — the idle cell nearer zero than
+the −3.9 to −9.4 % of every drive since 16/11 but 25/11's −1.6, over
+three drives, since the battery reset it and a first drive from zero
+reads near zero anyway; and the protocol's captured drive, if one
+comes before the belt. **Why before the belt**: it was done; Step 1's
 drive would otherwise read three changes, and the earth is told apart
 there only on 004 and 032.
 
@@ -354,11 +332,13 @@ ranking is.
   them.
 - **The earth point C** (4/12, the owner's own, written before any
   reading): `--expect a032_idle_after+@H22 grade=@H22`; 004 nearer the
-  battery with every consumer on than 27/11's 0.5 V under fuse 32;
+  battery with every consumer on than 27/11's 0.5 V under fuse 32 —
+  *read 5/12: not met, about 0.5 V still* (`open.md` H22);
   032's idle cell over three drives against C27's threshold; 3's floor
   and swells, the common part and 003's idle air watched, predicted by
-  nothing. The display's drives (`displaylog.py compare --at 2026-12-04`)
-  read it whether or not a capture comes before the belt.
+  nothing — *5/12: 003's idle air as on `61`–`62`*. The display's drives
+  (`displaylog.py compare --at 2026-12-04`) read it whether or not a
+  capture comes before the belt — *5/12, two drives after: unmoved*.
 - **Step 3, the earth point's rings**: `--expect a032_idle_after+@H22
   grade=@H22`, and 032's idle cell over the three drives after it
   against C27's threshold — nearer zero than the −3.9 to −9.4 % of

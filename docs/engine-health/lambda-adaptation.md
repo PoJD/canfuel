@@ -26,15 +26,21 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 4 December 2026
+## Where it stands — 5 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
-**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (35
+**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (36
 since 21/10; −5.5 and −4.7 on the old parts in August and September),
 **never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
 **4/12**: −5.5 / +8.6 read just before the battery came out for **the
 earth point C** (M2, M3; `plan.md`), so the cell relearns from zero;
-read over the three drives after it. No ranking change.
+**5/12** ("plan C"): **from zero −3.1 / +2.3** after about 55 minutes'
+running with some 30 of warm idle and full pulls — near zero, as a
+first drive from zero with long hot idling reads anyway (25/11's −2.3
+→ −1.6); **004 as far under the battery as on 27/11** (M3: the gap is
+not this earth's); **the meter's idle reading 3.19–3.26 g/s**, above
+the 3.06 since 8y — but already so on `61` and `62` before the earth
+point (O9). Two drives more for C27's threshold. No ranking change.
 **The new finding of 28/11: the idle's need changes from day to day by
 up to thirteen points** — the cell learns it within a minute or two of
 warm idle and the live regulation then sits within a point of zero, so
@@ -160,8 +166,29 @@ at 102–105 °C (−3.9) and `60`'s 25 minutes (−4.7), longer than `57`'s
 2.5 minutes (−5.5) — **in M1's order, not against it**, and the fourth
 reading on the new plug inside the swing. 055 −1.09. No ranking change.
 
-**Next**: 032 after every drive to about 5/12
-as `open.md`, *Routine*, 8f has it, **each reading set beside the drive before it**
+**5/12** ("plan C", the first drive after the earth point C and the
+battery's reset of 4/12, the MFD in, no capture; `idle-log.md`): **from
+zero −3.1 / +2.3**, 055 −1.18, read at the warm idle at the end. The
+drive before it: one cold start from the frost, a gentle drive round
+the house, 4 minutes of idle under the loads for 004, then a warm stop
+in the everyday state with two restarts, a short drive with full pulls
+in 2nd to the limiter — **about 30 minutes of warm idle in all, oil
+93–100 °C**. Set beside the first drives from zero before it (T2):
+−3.9 (10/11), −5.5 (11/11, 12/11 night, 16/11), −14.8 (12/11 morning,
+one cold 40-minute drive), −2.3 → −1.6 (25/11, a brisk drive and 30
+minutes of warm idle) — **in M1's order**: the long hot idle puts it
+beside 25/11's. So the first of the three readings says nothing yet of
+the earth; the part-load cell's +2.3 is a first drive's, as on 12/11.
+**M3**: 004 still about 0.5 V under the battery with every consumer on
+(`open.md` H22), so the earth point did not narrow the supply's gap
+the cell would follow. **M2**: the meter's warm-idle reading (O9)
+3.19–3.26 g/s, above the 3.06–3.07 of 17/11 to `60` — a step back up
+that `61` (3.19) and `62` (3.16–3.26) had already shown on 2/12, before
+the earth point; so not this earth's, and the step after 8y is gone
+two days after 8ae. No ranking change.
+
+**Next**: 032 at the end of the next three drives after the earth
+point C (`plan.md`, item 6), **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
 do; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
@@ -272,6 +299,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 2/12 late morning | −6.3 / +7.8 warm start → **−3.9 / +7.0** | 8ae's third drive (`62`), about 40 min after `61`'s end, the engine still warm (oil 58 °C): a town drive, **eight pulls**, two sweeps in neutral to about 3,500 rpm, **an 11-min warm stop at oil 102–105 °C**, read as he drove off. 055 −1.31 → −1.05 |
 | 2/12 evening | **−5.5 / +7.8** (read at home that night, the ignition on, the engine off) | the drive home from work on the MFD, no capture: a cold start after the day parked (*reasoned*), about a minute of warm idle on the way, **12–13 min of warm idle at the end** at oil 99 °C (`idle-log.md`, *2 December 2026 evening*). Photographed 23:44 (the album). 055 −1.09; the fault memory empty (*owner*) |
 | 4/12 evening | **−5.5 / +8.6** (ignition on, engine off, photographed 20:56; then **reset**: the battery out) | the drives of 3/12 (*not reported*); then **the earth point C in the engine bay renewed** (`idle-log.md`, 4/12; M2, M3), its two crimps corroded through; 098 run after it. 055 −1.35 before the reset |
+| 5/12 just after midnight | from zero **−3.1 / +2.3** (warm idle, at the end) | "plan C", the first drive after the earth point C: a cold start in the frost, a gentle drive round the house, a warm stop in the everyday state with two restarts and full pulls in 2nd, **about 30 min of warm idle at oil 93–100 °C** in all. 055 −1.18 |
 
 ## What the data say
 
@@ -391,10 +419,14 @@ ad-hoc script, not kept*):
 | 9/11 | the hydrogen clean's hose into the intake behind the meter | 3.33–3.54 | 3.26 |
 | **15–16/11** | **8y: the plug off, the lock's pieces out; the ECU unplugged and its earth cleaned** | **3.19–3.47 on 3/11 to 15/11** (3.26 at 14/11's and 15/11's stops) | **3.06 on all three since** (17/11, 24–25/11, 26/11) |
 | 24/11 | the earth's crimps brushed, the ECU unplugged an hour | 3.06 | 3.06 |
-| **2/12** | **8ae: the plug renewed, five new terminals and leads** | 3.06 (17/11–1/12, four logs) | **3.07 (the median 3.06), 3.02 without the radiator fan and 3.10 with it** (`60`'s 25-min stop) |
+| **2/12** | **8ae: the plug renewed, five new terminals and leads** | 3.06 (17/11–1/12, four logs) | **3.07 (the median 3.06), 3.02 without the radiator fan and 3.10 with it** (`60`'s 25-min stop); **3.19 (`61`) and 3.16–3.26 (`62`) the same day** |
+| 4/12 | the earth point C in the engine bay renewed, the battery out (the meter's earth if it runs here) | 3.19–3.26 (`61`, `62`) | **3.19–3.26** (5/12, "plan C", three logs; 3.19 over the 13.6-minute stop) |
 
 **Only 8y is followed by a step**: about −0.13 to −0.2 g/s, 4–6 % of
-the idle's air, on every log since and on no log before it but one
+the idle's air, on every log from it to `60` — *gone from `61` on (2/12
+morning; 5/12 the same): the meter's idle reading back at 3.16–3.26,
+the level of before 8y; whether the renewed plug or the days did it,
+one day's logs cannot say* — and on no log before it but one
 (12/11's long hot stop at the end of the queue drive, 3.06). **What it
 would mean** (*reasoned*): the idle speed is held by the throttle, not
 by the meter, so the engine takes the same air either way; a meter that
@@ -559,7 +591,8 @@ ECU read more air than the engine takes — a fixed amount, largest
 against the idle's small flow; a contact that moisture and heat change
 would change it by the day.
 **For:** **O9**: the meter's warm-idle reading about 4–6 % lower on
-all three logs since 8y cleaned the plug and the ECU's earth, (the idle
+all three logs since 8y cleaned the plug and the ECU's earth, and on
+`60`, then back at the old level from `61` on (2/12; 5/12 the same; the idle
 cell's median under a point nearer zero, inside the swing); O1, O4 (an offset over-reads small flows most, and a meter
 reading high at idle and right or low at part load gives the split's
 shape); the plug's lock found broken and the earth by the ECU corroded
@@ -622,8 +655,9 @@ step (`open.md` S25, H22).
 was learnt at night with the lights on, the least negative reading of
 all.
 **Tests:** `open.md`, *Kept for later*, 8af, and the cell after the fuse holder and cables
-are renewed (H22's own tests). **The earth point C** (4/12; `plan.md`): 004
-against the battery after it, and the cell over three drives. It can be at most a part of the floor.
+are renewed (H22's own tests). **The earth point C** (4/12; `plan.md`):
+**004 read 5/12 — as far under the battery as on 27/11**, so the earth
+did not narrow the gap; the cell over three drives. It can be at most a part of the floor.
 
 ### M4. The front probe read rich by cylinder 3's imbalance (H11's hydrogen form, not refuted by `refuted.md` C32)
 
@@ -723,7 +757,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   drop under the heater's current) — `plan.md` Step 2;
 - **The earth point C in the engine bay** (M2, M3), renewed by the owner
   4/12 — the cell over three drives from the reset, against C27's
-  threshold, and 004 against the battery (`plan.md`, *The earth point C*);
+  threshold (`plan.md`, *The earth point C*; the first, 5/12, −3.1;
+  004 against the battery read 5/12, unchanged);
 - **The earth point by the ECU renewed** (M2) — `plan.md` Step 3;
   **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 

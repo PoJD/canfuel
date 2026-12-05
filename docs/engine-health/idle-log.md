@@ -2780,3 +2780,42 @@ wiring diagram says; the wires are thin, so not a main strap. Read on
 004 against the battery and 032 over three drives (`plan.md`, *The
 earth point C*, "plan C"); the point's own drop is not read, the left
 headlight would have to come out again (*the owner*).
+
+
+## 5 December 2026 just after midnight — plan C: the earth point C read
+
+- **Tests:** the laptop session "plan C" (`plan.md`), the MFD in, no
+  capture: the fault memory before and after each of five VCDS runs;
+  **014 001 003** from the start through a gentle drive round the house
+  (00:20–00:36); **004 at idle against a multimeter on the battery's
+  posts** under every consumer but the A/C, then one seat heater
+  (00:37–00:42); **014 001 003 through the warm stop** in the everyday
+  state (00:42–01:15) — restarted at 00:47, a short rev, a short drive
+  with full pulls in 2nd to the limiter and engine braking, restarted
+  again at 01:00:42; 032/055 for 20 s at the end; the MFD photographed
+  through the stop (the display's album, 00:44–01:20).
+- **Changes after:**
+  - *measured:* **004 still about 0.5 V under the battery with every
+    consumer on** (12.2–12.5 V against 12.9) **and 0.2–0.25 V with one
+    seat heater** (13.71–13.75 against 13.95) — 27/11's 0.5 and about
+    0.2 V, so the earth point and the clamps narrowed nothing (`open.md`
+    H22, S25); **014 zero the whole session**, 28 minutes of warm idle,
+    the pulls and two restarts included, while the display's own
+    `Misfires` read 8–13 a minute (fresh adaptations, `refuted.md` C19);
+    003 at the warm idle 3.19–3.26 g/s, 001's regulation, the plate and
+    the advance as on `60`–`62`; **032 from zero −3.1 / +2.3 %, 055
+    −1.18 g/s**; no fault stored;
+  - *measured, the display:* the first engine run (11.8 minutes of warm
+    idle) 89 / 8.9 a minute / −16.0 % on 3; the second (the pulls) 79 /
+    9.7 / −17.0; the last (17.2 minutes) **69 / 5.9 / −9.0** — after
+    3's swells to −20 to −25 % at 01:05–01:06, **3 at −1 to −6.5 % for
+    about eight minutes with 4 as low** (01:07–01:15), `IdleHealth`
+    42–75, then 3 back at −12 to −14; the drives against those before
+    4/12 unmoved (`displaylog.py compare`);
+  - *felt:* **the first `IdleHealth` under 50 that day, once 40**
+    (*owner*);
+  - *not known:* 032 over the next three drives.
+
+The ECU's supply sits as far under the battery as before: the loss
+27/11 put on the positive side ahead of fuses 10 and 29 is not this
+earth's. Whose earth point C is stays the wiring diagram's.
