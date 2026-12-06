@@ -37,6 +37,8 @@ left:
 - **The ripple**: the same multimeter on **V~ across the posts** —
   first with the engine off (near 0; if it reads volts, the meter
   cannot make this reading), then at idle with every consumer on.
+- **VCDS 004 logged beside both** (the owner drives VCDS), the log
+  uploaded afterwards.
 
 **At the garage** (agreed with them by phone, 27/11):
 - **The timing belt, its tensioner and idler, and the water pump.**
@@ -210,7 +212,8 @@ own figure closes S25 or keeps it.
 **The readings after the garage at the end of its captured drive**
 (*the owner*, 6/12), not at the start: the engine and the battery
 warm, as the readings before the garage are taken on arrival; 004
-beside them puts the ECU's own supply on the same moments (H22), and
+beside them, before and after alike (*the owner*, 6/12), puts the ECU's
+own supply on the same moments (H22), and
 032/055 before the start reads what the garage's work left — a reset
 if they disconnected the battery.
 
