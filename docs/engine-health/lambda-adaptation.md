@@ -40,12 +40,20 @@ first drive from zero with long hot idling reads anyway (25/11's −2.3
 → −1.6); **004 as far under the battery as on 27/11** (M3: the gap is
 not this earth's); **the meter's idle reading 3.19–3.26 g/s**, above
 the 3.06 since 8y — but already so on `61` and `62` before the earth
-point (O9). Two drives more for C27's threshold: **the second 6/12**,
-about ten minutes round the house (*the owner*; photographed, not in
-the album when this was written, so not in *The readings* yet), **the
-third the drive to the garage, 7/12**, read there before the car is
-handed over — so the third reading closes the three before the belt
-and the alternator change anything. No ranking change.
+point (O9). **6/12, the second drive**: one cold start after about
+44 hours in the frost, **about ten minutes round the house**, then
+**−2.3 / +1.6**, 055 −1.19 — the cell a step nearer zero, the
+part-load cell the lowest of every reading. **Nearer zero than C27's
+band** (−3.9 to −9.4 since 16/11 but 25/11's −1.6) twice now, but both
+are a first and second drive from zero: on 25/11 the cell read −2.3 →
+−1.6 and was back at −6.3 the next day; and a short cold drive gives
+the cell few minutes of warm closed-loop idle to learn in (28/11's
+finding: it learns that day's need within a minute or two of warm
+idle), so −2.3 may be a cell still on its way from zero rather than the
+need. Against M1 only if it holds: M1 puts a short cool drive further
+from zero, not nearer. **The third, the drive to the garage, 7/12**,
+read there before the car is handed over, closes the three before the
+belt and the alternator change anything. No ranking change.
 **The new finding of 28/11: the idle's need changes from day to day by
 up to thirteen points** — the cell learns it within a minute or two of
 warm idle and the live regulation then sits within a point of zero, so
@@ -193,8 +201,8 @@ the earth point; so not this earth's, and the step after 8y is gone
 two days after 8ae. No ranking change.
 
 **Next**: 032 at the end of the next three drives after the earth
-point C (`plan.md`, *The earth point C*: the second 6/12, its figures
-to come from the album; the third at the garage, 7/12), **each reading set beside the drive before it**
+point C (`plan.md`, *The earth point C*: the second 6/12, −2.3 / +1.6;
+the third at the garage, 7/12), **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
 do; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
@@ -306,6 +314,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 2/12 evening | **−5.5 / +7.8** (read at home that night, the ignition on, the engine off) | the drive home from work on the MFD, no capture: a cold start after the day parked (*reasoned*), about a minute of warm idle on the way, **12–13 min of warm idle at the end** at oil 99 °C (`idle-log.md`, *2 December 2026 evening*). Photographed 23:44 (the album). 055 −1.09; the fault memory empty (*owner*) |
 | 4/12 evening | **−5.5 / +8.6** (ignition on, engine off, photographed 20:56; then **reset**: the battery out) | the drives of 3/12 (*not reported*); then **the earth point C in the engine bay renewed** (`idle-log.md`, 4/12; M2, M3), its two crimps corroded through; 098 run after it. 055 −1.35 before the reset |
 | 5/12 just after midnight | from zero **−3.1 / +2.3** (warm idle, at the end) | "plan C", the first drive after the earth point C: a cold start in the frost, a gentle drive round the house, a warm stop in the everyday state with two restarts and full pulls in 2nd, **about 30 min of warm idle at oil 93–100 °C** in all. 055 −1.18 |
+| 6/12 evening | **−3.1 / +2.3 → −2.3 / +1.6** (the ignition on, the engine off, photographed 20:58) | the second drive after the earth point C: **one cold start after about 44 h parked in the frost, about ten minutes round the house** (*owner*), no capture, the MFD not photographed, so the warm idle's minutes not known. 055 −1.19 |
 
 ## What the data say
 
@@ -764,7 +773,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
 - **The earth point C in the engine bay** (M2, M3), renewed by the owner
   4/12 — the cell over three drives from the reset, against C27's
   threshold (`plan.md`, *The earth point C*; the first, 5/12, −3.1; the
-  second 6/12, round the house; the third at the garage, 7/12;
+  second 6/12, −2.3 after ten minutes round the house; the third at the
+  garage, 7/12;
   004 against the battery read 5/12, unchanged);
 - **The earth point by the ECU renewed** (M2) — `plan.md` Step 3;
   **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.

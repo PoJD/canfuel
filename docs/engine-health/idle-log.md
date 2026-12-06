@@ -2819,3 +2819,16 @@ headlight would have to come out again (*the owner*).
 The ECU's supply sits as far under the battery as before: the loss
 27/11 put on the positive side ahead of fuses 10 and 29 is not this
 earth's. Whose earth point C is stays the wiring diagram's.
+
+## 6 December 2026 evening — the earth point C's second drive, 032
+
+- **Tests:** about ten minutes round the house after a cold start, the
+  car parked about 44 hours in the frost (*owner*); no capture, the MFD
+  not photographed; 032 and 055 read with the ignition on and the
+  engine off, photographed 20:58 (the album).
+- **Changes after:**
+  - *measured:* **032 −2.3 / +1.6 %** (−3.1 / +2.3 after the first
+    drive, 5/12), **055 −1.19 g/s**;
+  - *not known:* the minutes of warm idle in the drive; whether the cell
+    holds nearer zero — the third drive, to the garage on 7/12, read
+    there (`lambda-adaptation.md`).

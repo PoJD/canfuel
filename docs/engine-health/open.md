@@ -162,8 +162,9 @@ air, 001 and the advance as on `61`–`62`; **014 zero all session**
 on fresh adaptations, the display's `Misfires` 8–13 a minute as before
 — the detector, not the engine (S3, `refuted.md` C19); 032 from zero
 −3.1 / +2.3 after about 30 minutes of hot idle, the first of three
-(the second 6/12, about ten minutes round the house, photographed, not
-yet read);
+(the second 6/12, **−2.3 / +1.6** after ten minutes round the house
+from a cold start — nearer zero than C27's band, as a second drive
+from zero can be; `lambda-adaptation.md`);
 the display's drives 89 / 79 / 69, unmoved against those before 4/12;
 at the last stop 3 at −1 to −6.5 % for about eight minutes with 4 as
 low, `IdleHealth` 42–75 (S1). **Before it**: **8ae, the meter's plug renewed** (1–2/12) and its three
@@ -180,7 +181,7 @@ about −25 %), then calm (S1).
 
 **Next** (`plan.md`, *the owner*, 2/12: only confirmed steps):
 **the earth point C's last reading** — 032 at the end of the drive to
-the garage, the third (the second 6/12, round the house; no captured
+the garage, the third (the second 6/12, −2.3; no captured
 drive before the belt, *the owner*, 6/12); then
 **Step 1, the timing belt, the water pump and the alternator at the
 garage on 7/12** — the charging and the ripple before and after, the

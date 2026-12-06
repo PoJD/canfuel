@@ -158,7 +158,7 @@ is left to read**: C27's threshold — the idle cell nearer zero than
 the −3.9 to −9.4 % of every drive since 16/11 but 25/11's −1.6, over
 three drives, since the battery reset it and a first drive from zero
 reads near zero anyway — the first 5/12 (−3.1), the second 6/12
-(about ten minutes round the house, photographed), the third the drive
+(−2.3, about ten minutes round the house from a cold start), the third the drive
 to the garage, read there before the car is handed over. **No captured
 drive before the belt** (*the owner*, 6/12: none fitted in): Step 1's
 captured drive reads the earth with the belt, the pump and the
