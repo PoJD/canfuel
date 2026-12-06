@@ -504,7 +504,7 @@ the idle sits near its lean limit, 3 nearest (8ah), the weak strokes
 fall in the loop's lean half, and O10's sign is his. **What would
 measure it**: a four-gas analyser's CO, HC and O₂ at a warm and a cold
 idle (any garage with an emissions bench), or a wideband probe in a
-spare boss — neither in `plan.md`, the owner's choice. Meanwhile the
+spare boss — **declined** (*the owner*, 6/12). Meanwhile the
 third drive's 032 and the captured drive after the belt read it.
 **And a wrong reckoning cannot reach the idle's mean mixture** while the
 loop is closed (*general*, the switching probe): the front probe swings
