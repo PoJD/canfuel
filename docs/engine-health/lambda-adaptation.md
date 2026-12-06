@@ -485,6 +485,22 @@ than one laid as a film in the port, as the provider's gas calmed the
 common part on 9/11 (`open.md` S1); if it is an offset on the meter (M2)
 or the supply (M3), nothing in the mechanism would calm the idle. One
 correlation over 16 drives, not a cause; read again at every capture.
+**The owner's reading, 6/12**: the earth, the meter's plug or the
+probes' sockets made the engine run richer, the richness covered a poor
+burn, and the repairs brought the idle nearer the right mixture, which
+the engine (the belt, he hopes) lights less well — the cell nearer zero
+and the idle rougher since 8ae. *Reasoned*, against its first half:
+**at a warm idle the loop holds the mean λ at 1 whatever the cell
+holds** (above), so a cell nearer zero means the ECU takes less fuel
+off a base that is less rich, not a leaner burn; and **in the cold
+open loop the cell is applied as learnt**, so a cell reset to zero
+gives a cold idle richer than the −6 % did, not leaner — today's cold
+roughness is not the mixture made lean by the cell. For its second
+half: the idle sits near its lean limit, 3 nearest (8ah), and the weak
+strokes fall in the loop's lean half — a narrow margin that a belt a
+tooth out would narrow (H24). O10 itself says the same as his reading
+in its sign; what carries it is not known. The third drive's 032 and
+the captured drive after the belt read it.
 **And a wrong reckoning cannot reach the idle's mean mixture** while the
 loop is closed (*general*, the switching probe): the front probe swings
 fully, 0.06–0.73 V, about λ 1, a narrow-band probe's step lying within

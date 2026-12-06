@@ -2828,7 +2828,12 @@ earth's. Whose earth point C is stays the wiring diagram's.
   engine off, photographed 20:58 (the album).
 - **Changes after:**
   - *measured:* **032 −2.3 / +1.6 %** (−3.1 / +2.3 after the first
-    drive, 5/12), **055 −1.19 g/s**;
+    drive, 5/12), **055 −1.19 g/s**; the oil to about 70 °C only; on
+    the MFD's live page (*owner*, not photographed) **fully cold
+    `IdleHealth` about 160, 3 at −28.5 %**, after the short warm-up
+    about 100 and 3 at about −14 % (a short idle);
+  - *felt:* the idle more unsettled since 8ae (*owner*; S1 has the
+    display's drives after 2/12 worse);
   - *not known:* the minutes of warm idle in the drive; whether the cell
     holds nearer zero — the third drive, to the garage on 7/12, read
     there (`lambda-adaptation.md`).
