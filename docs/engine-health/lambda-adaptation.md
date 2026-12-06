@@ -26,7 +26,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 5 December 2026
+## Where it stands — 6 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (36
@@ -40,7 +40,12 @@ first drive from zero with long hot idling reads anyway (25/11's −2.3
 → −1.6); **004 as far under the battery as on 27/11** (M3: the gap is
 not this earth's); **the meter's idle reading 3.19–3.26 g/s**, above
 the 3.06 since 8y — but already so on `61` and `62` before the earth
-point (O9). Two drives more for C27's threshold. No ranking change.
+point (O9). Two drives more for C27's threshold: **the second 6/12**,
+about ten minutes round the house (*the owner*; photographed, not in
+the album when this was written, so not in *The readings* yet), **the
+third the drive to the garage, 7/12**, read there before the car is
+handed over — so the third reading closes the three before the belt
+and the alternator change anything. No ranking change.
 **The new finding of 28/11: the idle's need changes from day to day by
 up to thirteen points** — the cell learns it within a minute or two of
 warm idle and the live regulation then sits within a point of zero, so
@@ -188,7 +193,8 @@ the earth point; so not this earth's, and the step after 8y is gone
 two days after 8ae. No ranking change.
 
 **Next**: 032 at the end of the next three drives after the earth
-point C (`plan.md`, item 6), **each reading set beside the drive before it**
+point C (`plan.md`, *The earth point C*: the second 6/12, its figures
+to come from the album; the third at the garage, 7/12), **each reading set beside the drive before it**
 (cold starts that day, minutes of oil above 90 °C, the last warm idle's
 length) — the one record that reads M1 against M2 with nothing new to
 do; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
@@ -757,7 +763,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   drop under the heater's current) — `plan.md` Step 2;
 - **The earth point C in the engine bay** (M2, M3), renewed by the owner
   4/12 — the cell over three drives from the reset, against C27's
-  threshold (`plan.md`, *The earth point C*; the first, 5/12, −3.1;
+  threshold (`plan.md`, *The earth point C*; the first, 5/12, −3.1; the
+  second 6/12, round the house; the third at the garage, 7/12;
   004 against the battery read 5/12, unchanged);
 - **The earth point by the ECU renewed** (M2) — `plan.md` Step 3;
   **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.

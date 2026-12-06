@@ -39,7 +39,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 5 December 2026
+## Where it stands — 6 December 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -109,7 +109,9 @@ driveline's play, its cause plain).
   rear probe, the meter's plug renewed; the original map since 3/11.
 - **The timing belt's marks** (8i, 13/11; H24): the crank pulley's notch
   30–60° from a groove on the block that is not one of VW's references;
-  the air at full throttle argues against more than about a tooth. **The
+  the air at full throttle argues against more than about a tooth; a
+  friend of the owner's with the same engine set the marks on the
+  pulley side (6/12, hearsay; H24). **The
   true marks are read by the mechanic before the old belt comes off**
   (`plan.md` Step 1).
 
@@ -159,7 +161,9 @@ prediction not met, the gap not this earth's (H22, S25); 003's idle
 air, 001 and the advance as on `61`–`62`; **014 zero all session**
 on fresh adaptations, the display's `Misfires` 8–13 a minute as before
 — the detector, not the engine (S3, `refuted.md` C19); 032 from zero
-−3.1 / +2.3 after about 30 minutes of hot idle, the first of three;
+−3.1 / +2.3 after about 30 minutes of hot idle, the first of three
+(the second 6/12, about ten minutes round the house, photographed, not
+yet read);
 the display's drives 89 / 79 / 69, unmoved against those before 4/12;
 at the last stop 3 at −1 to −6.5 % for about eight minutes with 4 as
 low, `IdleHealth` 42–75 (S1). **Before it**: **8ae, the meter's plug renewed** (1–2/12) and its three
@@ -175,8 +179,9 @@ far, one drive: watched; the stop rough for its first minutes (3 to
 about −25 %), then calm (S1).
 
 **Next** (`plan.md`, *the owner*, 2/12: only confirmed steps):
-**the earth point C's last readings** — 032 at the end of the next
-three drives, a captured drive before 7/12 if the roads allow; then
+**the earth point C's last reading** — 032 at the end of the drive to
+the garage, the third (the second 6/12, round the house; no captured
+drive before the belt, *the owner*, 6/12); then
 **Step 1, the timing belt, the water pump and the alternator at the
 garage on 7/12** — the charging and the ripple before and after, the
 mechanic's count of teeth before the old belt comes off, the garage
@@ -2627,7 +2632,7 @@ so a load would widen the gap and enrich more (*reasoned*).
   load (the battery with it, read once), so the gap is good to about
   0.1 V.
 - **Tests:** 032 over three drives after the earth point C (`plan.md`,
-  *The earth point C*); **`plan.md` Step 3** — the earth point by the ECU renewed,
+  *The earth point C*; the third at the garage, 7/12); **`plan.md` Step 3** — the earth point by the ECU renewed,
   read under current before and after, and 032's idle cell over the
   three drives after it (`--expect a032_idle_after+@H22`); then, another
   day, *Kept for later*, 8af — the branch the ECU's fuses share with the
@@ -2972,6 +2977,13 @@ smallest and gone under load, which the full-load figures barely show.
   rules out a large error only (*reasoned*). It cannot make 3 the
   weakest by itself — that is list B's — only move every cylinder
   nearer its edge.
+- **Hearsay, 6/12** (*the owner*): a friend who had an AQY Beetle (since
+  sold) changed its belt himself and set the crank's mark **on the
+  pulley side**. VW's own crank mark is there too — the damper against
+  the bottom belt guard (*What the forums say*) — so it does not say
+  whether 8i's groove on the block is a reference; if it is, 8i's
+  reading is less wrong than *Against* takes it, which the mechanic's
+  count settles either way. Weighs neither way; the ranking unchanged.
 - **Tests:** **the belt, 7/12** (`plan.md` Step 1): the mechanic counts the teeth
   against VW's references (the flywheel's mark or the piston at plug 1)
   before the old belt comes off and photographs both marks; the

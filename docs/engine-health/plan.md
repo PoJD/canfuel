@@ -21,11 +21,10 @@ The plan as it stood before that, every item with its full steps:
 
 ## The earth point C — renewed 4/12, its readings
 
-"Plan C" was done 5/12 (`idle-log.md`); what is left:
-1. **The next three drives**: 032 and 055 for 20 s at the end of each,
-   the date and the kind of drive with each.
-2. **A captured drive by the protocol** (below) before 7/12 if the
-   roads allow; otherwise Step 1's captured drive reads both changes.
+"Plan C" was done 5/12 (`idle-log.md`), the second drive 6/12; what is
+left:
+1. **The drive to the garage, 7/12**: 032 and 055 for 20 s at its end,
+   at the garage, before the car is handed over.
 
 ## Step 1 — the timing belt at a garage, 7/12
 
@@ -158,10 +157,13 @@ under the battery as on 27/11 (`open.md` H22) and 003's idle air as on
 is left to read**: C27's threshold — the idle cell nearer zero than
 the −3.9 to −9.4 % of every drive since 16/11 but 25/11's −1.6, over
 three drives, since the battery reset it and a first drive from zero
-reads near zero anyway; and the protocol's captured drive, if one
-comes before the belt. **Why before the belt**: it was done; Step 1's
-drive would otherwise read three changes, and the earth is told apart
-there only on 004 and 032.
+reads near zero anyway — the first 5/12 (−3.1), the second 6/12
+(about ten minutes round the house, photographed), the third the drive
+to the garage, read there before the car is handed over. **No captured
+drive before the belt** (*the owner*, 6/12: none fitted in): Step 1's
+captured drive reads the earth with the belt, the pump and the
+alternator, and the earth is told apart there only on 004 (read 5/12,
+unmoved) and 032.
 
 ## Step 1 — why, and how it is read
 
@@ -177,7 +179,11 @@ flywheel or the piston, not the pulley**: VW sets the crank by the
 damper's mark against the bottom belt guard and checks it by the
 flywheel's (`open.md`, *What the forums say*); the damper's outer ring
 can slip on its rubber, so the notch alone could carry 8i's error into
-the count. The captured drive after it says whether the common part
+the count. **A friend of the owner's** who had the same engine set the
+marks himself at a belt change on the pulley side (*the owner*, 6/12,
+hearsay; `open.md` H24) — where VW's damper mark is too, so it does not
+change the step: the owner asks the garage to check the marks before
+the old belt comes off. The captured drive after it says whether the common part
 (list A) moved — a clear step down if the cam was out, nothing if it was
 not (H0 then gains) — and whether 3's floor, its swells and 014 moved:
 a tooth changes the burnt gas kept on all four alike, but a cylinder at
@@ -328,8 +334,9 @@ ranking is.
   right, nothing moves (`common=@H0 grade=@H0`). The pump: the coolant's highest and
   lowest at the stop (the fan's cycle). The alternator and the ribbed
   belt: b7 and the fuel at idle, and `a032_idle_after+@H22`. Three
-  changes at once are told apart only where a figure belongs to one of
-  them.
+  changes at once — four with the earth point C, which had no capture
+  of its own (6/12) — are told apart only where a figure belongs to one
+  of them.
 - **The earth point C** (4/12, the owner's own, written before any
   reading): `--expect a032_idle_after+@H22 grade=@H22`; 004 nearer the
   battery with every consumer on than 27/11's 0.5 V under fuse 32 —
@@ -337,8 +344,8 @@ ranking is.
   032's idle cell over three drives against C27's threshold; 3's floor
   and swells, the common part and 003's idle air watched, predicted by
   nothing — *5/12: 003's idle air as on `61`–`62`*. The display's drives
-  (`displaylog.py compare --at 2026-12-04`) read it whether or not a
-  capture comes before the belt — *5/12, two drives after: unmoved*.
+  (`displaylog.py compare --at 2026-12-04`) read it, as no capture came
+  before the belt (6/12) — *5/12, two drives after: unmoved*.
 - **Step 3, the earth point's rings**: `--expect a032_idle_after+@H22
   grade=@H22`, and 032's idle cell over the three drives after it
   against C27's threshold — nearer zero than the −3.9 to −9.4 % of
