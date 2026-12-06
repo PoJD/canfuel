@@ -489,18 +489,23 @@ correlation over 16 drives, not a cause; read again at every capture.
 probes' sockets made the engine run richer, the richness covered a poor
 burn, and the repairs brought the idle nearer the right mixture, which
 the engine (the belt, he hopes) lights less well — the cell nearer zero
-and the idle rougher since 8ae. *Reasoned*, against its first half:
-**at a warm idle the loop holds the mean λ at 1 whatever the cell
-holds** (above), so a cell nearer zero means the ECU takes less fuel
-off a base that is less rich, not a leaner burn; and **in the cold
-open loop the cell is applied as learnt**, so a cell reset to zero
-gives a cold idle richer than the −6 % did, not leaner — today's cold
-roughness is not the mixture made lean by the cell. For its second
-half: the idle sits near its lean limit, 3 nearest (8ah), and the weak
-strokes fall in the loop's lean half — a narrow margin that a belt a
-tooth out would narrow (H24). O10 itself says the same as his reading
-in its sign; what carries it is not known. The third drive's 032 and
-the captured drive after the belt read it.
+and the idle rougher since 8ae. **Not excluded** (*the owner*, 6/12:
+without an independent measurement of the real lambda it is all
+reasoning, and the loop is not proven to reach λ 1 every time). What
+argues against it is *reasoned* and unmeasured: at a warm idle the loop
+aims the mean at the narrow-band probe's switching point, so a cell
+nearer zero should not by itself mean a leaner burn — but the probe
+sees the four cylinders mixed, so 3 can be lean while the mean is
+right, the loop swings ±2–3 % about it, and where the switching point
+lies against true λ 1 is nowhere measured here; and in the cold open
+loop the learnt cell should be applied as learnt, so a reset cell would
+make a cold idle richer, not leaner — unverified on this ECU. For it:
+the idle sits near its lean limit, 3 nearest (8ah), the weak strokes
+fall in the loop's lean half, and O10's sign is his. **What would
+measure it**: a four-gas analyser's CO, HC and O₂ at a warm and a cold
+idle (any garage with an emissions bench), or a wideband probe in a
+spare boss — neither in `plan.md`, the owner's choice. Meanwhile the
+third drive's 032 and the captured drive after the belt read it.
 **And a wrong reckoning cannot reach the idle's mean mixture** while the
 loop is closed (*general*, the switching probe): the front probe swings
 fully, 0.06–0.73 V, about λ 1, a narrow-band probe's step lying within
