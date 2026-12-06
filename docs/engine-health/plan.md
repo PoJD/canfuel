@@ -62,9 +62,11 @@ left:
   as the A/C comes on (S26).
 - Everything found into the chat.
 
-**After the garage**: the charging and the ripple again, as before it;
-the fault memory read and 032/055 for 20 s; then **a captured drive by
-the protocol** (below).
+**After the garage**: **a captured drive by the protocol** (below), a
+laptop session, Claude running the capture and VCDS; **at its end,
+after the warm stop and before the last 032/055**: the charging and the
+ripple on the battery's posts as before the garage, **VCDS 004 logged
+beside them** (the supply the ECU sees), the MFD's reading each time.
 
 ## Step 2 — the air mass meter's plug measured from behind
 
@@ -204,6 +206,13 @@ to the belt alone. Accepted by the owner: the alternator is due either
 way. **Every consumer on, with the MFD beside the multimeter, is S25's
 reading** (the MFD showed 12.1 V, *the owner*, 27/11), and the battery's
 own figure closes S25 or keeps it.
+
+**The readings after the garage at the end of its captured drive**
+(*the owner*, 6/12), not at the start: the engine and the battery
+warm, as the readings before the garage are taken on arrival; 004
+beside them puts the ECU's own supply on the same moments (H22), and
+032/055 before the start reads what the garage's work left — a reset
+if they disconnected the battery.
 
 **The ripple** (S25; *general*): a sound alternator leaves about a
 tenth of a volt AC; **a failed diode drops a phase**, the ripple rises
