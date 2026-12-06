@@ -44,7 +44,8 @@ left:
   cylinder 1 **by the flywheel's mark in the gearbox window or the
   piston at plug 1, not by the pulley's notch**; how many teeth the
   camshaft sprocket's mark is off its mark, which way, and both marks
-  photographed.
+  photographed; **then where the pulley's notch sits against the
+  groove on the block**, photographed.
 - **The alternator to the refurbisher next door**; a new one only if
   it proves really faulty. What was renewed (brushes, regulator,
   bearings, rectifier) into the chat.
@@ -179,11 +180,13 @@ flywheel or the piston, not the pulley**: VW sets the crank by the
 damper's mark against the bottom belt guard and checks it by the
 flywheel's (`open.md`, *What the forums say*); the damper's outer ring
 can slip on its rubber, so the notch alone could carry 8i's error into
-the count. **A friend of the owner's** who had the same engine set the
-marks himself at a belt change on the pulley side (*the owner*, 6/12,
-hearsay; `open.md` H24) — where VW's damper mark is too, so it does not
-change the step: the owner asks the garage to check the marks before
-the old belt comes off. The captured drive after it says whether the common part
+the count. **A friend of the owner's** who had the same engine timed it
+himself by the pulley's notch against the same groove on the block
+(*the owner*, 6/12, hearsay; `open.md` H24), so the groove may be a
+real reference. Hence the notch against the groove at true TDC: **the
+cam's mark on and the notch off the groove is the damper's ring slipped
+on its rubber** (a damper for the garage, *reasoned*), **the cam's mark
+off is the belt**, both on is 8i's misreading. The captured drive after it says whether the common part
 (list A) moved — a clear step down if the cam was out, nothing if it was
 not (H0 then gains) — and whether 3's floor, its swells and 014 moved:
 a tooth changes the burnt gas kept on all four alike, but a cylinder at

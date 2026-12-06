@@ -110,8 +110,10 @@ driveline's play, its cause plain).
 - **The timing belt's marks** (8i, 13/11; H24): the crank pulley's notch
   30–60° from a groove on the block that is not one of VW's references;
   the air at full throttle argues against more than about a tooth; a
-  friend of the owner's with the same engine set the marks on the
-  pulley side (6/12, hearsay; H24). **The
+  friend of the owner's with the same engine timed his by the same
+  notch against the same groove (6/12, hearsay; H24) — so the groove
+  may be a real reference, and then the belt or a slipped damper ring
+  made 8i's reading. **The
   true marks are read by the mechanic before the old belt comes off**
   (`plan.md` Step 1).
 
@@ -2979,12 +2981,21 @@ smallest and gone under load, which the full-load figures barely show.
   weakest by itself — that is list B's — only move every cylinder
   nearer its edge.
 - **Hearsay, 6/12** (*the owner*): a friend who had an AQY Beetle (since
-  sold) changed its belt himself and set the crank's mark **on the
-  pulley side**. VW's own crank mark is there too — the damper against
-  the bottom belt guard (*What the forums say*) — so it does not say
-  whether 8i's groove on the block is a reference; if it is, 8i's
-  reading is less wrong than *Against* takes it, which the mechanic's
-  count settles either way. Weighs neither way; the ranking unchanged.
+  sold) changed its belt himself and set the crank **by the pulley's
+  notch against a groove on the block, on the belt side — the same
+  pair 8i read**. So the groove is used as a TDC reference in practice,
+  though VW's manual names none on the block (*What the forums say*);
+  whether it is a true TDC mark, and whether the friend's engine was
+  right on it, is not known. **If it is**, 8i's 30–60° is not a reading
+  against the wrong mark, and only two things are left to make it:
+  **the belt two to four teeth out**, which the full-throttle air, the
+  acceleration and the empty fault memory argue against, or **the
+  damper's outer ring slipped on its rubber**, which moves the notch
+  and nothing else (*reasoned*). For H24 a little; the ranking
+  unchanged (H24 first in A already). The garage's reading tells the
+  two apart: at TDC by the flywheel or the piston, the cam's mark on
+  its mark and the notch off the groove is the damper; the cam's mark
+  off is the belt.
 - **Tests:** **the belt, 7/12** (`plan.md` Step 1): the mechanic counts the teeth
   against VW's references (the flywheel's mark or the piston at plug 1)
   before the old belt comes off and photographs both marks; the
