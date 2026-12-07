@@ -1269,6 +1269,13 @@ with the loads, under 8ab's 0.2 V rule; the earth point by the ECU was
 left untouched and nothing reset (`plan.md` 8af kept it, behind the
 body's own reading; since 2/12 the earth point is `plan.md` Step 3, and
 8af is in `open.md`, *Kept for later*). C27 as it was; what would revive it stands.
+**4–7/12** (`idle-log.md`; `lambda-adaptation.md`): **the earth point C
+in the engine bay**, another earth with both crimps corroded through,
+renewed 4/12 with the battery out, read on this entry's threshold over
+three drives from the reset: **−3.1, −2.3, then −4.7** at the garage
+(7/12) — the third back in the band; not a revival, by this earth or
+by the meter's plug renewed 2/12 (8ae). C27 as it was; the rings by the
+ECU (`plan.md` Step 3) still its test.
 
 ### C28. "A small unmetered air leak at runner 3 — the lower manifold's gasket — makes cylinder 3's floor" (`open.md` H3) — replaced
 

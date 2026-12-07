@@ -2837,3 +2837,38 @@ earth's. Whose earth point C is stays the wiring diagram's.
   - *not known:* the minutes of warm idle in the drive; whether the cell
     holds nearer zero — the third drive, to the garage on 7/12, read
     there (`lambda-adaptation.md`).
+
+## 7 December 2026 morning — the drive to the garage, the earth point C's third, 004 beside the MFD
+
+- **Tests:** the drive to the garage, the MFD in, no capture, no
+  multimeter (*owner*: not managed before the garage), so neither the
+  battery's figure nor the ripple, and no reading at 2,000–3,000 rpm;
+  at the garage, warm (oil 95–96 °C, coolant 94.5–96 °C), **VCDS 004 at
+  idle beside the MFD's `DisplayVol`** twice, then **032 and 055** with
+  the engine running, then the display's live and summary pages (the
+  album 09:01–09:03, the main album, not the display's).
+- **Changes after:**
+  - *measured:* **004 12.18 V with the MFD 12.5, and 13.65 V with
+    13.9**, both at 800 rpm; the loads in each not reported — by their
+    figures the two states of 5/12, every consumer on but the A/C (004
+    12.2–12.5) and one seat heater (13.71–13.75) (*reasoned*), and the
+    gap to the MFD as on 27/11 (004 12.1 against 12.4) — **the supply
+    as before the garage, unmoved since 27/11** (`open.md` S25, H22);
+    **032 −4.7 / +3.9 %, 055 −1.33 g/s** at 780 rpm (−2.3 / +1.6 and
+    −1.19 after the second drive, 6/12) — **the idle cell back inside
+    C27's band** (−3.9 to −9.4) on the third drive from the reset
+    (`lambda-adaptation.md`); the display's drive **85 / 11.2 a minute
+    / −14.5 % on 3**, 4.4 minutes of warm idle, under `displaylog.py
+    compare`'s five; on the live page `IdleHealth` 87 then 106,
+    `Misfires` 11, Cyl 7.5 / 6.0 / −14.0 / 1.0;
+  - *felt:* the part-load cell lower than usual, perhaps for want of
+    full pulls — only two in 3rd to about 6,000 rpm and two in 2nd, the
+    traffic and the surface allowing no long motorway pulls (*owner*);
+  - *not known:* the loads in each 004 reading; the fault memory; whether
+    the 004 log was saved.
+
+The three drives after the earth point C read −3.1, −2.3 and −4.7: the
+first two from the reset, the third back in the band every settled
+reading since 16/11 has kept — the earth point did not move the idle
+cell (`refuted.md` C27). The car stays at the garage for `plan.md`
+Step 1.

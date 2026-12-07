@@ -19,26 +19,7 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## The earth point C — renewed 4/12, its readings
-
-"Plan C" was done 5/12 (`idle-log.md`), the second drive 6/12; what is
-left:
-1. **The drive to the garage, 7/12**: 032 and 055 for 20 s at its end,
-   at the garage, before the car is handed over.
-
 ## Step 1 — the timing belt at a garage, 7/12
-
-**Before the garage**, warm, a multimeter on the battery's posts:
-- **The charging**, at idle and at about 2,000–3,000 rpm, twice: with
-  the headlights, the rear window heater and the blower on; and with
-  **every consumer usually on at once** (those three, the seat heater,
-  the wipers if it rains). **The MFD's reading beside the
-  multimeter's** each time.
-- **The ripple**: the same multimeter on **V~ across the posts** —
-  first with the engine off (near 0; if it reads volts, the meter
-  cannot make this reading), then at idle with every consumer on.
-- **VCDS 004 logged beside both** (the owner drives VCDS), the log
-  uploaded afterwards.
 
 **At the garage** (agreed with them by phone, 27/11):
 - **The timing belt, its tensioner and idler, and the water pump.**
@@ -66,9 +47,18 @@ left:
 
 **After the garage**: **a captured drive by the protocol** (below), a
 laptop session, Claude running the capture and VCDS; **at its end,
-after the warm stop and before the last 032/055**: the charging and the
-ripple on the battery's posts as before the garage, **VCDS 004 logged
-beside them** (the supply the ECU sees), the MFD's reading each time.
+after the warm stop and before the last 032/055**, a multimeter on the
+battery's posts:
+- **The charging**, at idle and at about 2,000–3,000 rpm, twice: with
+  the headlights, the rear window heater and the blower on; and with
+  **every consumer usually on at once** (those three, the seat heater,
+  the wipers if it rains). **The MFD's reading beside the
+  multimeter's** each time, and which consumers were on.
+- **The ripple**: the same multimeter on **V~ across the posts** —
+  first with the engine off (near 0; if it reads volts, the meter
+  cannot make this reading), then at idle with every consumer on.
+- **VCDS 004 logged beside both** (the supply the ECU sees), the log
+  uploaded afterwards.
 
 ## Step 2 — the air mass meter's plug measured from behind
 
@@ -150,26 +140,6 @@ list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
 
-## The earth point C — why, and how it is read
-
-**The owner's own work** (4/12, before the belt): an earth point in the
-engine bay under the battery tray, two thin brown wires, **both crimps
-corroded through** (`idle-log.md`, 4/12). Whose earth it is, the
-wiring diagram says; until then it is read as an earth the ECU, a
-sensor or the injectors may share. **Read 5/12** ("plan C"): 004 as far
-under the battery as on 27/11 (`open.md` H22) and 003's idle air as on
-`61`–`62` — neither moved; 032's first reading from zero −3.1. **What
-is left to read**: C27's threshold — the idle cell nearer zero than
-the −3.9 to −9.4 % of every drive since 16/11 but 25/11's −1.6, over
-three drives, since the battery reset it and a first drive from zero
-reads near zero anyway — the first 5/12 (−3.1), the second 6/12
-(−2.3, about ten minutes round the house from a cold start), the third the drive
-to the garage, read there before the car is handed over. **No captured
-drive before the belt** (*the owner*, 6/12: none fitted in): Step 1's
-captured drive reads the earth with the belt, the pump and the
-alternator, and the earth is told apart there only on 004 (read 5/12,
-unmoved) and 032.
-
 ## Step 1 — why, and how it is read
 
 **The belt** (*the owner's decision*, 13/11, after 8i; `open.md` H24):
@@ -211,11 +181,16 @@ own figure closes S25 or keeps it.
 
 **The readings after the garage at the end of its captured drive**
 (*the owner*, 6/12), not at the start: the engine and the battery
-warm, as the readings before the garage are taken on arrival; 004
-beside them, before and after alike (*the owner*, 6/12), puts the ECU's
-own supply on the same moments (H22), and
-032/055 before the start reads what the garage's work left — a reset
-if they disconnected the battery.
+warm; 004 beside them puts the ECU's own supply on the same moments
+(H22), and 032/055 before the start reads what the garage's work left —
+a reset if they disconnected the battery. **Before the garage** only
+004 beside the MFD was read (7/12, no multimeter: 004 12.18 V with the
+MFD 12.5 and 13.65 with 13.9 at idle, the loads not reported;
+`idle-log.md`), the same as 5/12 and 27/11 — so **the battery's
+"before" is 5/12's** (12.9 V with every consumer on but the A/C, 13.95
+with one seat heater) **and 27/11's ripple** (17 mV with no load, 20–25
+with everything on), and **004 and the MFD are the before-and-after
+read on the same instruments**.
 
 **The ripple** (S25; *general*): a sound alternator leaves about a
 tenth of a volt AC; **a failed diode drops a phase**, the ripple rises
@@ -356,7 +331,8 @@ ranking is.
   reading): `--expect a032_idle_after+@H22 grade=@H22`; 004 nearer the
   battery with every consumer on than 27/11's 0.5 V under fuse 32 —
   *read 5/12: not met, about 0.5 V still* (`open.md` H22);
-  032's idle cell over three drives against C27's threshold; 3's floor
+  032's idle cell over three drives against C27's threshold — *read
+  7/12: −3.1, −2.3, −4.7, back in the band, not met* (`refuted.md` C27); 3's floor
   and swells, the common part and 003's idle air watched, predicted by
   nothing — *5/12: 003's idle air as on `61`–`62`*. The display's drives
   (`displaylog.py compare --at 2026-12-04`) read it, as no capture came

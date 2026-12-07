@@ -26,10 +26,10 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 6 December 2026
+## Where it stands — 7 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
-**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (36
+**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (37
 since 21/10; −5.5 and −4.7 on the old parts in August and September),
 **never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
 **4/12**: −5.5 / +8.6 read just before the battery came out for **the
@@ -51,9 +51,21 @@ the cell few minutes of warm closed-loop idle to learn in (28/11's
 finding: it learns that day's need within a minute or two of warm
 idle), so −2.3 may be a cell still on its way from zero rather than the
 need. Against M1 only if it holds: M1 puts a short cool drive further
-from zero, not nearer. **The third, the drive to the garage, 7/12**,
-read there before the car is handed over, closes the three before the
-belt and the alternator change anything. No ranking change.
+from zero, not nearer. **7/12, the third, the drive to the garage**
+(town traffic, two full pulls in 3rd and two in 2nd, 4.4 minutes of
+warm idle; read at the garage with the engine running): **−4.7 / +3.9**,
+055 −1.33 — **the idle cell back inside C27's band**, so the three
+drives read −3.1, −2.3, −4.7: two first drives from the reset, then the
+band; **the earth point C did not move the cell** (`refuted.md` C27; M2,
+M3). The step from −2.3 away from zero after a cold morning drive with
+little warm idle is M1's direction (12/11's −14.8 the extreme of it),
+one reading. **The part-load cell's +3.9** is low against its median
++6.3, as after every reset until a brisk drive (12/11: +2.3 → +8.6 on
+`49`); the owner put it down to the few full pulls, but full throttle
+runs open-loop and teaches the cell nothing (*general*), so the part
+load's minutes, not the pulls, are what it lacked (*reasoned*). The
+belt, the pump and the alternator (`plan.md` Step 1) come next, with
+the cell where every settled reading has it. No ranking change.
 **The new finding of 28/11: the idle's need changes from day to day by
 up to thirteen points** — the cell learns it within a minute or two of
 warm idle and the live regulation then sits within a point of zero, so
@@ -200,12 +212,12 @@ that `61` (3.19) and `62` (3.16–3.26) had already shown on 2/12, before
 the earth point; so not this earth's, and the step after 8y is gone
 two days after 8ae. No ranking change.
 
-**Next**: 032 at the end of the next three drives after the earth
-point C (`plan.md`, *The earth point C*: the second 6/12, −2.3 / +1.6;
-the third at the garage, 7/12), **each reading set beside the drive before it**
-(cold starts that day, minutes of oil above 90 °C, the last warm idle's
-length) — the one record that reads M1 against M2 with nothing new to
-do; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
+**Next**: 032 at the end of every drive goes on, **each reading set
+beside the drive before it** (cold starts that day, minutes of oil
+above 90 °C, the last warm idle's length) — the one record that reads
+M1 against M2 with nothing new to do (the earth point C's three drives
+done 7/12: −3.1, −2.3, −4.7); the cold reading before Step 1's captured
+drive says what the garage left; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
 *Tests*, T1), and **8u**'s gauge for M5 by
 opportunity.
 
@@ -315,6 +327,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 4/12 evening | **−5.5 / +8.6** (ignition on, engine off, photographed 20:56; then **reset**: the battery out) | the drives of 3/12 (*not reported*); then **the earth point C in the engine bay renewed** (`idle-log.md`, 4/12; M2, M3), its two crimps corroded through; 098 run after it. 055 −1.35 before the reset |
 | 5/12 just after midnight | from zero **−3.1 / +2.3** (warm idle, at the end) | "plan C", the first drive after the earth point C: a cold start in the frost, a gentle drive round the house, a warm stop in the everyday state with two restarts and full pulls in 2nd, **about 30 min of warm idle at oil 93–100 °C** in all. 055 −1.18 |
 | 6/12 evening | **−3.1 / +2.3 → −2.3 / +1.6** (the ignition on, the engine off, photographed 20:58) | the second drive after the earth point C: **one cold start after about 44 h parked in the frost, about ten minutes round the house** (*owner*), no capture, the MFD not photographed, so the warm idle's minutes not known. 055 −1.19 |
+| 7/12 morning | **−2.3 / +1.6 → −4.7 / +3.9** (at the garage, the engine running at 780 rpm, photographed 09:02) | the third drive after the earth point C, **to the garage**: a cold start (*reasoned*: the morning), town traffic and a rough surface, **two full pulls in 3rd to about 6,000 rpm and two in 2nd, no long motorway pulls** (*owner*), **4.4 min of warm idle** (the display), oil 95–96 °C at the end; no capture. 055 −1.33 |
 
 ## What the data say
 
@@ -505,7 +518,8 @@ fall in the loop's lean half, and O10's sign is his. **What would
 measure it**: a four-gas analyser's CO, HC and O₂ at a warm and a cold
 idle (any garage with an emissions bench), or a wideband probe in a
 spare boss — **declined** (*the owner*, 6/12). Meanwhile the
-third drive's 032 and the captured drive after the belt read it.
+captured drive after the belt reads it (the third drive's 032, 7/12:
+−4.7, the cell's usual).
 **And a wrong reckoning cannot reach the idle's mean mixture** while the
 loop is closed (*general*, the switching probe): the front probe swings
 fully, 0.06–0.73 V, about λ 1, a narrow-band probe's step lying within
@@ -667,8 +681,11 @@ idle reading (3.07 g/s) moved, nor on the second drive (`61`, −5.5 at
 the end after short stops only) or the third (`62`, −3.9 after the
 hottest stop, 3.16 g/s at its warm idle); then 032 over the days after it, beside
 the drive (T2): a cell that stays near −2 % whatever the
-driving says M2, one that still swings with the drive says M1. **8af**
-— the earths.
+driving says M2, one that still swings with the drive says M1. **The
+earth point C** (4/12, an earth in the engine bay whose loads are not
+known): −3.1, −2.3, −4.7 over three drives from the reset (7/12) — the
+cell back in its band, so not the meter's earth if it runs there.
+**8af** — the earths.
 **Off idle, 3/12** (`open.md` H23, *Not one night: five drives of
 twenty-five*; *measured*): on five captures of twenty-five with pulls
 the ECU's b7, its injection byte and the fuel a stroke from the counter
@@ -693,7 +710,10 @@ all.
 **Tests:** `open.md`, *Kept for later*, 8af, and the cell after the fuse holder and cables
 are renewed (H22's own tests). **The earth point C** (4/12; `plan.md`):
 **004 read 5/12 — as far under the battery as on 27/11**, so the earth
-did not narrow the gap; the cell over three drives. It can be at most a part of the floor.
+did not narrow the gap; **the cell over three drives −3.1, −2.3, −4.7**
+(7/12), back in its band. **7/12**: 004 at the garage 12.18 V beside
+the MFD's 12.5 and 13.65 beside 13.9, as 5/12 and 27/11 — the supply
+before the alternator's refurbishment. It can be at most a part of the floor.
 
 ### M4. The front probe read rich by cylinder 3's imbalance (H11's hydrogen form, not refuted by `refuted.md` C32)
 
@@ -793,10 +813,9 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   drop under the heater's current) — `plan.md` Step 2;
 - **The earth point C in the engine bay** (M2, M3), renewed by the owner
   4/12 — the cell over three drives from the reset, against C27's
-  threshold (`plan.md`, *The earth point C*; the first, 5/12, −3.1; the
-  second 6/12, −2.3 after ten minutes round the house; the third at the
-  garage, 7/12;
-  004 against the battery read 5/12, unchanged);
+  threshold — **done 7/12**: −3.1, −2.3, then −4.7 at the garage, back in
+  the band; 004 against the battery read 5/12, unchanged; not the cell's
+  earth (C27);
 - **The earth point by the ECU renewed** (M2) — `plan.md` Step 3;
   **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 
