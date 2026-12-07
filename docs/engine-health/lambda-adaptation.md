@@ -712,7 +712,8 @@ are renewed (H22's own tests). **The earth point C** (4/12; `plan.md`):
 **004 read 5/12 — as far under the battery as on 27/11**, so the earth
 did not narrow the gap; **the cell over three drives −3.1, −2.3, −4.7**
 (7/12), back in its band. **7/12**: 004 at the garage 12.18 V beside
-the MFD's 12.5 and 13.65 beside 13.9, as 5/12 and 27/11 — the supply
+the MFD's 12.5 with every load on (the A/C too) and 13.65 beside 13.9
+with everything off — the MFD 0.3 V over 004, as on 27/11; the supply
 before the alternator's refurbishment. It can be at most a part of the floor.
 
 ### M4. The front probe read rich by cylinder 3's imbalance (H11's hydrogen form, not refuted by `refuted.md` C32)

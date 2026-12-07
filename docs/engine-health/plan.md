@@ -185,8 +185,8 @@ warm; 004 beside them puts the ECU's own supply on the same moments
 (H22), and 032/055 before the start reads what the garage's work left —
 a reset if they disconnected the battery. **Before the garage** only
 004 beside the MFD was read (7/12, no multimeter: 004 12.18 V with the
-MFD 12.5 and 13.65 with 13.9 at idle, the loads not reported;
-`idle-log.md`), the same as 5/12 and 27/11 — so **the battery's
+MFD 12.5 at idle with every load on, the A/C and both seat heaters
+included, and 13.65 with 13.9 with everything off; `idle-log.md`) — so **the battery's
 "before" is 5/12's** (12.9 V with every consumer on but the A/C, 13.95
 with one seat heater) **and 27/11's ripple** (17 mV with no load, 20–25
 with everything on), and **004 and the MFD are the before-and-after

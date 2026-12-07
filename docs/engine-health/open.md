@@ -168,8 +168,10 @@ on fresh adaptations, the display's `Misfires` 8–13 a minute as before
 third, the drive to the garage 7/12, −4.7 / +3.9 — back in C27's
 band**: the earth point did not move the cell; `lambda-adaptation.md`,
 `refuted.md` C27); **7/12 at the garage, no multimeter: 004 12.18 V
-beside the MFD's 12.5 and 13.65 beside 13.9**, as 5/12 and 27/11 — the
-supply before the alternator (S25, H22); the display's drive to the
+beside the MFD's 12.5** with every load on, the A/C included, **and
+13.65 beside 13.9** with everything off — the MFD 0.3 V over 004 as on
+27/11; the supply before the alternator (S25, H22); the fault memory
+empty; the display's drive to the
 garage 85 / 11.2 a minute / −14.5 % on 3, 4.4 minutes of warm idle;
 the display's drives 89 / 79 / 69, unmoved against those before 4/12;
 at the last stop 3 at −1 to −6.5 % for about eight minutes with 4 as
@@ -1142,10 +1144,11 @@ V**, 004 13.71–13.75; the MFD 14–14.x V driving and 13.8 at idle
 (*owner*). The battery held under full load a little better than 27/11's
 12.68, inside a reading's difference; 004's gap to it unchanged (H22).
 **7/12, at the garage before the alternator went** (`idle-log.md`; no
-multimeter, *owner*): 004 at idle **12.18 V with the MFD 12.5** and
-**13.65 V with 13.9**, the loads not reported — by their figures 5/12's
-two states (*reasoned*); the MFD about 0.3 V over 004 as on 27/11 (12.4
-against 12.1). The last "before"; the charging and the ripple are read
+multimeter, *owner*): 004 at idle **12.18 V with the MFD 12.5** with
+every load on — the A/C, the blower at its highest, the rear window heater, the dipped lights, the windows' heating and both seat heaters at full (*owner*) — the A/C on, so heavier than 5/12's full state — and **13.65 V
+with 13.9** with everything off, the lights too; the MFD about 0.3 V
+over 004 both times, as on 27/11 (12.4 against 12.1); the fault memory
+empty. The last "before"; the charging and the ripple are read
 after the refurbishment at the end of Step 1's captured drive.
 
 **Read** (*reasoned*, *general* figures): 12.1 V on the MFD is perhaps
@@ -2644,7 +2647,9 @@ so a load would widen the gap and enrich more (*reasoned*).
   load (the battery with it, read once), so the gap is good to about
   0.1 V.
 - **7/12, at the garage** (*measured*, no multimeter): 004 12.18 V
-  beside the MFD's 12.5 and 13.65 beside 13.9 — the same as 5/12; and
+  beside the MFD's 12.5 with every load on, the A/C included, and
+  13.65 beside 13.9 with everything off (S25) — the MFD 0.3 V over 004
+  both times, as on 27/11; and
   032 over the three drives after the earth point C −3.1, −2.3, **−4.7**:
   back in its band, so the earth point C moved neither 004's gap nor
   the cell H22 would make (`lambda-adaptation.md` M3).

@@ -2846,14 +2846,17 @@ earth's. Whose earth point C is stays the wiring diagram's.
   at the garage, warm (oil 95–96 °C, coolant 94.5–96 °C), **VCDS 004 at
   idle beside the MFD's `DisplayVol`** twice, then **032 and 055** with
   the engine running, then the display's live and summary pages (the
-  album 09:01–09:03, the main album, not the display's).
+  album 09:01–09:03, the main album, not the display's); 004 only
+  photographed, not logged; the fault memory read, empty (*owner*).
 - **Changes after:**
   - *measured:* **004 12.18 V with the MFD 12.5, and 13.65 V with
-    13.9**, both at 800 rpm; the loads in each not reported — by their
-    figures the two states of 5/12, every consumer on but the A/C (004
-    12.2–12.5) and one seat heater (13.71–13.75) (*reasoned*), and the
-    gap to the MFD as on 27/11 (004 12.1 against 12.4) — **the supply
-    as before the garage, unmoved since 27/11** (`open.md` S25, H22);
+    13.9**, both at 800 rpm: the first with every load on — the A/C, the blower at its highest, the rear window heater, the dipped lights, the windows' heating and both seat heaters at full (*owner*), the second with
+    everything off, the lights too (*owner*, 7/12). The full state is
+    heavier than 5/12's (every consumer but the A/C: 004 12.2–12.5), and
+    004 sits at its bottom; the empty state has no twin (5/12 one seat
+    heater, 13.71–13.75); the gap to the MFD about 0.3 V both times, as
+    on 27/11 (004 12.1 against 12.4) — **the supply before the
+    alternator's refurbishment** (`open.md` S25, H22);
     **032 −4.7 / +3.9 %, 055 −1.33 g/s** at 780 rpm (−2.3 / +1.6 and
     −1.19 after the second drive, 6/12) — **the idle cell back inside
     C27's band** (−3.9 to −9.4) on the third drive from the reset
@@ -2864,8 +2867,7 @@ earth's. Whose earth point C is stays the wiring diagram's.
   - *felt:* the part-load cell lower than usual, perhaps for want of
     full pulls — only two in 3rd to about 6,000 rpm and two in 2nd, the
     traffic and the surface allowing no long motorway pulls (*owner*);
-  - *not known:* the loads in each 004 reading; the fault memory; whether
-    the 004 log was saved.
+  - *not known:* the battery's own figure (no multimeter).
 
 The three drives after the earth point C read −3.1, −2.3 and −4.7: the
 first two from the reset, the third back in the band every settled
