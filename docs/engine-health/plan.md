@@ -156,8 +156,9 @@ flywheel's (`open.md`, *What the forums say*); the damper's outer ring
 can slip on its rubber, so the notch alone could carry 8i's error into
 the count. **A friend of the owner's** who had the same engine timed it
 himself by the pulley's notch against the same groove on the block
-(*the owner*, 6/12, hearsay; `open.md` H24), so the groove may be a
-real reference. Hence the notch against the groove at true TDC: **the
+(*the owner*, 6/12, hearsay; `open.md` H24), and a belt change on the
+same engine on YouTube uses the same marks (*the owner*, 7/12), so the
+groove may be a real reference. Hence the notch against the groove at true TDC: **the
 cam's mark on and the notch off the groove is the damper's ring slipped
 on its rubber** (a damper for the garage, *reasoned*), **the cam's mark
 off is the belt**, both on is 8i's misreading. The captured drive after it says whether the common part

@@ -111,8 +111,9 @@ driveline's play, its cause plain).
   30–60° from a groove on the block that is not one of VW's references;
   the air at full throttle argues against more than about a tooth; a
   friend of the owner's with the same engine timed his by the same
-  notch against the same groove (6/12, hearsay; H24) — so the groove
-  may be a real reference, and then the belt or a slipped damper ring
+  notch against the same groove (6/12, hearsay; H24), and so does a
+  belt change on the same engine on YouTube (7/12, the owner's reading
+  of it) — so the groove may be a real reference, and then the belt or a slipped damper ring
   made 8i's reading. **The
   true marks are read by the mechanic before the old belt comes off**
   (`plan.md` Step 1).
@@ -2998,6 +2999,14 @@ smallest and gone under load, which the full-load figures barely show.
   rules out a large error only (*reasoned*). It cannot make 3 the
   weakest by itself — that is list B's — only move every cylinder
   nearer its edge.
+- **A video, 7/12** (*the owner*; `https://youtu.be/lCABMmBwmkQ`, not
+  watched here — YouTube refused the cloud session): a belt change on
+  the same engine **set by the same marks 8i read**, by the owner's
+  reading of it. A second case of the groove used as the crank's
+  reference, beside the friend's below; which mark it is against TDC by
+  the flywheel the video does not say, as far as reported. Weighed as
+  the friend's: for H24 a little, the ranking unchanged; the mechanic's
+  count decides (`plan.md` Step 1).
 - **Hearsay, 6/12** (*the owner*): a friend who had an AQY Beetle (since
   sold) changed its belt himself and set the crank **by the pulley's
   notch against a groove on the block, on the belt side — the same
