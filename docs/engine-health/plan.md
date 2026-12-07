@@ -28,7 +28,9 @@ The plan as it stood before that, every item with its full steps:
   piston at plug 1, not by the pulley's notch**; how many teeth the
   camshaft sprocket's mark is off its mark, which way, and both marks
   photographed; **then where the pulley's notch sits against the
-  groove on the block**, photographed.
+  groove on the block**, photographed;
+  **the damper looked at**: its rubber (cracked, bulging, torn), its
+  ring wobbling or off the hub's face, photographed.
 - **The alternator to the refurbisher next door**; a new one only if
   it proves really faulty. What was renewed (brushes, regulator,
   bearings, rectifier) into the chat.
@@ -158,7 +160,12 @@ the count. **A friend of the owner's** who had the same engine timed it
 himself by the pulley's notch against the same groove on the block
 (*the owner*, 6/12, hearsay; `open.md` H24), and a belt change on the
 same engine on YouTube uses the same marks (*the owner*, 7/12), so the
-groove may be a real reference. Hence the notch against the groove at true TDC: **the
+groove may be a real reference. **A ring that crept backwards under
+the accessory drive's drag** puts the notch short of the groove at true
+TDC — 8i's very reading (`open.md` H24, *Which way a slipped damper
+ring reads*, *reasoned*) — so the damper is looked at too: its rubber,
+its ring's run-out, and the notch against the hub's bolt holes beside
+the new damper's if one is to hand. Hence the notch against the groove at true TDC: **the
 cam's mark on and the notch off the groove is the damper's ring slipped
 on its rubber** (a damper for the garage, *reasoned*), **the cam's mark
 off is the belt**, both on is 8i's misreading. The captured drive after it says whether the common part

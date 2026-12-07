@@ -2999,14 +2999,33 @@ smallest and gone under load, which the full-load figures barely show.
   rules out a large error only (*reasoned*). It cannot make 3 the
   weakest by itself — that is list B's — only move every cylinder
   nearer its edge.
-- **A video, 7/12** (*the owner*; `https://youtu.be/lCABMmBwmkQ`, not
-  watched here — YouTube refused the cloud session): a belt change on
-  the same engine **set by the same marks 8i read**, by the owner's
-  reading of it. A second case of the groove used as the crank's
-  reference, beside the friend's below; which mark it is against TDC by
-  the flywheel the video does not say, as far as reported. Weighed as
-  the friend's: for H24 a little, the ranking unchanged; the mechanic's
-  count decides (`plan.md` Step 1).
+- **A video, 7/12** (*the owner*; TRQ, *How to Replace Timing Belt and
+  Component Kit 1998-2010*, `https://youtu.be/lCABMmBwmkQ`, the crank
+  set at 6:50; not playable from the cloud, read from the owner's
+  screenshot): a belt change on the same engine family **set by the
+  pulley's notch against the notch on the block — the pair 8i read
+  about 40° apart** (*the owner*); **the flywheel not looked at**
+  (*the owner*). A second case of the groove used as the crank's
+  reference, beside the friend's below, and neither ties it to TDC by
+  the flywheel. Weighed as the friend's: for H24 a little, the ranking
+  unchanged; the mechanic's count decides (`plan.md` Step 1).
+- **Which way a slipped damper ring reads** (*reasoned*, 7/12, *the
+  owner's question*; no source found for the direction): the hub is
+  bolted to the crank, the outer ring — the notch and the ribbed belt's
+  grooves — rides on rubber and drives the alternator, the A/C and the
+  steering pump. Their steady drag holds the ring back against the hub,
+  so a ring that creeps creeps **backwards, against rotation**: with the
+  crank at true TDC its notch stands short of the groove — **the same
+  reading 8i made, the cam's mark on and the notch short, which reads
+  as a cam advanced**. A sudden slowing of the crank (a stall, a hard
+  shift) pushes the ring forward on the alternator's inertia, the other
+  way, so the direction is likely, not certain. A belt that slipped
+  gives the opposite (the cam retarded, *Which way a belt slips*,
+  below); a belt fitted a tooth or three advanced in 10/2017 gives the
+  same as the ring. **What tells the ring at sight**: the rubber layer
+  cracked, bulging or torn, a ring that wobbles or sits off the hub's
+  face, a witness line across hub and ring that no longer meets, or the
+  notch's angle to the hub's bolt holes against a new damper's.
 - **Hearsay, 6/12** (*the owner*): a friend who had an AQY Beetle (since
   sold) changed its belt himself and set the crank **by the pulley's
   notch against a groove on the block, on the belt side — the same
