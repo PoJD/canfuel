@@ -2926,5 +2926,6 @@ common part or the grade (H0).
 The four changes of 4–8/12 (the earth point C, the belt, the pump, the
 alternator) are read together; none moved the common part, the grade or
 3's part. The readings at 2,000–3,000 rpm and the ripple not taken (*the
-owner's decision*). Read in `open.md` H24, S1, S3, S25 and
+owner's decision*). Read in `open.md` S1, S3 and `refuted.md` C34
+(H24, settled against the same evening) and D16 (S25, closed); and
 `lambda-adaptation.md`.

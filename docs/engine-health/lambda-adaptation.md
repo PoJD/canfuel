@@ -716,7 +716,7 @@ against M2's idle form; no ranking change.
 voltage on its own pins; read lower than the injectors get, it allows
 too long and over-fuels every pulse by a fixed time — additive.
 **For:** O1; 004 sits under the battery and loses most of a load's
-step (`open.md` S25, H22).
+step (S25, closed 8/12 in `refuted.md` D16; `open.md` H22).
 **Against:** the mechanism's size is 1–3 % of an idle pulse (H22);
 **O2 and O3**: the gap is largest with the lights on, and 25/11's −1.6
 was learnt at night with the lights on, the least negative reading of
@@ -728,8 +728,8 @@ did not narrow the gap; **the cell over three drives −3.1, −2.3, −4.7**
 (7/12), back in its band. **7/12**: 004 at the garage 12.18 V beside
 the MFD's 12.5 with every load on (the A/C too) and 13.65 beside 13.9
 with everything off — the MFD 0.3 V over 004, as on 27/11; the supply
-before the new alternator. **8/12, the new alternator** (`open.md`
-S25): 004 11.83–12.39 V under every load at idle, as before; the
+before the new alternator. **8/12, the new alternator** (S25,
+closed 8/12, `refuted.md` D16): 004 11.83–12.39 V under every load at idle, as before; the
 battery 13.56 V with the lights and heaters (26/9: 12.72) — **the
 ECU's supply under full load unchanged**, so M3's gap is not the old
 machine's; the cell −0.8 at the end of those loads, on a probable

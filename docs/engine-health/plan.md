@@ -222,12 +222,12 @@ ranking is.
   "Step 1 belt"`): **the common part 2.96 rpm rms, unmoved; the grade
   50, inside — H0's `common=` and `grade=` met, H24's `common-` and
   `grade-` not shown**; `wot_mg` 442 against 468, against H24, in the
-  figure's own noise (`open.md` H24); 3's floor and swells as before,
+  figure's own noise; **H24 settled against 8/12** (`refuted.md` C34); 3's floor and swells as before,
   the time in swells over minutes 10–25 100 % after
   eighteen pulls (S1); the coolant at the stop 94.5–98.8 °C, the fan's
   cycle as before; b7 21.7 and the fuel 1.10 l/h at idle, inside;
   `a032_idle_after` −0.8, met, on a probable reset (`lambda-adaptation.md`).
-  The charging: `open.md` S25. The display's drives after it still to
+  The charging: `refuted.md` D16 (S25 closed 8/12). The display's drives after it still to
   come.
 - **The earth point C** (4/12, the owner's own, written before any
   reading): `--expect a032_idle_after+@H22 grade=@H22`; 004 nearer the

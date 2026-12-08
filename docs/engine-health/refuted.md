@@ -1932,6 +1932,50 @@ adaptations or the engine on the day; 5b read them again: **014 counted
 on `43`** at `42`'s load, so its zero was the fresh adaptations (S3). The idle cell
 of 032 came back at once (S19), so the split is not the map's either.
 
+### C34. "The timing belt a tooth out — the valve timing sets the burnt gas kept at idle, on all four" (`open.md` H24) — replaced
+
+**Believed:** from 13/11 (8i: the cam's mark set, the crank pulley's
+notch 30–60° of crank short of a groove on the block by eye, 2–5 cm
+along the rim by the owner's fingers): the cam a tooth or more out
+makes the common part — the small unevenness on all four, the same at
+every warm idle since 24/9 — through the burnt gas kept at idle, and
+the lambda swing's weak strokes at the lowest load (a diluted burn).
+Kept first in list A by the owner 13/11–17/11 and again from 1/12;
+numbered H24 1/12.
+**Replaced:** the timing belt, its tensioner and idler, the water pump
+and the ribbed belt renewed, and a new alternator, at a garage 8/12
+(`vehicle-history.md`). **The garage: "the timing was OK, only the
+belts stretched"** (*the owner*); how they set TDC and the marks'
+photographs not reported. The crank pulley has no rubber (*the owner*,
+8/12: bolted and pinned), so a slipped damper ring was out before it.
+**Measured after it:** **Step 1's captured drive, 8/12** (`63`, by the
+protocol: 18 pulls, a 25-minute warm stop; `changecheck.py check 63`,
+recorded as "Step 1 belt", the prediction written in `plan.md` before
+the garage): **the common part 2.96 rpm rms against 2.82** on `60`–`62`
+and the grade 50 against 64, both inside their drive-to-drive noise —
+**H0's `common=` and `grade=` met, H24's `common−` and `grade−` not
+shown**; the air a stroke at full throttle 442 mg against 468, against
+H24's `wot_mg+` but within that figure's own spread (411 and 525 on
+`60` and `61` the same morning); 3's floor and swells as before.
+Before it, against more than about a tooth: the full-throttle air
+(485–535 mg a stroke), the torque curve's shape from 135 pulls (no top
+traded for bottom), the empty fault memory. **Settled against by the
+owner, 8/12**, on Claude's question after the reading.
+**What it does not refute:** that a stretched belt retarded the cam by
+a fraction of a tooth before 8/12 (*reasoned*), which the capture would
+not show; that the groove 8i read against is a real TDC mark — the
+garage's count was not reported, so 8i's 30–60° stays unexplained (the
+groove not at TDC, or the eye).
+**What would revive it:** the common part or the grade moving clearly
+on a drive after a future belt or cam-phase change, or 6r's scope
+putting the cam's edge off the crank's by a tooth.
+
+**The entry as it stood in `open.md` until 8/12** — the fit table, the
+marks of 8i, VW's references, the torque curve, the hearsay, the
+garage and the captured drive after it — is in
+`git show dd9fb38:docs/engine-health/open.md`, the heading *H24*; its
+row A1 in *The idle's candidates, ranked* the same.
+
 ---
 
 ## D. Symptoms closed
@@ -2933,6 +2977,28 @@ pedal down** — the gearbox side. **Not pursued** (*owner's decision*): the
 idle graded the same pedal up and down (H12). Out of the fit tables.
 *Reasoned* (6/11): gearbox rattle in neutral is excited by the crank's
 unevenness at idle, so the tick could be S1 heard through the gearbox.
+
+### D16. S25 — the supply sags at idle under load, the MFD down to 12.1 V — closed 8/12/2026
+
+**Closed at the owner's decision, 8/12**, after the new alternator
+(fitted at Step 1, 8/12). **What was seen** (*owner*, 27/11): on the
+MFD at idle with more consumers on, sometimes only 12.1 V.
+**The readings that close it** (a multimeter on the battery's posts,
+warm idle, *owner*; `63`): with the headlights, the rear window heater
+and the blower **13.56 V** (26/9, the old alternator: 12.72); with every
+consumer at its maximum, the A/C and both seat heaters included,
+**12.78 V**; VCDS 004 under that load **11.83–12.39 V**, as 7/12's 12.18
+— so with everything on the ECU's own supply at idle is where it was,
+and the MFD would still read about 12.1–12.7 (0.3 V over 004, 27/11,
+7/12). The new machine charges at idle under the usual loads where the
+old did not; that it does not keep up with everything on at idle speed
+was read as possibly this alternator size's normal (*reasoned*, 27/11).
+**What stays open elsewhere:** 004's gap of about 0.5 V under the
+battery with every consumer on — H22 and `lambda-adaptation.md` M3, the
+earth by the ECU (`plan.md` Step 3) and the supply branch (8af). Its
+column in the fit tables (✔ for H22, ~ for H4) went with it. The full
+entry, every reading since 26/9: `git show dd9fb38:docs/engine-health/open.md`,
+the heading *S25*. **Seen again with the usual loads → it reopens.**
 
 ### D9. "A higher idle quiets the misfires" — measured, 12/10/2026
 The specified idle raised from 780 to 830 rpm, the ECU's limit (VW's
