@@ -3978,7 +3978,9 @@ rose slightly; put back the same day (`refuted.md` D9).
   the cable to the alternator renewed, then 2c again and a captured
   drive; **narrowed 8/12 evening** (*the owner*): perhaps only **two
   cables made by himself — alternator to battery, and battery to the
-  cabin's fuse box** (the main cable likely as old), 25 mm² copper
+  cabin's fuse box** (the main cable likely as old; the chafed piece at
+  the battery is inside 27/11's 20–40 mV to the holder's outputs, so
+  any loss lies after the holder), 25 mm² copper
   (4 AWG is about 21 mm²), crimped rings, the existing fuse holder kept;
   read before and after with every consumer on, main beam included:
   the alternator's B+ to the battery's plus, the battery's plus to the
