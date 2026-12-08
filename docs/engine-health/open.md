@@ -3044,6 +3044,21 @@ smallest and gone under load, which the full-load figures barely show.
   air and the acceleration (*Against*, below). The mechanic's count at
   TDC by the flywheel or the piston decides, and the sprocket's teeth
   can be counted with the belt off.
+- **The curve's shape from the pulls** (8/12, *the owner's question*:
+  would 10–20 % lost at the top show; `drivescan.py --pulls` over every
+  capture, 135 pulls in 3rd and 4th, the car's drag and efficiency
+  assumed): the torque the acceleration needs, 3rd / 4th, **about 150 /
+  148–152 Nm from 2,000 to 5,000 rpm, 132 / 136 at 5,000–6,000, 116 /
+  124 at 6,000–7,000** — about 78 kW at 5,500 and 80–84 kW at 6,000–7,000
+  against VW's 85 kW at 5,200 and 170 Nm at 2,400 (*general*). The
+  assumptions move the whole curve by perhaps a tenth, not its shape
+  within a gear: **from the middle to 5,000–6,000 rpm it falls about
+  10 %, as the rated figures fall (170 Nm to about 156 at 5,200)**, and
+  the bottom is not stronger than the rated curve but a little under
+  it. A cam advanced by three teeth trades top for bottom (*Read again
+  13/11*, below); no such trade shows, so a loss of 10–20 % at the top
+  against the middle would have been seen (*reasoned*). Against more
+  than about a tooth, as the air at full throttle.
 - **Hearsay, 6/12** (*the owner*): a friend who had an AQY Beetle (since
   sold) changed its belt himself and set the crank **by the pulley's
   notch against a groove on the block, on the belt side — the same
