@@ -19,35 +19,11 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Step 1 — the timing belt at a garage, 7/12
+## Step 1 — the timing belt at a garage: done 8/12, its captured drive
 
-**At the garage** (agreed with them by phone, 27/11):
-- **The timing belt, its tensioner and idler, and the water pump.**
-- **Before the old belt is loosened**: the crank set to TDC of
-  cylinder 1 **by the flywheel's mark in the gearbox window or the
-  piston at plug 1, not by the pulley's notch**; how many teeth the
-  camshaft sprocket's mark is off its mark, which way, and both marks
-  photographed; **then where the pulley's notch sits against the
-  groove on the block**, photographed;
-  **the damper looked at**: its rubber (cracked, bulging, torn), its
-  ring wobbling or off the hub's face, photographed.
-- **The alternator**: a new one fitted (*the owner*, 8/12: a
-  refurbishment would have cost about the same); its make and rating
-  into the chat.
-- **The ribbed belt** looked at when it comes off (glazed, cracked,
-  worn ribs: renewed); its tensioner and idler, the A/C compressor's
-  and the power steering pump's pulleys turned by hand.
-- **Asked of them, the car on the lift**: the exhaust's resonance and
-  metal knock (S17) — the flex behind the manifold first, then the
-  heat shields, hangers and brackets, the exhaust moved by hand, and
-  warm in neutral the revs raised slowly to about 3,500 rpm while a
-  mechanic listens; the slow puffing on engine braking downhill (S14);
-  the oil leak at the sump, the oil cooler's line under the old rubber
-  (S28): where, and what it would take; the squeal now and then, often
-  as the A/C comes on (S26).
-- Everything found into the chat.
-
-**After the garage**: **a captured drive by the protocol** (below), a
+The belt, its tensioner and idler, the water pump, the ribbed belt and
+a new alternator fitted (`idle-log.md`, 8/12); the timing found right.
+**The captured drive** by the protocol** (below), a
 laptop session, Claude running the capture and VCDS; **at its end,
 after the warm stop and before the last 032/055**, a multimeter on the
 battery's posts:

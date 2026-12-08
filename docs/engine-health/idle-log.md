@@ -2874,3 +2874,24 @@ first two from the reset, the third back in the band every settled
 reading since 16/11 has kept — the earth point did not move the idle
 cell (`refuted.md` C27). The car stays at the garage for `plan.md`
 Step 1.
+
+## 8 December 2026 — the timing belt, the water pump, the ribbed belt and a new alternator at a garage
+
+- **Repairs:** **the timing belt, its tensioner and idler, the water
+  pump and the ribbed belt renewed; a new alternator** (a refurbishment
+  would have cost about the same) — a garage, `plan.md` Step 1
+  (`vehicle-history.md`).
+- **Tests:** **the timing, by the garage: "OK, only the belts
+  stretched"** (*the owner*, from the garage); nothing else found or
+  changed ("jinak nic"). How they set TDC, the marks' photographs and
+  the sprocket's teeth were not reported.
+- **Changes after:**
+  - *not known:* everything; the captured drive by the protocol follows
+    the same day (`plan.md`, *The protocol after every change*).
+
+**The timing right** puts 8i's 30–60° (13/11) on the groove on the
+block not being TDC, or on the eye, not on the belt (`open.md` H24); a
+stretched belt retards the cam by a fraction of a tooth at most
+(*reasoned*). The captured drive reads the four changes together;
+`plan.md` Part 2 predicted for a right belt nothing moving in the
+common part or the grade (H0).

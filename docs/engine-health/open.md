@@ -152,7 +152,7 @@ H7 the rail's pressure, H2 a leak ahead of the converter, H18 the stem
 seals, H22 the ECU's supply below the injectors', H23 a poor connector
 at the air mass meter.
 
-**Last done**: **the earth point C in the engine bay renewed** (4/12,
+**Last done**: **Step 1 at a garage, 8/12** (`idle-log.md`): the timing belt, its tensioner and idler, the water pump, the ribbed belt and a new alternator; the timing right. **Before it, the earth point C in the engine bay renewed** (4/12,
 the owner's own; `idle-log.md`): two thin brown wires' crimps
 corroded through, cut back to bright copper on new rings; the battery
 out, so 032 (−5.5 / +8.6 just before) and 055 reset; the battery's
@@ -189,13 +189,12 @@ far, one drive: watched; the stop rough for its first minutes (3 to
 about −25 %), then calm (S1).
 
 **Next** (`plan.md`, *the owner*, 2/12: only confirmed steps):
-**Step 1, the timing belt, the water pump and the alternator at the
-garage, the car handed over 7/12** — the charging and the ripple after
+**Step 1's captured drive** — the belt, its tensioner and idler, the
+water pump, the ribbed belt and a new alternator fitted 8/12, **the
+timing found right by the garage** (H24) — the charging and the ripple after
 it (before it only 004 beside the MFD, 7/12; the battery's before is
-5/12's, the ripple's 27/11's), the
-mechanic's count of teeth before the old belt comes off, the garage
-asked about S17, S14, S28 and S26 — then a captured drive by the
-protocol; **Step 2, the air mass meter's plug measured from behind**
+5/12's, the ripple's 27/11's) at its end; S17, S14, S28 and S26: the
+garage found nothing (*the owner*, 8/12); **Step 2, the air mass meter's plug measured from behind**
 (the earth's drop and the signal with a multimeter, then the scope for
 dropouts; no change to the car); **Step 3, the earth point by the ECU
 renewed** (new crimped rings, read under current before and after),
@@ -3046,6 +3045,13 @@ smallest and gone under load, which the full-load figures barely show.
   air and the acceleration (*Against*, below). The mechanic's count at
   TDC by the flywheel or the piston decides, and the sprocket's teeth
   can be counted with the belt off.
+- **The garage, 8/12** (*the owner*, from the garage): **the timing
+  was right, only the belts stretched**; everything renewed (`idle-log.md`,
+  8/12). How TDC was set and the marks' photographs not reported. So
+  8i's reading was the groove (not TDC) or the eye, not the belt; a
+  stretched belt retards the cam by a fraction of a tooth at most
+  (*reasoned*). **Whether H24 moves to `refuted.md` is the owner's
+  call**; the captured drive after it reads what the new belt changed.
 - **The curve's shape from the pulls** (8/12, *the owner's question*:
   would 10–20 % lost at the top show; `drivescan.py --pulls` over every
   capture, 135 pulls in 3rd and 4th, the car's drag and efficiency
