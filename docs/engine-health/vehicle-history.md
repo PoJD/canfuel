@@ -296,6 +296,17 @@ recorded here): **the alternator's B+ about 13.7 V under a load while
 the battery saw about 13.3 V — about 0.3–0.4 V lost between them**. Not
 the old alternator's fault; to be read again (`open.md`, *Kept for
 later*, 8af).
+**The fuse holder on the battery** (`1C0 937 549 A`; the album
+27/11/2026 22:25–22:29, read by Claude 8/12): the battery's plus feeds
+it from the side; **five cable outputs, each on its own stud above a
+strip fuse** (the ratings hidden in the photographs), and three 30 A
+blade fuses. Left to right: **a thick black cable** with a later
+heat-shrink sleeve (VERSAFIT CSA 125 °C), its nut under a beige paste —
+**the alternator's, by the owner's reckoning**; **a thick red one — to
+the cabin, his guess**; three thinner red ones, most likely the engine
+bay's. Copper strands splayed out of every ring's crimp, rust on the
+lower row's nuts. A part number `1C0 972 545 C` on the black moulding
+beside it, what it is not known.
 **Replaced by a new one at the belt's visit, 8/12/2026** (*the owner*,
 from the garage): a refurbishment would have cost about as much as a
 new unit, so a new one was fitted; its make and rating come with the garage's report.
