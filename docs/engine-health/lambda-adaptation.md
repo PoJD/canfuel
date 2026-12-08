@@ -30,7 +30,8 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−0.8 to −14.8 %, median −6.3 % (to 7/12), at every end-of-drive
-reading** (39 since 21/10, −0.8 on 8/12 on a probable reset; −5.5 and −4.7 on the old parts in August and September),
+reading** (39 since 21/10, −0.8 on 8/12 on a probable reset, then
+−1.6 and −2.3 the same day; −5.5 and −4.7 on the old parts in August and September),
 **never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
 **4/12**: −5.5 / +8.6 read just before the battery came out for **the
 earth point C** (M2, M3; `plan.md`), so the cell relearns from zero;
@@ -222,17 +223,34 @@ zero, not further (against M3's sign again). `changecheck.py` reads
 H22's `a032_idle_after+` as met (−0.8 against −4.7 before); **it says
 little until the drives after it** show whether the cell goes back to
 −4 to −9. No ranking change.
+**8/12 late evening, `first1`** (`65`, the first of `plan.md`'s three
+captured drives, nothing changed): **−1.6 / +6.3 before the start, as
+at 17:47 home, and −2.3 / +4.7 after about 43 minutes of oil above
+90 °C and a 28.7-minute warm stop** — the idle cell a step *away* from
+zero after the longest hot stop since 2/12: against M1's direction
+once more (1/12 night's 43 minutes moved it nowhere), one reading;
+still nearer zero than C27's band, the fifth reading since the
+garage's probable reset. The part-load cell +6.3 → +4.7. **The
+meter's warm-idle reading 3.06 g/s** (003, the stop), as on `63` and
+on 17/11 to `60` — O9's lower level, after 3.16–3.26 on `61`, `62` and
+5/12. **Full throttle low on every drive since the garage** (`63`,
+`64`, `65`: b7 157–167, the fuel a stroke 47.6–50.1 µl, 003 418–442 mg;
+`open.md` H23, *Not one night*), while on the five low drives before
+it the idle cell sat in its band (−4.7 to −7.8) — so the large-flow
+reading does not by itself put the cell near zero (M2, *Off idle*).
+No ranking change.
 
 **Next**: 032 at the end of every drive goes on, **each reading set
 beside the drive before it** (cold starts that day, minutes of oil
 above 90 °C, the last warm idle's length) — the one record that reads
 M1 against M2 with nothing new to do (the earth point C's three drives
 done 7/12: −3.1, −2.3, −4.7), **now the drives after the garage's
-probable reset** (8/12: −1.6 cold, −0.8, −1.6) — whether the cell goes
-back to its band with the new alternator: **three captured drives with
-nothing changed come first** (*the owner*, 8/12 evening; `plan.md`,
-*First — three captured drives*), 032 cold before and at the end of
-each and after every drive between; back to −4 to −9 says the garage's
+probable reset** (8/12: −1.6 cold, −0.8, −1.6; `first1` −1.6 → −2.3) —
+whether the cell goes back to its band with the new alternator: **three
+captured drives with nothing changed come first** (*the owner*, 8/12
+evening; `plan.md`, *First — three captured drives*; `first1` driven
+8/12 late evening, `first2` and `first3` to come), 032 cold before and
+at the end of each and after every drive between; back to −4 to −9 says the garage's
 reset, above the band at the end of all three reopens the causes with
 the owner, M3 (the alternator's higher charge) first; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
 *Tests*, T1), and **8u**'s gauge for M5 by
@@ -346,6 +364,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 6/12 evening | **−3.1 / +2.3 → −2.3 / +1.6** (the ignition on, the engine off, photographed 20:58) | the second drive after the earth point C: **one cold start after about 44 h parked in the frost, about ten minutes round the house** (*owner*), no capture, the MFD not photographed, so the warm idle's minutes not known. 055 −1.19 |
 | 7/12 morning | **−2.3 / +1.6 → −4.7 / +3.9** (at the garage, the engine running at 780 rpm, photographed 09:02) | the third drive after the earth point C, **to the garage**: a cold start (*reasoned*: the morning), town traffic and a rough surface, **two full pulls in 3rd to about 6,000 rpm and two in 2nd, no long motorway pulls** (*owner*), **4.4 min of warm idle** (the display), oil 95–96 °C at the end; no capture. 055 −1.33 |
 | 8/12 afternoon | **−1.6 / +1.6** (cold, before the start, 16:05) **→ −0.8 / +4.7** (warm, the engine running at the end of the stop, 17:30) **→ −1.6 / +6.3** (home, 17:47) | **Step 1's captured drive** (`63`–`64`), the first after the garage (the belt, the pump, the ribbed belt, **a new alternator**): the cold reading already nearer zero than 7/12's −4.7 / +3.9, 055 −0.83 against −1.33 — *reasoned*: the battery off for the alternator, so a reset, and some minutes learnt at the garage (not reported); then 18 full pulls and a motorway stretch, **a 25-minute warm stop**, blips, **13 minutes of idle under the charging's loads** (every consumer, the A/C included) before the second reading; the drive home with a pull and a 4-minute stop before the third. 055 −1.20, −1.30 |
+| 8/12 late evening | **−1.6 / +6.3** (before the start, 23:02, oil 30 °C) **→ −2.3 / +4.7** (about a minute into the drive home, 00:01) | **`first1`** (`65`), the first of the three captured drives with nothing changed, about five hours after `63`–`64`: a start at oil 30 °C, a minute's cold idle, 17 full pulls and a motorway stretch, **a 28.7-minute warm stop at oil 97–102 °C** (about 43 minutes of oil above 90 °C in all), the tank about 15 l. 055 −1.30 → −1.28 |
 
 ## What the data say
 
@@ -713,7 +732,11 @@ acceleration the same — the meter reading less at a large flow, which
 the heater-current form of M2 predicts; **the part-load cell was the
 same on those drives (6.3–8.6) and so was the idle cell**, so whatever
 moves the large-flow reading leaves the cells alone. Neither for nor
-against M2's idle form; no ranking change.
+against M2's idle form; no ranking change. **Since the garage, 8/12**
+(`63`, `64`, `65`): low on all three drives, the lowest b7 yet on `65`
+(157); on `63` it began normal (183–191 on the first seven pulls, oil
+90–96 °C) and fell to 151–167 within the drive — the other way from `60`'s
+recovery; the idle cell −0.8 to −2.3 on them, after a probable reset.
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 

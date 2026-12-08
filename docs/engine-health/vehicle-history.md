@@ -74,6 +74,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 2 Dec 2026, late morning | **157,095 → 157,104 km**, 8ae's third captured drive, to work, to the moment he drove off again (the bus, 0x520, capture `62`) |
 | At 2 Dec 2026, night | **157,124 km** (the album, 23:16), after the drive home from work; the converter's firmware 2.0 flashed |
 | At 8 Dec 2026, afternoon | **157,185 → 157,233 km**, Step 1's captured drive after the garage and the drive home (the bus, 0x520, captures `63`–`64`) |
+| At 8 Dec 2026, late evening | **157,234 → 157,267 km**, `first1`, the first of the three captured drives with nothing changed, to about two minutes into the drive home (the bus, 0x520, capture `65`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet

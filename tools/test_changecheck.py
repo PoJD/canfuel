@@ -186,6 +186,16 @@ class LogsTest(unittest.TestCase):
         self.assertEqual(cc.session_date(cc.logs_of("55")), "2026-11-26")
         self.assertEqual(cc.session_date(cc.logs_of("19")), "2026-09-24")
         self.assertIsNone(cc.session_date([]))
+        # 65's session runs over midnight: the date is the start's
+        self.assertEqual(cc.session_date(cc.logs_of("65")), "2026-12-08")
+
+    def test_a_session_over_midnight_keeps_its_order(self):
+        """65: 032 cold at 23:02 on 8/12 and on the way home at 00:01 on
+        9/12 -- the clock alone put the second first."""
+        names = {os.path.basename(p): p for p in cc.logs_of("65")}
+        start = cc.header_seconds(names["vcds-first1-start-adaptations-032-055.csv"])
+        end = cc.header_seconds(names["vcds-first1-end-adaptations-032-055.csv"])
+        self.assertAlmostEqual(end - start, 3529.0)
 
     def test_logs_of(self):
         names = [os.path.basename(p) for p in cc.logs_of("51")]

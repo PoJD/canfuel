@@ -42,7 +42,8 @@ car*), the MFD out, VCDS `--groups 014 001 003`, the session named
 `first1`, `first2`, `first3` in turn (the first: 8/12 late evening,
 after the throttle body's plug, *After a change*), the fixture the next
 free `NN_firstK_z1.txt`; the oil at 90 °C and the stop's ten minutes
-called. Done: `first1` not yet driven at 8/12 22:00.
+called. Done: `first1`, 8/12 23:02–00:02 (`65`), by the protocol;
+`first2` next.
 
 ## Step 2 — the earth point by the ECU renewed
 
@@ -153,7 +154,7 @@ nothing is predicted**; the drives continue the reading of Step 1
 (*After a change*, below: H22's `a032_idle_after+`), which one capture
 could not settle.
 
-**How they are read**:
+**How they are read** (*`first1` read 8/12 night*, `65`):
 - **032's idle cell, drive by drive** with that day's cold starts, the
   minutes of oil above 90 °C, the last warm idle's length and the
   outside temperature (`lambda-adaptation.md` T2). **Back to −4 to −9
@@ -164,14 +165,19 @@ could not settle.
   a reset's first drives — then the causes are read again with the
   owner, the new alternator first (it charges 13.56 V where the old one
   gave 12.72, the ECU's supply, M3 and H22), the earth point C second.
+  *`first1`*: −1.6 cold → **−2.3** after 43 minutes of oil above 90 °C
+  and a 28.7-minute stop — above the band, a step away from zero.
 - **The idle**, each capture through the whole cloud reading
   (`changecheck.py check`, `cylscan.py`, `cylshare.py`) against every
   capture since 24/9: the common part and the grade (H0); **3's floor
   and swells, the time in swells read with the day's temperature and
   the high revs before the stop** (`open.md` S1, *From the beginning*);
   **whether a warm stop again begins as calm as on `63`** (minutes 2–10
-  graded 45, the lowest of 21, the first swell at 9.5 minutes) — one
-  drive so far, watched; 014 by cylinder, pooled over 30 days.
+  graded 45, the lowest of 21, the first swell at 9.5 minutes) — *not
+  on `first1`*: 3 at −11 to −14 % for six minutes (minutes 2–10 54),
+  then calm, one five-minute swell from the 17th minute; the stop the
+  third calmest of 37 (`open.md` S1); 014 by cylinder, pooled over 30
+  days.
 - **Three figures that moved on Step 1's drive, predicted by nothing,
   watched** (*re-read 8/12 evening at the owner's question*):
   **the spark's gain** −0.154 °/rpm on `64` (above the −0.229 to
@@ -183,7 +189,13 @@ could not settle.
   throttle** 442 and 439 mg against 468, with the torque the pulls need
   over b7's at 1.15 (H23's *Not one night*: the meter reading low at
   high flow while the car pulls as before). Each counts when a second
-  drive repeats it.
+  drive repeats it. *`first1`*: **the full-throttle air repeated** —
+  418 mg, b7 157, the pull ratio 1.20, so it counts (`open.md` H23,
+  *Every drive since the garage*); the spark's gain −0.213 and the
+  stroke-to-stroke coupling −0.27, back in their ranges — not repeated.
+  **Unpredicted on `first1`, watched**: 4's level at the warm stop
+  +8.2 %, above every capture since 24/9; 014's load 33.5 %, the
+  highest (flagged to the owner, `open.md` S3).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
 
@@ -361,7 +373,12 @@ ranking is.
   came and went at the throttle's sensors or motor would show in the
   governor — `--expect hunt_rpm-@H8 throttle=@H8 common=@H0 grade=@H0`;
   the owner expects nothing, as H0 does; the capture of the same
-  evening (the first of the three, *First*) reads it.
+  evening (the first of the three, *First*) reads it. *Read 8/12
+  night* (`65`, `changecheck.py check 65 --record "throttle plug"`):
+  **the throttle plate 2.49° against 2.48, met; the governor's slow
+  swing 3.44 rpm rms against 4.07, a shift of −0.8 — `hunt_rpm-` not
+  shown; the common part 2.76 and the grade 46, H0's `common=` and
+  `grade=` met**. No effect, as the owner expected.
 - **Step 2, the earth point's rings**: `--expect a032_idle_after+@H22
   grade=@H22`, and 032's idle cell over the three drives after it
   against C27's threshold — nearer zero than the −3.9 to −9.4 % of

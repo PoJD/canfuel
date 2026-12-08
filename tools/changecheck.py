@@ -189,6 +189,9 @@ LOGS = {
     # the reading); 64, the drive home after it, a short stop at its end
     "63": ("stepbelt-start", "stepbelt-drive", "stepbelt-stop-end"),
     "64": ("stepbelt-home",),
+    # the first of the three captured drives with nothing changed (plan.md,
+    # *First*), the first after the throttle body's plug was cleaned
+    "65": ("first1-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
@@ -577,9 +580,8 @@ def vcds_part(wcap, logs):
         out["misf014_3"] = 100.0 * sum(r for c, r in rises if c == 3) / total
     a032 = []
     for p in logs:
-        try:
-            h = weakcontext.header_clock(p)
-        except SystemExit:
+        h = header_seconds(p)
+        if h is None:
             continue
         for t, f in vcs[p].get("032", ()):
             a, b = _f(f, 0), _f(f, 1)
@@ -704,23 +706,40 @@ _MONTHS = (("led", 1), ("úno", 2), ("bře", 3), ("dub", 4), ("kvě", 5),
            ("říj", 10), ("lis", 11), ("pro", 12))
 
 
+def _header_day(path):
+    """(year, month, day) of a VCDS log's header, or None."""
+    try:
+        with open(path, encoding="cp1250") as fh:
+            h = fh.readline().split(",")
+        month = h[2].strip().lower()
+        m = next((n for pre, n in _MONTHS if month.startswith(pre)), None)
+        return None if m is None else (int(h[3]), m, int(h[1]))
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def header_seconds(path):
+    """A log's start in seconds, its header's date and clock together, so
+    that a session over midnight keeps its order (65: 032 at 23:02 before
+    the start, again at 00:01 on the way home); the clock alone without a
+    date in the header, None without a clock."""
+    try:
+        clock = weakcontext.header_clock(path)
+    except (OSError, SystemExit):
+        return None
+    day = _header_day(path)
+    if day is None:
+        return float(clock)
+    return datetime.date(*day).toordinal() * 86400.0 + clock
+
+
 def session_date(logs):
     """'YYYY-MM-DD' of the earliest log's header, or None."""
-    got = []
-    for p in logs:
-        try:
-            with open(p, encoding="cp1250") as fh:
-                h = fh.readline().split(",")
-            month = h[2].strip().lower()
-            m = next((n for pre, n in _MONTHS if month.startswith(pre)), None)
-            if m is None:
-                continue
-            got.append((int(h[3]), m, int(h[1]), weakcontext.header_clock(p)))
-        except (OSError, IndexError, ValueError, SystemExit):
-            continue
+    got = [(day, header_seconds(p)) for p in logs
+           for day in (_header_day(p),) if day is not None]
     if not got:
         return None
-    y, m, d, _ = min(got)
+    (y, m, d), _ = min(got)
     return f"{y:04d}-{m:02d}-{d:02d}"
 
 

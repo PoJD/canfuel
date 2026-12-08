@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 82 % of them are 3's over the last 30 days (to 2/12, `62`; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 86 % of them are 3's over the last 30 days (to 8/12, `65`; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -2941,8 +2941,9 @@ owner's decision*). Read in `open.md` S1, S3 and `refuted.md` C34
 - **Tests:** none; looking round the engine bay, the voltages not read
   (*the owner*: the cables would have to come apart further).
 - **Changes after:**
-  - *not known:* the captured drive the same evening, about five hours
-    after `63`–`64`, the first of `plan.md`'s three.
+  - *measured:* the captured drive the same evening (`65`, the next
+    entry): the throttle plate and the common part as before, the
+    governor's slow swing not lower — no effect, as the owner expected.
 
 **Read from the album** (Claude, 8/12): the plug's face has eight
 cavities, **six with terminals, bronze-coloured with no verdigris**,
@@ -2953,3 +2954,39 @@ insulation whole**, no copper seen. The owner's expectation: almost
 certainly no effect. Read against `plan.md`'s prediction (*After a
 change*) and `open.md` H8.
 
+
+## 8 December 2026 late evening — `first1`, the first of three captured drives with nothing changed
+
+- **Tests:** the captured drive by the protocol (`65`, 23:02–00:02;
+  Claude on the laptop, the MFD out), about five hours after `63`–`64`
+  and the first since the throttle body's plug: 032/055 cold before
+  the start, VCDS 014 001 003 throughout, a cold idle, oil 90 °C at
+  23:19, seventeen full-throttle pulls (twelve in 3rd and 4th) and a
+  motorway stretch, **a 28.7-minute warm stop** untouched
+  (23:32–00:01), 032/055 on the way home; the fault memory empty at
+  every read.
+- **Changes after:**
+  - *measured:* **the throttle body's plug: `throttle=` and H0's
+    `common=` and `grade=` met, `hunt_rpm-` not shown** (3.44 rpm rms
+    against 4.07; `changecheck.py check 65`); **the stop the third
+    calmest of 37** (the grade 46, the calmest minute 27): 3 at −11 to
+    −14 % for six minutes, a floor of −6 to −8.5 % for ten, **one swell
+    of five minutes** (23:49–23:54, to −20 %), **3 nearly level for
+    three** (−0.4 to −3.9 %), then −6 to −8; **4 at +7 to +15 % from
+    the ninth minute** with 2 falling from +8 to −5 — 4's level over
+    the stop +8.2 %, above every capture since 24/9; cold, 4 at −24 %;
+    014 87 rises at the stop, 79 on 3 (91 %), 3.2 a minute, the bus's
+    estimate 3.8 in the same minutes; **014's load 33.5 %**, the
+    highest at a warm idle; **full throttle low for the third drive
+    since the garage** (b7 157, 003 418 mg a stroke, the pull the
+    same); 032 −1.6 / +6.3 cold → −2.3 / +4.7 on the way home.
+  - *felt* (*owner*): about 23:46 the idle quite all right, no swell of
+    3; from about 23:50 a slight jerk at the calm idle, 014 counting
+    within 1–2 s of each, and in the seat about 23:52 as 3 fell; 014
+    silent in the calm minutes about 23:58, counting again about 23:59;
+    014's load never under 30 since the garage.
+  - *not known:* whether 032's idle cell goes back to its band (`first2`,
+    `first3`).
+
+Read in `open.md` S1, S3, H8, H23 and *Naming the cylinder* (the
+names held through the stop), and `lambda-adaptation.md`.

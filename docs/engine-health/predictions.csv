@@ -18,3 +18,7 @@ Step 1 belt,63,2026-12-08,H0,common,=,2.962,2.818,0.56,hit
 Step 1 belt,63,2026-12-08,H24,grade,-,50.5,64.4,-0.89,not shown
 Step 1 belt,63,2026-12-08,H0,grade,=,50.5,64.4,-0.89,hit
 Step 1 belt,63,2026-12-08,H24,wot_mg,+,442.2,467.8,-5.86,miss
+throttle plug,65,2026-12-08,H0,common,=,2.762,2.843,-0.30,hit
+throttle plug,65,2026-12-08,H0,grade,=,45.7,64.2,-1.13,hit
+throttle plug,65,2026-12-08,H8,hunt_rpm,-,3.445,4.067,-0.81,not shown
+throttle plug,65,2026-12-08,H8,throttle,=,2.486,2.481,0.02,hit
