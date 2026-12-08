@@ -298,6 +298,12 @@ posts at a warm idle): with headlights, rear window heater and blower
 on **13.56 V**; with every consumer at its maximum, the A/C and both
 seat heaters included, **12.78 V**. 2,000–3,000 rpm and the ripple not
 read.
+**Its photographs** (the album, 8/12 15:49:44, 17:58:56, 17:59:03;
+*the owner*: the exact type not known): the unit fitted, a new cast
+housing, a six-groove pulley with a cap on its face, the regulator's
+cover and the car's own plug (marked GHW 14516, Germany) on the back;
+**no label, part number or rating visible in any frame** — the type
+stays with the garage's invoice.
 
 ---
 
