@@ -1,0 +1,16 @@
+Úterý,08,Prosinec,2026,16:06:59:64014-VCID:6E8118302988A59A6CF-4B28,VCDS verze: SVO 25.3.2,Verze dat: 20260130 DS365.0
+06A 906 018 EJ,,2.0l R4/2V  MOTR HS V04,
+
+,Skupina A:,'014,,,,Skupina B:,'001,,,,Skupina C:,'003
+,,otáèky motoru,Motor zatizeni,vypadky horeni,vypadky horeni,,otáèky motoru,chladící kapalina,Lambda,Základní nastavení,,otáèky motoru,hmotn.nasav.vzduchu,klapka Pohon,uhel
+,ÈAS,,,(celkovy),Rozpoznani,ÈAS,,teplota,ridici jednotka,pozadavky,ÈAS,,,snimac uhlu 1,predstihu
+Znaèení,ZNAÈKA, /min, %,,,ZNAÈKA, /min,*C, %,,ZNAÈKA, /min, g/s,*, *BTDC
+,0.88,0,99.5,0,deaktiv.,0.28,0,25.5,0.0,  110010,0.59,0,2.78,5.6,0.0
+,1.79,0,99.5,0,deaktiv.,1.18,0,25.5,0.0,  110010,1.49,0,2.78,5.6,0.0
+,2.69,0,99.5,0,deaktiv.,2.09,0,25.5,0.0,  110010,2.39,0,2.78,5.6,0.0
+,3.59,0,99.5,0,deaktiv.,2.99,0,25.5,0.0,  110010,3.29,0,2.78,5.6,0.0
+,4.49,0,99.5,0,deaktiv.,3.89,0,25.5,0.0,  110010,4.19,0,2.78,5.6,0.0
+,5.39,0,99.5,0,deaktiv.,4.79,0,25.5,0.0,  110010,5.09,0,2.78,5.6,0.0
+,6.29,0,99.5,0,deaktiv.,5.69,0,25.5,0.0,  110010,5.99,0,2.78,5.6,0.0
+,7.19,0,99.5,0,deaktiv.,6.59,0,25.5,0.0,  110010,6.89,0,2.78,5.6,0.0
+,8.08,160,99.5,0,deaktiv.,7.49,0,25.5,0.0,  110010,7.78,120,2.36,5.6,3.8
