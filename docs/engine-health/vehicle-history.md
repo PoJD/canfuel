@@ -288,6 +288,9 @@ against the engine's earth in `open.md` H4.
 likely the original. With headlights, rear window heater and blower on:
 12.72 V at idle, 13.4 V at about 2000–3000 rpm. The B+ nut took a slight
 further turn; eyelet in place, some surface corrosion at its edge.
+**Replaced by a new one at the belt's visit, 8/12/2026** (*the owner*,
+from the garage): a refurbishment would have cost about as much as a
+new unit, so a new one was fitted; its make and rating not yet known.
 
 ---
 

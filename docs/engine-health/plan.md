@@ -31,9 +31,9 @@ The plan as it stood before that, every item with its full steps:
   groove on the block**, photographed;
   **the damper looked at**: its rubber (cracked, bulging, torn), its
   ring wobbling or off the hub's face, photographed.
-- **The alternator to the refurbisher next door**; a new one only if
-  it proves really faulty. What was renewed (brushes, regulator,
-  bearings, rectifier) into the chat.
+- **The alternator**: a new one fitted (*the owner*, 8/12: a
+  refurbishment would have cost about the same); its make and rating
+  into the chat.
 - **The ribbed belt** looked at when it comes off (glazed, cracked,
   worn ribs: renewed); its tensioner and idler, the A/C compressor's
   and the power steering pump's pulleys turned by hand.
