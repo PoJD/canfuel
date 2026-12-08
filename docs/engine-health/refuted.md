@@ -2987,7 +2987,12 @@ MFD at idle with more consumers on, sometimes only 12.1 V.
 warm idle, *owner*; `63`): with the headlights, the rear window heater
 and the blower **13.56 V** (26/9, the old alternator: 12.72); with every
 consumer at its maximum, the A/C and both seat heaters included,
-**12.78 V**; VCDS 004 under that load **11.83–12.39 V**, as 7/12's 12.18
+**12.78 V** — **as before**: the same full state on 7/12 read 12.5 on
+the MFD, which was calibrated against the battery on 15/11 but reads
+0.3–0.4 V under it under a heavy load (11.7 against 12.12 with main
+beam, 15/11; 12.4 against 12.68, 27/11), so about 12.8–12.9 V at the
+battery (*reasoned*; *the owner's remark*, 8/12 evening), and 27/11's
+every load but the A/C 12.68 V; VCDS 004 under that load **11.83–12.39 V**, as 7/12's 12.18
 — so with everything on the ECU's own supply at idle is where it was,
 and the MFD would still read about 12.1–12.7 (0.3 V over 004, 27/11,
 7/12). The new machine charges at idle under the usual loads where the
