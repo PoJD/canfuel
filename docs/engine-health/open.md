@@ -3976,7 +3976,13 @@ rose slightly; put back the same day (`refuted.md` D9).
   lights (S25). **The owner's intention**, the date not set: the fuse
   holder on the battery (`1C0 937 549 A`), the main positive cable and
   the cable to the alternator renewed, then 2c again and a captured
-  drive; its prediction, written 27/11: `--expect a032_idle_after+@H22
+  drive; **narrowed 8/12 evening** (*the owner*): perhaps only **two
+  cables made by himself — alternator to battery, and battery to the
+  cabin's fuse box** (the main cable likely as old), 25 mm² copper
+  (4 AWG is about 21 mm²), crimped rings, the existing fuse holder kept;
+  read before and after with every consumer on, main beam included:
+  the alternator's B+ to the battery's plus, the battery's plus to the
+  cabin box's feed, and to fuses 10 and 29; its prediction, written 27/11: `--expect a032_idle_after+@H22
   grade=@H22 b7=@H22`.
 - **8u, the fuel pressure** (H7; *the owner*, 15/11): a gauge with a
   shut-off tap at the rail's supply joint; from the cold start to the

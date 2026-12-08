@@ -290,6 +290,12 @@ against the engine's earth in `open.md` H4.
 likely the original. With headlights, rear window heater and blower on:
 12.72 V at idle, 13.4 V at about 2000–3000 rpm. The B+ nut took a slight
 further turn; eyelet in place, some surface corrosion at its edge.
+**From the owner's memory** (8/12/2026; measured in September with the
+cover over the B+ nut off, worked through in a claude.ai chat, never
+recorded here): **the alternator's B+ about 13.7 V under a load while
+the battery saw about 13.3 V — about 0.3–0.4 V lost between them**. Not
+the old alternator's fault; to be read again (`open.md`, *Kept for
+later*, 8af).
 **Replaced by a new one at the belt's visit, 8/12/2026** (*the owner*,
 from the garage): a refurbishment would have cost about as much as a
 new unit, so a new one was fitted; its make and rating come with the garage's report.
