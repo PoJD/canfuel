@@ -302,7 +302,10 @@ it from the side; **five cable outputs, each on its own stud above a
 strip fuse** (the ratings hidden in the photographs), and three 30 A
 blade fuses. Left to right: **a thick black cable** with a later
 heat-shrink sleeve (VERSAFIT CSA 125 °C), its nut under a beige paste —
-**the alternator's, by the owner's reckoning**; **a thick red one — to
+**the alternator's, by the owner's reckoning** — and by the strip
+fuse's shape: the leftmost link has the smallest cut-out, so the widest
+neck and the highest rating, the three on the right the largest
+cut-outs, the narrowest necks (*the owner's reading*, 8/12); **a thick red one — to
 the cabin, his guess**; three thinner red ones, most likely the engine
 bay's. Copper strands splayed out of every ring's crimp, rust on the
 lower row's nuts. A part number `1C0 972 545 C` on the black moulding
