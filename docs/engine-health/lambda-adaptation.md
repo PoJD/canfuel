@@ -836,13 +836,13 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
 - **T4 — an oil analysis with fuel dilution** (a laboratory, at the
   next oil change), optional.
 - **The air mass meter's plug measured from behind** (M2: the earth's
-  drop under the heater's current) — `plan.md` Step 2;
+  drop under the heater's current) — `plan.md` Step 4;
 - **The earth point C in the engine bay** (M2, M3), renewed by the owner
   4/12 — the cell over three drives from the reset, against C27's
   threshold — **done 7/12**: −3.1, −2.3, then −4.7 at the garage, back in
   the band; 004 against the battery read 5/12, unchanged; not the cell's
   earth (C27);
-- **The earth point by the ECU renewed** (M2) — `plan.md` Step 3;
+- **The earth point by the ECU renewed** (M2) — `plan.md` Step 2;
   **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 
 ---

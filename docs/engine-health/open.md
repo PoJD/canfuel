@@ -194,12 +194,13 @@ about −25 %), then calm (S1).
 **first, three captured drives with nothing changed** (*the owner*,
 8/12 evening: the MFD stays out; 032's idle cell not back in its band
 since the earth point C and the garage, and the idle watched more
-closely with the belt settled); then
-**Step 2, the air mass meter's plug measured from behind**
-(the earth's drop and the signal with a multimeter, then the scope for
-dropouts; no change to the car); **Step 3, the earth point by the ECU
-renewed** (new crimped rings, read under current before and after),
-then a captured drive.
+closely with the belt settled); then **Step 2, the earth point by the
+ECU renewed** (new crimped rings, read under current before and after),
+then a captured drive; **Step 3, the decarbonisation (6s)**, on a warm
+day, no date (*the owner*, 8/12 evening, sceptical after every cleaner
+so far); **Step 4, the air mass meter's plug measured from behind**,
+kept but moved back, no date. *The owner, 8/12 evening*: a pause for a
+while; the earth point and captures are what is real for now.
 The routine (032 after every drive through the earth point C's three, the display, the oil
 level) and every test kept for later: *The plan, the routine, and what
 is kept for later*, at the end of this file.
@@ -1080,7 +1081,7 @@ richer, not leaner (an unburnt charge reads lean); a meaningful intake
 leak would push the other way (`refuted.md` A7). **Left**: fuel from the
 oil through the breather (M1, ranked first, *agreed with the owner*;
 8ag), a leaking injector or high fuel pressure (8u), the ECU's supply
-(H22) and its earth — **renewed in `plan.md` Step 3**, read on this cell
+(H22) and its earth — **renewed in `plan.md` Step 2**, read on this cell
 over three drives.
 
 ### S22. A tick once per engine cycle — reopened 11/11 night
@@ -2266,7 +2267,8 @@ hard use burns them off (*general*).
   (3 > 4 > 2 > 1), and so are the stroke-to-stroke scatter
   (3 > 4 ≈ 1 > 2) and each cylinder's floor — so H13 may make the
   common part as well as 3's share. Against: no cleaner moved the
-  common part; the inlet valves carry only lacquer. Read by 6s.
+  common part; the inlet valves carry only lacquer. Read by 6s
+  (`plan.md` Step 3 since 8/12).
 - **Consequence more than cause** (*the owner's reasoning*, 20/10): every
   cause put forward for deposits acts on all four alike, and 3 and 4 are
   worse — so their extra deposit reads as **years of poorer combustion on 3
@@ -2625,7 +2627,7 @@ so a load would widen the gap and enrich more (*reasoned*).
   032 over the three drives after the earth point C −3.1, −2.3, **−4.7**:
   back in its band, so the earth point C moved neither 004's gap nor
   the cell H22 would make (`lambda-adaptation.md` M3).
-- **Tests:** **`plan.md` Step 3** — the earth point by the ECU renewed,
+- **Tests:** **`plan.md` Step 2** — the earth point by the ECU renewed,
   read under current before and after, and 032's idle cell over the
   three drives after it (`--expect a032_idle_after+@H22`); then, another
   day, *Kept for later*, 8af — the branch the ECU's fuses share with the
@@ -2824,7 +2826,7 @@ C2 found none on 20 captures, and a capture after the renewal reads
 the new plug the same way; and **a terminal not home shows at once** —
 the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
 
-- **Tests:** **`plan.md` Step 2** (*the owner*, 3/12, after the belt):
+- **Tests:** **`plan.md` Step 4** (*the owner*, 3/12, after the belt):
   the plug measured from behind with the engine running — the earth's
   drop in mV at idle and 3,000 rpm, the signal against 003, the scope
   for dropouts and spikes. **8ae** — **the plug renewed the night of 1–2/12**
@@ -3829,7 +3831,7 @@ also give; above the others, whose evidence has measured against.
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
 | B1 | **H1** a seat or lifter on 3 | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9) |
-| B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9) |
+| B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, the decarbonisation (6s): 3's floor nearer zero |
 | B3 | **H4** the injector loom at 3 | 3's deficit is an amount at a small charge, not a share — what an injector opening late through a raised resistance gives; the wiring is what stays with the cylinder through a change of injectors. Against: the supply steady through a whole stop, no step at a swell (004, 15/11); a wire has no reason to swell and mend, so the floor at most; the spark side against, 3 level at full load. **17/11, the fourth research**: weakly against, the enriched cold idle worse at matched load than the warm | **6m, 17/11**: each injector 16.0–16.1 Ω, the supply side 0.2 Ω on every pair, flexing moved nothing — the coil and the supply cleared, cold and at rest. Left: the control wire to the ECU's pin 58 (*Kept for later*, 6n); injector 3's voltage and current against 4's, warm and running (the fourth research, 17/11), closer to the fault, dropped 26/11 night (*the owner*: 3's contact 2 not reached with the upper intake on) |
 | B4 | **H20** coolant into 3 | Fits one cylinder at idle, where the cylinder's pressure is lowest, and the fading with load; plug 3 the cleanest of the 10/10 set (*the owner*, 4/11, weak). Against: the level holds (*owner*), no emulsion, no steam-cleaned crown in the photos; nothing in it fills and empties; **17/11**: 3 a little better, not worse, with the warmer coolant of the fan's cycle (weak) | the CO₂ test of the coolant (it can miss a small weep, 17/11); bubbles at the tank in the leak-down (*Kept for later*, 9); the system held at the cap's pressure and the borescope in 3 (a lead, 17/11) |
 
@@ -3854,12 +3856,12 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
 | A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. **17/11, the fourth research**: still no healthy M5.9.2 log found; it gains only as the belt loses | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
-| A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. Its form for 3 is B2 | 6s, a combustion-chamber clean (*Kept for later*): `--expect common-@H13 grade-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
+| A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. Its form for 3 is B2 | 6s, a combustion-chamber clean (`plan.md` Step 3, no date): `--expect common-@H13 grade-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dates from this throttle (*owner*). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
-| A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` Step 3: the earth point by the ECU renewed, read on 032's idle cell over three drives; the shared branch found and mended (*Kept for later*, 8af) another day |
+| A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` Step 2: the earth point by the ECU renewed, read on 032's idle cell over three drives; the shared branch found and mended (*Kept for later*, 8af) another day |
 | A8 | **H23** the air mass meter's connector | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. **8ah (1/12)**: b7 and b6 follow the meter, but a third too little air drowned the governor's form in a lean misfire on all four, so it is read neither way; a contact's few per cent is the lambda loop's to take out. **8ae (2/12, `60`)**: the renewed plug moved neither the idle (as predicted) nor the idle's air or 032 (not shown); 003 at full throttle a fifth lower than to 17/11, half of it already on 24–25/11, while the fuel and the acceleration at full throttle did not move, and **back at about 520 mg on the second drive** (`61`): `60`'s night's (H23, *8ae read*). Added last, *at the owner's request*, 28/11 | 032 over the days after 8ae (003 at full throttle back at about 520 mg on `61`) (the 2018 meter thrown away, *owner*, 28/11; 8ah done 1/12, 8ae 2/12) |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
@@ -3886,9 +3888,11 @@ large leak the gauge can see.
 ## The plan, the routine, and what is kept for later
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): **Step 2, the air mass meter's
-plug measured from behind; Step 3, the earth point by the ECU
-renewed**, Step 3 read by a captured drive by the protocol (Step 1,
+confirmed steps (*the owner*): three captured drives with nothing
+changed; **Step 2, the earth point by the ECU renewed; Step 3, the
+decarbonisation (6s, from *Kept for later* 8/12); Step 4, the air mass
+meter's plug measured from behind**, Steps 2 and 3 each read by a
+captured drive by the protocol (Step 1,
 the belt, the pump and the alternator, done 8/12 and read on `63`). Everything
 below is routine or kept for later; none of it is a step until the
 owner puts it into the plan. The full steps of each item, as they stood
@@ -4004,11 +4008,9 @@ rose slightly; put back the same day (`refuted.md` D9).
   the breadboard divider (ratio 10.94), run by `tools/injscope.py`.
   Injector 3 against 4 on the scope dropped 26/11 night (3's contact 2
   not reached with the upper intake on).
-- **6s, the valves' carbon, GM's way** (H13; *the owner*, 17/11): a
-  combustion-chamber cleaner drawn in slowly at about 2,000 rpm, a hot
-  soak of 2.5–3 hours, a brisk drive, then the oil changed. **For list
-  A's form too** (8/12): predicted `common-@H13 grade-@H13`, the
-  scatter's order kept; B's `floor_d3+@H13`.
+- **6s, the valves' carbon, GM's way** — **moved into `plan.md` as
+  Step 3** (*the owner*, 8/12 evening), with its procedure and its
+  `--expect`.
 - **7, the high-voltage side in the dark** (H4; `refuted.md` C24), only
   if Claude asks: a damp evening, a warm idle, the lights off, the
   leads and the coil watched for a glow, then a fine mist one lead at a

@@ -36,36 +36,9 @@ a laptop session:
 Between them, 032 and 055 for 20 s at the end of every other drive, the
 date and the kind of drive with each.
 
-## Step 2 — the air mass meter's plug measured from behind
+## Step 2 — the earth point by the ECU renewed
 
-After the three captured drives, any day before Step 3; nothing on the car
-is changed. The plug's rear cover off, the plug left on the meter;
-**every probe from behind, along the wire, never between two pins**;
-the scope's earth clip and the multimeter's black lead **only on the
-battery's minus post or bare body metal**.
-
-1. **Which pin is which**, ignition on, engine off, the multimeter
-   against the battery's minus: each of the five pins' voltage. The
-   figures into the chat before going on.
-2. **The earth's drop**: warm, the engine running, the multimeter on
-   **mV DC** between **the meter's earth pin** (from 1, about 0 V) and
-   the battery's minus post — at idle, then held at about 3,000 rpm in
-   neutral; then the same with the black lead on bare metal by the
-   earth point by the ECU (the dashboard's top off, as for Step 3).
-   Each figure into the chat.
-3. **The signal**: at a warm idle, the multimeter on **the signal pin**
-   (from 1, about 1–2 V) against the battery's minus, VCDS 003 running
-   at the same time; the multimeter's figure and 003's g/s read
-   together, three times a minute apart.
-4. **The scope**: the LHT00SU1's input straight on the signal pin, **no
-   divider**; `injscope.py capture --label maf --count 40` at a warm
-   idle, then 40 more held at about 3,000 rpm in neutral.
-5. 032 and 055 for 20 s and the fault memory.
-
-## Step 3 — the earth point by the ECU renewed
-
-Another day than Step 2, never on the day of another
-change. The dashboard's top off; the battery stays connected for the
+After the three captured drives, never on the day of another change. The dashboard's top off; the battery stays connected for the
 readings.
 
 1. **Before**, warm, every consumer on, the engine running; the
@@ -81,11 +54,53 @@ readings.
    heat-shrink over each barrel; the bolt, its flange and the body
    under it to bare metal; the rings back as found (the smaller
    connector's the lower), tightened, nothing between the faces.
-4. The battery on; **the same readings as in 1**, and Step 2's
-   reading 2 again.
+4. The battery on; **the same readings as in 1**.
 5. **A captured drive by the protocol** (below); 032 and 055 for 20 s
    at the end of the next three drives after it, the date and the kind
    of drive with each.
+
+## Step 3 — the combustion chambers decarbonised (6s)
+
+No date: **a warm day** (*the owner*, 8/12 evening), after Step 2's
+captured drive. The cleaner's own label wins on amounts and times.
+1. **Before**: 032 and 055 for 20 s, cold.
+2. The engine warm, the oil at 80 °C or more; the car standing, the
+   parking brake on, a helper holding about **2,000 rpm**.
+3. **The cleaner drawn in slowly** through a vacuum hose after the
+   throttle (the brake servo's, or the intake's port that reaches all
+   four), **over about 3 minutes**, the speed held; **never fast and
+   never at idle** — it can stall the engine and lock it with liquid.
+4. The engine stopped, warm, and **left to soak 2.5–3 hours**.
+5. Started (smoke is expected), idled two minutes, then **a brisk drive
+   of 20 minutes or more**, the revs used.
+6. **The oil and its filter changed.**
+7. **A captured drive by the protocol** (below).
+
+## Step 4 — the air mass meter's plug measured from behind
+
+No date (*the owner*, 8/12 evening: kept, moved back); after Step 3, any
+day; nothing on the car is changed. The plug's rear cover off, the plug left on the meter;
+**every probe from behind, along the wire, never between two pins**;
+the scope's earth clip and the multimeter's black lead **only on the
+battery's minus post or bare body metal**.
+
+1. **Which pin is which**, ignition on, engine off, the multimeter
+   against the battery's minus: each of the five pins' voltage. The
+   figures into the chat before going on.
+2. **The earth's drop**: warm, the engine running, the multimeter on
+   **mV DC** between **the meter's earth pin** (from 1, about 0 V) and
+   the battery's minus post — at idle, then held at about 3,000 rpm in
+   neutral; then the same with the black lead on bare metal by the
+   earth point by the ECU (the dashboard's top off, as for Step 2).
+   Each figure into the chat.
+3. **The signal**: at a warm idle, the multimeter on **the signal pin**
+   (from 1, about 1–2 V) against the battery's minus, VCDS 003 running
+   at the same time; the multimeter's figure and 003's g/s read
+   together, three times a minute apart.
+4. **The scope**: the LHT00SU1's input straight on the signal pin, **no
+   divider**; `injscope.py capture --label maf --count 40` at a warm
+   idle, then 40 more held at about 3,000 rpm in neutral.
+5. 032 and 055 for 20 s and the fault memory.
 
 ## The protocol after every change
 
@@ -164,6 +179,65 @@ could not settle.
 
 ## Step 2 — why, and how it is read
 
+**The owner's decision** (2/12): the earth point by the ECU — two brown
+wires, one from each of the ECU's connectors, on a flanged bolt — was
+found corroded on 16/11 (verdigris on the crimps and the wires behind
+them, one ring white), sanded to bare metal that night and brushed on
+24/11, but **its crimps were never renewed**: no spare rings at home,
+and solder-type rings stiffen the wire where it vibrates (*general*;
+`idle-log.md`, 16/11 and 24/11). **What it can show**: the first drive
+after the brushing put 032's idle cell at −1.6 %, nearer zero than any
+reading before or since, and it was back at −6.3 by the next day
+(`refuted.md` C27, not revived on one drive, *agreed with the owner*).
+C27 named what would revive it: **the idle cell nearer zero after the
+crimps are renewed, or a voltage under current at that earth of more
+than a few tens of millivolts** — hence the readings before and after
+the rings, and 032 over three drives. **And H22** (`open.md`): on
+27/11 004 read about 0.5 V under fuse 32 with every consumer on, and
+0.1–0.2 V of it entered between the fuses and 004 — the earth side; an
+ECU that sees less voltage than the injectors get over-allows their
+opening delay and runs rich at idle (*reasoned*), the sign of 032's idle
+cell. The supply's branch at the fuse panel (8af) stays for later
+(`open.md`, *Routine, and what is kept for later*).
+
+**Why after the belt**: one change at a time, so each captured drive
+reads one of them; the belt came first (8/12), then three captured
+drives with nothing changed (above); the earth is the owner's own
+work, and the next he means to do (*the owner*, 8/12 evening). **Why ratchet-crimped**: a crimp seals the copper against the
+barrel cold; solder wicks into the strands and leaves a stiff point
+that cracks with vibration (*general*). **Why the battery off**: the
+work is beside the ECU's own earth; it resets 032 and 055, so they are
+read first.
+
+## Step 3 — why, and how it is read
+
+**The owner's decision** (8/12 evening): `open.md`'s 6s, kept for later
+since 17/11, enters the plan after the earth point, with no date — a
+warm day — and the owner sceptical: every cleaner so far (the DFI can,
+Liqui Moly, two 44K Platinum tanks, the hydrogen) moved neither 3's
+part nor the common part (`open.md` H13). **Why this one differs**: the
+others were fuel additives or a gas, diluted in the charge; this puts
+the cleaner itself on the crowns and valves and **leaves it there hot
+for hours**, the one documented aim at chamber and valve carbon short
+of the head (GM PIP5029F, bulletin 16-NA-383, *general*; `open.md` H1,
+the fourth research). **No maker gives a recovery rate**; GM repeats it
+if the first improved. **Which product**: not settled — GM's own Top
+Engine Cleaner (ACDelco) is the one the bulletin names; a petrol intake
+cleaner sold for running through the intake does the drawing-in but not
+necessarily the soak (*decided*: the soak kept whatever the product).
+**Why a vacuum hose**: the cleaner reaches every cylinder only after
+the throttle; how evenly it divides among the four is not known.
+
+**Predicted before it is made** (`changecheck.py check NN --expect
+common-@H13 grade-@H13 floor_d3+@H13 --record "6s decarbonisation"`):
+H13's list-A form moves the common part and the grade down, the
+scatter's order 3 > 4 ≈ 1 > 2 kept; its list-B form brings 3's floor
+nearer zero; nothing moving reads against both forms or for a cleaner
+too weak — told apart only by a second application, which GM allows.
+032 and the full-throttle air are watched, predicted by nothing.
+
+## Step 4 — why, and how it is read
+
 **The owner's decision** (3/12): the plug's rear cover comes off (found
 at 8ae), so its pins can be reached from behind with the meter running.
 **Why**: H23 and `lambda-adaptation.md` M2 claim a contact on the
@@ -188,8 +262,8 @@ reference or the signal puts 12 V into the ECU's input.
 - **The earth's drop** (2): a few mV is a sound contact; **tens of mV
   rising with engine speed** is the contact M2 describes, its size the
   heater's current times its resistance — and the drop from the meter to
-  the ECU's earth is the one the signal carries. Read again after
-  Step 3's rings (Step 3, 4).
+  the ECU's earth is the one the signal carries. Taken after Step 2's
+  rings since 8/12 (*the owner's order*), so it reads the renewed earth.
 - **The signal against 003** (3): one point of the meter's curve, kept
   beside 003's g/s for the next time; no healthy figure for this meter
   is in this repository.
@@ -200,38 +274,6 @@ reference or the signal puts 12 V into the ECU's input.
   would smooth over. A steady trace with the intake's pulsing is sound;
   a drop towards 0 V or a jump of a step or more that is not the
   pulsing is a contact.
-
-## Step 3 — why, and how it is read
-
-**The owner's decision** (2/12): the earth point by the ECU — two brown
-wires, one from each of the ECU's connectors, on a flanged bolt — was
-found corroded on 16/11 (verdigris on the crimps and the wires behind
-them, one ring white), sanded to bare metal that night and brushed on
-24/11, but **its crimps were never renewed**: no spare rings at home,
-and solder-type rings stiffen the wire where it vibrates (*general*;
-`idle-log.md`, 16/11 and 24/11). **What it can show**: the first drive
-after the brushing put 032's idle cell at −1.6 %, nearer zero than any
-reading before or since, and it was back at −6.3 by the next day
-(`refuted.md` C27, not revived on one drive, *agreed with the owner*).
-C27 named what would revive it: **the idle cell nearer zero after the
-crimps are renewed, or a voltage under current at that earth of more
-than a few tens of millivolts** — hence the readings before and after
-the rings, and 032 over three drives. **And H22** (`open.md`): on
-27/11 004 read about 0.5 V under fuse 32 with every consumer on, and
-0.1–0.2 V of it entered between the fuses and 004 — the earth side; an
-ECU that sees less voltage than the injectors get over-allows their
-opening delay and runs rich at idle (*reasoned*), the sign of 032's idle
-cell. The supply's branch at the fuse panel (8af) stays for later
-(`open.md`, *Routine, and what is kept for later*).
-
-**Why after the belt**: one change at a time, so each captured drive
-reads one of them; the belt came first (8/12), then three captured
-drives with nothing changed (above), and the earth is the owner's own
-work. **Why ratchet-crimped**: a crimp seals the copper against the
-barrel cold; solder wicks into the strands and leaves a stiff point
-that cracks with vibration (*general*). **Why the battery off**: the
-work is beside the ECU's own earth; it resets 032 and 055, so they are
-read first.
 
 ## After a change — why, and how it is read
 
@@ -304,11 +346,13 @@ ranking is.
   nothing — *5/12: 003's idle air as on `61`–`62`*. The display's drives
   (`displaylog.py compare --at 2026-12-04`) read it, as no capture came
   before the belt (6/12) — *5/12, two drives after: unmoved*.
-- **Step 3, the earth point's rings**: `--expect a032_idle_after+@H22
+- **Step 2, the earth point's rings**: `--expect a032_idle_after+@H22
   grade=@H22`, and 032's idle cell over the three drives after it
   against C27's threshold — nearer zero than the −3.9 to −9.4 % of
   every drive since 16/11 but 25/11's −1.6; the common part and 3's
   floor watched, predicted by nothing.
+- **Step 3, the decarbonisation (6s)**: `--expect common-@H13 grade-@H13
+  floor_d3+@H13` (*Step 3 — why*, above).
 
 **Between captures, the display** (*the owner*, 29/11): every drive's
 summary (0x606) is photographed into an album of its own and written into

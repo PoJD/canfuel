@@ -1267,7 +1267,7 @@ rings were not renewed — under current, 004 stood only 0.1–0.2 V under
 the ECU's fuses with every consumer on, the gap growing about 0.1 V
 with the loads, under 8ab's 0.2 V rule; the earth point by the ECU was
 left untouched and nothing reset (`plan.md` 8af kept it, behind the
-body's own reading; since 2/12 the earth point is `plan.md` Step 3, and
+body's own reading; since 2/12 the earth point is `plan.md` Step 2, and
 8af is in `open.md`, *Kept for later*). C27 as it was; what would revive it stands.
 **4–7/12** (`idle-log.md`; `lambda-adaptation.md`): **the earth point C
 in the engine bay**, another earth with both crimps corroded through,
@@ -1275,7 +1275,7 @@ renewed 4/12 with the battery out, read on this entry's threshold over
 three drives from the reset: **−3.1, −2.3, then −4.7** at the garage
 (7/12) — the third back in the band; not a revival, by this earth or
 by the meter's plug renewed 2/12 (8ae). C27 as it was; the rings by the
-ECU (`plan.md` Step 3) still its test.
+ECU (`plan.md` Step 2) still its test.
 
 ### C28. "A small unmetered air leak at runner 3 — the lower manifold's gasket — makes cylinder 3's floor" (`open.md` H3) — replaced
 
@@ -3000,7 +3000,7 @@ old did not; that it does not keep up with everything on at idle speed
 was read as possibly this alternator size's normal (*reasoned*, 27/11).
 **What stays open elsewhere:** 004's gap of about 0.5 V under the
 battery with every consumer on — H22 and `lambda-adaptation.md` M3, the
-earth by the ECU (`plan.md` Step 3) and the supply branch (8af). Its
+earth by the ECU (`plan.md` Step 2) and the supply branch (8af). Its
 column in the fit tables (✔ for H22, ~ for H4) went with it. The full
 entry, every reading since 26/9: `git show dd9fb38:docs/engine-health/open.md`,
 the heading *S25*. **Seen again with the usual loads → it reopens.**
