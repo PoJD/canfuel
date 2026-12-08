@@ -2929,3 +2929,27 @@ alternator) are read together; none moved the common part, the grade or
 owner's decision*). Read in `open.md` S1, S3 and `refuted.md` C34
 (H24, settled against the same evening) and D16 (S25, closed); and
 `lambda-adaptation.md`.
+
+## 8 December 2026 late evening — the throttle body's plug cleaned and sealed
+
+- **Repairs:** the throttle body's (J338) eight-pin plug, its rear end's
+  seal crumbled black around the wires and its black wire-boot loose:
+  a piece of dirt or a dead insect taken out from between the wires,
+  the plug sprayed through with contact spray, its rear end wrapped in
+  PVC tape with a zip tie at each end (*the owner*; the album
+  22:25–22:45, 15 frames).
+- **Tests:** none; looking round the engine bay, the voltages not read
+  (*the owner*: the cables would have to come apart further).
+- **Changes after:**
+  - *not known:* the captured drive the same evening, about five hours
+    after `63`–`64`, the first of `plan.md`'s three.
+
+**Read from the album** (Claude, 8/12): the plug's face has eight
+cavities, **six with terminals, bronze-coloured with no verdigris**,
+two empty; the orange face seal whole; a lint fibre in one cavity. **At
+the rear the wire seal is gone to a black crumb** packed round the
+wires (violet, white, orange with violet, yellow with violet), **the
+insulation whole**, no copper seen. The owner's expectation: almost
+certainly no effect. Read against `plan.md`'s prediction (*After a
+change*) and `open.md` H8.
+

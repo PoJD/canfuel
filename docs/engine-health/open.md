@@ -2059,6 +2059,13 @@ cleared the injector form (`refuted.md` C29).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | ~ | ~ | — | ~ | — | — | — | ✔ | — | — | — | — | — |
 
+**The throttle body's plug** (8/12 late evening, *owner*; the album
+22:25–22:45, `idle-log.md`): its rear wire seal crumbled black round
+the wires, dirt or a dead insect between them, the six terminals clean
+and the insulation whole; cleaned, sprayed, sealed with tape. A contact
+there would reach S12 and the governor (*reasoned*); predicted in
+`plan.md` (*After a change*), read on that evening's capture.
+
 **Against, the swell** (15/11, S1, *8h's plain idle and its loads*):
 the idle regulator (055 field 2) holds through cylinder 3's swells and
 falls on 18 warm stops, r 0.02 within a stop.

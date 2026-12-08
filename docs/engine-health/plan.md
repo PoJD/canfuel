@@ -133,7 +133,9 @@ kelvin at most (`open.md` S3, *What it costs the converter*).
 
 ## First, the three captured drives — why, and how they are read
 
-**The owner's decision** (8/12 evening, after Step 1's drive): the MFD
+*The first of them came the same evening, after the owner cleaned
+and sealed the throttle body's plug* (*After a change*, below), so it
+reads that as well. **The owner's decision** (8/12 evening, after Step 1's drive): the MFD
 stays out and a few drives are captured before anything else is
 touched — **032's idle cell has not gone back to its usual band since
 the earth point C and the garage** (8/12: −1.6 cold, −0.8, −1.6;
@@ -346,6 +348,12 @@ ranking is.
   nothing — *5/12: 003's idle air as on `61`–`62`*. The display's drives
   (`displaylog.py compare --at 2026-12-04`) read it, as no capture came
   before the belt (6/12) — *5/12, two drives after: unmoved*.
+- **The throttle body's plug cleaned and sealed** (8/12 late evening,
+  the owner's own; written before its capture is read): a contact that
+  came and went at the throttle's sensors or motor would show in the
+  governor — `--expect hunt_rpm-@H8 throttle=@H8 common=@H0 grade=@H0`;
+  the owner expects nothing, as H0 does; the capture of the same
+  evening (the first of the three, *First*) reads it.
 - **Step 2, the earth point's rings**: `--expect a032_idle_after+@H22
   grade=@H22`, and 032's idle cell over the three drives after it
   against C27's threshold — nearer zero than the −3.9 to −9.4 % of
