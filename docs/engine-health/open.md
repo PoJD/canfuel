@@ -1113,7 +1113,7 @@ oil burnt alone.
 ### S25. The supply sags at idle under load — the MFD down to 12.1 V
 
 *Added 27/11 at the owner's request, to be closed after Step 1's
-refurbished alternator if it mends it; condensed 2/12/2026, the full text
+new alternator (fitted 8/12 in place of the refurbishment) if it mends it; condensed 2/12/2026, the full text
 in `git show fc201d5:docs/engine-health/open.md`.* **What is seen**
 (*owner*): on the MFD, at idle with more consumers on, **sometimes only
 12.1 V** — below a resting battery's 12.6–12.7 V (*general*), so the
@@ -1149,8 +1149,10 @@ multimeter, *owner*): 004 at idle **12.18 V with the MFD 12.5** with
 every load on — the A/C, the blower at its highest, the rear window heater, the dipped lights, the windows' heating and both seat heaters at full (*owner*) — the A/C on, so heavier than 5/12's full state — and **13.65 V
 with 13.9** with everything off, the lights too; the MFD about 0.3 V
 over 004 both times, as on 27/11 (12.4 against 12.1); the fault memory
-empty. The last "before"; the charging and the ripple are read
-after the refurbishment at the end of Step 1's captured drive.
+empty. The last "before"; **a new alternator fitted 8/12** (*the
+owner*, from the garage: a refurbishment would have cost about the
+same); the charging and the ripple are read at the end of Step 1's
+captured drive.
 
 **Read** (*reasoned*, *general* figures): 12.1 V on the MFD is perhaps
 12.5 V at the battery. A 90 A alternator gives perhaps 50–65 A at idle
@@ -1159,7 +1161,7 @@ idle with everything on may be this machine's normal**; the battery at
 11.87 V at rest is the more telling reading (winter and short trips, or
 the battery's own). **It bears on the idle weakly**: the idle is calmer
 with the loads on, and the supply feeds all four (H4, H22). **Tests**:
-the charging and the ripple before and after the refurbished alternator
+the charging and the ripple before and after the new alternator (8/12)
 (`plan.md` Step 1); the ECU's earth (Step 3); the fuse panel's map and
 the owner's renewal of the holder and cables (*Kept for later*, 8af).
 
@@ -1181,7 +1183,7 @@ it points at what both have in common, the belt and the alternator. The
 ribbed belt's age is not known. It may bear on S25 (a slipping belt
 under the most load), on the idle not at all. **Tests**: Step 1 — the
 ribbed belt, its tensioner and pulleys looked at, the alternator
-refurbished, the pump and the timing belt's tensioner and idler renewed.
+new (8/12), the pump and the timing belt's tensioner and idler renewed.
 **The owner expects it gone**; closed only if it does not come back —
 if it stays, the compressor, the steering pump and the ribbed belt's
 tensioner are what is left. On a captured drive its clock time is set
@@ -1733,7 +1735,7 @@ neither the coil nor its feed can pick it (*this said "the dips sat on
 3 and 4 … on different coil outputs" until 12/11*). **What is left**:
 the injector loom where it reaches 3 (and 4), taped and oily — its wires at 4 whole outwardly (*owner*,
 19/10; tape renewed). The plug-end side moved to H15, refuted 4/11 (`refuted.md` C24).
-**The alternator refurbished at 8q's visit, 7/12** (*the owner*, 27/11;
+**The alternator renewed at 8q's visit — a new one, 8/12** (*the owner*, 27/11 and 8/12;
 `plan.md` Step 1): 12.72 V at idle under load on 26/9, the MFD down to
 12.1 V at idle with more consumers on (S25, 27/11); the charging
 measured before and after — a step in the idle with it would be the

@@ -290,7 +290,7 @@ likely the original. With headlights, rear window heater and blower on:
 further turn; eyelet in place, some surface corrosion at its edge.
 **Replaced by a new one at the belt's visit, 8/12/2026** (*the owner*,
 from the garage): a refurbishment would have cost about as much as a
-new unit, so a new one was fitted; its make and rating not yet known.
+new unit, so a new one was fitted; its make and rating come with the garage's report.
 
 ---
 
