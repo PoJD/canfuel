@@ -19,9 +19,26 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
+## First — three captured drives, nothing changed
+
+The MFD stays out; three ordinary drives on three different days, each
+a laptop session:
+1. 032 and 055 for 20 s and the fault memory, cold, before the start.
+2. The USBtin capture from before the ignition, **VCDS 014 001 003
+   throughout**.
+3. The drive as the day needs it, the oil to 90 °C; **a warm stop of
+   at least 10 minutes** in the everyday state (a petrol station if the
+   traffic gives none).
+4. **One of the three by the protocol** (below): the pulls and the
+   25-minute warm stop.
+5. 032 and 055 for 20 s and the fault memory at the end ("konec").
+
+Between them, 032 and 055 for 20 s at the end of every other drive, the
+date and the kind of drive with each.
+
 ## Step 2 — the air mass meter's plug measured from behind
 
-Any day before Step 3; nothing on the car
+After the three captured drives, any day before Step 3; nothing on the car
 is changed. The plug's rear cover off, the plug left on the meter;
 **every probe from behind, along the wire, never between two pins**;
 the scope's earth clip and the multimeter's black lead **only on the
@@ -99,6 +116,40 @@ list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
 
+## First, the three captured drives — why, and how they are read
+
+**The owner's decision** (8/12 evening, after Step 1's drive): the MFD
+stays out and a few drives are captured before anything else is
+touched — **032's idle cell has not gone back to its usual band since
+the earth point C and the garage** (8/12: −1.6 cold, −0.8, −1.6;
+`lambda-adaptation.md`), and **the idle is watched more closely** even
+with the belt settled (`refuted.md` C34). **Nothing is changed, so
+nothing is predicted**; the drives continue the reading of Step 1
+(*After a change*, below: H22's `a032_idle_after+`), which one capture
+could not settle.
+
+**How they are read**:
+- **032's idle cell, drive by drive** with that day's cold starts, the
+  minutes of oil above 90 °C, the last warm idle's length and the
+  outside temperature (`lambda-adaptation.md` T2). **Back to −4 to −9
+  within these drives**: 8/12 was the garage's reset relearning, as on
+  1/12 (from 0.0 to −4.7 in about 15 minutes) and 5–7/12 (−3.1, −2.3,
+  −4.7). **Above C27's band (−3.9 to −9.4 since 16/11 but 25/11's −1.6) at
+  the end of all three**: the first time since 16/11 that it holds past
+  a reset's first drives — then the causes are read again with the
+  owner, the new alternator first (it charges 13.56 V where the old one
+  gave 12.72, the ECU's supply, M3 and H22), the earth point C second.
+- **The idle**, each capture through the whole cloud reading
+  (`changecheck.py check`, `cylscan.py`, `cylshare.py`) against every
+  capture since 24/9: the common part and the grade (H0); **3's floor
+  and swells, the time in swells read with the day's temperature and
+  the high revs before the stop** (`open.md` S1, *From the beginning*);
+  **whether a warm stop again begins as calm as on `63`** (minutes 2–10
+  graded 45, the lowest of 21, the first swell at 9.5 minutes) — one
+  drive so far, watched; 014 by cylinder, pooled over 30 days.
+- **The display** is out, so these drives have no 0x606; the captures
+  read the same figures from the raw frames (`idledips.py`).
+
 ## Step 2 — why, and how it is read
 
 **The owner's decision** (3/12): the plug's rear cover comes off (found
@@ -162,7 +213,8 @@ cell. The supply's branch at the fuse panel (8af) stays for later
 (`open.md`, *Routine, and what is kept for later*).
 
 **Why after the belt**: one change at a time, so each captured drive
-reads one of them; the belt came first (8/12), the earth is the owner's own
+reads one of them; the belt came first (8/12), then three captured
+drives with nothing changed (above), and the earth is the owner's own
 work. **Why ratchet-crimped**: a crimp seals the copper against the
 barrel cold; solder wicks into the strands and leaves a stiff point
 that cracks with vibration (*general*). **Why the battery off**: the
@@ -227,8 +279,9 @@ ranking is.
   eighteen pulls (S1); the coolant at the stop 94.5–98.8 °C, the fan's
   cycle as before; b7 21.7 and the fuel 1.10 l/h at idle, inside;
   `a032_idle_after` −0.8, met, on a probable reset (`lambda-adaptation.md`).
-  The charging: `refuted.md` D16 (S25 closed 8/12). The display's drives after it still to
-  come.
+  The charging: `refuted.md` D16 (S25 closed 8/12). The display is out
+  until the three captured drives are done (*the owner*, 8/12), so
+  those drives, not the display's, read it further.
 - **The earth point C** (4/12, the owner's own, written before any
   reading): `--expect a032_idle_after+@H22 grade=@H22`; 004 nearer the
   battery with every consumer on than 27/11's 0.5 V under fuse 32 —

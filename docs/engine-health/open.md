@@ -190,6 +190,10 @@ far, one drive: watched; the stop rough for its first minutes (3 to
 about −25 %), then calm (S1).
 
 **Next** (`plan.md`, *the owner*, 2/12: only confirmed steps):
+**first, three captured drives with nothing changed** (*the owner*,
+8/12 evening: the MFD stays out; 032's idle cell not back in its band
+since the earth point C and the garage, and the idle watched more
+closely with the belt settled); then
 **Step 2, the air mass meter's plug measured from behind**
 (the earth's drop and the signal with a multimeter, then the scope for
 dropouts; no change to the car); **Step 3, the earth point by the ECU

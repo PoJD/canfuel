@@ -229,7 +229,12 @@ above 90 °C, the last warm idle's length) — the one record that reads
 M1 against M2 with nothing new to do (the earth point C's three drives
 done 7/12: −3.1, −2.3, −4.7), **now the drives after the garage's
 probable reset** (8/12: −1.6 cold, −0.8, −1.6) — whether the cell goes
-back to its band with the new alternator; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
+back to its band with the new alternator: **three captured drives with
+nothing changed come first** (*the owner*, 8/12 evening; `plan.md`,
+*First — three captured drives*), 032 cold before and at the end of
+each and after every drive between; back to −4 to −9 says the garage's
+reset, above the band at the end of all three reopens the causes with
+the owner, M3 (the alternator's higher charge) first; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
 *Tests*, T1), and **8u**'s gauge for M5 by
 opportunity.
 
@@ -820,7 +825,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   path. Best after a short cold drive, when M1 would be largest. *What
   it costs*: the crankcase vents into the engine bay for a minute; a
   smell of fuel at the hose's end is a reading too.
-- **T2 — 032 beside the drive** (no new step: `open.md`, *Routine*, 8f's readings,
+- **T2 — 032 beside the drive** (from 8/12 evening also `plan.md`'s
+  three captured drives, *First*; otherwise no new step: `open.md`, *Routine*, 8f's readings,
   with that day's cold starts, the minutes of oil above 90 °C, the
   last warm idle's length and **the tank's level** (O7) written beside
   each).
