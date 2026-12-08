@@ -147,6 +147,18 @@ could not settle.
   **whether a warm stop again begins as calm as on `63`** (minutes 2–10
   graded 45, the lowest of 21, the first swell at 9.5 minutes) — one
   drive so far, watched; 014 by cylinder, pooled over 30 days.
+- **Three figures that moved on Step 1's drive, predicted by nothing,
+  watched** (*re-read 8/12 evening at the owner's question*):
+  **the spark's gain** −0.154 °/rpm on `64` (above the −0.229 to
+  −0.182 of every capture since 24/9) but −0.208 on `63`; `64`'s is one
+  4-minute stop, 229 samples, the offset at its best (r −0.61 against
+  `63`'s −0.79 from 1,682), so one short stop's; **a stroke against the
+  one a cycle before** −0.24 on both, against −0.28 before — the same
+  governor's spark path, a shift of 2.0; **the air a stroke at full
+  throttle** 442 and 439 mg against 468, with the torque the pulls need
+  over b7's at 1.15 (H23's *Not one night*: the meter reading low at
+  high flow while the car pulls as before). Each counts when a second
+  drive repeats it.
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
 
