@@ -19,28 +19,9 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Step 1 — the timing belt at a garage: done 8/12, its captured drive
-
-The belt, its tensioner and idler, the water pump, the ribbed belt and
-a new alternator fitted (`idle-log.md`, 8/12); the timing found right.
-**The captured drive** by the protocol** (below), a
-laptop session, Claude running the capture and VCDS; **at its end,
-after the warm stop and before the last 032/055**, a multimeter on the
-battery's posts:
-- **The charging**, at idle and at about 2,000–3,000 rpm, twice: with
-  the headlights, the rear window heater and the blower on; and with
-  **every consumer usually on at once** (those three, the seat heater,
-  the wipers if it rains). **The MFD's reading beside the
-  multimeter's** each time, and which consumers were on.
-- **The ripple**: the same multimeter on **V~ across the posts** —
-  first with the engine off (near 0; if it reads volts, the meter
-  cannot make this reading), then at idle with every consumer on.
-- **VCDS 004 logged beside both** (the supply the ECU sees), the log
-  uploaded afterwards.
-
 ## Step 2 — the air mass meter's plug measured from behind
 
-After Step 1's captured drive, any day before Step 3; nothing on the car
+Any day before Step 3; nothing on the car
 is changed. The plug's rear cover off, the plug left on the meter;
 **every probe from behind, along the wire, never between two pins**;
 the scope's earth clip and the multimeter's black lead **only on the
@@ -66,7 +47,7 @@ battery's minus post or bare body metal**.
 
 ## Step 3 — the earth point by the ECU renewed
 
-Another day after Step 1's captured drive, never on the day of another
+Another day than Step 2, never on the day of another
 change. The dashboard's top off; the battery stays connected for the
 readings.
 
@@ -117,81 +98,6 @@ it since 26/11 night). `open.md`'s tests are reference, **not a to-do
 list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
-
-## Step 1 — why, and how it is read
-
-**The belt** (*the owner's decision*, 13/11, after 8i; `open.md` H24):
-8i read the cam's mark set and the crank pulley's notch 30–60° of crank
-from a groove on the block (2.2–4.3 teeth of 13.85°; 1.0–3.0 by the
-owner's fingers), but the groove is not one of VW's references, and the
-air at full throttle and the flat pulls argue against more than about a
-tooth. The belt is from 10/2017, so renewing it loses nothing either
-way. **What makes it a test**: the mechanic's count before the old belt
-comes off is the only reading of the true marks left. **Why the
-flywheel or the piston, not the pulley**: VW sets the crank by the
-damper's mark against the bottom belt guard and checks it by the
-flywheel's (`open.md`, *What the forums say*); the damper's outer ring
-can slip on its rubber, so the notch alone could carry 8i's error into
-the count. **A friend of the owner's** who had the same engine timed it
-himself by the pulley's notch against the same groove on the block
-(*the owner*, 6/12, hearsay; `open.md` H24), and a belt change on the
-same engine on YouTube uses the same marks (*the owner*, 7/12), so the
-groove may be a real reference. **A ring that crept backwards under
-the accessory drive's drag** puts the notch short of the groove at true
-TDC — 8i's very reading (`open.md` H24, *Which way a slipped damper
-ring reads*, *reasoned*) — **but the owner found no rubber** (8/12: the
-wheel and the part under it two metal pieces bolted together, located
-by pins), so the look at the damper only confirms that the wheel's own
-face has none; then the notch is fixed to the crank and the reading
-is the belt's, the groove's or the eye's. Hence the notch against the groove at true TDC: **the
-cam's mark on and the notch off the groove is the damper's ring slipped
-on its rubber** (a damper for the garage, *reasoned*), **the cam's mark
-off is the belt**, both on is 8i's misreading. The captured drive after it says whether the common part
-(list A) moved — a clear step down if the cam was out, nothing if it was
-not (H0 then gains) — and whether 3's floor, its swells and 014 moved:
-a tooth changes the burnt gas kept on all four alike, but a cylinder at
-its edge may answer more than the rest (*reasoned*).
-
-**The alternator the same visit** (*the owner's decision*, 27/11): on
-26/9 it gave 12.72 V at idle with the headlights, the rear window heater
-and the blower on, 13.4 V at 2,000–3,000 rpm (`vehicle-history.md`) —
-low for a 14 V machine (*general*), most likely the original of 1999. It
-bears on the idle only through the supply and the torque it takes at
-idle (*reasoned*). **What it costs**: the belt's before-and-after reads
-the belt and the alternator together; the charging separates the
-voltage, not the torque, so a step in the common part cannot be given
-to the belt alone. Accepted by the owner: the alternator is due either
-way. **Every consumer on, with the MFD beside the multimeter, is S25's
-reading** (the MFD showed 12.1 V, *the owner*, 27/11), and the battery's
-own figure closes S25 or keeps it.
-
-**The readings after the garage at the end of its captured drive**
-(*the owner*, 6/12), not at the start: the engine and the battery
-warm; 004 beside them puts the ECU's own supply on the same moments
-(H22), and 032/055 before the start reads what the garage's work left —
-a reset if they disconnected the battery. **Before the garage** only
-004 beside the MFD was read (7/12, no multimeter: 004 12.18 V with the
-MFD 12.5 at idle with every load on, the A/C and both seat heaters
-included, and 13.65 with 13.9 with everything off; `idle-log.md`) — so **the battery's
-"before" is 5/12's** (12.9 V with every consumer on but the A/C, 13.95
-with one seat heater) **and 27/11's ripple** (17 mV with no load, 20–25
-with everything on), and **004 and the MFD are the before-and-after
-read on the same instruments**.
-
-**The ripple** (S25; *general*): a sound alternator leaves about a
-tenth of a volt AC; **a failed diode drops a phase**, the ripple rises
-towards half a volt or a volt and the output falls — which would fit
-S25 too. A cheap meter's V~ reads the kilohertz ripple low and roughly,
-so **the same meter before and after** is the reading, not its figure.
-
-**The squeal and the exhaust** (S26, S17, S14, S28): a squeal that
-follows a load switched on is most often the ribbed belt slipping as
-the torque it carries steps up (*general*); the visit reaches every
-candidate but the compressor and the steering pump, which are only
-turned by hand. A squeal gone after 7/12 is not given to one part; the
-owner expects it gone, and S26 stays open if it is not. The car is on
-the lift anyway, so the exhaust and the oil cooler's line cost nothing
-to look at.
 
 ## Step 2 — why, and how it is read
 
@@ -256,7 +162,7 @@ cell. The supply's branch at the fuse panel (8af) stays for later
 (`open.md`, *Routine, and what is kept for later*).
 
 **Why after the belt**: one change at a time, so each captured drive
-reads one of them; the belt is booked, the earth is the owner's own
+reads one of them; the belt came first (8/12), the earth is the owner's own
 work. **Why ratchet-crimped**: a crimp seals the copper against the
 barrel cold; solder wicks into the strands and leaves a stiff point
 that cracks with vibration (*general*). **Why the battery off**: the
@@ -312,7 +218,17 @@ ranking is.
   belt: b7 and the fuel at idle, and `a032_idle_after+@H22`. Three
   changes at once — four with the earth point C, which had no capture
   of its own (6/12) — are told apart only where a figure belongs to one
-  of them.
+  of them. *Read 8/12* (`63`, `changecheck.py check 63 --record
+  "Step 1 belt"`): **the common part 2.96 rpm rms, unmoved; the grade
+  50, inside — H0's `common=` and `grade=` met, H24's `common-` and
+  `grade-` not shown**; `wot_mg` 442 against 468, against H24, in the
+  figure's own noise (`open.md` H24); 3's floor and swells as before,
+  the time in swells over minutes 10–25 100 % after
+  eighteen pulls (S1); the coolant at the stop 94.5–98.8 °C, the fan's
+  cycle as before; b7 21.7 and the fuel 1.10 l/h at idle, inside;
+  `a032_idle_after` −0.8, met, on a probable reset (`lambda-adaptation.md`).
+  The charging: `open.md` S25. The display's drives after it still to
+  come.
 - **The earth point C** (4/12, the owner's own, written before any
   reading): `--expect a032_idle_after+@H22 grade=@H22`; 004 nearer the
   battery with every consumer on than 27/11's 0.5 V under fuse 32 —

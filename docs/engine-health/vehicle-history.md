@@ -73,6 +73,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 2 Dec 2026, morning | **157,074 → 157,094 km**, 8ae's second captured drive, to about four minutes before its end (the bus, 0x520, capture `61`) |
 | At 2 Dec 2026, late morning | **157,095 → 157,104 km**, 8ae's third captured drive, to work, to the moment he drove off again (the bus, 0x520, capture `62`) |
 | At 2 Dec 2026, night | **157,124 km** (the album, 23:16), after the drive home from work; the converter's firmware 2.0 flashed |
+| At 8 Dec 2026, afternoon | **157,185 → 157,233 km**, Step 1's captured drive after the garage and the drive home (the bus, 0x520, captures `63`–`64`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet
@@ -292,6 +293,11 @@ further turn; eyelet in place, some surface corrosion at its edge.
 **Replaced by a new one at the belt's visit, 8/12/2026** (*the owner*,
 from the garage): a refurbishment would have cost about as much as a
 new unit, so a new one was fitted; its make and rating come with the garage's report.
+**The new one, 8/12/2026** (*the owner*, a multimeter on the battery's
+posts at a warm idle): with headlights, rear window heater and blower
+on **13.56 V**; with every consumer at its maximum, the A/C and both
+seat heaters included, **12.78 V**. 2,000–3,000 rpm and the ripple not
+read.
 
 ---
 

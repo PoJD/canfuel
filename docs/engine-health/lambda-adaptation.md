@@ -26,11 +26,11 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 7 December 2026
+## Where it stands — 8 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
-**−1.6 to −14.8 %, median −6.3 %, at every end-of-drive reading** (37
-since 21/10; −5.5 and −4.7 on the old parts in August and September),
+**−0.8 to −14.8 %, median −6.3 % (to 7/12), at every end-of-drive
+reading** (39 since 21/10, −0.8 on 8/12 on a probable reset; −5.5 and −4.7 on the old parts in August and September),
 **never positive**; the part-load cell +2.3 to +8.6 %, median +6.3 %.
 **4/12**: −5.5 / +8.6 read just before the battery came out for **the
 earth point C** (M2, M3; `plan.md`), so the cell relearns from zero;
@@ -210,14 +210,26 @@ the cell would follow. **M2**: the meter's warm-idle reading (O9)
 3.19–3.26 g/s, above the 3.06–3.07 of 17/11 to `60` — a step back up
 that `61` (3.19) and `62` (3.16–3.26) had already shown on 2/12, before
 the earth point; so not this earth's, and the step after 8y is gone
-two days after 8ae. No ranking change.
+two days after 8ae. No ranking change. **8/12, Step 1's captured
+drive** (the garage's alternator; `63`–`64`): **−1.6 / +1.6 cold
+before the start, −0.8 / +4.7 at the end of the warm stop and the
+charging's loads, −1.6 / +6.3 home** — −0.8 the least negative idle
+cell at the end of any drive, but on a cell the garage most likely
+reset (the cold reading already off 7/12's −4.7, *reasoned*), so a
+first drive from near zero as on 5/12 and 25/11; and learnt in its last
+minutes under every load, the lights included, which O2/O3 put nearer
+zero, not further (against M3's sign again). `changecheck.py` reads
+H22's `a032_idle_after+` as met (−0.8 against −4.7 before); **it says
+little until the drives after it** show whether the cell goes back to
+−4 to −9. No ranking change.
 
 **Next**: 032 at the end of every drive goes on, **each reading set
 beside the drive before it** (cold starts that day, minutes of oil
 above 90 °C, the last warm idle's length) — the one record that reads
 M1 against M2 with nothing new to do (the earth point C's three drives
-done 7/12: −3.1, −2.3, −4.7); the cold reading before Step 1's captured
-drive says what the garage left; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
+done 7/12: −3.1, −2.3, −4.7), **now the drives after the garage's
+probable reset** (8/12: −1.6 cold, −0.8, −1.6) — whether the cell goes
+back to its band with the new alternator; then **the breather test** (`open.md`, *Kept for later*, **8ag**, *the owner*, 28/11;
 *Tests*, T1), and **8u**'s gauge for M5 by
 opportunity.
 
@@ -328,6 +340,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 5/12 just after midnight | from zero **−3.1 / +2.3** (warm idle, at the end) | "plan C", the first drive after the earth point C: a cold start in the frost, a gentle drive round the house, a warm stop in the everyday state with two restarts and full pulls in 2nd, **about 30 min of warm idle at oil 93–100 °C** in all. 055 −1.18 |
 | 6/12 evening | **−3.1 / +2.3 → −2.3 / +1.6** (the ignition on, the engine off, photographed 20:58) | the second drive after the earth point C: **one cold start after about 44 h parked in the frost, about ten minutes round the house** (*owner*), no capture, the MFD not photographed, so the warm idle's minutes not known. 055 −1.19 |
 | 7/12 morning | **−2.3 / +1.6 → −4.7 / +3.9** (at the garage, the engine running at 780 rpm, photographed 09:02) | the third drive after the earth point C, **to the garage**: a cold start (*reasoned*: the morning), town traffic and a rough surface, **two full pulls in 3rd to about 6,000 rpm and two in 2nd, no long motorway pulls** (*owner*), **4.4 min of warm idle** (the display), oil 95–96 °C at the end; no capture. 055 −1.33 |
+| 8/12 afternoon | **−1.6 / +1.6** (cold, before the start, 16:05) **→ −0.8 / +4.7** (warm, the engine running at the end of the stop, 17:30) **→ −1.6 / +6.3** (home, 17:47) | **Step 1's captured drive** (`63`–`64`), the first after the garage (the belt, the pump, the ribbed belt, **a new alternator**): the cold reading already nearer zero than 7/12's −4.7 / +3.9, 055 −0.83 against −1.33 — *reasoned*: the battery off for the alternator, so a reset, and some minutes learnt at the garage (not reported); then 18 full pulls and a motorway stretch, **a 25-minute warm stop**, blips, **13 minutes of idle under the charging's loads** (every consumer, the A/C included) before the second reading; the drive home with a pull and a 4-minute stop before the third. 055 −1.20, −1.30 |
 
 ## What the data say
 
@@ -517,9 +530,10 @@ the idle sits near its lean limit, 3 nearest (8ah), the weak strokes
 fall in the loop's lean half, and O10's sign is his. **What would
 measure it**: a four-gas analyser's CO, HC and O₂ at a warm and a cold
 idle (any garage with an emissions bench), or a wideband probe in a
-spare boss — **declined** (*the owner*, 6/12). Meanwhile the
-captured drive after the belt reads it (the third drive's 032, 7/12:
-−4.7, the cell's usual).
+spare boss — **declined** (*the owner*, 6/12). The captured drive
+after the belt (8/12, `63`): the cell −0.8 on a probable reset, the
+common part 2.96 rpm rms (mid-range) — nothing for O10's sign either
+way.
 **And a wrong reckoning cannot reach the idle's mean mixture** while the
 loop is closed (*general*, the switching probe): the front probe swings
 fully, 0.06–0.73 V, about λ 1, a narrow-band probe's step lying within
@@ -714,7 +728,12 @@ did not narrow the gap; **the cell over three drives −3.1, −2.3, −4.7**
 (7/12), back in its band. **7/12**: 004 at the garage 12.18 V beside
 the MFD's 12.5 with every load on (the A/C too) and 13.65 beside 13.9
 with everything off — the MFD 0.3 V over 004, as on 27/11; the supply
-before the new alternator (8/12). It can be at most a part of the floor.
+before the new alternator. **8/12, the new alternator** (`open.md`
+S25): 004 11.83–12.39 V under every load at idle, as before; the
+battery 13.56 V with the lights and heaters (26/9: 12.72) — **the
+ECU's supply under full load unchanged**, so M3's gap is not the old
+machine's; the cell −0.8 at the end of those loads, on a probable
+reset. It can be at most a part of the floor.
 
 ### M4. The front probe read rich by cylinder 3's imbalance (H11's hydrogen form, not refuted by `refuted.md` C32)
 

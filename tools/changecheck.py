@@ -184,6 +184,11 @@ LOGS = {
     # 62, its third, to work: pulls, two standing sweeps, a ten-minute stop
     "60": ("step8ae-start", "step8ae-drive-", "step8ae-end"),
     "61": ("step8ae-drive2",), "62": ("step8ae-work",),
+    # Step 1's drive after the belt, the pump and the alternator (read with
+    # --until: the blips, the loads and the A/C after its warm stop are not
+    # the reading); 64, the drive home after it, a short stop at its end
+    "63": ("stepbelt-start", "stepbelt-drive", "stepbelt-stop-end"),
+    "64": ("stepbelt-home",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19

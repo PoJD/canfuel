@@ -39,7 +39,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 7 December 2026
+## Where it stands — 8 December 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -82,9 +82,9 @@ driveline's play, its cause plain).
 - **It is two things on top of each other.** **Cylinder 3's part**: a
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, swelling over 3–8 minutes to −20 to −28 % and falling
-  back in under a minute; most of the weak strokes and **82 % of 014's
-  standing rises are 3's** (the last 30 days to 2/12, `62`, pooled; 4
-  12 %, 1 4 %, 2 1 %; `changecheck.py share014`). **The floor is not
+  back in under a minute; most of the weak strokes and **85 % of 014's
+  standing rises are 3's** (the last 30 days to 8/12, `64`, pooled; 4
+  10 %, 1 4 %, 2 1 %; `changecheck.py share014`). **The floor is not
   fixed**: on `58` (1/12 night) 3 came level within a minute and stayed
   so 32 minutes with nothing changed — not repeated on `60` or `62`
   (S1, *Thirty-two minutes level*). **The common part**: 2.6–3.2 rpm rms
@@ -114,9 +114,11 @@ driveline's play, its cause plain).
   notch against the same groove (6/12, hearsay; H24), and so does a
   belt change on the same engine on YouTube (7/12, the owner's reading
   of it) — so the groove may be a real reference, and then the belt or a slipped damper ring
-  made 8i's reading. **The
-  true marks are read by the mechanic before the old belt comes off**
-  (`plan.md` Step 1).
+  made 8i's reading. **The garage, 8/12: the timing right**, only the
+  belts stretched; **the captured drive after it (`63`) moved neither
+  the common part nor the grade** — H0's prediction, not H24's (H24,
+  *The captured drive after it*). Whether H24 leaves the list is the
+  owner's call.
 
 **Open symptoms**:
 - **The idle**: **S1** the unsettled idle, **S3** 014's misfires at idle
@@ -124,7 +126,7 @@ driveline's play, its cause plain).
 - **Around the idle**: S2 a puff from the exhaust (a misfire's charge),
   S11 a hiss at the back (the throttle's own air, or H2), S14 bangs on
   an unblipped downshift and on engine braking (perhaps mechanical, S17;
-  asked of the garage).
+  the garage found nothing, 8/12).
 - **The cylinder 4 knock window**: S4 retard on 4 (2 beside it at the
   limiter on some drives), S5 4 high in 026 in neutral (its band moved
   on 2/12); 8w kept for later.
@@ -152,7 +154,7 @@ H7 the rail's pressure, H2 a leak ahead of the converter, H18 the stem
 seals, H22 the ECU's supply below the injectors', H23 a poor connector
 at the air mass meter.
 
-**Last done**: **Step 1 at a garage, 8/12** (`idle-log.md`): the timing belt, its tensioner and idler, the water pump, the ribbed belt and a new alternator; the timing right. **Before it, the earth point C in the engine bay renewed** (4/12,
+**Last done**: **Step 1 at a garage, 8/12** (`idle-log.md`): the timing belt, its tensioner and idler, the water pump, the ribbed belt and a new alternator; the timing right. **Its captured drive the same afternoon** (`63`–`64`; `changecheck.py check 63`): **the common part 2.96 rpm rms, unmoved; the grade 50, inside** (H0's prediction met, H24's not shown); the air at full throttle lower (442 mg), against H24 but in the figure's own noise; 3's floor −8.5 %, 014 95 % on 3 — 3's part as before; **the warm stop the calmest start on record** (minutes 2–10 45, the lowest of 21) after eighteen pulls, **then 3 in one swell from the 10th to the 25th minute**, −17 to −20 % (S1); 032 −1.6 / +1.6 cold at the start, −0.8 / +4.7 at the end of the stop, −1.6 / +6.3 home (`lambda-adaptation.md`); **the charging 13.56 V with the lights and heaters (26/9: 12.72), 12.78 V and 004 11.8–12.4 with everything on** — the ECU's supply under full load where it was (S25); the fault memory empty. **Before it, the earth point C in the engine bay renewed** (4/12,
 the owner's own; `idle-log.md`): two thin brown wires' crimps
 corroded through, cut back to bright copper on new rings; the battery
 out, so 032 (−5.5 / +8.6 just before) and 055 reset; the battery's
@@ -189,12 +191,7 @@ far, one drive: watched; the stop rough for its first minutes (3 to
 about −25 %), then calm (S1).
 
 **Next** (`plan.md`, *the owner*, 2/12: only confirmed steps):
-**Step 1's captured drive** — the belt, its tensioner and idler, the
-water pump, the ribbed belt and a new alternator fitted 8/12, **the
-timing found right by the garage** (H24) — the charging and the ripple after
-it (before it only 004 beside the MFD, 7/12; the battery's before is
-5/12's, the ripple's 27/11's) at its end; S17, S14, S28 and S26: the
-garage found nothing (*the owner*, 8/12); **Step 2, the air mass meter's plug measured from behind**
+**Step 2, the air mass meter's plug measured from behind**
 (the earth's drop and the signal with a multimeter, then the scope for
 dropouts; no change to the car); **Step 3, the earth point by the ECU
 renewed** (new crimped rings, read under current before and after),
@@ -394,6 +391,7 @@ stroke's work against the four's mean, warm:
 | `24`–`39` (24/9–18/10) | +4 to +13 | **−10 to −20** | −7 to +3 | +1 to +13 | 6–37 |
 | `40`–`54` (21/10–17/11) | +2 to +7 | **−9 to −16** | −3 to +4 | +3 to +10 | 1–22 (the gas 1) |
 | `55`–`62` (26/11–2/12) | −2 to +10 | **−7 to −16; `58` −3** | −9 to +4 | −2 to +14 | 4–30 |
+| `63`–`64` (8/12, after the belt) | +4 to +9 | **−15 to −19** | +2 to +4 | +2 to +12 | 20–28 |
 
 - **Cylinder 3 is the weak one in every warm idle on record**, from
   24/9, on three sets of plugs and of leads, two MAFs, both maps and
@@ -480,7 +478,22 @@ oil**, not 90, the warm stop's first minutes **`IdleHealth` 118–132**, the
 highest warm reading in a long time, 3 −23.5 to −28 %, `Misfires` 13,
 oil 96 °C; **within about two minutes 60, then 50, 3 at −6 %**. The same
 rough start, deeper; whether the cooler oil at the pulls made it so is
-one drive, not known.
+one drive, not known. **8/12, after the belt** (`63`; `cylscan.py
+--minutes`): after eighteen pulls (263 s above 4,000 rpm in the 15
+minutes before, the third most of 35), **the stop did not start
+rough** — 3 at −6 to −11 % for its first eight minutes, the grade over
+minutes 2–10 45, the lowest of 21 long stops; *the owner*, about
+16:53: "not worse at all". **The first swell came 9.5 minutes in**, and
+3 then stayed at −17 to −20 % without a break to the 25th minute (the
+time in swells over minutes 10–25 100 %, the most of nine). The other
+way round from the rule above; one drive, after the belt and the
+alternator: watched. **The owner's blips** (17:16:35, after the 25
+minutes; *the owner*: to see whether they help 3): with 3 at −18 to
+−20 %, a few blips to 2,300–4,200 rpm; **3 at −8 to −11 % for about
+three minutes after**, then −13 to −14 % and −17 to −21 % ten minutes
+on (`cylscan.py` from 4,389 s). The revving lifted the swell for
+minutes, as the sweeps before `55`'s and `62`'s calm stops (S3,
+*reasoned*, 2/12) — one try; watched.
 
 **3's swells more frequent since 8ae** (*owner*, 3/12: "it may be
 chance, but it is since the meter's plug was renewed"). The captures
@@ -757,7 +770,7 @@ specification.
   misfires, with 4's beside them until the leads of 10–21/10, and 1 and
   2 next to never.** Against chance (the same pick 5 s before and after
   each rise) 3's lead is 83 % against 50 %, not 80 against 25; the names
-  stand. **The last 30 days pooled, to 2/12 (`62`): 3 82 %, 4 12 %, 1
+  stand. **The last 30 days pooled, to 8/12 (`64`): 3 85 %, 4 10 %, 1
   4 %, 2 1 %** (`changecheck.py share014`).
 
   | captures | rises | 1 | 3 | 4 | 2 |
@@ -765,6 +778,7 @@ specification.
   | `24`–`39` (24/9–18/10) | 840 | 26 | **544 (65 %)** | 252 (30 %) | 18 |
   | `40`–`54` (21/10–17/11) | 406 | 17 | **324 (80 %)** | 55 | 10 |
   | `55`–`62` (26/11–2/12), cold idles included | 507 | 18 | **384 (76 %)** | 96 | 9 |
+  | `63`–`64` (8/12, after the belt), cold idles included | 310 | 8 | **291 (94 %)** | 7 | 4 |
 
   Exceptions, each one stop: `46` after the clean and its cut on 4 (4
   led); **`58`'s level floor — ten single misfires in 34 minutes, none
@@ -797,7 +811,8 @@ specification.
   days 0.35 % with the longest silences (12.2 min), the new valve
   0.08–0.31 %; at the long warm stops since 26/11 **0.23 % (`55`), 0.27
   (`56`), 0.09 (`58`), 0.52 (`60`, after fourteen pulls) and 0.09
-  (`62`)** — 014's misfires a minute about 10 before 10/10 and about 3–4
+  (`62`); after the belt 0.71 (`63`, after eighteen pulls, 3's swell
+  holding through minutes 10–25; 95 % of its rises on 3)** — 014's misfires a minute about 10 before 10/10 and about 3–4
   since, held for the circumstances no trend since 12/10 (S1, *From the
   beginning*). **No repair since 10/10 stopped it.**
 - **At the limiter, 17/11** (`54`): 014 rose nowhere under load; with 3
@@ -897,8 +912,8 @@ zero throughout. *Reasoned*: a band that moves between two warm sweeps a
 week apart with nothing done at the sensors points at a source that
 depends on the day — a part resonating with temperature, or the engine's
 own noise at the speeds held — more than at a sensor's contact. One
-sweep: watched; the garage's listening at Step 1 places S17's
-resonance.
+sweep: watched; the garage at Step 1 (8/12) found nothing else
+(*the owner*: "jinak nic"; `idle-log.md`).
 
 ### S11. A hiss at the back of the engine at a warm idle
 
@@ -1007,7 +1022,8 @@ flex against a stop (S17's knock), fits better than a burn. The first
 large steps there, on no one cylinder, 6/11). **What would tell**: the
 phone in the cabin through a downhill in 2nd (does the rhythm follow
 engine speed?), the clutch in briefly on the same hill where safe;
-**asked of the garage at Step 1**. Otherwise the owner's to watch
+asked of the garage at Step 1, **which found nothing else** (8/12,
+*the owner*). Otherwise the owner's to watch
 (*owner's decision*, 4/10).
 
 ### S17. A new exhaust sound, from a new place
@@ -1019,7 +1035,8 @@ exhaust by hand and heard **metal knock on metal, as on a stop**, and
 **suspects the flex pipe right behind the manifold** (H2's second zone).
 Not the heat shields (new clips 31/10, still heard) and not the joint
 behind the converter ("held as if nailed"). **Asked of the garage at
-Step 1, 7/12.** He suspects one link between S17, S14 and S5 ("only
+Step 1: nothing else found** (8/12, *the owner*; how far they looked
+not reported). He suspects one link between S17, S14 and S5 ("only
 guesses"). *Reasoned*: a flex whose liner or braid has broken rattles in
 this way through a band, and one cracked through leaks between the
 probes (H2); a part vibrating near the engine reaches G66 through the
@@ -1150,8 +1167,22 @@ with 13.9** with everything off, the lights too; the MFD about 0.3 V
 over 004 both times, as on 27/11 (12.4 against 12.1); the fault memory
 empty. The last "before"; **a new alternator fitted 8/12** (*the
 owner*, from the garage: a refurbishment would have cost about the
-same); the charging and the ripple are read at the end of Step 1's
-captured drive.
+same). **8/12, the new alternator, at the end of Step 1's captured
+drive** (`63`, `idle-log.md`; *owner*, a multimeter on the posts, warm
+idle, the times to the minute): **headlights, rear window heater and
+blower 13.56 V** — 26/9's 12.72 in the same state, **0.84 V higher**;
+**every consumer at its maximum, the A/C and both seat heaters at full
+included, 12.78 V** (7/12's full state; 5/12's 12.9 was without the A/C
+and the seat heaters at full, so lighter). VCDS 004 in the same log
+**11.83–12.39 V under the full load** (7/12, before: 12.18) and
+**13.23–13.44 V at its end, the load off** (7/12: 13.65; the battery
+still taking back what the full load drew, *reasoned*). Not read, *the
+owner's decision*: 2,000–3,000 rpm and the ripple; the MFD (out for the
+capture). **So**: with the usual lights and heaters on, the new machine
+holds the battery charging at idle where the old did not; **with
+everything on, the ECU's supply at idle is where it was** — S25's
+12.1 V on the MFD is about 004's 11.8–12.4 plus its 0.3 V (27/11, 7/12),
+the same figure as before. Whether S25 closes is the owner's call.
 
 **Read** (*reasoned*, *general* figures): 12.1 V on the MFD is perhaps
 12.5 V at the battery. A 90 A alternator gives perhaps 50–65 A at idle
@@ -1160,8 +1191,7 @@ idle with everything on may be this machine's normal**; the battery at
 11.87 V at rest is the more telling reading (winter and short trips, or
 the battery's own). **It bears on the idle weakly**: the idle is calmer
 with the loads on, and the supply feeds all four (H4, H22). **Tests**:
-the charging and the ripple before and after the new alternator (8/12)
-(`plan.md` Step 1); the ECU's earth (Step 3); the fuse panel's map and
+the charging after the new alternator — read 8/12, above; the ECU's earth (Step 3); the fuse panel's map and
 the owner's renewal of the holder and cables (*Kept for later*, 8af).
 
 ### S26. A loud squeal from the engine bay now and then — the accessory drive
@@ -1180,9 +1210,10 @@ instant it grips — **the belt slipping**, as a squeal after a load
 switched on classically is; that it comes with the A/C but not only with
 it points at what both have in common, the belt and the alternator. The
 ribbed belt's age is not known. It may bear on S25 (a slipping belt
-under the most load), on the idle not at all. **Tests**: Step 1 — the
-ribbed belt, its tensioner and pulleys looked at, the alternator
-new (8/12), the pump and the timing belt's tensioner and idler renewed.
+under the most load), on the idle not at all. **Done** at Step 1 (8/12): the
+ribbed belt renewed, the alternator new, the pump and the timing
+belt's tensioner and idler renewed; the drive after it (`63`–`64`)
+reported no squeal, the A/C on once (the charging).
 **The owner expects it gone**; closed only if it does not come back —
 if it stays, the compressor, the steering pump and the ribbed belt's
 tensioner are what is left. On a captured drive its clock time is set
@@ -1200,7 +1231,8 @@ top). **It changes what the dipstick says**: a falling level is now leak
 and burning together, so it no longer weighs for H18 on its own. **It
 bears on the idle and the mixture not at all** (*reasoned*): a pressure
 line sheds oil and admits no air. **Tests**: asked of the garage on the
-lift at Step 1; a photograph when the car is next up.
+lift at Step 1 — nothing else found or changed (8/12, *the owner*); a
+photograph when the car is next up.
 
 ### S29. The rear probe swings with the front at a warm standing idle
 
@@ -3051,7 +3083,25 @@ smallest and gone under load, which the full-load figures barely show.
   8i's reading was the groove (not TDC) or the eye, not the belt; a
   stretched belt retards the cam by a fraction of a tooth at most
   (*reasoned*). **Whether H24 moves to `refuted.md` is the owner's
-  call**; the captured drive after it reads what the new belt changed.
+  call.**
+- **The captured drive after it, 8/12** (`63`, by the protocol: 18
+  pulls, a 25-minute warm stop; `changecheck.py check 63`, read on
+  `plan.md`'s prediction, written before the garage): **the common part
+  2.96 rpm rms against 2.82 on `60`–`62`** (shift +0.6, 19th of 35) and
+  over minutes 2–10 2.93 against 2.82 — **not moved**; the grade 50
+  against 64 (−0.9, inside); **H24's `common−` and `grade−` not shown,
+  H0's `common=` and `grade=` as predicted**. **The air a stroke at full
+  throttle, 442 mg against 468** — against H24's `wot_mg+`, but the
+  figure ran 411 and 525 on `60` and `61` the same morning and is low
+  with the pulls' torque ratio high on `43`, `60`, `63` and `64` alike
+  (1.15–1.29), so it reads the log's sampling as much as the air
+  (*reasoned*); not read as a move. 3's floor −8.5 % (every capture
+  −9.6 to −0.9), its deepest half minute −20.6, 014 95 % on 3: **3's
+  part as before**, as nothing predicted otherwise. With the garage's
+  "the timing was right", **nothing in the capture says the belt was
+  out**; what is left of H24 is a fraction of a tooth's stretch, which
+  the capture does not show either. The display's drives after it are
+  still to come (`displaylog.py compare --at 2026-12-08`).
 - **The curve's shape from the pulls** (8/12, *the owner's question*:
   would 10–20 % lost at the top show; `drivescan.py --pulls` over every
   capture, 135 pulls in 3rd and 4th, the car's drag and efficiency
@@ -3083,7 +3133,8 @@ smallest and gone under load, which the full-load figures barely show.
   two apart: at TDC by the flywheel or the piston, the cam's mark on
   its mark and the notch off the groove is the damper; the cam's mark
   off is the belt.
-- **Tests:** **the belt, 7/12** (`plan.md` Step 1): the mechanic counts the teeth
+- **Tests:** **the belt, done 8/12** (above; the marks' photographs
+  not reported): the mechanic counts the teeth
   against VW's references (the flywheel's mark or the piston at plug 1)
   before the old belt comes off and photographs both marks; the
   captured drive after it by the protocol against `54`'s warm stop
@@ -4010,7 +4061,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
-| A1 | **H24** the timing belt a tooth out | The common part is a constant — the same within 5 % at every warm idle since 24/9, answering only to a load, the gas and temperature — which a fixed fault on all four gives and a source that varies by the day does not (S1, *The swell's shape*); the cam's timing sets the burnt gas kept at idle. **The marks, 8i (13/11)**: the cam's OT mark set; the crank pulley's only notch 30–60° of crank behind the groove on the block by eye and borescope, **2–3 cm along the rim, more likely more, not over 5 cm** by the owner's fingers the same evening (14–41°, if the pulley is 14–16 cm across — the diameter a guess); the cam advanced if both are the true marks (the direction the owner's, read off the part), and if they are not, the direction is open too (*the owner*, 14/11). **VW's references, read 17/11** (*What the forums say*, searched again 17/11): the damper's mark against the bottom belt guard's, the flywheel's in the gearbox window, **none on the block** — so the groove 8i read against is not one of VW's, unless it was the guard's; **a pulley bolted on turned** (*the owner*) is excluded by design, the damper and crank sprocket fitting one way only, but not the damper's outer ring slipped on its rubber. **A tooth is 13.85° of crank**: 30–60° is 2.2–4.3 teeth and 14–41° 1.0–3.0, the two meeting only at two. **Against more than about a tooth**: settled full throttle takes 496 mg of air a stroke at 2,400 rpm, 520 at 3,600–4,400, 485 at 5,200, 452 at 5,600 (85–90 g/s at the top, every 003 log; 84–90 g/s at 5,000–5,500 in sixteen logs from 9/2026 to 9/11), and the acceleration needs 0.94 of b7 with no tilt by gear or band (83 pulls; `drivescan.py --pulls`) — two teeth of advance or more would take the top of the filling away (*general*); a tooth or less is not excluded with no healthy AQY to set it against. The ECU compares the phases: a joint M5.9.2/ME7.5 fault table lists 16724 / P0340 and 17748 / P1340, the cam and crank senders' incorrect assignment, beside 16725 / P0341 for G40's signal out of place — none ever stored here; VW's Golf IV 2.0 table has 16725 alone, and no tolerance is published anywhere (29/11), so the empty memory rules out a large error only — one tooth, perhaps two, may pass (*reasoned*; *What the forums say*). Belt from 10/2017. Kept first by the owner from 13/11 until **17/11 evening, when he agreed H0 above it** (the fourth research: the marks read against no VW reference) | **8q**: the mechanic's count of teeth before the old belt comes off, against VW's references (the flywheel's mark or the piston at plug 1), and the common part by capture before (`54`'s warm stop, 17/11, after the gasket: 2.96 rpm rms) and after the new belt, 7/12 (`plan.md` Step 1) — and 3's floor and swells beside it, a cylinder at its edge perhaps answering to a tooth more than the rest (*the owner's question*, 17/11) |
+| A1 | **H24** the timing belt a tooth out | The common part is a constant — the same within 5 % at every warm idle since 24/9, answering only to a load, the gas and temperature — which a fixed fault on all four gives and a source that varies by the day does not (S1, *The swell's shape*); the cam's timing sets the burnt gas kept at idle. **The marks, 8i (13/11)**: the cam's OT mark set; the crank pulley's only notch 30–60° of crank behind the groove on the block by eye and borescope, **2–3 cm along the rim, more likely more, not over 5 cm** by the owner's fingers the same evening (14–41°, if the pulley is 14–16 cm across — the diameter a guess); the cam advanced if both are the true marks (the direction the owner's, read off the part), and if they are not, the direction is open too (*the owner*, 14/11). **VW's references, read 17/11** (*What the forums say*, searched again 17/11): the damper's mark against the bottom belt guard's, the flywheel's in the gearbox window, **none on the block** — so the groove 8i read against is not one of VW's, unless it was the guard's; **a pulley bolted on turned** (*the owner*) is excluded by design, the damper and crank sprocket fitting one way only, but not the damper's outer ring slipped on its rubber. **A tooth is 13.85° of crank**: 30–60° is 2.2–4.3 teeth and 14–41° 1.0–3.0, the two meeting only at two. **Against more than about a tooth**: settled full throttle takes 496 mg of air a stroke at 2,400 rpm, 520 at 3,600–4,400, 485 at 5,200, 452 at 5,600 (85–90 g/s at the top, every 003 log; 84–90 g/s at 5,000–5,500 in sixteen logs from 9/2026 to 9/11), and the acceleration needs 0.94 of b7 with no tilt by gear or band (83 pulls; `drivescan.py --pulls`) — two teeth of advance or more would take the top of the filling away (*general*); a tooth or less is not excluded with no healthy AQY to set it against. The ECU compares the phases: a joint M5.9.2/ME7.5 fault table lists 16724 / P0340 and 17748 / P1340, the cam and crank senders' incorrect assignment, beside 16725 / P0341 for G40's signal out of place — none ever stored here; VW's Golf IV 2.0 table has 16725 alone, and no tolerance is published anywhere (29/11), so the empty memory rules out a large error only — one tooth, perhaps two, may pass (*reasoned*; *What the forums say*). Belt from 10/2017. Kept first by the owner from 13/11 until **17/11 evening, when he agreed H0 above it** (the fourth research: the marks read against no VW reference) | **8q**: the mechanic's count of teeth before the old belt comes off, against VW's references (the flywheel's mark or the piston at plug 1), and the common part by capture before and after the new belt — **done 8/12**: the garage found the timing right; **the capture after it (`63`) the common part 2.96 rpm rms, unmoved, the grade 50, inside, 3's floor and swells as before** (H24, *The captured drive after it*). Nothing left on the car to test; whether H24 leaves the list is the owner's call |
 | A2 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. **17/11, the fourth research**: still no healthy M5.9.2 log found; it gains only as the belt loses | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dates from this throttle (*owner*). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
@@ -4043,10 +4094,10 @@ large leak the gauge can see.
 ## The plan, the routine, and what is kept for later
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): **Step 1, the timing belt, the water pump
-and the alternator at a garage, 7/12; Step 2, the air mass meter's
+confirmed steps (*the owner*): **Step 2, the air mass meter's
 plug measured from behind; Step 3, the earth point by the ECU
-renewed**, Steps 1 and 3 each read by a captured drive by the protocol. Everything
+renewed**, Step 3 read by a captured drive by the protocol (Step 1,
+the belt, the pump and the alternator, done 8/12 and read on `63`). Everything
 below is routine or kept for later; none of it is a step until the
 owner puts it into the plan. The full steps of each item, as they stood
 on 2/12, are in `git show fc201d5:docs/engine-health/plan.md`, under its

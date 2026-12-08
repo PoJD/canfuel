@@ -2895,3 +2895,36 @@ stretched belt retards the cam by a fraction of a tooth at most
 (*reasoned*). The captured drive reads the four changes together;
 `plan.md` Part 2 predicted for a right belt nothing moving in the
 common part or the grade (H0).
+
+## 8 December 2026 afternoon — Step 1's captured drive, after the belt and the alternator
+
+- **Tests:** the captured drive by the protocol (`63`, 16:04–17:31, and
+  the drive home `64`, 17:31–17:48; Claude on the laptop, the MFD out):
+  032/055 cold before the start, VCDS 014 001 003 throughout, a cold
+  idle, 18 full-throttle pulls and a motorway stretch, **a 25-minute
+  warm stop** untouched; then the owner's throttle blips; **the
+  charging** with a multimeter on the posts and VCDS 004 beside it;
+  032/055 at the end and home; the fault memory empty at every read.
+- **Changes after:**
+  - *measured:* **the common part 2.96 rpm rms and the grade 50 —
+    unmoved** (`changecheck.py check 63`: H0's prediction met, H24's
+    not shown); 3's floor −8.5 %, 014 95 % on 3 (282 rises), as before;
+    **the stop's first minutes the calmest on record** (minutes 2–10
+    45) after the pulls, **then 3 in one swell from the 10th to the
+    25th minute** (−17 to −20 %); after the blips 3 at −8 to −11 % for
+    about three minutes; 032 −1.6 / +1.6 cold → −0.8 / +4.7 → −1.6 /
+    +6.3 (a probable reset at the garage); **the charging 13.56 V with
+    the lights, the rear window heater and the blower** (26/9: 12.72),
+    **12.78 V with everything on**, the A/C included, 004 11.83–12.39 V
+    under it (7/12: 12.18).
+  - *felt* (*owner*): the idle right after the pulls "not worse at
+    all"; the idle better, warm and cold, perhaps placebo; 014 counting
+    a little on the drive "as always".
+  - *not known:* whether the cell goes back to its band; the display's
+    drives after it.
+
+The four changes of 4–8/12 (the earth point C, the belt, the pump, the
+alternator) are read together; none moved the common part, the grade or
+3's part. The readings at 2,000–3,000 rpm and the ripple not taken (*the
+owner's decision*). Read in `open.md` H24, S1, S3, S25 and
+`lambda-adaptation.md`.
