@@ -36,6 +36,14 @@ a laptop session:
 Between them, 032 and 055 for 20 s at the end of every other drive, the
 date and the kind of drive with each.
 
+**On the laptop, "jedeme plán" starts the next of them** (*the owner*,
+8/12): the laptop session as `CLAUDE.md` gives it (*Sessions at the
+car*), the MFD out, VCDS `--groups 014 001 003`, the session named
+`first1`, `first2`, `first3` in turn (the first: 8/12 late evening,
+after the throttle body's plug, *After a change*), the fixture the next
+free `NN_firstK_z1.txt`; the oil at 90 °C and the stop's ten minutes
+called. Done: `first1` not yet driven at 8/12 22:00.
+
 ## Step 2 — the earth point by the ECU renewed
 
 After the three captured drives, never on the day of another change. The dashboard's top off; the battery stays connected for the
