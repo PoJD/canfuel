@@ -163,9 +163,11 @@ same engine on YouTube uses the same marks (*the owner*, 7/12), so the
 groove may be a real reference. **A ring that crept backwards under
 the accessory drive's drag** puts the notch short of the groove at true
 TDC — 8i's very reading (`open.md` H24, *Which way a slipped damper
-ring reads*, *reasoned*) — so the damper is looked at too: its rubber,
-its ring's run-out, and the notch against the hub's bolt holes beside
-the new damper's if one is to hand. Hence the notch against the groove at true TDC: **the
+ring reads*, *reasoned*) — **but the owner found no rubber** (8/12: the
+wheel and the part under it two metal pieces bolted together, located
+by pins), so the look at the damper only confirms that the wheel's own
+face has none; then the notch is fixed to the crank and the reading
+is the belt's, the groove's or the eye's. Hence the notch against the groove at true TDC: **the
 cam's mark on and the notch off the groove is the damper's ring slipped
 on its rubber** (a damper for the garage, *reasoned*), **the cam's mark
 off is the belt**, both on is 8i's misreading. The captured drive after it says whether the common part

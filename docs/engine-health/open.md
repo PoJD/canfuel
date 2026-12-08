@@ -3026,6 +3026,24 @@ smallest and gone under load, which the full-load figures barely show.
   cracked, bulging or torn, a ring that wobbles or sits off the hub's
   face, a witness line across hub and ring that no longer meets, or the
   notch's angle to the hub's bolt holes against a new damper's.
+  **Read off the part, 8/12** (*the owner*, outranking the reasoning
+  above): **no rubber** between the iron wheel on the crank and the
+  cover under it — **two metal pieces bolted together, the wheel
+  located by pins so it fits one way only**. So unless the wheel's own
+  face carries a rubber ring between its hub and its ribbed rim (where
+  a damper's would sit; the garage's look in `plan.md` Step 1), **the
+  notch cannot have moved on the crank, and the slipped-ring form is
+  out**. Left to make 8i's reading: **the belt fitted advanced in
+  10/2017**, or the groove on the block not at TDC, or the angle
+  misjudged. **The count of teeth** (*the owner's question*, 8/12): the
+  owner's own estimate, about 40°, is about 2.9 teeth of 13.85° (a cam
+  sprocket of 52 teeth, from the parts listings, not counted on the
+  car); a sprocket of fewer teeth would make each tooth larger and the
+  count smaller, but nothing short of a misjudged angle brings 40° to
+  one tooth. Against three teeth stand, as before, the full-throttle
+  air and the acceleration (*Against*, below). The mechanic's count at
+  TDC by the flywheel or the piston decides, and the sprocket's teeth
+  can be counted with the belt off.
 - **Hearsay, 6/12** (*the owner*): a friend who had an AQY Beetle (since
   sold) changed its belt himself and set the crank **by the pulley's
   notch against a groove on the block, on the belt side — the same
