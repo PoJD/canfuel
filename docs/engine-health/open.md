@@ -175,7 +175,7 @@ in the engine bay renewed** (4/12): 004's gap to the battery as before,
 
 **Under way** (9–10/12 night, *the owner*): **Step 2, the earth point
 by the ECU renewed**, ahead of `first2` and `first3`; the same evening
-**the light switch renewed** and **water found in the ECU's bay**
+**the light switch renewed** and **water found in the ECU's bay**, part of Step 2's repair, not a symptom
 (H22, *Water in the ECU's bay*). **Next** (`plan.md`; *the owner*: only
 confirmed steps): **Step 2's captured drive**; where `first2` and
 `first3` (VCDS 014 003 004 and 014 003 020, a few pulls) go now is the
@@ -2597,9 +2597,9 @@ so a load would widen the gap and enrich more (*reasoned*).
   stood outdoors, the looms and the ECU wet, leaves and dirt beside the
   ECU's tray. **It gives the earth point by the ECU, in the same bay,
   a cause for the verdigris found on 16/11** (*reasoned*), and the
-  ECU's two connectors a way to take water. **Not a symptom**: whether
-  it becomes one, or evidence of its own, is asked of the owner
-  (this file's rule). What it would cost the idle is not known: a damp
+  ECU's two connectors a way to take water. **Not a symptom** (*the
+  owner's decision*, 10/12): recorded with Step 2's repair
+  (`idle-log.md`). What it would cost the idle is not known: a damp
   contact on the ECU's supply or earth is H22's kind of loss, and it
   would come and go with the weather (*reasoned*).
 - **The bus cannot show it** (9/12, the sixth research; *measured*,

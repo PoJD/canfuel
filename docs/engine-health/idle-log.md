@@ -2991,12 +2991,12 @@ change*) and `open.md` H8.
 Read in `open.md` S1, S3, H8, H23 and *Naming the cylinder* (the
 names held through the stop), and `lambda-adaptation.md`.
 
-## 9–10 December 2026 night — the light switch renewed; water found in the ECU's bay
+## 9–10 December 2026 night — Step 2 begun: water in the ECU's bay; the light switch renewed
 
 - **Repairs:** **the light switch renewed** (the Herth+Buss of 9/2026,
   whose contacts were cleaned on 6/12 — the rear fog's flicker had not
   come back since; renewed for the play in its dial, the new one firm
-  as the original was, *the owner*; its make not recorded); **the window sealant in the corner of the ECU's bay
+  as the original was, *the owner*; a MEYLE `100 890 0011`); **the window sealant in the corner of the ECU's bay
   opened again**, so that the moisture can get out (*the owner*;
   `vehicle-history.md`).
 - **Tests:** the ECU's bay under the dashboard's top looked at, the ECU
@@ -3010,9 +3010,10 @@ names held through the stop), and `lambda-adaptation.md`.
 bay's floor, the Tesa-wrapped looms and the ECU wet** — the looms not
 right up to the ECU, further along; drops on the black plastic box
 beside the ECU; **leaves, twigs and dirt in the frame beside the ECU's
-tray**, a dried tide mark on the floor under them. **The black box
+tray**, a dried tide mark on the floor under them. **Part of Step 2's
+repair, not a symptom** (*the owner's decision*, 10/12). **The black box
 beside the ECU is not identified**: not a gearbox's control unit (0x488
-reads no automatic gearbox, `docs/firmware/can-decoding.md`); its label's
-VW number names it. Why it matters: the earth point by the ECU, in the
+reads no automatic gearbox, `docs/firmware/can-decoding.md`), and it
+carries no label; left as it is (*the owner*, 10/12). Why it matters: the earth point by the ECU, in the
 same bay, was found green with verdigris on 16/11 (`open.md` H22, *Water
 in the ECU's bay*).
