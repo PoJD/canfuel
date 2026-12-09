@@ -3155,15 +3155,37 @@ battery or the injectors' feed with every load on) read alike on 27/11,
 state switches from one drive to the next; where the meter's own +12 V
 is taken from is not written down here, and no log has read a voltage
 during a pull (the one log with 003 and 004 together, 12/11, has no
-full throttle). So a lower plus as such does not make it; a contact on
-the meter's supply that gives way only at a pull's current would fit,
-as would the others (*reasoned*). The renewed plug (8ae, 2/12) neither
+full throttle; 15/11's with 014 and 004, `52`, its state not known,
+held 13.37–13.51 V over twelve seconds at full load at 2,300–3,000
+rpm, as before and after it). So a lower plus as such does not make
+it; a contact on the meter's supply that gives way only at a pull's
+current would fit, as would the others (*reasoned*) — though a meter
+of this kind runs its electronics off a regulator of its own from the
++12 V (*general*, no datasheet for the meter here), so tenths of a
+volt would not move it: such a contact would have to lose volts, which
+would rather show as drop-outs. The renewed plug (8ae, 2/12) neither
 made nor cured it: low on 3/11, 12/11, 26/11 and 1/12 before it, both
 states after it. **Step 4 as written**
 reads the earth's drop and the pins at rest and at 3,000 rpm in
 neutral, about a tenth of a pull's flow, so a supply that sags only at
 a large flow would pass it unseen (*reasoned*); kept as it is (*the
-owner*, 9/12).
+owner*, 9/12). **A meter on a lead into the cabin during a drive is
+not done** (*the owner*, 9/12).
+
+**Not the ECU's earth either** (9/12, *the owner's question*;
+*reasoned*): contact 3 runs to the ECU's pin 12 (0.2 Ω, measured at 8y,
+15/11), so the meter takes its earth from the ECU and the ECU reads the
+signal against that same earth; a poor ECU earth (Step 2's brown rings)
+lifts the meter and the ECU's reference together, and it cancels in the
+reading. It would show instead in 004, which the ECU reads against its
+own earth (H22), and the more at a pull's current — so 004 logged at a
+pull sees the ECU's earth and the supply as a whole, not the meter's
+own +12 V or its contacts. What does read low by more at more flow is
+anything that takes a fixed part of the signal's voltage — a leak to
+earth inside the plug, the film — because the meter's curve is flatter
+at the top (*general*; the meter's curve is not in the repository), so
+one fixed loss in volts is a small error at idle and a larger one at
+full throttle.
 
 **The idle in the two states** (9/12, *the owner's question*: is there
 any link with the idle — 014, the common part, any property of 3's
@@ -4173,7 +4195,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` Step 2: the earth point by the ECU renewed, read on 032's idle cell over three drives; the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the air mass meter's connector | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. **8ah (1/12)**: b7 and b6 follow the meter, but a third too little air drowned the governor's form in a lean misfire on all four, so it is read neither way; a contact's few per cent is the lambda loop's to take out. **8ae (2/12, `60`)**: the renewed plug moved neither the idle (as predicted) nor the idle's air or 032 (not shown); 003 at full throttle a fifth lower than to 17/11, half of it already on 24–25/11, while the fuel and the acceleration at full throttle did not move, and **back at about 520 mg on the second drive** (`61`). **Two states since 3/11** (9/12): eight of sixteen drives read 13–17 % low at full throttle, switching within a day and drifting within a drive, while the acceleration does not weaken — the reading is low, not the air; the fuel follows half-way (H23, *What the maxima follow*); on the original map 014's misfires at the warm stop 4.5 a minute on the low drives against 1.4 on the high (3's share 91 against 71 %), 3, its swells and the common part alike — a lead, not a finding (H23, *The idle in the two states*). Added last, *at the owner's request*, 28/11 | **Step 4**, the plug measured from behind (kept after Step 3, *the owner*, 9/12); 032 at the end of drives (the 2018 meter thrown away, *owner*, 28/11; 8ah done 1/12, 8ae 2/12) |
+| A8 | **H23** the air mass meter's connector | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. **8ah (1/12)**: b7 and b6 follow the meter, but a third too little air drowned the governor's form in a lean misfire on all four, so it is read neither way; a contact's few per cent is the lambda loop's to take out. **8ae (2/12, `60`)**: the renewed plug moved neither the idle (as predicted) nor the idle's air or 032 (not shown); 003 at full throttle a fifth lower than to 17/11, half of it already on 24–25/11, while the fuel and the acceleration at full throttle did not move, and **back at about 520 mg on the second drive** (`61`). **Two states since 3/11** (9/12): eight of sixteen drives read 13–17 % low at full throttle, switching within a day and drifting within a drive, while the acceleration does not weaken — the reading is low, not the air; the fuel follows half-way (H23, *What the maxima follow*); on the original map 014's misfires at the warm stop 4.5 a minute on the low drives against 1.4 on the high (3's share 91 against 71 %), 3, its swells and the common part alike — a lead, not a finding (H23, *The idle in the two states*); not the ECU's earth, which the meter shares through contact 3 and which cancels in the reading (H23, *Not the ECU's earth either*). Added last, *at the owner's request*, 28/11 | **Step 4**, the plug measured from behind (kept after Step 3, *the owner*, 9/12); 032 at the end of drives (the 2018 meter thrown away, *owner*, 28/11; 8ah done 1/12, 8ae 2/12) |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.
