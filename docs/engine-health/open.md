@@ -2980,7 +2980,7 @@ reference sagging under the heater's current, the film itself, or
 the signal's path (*reasoned*, none measured); a meter that drifts out
 of calibration towards lean, rather than failing outright, is the VW
 four-cylinder's known pattern, healthy ones reading about 90–110 g/s
-at full throttle (Motor Age, *Foreign Service*, 11/2007, *general*).
+at full throttle (MOTOR magazine, *Foreign Service*, 11/2007, *general*).
 **Not the plus's level, and not 8ae** (*the owner's questions*, 9/12):
 the low state came with the old alternator (12.72 V with the loads)
 and stays with the new one (13.56 V, 8/12); H22's gap at the ECU (004
@@ -3937,7 +3937,7 @@ English and German, short): **still no AQY/AEG case of an idle-only
 misfire on one cylinder with a fix**. Two things for H23's two states:
 **a VW/Audi four-cylinder's meter usually drifts out of calibration
 towards lean rather than failing outright, and reads about 90–110 g/s
-at full throttle when healthy** (Motor Age, *Foreign Service*, 11/2007;
+at full throttle when healthy** (MOTOR magazine, *Foreign Service*, 11/2007;
 a snap test may not show it — log 003 through a pull, as Ross-Tech's
 wiki for G70 says); and **VW lists a warm air trap on the exhaust
 manifold for the AQY** (`06A 253 041 AD`, VW Classic Parts), so a warm
