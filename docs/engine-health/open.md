@@ -106,8 +106,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   13–17 % less air at full throttle (about 4 % at idle) while the car
   pulls the same: the reading low, not the air. It switches within a
   day and drifts within a drive; not the weather, the hour, the oil,
-  the plus's level, 8ae, the ECU's earth nor (the sixth research) the
-  ECU's altitude factor on the bus. **On the low drives 014 counts 4.5
+  the plus's level, 8ae, the ECU's earth, a reset of the adaptations
+  nor (the sixth research) the ECU's altitude factor on the bus. **On the low drives 014 counts 4.5
   misfires a minute at the warm stop against 1.4** — a lead, which the
   sixth research found holds with `42`'s reset zero left out and on the
   long stops alone (S3). **Never read against it: the air's
@@ -2958,7 +2958,16 @@ hour's weather at Ruzyně from Open-Meteo's archive):
   the oil at the pulls (86–107 °C), the minutes since the start, the
   tank or 032; **nor the ECU's altitude factor on the bus** (0x488 b3,
   read in the raw captures, 9/12, the sixth research: 0x8D throughout
-  `60` low, `61` high and `65` low). **It switches within a day** in
+  `60` low, `61` high and `65` low); **nor a reset of the adaptations**
+  (9/12, *the owner's question*: the battery off, the ECU unplugged, a
+  fault clear or the reflash; *measured* against `idle-log.md`): after
+  a reset the next drives with pulls read high (`42` after the reflash,
+  `58` after 8ah's clear, `63`'s first seven pulls after the garage's),
+  between (`54` after 8z's battery, 8aa after the ECU's hour) and low
+  (`49` after 12/11's clear), and **it switches both ways with no reset
+  between** — `42` → `43` the same day, `58` → `60` → `61`–`62` over 8ae
+  (nothing cleared), `63` within the drive; all nine drives on the
+  remap, resets among them, high. **It switches within a day** in
   the same weather — 3/11 `42` high, `43` low; 12/11 `49` low, `50`
   high; 1/12 `56` low, `58` high; **2/12 at −5 °C and 989 hPa `60` low
   at 03:30, `61` and `62` high at 09:00–10:00** — **and drifts within a
