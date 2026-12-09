@@ -10,7 +10,7 @@ records it**, and the file is deleted when it is empty.
 
 **Only confirmed steps** (*the owner*, 2/12/2026): the routine of every
 drive and every VCDS session, and every test kept "by opportunity" or
-"one day", live in `open.md`, *Routine, and what is kept for later*.
+"one day", live in `open.md`, *The plan, the routine, and what is kept for later*.
 The plan as it stood before that, every item with its full steps:
 `git show fc201d5:docs/engine-health/plan.md`; before the condensing of
 20/10, `git show d327332:docs/engine-health/plan.md`.
@@ -31,7 +31,7 @@ a laptop session:
    of at least 10 minutes** in the everyday state (a petrol station if
    the traffic gives none).
 4. **One of the three by the protocol** (below): the pulls and the
-   25-minute warm stop.
+   25-minute warm stop — done on `first1`.
 5. 032 and 055 for 20 s and the fault memory at the end ("konec").
 
 Between them, 032 and 055 for 20 s at the end of every other drive, the
@@ -41,8 +41,7 @@ date and the kind of drive with each.
 8/12): the laptop session as `CLAUDE.md` gives it (*Sessions at the
 car*), the MFD out, VCDS `--groups` as step 2 names them (`first1`
 had 014 001 003), the session named
-`first1`, `first2`, `first3` in turn (the first: 8/12 late evening,
-after the throttle body's plug, *After a change*), the fixture the next
+`first1`, `first2`, `first3` in turn, the fixture the next
 free `NN_firstK_z1.txt`; the oil at 90 °C and the stop's ten minutes
 called. Done: `first1`, 8/12 23:02–00:02 (`65`), by the protocol;
 `first2` next.
@@ -145,81 +144,61 @@ kelvin at most (`open.md` S3, *What it costs the converter*).
 
 ## First, the three captured drives — why, and how they are read
 
-*The first of them came the same evening, after the owner cleaned
-and sealed the throttle body's plug* (*After a change*, below), so it
-reads that as well. **The owner's decision** (8/12 evening, after Step 1's drive): the MFD
+**The owner's decision** (8/12 evening, after Step 1's drive): the MFD
 stays out and a few drives are captured before anything else is
 touched — **032's idle cell has not gone back to its usual band since
 the earth point C and the garage** (8/12: −1.6 cold, −0.8, −1.6;
-`lambda-adaptation.md`), and **the idle is watched more closely** even
-with the belt settled (`refuted.md` C34). **Nothing is changed, so
-nothing is predicted**; the drives continue the reading of Step 1
-(*After a change*, below: H22's `a032_idle_after+`), which one capture
-could not settle.
+`lambda-adaptation.md`), and **the idle is watched more closely** with
+the belt settled (`refuted.md` C34). The first of them came the same
+evening, after the owner cleaned and sealed the throttle body's plug,
+and read that as well (`changecheck.py check 65 --record "throttle
+plug"`: H0's `common=` and `grade=` met, H8's `hunt_rpm-` not shown —
+no effect, as the owner expected). **Nothing else is changed, so
+nothing is predicted.**
 
-**How they are read** (*`first1` read 8/12 night*, `65`):
-- **032's idle cell, drive by drive** with that day's cold starts, the
+**How they are read** (`first1` read 8/12 night, `65`):
+- **032's idle cell, drive by drive**, with that day's cold starts, the
   minutes of oil above 90 °C, the last warm idle's length and the
   outside temperature (`lambda-adaptation.md` T2). **Back to −4 to −9
   within these drives**: 8/12 was the garage's reset relearning, as on
-  1/12 (from 0.0 to −4.7 in about 15 minutes) and 5–7/12 (−3.1, −2.3,
-  −4.7). **Above C27's band (−3.9 to −9.4 since 16/11 but 25/11's −1.6) at
-  the end of all three**: the first time since 16/11 that it holds past
-  a reset's first drives — then the causes are read again with the
-  owner, the new alternator first (it charges 13.56 V where the old one
-  gave 12.72, the ECU's supply, M3 and H22), the earth point C second.
-  *`first1`*: −1.6 cold → **−2.3** after 43 minutes of oil above 90 °C
-  and a 28.7-minute stop — above the band, a step away from zero.
+  1/12 and 5–7/12. **Above C27's band (−3.9 to −9.4 since 16/11 but
+  25/11's −1.6) at the end of all three**: the causes are read again
+  with the owner, the new alternator first (13.56 V where the old one
+  gave 12.72; M3, H22), the earth point C second. *`first1`*: −1.6 cold
+  → −2.3 after 43 minutes of oil above 90 °C and a 28.7-minute stop.
 - **The idle**, each capture through the whole cloud reading
   (`changecheck.py check`, `cylscan.py`, `cylshare.py`) against every
-  capture since 24/9: the common part and the grade (H0); **3's floor
-  and swells, the time in swells read with the day's temperature and
-  the high revs before the stop** (`open.md` S1, *From the beginning*);
-  **whether a warm stop again begins as calm as on `63`** (minutes 2–10
-  graded 45, the lowest of 21, the first swell at 9.5 minutes) — *not
-  on `first1`*: 3 at −11 to −14 % for six minutes (minutes 2–10 54),
-  then calm, one five-minute swell from the 17th minute; the stop the
-  third calmest of 37 (`open.md` S1); 014 by cylinder, pooled over 30
-  days.
-- **Three figures that moved on Step 1's drive, predicted by nothing,
-  watched** (*re-read 8/12 evening at the owner's question*):
-  **the spark's gain** −0.154 °/rpm on `64` (above the −0.229 to
-  −0.182 of every capture since 24/9) but −0.208 on `63`; `64`'s is one
-  4-minute stop, 229 samples, the offset at its best (r −0.61 against
-  `63`'s −0.79 from 1,682), so one short stop's; **a stroke against the
-  one a cycle before** −0.24 on both, against −0.28 before — the same
-  governor's spark path, a shift of 2.0; **the air a stroke at full
-  throttle** 442 and 439 mg against 468, with the torque the pulls need
-  over b7's at 1.15 (H23's *Not one night*: the meter reading low at
-  high flow while the car pulls as before). Each counts when a second
-  drive repeats it. *`first1`*: **the full-throttle air repeated** —
-  418 mg, b7 157, the pull ratio 1.20, so it counts (`open.md` H23,
-  *Every drive since the garage*); the spark's gain −0.213 and the
-  stroke-to-stroke coupling −0.27, back in their ranges — not repeated.
-  **Unpredicted on `first1`, watched**: 4's level at the warm stop
-  +8.2 %, above every capture since 24/9; 014's load 33.5 %, the
-  highest — part of S3, not a symptom of its own (*the owner*, 9/12;
-  `open.md` S3). **The full-throttle air read again over every pull,
-  9/12**: the reading low, not the air (`open.md` H23, *What the
-  maxima follow*).
+  capture since 24/9: the common part and the grade (H0); 3's floor and
+  swells, **the time in swells read raw** — since the sixth research
+  (9/12) nothing measured predicts it, the day's temperature and the
+  high revs before the stop included (`open.md` S1, *From the
+  beginning*); 014 by cylinder, pooled over 30 days.
+- **Figures nobody predicted, watched until a second drive repeats
+  them**: after Step 1's drive, the full-throttle air low (442 and
+  439 mg) — **repeated on `first1`** (418 mg, b7 157), so it counts
+  (`open.md` H23, *Not one night*); the spark's gain on `64` and the
+  stroke-to-stroke coupling — back in their ranges on `first1`, not
+  repeated. From `first1`: **4's level at the warm stop +8.2 %**, above
+  every capture since 24/9; **014's load 33.5 %**, the highest — part of
+  S3, not a symptom of its own (*the owner*, 9/12).
+- **The groups of `first2` and `first3`** (*the owner*, 9/12): VCDS
+  logs three groups at once, so 001 gives way — to 004 on one drive and
+  to 020 on the other — and the pulls are asked of both so that the
+  groups have something to read. **004 at each pull**: the ECU's supply
+  as it reads it (does the supply or the ECU's earth sag at a pull, and
+  alike in the meter's two states; `open.md` H23, *Not the ECU's
+  earth either*) and **G42, the air's temperature at the meter** (the
+  same in both states leaves the meter's reading at fault; markedly
+  warmer air at the low state's pulls points at the intake; `open.md`
+  H23, *The intake's temperature*). **020 at each pull**: does the low
+  state retard more above 5,300 rpm (`open.md` S4, *Against the meter's
+  two states*; none logged since 2/12). Each read against the drive's
+  own state, from b7 at full throttle; **nothing predicted** — nothing
+  is changed and the state switches by itself. What the two drives
+  lose: 001's lambda controller (`changecheck.py`'s `lambda` and
+  `lambda_sd` blank for them).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
-- **The groups of `first2` and `first3`** (*the owner*, 9/12; `open.md`
-  H23, *Not the ECU's earth either*, and S4, *Against the meter's two
-  states*): VCDS logs three groups at once, so 001 gives way — to 004
-  on one drive and to 020 on the other — and the pulls carry 003's air
-  beside **the ECU's supply as it reads it** (004: does the supply or
-  the ECU's earth sag at a pull, and alike in the meter's two states;
-  15/11's one log at full load held 13.37–13.51 V at 2,300–3,000 rpm)
-  and beside **the knock retard** (020: does the low state retard more
-  above 5,300 rpm; none logged since 2/12). Read against the drive's
-  own state, from b7 at full throttle; 020 by speed band as S4's
-  table. **Nothing is predicted** — nothing is changed, and the state
-  switches by itself. 004 sees the ECU's supply against its own earth,
-  not the meter's +12 V or its contacts. What the two drives lose:
-  001's lambda controller (`changecheck.py`'s `lambda` and `lambda_sd`
-  blank for them). The pulls are asked of these two drives so that the
-  groups have something to read.
 
 ## Step 2 — why, and how it is read
 
@@ -242,7 +221,7 @@ the rings, and 032 over three drives. **And H22** (`open.md`): on
 ECU that sees less voltage than the injectors get over-allows their
 opening delay and runs rich at idle (*reasoned*), the sign of 032's idle
 cell. The supply's branch at the fuse panel (8af) stays for later
-(`open.md`, *Routine, and what is kept for later*).
+(`open.md`, *The plan, the routine, and what is kept for later*).
 
 **Why after the belt**: one change at a time, so each captured drive
 reads one of them; the belt came first (8/12), then three captured
@@ -286,18 +265,16 @@ too weak — told apart only by a second application, which GM allows.
 at 8ae), so its pins can be reached from behind with the meter running.
 **Why**: H23 and `lambda-adaptation.md` M2 claim a contact on the
 meter's earth (contact 3, which carries the heater's current as well
-as the signal's reference) that lifts the signal, more with more air;
-eight of the sixteen drives on the original map read 13–17 % *low* at
-full throttle with the same acceleration — the reading low, not the
-air (H23, *What the maxima follow*, 9/12), which an earth lifting the
-signal would not do; the step as written reads the earth and the pins
-at rest and in neutral, so a supply that sags only at a pull's flow
-would pass it unseen (*reasoned*; kept as it is, *the owner*, 9/12);
-and the idle has been
-worse on the display since 8ah and 8ae (S1, *3's swells more frequent
-since 8ae*), while 003's warm idle air (3.07 g/s), 032's idle cell and
-b6 did not move — so a fault there would be faster than VCDS and b6
-average, or come and go. **No change, so no `--expect`.**
+as the signal's reference) that lifts the signal, more with more air.
+What the captures show since is the other way: eight of the sixteen
+drives on the original map read 13–17 % *low* at full throttle with the
+same acceleration — the reading low, not the air (H23, *What the maxima
+follow*, 9/12), which an earth lifting the signal would not do. The
+step as written reads the earth and the pins at rest and in neutral,
+so a supply that sags only at a pull's flow would pass it unseen
+(*reasoned*; kept as it is, *the owner*, 9/12); `first2`'s 004 reads
+the air's temperature at the meter at the pulls first (*First*,
+above). **No change, so no `--expect`.**
 
 **Which pin** (*general*, Bosch's five-pin meter as VW fits it; not
 from a datasheet): 1 the intake air temperature (G42; 4.6 V with the
@@ -341,12 +318,13 @@ change best, capture by capture, the changes marked.
 figure taken the same way. The 25 minutes because 3's first swell comes
 12–24 minutes into a warm stop (`open.md` S1, *The swell's shape*); the
 pulls because the air a stroke at full throttle and the torque the
-acceleration needs are where a belt a tooth out would show (H24), with
-003 logged through them; 014 001 003 because they give 014's misfires,
+acceleration needs are where the meter's two states show (H23; a belt
+a tooth out would have shown there too, H24, settled 8/12), with 003
+logged through them; 014 001 003 because they give 014's misfires,
 the lambda controller, the air, the advance and the spark's gain
 together. **One capture shows only a change larger than the spread
 between drives** (*Where it stands*, `open.md`: the grade over minutes
-2–10 of a long warm stop has run 48–70 since 12/10 with nothing
+2–10 of a long warm stop has run 45–70 since 12/10 with nothing
 changed); anything smaller wants a second capture or the display's
 days. **The circumstances are figures too** — the stop's length, the
 high revs before it, the oil, the tank, whether 032 began at zero — and
@@ -363,49 +341,14 @@ so; each outcome is kept in `docs/engine-health/predictions.csv`, and
 `changecheck.py score` gives each hypothesis's record, read when the
 ranking is.
 
-- **Step 1, the belt, the pump and the alternator**: for the belt a
-  tooth out, `--expect common-@H24 grade-@H24 wot_mg+@H24`, and 3's
-  floor and swells watched beside them — **the time in swells read with
-  the day's temperature and the high revs held**, never raw: it follows
-  the outside air (`open.md` S1, *From the beginning*); if the belt was
-  right, nothing moves (`common=@H0 grade=@H0`). The pump: the coolant's highest and
-  lowest at the stop (the fan's cycle). The alternator and the ribbed
-  belt: b7 and the fuel at idle, and `a032_idle_after+@H22`. Three
-  changes at once — four with the earth point C, which had no capture
-  of its own (6/12) — are told apart only where a figure belongs to one
-  of them. *Read 8/12* (`63`, `changecheck.py check 63 --record
-  "Step 1 belt"`): **the common part 2.96 rpm rms, unmoved; the grade
-  50, inside — H0's `common=` and `grade=` met, H24's `common-` and
-  `grade-` not shown**; `wot_mg` 442 against 468, against H24, in the
-  figure's own noise; **H24 settled against 8/12** (`refuted.md` C34); 3's floor and swells as before,
-  the time in swells over minutes 10–25 100 % after
-  eighteen pulls (S1); the coolant at the stop 94.5–98.8 °C, the fan's
-  cycle as before; b7 21.7 and the fuel 1.10 l/h at idle, inside;
-  `a032_idle_after` −0.8, met, on a probable reset (`lambda-adaptation.md`).
-  The charging: `refuted.md` D16 (S25 closed 8/12). The display is out
-  until the three captured drives are done (*the owner*, 8/12), so
-  those drives, not the display's, read it further.
-- **The earth point C** (4/12, the owner's own, written before any
-  reading): `--expect a032_idle_after+@H22 grade=@H22`; 004 nearer the
-  battery with every consumer on than 27/11's 0.5 V under fuse 32 —
-  *read 5/12: not met, about 0.5 V still* (`open.md` H22);
-  032's idle cell over three drives against C27's threshold — *read
-  7/12: −3.1, −2.3, −4.7, back in the band, not met* (`refuted.md` C27); 3's floor
-  and swells, the common part and 003's idle air watched, predicted by
-  nothing — *5/12: 003's idle air as on `61`–`62`*. The display's drives
-  (`displaylog.py compare --at 2026-12-04`) read it, as no capture came
-  before the belt (6/12) — *5/12, two drives after: unmoved*.
-- **The throttle body's plug cleaned and sealed** (8/12 late evening,
-  the owner's own; written before its capture is read): a contact that
-  came and went at the throttle's sensors or motor would show in the
-  governor — `--expect hunt_rpm-@H8 throttle=@H8 common=@H0 grade=@H0`;
-  the owner expects nothing, as H0 does; the capture of the same
-  evening (the first of the three, *First*) reads it. *Read 8/12
-  night* (`65`, `changecheck.py check 65 --record "throttle plug"`):
-  **the throttle plate 2.49° against 2.48, met; the governor's slow
-  swing 3.44 rpm rms against 4.07, a shift of −0.8 — `hunt_rpm-` not
-  shown; the common part 2.76 and the grade 46, H0's `common=` and
-  `grade=` met**. No effect, as the owner expected.
+- **Done, their predictions and readings kept** in
+  `docs/engine-health/predictions.csv` (`changecheck.py score`) and in
+  `idle-log.md`: Step 1, the belt, the pump and the alternator (`63`,
+  8/12: H0's `common=` and `grade=` met, H24's not shown, H24 settled);
+  the earth point C (4/12, read by hand: 004's gap and 032's idle cell
+  not met, `refuted.md` C27); the throttle body's plug (`65`, 8/12: H0
+  met, H8's `hunt_rpm-` not shown). The text as it stood: `git show
+  d8cbf35:docs/engine-health/plan.md`.
 - **Step 2, the earth point's rings**: `--expect a032_idle_after+@H22
   grade=@H22`, and 032's idle cell over the three drives after it
   against C27's threshold — nearer zero than the −3.9 to −9.4 % of
