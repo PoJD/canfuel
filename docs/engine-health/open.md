@@ -3106,7 +3106,20 @@ heater's current lifts the signal, so it would read *high*, more at
 more flow (8ae's prediction, above). A reading low by more at more
 flow, in two states with drifts between, fits the meter's supply or
 reference sagging under the heater's current, the film itself, or
-the signal's path (*reasoned*, none measured). **Step 4 as written**
+the signal's path (*reasoned*, none measured). **Not the plus's level,
+and not 8ae** (*the owner's questions*, 9/12): the low state came with
+the old alternator (12.72 V with the loads) and stays with the new one
+(13.56 V, 8/12); H22's gap at the ECU (004 0.3–0.6 V under the
+battery or the injectors' feed with every load on) read alike on 27/11,
+5/12, 7/12 and 8/12, while the
+state switches from one drive to the next; where the meter's own +12 V
+is taken from is not written down here, and no log has read a voltage
+during a pull (the one log with 003 and 004 together, 12/11, has no
+full throttle). So a lower plus as such does not make it; a contact on
+the meter's supply that gives way only at a pull's current would fit,
+as would the others (*reasoned*). The renewed plug (8ae, 2/12) neither
+made nor cured it: low on 3/11, 12/11, 26/11 and 1/12 before it, both
+states after it. **Step 4 as written**
 reads the earth's drop and the pins at rest and at 3,000 rpm in
 neutral, about a tenth of a pull's flow, so a supply that sags only at
 a large flow would pass it unseen (*reasoned*); kept as it is (*the
