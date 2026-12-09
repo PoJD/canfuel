@@ -675,7 +675,13 @@ since 26/11 night): **014 at 0 at a warm idle in the everyday state, on
 three drives on different days, after the adaptations have settled**,
 oil 95–100 °C, the whole idle long; not one rise on any cylinder. The
 counter steps in twelves, so zero is the only reading inside VW's
-specification.
+specification. **Each of the three with the air mass meter's state
+written beside it** (*the owner*, 9/12: `changecheck.py`'s `wot_b7`,
+b7 at full throttle brought to 4,500 rpm — high from 180, low under
+174): 014 counts a weak stroke of 3's about twice as readily in the low
+state (*Against the air mass meter's state*, below), so a zero counts
+only on a drive whose state is known, which takes a few pulls in 3rd or
+4th, and the state is said with it.
 
 - **Only at idle, and that is the car.** Detection switches off below
   about 20 % load (22–25 % at 1,400–3,000 rpm, 27–30 % above) and while
@@ -2912,7 +2918,8 @@ air is denser and fills more a stroke (*general*), and `58`'s night at
 questions*: "the ECU sometimes shows a lower b7 — does it go with a
 worse idle?", and whether the lower reading must be the wrong one;
 *measured*, ad-hoc scans of every capture with pulls, kept as figures
-in `captures.csv`'s `wot_mg` and `pull_ratio`; not made a symptom, *the
+in `captures.csv`'s `wot_mg` and `pull_ratio`, and since 9/12 the state
+itself, `wot_b7`, for every capture; not made a symptom, *the
 owner's decision*, 3/12). **b7 at full throttle falls in two groups**:
 on the remap (to 3/11) all nine drives high, b7 185–194 at 4,500 rpm;
 on the original map six high (183–194: `42`, `46`, `51`, `58`, `61`,

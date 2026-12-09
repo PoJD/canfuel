@@ -847,8 +847,8 @@ def report_count(path, d, out=sys.stdout):
 
 def pulls(data):
     """[(pull number, rpm, km/h per 1000 rpm, Nm the acceleration needs,
-    Nm b7 claims net of the drag line)] per `PULL_WINDOW_S` of full
-    throttle. The car is `CAR_*`: assumed."""
+    Nm b7 claims net of the drag line, b7 itself)] per `PULL_WINDOW_S` of
+    full throttle. The car is `CAR_*`: assumed."""
     e, b7 = data["e"], data["b7"]
     out = []
     i, n, number = 0, len(e), 0
@@ -893,7 +893,8 @@ def pulls(data):
                          + 0.5 * AIR_KG_M3 * CAR_CDA_M2 * vm * vm)
                 need = force * vm / (w * CAR_ETA)
                 claim = (byte - DRAG_B7_BASE - DRAG_B7_PER_RPM * rpm) * NM_PER_B7
-                out.append((number, rpm, vm * 3.6 / rpm * 1000.0, need, claim))
+                out.append((number, rpm, vm * 3.6 / rpm * 1000.0, need, claim,
+                            byte))
         i = j + 1
     return out
 
@@ -906,7 +907,7 @@ def report_pulls(rows_by_file, out=sys.stdout):
           file=out)
     per_pull = {}
     for name, rows in rows_by_file:
-        for number, rpm, kph, need, claim in rows:
+        for number, rpm, kph, need, claim, _ in rows:
             gear = 1 + bisect.bisect_right(GEAR_EDGES, kph)
             if claim > 20.0:
                 per_pull.setdefault((name, number, gear), []).append(

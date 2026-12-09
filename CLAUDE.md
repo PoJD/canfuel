@@ -654,7 +654,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   change; `score` beside the ranking whenever it is re-read; `render` for
   `docs/engine-health/captures.svg` and `render --lang cs` into the
   scratchpad for the owner's page, whose *Před a po změnách* figure is
-  replaced with it. **014's share by cylinder is quoted as the last 30
+  replaced with it. **`check` prints the air mass meter's state** (b7
+  at full throttle, `wot_b7`): it is reported with every drive (*the
+  maintainer*, 9/12), since 014 reads differently in its two states. **014's share by cylinder is quoted as the last 30
   days pooled** (`share014`, *the maintainer*, 29/11), with its end date,
   and every current statement of it — `open.md` *Where it stands*,
   `idle-log.md`'s picture, the owner's page — is brought to it at each

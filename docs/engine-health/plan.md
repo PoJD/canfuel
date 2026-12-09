@@ -137,7 +137,8 @@ One captured drive, the laptop session, the MFD out (*the owner*,
 counts at idle (S3). **Fix, then look**: each step is a repair, and the
 only readings taken are the ones that decide the next step. **Idle
 solved → stop and record** (`open.md`, *When S3 closes*; S1 closes with
-it since 26/11 night). `open.md`'s tests are reference, **not a to-do
+it since 26/11 night; each drive with the air mass meter's state beside
+it, from a few pulls, *the owner*, 9/12). `open.md`'s tests are reference, **not a to-do
 list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).

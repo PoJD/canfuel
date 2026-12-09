@@ -85,8 +85,12 @@ last reading.
 standing idle (oil under `COLD_OIL_C`); the minutes to `WARMUP_OIL_C` of
 oil; 3 less 2 and the scatter at a light pedal and under load
 (`drivescan.report_cylinders`); the pulls -- the torque the acceleration
-needs over what b7 claims (`drivescan.pulls`), and the air a stroke at full
-throttle from 003 (`WOT_RPM`).
+needs over what b7 claims (`drivescan.pulls`), the air a stroke at full
+throttle from 003 (`WOT_RPM`), and **the air mass meter's state** -- b7 at
+full throttle brought to one engine speed (`wot_b7`, `maf_state`), written
+beside every drive (the owner, 9/12/2026): the meter reads in two states
+(`open.md` H23, *Not one night*), and 014 counts a weak stroke of 3's
+about twice as readily in the low one (S3).
 
 **Temperatures at the warm stop**: the coolant's highest and lowest (the
 radiator fan's cycle) and the oil's highest.
@@ -102,6 +106,7 @@ pull) is left empty and compared with nothing.
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import datetime
 import io
@@ -280,6 +285,7 @@ METRICS = (
     ("pulls", "full-throttle pulls", "tahy na plný plyn", "", 0, 0),
     ("pull_ratio", "torque the pulls need over b7's", "moment potřebný na tah proti b7", "", 0, 2),
     ("wot_mg", "air a stroke at full throttle, 3,000-4,500 rpm", "vzduch na zdvih na plný plyn, 3 000–4 500 ot.", "mg", 1, 0),
+    ("wot_b7", "b7 at full throttle, at 4,500 rpm (the meter's state)", "b7 na plný plyn, při 4 500 ot. (stav měřáku)", "", 0, 0),
     ("--", "Temperatures at the warm stop", "Teploty na teplém stání"),
     ("cool_max", "coolant, highest", "chladicí kapalina, nejvýš", "C", 0, 1),
     ("cool_min", "coolant, lowest", "chladicí kapalina, nejníž", "C", 0, 1),
@@ -288,7 +294,21 @@ METRICS = (
 KEYS = tuple(m[0] for m in METRICS if m[0] != "--")
 #: The circumstances: read beside the rest, never flagged as a move.
 CIRCUMSTANCES = ("idle_min", "stop_min", "high_s", "oil_idle", "tank",
-                 "adapt_fresh", "pulls")
+                 "adapt_fresh", "pulls", "wot_b7")
+#: The air mass meter's state (`open.md` H23, *Not one night*; the owner,
+#: 9/12/2026: written beside every drive). b7 at full throttle in 3rd and
+#: 4th at `WOT_B7_RPM`, each second of a pull brought to `WOT_B7_AT` at
+#: `WOT_B7_SLOPE` bits a 1,000 rpm (the median slope within the 22 drives
+#: with pulls, 2.4) -- the drive's median, with `WOT_B7_MIN_S` seconds at
+#: least. On every drive to 8/12: high 183-194 (the remap's nine all
+#: there), low 153-172, `53` and `54` 176-177 between; the edges are set
+#: in the gaps.
+WOT_B7_RPM = (3500.0, 5300.0)
+WOT_B7_AT = 4500.0
+WOT_B7_SLOPE = 2.5
+WOT_B7_MIN_S = 5
+MAF_LOW_BELOW = 174.0
+MAF_HIGH_FROM = 180.0
 SPEC = {m[0]: m for m in METRICS if m[0] != "--"}
 #: 014's rises put to each cylinder (`cylscan.misfires_014`), kept so that
 #: the share can be pooled over any span (`share014`), not compared.
@@ -658,11 +678,35 @@ def drive_part(path, frames):
             out[sc_key] = _mean([scat[c] for c in (1, 2, 3, 4)])
     rows = drivescan.pulls(data)
     out["pulls"] = len({r[0] for r in rows})
+    b7 = wot_b7(rows)
+    if b7 is not None:
+        out["wot_b7"] = b7
     if rows:
         ratio = drivescan.report_pulls([("x", rows)], out=io.StringIO())
         if ratio is not None:
             out["pull_ratio"] = ratio
     return out
+
+
+def wot_b7(rows):
+    """The drive's b7 at full throttle at `WOT_B7_AT` from
+    `drivescan.pulls()`'s seconds, or None with too few of them."""
+    sel = []
+    for _, rpm, kph, _, _, byte in rows:
+        gear = 1 + bisect.bisect_right(drivescan.GEAR_EDGES, kph)
+        if gear in (3, 4) and WOT_B7_RPM[0] <= rpm < WOT_B7_RPM[1]:
+            sel.append(byte - WOT_B7_SLOPE * (rpm - WOT_B7_AT) / 1000.0)
+    return statistics.median(sel) if len(sel) >= WOT_B7_MIN_S else None
+
+
+def maf_state(b7):
+    """'low', 'high' or 'between' for `wot_b7`; None for none."""
+    if b7 is None or b7 == "":
+        return None
+    b7 = float(b7)
+    if b7 < MAF_LOW_BELOW:
+        return "low"
+    return "high" if b7 >= MAF_HIGH_FROM else "between"
 
 
 def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None):
@@ -899,7 +943,11 @@ WORDS = {
            "title": "capture {cap} ({date}); before the last change: {before}; "
                     "days since that change: {days}",
            "shift": "shift: in drive-to-drive noise against the captures before "
-                    "the last change; {z} or more is a move"},
+                    "the last change; {z} or more is a move",
+           "maf": "the air mass meter's state: {state} (b7 at full throttle "
+                  "{b7} at 4,500 rpm; high 180 and above, low under 174)",
+           "low": "LOW", "high": "high", "between": "between",
+           "no_state": "not known -- no pull in 3rd or 4th"},
     "cs": {"below": "pod rozsahem", "above": "nad rozsahem",
            "inside": "v rozsahu", None: "nelze", "better": "lepší",
            "worse": "horší", "hit": "podle předpovědi", "miss": "PROTI předpovědi",
@@ -911,7 +959,11 @@ WORDS = {
            "title": "nahrávka {cap} ({date}); před poslední změnou: {before}; "
                     "dní od té změny: {days}",
            "shift": "posun: v šumu mezi jízdami proti nahrávkám před poslední "
-                    "změnou; od {z} je to pohyb"},
+                    "změnou; od {z} je to pohyb",
+           "maf": "stav měřáku vzduchu: {state} (b7 na plný plyn {b7} při "
+                  "4 500 ot.; vysoký od 180, nízký pod 174)",
+           "low": "NÍZKÝ", "high": "vysoký", "between": "mezi",
+           "no_state": "neznámý -- žádný tah ve 3. ani 4."},
 }
 
 
@@ -1004,6 +1056,10 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp=""):
                              before=", ".join(before) or "-",
                              days="-" if days is None else days), file=out)
     print(tx["shift"].format(z=Z_MOVED), file=out)
+    state = maf_state(row.get("wot_b7"))
+    print(tx["maf"].format(state=tx[state], b7=_fmtv(float(row["wot_b7"]), 0, lang))
+          if state else tx["maf"].split(" (")[0].format(state=tx["no_state"]),
+          file=out)
     print(f"  {h[0]:50} {h[1]:>8} {h[2]:>12} {h[3]:>6} {h[4]:>8} {h[5]:>16} "
           f"{h[6]:>9}  {h[7]}", file=out)
     if pred:

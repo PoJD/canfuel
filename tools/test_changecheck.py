@@ -13,6 +13,9 @@ What is held:
   shift, kept, and scored by hypothesis
 - the longest stop's phases, minutes 2-10 and 10-25
 - the slow swing is read in its band and nowhere else
+- the air mass meter's state: b7 at full throttle in 3rd and 4th brought
+  to 4,500 rpm, too few seconds no state, the edges in the gaps; `49`
+  reads low (H23's list), and `check` says the state
 - each capture finds its own VCDS logs and no other session's
 - on a real capture (`49`) the row carries what the other tools give:
   0x606's figures, 3's floor in its known range, the two 032 readings of
@@ -234,11 +237,58 @@ class RealCaptureTest(unittest.TestCase):
         self.assertTrue(0.0 < r["tank"] < 60.0)
         self.assertIsNotNone(r["grade_e"])
         self.assertIsNone(r.get("spark_gain"))      # no 003 in 49's logs
+        # open.md H23, *Not one night*: 49 among the low drives
+        self.assertEqual(cc.maf_state(r["wot_b7"]), "low")
 
     def test_until(self):
         short = cc.measure(self.path, logs=[], until=600.0)
         self.assertIsNone(short.get("idle_min"))     # the stop comes later
         self.assertIsNone(short.get("a032_idle_before"))
+
+
+class MeterStateTest(unittest.TestCase):
+
+    @staticmethod
+    def _second(rpm, b7, gear=3):
+        # km/h per 1,000 rpm in the middle of the gear's band
+        edges = (0.0,) + cc.drivescan.GEAR_EDGES + (40.0,)
+        kph = (edges[gear - 1] + edges[gear]) / 2.0
+        return (1, rpm, kph, 0.0, 0.0, b7)
+
+    def test_brought_to_one_speed(self):
+        at = self._second(cc.WOT_B7_AT, 170.0)
+        above = self._second(cc.WOT_B7_AT + 500.0, 170.0 + cc.WOT_B7_SLOPE / 2)
+        self.assertAlmostEqual(cc.wot_b7([at] * 3 + [above] * 3), 170.0)
+
+    def test_only_3rd_and_4th_in_the_band(self):
+        good = [self._second(4000.0, 190.0, gear) for gear in (3, 4)] * 3
+        bad = [self._second(4000.0, 150.0, 2), self._second(4000.0, 150.0, 5),
+               self._second(3000.0, 150.0), self._second(5500.0, 150.0)] * 3
+        self.assertGreater(cc.wot_b7(good + bad), 185.0)
+
+    def test_too_few_seconds(self):
+        rows = [self._second(4500.0, 190.0)] * (cc.WOT_B7_MIN_S - 1)
+        self.assertIsNone(cc.wot_b7(rows))
+        self.assertIsNone(cc.wot_b7([]))
+
+    def test_states(self):
+        self.assertEqual(cc.maf_state(160.0), "low")
+        self.assertEqual(cc.maf_state("172.4"), "low")
+        self.assertEqual(cc.maf_state(177.0), "between")
+        self.assertEqual(cc.maf_state(183.0), "high")
+        self.assertIsNone(cc.maf_state(None))
+        self.assertIsNone(cc.maf_state(""))
+
+    def test_check_says_it(self):
+        rows = _rows([60, 62, 58, 61])
+        rows[-1]["wot_b7"] = "158.0"
+        for lang, word in (("en", "LOW"), ("cs", "NÍZKÝ")):
+            out = io.StringIO()
+            cc.check(rows, "22", lang=lang, out=out)
+            self.assertIn(word, out.getvalue())
+        out = io.StringIO()
+        cc.check(rows, "21", out=out)
+        self.assertIn("not known", out.getvalue())
 
 
 class FigureTest(unittest.TestCase):
