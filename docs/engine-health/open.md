@@ -774,7 +774,23 @@ specification.
   0.03); on the stops of nine warm minutes and more alone **every low
   drive counted more than every high one** (seven against four: 2.7–11.2
   a minute against 1.0–1.9). The low drives had more high revs before
-  the stop (*Weighed*, H23), which stays the other reading.
+  the stop (*Weighed*, H23), which stays the other reading. **Per weak
+  stroke of 3's on the bus** (9/12, *the owner's question* "is the idle
+  the same and only 014 different?"; `captures.csv`, `42` out): the bus
+  itself reads the low drives somewhat rougher — 3's weak strokes 13.6
+  against 6.7 per 1,000, the dips 6.3 against 2.8 a minute, neither
+  apart (p 0.13, 0.09) — and **014 counts 0.82 on 3 for each of them
+  against 0.39, the two ranges touching only at 0.6** (0.59–1.34 against
+  0.15–0.60, p 0.003), while its count on the other three is the same
+  (0.42 a minute in both). So about half of the fourfold on 3 is the
+  ruler, half a rougher 3 the bus cannot prove — **the ruler as on
+  24/9** (`refuted.md` A11: a meter reading less air, a lower load, a
+  lower threshold; *reasoned*), with two reservations: 014's own load
+  is not lower on the low drives (it may be reckoned from the fuel,
+  which is the same; which load the threshold takes is not known), and
+  **the remap's drives, all high, counted 0.34–0.83 per weak stroke**,
+  like the low ones — either the remap moved the threshold or the
+  meter's state is not the whole of it.
 - **014 on 3's floor and in its swell** (18/11): since 10/11 on the floor
   about 0.5 rises a minute (0.03 % of combustions), in the swell about 8
   (0.5 %) — sixteen times the floor's rate. **How deep 3 must be for 014
@@ -3114,8 +3130,12 @@ they are the drives with the most full throttle (ρ −0.60 with its
 seconds) and the most high revs before the stop (−0.64). **Checked
 9/12** (the sixth research; S3): it holds with `42`'s zero on fresh
 adaptations left out, and on the long stops alone every low drive
-counted more than every high one. The ranking and the fit tables are
-not changed (*a lead; the owner's to weigh*).
+counted more than every high one. **Per weak stroke of 3's on the
+bus, 014 counts twice as many on the low drives** (S3, *Against the air
+mass meter's state*): half the difference is the detector's ruler, as
+on 24/9, not the engine — but the remap's high drives counted like the
+low ones. The ranking and the fit tables are not changed (*a lead; the
+owner's to weigh*).
 
 ## Naming the cylinder
 
