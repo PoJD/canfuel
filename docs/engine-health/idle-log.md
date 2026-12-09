@@ -3018,6 +3018,7 @@ tray**, a dried tide mark on the floor under them. **Part of Step 2's
 repair, not a symptom** (*the owner's decision*, 10/12). **The black box
 beside the ECU is not identified**: not a gearbox's control unit (0x488
 reads no automatic gearbox, `docs/firmware/can-decoding.md`), and it
-carries no label; left as it is (*the owner*, 10/12). Why it matters: the earth point by the ECU, in the
+carries no label; left as it is (*the owner*, 10/12). **The ECU's two
+connectors clean and dry inside** (*the owner*, 10/12). Why it matters: the earth point by the ECU, in the
 same bay, was found green with verdigris on 16/11 (`open.md` H22, *Water
 in the ECU's bay*).

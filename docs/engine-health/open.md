@@ -2595,7 +2595,8 @@ so a load would widen the gap and enrich more (*reasoned*).
 - **Water in the ECU's bay** (9–10/12 night, *owner*, the album 10/12
   00:30; `idle-log.md`): standing water round the ECU after the car
   stood outdoors, the looms and the ECU wet, leaves and dirt beside the
-  ECU's tray. **It gives the earth point by the ECU, in the same bay,
+  ECU's tray; **the ECU's two connectors clean and dry inside** (*owner*,
+  10/12), so the water reached the earth point, not the pins. **It gives the earth point by the ECU, in the same bay,
   a cause for the verdigris found on 16/11** (*reasoned*), and the
   ECU's two connectors a way to take water. **Not a symptom** (*the
   owner's decision*, 10/12): recorded with Step 2's repair

@@ -236,8 +236,8 @@ the day of another change; the switch sits on the lamps' side of the
 feed the ECU's fuses share with the lights (H22, 27/11), so it changes
 the lamps' voltage, not the ECU's, and **nothing is predicted for it**
 (*reasoned*). **Water in the ECU's bay** (9–10/12, `open.md` H22): the
-rings sit in it; the ECU's two connectors are looked at for water
-before they go back on. **Why after the belt**: one change at a time, so each captured drive
+rings sit in it; the ECU's two connectors were found clean and dry
+inside (*the owner*, 10/12). **Why after the belt**: one change at a time, so each captured drive
 reads one of them; the belt came first (8/12), then three captured
 drives with nothing changed (above); the earth is the owner's own
 work, and the next he means to do (*the owner*, 8/12 evening). **Why ratchet-crimped**: a crimp seals the copper against the

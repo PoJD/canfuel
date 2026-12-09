@@ -73,7 +73,8 @@ unchanged since):
 
 **Water in the ECU's bay** (9–10/12 night, *owner*; `open.md` H22):
 standing water round the ECU and its looms after the car stood
-outdoors. **It touches M2 and M3 alike** — a damp contact on the ECU's
+outdoors; the ECU's connectors clean and dry inside (10/12). **It
+touches M2 and M3 alike** — a damp contact on the ECU's
 earth or connectors is the varying offset M2 names and M3's kind of
 loss, and it would come and go with the rain, **a cause that can swing
 from day to day**, which the steady forms of M2–M6 cannot (*reasoned*).
