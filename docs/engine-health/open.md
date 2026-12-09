@@ -173,12 +173,13 @@ the lights and heaters (26/9: 12.72). **Before that, the earth point C
 in the engine bay renewed** (4/12): 004's gap to the battery as before,
 032's idle cell back in its band on the third drive (7/12).
 
-**Next** (`plan.md`; *the owner*: only confirmed steps): **`first2`
-and `first3`**, captured drives with nothing changed and a few pulls,
-VCDS 014 003 004 and 014 003 020 (the ECU's supply, the meter's
-temperature and the knock at a pull, against the meter's state); then
-**Step 2, the earth point by the ECU renewed**, read by a captured
-drive; **Step 3, the decarbonisation (6s)** on a warm day; **Step 4,
+**Under way** (9–10/12 night, *the owner*): **Step 2, the earth point
+by the ECU renewed**, ahead of `first2` and `first3`; the same evening
+**the light switch renewed** and **water found in the ECU's bay**
+(H22, *Water in the ECU's bay*). **Next** (`plan.md`; *the owner*: only
+confirmed steps): **Step 2's captured drive**; where `first2` and
+`first3` (VCDS 014 003 004 and 014 003 020, a few pulls) go now is the
+owner's to say; **Step 3, the decarbonisation (6s)** on a warm day; **Step 4,
 the meter's plug measured from behind**, no date. The routine and
 every test kept for later: *The plan, the routine, and what is kept
 for later*, at the end of this file.
@@ -2591,6 +2592,16 @@ so a load would widen the gap and enrich more (*reasoned*).
   is *not known* (the manual and the flash images not read for it);
   the gap at the injectors themselves never measured; H7's pressure
   and H11's probes (`refuted.md` C32 since 1/12) explain S19 as well.
+- **Water in the ECU's bay** (9–10/12 night, *owner*, the album 10/12
+  00:30; `idle-log.md`): standing water round the ECU after the car
+  stood outdoors, the looms and the ECU wet, leaves and dirt beside the
+  ECU's tray. **It gives the earth point by the ECU, in the same bay,
+  a cause for the verdigris found on 16/11** (*reasoned*), and the
+  ECU's two connectors a way to take water. **Not a symptom**: whether
+  it becomes one, or evidence of its own, is asked of the owner
+  (this file's rule). What it would cost the idle is not known: a damp
+  contact on the ECU's supply or earth is H22's kind of loss, and it
+  would come and go with the weather (*reasoned*).
 - **The bus cannot show it** (9/12, the sixth research; *measured*,
   every 2-s window of steady running on `19`–`65`): the fuel counter
   (0x480) follows the injection time (0x288 b6) in proportion, with no

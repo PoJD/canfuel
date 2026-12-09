@@ -2990,3 +2990,28 @@ change*) and `open.md` H8.
 
 Read in `open.md` S1, S3, H8, H23 and *Naming the cylinder* (the
 names held through the stop), and `lambda-adaptation.md`.
+
+## 9–10 December 2026 night — the light switch renewed; water found in the ECU's bay
+
+- **Repairs:** **the light switch renewed** (the Herth+Buss of 9/2026,
+  whose contacts were cleaned on 6/12; the new one's make not
+  recorded); **the window sealant in the corner of the ECU's bay
+  opened again**, so that the moisture can get out (*the owner*;
+  `vehicle-history.md`).
+- **Tests:** the ECU's bay under the dashboard's top looked at, the ECU
+  out for Step 2, the car having stood outdoors (the album 10/12
+  00:30, five frames).
+- **Changes after:**
+  - *not known:* everything; Step 2's rings follow the same night, and
+    its captured drive reads both (`plan.md`).
+
+**As found** (*the owner*; the album): **water round the ECU and on the
+bay's floor, the Tesa-wrapped looms and the ECU wet** — the looms not
+right up to the ECU, further along; drops on the black plastic box
+beside the ECU; **leaves, twigs and dirt in the frame beside the ECU's
+tray**, a dried tide mark on the floor under them. **The black box
+beside the ECU is not identified**: not a gearbox's control unit (0x488
+reads no automatic gearbox, `docs/firmware/can-decoding.md`); its label's
+VW number names it. Why it matters: the earth point by the ECU, in the
+same bay, was found green with verdigris on 16/11 (`open.md` H22, *Water
+in the ECU's bay*).

@@ -43,12 +43,14 @@ car*), the MFD out, VCDS `--groups` as step 2 names them (`first1`
 had 014 001 003), the session named
 `first1`, `first2`, `first3` in turn, the fixture the next
 free `NN_firstK_z1.txt`; the oil at 90 °C and the stop's ten minutes
-called. Done: `first1`, 8/12 23:02–00:02 (`65`), by the protocol;
-`first2` next.
+called. Done: `first1`, 8/12 23:02–00:02 (`65`), by the protocol.
+**Step 2 was taken ahead of `first2` and `first3`** (*the owner*,
+9–10/12 night); where they go now is his to say.
 
 ## Step 2 — the earth point by the ECU renewed
 
-After the three captured drives, never on the day of another change. The dashboard's top off; the battery stays connected for the
+**Under way, 9–10/12 night** (*the owner*), after `first1`; the light
+switch renewed the same evening. The dashboard's top off; the battery stays connected for the
 readings.
 
 1. **Before**, warm, every consumer on, the engine running; the
@@ -226,7 +228,13 @@ opening delay and runs rich at idle (*reasoned*), the sign of 032's idle
 cell. The supply's branch at the fuse panel (8af) stays for later
 (`open.md`, *The plan, the routine, and what is kept for later*).
 
-**Why after the belt**: one change at a time, so each captured drive
+**The light switch the same evening** (9/12): the plan kept Step 2 off
+the day of another change; the switch sits on the lamps' side of the
+feed the ECU's fuses share with the lights (H22, 27/11), so it changes
+the lamps' voltage, not the ECU's, and **nothing is predicted for it**
+(*reasoned*). **Water in the ECU's bay** (9–10/12, `open.md` H22): the
+rings sit in it; the ECU's two connectors are looked at for water
+before they go back on. **Why after the belt**: one change at a time, so each captured drive
 reads one of them; the belt came first (8/12), then three captured
 drives with nothing changed (above); the earth is the owner's own
 work, and the next he means to do (*the owner*, 8/12 evening). **Why ratchet-crimped**: a crimp seals the copper against the

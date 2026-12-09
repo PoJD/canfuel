@@ -70,6 +70,16 @@ unchanged since):
    on, against it; 004's gap to the battery the same after the earth
    point C (5/12, 7/12). The bus cannot show the ECU's dead-time
    allowance (`open.md` H22, 9/12).
+
+**Water in the ECU's bay** (9–10/12 night, *owner*; `open.md` H22):
+standing water round the ECU and its looms after the car stood
+outdoors. **It touches M2 and M3 alike** — a damp contact on the ECU's
+earth or connectors is the varying offset M2 names and M3's kind of
+loss, and it would come and go with the rain, **a cause that can swing
+from day to day**, which the steady forms of M2–M6 cannot (*reasoned*).
+Not set against the readings yet: whether the cell follows the days
+the car stood out in rain needs the rain beside T2 (`weather.csv` holds temperatures only).
+The ranking stands until it is read with the owner.
 4. **M4 the front probe read rich by cylinder 3's imbalance**
    (hydrogen; H11's form that `refuted.md` C32 does not refute) — a
    point or two, steady; the new rear probe (1/12) moved neither cell.
@@ -101,7 +111,10 @@ the end: **back to −4 to −9** says the garage's reset; **above the band
 at the end of all three** reopens the causes with the owner, **M3
 first** (the new alternator charges 13.56 V where the old one gave
 12.72: a smaller dead-time error at a higher voltage, *reasoned*), the
-earth point C second. Then Step 2's earth by the ECU (M2, M3), **the
+earth point C second. **Step 2's earth by the ECU (M2, M3) was taken
+ahead of them, 9–10/12 night** (*the owner*), with the water found in
+its bay; its captured drive and the three drives after it read the
+cell. Then **the
 breather test** (`open.md`, *Kept for later*, 8ag; *Tests*, T1) and
 8u's gauge for M5 by opportunity.
 
@@ -625,6 +638,8 @@ step (S25, closed 8/12 in `refuted.md` D16; `open.md` H22).
 **O2 and O3**: the gap is largest with the lights on, and 25/11's −1.6
 was learnt at night with the lights on, the least negative reading of
 all.
+**Water in the ECU's bay** (9–10/12, above, *Where it stands*): the earth
+point by the ECU and both of its connectors stood in it.
 **Tests:** `open.md`, *Kept for later*, 8af, and the cell after the fuse holder and cables
 are renewed (H22's own tests). **The earth point C** (4/12; `plan.md`):
 **004 read 5/12 — as far under the battery as on 27/11**, so the earth
