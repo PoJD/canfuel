@@ -24,11 +24,12 @@ The plan as it stood before that, every item with its full steps:
 The MFD stays out; three ordinary drives on three different days, each
 a laptop session:
 1. 032 and 055 for 20 s and the fault memory, cold, before the start.
-2. The USBtin capture from before the ignition, **VCDS 014 001 003
-   throughout**.
-3. The drive as the day needs it, the oil to 90 °C; **a warm stop of
-   at least 10 minutes** in the everyday state (a petrol station if the
-   traffic gives none).
+2. The USBtin capture from before the ignition, VCDS throughout:
+   **`first2` 014 003 004, `first3` 014 003 020**.
+3. The drive as the day needs it, the oil to 90 °C, **with a few
+   full-throttle pulls in 3rd or 4th** where it is safe; **a warm stop
+   of at least 10 minutes** in the everyday state (a petrol station if
+   the traffic gives none).
 4. **One of the three by the protocol** (below): the pulls and the
    25-minute warm stop.
 5. 032 and 055 for 20 s and the fault memory at the end ("konec").
@@ -38,7 +39,8 @@ date and the kind of drive with each.
 
 **On the laptop, "jedeme plán" starts the next of them** (*the owner*,
 8/12): the laptop session as `CLAUDE.md` gives it (*Sessions at the
-car*), the MFD out, VCDS `--groups 014 001 003`, the session named
+car*), the MFD out, VCDS `--groups` as step 2 names them (`first1`
+had 014 001 003), the session named
 `first1`, `first2`, `first3` in turn (the first: 8/12 late evening,
 after the throttle body's plug, *After a change*), the fixture the next
 free `NN_firstK_z1.txt`; the oil at 90 °C and the stop's ten minutes
@@ -202,6 +204,22 @@ could not settle.
   maxima follow*).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
+- **The groups of `first2` and `first3`** (*the owner*, 9/12; `open.md`
+  H23, *Not the ECU's earth either*, and S4, *Against the meter's two
+  states*): VCDS logs three groups at once, so 001 gives way — to 004
+  on one drive and to 020 on the other — and the pulls carry 003's air
+  beside **the ECU's supply as it reads it** (004: does the supply or
+  the ECU's earth sag at a pull, and alike in the meter's two states;
+  15/11's one log at full load held 13.37–13.51 V at 2,300–3,000 rpm)
+  and beside **the knock retard** (020: does the low state retard more
+  above 5,300 rpm; none logged since 2/12). Read against the drive's
+  own state, from b7 at full throttle; 020 by speed band as S4's
+  table. **Nothing is predicted** — nothing is changed, and the state
+  switches by itself. 004 sees the ECU's supply against its own earth,
+  not the meter's +12 V or its contacts. What the two drives lose:
+  001's lambda controller (`changecheck.py`'s `lambda` and `lambda_sd`
+  blank for them). The pulls are asked of these two drives so that the
+  groups have something to read.
 
 ## Step 2 — why, and how it is read
 

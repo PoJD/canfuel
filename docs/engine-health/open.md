@@ -214,7 +214,9 @@ about −25 %), then calm (S1).
 8/12 evening: the MFD stays out; 032's idle cell not back in its band
 since the earth point C and the garage, and the idle watched more
 closely with the belt settled) — **`first1` driven 8/12 late evening
-(`65`), `first2` and `first3` to come**; then **Step 2, the earth point by the
+(`65`), `first2` and `first3` to come**, with a few pulls each and
+VCDS 014 003 004 on `first2`, 014 003 020 on `first3` (*the owner*,
+9/12: the ECU's supply and the knock at a pull, H23, S4); then **Step 2, the earth point by the
 ECU renewed** (new crimped rings, read under current before and after),
 then a captured drive; **Step 3, the decarbonisation (6s)**, on a warm
 day, no date (*the owner*, 8/12 evening, sceptical after every cleaner
@@ -966,7 +968,8 @@ retard):
   advance (003 at full throttle 1–2.5° more on the low drives, H23), so
   more for the knock control to take back. **No 020 since 2/12**:
   `63`–`65`, all three low, logged 014 001 003 by the protocol, so
-  whether the low state knocks more is not read. On 26/11 4 reached 15.0 °CA, VW's limit, on
+  whether the low state knocks more is not read; `first3` logs 014 003
+  020 with its pulls (*the owner*, 9/12; `plan.md`, *First*). On 26/11 4 reached 15.0 °CA, VW's limit, on
   tip-ins on the motorway right after the pulls.
 - **2 is the strongest cylinder at a warm idle**, which makes its retard
   at the limiter odd (*the owner*) — but **not odd for knock** (*general*):
@@ -3180,7 +3183,8 @@ lifts the meter and the ECU's reference together, and it cancels in the
 reading. It would show instead in 004, which the ECU reads against its
 own earth (H22), and the more at a pull's current — so 004 logged at a
 pull sees the ECU's earth and the supply as a whole, not the meter's
-own +12 V or its contacts. What does read low by more at more flow is
+own +12 V or its contacts; `first2` logs 014 003 004 with its pulls
+(*the owner*, 9/12; `plan.md`, *First*). What does read low by more at more flow is
 anything that takes a fixed part of the signal's voltage — a leak to
 earth inside the plug, the film — because the meter's curve is flatter
 at the top (*general*; the meter's curve is not in the repository), so

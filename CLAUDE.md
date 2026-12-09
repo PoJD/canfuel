@@ -556,8 +556,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   stop `IdleHealth` and `Misfires`, which the MFD would have shown (*the
   maintainer*, 12/11); **he runs `oilwatch.py`** in a
   second terminal on the same file; **you run `tools/vcds_log.py`**
-  (`--groups 014 001 003 --out "C:/Users/Luboš/Downloads/<name> 14-1-3
-  YY-MM-DD.CSV"`, in the background). One run does the session: fault memory
+  (`--groups 014 001 003`, or the groups `plan.md` Part 1 names for
+  the drive, `--out "C:/Users/Luboš/Downloads/<name> 14-1-3
+  YY-MM-DD.CSV"` with the groups in the name, in the background). One run does the session: fault memory
   before, the log (reconnecting into `-2`, `-3` … when the ECU drops), fault
   memory after, then closes VCDS. He clicks nothing. **On a drive after a
   change the session follows `plan.md`'s protocol** (*The protocol after
