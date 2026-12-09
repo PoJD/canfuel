@@ -87,7 +87,8 @@ captured drive. The cleaner's own label wins on amounts and times.
 
 ## Step 4 — the air mass meter's plug measured from behind
 
-No date (*the owner*, 8/12 evening: kept, moved back); after Step 3, any
+No date (*the owner*, 8/12 evening: kept, moved back; kept there 9/12
+after the full-throttle reading); after Step 3, any
 day; nothing on the car is changed. The plug's rear cover off, the plug left on the meter;
 **every probe from behind, along the wire, never between two pins**;
 the scope's earth clip and the multimeter's black lead **only on the
@@ -195,7 +196,10 @@ could not settle.
   stroke-to-stroke coupling −0.27, back in their ranges — not repeated.
   **Unpredicted on `first1`, watched**: 4's level at the warm stop
   +8.2 %, above every capture since 24/9; 014's load 33.5 %, the
-  highest (flagged to the owner, `open.md` S3).
+  highest — part of S3, not a symptom of its own (*the owner*, 9/12;
+  `open.md` S3). **The full-throttle air read again over every pull,
+  9/12**: the reading low, not the air (`open.md` H23, *What the
+  maxima follow*).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
 
@@ -265,8 +269,13 @@ at 8ae), so its pins can be reached from behind with the meter running.
 **Why**: H23 and `lambda-adaptation.md` M2 claim a contact on the
 meter's earth (contact 3, which carries the heater's current as well
 as the signal's reference) that lifts the signal, more with more air;
-five captures of twenty-five read 10–15 % less at full throttle with
-the same acceleration (H23, *Not one night*); and the idle has been
+eight of the sixteen drives on the original map read 13–17 % *low* at
+full throttle with the same acceleration — the reading low, not the
+air (H23, *What the maxima follow*, 9/12), which an earth lifting the
+signal would not do; the step as written reads the earth and the pins
+at rest and in neutral, so a supply that sags only at a pull's flow
+would pass it unseen (*reasoned*; kept as it is, *the owner*, 9/12);
+and the idle has been
 worse on the display since 8ah and 8ae (S1, *3's swells more frequent
 since 8ae*), while 003's warm idle air (3.07 g/s), 032's idle cell and
 b6 did not move — so a fault there would be faster than VCDS and b6

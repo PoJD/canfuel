@@ -26,7 +26,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 8 December 2026
+## Where it stands — 9 December 2026
 
 **What is seen** (*The readings*, *What the data say*): the idle cell
 **−0.8 to −14.8 %, median −6.3 % (to 7/12), at every end-of-drive
@@ -238,7 +238,10 @@ on 17/11 to `60` — O9's lower level, after 3.16–3.26 on `61`, `62` and
 `open.md` H23, *Not one night*), while on the five low drives before
 it the idle cell sat in its band (−4.7 to −7.8) — so the large-flow
 reading does not by itself put the cell near zero (M2, *Off idle*).
-No ranking change.
+No ranking change. **Read again 9/12** over every pull since 24/9: the
+low state is the meter's reading low (13–17 % at full throttle, about
+4 % at idle), not less air, and not what M2's poor earth would do (it
+reads high) — M2, *Off idle*. No ranking change.
 
 **Next**: 032 at the end of every drive goes on, **each reading set
 beside the drive before it** (cold starts that day, minutes of oil
@@ -728,8 +731,10 @@ cell back in its band, so not the meter's earth if it runs there.
 twenty-five*; *measured*): on five captures of twenty-five with pulls
 the ECU's b7, its injection byte and the fuel a stroke from the counter
 at full throttle read 10–15 % low and recovered through the drive, the
-acceleration the same — the meter reading less at a large flow, which
-the heater-current form of M2 predicts; **the part-load cell was the
+acceleration the same — the meter reading less at a large flow;
+*until 9/12 this said that the heater-current form of M2 predicts it —
+it does not: a poor earth lifts the signal and reads high (above), so
+the low states are not the earth's*; **the part-load cell was the
 same on those drives (6.3–8.6) and so was the idle cell**, so whatever
 moves the large-flow reading leaves the cells alone. Neither for nor
 against M2's idle form; no ranking change. **Since the garage, 8/12**
@@ -737,6 +742,16 @@ against M2's idle form; no ranking change. **Since the garage, 8/12**
 (157); on `63` it began normal (183–191 on the first seven pulls, oil
 90–96 °C) and fell to 151–167 within the drive — the other way from `60`'s
 recovery; the idle cell −0.8 to −2.3 on them, after a probable reset.
+**Read again over every pull, 9/12** (`open.md` H23, *What the maxima
+follow*; *measured*): two states — all nine drives on the remap high,
+eight of sixteen on the original map 13–17 % low at full throttle and
+about 4 % low at idle (003's 3.05–3.10 g/s, O9's lower level), the
+acceleration not weaker, the fuel down only 8 % — **the reading low,
+not the air**; nothing in the weather, the hour or the temperatures
+goes with it. The cells were the same in both states (the part-load
+cell +3.9 to +8.6 low, +3.1 to +7.8 high), so the large-flow state
+does not move them; the earth form of M2 would read high, not low.
+Neither for nor against M2's idle form; no ranking change.
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 

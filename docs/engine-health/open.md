@@ -39,7 +39,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 8 December 2026
+## Where it stands — 9 December 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -165,9 +165,10 @@ minutes, a ten-minute floor, one five-minute swell to −20 %, three
 minutes nearly level (S1); **4 at +8 % over the stop, above every
 capture since 24/9**, one drive: watched; 014 91 % on 3, 3.2 a minute,
 the bus's estimate 3.8 in the same minutes (S3); **014's load 33.5 %,
-the highest at a warm idle — flagged to the owner** (S3); **full
-throttle low for the third drive running since the garage** (H23, *Not
-one night*); 032 −1.6 / +6.3 cold, −2.3 / +4.7 on the way home
+the highest at a warm idle — part of S3, the owner's decision
+9/12** (S3); **full throttle low for the third drive running since the
+garage** (H23, *Not one night*; read again 9/12, *What the maxima
+follow*: the reading low, not the air); 032 −1.6 / +6.3 cold, −2.3 / +4.7 on the way home
 (`lambda-adaptation.md`); the fault memory empty. **Before it, Step 1 at a garage, 8/12** (`idle-log.md`): the timing belt, its tensioner and idler, the water pump, the ribbed belt and a new alternator; the timing right. **Its captured drive the same afternoon** (`63`–`64`; `changecheck.py check 63`): **the common part 2.96 rpm rms, unmoved; the grade 50, inside** (H0's prediction met, H24's not shown); the air at full throttle lower (442 mg), against H24 but in the figure's own noise; 3's floor −8.5 %, 014 95 % on 3 — 3's part as before; **the warm stop the calmest start on record** (minutes 2–10 45, the lowest of 21) after eighteen pulls, **then 3 in one swell from the 10th to the 25th minute**, −17 to −20 % (S1); 032 −1.6 / +1.6 cold at the start, −0.8 / +4.7 at the end of the stop, −1.6 / +6.3 home (`lambda-adaptation.md`); **the charging 13.56 V with the lights and heaters (26/9: 12.72), 12.78 V and 004 11.8–12.4 with everything on** — the ECU's supply under full load where it was (S25); the fault memory empty. **Before it, the earth point C in the engine bay renewed** (4/12,
 the owner's own; `idle-log.md`): two thin brown wires' crimps
 corroded through, cut back to bright copper on new rings; the battery
@@ -852,9 +853,9 @@ specification.
   the intake air's temperature or a learnt factor). **Why it matters to
   S3**: the detector's threshold rises with load (*What it counts*,
   above; the weight 13 from about 34 %), so the same weak stroke counts
-  less often at 33 % than at 24 % (*reasoned*). **Flagged to the owner,
-  8/12 night**: a new symptom, a part of S3, or nothing — his
-  decision. A count of 12 is a real, nearly
+  less often at 33 % than at 24 % (*reasoned*). **Part of S3, not a
+  symptom of its own** (*the owner's decision*, 9/12; flagged 8/12
+  night). A count of 12 is a real, nearly
   whole misfire of one cylinder; **S3 closes when cylinder 3 stops
   misfiring**.
 - **014 on 3's floor and in its swell** (18/11): since 10/11 on the floor
@@ -2962,9 +2963,7 @@ fuel**: the fuel the ECU injected a stroke at full throttle 50–52 µl at
 (−3 °C); the torque the acceleration needs over b7's 1.28, above
 0.81–1.18 — the acceleration not weaker (`drivescan.py --pulls`). So
 the meter's reading at a large flow fell while what the ECU did with the
-air did not, which a contact's resistance in the heater's current would
-do (*reasoned*: the heater draws most at a large flow, and a drop on
-contact 3, its earth, offsets the signal most there), and whether the
+air did not, and whether the
 old reading or the new is the true air is not known: the fuel at full
 throttle did not follow either way, which says the ECU does not fuel
 full throttle on the meter's figure alone — how it does is not known
@@ -3008,9 +3007,11 @@ the under-reading is at a large flow); no rank correlation of the pull
 ratio with any idle figure (|ρ| ≤ 0.18 on twenty-one). **Not more
 knock** (S4): 020 at full load on cylinder 4 1.9 °CA mean on `49` and
 1.1–1.7 on `55`, against 0.0–2.3 on the normal drives with 020.
-What makes the five is not known; it fits the contact this hypothesis
-is about, reading worst where the heater draws most (above), and a
-contact that warms or dries through a drive.
+What makes the five is not known. *(Until 9/12 these two passages read
+the low figure as a drop on the meter's earth in the heater's current;
+a drop there lifts the signal — it reads high, as 8ae's prediction
+above has it — so the low states are not the earth's: *What the maxima
+follow*, below.)*
 
 **Every drive since the garage, 8/12** (`63`, `64`, `65`; *measured*,
 `changecheck.py` and the same scan; watched on Step 1's drive as one
@@ -3030,9 +3031,86 @@ after a probable reset, where the five had kept it in its band
 (3.06 g/s). What the garage did near the meter — the air box, the
 intake hose, the meter's plug moved for the belt — is not recorded
 (*reasoned*: a timing-belt job on this engine moves things round the
-meter; asked of the owner 8/12 night). Read again on `first2` and `first3`; **Step 4
-(the plug measured from behind) is what would test it** — its date is
-the owner's.
+meter). **The owner does not know, and guesses not** (9/12); five of
+the eight low drives came before the garage (below), so nothing it did
+is needed to explain them. Read again on `first2` and `first3`; **Step
+4 (the plug measured from behind) is what would test it** — kept where
+it is in the plan, after Step 3 (*the owner*, 9/12). **The owner feels
+no loss** (9/12): "the car pulls exactly the same in the revs", and no
+10–20 % of power gone.
+
+**What the maxima follow, and which reading is right** (9/12, *the
+owner's question*: why the full-throttle maxima move, what with, and
+whether the lower one must be wrong or is nearer what it should be;
+*measured*, an ad-hoc scan: every full-throttle second of the 27
+captures with pulls, 3rd and 4th at 3,500–5,300 rpm, b7 brought to
+4,500 rpm at 2.5 bits a 1,000 rpm, the torque the acceleration needs as
+`drivescan.py --pulls` reckons it, the fuel a stroke off 0x480, the
+hour's weather at Ruzyně from Open-Meteo's archive):
+
+- **Two states, not a drift.** On the remap (to 3/11) **all nine
+  drives high**, b7 185–194 at 4,500 rpm. On the original map, six
+  high (183–194: `42`, `46`, `51`, `58`, `61`, `62`), **eight low
+  (153–172: `43`, `49`, `55`, `56`, `60`, `63`, `64`, `65`)**, two
+  between (`53`, `54`, 176–177). The map's five tables cannot move the
+  meter's reading (`refuted.md` C33: no MAF curve among them), so the
+  date is read as the season or anything since November, not the map
+  (*reasoned*).
+- **Nothing measured goes with it**: not the outside temperature
+  (−5.0 to +9.2 °C at the hour), the pressure (956–989 hPa), the air's
+  density (1.18–1.29 kg/m³) or its humidity (68–97 %); not the hour,
+  the oil at the pulls (86–107 °C), the minutes since the start, the
+  tank or 032. **It switches within a day** in the same weather — 3/11
+  `42` high, `43` low; 12/11 `49` low, `50` high; 1/12 `56` low, `58`
+  high; **2/12 at −5 °C and 989 hPa `60` low at 03:30, `61` and `62`
+  high at 09:00–10:00** — **and drifts within a drive over minutes,
+  either way**: `63` 188 → 153 in six minutes, `60` 150 → 172 and
+  `43` 165 → 184 in five to seven.
+- **The idle reading switches with it**: 003's warm-idle air 3.05–3.10
+  g/s on all six low drives with 003, 3.14–3.38 on seven of the nine
+  high ones (`31` and `40` 3.08–3.10) — about 4 % low at idle, 13–17 % at full throttle: an
+  error that grows with the flow.
+- **The engine's torque does not follow it.** Within drives the torque
+  the acceleration needs moves 0.33 Nm per bit of b7 where b7 claims
+  1.06 (r 0.14, 716 seconds); between drives −0.3 (r −0.32, 25
+  drives); on the original map the low drives need 5 % more than the
+  high ones, not 13 % less. **`60` against `61`–`62`**, hours apart in
+  the same air: 161 Nm against 174 and 158, at b7 153
+  against 194 and 193.
+- **The fuel follows it about half-way**: on the original map the low
+  drives 49.3 µl a stroke against 53.8 (−8 %) at b7 −13 %. The counter
+  agrees with the pump to 0.6 % over a tank (`docs/firmware/
+  fuel-check.md`), and it shows **the remap's leaner top**: the
+  original map's high drives 7 % more fuel than the remap's at the
+  same b7, where C33 has the remap taking 3–7 % away — so the method
+  reads a few per cent.
+- **By the ECU's own figures the low reading is impossible.** 003's
+  air against the counter's fuel (0.745 kg/l, stoichiometric 14.6):
+  λ 0.83–0.97 and a filling of 81–88 % of the cylinder's outside air
+  on the high drives — what a two-valve engine at full load does — but
+  **λ 0.73–0.87 and 64–73 %** on the low ones, a fifth of the engine's
+  breath gone that the acceleration does not show.
+
+**So the lower figure is the wrong one** (*measured* as above; the
+rated 170 Nm and 85 kW set b7's scale at 185–191 on `19`, and the road
+confirmed it at 0.95, `docs/firmware/frames.md`, *The scale*): the
+engine takes the same air in both states, and the reading of it is
+13–17 % low at full throttle in the low one. **What it costs**: the
+fuel follows half-way, so full throttle in the low state runs about
+8 % leaner — λ about 0.95 instead of 0.87 at the high drives' air, as
+lean as the remap ran its top for eight years (*reasoned* from the
+above); no loss of pull, as the owner feels; 020 shows no more knock
+(*Not one night*). **What switches it is not known.** Not the
+meter's earth as this hypothesis has it: a drop on contact 3 in the
+heater's current lifts the signal, so it would read *high*, more at
+more flow (8ae's prediction, above). A reading low by more at more
+flow, in two states with drifts between, fits the meter's supply or
+reference sagging under the heater's current, the film itself, or
+the signal's path (*reasoned*, none measured). **Step 4 as written**
+reads the earth's drop and the pins at rest and at 3,000 rpm in
+neutral, about a tenth of a pull's flow, so a supply that sags only at
+a large flow would pass it unseen (*reasoned*); kept as it is (*the
+owner*, 9/12).
 
 ## Naming the cylinder
 
@@ -3993,7 +4071,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` Step 2: the earth point by the ECU renewed, read on 032's idle cell over three drives; the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the air mass meter's connector | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. **8ah (1/12)**: b7 and b6 follow the meter, but a third too little air drowned the governor's form in a lean misfire on all four, so it is read neither way; a contact's few per cent is the lambda loop's to take out. **8ae (2/12, `60`)**: the renewed plug moved neither the idle (as predicted) nor the idle's air or 032 (not shown); 003 at full throttle a fifth lower than to 17/11, half of it already on 24–25/11, while the fuel and the acceleration at full throttle did not move, and **back at about 520 mg on the second drive** (`61`): `60`'s night's (H23, *8ae read*). Added last, *at the owner's request*, 28/11 | 032 over the days after 8ae (003 at full throttle back at about 520 mg on `61`) (the 2018 meter thrown away, *owner*, 28/11; 8ah done 1/12, 8ae 2/12) |
+| A8 | **H23** the air mass meter's connector | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved); the meter's reading 4–6 % lower since 8y cleaned the plug and the earth (`lambda-adaptation.md` O9). Against: no flicker or drift on the bus, the same injection for all four, nothing in b7 or the hunt since 8y; it cannot make 3 or the common part's scatter. **8ah (1/12)**: b7 and b6 follow the meter, but a third too little air drowned the governor's form in a lean misfire on all four, so it is read neither way; a contact's few per cent is the lambda loop's to take out. **8ae (2/12, `60`)**: the renewed plug moved neither the idle (as predicted) nor the idle's air or 032 (not shown); 003 at full throttle a fifth lower than to 17/11, half of it already on 24–25/11, while the fuel and the acceleration at full throttle did not move, and **back at about 520 mg on the second drive** (`61`). **Two states since 3/11** (9/12): eight of sixteen drives read 13–17 % low at full throttle, switching within a day and drifting within a drive, while the acceleration does not weaken — the reading is low, not the air; the fuel follows half-way (H23, *What the maxima follow*). Added last, *at the owner's request*, 28/11 | **Step 4**, the plug measured from behind (kept after Step 3, *the owner*, 9/12); 032 at the end of drives (the 2018 meter thrown away, *owner*, 28/11; 8ah done 1/12, 8ae 2/12) |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.
