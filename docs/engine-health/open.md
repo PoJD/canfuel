@@ -3205,6 +3205,34 @@ Ross-Tech, VW, Bosch; searched in English, German and Czech):
   remap's drives after the putty and the new filter (`37`, `40`) and
   `42` read high, so neither started it at once.
 
+**The ECU's own software?** (9/12, *the owner's question*: is it in the
+ECU after all; *reasoned* from the figures above, nothing new measured):
+- **For**: the low state only on the original map (none of nine drives
+  on the remap, eight of sixteen since); **inside the ECU the low
+  reading reaches the advance and b7 in full but the fuel only half at
+  full throttle** (−8 % at b7 −13 %) **and not at all at idle** (the
+  same 11.4 µl, the loop's mean and 032 alike, *The idle in the two
+  states*) — a meter whose voltage reads low would cut the base fuel
+  by its whole share, at full throttle in open loop with nothing to put
+  it back (*general*: Motronic reckons the injection from the air a
+  stroke); and a correction in software, a factor of rpm and load such
+  as a pulsation correction, would give a per-cent error growing with
+  flow, which no plain loss on the wire does (*What the literature
+  says*; M5.9.2's functions are not known here).
+- **Against**: both flashes carry the same code and identification, 205
+  bytes in five tables of the high-load corner and no meter curve among
+  them (`refuted.md` C33), so a function that switches would sit in
+  both and the remap's tables would have to hide it; it drifts over
+  minutes within a drive, as a physical change does (a learnt value
+  could too); no fault code and no reset goes with it (above).
+- **What would decide it**: **the meter's voltage beside 003 at a warm
+  idle, standing, in each state** — Step 4's point 3 (the signal against
+  003) done on two days, the state read off 003 itself (3.05–3.10 g/s
+  low, 3.16–3.38 high) and the drive's pulls: the voltage about 20 mV
+  lower with 003 is the meter, the same voltage with 003 lower is the
+  ECU. Standing, so no lead into the cabin. Not planned (*the owner*,
+  9/12: no real effect).
+
 **The idle in the two states** (9/12, *the owner's question*: is there
 any link with the idle — 014, the common part, any property of 3's
 swell? *measured*, `changecheck.py`'s figures of the sixteen drives on
