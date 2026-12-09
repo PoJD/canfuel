@@ -188,9 +188,11 @@ nothing is predicted.**
   as it reads it (does the supply or the ECU's earth sag at a pull, and
   alike in the meter's two states; `open.md` H23, *Not the ECU's
   earth either*) and **G42, the air's temperature at the meter** (the
-  same in both states leaves the meter's reading at fault; markedly
-  warmer air at the low state's pulls points at the intake; `open.md`
-  H23, *The intake's temperature*). **020 at each pull**: does the low
+  same in both states, as expected — the air box draws from the front
+  by the driver's headlight, nothing from the exhaust manifold, *the
+  owner*, 9/12 — leaves the meter's reading at fault; markedly warmer
+  air at the low state's pulls would reopen the intake; `open.md` H23,
+  *The intake's temperature*). **020 at each pull**: does the low
   state retard more above 5,300 rpm (`open.md` S4, *Against the meter's
   two states*; none logged since 2/12). Each read against the drive's
   own state, from b7 at full throttle; **nothing predicted** — nothing

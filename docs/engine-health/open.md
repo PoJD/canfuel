@@ -112,7 +112,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   sixth research found holds with `42`'s reset zero left out and on the
   long stops alone (S3). **Never read against it: the air's
   temperature at the meter** (G42, 004's fourth field) — `first2` logs
-  004 through its pulls (H23, *The intake's temperature*).
+  004 through its pulls; expected the same in both states, the car
+  having no warm-air intake (*the owner*, 9/12; H23, *The intake's
+  temperature*).
 
 **Open symptoms**:
 - **The idle**: **S1** the unsettled idle, **S3** 014's misfires at idle
@@ -133,8 +135,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   at a light pedal.
 - **S22** a tick once per engine cycle, warm, and in waves at about
   2,400 rpm in neutral; **S26** a squeal from the accessory drive (the
-  ribbed belt and the alternator new since 8/12; closed if it does not
-  come back); **S28** oil leaking at the oil cooler's line; **S17** a
+  ribbed belt and the alternator new since 8/12; not back on two
+  drives, closed after at least one more without it, *the owner*, 9/12); **S28** oil leaking at the oil cooler's line; **S17** a
   resonance and a metal knock on the exhaust; **S29** the rear probe
   swinging with the front at a warm idle (the exhaust's, not the idle's).
 
@@ -1162,8 +1164,9 @@ ribbed belt's age is not known. It may have borne on S25 (closed 8/12, `refuted.
 under the most load), on the idle not at all. **Done** at Step 1 (8/12): the
 ribbed belt renewed, the alternator new, the pump and the timing
 belt's tensioner and idler renewed; the drive after it (`63`–`64`)
-reported no squeal, the A/C on once (the charging).
-**The owner expects it gone**; closed only if it does not come back —
+reported no squeal, the A/C on once (the charging). **Not back on the
+two drives since** (*the owner*, 9/12); **he waits for at least one
+more before it closes**. Closed only if it does not come back —
 if it stays, the compressor, the steering pump and the ribbed belt's
 tensioner are what is left. On a captured drive its clock time is set
 against the A/C and the lights on the bus.
@@ -3015,14 +3018,21 @@ the low state's amount — the meter then right, the filling against the
 outside air "impossible" only because the air was not the outside
 air's, and the acceleration figure what is wrong; it would not explain
 the idle's 4 %, where the engine needs the same mass of air whatever
-its temperature. **Where warm air could come from**: VW lists a warm
-air trap on the exhaust manifold, `06A 253 041 AD`, for the AQY (VW
-Classic Parts, *general*); whether this car's air path takes air from
-it, and through what flap, is not recorded here. **`first2` logs 014
-003 004**, so G42 at each pull: **the same G42 in both states leaves
-the reading at fault; a low state with markedly warmer air at the
-pull points at the intake** — and a look in the bay (a hose from the
-manifold's shroud to the air box or its snorkel) costs nothing.
+its temperature. **No warm-air intake on this car** (*the owner*,
+9/12, off the car): **the air box draws outside air from the front of
+the car, by the driver's headlight**, and nothing leads to it from the
+exhaust manifold. *This said until then that VW lists a warm air trap
+on the exhaust manifold, `06A 253 041 AD`, for the AQY*: VW Classic
+Parts files it under the exhaust manifolds and its New Beetle rows
+group the 2.0 with the 1.6 (AQY among them), but its own engine-code
+line names only 1.6 engines (AWH, AYD, BFS, APF, AVU, AUR, BCD) — the
+1.6's preheating, not this engine's. **So the warm intake is unlikely**;
+what is left is the air box and the meter warming in the bay at a stop
+(51 °C on `63`), which a pull at speed flushes in seconds (*reasoned*).
+**`first2` logs 014 003 004**, so G42 is read at each pull at no cost:
+**the same G42 in both states leaves the reading at fault**, as
+expected; markedly warmer air at the low state's pulls would reopen
+the intake.
 
 **Not the ECU's earth either** (9/12, *the owner's question*;
 *reasoned*): contact 3 runs to the ECU's pin 12 (0.2 Ω, measured at 8y,
@@ -3940,10 +3950,10 @@ towards lean rather than failing outright, and reads about 90–110 g/s
 at full throttle when healthy** (MOTOR magazine, *Foreign Service*, 11/2007;
 a snap test may not show it — log 003 through a pull, as Ross-Tech's
 wiki for G70 says); and **VW lists a warm air trap on the exhaust
-manifold for the AQY** (`06A 253 041 AD`, VW Classic Parts), so a warm
-intake is possible on this engine; nothing found says whether, or
-through what flap, the AQY's air box draws from it (H23, *The intake's
-temperature*).
+manifold, listed with the AQY's New Beetle** (`06A 253 041 AD`, VW
+Classic Parts) — but its engine codes are the 1.6's, and this car's air
+box draws from the front by the driver's headlight, nothing from the
+manifold (*the owner*, 9/12; H23, *The intake's temperature*).
 
 ---
 
