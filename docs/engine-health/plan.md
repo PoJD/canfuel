@@ -50,7 +50,10 @@ called. Done: `first1`, 8/12 23:02–00:02 (`65`), by the protocol.
 ## Step 2 — the earth point by the ECU renewed
 
 **Under way, 9–10/12 night** (*the owner*), after `first1`; the light
-switch renewed the same evening. The dashboard's top off; the battery stays connected for the
+switch renewed the same evening. **1 and 2 not done**: the ECU was
+unplugged first, so 032 and 055 reset; `first1`'s end (−2.3 / +4.7,
+8/12) stands as the reading before (*the owner*), with only about three
+minutes' driving since. The dashboard's top off; the battery stays connected for the
 readings.
 
 1. **Before**, warm, every consumer on, the engine running; the

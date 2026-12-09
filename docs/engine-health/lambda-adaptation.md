@@ -113,7 +113,9 @@ first** (the new alternator charges 13.56 V where the old one gave
 12.72: a smaller dead-time error at a higher voltage, *reasoned*), the
 earth point C second. **Step 2's earth by the ECU (M2, M3) was taken
 ahead of them, 9–10/12 night** (*the owner*), with the water found in
-its bay; its captured drive and the three drives after it read the
+its bay; the ECU unplugged before 032 was read, so it reset, and
+`first1`'s −2.3 / +4.7 (8/12) is the reading before it (only about
+three minutes' driving since, 9/12); its captured drive and the three drives after it read the
 cell. Then **the
 breather test** (`open.md`, *Kept for later*, 8ag; *Tests*, T1) and
 8u's gauge for M5 by opportunity.

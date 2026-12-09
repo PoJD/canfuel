@@ -2999,7 +2999,11 @@ names held through the stop), and `lambda-adaptation.md`.
   as the original was, *the owner*; a MEYLE `100 890 0011`); **the window sealant in the corner of the ECU's bay
   opened again**, so that the moisture can get out (*the owner*;
   `vehicle-history.md`).
-- **Tests:** the ECU's bay under the dashboard's top looked at, the ECU
+- **Tests:** **032 and 055 not read before the ECU was unplugged**
+  (*the owner*: the last reading stands for it — `first1`'s end,
+  −2.3 / +4.7, 8/12; since then only about three minutes into the
+  garage on 9/12); **the ECU unplugged, so 032 and 055 reset**; the
+  ECU's bay under the dashboard's top looked at, the ECU
   out for Step 2, the car having stood outdoors (the album 10/12
   00:30, five frames).
 - **Changes after:**
