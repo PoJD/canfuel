@@ -2994,8 +2994,9 @@ names held through the stop), and `lambda-adaptation.md`.
 ## 9–10 December 2026 night — the light switch renewed; water found in the ECU's bay
 
 - **Repairs:** **the light switch renewed** (the Herth+Buss of 9/2026,
-  whose contacts were cleaned on 6/12; the new one's make not
-  recorded); **the window sealant in the corner of the ECU's bay
+  whose contacts were cleaned on 6/12 — the rear fog's flicker had not
+  come back since; renewed for the play in its dial, the new one firm
+  as the original was, *the owner*; its make not recorded); **the window sealant in the corner of the ECU's bay
   opened again**, so that the moisture can get out (*the owner*;
   `vehicle-history.md`).
 - **Tests:** the ECU's bay under the dashboard's top looked at, the ECU
