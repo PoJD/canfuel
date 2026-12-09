@@ -114,7 +114,13 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   temperature at the meter** (G42, 004's fourth field) — `first2` logs
   004 through its pulls; expected the same in both states, the car
   having no warm-air intake (*the owner*, 9/12; H23, *The intake's
-  temperature*).
+  temperature*). **The meter's research** (9/12, H23, *What the
+  literature says*): no meter in two states on record; the one
+  temporary error documented is water through a saturated filter
+  (Hella, Golf IV TDI) — not the rain here, not alone; **Bosch's own
+  curves leave no plain loss on the signal's wire, earth or reference
+  as the whole cause** (it would cost as much or more per cent at idle
+  as at a pull) and point at the air the sensor sees.
 
 **Open symptoms**:
 - **The idle**: **S1** the unsettled idle, **S3** 014's misfires at idle
@@ -3000,10 +3006,14 @@ drives' 020 retarded more, the weather mixed in (S4, *Against the
 meter's two states*). **What switches it is not known.** Not the
 meter's earth as this hypothesis has it: a drop on contact 3 in the
 heater's current lifts the signal, so it would read *high*, more at
-more flow (8ae's prediction, above). A reading low by more at more
-flow, in two states with drifts between, fits the meter's supply or
-reference sagging under the heater's current, the film itself, or
-the signal's path (*reasoned*, none measured); a meter that drifts out
+more flow (8ae's prediction, above). A reading low by more per cent
+at more flow, in two states with drifts between, fits the air the
+sensor sees, a deposit or water on the film, or the handling of a
+pull's pulsation better than the meter's supply, reference or the
+signal's path, which Bosch's curves leave short of the pattern
+(*What the literature says*, below; *reasoned*, none measured;
+*until 9/12 this named the supply, the reference, the film and the
+signal's path alike*); a meter that drifts out
 of calibration towards lean, rather than failing outright, is the VW
 four-cylinder's known pattern, healthy ones reading about 90–110 g/s
 at full throttle (MOTOR magazine, *Foreign Service*, 11/2007, *general*).
@@ -3032,10 +3042,12 @@ from one drive to the next; no log has read a voltage during a pull of
 known state (15/11's with 014 and 004, `52`, its state not known, held
 13.37–13.51 V over twelve seconds at full load at 2,300–3,000 rpm). A
 contact on the meter's supply that gives way only at a pull's current
-would fit, as would the others (*reasoned*) — though a meter of this
-kind runs its electronics off a regulator of its own from the +12 V
-(*general*, no datasheet for the meter here), so tenths of a volt would
-not move it. The renewed plug (8ae, 2/12) neither made nor cured it:
+would fit, as would the others (*reasoned*) — though **Bosch's HFM 5
+sheet gives a supply range of 8–17 V at under 0.1 A** (*What the
+literature says*, below; *until 9/12 this was general knowledge, no
+datasheet here*), so tenths of a volt would not move it: such a
+contact would have to lose whole volts, which would rather show as
+dropouts. The renewed plug (8ae, 2/12) neither made nor cured it:
 low on 3/11, 12/11, 26/11 and 1/12 before it, both states after it.
 **Step 4 as written** reads the earth's drop and the pins at rest and
 at 3,000 rpm in neutral, about a tenth of a pull's flow, so a supply
@@ -3082,12 +3094,105 @@ reading. It would show instead in 004, which the ECU reads against its
 own earth (H22), and the more at a pull's current — so 004 logged at a
 pull sees the ECU's earth and the supply as a whole, not the meter's
 own +12 V or its contacts; `first2` logs 014 003 004 with its pulls
-(*the owner*, 9/12; `plan.md`, *First*). What does read low by more at
-more flow is anything that takes a fixed part of the signal's voltage —
-a leak to earth inside the plug, the film — because the meter's curve
-is flatter at the top (*general*; the meter's curve is not in the
-repository), so one fixed loss in volts is a small error at idle and a
-larger one at full throttle.
+(*the owner*, 9/12; `plan.md`, *First*). **A fixed loss in the
+signal's volts does not read low by more per cent at more flow**
+(9/12, Bosch's curves, *What the literature says*, below): the curve
+is flatter at the top, so one loss in volts is a larger error at full
+throttle in g/s but a smaller one in per cent — two to three times
+smaller than at idle. *Until 9/12 this said that a fixed loss — a leak
+to earth inside the plug, the film — is a small error at idle and a
+larger one at full throttle, which holds in g/s only.*
+
+**What the literature says — the meter's research** (9/12, *the
+owner's request*: the meter and its two states alone, any engine;
+Ross-Tech, VW, Bosch; searched in English, German and Czech):
+
+- **No hot-film meter reading in two states was found** — not on
+  Ross-Tech's wiki (P0101, P0102) or forum, not in VW's or Hella's
+  bulletins, not in the forums. What the trade knows is a meter that
+  **slowly loses its reading, often with no fault code**: Ross-Tech's
+  tech tip (2013), a meter "dying a slow death and under reporting air
+  flow, but … not off enough to trigger a fault code"; Ross-Tech's wiki
+  (P0102), VW diesels' G70 losing performance from dirt, "not a matter
+  of defective"; Hella's bulletin of 10/9/2001 (VW TDI), a faulty meter
+  that "does not cause the MIL lamp to illuminate every time", read
+  under load only. A university study of Bosch's HFM 5 and 6 (F. Wolff,
+  Rostock with IAV, 2012) has the curve change after about 80,000–
+  100,000 km from oil, particles, humidity and deposits, and marked
+  changes "very rare" — this meter is eleven weeks old.
+- **The one temporary error documented is water.** Hella's bulletin of
+  9/10/2007 for the **Golf IV TDI** (this car's platform): after a long
+  drive in the rain the air filter saturates, "humidity can penetrate
+  through to the measuring element", the reading goes wrong and the
+  engine loses power (on a diesel, a reading low; *reasoned*), and
+  "once the humidity has evaporated, the measuring element is
+  completely functional again" — check the filter for humidity and a
+  correct fit. Bosch's patents say the same of the meter: its output
+  "can be corrupted briefly or permanently" by oil, water, particles or
+  salt carried in (US 7,487,034, 2009), and oil mist settling in the
+  bypass after shut-down drifts the signal (WO 2006/108734); neither
+  gives the direction. **Not the rain, at least not alone** (*measured*,
+  9/12, Open-Meteo's hourly archive at Ruzyně, each drive's hours and
+  the 48 before): over 1 mm in the 24 hours before only on `49` and
+  the garage's day (`63`–`65`) among the low, on `54` (between), on
+  none of the high — but `55`, `56` and `60` read low with no rain in
+  48 hours, and **the three days with both states (3/11, 1/12, 2/12)
+  were dry**, `60` against `61`–`62` hours apart in the same frost; the
+  humidity during the low drives a median of 87 % against 80 % on the
+  high (p about 0.3).
+- **Bosch's sheet for the HFM 5** (Bosch's sensor catalogue, English,
+  about 2003, pp. 56–57, a copy at
+  `w124performance.com/docs/Bosch/Bosch_HFM_MAF_sensors.pdf`;
+  *manufacturer*): supply 8–17 V at under 0.1 A, output
+  0–5 V; pins 1 the temperature sensor, 2 the supply, 3 the signal
+  earth, 4 the 5 V reference, 5 the signal (as `plan.md` Step 4 has
+  them); accuracy ≤ 3 % of the reading; the hybrid detects return flow
+  in pulsation; and **"only part of the air-mass flow is registered by
+  the sensor element"**, the total "determined by means of calibration"
+  — anything that changes the air reaching the plug-in sensor changes
+  the reading while the engine's air stays, this hypothesis's "reading
+  low, not the air". 13–17 % is four to five times the tolerance. This
+  meter (housing `0 280 218 002`, `vehicle-history.md`) is not among
+  the sheet's five part numbers; their five curves share one shape.
+- **What the curves leave** (*reasoned*, the five curves at the idle's
+  11.8 kg/h and a pull's 324): the signal about 1.3–1.7 V at idle and
+  3.8–4.8 V at a pull; one per cent of the air is 3–5 mV at idle and
+  11–12 mV at a pull. The low state's 4–6 % at idle is about 20 mV,
+  its 15 % at a pull 170–190 mV — **an error in volts growing much
+  faster than the signal**. A fixed loss of 0.17–0.19 V would read the
+  idle about 30 % low (beyond the tables on two curves); a loss in
+  proportion to the signal (a leak to earth behind a poor contact, or
+  a reference the output follows) 12 % or more. So **no plain loss on the signal's wire, the
+  earth or the reference makes the pattern alone**, and the supply is
+  out of it above 8 V. What does give an error in per cent that grows
+  with flow is the meter's own measurement: **the air at the sensor**
+  — its partial flow and the profile ahead of it (Wolff: no
+  undisturbed profile forms at a car's meter, about ten diameters of
+  straight pipe being needed; VW of America's tech tip TT 26-13-03,
+  2013, for diesels: non-factory filters "can cause the MAF sensor to
+  not read accurately", the system being calibrated with factory ones)
+  — **a pull's pulsation and return flow** (none at a throttled idle),
+  or **a layer on the film** (in series with the heat the air carries
+  away, it matters more the more it carries; *general*).
+- **Ross-Tech's rule** (the tech tip; its forum, 2018): a healthy meter
+  peaks at about 0.8 × the rated horsepower in g/s at full throttle in
+  2nd or 3rd — **about 91 g/s for 85 kW** — and an under-reading meter
+  shows in 032 as a positive part-load (multiplicative) cell with the
+  idle cell in spec. The high drives peak at 89–94 g/s, but `60`, low,
+  still touched 87.4: **the peak would not tell the states apart**; the
+  stroke at 3,000–4,500 rpm does. The part-load cell is +3 to +9 in both
+  states, inside VW's ±10 % (`vcds.md`; `lambda-adaptation.md`, *Off
+  idle*), so neither does that.
+- **Weighed** (*reasoned*): the meter's own flow fits the two states
+  better than the electrical path this hypothesis was added for; no
+  ranking change. The cheap places to look are where the air meets the
+  sensor: **the meter's inlet screen and the plug-in sensor's opening,
+  the air box's clean side just ahead of it — the crack sealed with
+  putty on 12/10 — and the filter's fit**, beside the hose and clamps
+  above; a look with the meter off the box costs nothing. On 12/10 the
+  screen was clean (`photos/airbox-2026-10-12-outlet-maf.jpg`), and the
+  remap's drives after the putty and the new filter (`37`, `40`) and
+  `42` read high, so neither started it at once.
 
 **The idle in the two states** (9/12, *the owner's question*: is there
 any link with the idle — 014, the common part, any property of 3's
@@ -4083,7 +4188,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` Step 2: the earth point by the ECU renewed, read on 032's idle cell over three drives; the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3). Added last, *at the owner's request*, 28/11 | **G42 at `first2`'s pulls** (004, *The intake's temperature*); **Step 4**, the plug measured from behind (after Step 3, *the owner*, 9/12); 032 at the end of drives |
+| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3). Added last, *at the owner's request*, 28/11 | **G42 at `first2`'s pulls** (004, *The intake's temperature*); **the meter's inlet screen, the air box's clean side and its putty, the filter's fit** — a look, costs nothing (*What the literature says*); **Step 4**, the plug measured from behind (after Step 3, *the owner*, 9/12); 032 at the end of drives |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.

@@ -279,10 +279,12 @@ so a supply that sags only at a pull's flow would pass it unseen
 the air's temperature at the meter at the pulls first (*First*,
 above). **No change, so no `--expect`.**
 
-**Which pin** (*general*, Bosch's five-pin meter as VW fits it; not
-from a datasheet): 1 the intake air temperature (G42; 4.6 V with the
-plug off, 15/11), 2 +12 V, 3 the earth to the ECU (its pin 12), 4 the
-5 V reference, 5 the signal — **hence reading 1 first**; the step
+**Which pin** (Bosch's sheet for the HFM 5, pp. 56–57 of its sensor
+catalogue, `open.md` H23, *What the literature says*; *until 9/12
+general knowledge, not from a datasheet*): 1 the intake air
+temperature (G42; 4.6 V with the plug off, 15/11), 2 the supply,
++12 V (8–17 V at under 0.1 A), 3 the signal earth, to the ECU (its
+pin 12), 4 the 5 V reference, 5 the signal — **hence reading 1 first**; the step
 names the pins by what they read, not by number. **Why from behind and
 the clip on the battery**: a probe slipping from +12 V onto the
 reference or the signal puts 12 V into the ECU's input.
@@ -294,8 +296,12 @@ reference or the signal puts 12 V into the ECU's input.
   the ECU's earth is the one the signal carries. Taken after Step 2's
   rings since 8/12 (*the owner's order*), so it reads the renewed earth.
 - **The signal against 003** (3): one point of the meter's curve, kept
-  beside 003's g/s for the next time; no healthy figure for this meter
-  is in this repository.
+  beside 003's g/s for the next time. This meter's own curve is not in
+  the repository; Bosch's five published HFM 5 curves give about
+  1.3–1.7 V at the idle's 3.3 g/s, one per cent of the air being
+  3–5 mV there — so the two states differ by about 20 mV at idle
+  (H23, *What the literature says*), within one meter's reading but
+  not between two days' without the same 003 beside it.
 - **The scope** (4): eight bits over ±10 V is a step of 78 mV, about 5 %
   of an idle signal near 1.5 V — **too coarse for an offset of a few per
   cent**, which 2 measures; it is for **dropouts and spikes**, a

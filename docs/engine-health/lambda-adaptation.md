@@ -607,7 +607,12 @@ part-load cell +3.9 to +8.6 low, +3.1 to +7.8 high; the idle cell
 before the garage alike), so the large-flow state does not move them;
 the earth form of M2 would read high, not low (*until 9/12 this said
 the heater-current form predicts it*). Neither for nor against M2's
-idle form; no ranking change.
+idle form; no ranking change. **Ross-Tech's signature of an
+under-reading meter** (its tech tip, 2013: the part-load cell positive
+out of spec, the idle cell in spec; `open.md` H23, *What the
+literature says*, 9/12) is not met: the part-load cell is positive but
+inside VW's −10 to +10 % (`vcds.md`), and alike in both states, so it
+tells them nothing.
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 
