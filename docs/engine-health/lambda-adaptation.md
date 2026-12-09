@@ -241,7 +241,11 @@ reading does not by itself put the cell near zero (M2, *Off idle*).
 No ranking change. **Read again 9/12** over every pull since 24/9: the
 low state is the meter's reading low (13–17 % at full throttle, about
 4 % at idle), not less air, and not what M2's poor earth would do (it
-reads high) — M2, *Off idle*. No ranking change.
+reads high) — M2, *Off idle*. No ranking change. At a warm idle the
+low drives read 4–6 % less air while the fuel off the counter and the
+idle cell (before the garage) are the same in both states, so the low
+reading does not reach the cell (O9, *Read again over the meter's two
+states*). No ranking change.
 
 **Next**: 032 at the end of every drive goes on, **each reading set
 beside the drive before it** (cold starts that day, minutes of oil
@@ -517,6 +521,21 @@ at full throttle did not move — **and back at 508–525 mg a stroke on
 the next drive** (`61`, 2/12 morning), so it was that night's, not the
 meter's (`open.md` H23, *8ae read*).
 
+**Read again over the meter's two states, 9/12** (`open.md` H23, *The
+idle in the two states*; `changecheck.py`'s figures of the drives on
+the original map): **this table's two levels are the drives' state, not
+the touches** — 3.05–3.10 g/s at a warm idle on all six drives with 003
+that read low at full throttle, 3.16–3.38 on the five that read high,
+switching within a day as the full-throttle state does — **while the
+fuel off the counter at idle is the same, 11.4 µl a stroke** (1.09 l/h
+at 797 rpm in both; `43` alone 10.4), the loop's mean (001) the same,
+and the idle cell before the garage too (−4.7 to −7.0 low, −3.9 to
+−8.6 high). So *what it would mean* above — the ECU injecting 4–6 %
+less and the cell learning it — does not happen (*measured*): the
+lower idle reading does not reach the injected fuel, and the cell has
+nothing of it to learn. Where the idle's fuel is reckoned from, if not
+that reading alone, is not known here (*reasoned*).
+
 ---
 
 
@@ -751,7 +770,11 @@ not the air**; nothing in the weather, the hour or the temperatures
 goes with it. The cells were the same in both states (the part-load
 cell +3.9 to +8.6 low, +3.1 to +7.8 high), so the large-flow state
 does not move them; the earth form of M2 would read high, not low.
-Neither for nor against M2's idle form; no ranking change.
+Neither for nor against M2's idle form; no ranking change. **At idle
+the same, 9/12** (O9, *Read again over the meter's two states*): the
+idle reading 4–6 % low on the low drives, the fuel off the counter and
+the idle cell unmoved — the low reading does not reach the cell at
+idle either. No ranking change.
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 
