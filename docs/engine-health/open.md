@@ -2984,6 +2984,22 @@ the signal's path (*reasoned*, none measured); a meter that drifts out
 of calibration towards lean, rather than failing outright, is the VW
 four-cylinder's known pattern, healthy ones reading about 90–110 g/s
 at full throttle (MOTOR magazine, *Foreign Service*, 11/2007, *general*).
+**Unmetered air between the meter and the throttle** reads the same way
+(9/12, *the owner's question* "how do we explain it now?"; *reasoned*,
+with two checks on `captures.csv`): the engine gets its air, the meter
+sees only part of it. A fixed gap there takes about the same share at
+idle as at a pull, both flows being turbulent, so it would have to
+open under load — the engine rolling on its mounts at full torque, a
+gap of a few cm² at a pull (the duct's depression there not measured
+here) — and **at idle a leak makes the throttle close a little to hold
+the speed**: on the low drives it is 2.34–2.54° (`43`'s 1.93 apart,
+the day of the reflash), on the high 2.44–2.63° — the direction,
+not apart. **The idle's air from the fuel** (1.09 l/h at λ 1 in both
+states, 0.745 kg/l, 14.6): about 3.29 g/s — the high drives read it
+(3.16–3.38), the low ones 6–7 % under (3.05–3.10), the same "reading
+low, not the air" as at a pull. The meter's joint to its hose smoked
+once (9/10, cold, its clamp changed then); **a look at that hose and its
+clamps, and whether the garage moved them at Step 1, costs nothing.**
 **Not the plus's level, and not 8ae** (*the owner's questions*, 9/12):
 the low state came with the old alternator (12.72 V with the loads)
 and stays with the new one (13.56 V, 8/12); H22's gap at the ECU (004
