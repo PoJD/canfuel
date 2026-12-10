@@ -64,7 +64,10 @@ unchanged since):
    its band by the third drive (−3.1, −2.3, −4.7). **The meter's two
    states** (`open.md` H23): the low state reads about 4 % less air at
    idle, yet the fuel off the counter and the cell (before the garage)
-   are the same in both — the low reading does not reach the cell (O9).
+   are the same in both — the low reading does not reach the cell (O9);
+   at full throttle the low state keeps the loop closed and adds 6–22 %
+   where the high state enriches open-loop (10/12), and the cells stay
+   alike all the same.
 3. **M3 the ECU's supply below the injectors'** (`open.md` H22) — 1–3 %
    by its mechanism; the lowest reading came at night with the lights
    on, against it; 004's gap to the battery the same after the earth
@@ -641,7 +644,14 @@ under-reading meter** (its tech tip, 2013: the part-load cell positive
 out of spec, the idle cell in spec; `open.md` H23, *What the
 literature says*, 9/12) is not met: the part-load cell is positive but
 inside VW's −10 to +10 % (`vcds.md`), and alike in both states, so it
-tells them nothing.
+tells them nothing. **At full throttle the low state keeps the loop closed** (10/12,
+`open.md` H23, *the ECU's own lambda loop*; *measured*, 001 on `53` and
+`63`, 033 on `49`): the correction at +6 to +22 % and the probe
+switching, where the high state's pulls read 0.0 with the probe rich —
+the map's enrichment; the ECU's own probe finding more air than the
+meter read. The cells alike in both states all the same, so what the
+loop finds there does not reach them (*reasoned*: too few seconds at
+full throttle, or outside the cells' window — which, not known).
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 
