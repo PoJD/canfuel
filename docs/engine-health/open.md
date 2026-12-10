@@ -372,7 +372,24 @@ the high revs before it and the oil held; scripts not kept).
   anything measured**: since 26/11 it is mostly short with two long
   exceptions, not a slope; neither the cold nor a slow clean (H13) is
   shown, and the swell's day-to-day course stays unexplained.
-- **The circumstances, measured** (2/12, fifteen stops): a longer stop
+- **The time 3 runs level** (10/12 night, *the owner's question*: were
+  there no long calm stretches before?; *measured*: every capture since
+  24/9, its warm standing idle in `swellscan.py`'s 30-s windows, oil 90
+  °C and over, the A/C off, "level" 3 at −5 % and shallower against 1,
+  2 and 4; an ad-hoc script, not kept). **Until 17/11 almost never**:
+  on the fourteen captures with ten warm minutes or more 0–7 % of the
+  time (four of them above 0: `32` 3, `51` 4, `53` 7, `54` 5 %), never
+  more than a minute at a stretch — the two near-level minutes after a
+  fall (*The swell's shape*) rarely fill a 30-s window above −5 %.
+  **Since 26/11** on eight: `55` 9, `56` 1, `58` **84**, `60` 3, `62` 0,
+  `63` 0, `65` 12, `66` 4 %; the longest stretch 1.5, 0.5, **32**, 0.5,
+  0, 0, 3.5, 1.5 minutes. **More than chance** (a permutation test,
+  before against since: p 0.02; without `58` 0.05) — **a small shift,
+  not a cure**: the median goes from 0 to 3.5 %, `58` alone is large,
+  and `63`, after the belt, had none. Read with H13's slow clean and
+  H1's moving deposit: for both, weakly; it does not tell them apart,
+  and the floor's depth and 014 have not moved with it.
+ a longer stop
   reads calmer (about −6 points of grade per e-fold of its minutes, t
   −2.6); high revs before it read rougher (+2.6 per e-fold of seconds
   above 4,000 rpm, t 2.1); 3's weak strokes fall with the oil (−1.3 per
