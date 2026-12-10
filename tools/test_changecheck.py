@@ -42,7 +42,8 @@ class TableTest(unittest.TestCase):
 
     def test_keys(self):
         self.assertEqual(len(cc.KEYS), len(set(cc.KEYS)))
-        self.assertEqual(cc.FIELDS[2:-2], cc.KEYS + cc.RISES)
+        self.assertEqual(cc.FIELDS[2:-3], cc.KEYS + cc.RISES)
+        self.assertEqual(cc.FIELDS[-3:], ("wot_pulls", "event_en", "event_cs"))
         for m in cc.METRICS:
             if m[0] == "--":
                 self.assertEqual(len(m), 3)
@@ -278,6 +279,32 @@ class MeterStateTest(unittest.TestCase):
         self.assertEqual(cc.maf_state(183.0), "high")
         self.assertIsNone(cc.maf_state(None))
         self.assertIsNone(cc.maf_state(""))
+
+    def test_pull_by_pull(self):
+        def pull(n, b7, seconds=3):
+            return [(n,) + self._second(4500.0, b7)[1:]] * seconds
+        rows = (pull(1, 155.0) + pull(2, 158.0) + pull(3, 177.0)
+                + pull(4, 184.0) + pull(5, 186.0, cc.WOT_B7_PULL_S - 1))
+        # pull 5 too short to be read; the long low ones outvote the rest
+        self.assertEqual(cc.wot_pulls(rows), "LLbH")
+        self.assertTrue(cc.maf_switched("LLbH"))
+        self.assertFalse(cc.maf_switched("LLbb"))
+        self.assertFalse(cc.maf_switched(""))
+        self.assertEqual(cc.wot_pulls([]), "")
+
+    def test_check_says_a_switch(self):
+        rows = _rows([60, 62, 58, 61])
+        rows[-1]["wot_b7"] = "157.0"
+        rows[-1]["wot_pulls"] = "LLLLLLLLLHHHHHHH"
+        for lang, word in (("en", "BOTH STATES"), ("cs", "OBA STAVY")):
+            out = io.StringIO()
+            cc.check(rows, "22", lang=lang, out=out)
+            self.assertIn(word, out.getvalue())
+        rows[-1]["wot_pulls"] = "LLL"
+        out = io.StringIO()
+        cc.check(rows, "22", out=out)
+        self.assertIn("pull by pull: LLL", out.getvalue())
+        self.assertNotIn("BOTH STATES", out.getvalue())
 
     def test_check_says_it(self):
         rows = _rows([60, 62, 58, 61])

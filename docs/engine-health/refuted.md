@@ -2005,18 +2005,21 @@ warm-air intake on this car** (*the owner*, off the car: the air box
 draws from the front, by the driver's headlight); VW's warm air trap
 `06A 253 041 AD` belongs to the 1.6 engines.
 **Measured:** **`step2`, 10/12** (`66`, VCDS 014 003 004 through
-twenty pulls; *measured*): on a drive whose meter read low (b7 157 at
-4,500 rpm, 426 mg a stroke), **G42 — the air's temperature in the
-meter itself — read 7.5–10.5 °C through every full-throttle pull of
-the first half** (03:05–03:18, to 5,500–6,300 rpm), the outside air
-of a December night; 16.5–25.5 °C only at the pulls straight after
-the standing idles, the bay not yet flushed. The meter read low on
-cold air. **Settled against at the reading** (it was a reading of
-H23's, not a ranked hypothesis; H23 itself stands).
-**What it does not refute:** the high state's G42, not logged (not
-needed: one low drive on cold air is enough against this form); that
-the air the meter sees differs in some other way (its film, a pull's
-pulsation — H23, *What the literature says*).
+twenty pulls; *measured*): **G42 — the air's temperature in the meter
+itself — read 7.5–10.5 °C through every full-throttle pull of the
+first half** (03:05–03:18, to 5,500–6,300 rpm), the outside air of a
+December night; 16.5–25.5 °C only at the pulls straight after the
+standing idles, the bay not yet flushed. **The meter read low on that
+cold air and then high on the same air**: its first nine pulls low (b7
+149–160 at 4,500 rpm, 397–425 mg a stroke) at 7.5–9 °C, every pull from
+the tenth high (b7 181–186, 442–488 mg) at 9–10.5 °C (*corrected 10/12*:
+first read as a low drive throughout, on the drive's median b7 157,
+until *the owner* saw 80+ g/s at the last pulls). **Settled against at
+the reading** (it was a reading of H23's, not a ranked hypothesis; H23
+itself stands).
+**What it does not refute:** that the air the meter sees differs in
+some other way (its film, a pull's pulsation — H23, *What the
+literature says*).
 **What would revive it:** G42 at the pulls of a low drive markedly
 above the outside air, or above a high drive's in the same weather.
 
@@ -3048,6 +3051,28 @@ earth by the ECU (`plan.md` Step 2) and the supply branch (8af). Its
 column in the fit tables (✔ for H22, ~ for H4) went with it. The full
 entry, every reading since 26/9: `git show dd9fb38:docs/engine-health/open.md`,
 the heading *S25*. **Seen again with the usual loads → it reopens.**
+
+### D17. S26 — a loud squeal from the engine bay now and then, the accessory drive — closed 10/12/2026
+
+**Closed at the owner's decision, 10/12**, after Step 1 (8/12: the
+ribbed belt, the alternator, the water pump and the timing belt's
+tensioner and idler renewed). **What was heard** (*owner*, 28/11): from
+time to time a loud squeal from the engine bay, "as if something with
+dragging bearings had started turning", standing and driving, often
+after the A/C was switched on but not only then. **Recorded once**
+(1/12, from the cabin, warm idle): a pure tone at about 600 Hz with its
+harmonics, its pitch not following the engine, stopping within a
+quarter of a second — read as the ribbed belt slipping by stick-slip,
+not a bearing (*reasoned*). **What closes it** (*owner*): not heard on
+the drive after Step 1 (`63`–`64`, the A/C on once), nor on the two
+drives of 9/12, nor on Step 2's captured drive (`66`, 10/12) — the
+squeal heard before is gone. **Which part it was is not known**: the
+owner allows the pump or the alternator itself as well as the belt; all
+three were renewed together. It stood outside the fit tables (no
+hypothesis here is of the belt or its pulleys), so no column goes. The
+full entry: `git show 2754a61:docs/engine-health/open.md`, the heading
+*S26*. **Heard again → it reopens**, and then the compressor, the
+steering pump and the ribbed belt's tensioner are what is left.
 
 ### D9. "A higher idle quiets the misfires" — measured, 12/10/2026
 The specified idle raised from 780 to 830 rpm, the ECU's limit (VW's

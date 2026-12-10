@@ -241,7 +241,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 7/12 morning | **−2.3 / +1.6 → −4.7 / +3.9** (at the garage, the engine running at 780 rpm, photographed 09:02) | the third drive after the earth point C, **to the garage**: a cold start (*reasoned*: the morning), town traffic and a rough surface, **two full pulls in 3rd to about 6,000 rpm and two in 2nd, no long motorway pulls** (*owner*), **4.4 min of warm idle** (the display), oil 95–96 °C at the end; no capture. 055 −1.33 |
 | 8/12 afternoon | **−1.6 / +1.6** (cold, before the start, 16:05) **→ −0.8 / +4.7** (warm, the engine running at the end of the stop, 17:30) **→ −1.6 / +6.3** (home, 17:47) | **Step 1's captured drive** (`63`–`64`), the first after the garage (the belt, the pump, the ribbed belt, **a new alternator**): the cold reading already nearer zero than 7/12's −4.7 / +3.9, 055 −0.83 against −1.33 — *reasoned*: the battery off for the alternator, so a reset, and some minutes learnt at the garage (not reported); then 18 full pulls and a motorway stretch, **a 25-minute warm stop**, blips, **13 minutes of idle under the charging's loads** (every consumer, the A/C included) before the second reading; the drive home with a pull and a 4-minute stop before the third. 055 −1.20, −1.30 |
 | 8/12 late evening | **−1.6 / +6.3** (before the start, 23:02, oil 30 °C) **→ −2.3 / +4.7** (about a minute into the drive home, 00:01) | **`first1`** (`65`), the first of the three captured drives with nothing changed, about five hours after `63`–`64`: a start at oil 30 °C, a minute's cold idle, 17 full pulls and a motorway stretch, **a 28.7-minute warm stop at oil 97–102 °C** (about 43 minutes of oil above 90 °C in all), the tank about 15 l. 055 −1.30 → −1.28 |
-| 10/12 night | **0.0 / 0.0** (cold, before the start, 02:37, ignition on, engine off: the reset) **→ −3.1 / +7.0** (warm, at the end, the engine at 800 rpm, 04:09) | **Step 2's captured drive** (`step2`, `66`): the earth point by the ECU renewed that night, **the ECU unplugged, so 032 and 055 from zero**; a cold start (oil 21 °C), oil 90 °C 16 minutes after it, **20 full-throttle pulls** and a motorway stretch, **a 26.5-minute warm stop** at oil 98–102 °C, a restart, a calm drive, a six-minute stop, a drive with pulls (about 34 minutes of warm idle in all); the tank about 11 l; the meter low (b7 157). 055 0.00 → −0.80 learnt, the regulator −0.43 |
+| 10/12 night | **0.0 / 0.0** (cold, before the start, 02:37, ignition on, engine off: the reset) **→ −3.1 / +7.0** (warm, at the end, the engine at 800 rpm, 04:09) | **Step 2's captured drive** (`step2`, `66`): the earth point by the ECU renewed that night, **the ECU unplugged, so 032 and 055 from zero**; a cold start (oil 21 °C), oil 90 °C 16 minutes after it, **20 full-throttle pulls** and a motorway stretch, **a 26.5-minute warm stop** at oil 98–102 °C, a restart, a calm drive, a six-minute stop, a drive with pulls (about 34 minutes of warm idle in all); the tank about 11 l; the meter low for the first nine pulls, high from the tenth (03:15) and at the last five. 055 0.00 → −0.80 learnt, the regulator −0.43 |
 
 ## What the data say
 
@@ -627,11 +627,11 @@ cell back in its band, so not the meter's earth if it runs there.
 *Not one night* and *What the maxima follow*; *measured*): all nine
 drives on the remap high, **eight of sixteen on the original map 13–17 %
 low at full throttle and about 4 % low at idle** (003's 3.05–3.10 g/s,
-O9's lower level), all three since the garage among them (and
-`66`, 10/12, the fourth) — the acceleration not weaker, the fuel down
+O9's lower level), all three since the garage among them (`66`,
+10/12, low for its first nine pulls and high from its tenth) — the acceleration not weaker, the fuel down
 only 8 %: **the reading low, not the air** (by the outside air's
-density; G42 at the meter, read on `66`'s pulls, the outside air's,
-`refuted.md` C35). **The cells were the same in both states** (the
+density; G42 at the meter, read on `66`'s pulls, the outside air's
+in both states, `refuted.md` C35). **The cells were the same in both states** (the
 part-load cell +3.9 to +8.6 low, +3.1 to +7.8 high; the idle cell
 before the garage alike), so the large-flow state does not move them;
 the earth form of M2 would read high, not low (*until 9/12 this said

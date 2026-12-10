@@ -3061,9 +3061,11 @@ in the ECU's bay*).
     0.0 / 0.0 → −3.1 / +7.0**, 055's learnt air 0.00 → −0.80 g/s, as on
     the first drive after 4/12's reset; **004 13.37–13.86 V at the
     pulls** against 13.79 at part load, 13.3–13.7 at the warm idle;
-    **G42 7.5–10.5 °C at the pulls of the first half** on a low drive
-    (b7 157, 426 mg) — **warm air at the meter settled** (`refuted.md`
-    C35) — and 11 → 45 °C over the warm stop; **the warm stop**: the
+    **the meter low for the first nine pulls and high from the tenth**
+    (03:15; first read low throughout on the median b7 157, corrected
+    the same day after *the owner* saw 80+ g/s at the last pulls); **G42
+    7.5–10.5 °C at the pulls of the first half**, in both states —
+    **warm air at the meter settled** (`refuted.md` C35) — and 11 → 45 °C over the warm stop; **the warm stop**: the
     first minute graded 97, **1 at −10 to −14 % for two minutes**, then
     3 at −10 to −16 % (graded 56–82) with one swell to −23 % in minutes
     18–21, the stop's grade 61, the common part 2.75 rpm rms, both in

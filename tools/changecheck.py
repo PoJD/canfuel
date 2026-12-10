@@ -90,7 +90,9 @@ throttle from 003 (`WOT_RPM`), and **the air mass meter's state** -- b7 at
 full throttle brought to one engine speed (`wot_b7`, `maf_state`), written
 beside every drive (the owner, 9/12/2026): the meter reads in two states
 (`open.md` H23, *Not one night*), and 014 counts a weak stroke of 3's
-about twice as readily in the low one (S3).
+about twice as readily in the low one (S3). The drive's median is
+weighted by seconds, so it is printed pull by pull as well (`wot_pulls`,
+10/12): `66`'s median read low while its last eleven pulls were high.
 
 **Temperatures at the warm stop**: the coolant's highest and lowest (the
 radiator fan's cycle) and the oil's highest.
@@ -313,11 +315,18 @@ WOT_B7_SLOPE = 2.5
 WOT_B7_MIN_S = 5
 MAF_LOW_BELOW = 174.0
 MAF_HIGH_FROM = 180.0
+#: The state pull by pull (`wot_pulls`): a pull is read with this many of
+#: its seconds at `WOT_B7_RPM` in 3rd or 4th. The drive's median above is
+#: weighted by seconds, so long pulls outvote short ones: `66` (10/12)
+#: read 157, low, while its first nine pulls were low and its last
+#: eleven high (the owner saw 80+ g/s on 003 at the end).
+WOT_B7_PULL_S = 2
+PULL_LETTERS = {"low": "L", "high": "H", "between": "b"}
 SPEC = {m[0]: m for m in METRICS if m[0] != "--"}
 #: 014's rises put to each cylinder (`cylscan.misfires_014`), kept so that
 #: the share can be pooled over any span (`share014`), not compared.
 RISES = tuple(f"rises014_{c}" for c in (1, 3, 4, 2))
-FIELDS = ("cap", "date") + KEYS + RISES + ("event_en", "event_cs")
+FIELDS = ("cap", "date") + KEYS + RISES + ("wot_pulls", "event_en", "event_cs")
 #: The share quoted in the documents: every capture of the last this many
 #: days, pooled (the owner, 29/11).
 SHARE_DAYS = 30
@@ -685,6 +694,9 @@ def drive_part(path, frames):
     b7 = wot_b7(rows)
     if b7 is not None:
         out["wot_b7"] = b7
+    seq = wot_pulls(rows)
+    if seq:
+        out["wot_pulls"] = seq
     if rows:
         ratio = drivescan.report_pulls([("x", rows)], out=io.StringIO())
         if ratio is not None:
@@ -701,6 +713,25 @@ def wot_b7(rows):
         if gear in (3, 4) and WOT_B7_RPM[0] <= rpm < WOT_B7_RPM[1]:
             sel.append(byte - WOT_B7_SLOPE * (rpm - WOT_B7_AT) / 1000.0)
     return statistics.median(sel) if len(sel) >= WOT_B7_MIN_S else None
+
+
+def wot_pulls(rows):
+    """The meter's state pull by pull, in order, one letter each
+    (`PULL_LETTERS`): each pull's own median of `wot_b7()`'s seconds,
+    read with `WOT_B7_PULL_S` of them at least; '' with none."""
+    by = {}
+    for number, rpm, kph, _, _, byte in rows:
+        gear = 1 + bisect.bisect_right(drivescan.GEAR_EDGES, kph)
+        if gear in (3, 4) and WOT_B7_RPM[0] <= rpm < WOT_B7_RPM[1]:
+            by.setdefault(number, []).append(
+                byte - WOT_B7_SLOPE * (rpm - WOT_B7_AT) / 1000.0)
+    return "".join(PULL_LETTERS[maf_state(statistics.median(v))]
+                   for _, v in sorted(by.items()) if len(v) >= WOT_B7_PULL_S)
+
+
+def maf_switched(seq):
+    """True when a drive's pulls read both low and high (`wot_pulls`)."""
+    return bool(seq) and "L" in seq and "H" in seq
 
 
 def maf_state(b7):
@@ -743,7 +774,7 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None):
                                    and row.get("a032_part_before") == 0.0)
     row.update(cold_part(wcap, frames))
     row.update(drive_part(path, frames))
-    return {k: (_num(v) if k not in ("cap", "date") else v)
+    return {k: (_num(v) if k not in ("cap", "date", "wot_pulls") else v)
             for k, v in row.items()}
 
 
@@ -951,7 +982,9 @@ WORDS = {
            "maf": "the air mass meter's state: {state} (b7 at full throttle "
                   "{b7} at 4,500 rpm; high 180 and above, low under 174)",
            "low": "LOW", "high": "high", "between": "between",
-           "no_state": "not known -- no pull in 3rd or 4th"},
+           "no_state": "not known -- no pull in 3rd or 4th",
+           "pulls": "  pull by pull: {seq} (L low, H high, b between)",
+           "switched": " -- BOTH STATES in one drive: read each pull's, not the median"},
     "cs": {"below": "pod rozsahem", "above": "nad rozsahem",
            "inside": "v rozsahu", None: "nelze", "better": "lepší",
            "worse": "horší", "hit": "podle předpovědi", "miss": "PROTI předpovědi",
@@ -967,7 +1000,9 @@ WORDS = {
            "maf": "stav měřáku vzduchu: {state} (b7 na plný plyn {b7} při "
                   "4 500 ot.; vysoký od 180, nízký pod 174)",
            "low": "NÍZKÝ", "high": "vysoký", "between": "mezi",
-           "no_state": "neznámý -- žádný tah ve 3. ani 4."},
+           "no_state": "neznámý -- žádný tah ve 3. ani 4.",
+           "pulls": "  tah po tahu: {seq} (L nízký, H vysoký, b mezi)",
+           "switched": " -- OBA STAVY v jedné jízdě: číst po tazích, ne medián"},
 }
 
 
@@ -1064,6 +1099,10 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp=""):
     print(tx["maf"].format(state=tx[state], b7=_fmtv(float(row["wot_b7"]), 0, lang))
           if state else tx["maf"].split(" (")[0].format(state=tx["no_state"]),
           file=out)
+    seq = row.get("wot_pulls") or ""
+    if seq:
+        print(tx["pulls"].format(seq=seq)
+              + (tx["switched"] if maf_switched(seq) else ""), file=out)
     print(f"  {h[0]:50} {h[1]:>8} {h[2]:>12} {h[3]:>6} {h[4]:>8} {h[5]:>16} "
           f"{h[6]:>9}  {h[7]}", file=out)
     if pred:

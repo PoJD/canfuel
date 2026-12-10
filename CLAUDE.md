@@ -656,7 +656,10 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   scratchpad for the owner's page, whose *Před a po změnách* figure is
   replaced with it. **`check` prints the air mass meter's state** (b7
   at full throttle, `wot_b7`): it is reported with every drive (*the
-  maintainer*, 9/12), since 014 reads differently in its two states. **014's share by cylinder is quoted as the last 30
+  maintainer*, 9/12), since 014 reads differently in its two states —
+  **pull by pull** (`wot_pulls`) when the drive read both, never the
+  median alone (`66`, 10/12: the median said low, the last eleven
+  pulls were high). **014's share by cylinder is quoted as the last 30
   days pooled** (`share014`, *the maintainer*, 29/11), with its end date,
   and every current statement of it — `open.md` *Where it stands*,
   `idle-log.md`'s picture, the owner's page — is brought to it at each

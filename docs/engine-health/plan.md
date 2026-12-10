@@ -143,8 +143,10 @@ nothing is predicted.**
   beginning*); 014 by cylinder, pooled over 30 days.
 - **Figures nobody predicted, watched until a second drive repeats
   them**: after Step 1's drive, the full-throttle air low (442 and
-  439 mg) — **repeated on `first1`** (418 mg, b7 157) and on `step2`
-  (426 mg, b7 157), so it counts (`open.md` H23, *Not one night*); the
+  439 mg) — **repeated on `first1`** (418 mg, b7 157), so it counts
+  (`open.md` H23, *Not one night*); `step2` low for its first nine
+  pulls and high from its tenth (03:15), so **read pull by pull**
+  (`changecheck.py check` prints `wot_pulls`, 10/12); the
   spark's gain on `64` and the stroke-to-stroke coupling — back in
   their ranges on `first1`, not repeated. From `first1`: **4's level at
   the warm stop +8.2 %**, above every capture since 24/9 — **not
@@ -172,9 +174,10 @@ nothing is predicted.**
   is changed and the state switches by itself. What the two drives
   lose: 001's lambda controller (`changecheck.py`'s `lambda` and
   `lambda_sd` blank for them). **`first2`'s, read on `step2`** (`66`,
-  10/12, a low drive): 004 13.37–13.86 V at the pulls against 13.79 at
-  part load — no sag; G42 7.5–10.5 °C, the outside air's — **the warm
-  intake settled** (`refuted.md` C35).
+  10/12, low for nine pulls, then high): 004 13.37–13.86 V at the pulls
+  against 13.79 at part load, the same in both states — no sag; G42
+  7.5–10.5 °C, the outside air's, in both states — **the warm intake
+  settled** (`refuted.md` C35).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
 
@@ -240,14 +243,15 @@ at 8ae), so its pins can be reached from behind with the meter running.
 **Why**: H23 and `lambda-adaptation.md` M2 claim a contact on the
 meter's earth (contact 3, which carries the heater's current as well
 as the signal's reference) that lifts the signal, more with more air.
-What the captures show since is the other way: nine of the seventeen
-drives on the original map read 13–17 % *low* at full throttle with the
+What the captures show since is the other way: eight of the seventeen
+drives on the original map read 13–17 % *low* at full throttle (and
+`66` low for its first nine pulls, then high) with the
 same acceleration — the reading low, not the air (H23, *What the maxima
 follow*, 9/12), which an earth lifting the signal would not do. The
 step as written reads the earth and the pins at rest and in neutral,
 so a supply that sags only at a pull's flow would pass it unseen
 (*reasoned*; kept as it is, *the owner*, 9/12); `first2`'s 004, read
-on `step2` (`66`, 10/12, a low drive), found neither a sag at the
+on `step2` (`66`, 10/12, in both states), found neither a sag at the
 pulls nor warm air at the meter (`refuted.md` C35). **No change, so no
 `--expect`.**
 
