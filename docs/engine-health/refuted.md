@@ -2023,6 +2023,49 @@ literature says*).
 **What would revive it:** G42 at the pulls of a low drive markedly
 above the outside air, or above a high drive's in the same weather.
 
+### C36. "The air mass meter's low state is a fault on its signal's voltage — a corroded or wet wire, a leak between wires in the loom by the ECU, or a damp board in the ECU" (`open.md` H23, its electrical forms of the two states) — argued
+
+**Believed:** 9–10/12 (`open.md` H23, *What the literature says* and
+*A wet loom, and the old meter's high reading — one cause?*): a loss on
+the signal's wire, earth or reference, and then — the loom by the ECU
+having stood in water for a long time (*the owner*, 10/12) — a leak
+between two wires through wet insulation, towards G42's wire the one
+form that read low by more per cent at more flow; and (*the owner's
+question*, 10/12 evening) a damp ECU whose board leaks the same way.
+Bosch's curves had already left the plain losses short of the pattern
+(9/12).
+**Argued against:** **`open.md` H23, *Only with the throttle open***
+(10/12 evening; *measured*, 003 by throttle angle and engine speed,
+`60` low against `61` and `62` high on one day, `65` low, and the
+samples between same-state pulls within `43`, `53`, `54`, `63`,
+`66`): **up to about 35° of throttle both states read the same air**
+(0.98–1.08; within the drives a median of 1.04), the deficit only
+where the throttle stops throttling (0.83–0.91 at full throttle at
+every 500 rpm to 6,500), and **at one reading, about 35 g/s, it is
+there at full throttle and not at 35–50° and 2,000–3,000 rpm**. A
+fault on the voltage reads alike at one voltage whatever the
+throttle (*reasoned*). And it would pass the flow's own scatter
+through, where the low state's b7 scatters 0.12 % frame to frame
+against the high's 0.41 %. **Settled against with the owner's
+agreement, 10/12 evening** (it was a set of H23's forms, not a ranked
+hypothesis; H23 itself stands).
+**What it does not refute:** H23's contact on the meter's earth
+(contact 3) as the idle's governor form, which reads *high*, not low;
+the old meter's high reading of September (its plug, 8ae); the wet
+loom and a damp ECU as H22's (*Water in the ECU's bay*); and the two
+states' other forms — the meter's reading of a wide-open flow, the
+ECU's handling of full throttle, unmetered air opening at full torque
+(`open.md` H23, *The ECU's own software?*).
+**What would revive it:** a fault that comes only with the engine at
+full torque — a contact or a leak the engine's roll on its mounts
+works at a pull, smoothed by the ECU's input filter — would escape the
+argument; against it, the 35–50° cells at 2,000–3,000 rpm, near full
+load, read alike (few samples, 12 against 34) and the share holds at
+one figure from 2,500 to 6,500 rpm while the torque falls. **The
+signal's voltage at full throttle beside 003 holding while 003 falls**
+would not revive it (that is the ECU); **the voltage stepping down
+with 003 at full throttle and not at part throttle** would.
+
 ---
 
 ## D. Symptoms closed
