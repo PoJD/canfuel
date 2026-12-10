@@ -4806,7 +4806,12 @@ only). List A is not worth a step for S1 and S3 (*the review's view;
 the owner decides*): its engine share is about 7 % of a stroke, inside
 ordinary cycle-to-cycle variation at an unloaded idle (*general*:
 Heywood, §9.4.1, driveability above about 10 % of IMEP), and 014
-counts nothing of it.
+counts next to nothing of it — with 3 level on `58`, ten single
+misfires in 34 minutes on 4, 1 and 2, about 0.3 a minute against the
+usual 3–5 (S3, *What 014 counts, by cylinder*); so 3 mended brings 014
+to a few tenths a minute, not by itself to the zero of *When S3
+closes* (*reasoned*; whether that residue is 4's own or the common
+part's tail is not known).
 
 **B. One cylinder — what makes 3 worse than the rest:**
 

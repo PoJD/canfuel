@@ -12,6 +12,15 @@ when it is empty.
 (`open.md` S3), so **this file is about cylinder 3**. The common part
 (list A) is read once, below, and left.
 
+**What mending 3 would and would not give** (*measured* on `58`, where
+3 stood level for 32 minutes; `open.md` S1, S3): **the grade** from
+61–67 to about 36–42, without the swells' 80–130 — the common part
+stays, as the frequent small shudders of a calm stop; **014** from 3–5
+misfires a minute to about 0.3 (ten single ones in 34 minutes, on 4, 1
+and 2), **not by itself the zero of *When S3 closes***. And it is all
+of 3's deficit that has to go, the floor with the swells: 014 counts
+about one a minute on the floor too.
+
 **Marks**: *measured* — on this car's recordings; *general* — engine
 knowledge; *reasoned* — the review's inference. **Every price and every
 probability is the review's estimate** (*reasoned*), not a quote and not
