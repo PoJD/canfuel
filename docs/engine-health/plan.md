@@ -260,9 +260,10 @@ reference or the signal puts 12 V into the ECU's input.
   beside 003's g/s for the next time. This meter's own curve is not in
   the repository; Bosch's five published HFM 5 curves give about
   1.3–1.7 V at the idle's 3.3 g/s, one per cent of the air being
-  3–5 mV there — so the two states differ by about 20 mV at idle
-  (H23, *What the literature says*), within one meter's reading but
-  not between two days' without the same 003 beside it.
+  3–5 mV there (H23, *What the literature says*). **It does not read
+  the two states**: part throttle reads alike in both and only full
+  throttle low (H23, *Only with the throttle open*, 10/12 evening;
+  *until then this said they differ by about 20 mV at idle*).
 - **The scope** (4): eight bits over ±10 V is a step of 78 mV, about 5 %
   of an idle signal near 1.5 V — **too coarse for an offset of a few per
   cent**, which 2 measures; it is for **dropouts and spikes**, a

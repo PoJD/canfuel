@@ -63,8 +63,12 @@ unchanged since):
    meter's idle reading; the earth point C (4/12) left the cell back in
    its band by the third drive (−3.1, −2.3, −4.7). **The meter's two
    states** (`open.md` H23): the low state reads about 4 % less air at
-   idle, yet the fuel off the counter and the cell (before the garage)
-   are the same in both — the low reading does not reach the cell (O9);
+   idle between drives (within `66` the idle did not follow it), yet
+   the fuel off the counter and the cell (before the garage) are the
+   same in both — the low reading does not reach the cell (O9); **and
+   it is no electrical offset** (10/12 evening, `open.md` *Only with the
+   throttle open*): part throttle reads alike in both states and full
+   throttle low at the same reading, so it bears on M2 neither way;
    at full throttle the low state keeps the loop closed and adds 6–22 %
    where the high state enriches open-loop (10/12; the throttle on its
    stop in both, the loop opening on the load read), and the cells stay
@@ -635,7 +639,9 @@ O9's lower level), all three since the garage among them (`66`,
 10/12, low for its first nine pulls and high from its tenth) — the acceleration not weaker, the fuel down
 only 8 %: **the reading low, not the air** (by the outside air's
 density; G42 at the meter, read on `66`'s pulls, the outside air's
-in both states, `refuted.md` C35). **The cells were the same in both states** (the
+in both states, `refuted.md` C35); **only with the throttle open**
+(10/12 evening): part throttle reads alike in both states, so the
+two states are no offset on the signal and say nothing for M2. **The cells were the same in both states** (the
 part-load cell +3.9 to +8.6 low, +3.1 to +7.8 high; the idle cell
 before the garage alike), so the large-flow state does not move them;
 the earth form of M2 would read high, not low (*until 9/12 this said
