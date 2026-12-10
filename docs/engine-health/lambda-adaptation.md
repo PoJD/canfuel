@@ -66,7 +66,8 @@ unchanged since):
    idle, yet the fuel off the counter and the cell (before the garage)
    are the same in both — the low reading does not reach the cell (O9);
    at full throttle the low state keeps the loop closed and adds 6–22 %
-   where the high state enriches open-loop (10/12), and the cells stay
+   where the high state enriches open-loop (10/12; the throttle on its
+   stop in both, the loop opening on the load read), and the cells stay
    alike all the same.
 3. **M3 the ECU's supply below the injectors'** (`open.md` H22) — 1–3 %
    by its mechanism; the lowest reading came at night with the lights
@@ -651,7 +652,12 @@ switching, where the high state's pulls read 0.0 with the probe rich —
 the map's enrichment; the ECU's own probe finding more air than the
 meter read. The cells alike in both states all the same, so what the
 loop finds there does not reach them (*reasoned*: too few seconds at
-full throttle, or outside the cells' window — which, not known).
+full throttle, or outside the cells' window — which, not known). **Not
+the pedal** (10/12, *the owner's question*; `open.md` H23, *Not the
+pedal*): the throttle on its stop at the low pulls as at the high (b5
+218, 003's plate 88–90°), and the loop's opening following b7 with it
+there — so the closed loop is the low load read, not a part-open
+throttle.
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 
