@@ -447,6 +447,7 @@ CI is already red, copy XC8's summary from the job log into
 | `vehicle-history.md` | the service book: parts, dates, distances, nothing more | permanent |
 | `vcds.md` | the VCDS blocks used, their specifications, how to record them | permanent |
 | `lambda-adaptation.md` | 032's negative idle cell: every reading, what the data say, its causes ranked; opens with *Where it stands* | ends |
+| `roi-plan.md` | the next steps for S1 and S3 ordered by cost against what they settle — a review (10/12/2026), **a proposal, never the plan**; a step done or declined leaves it | ends |
 
 ### Keeping it current — every time, unasked (*the maintainer, 28/10/2026*)
 

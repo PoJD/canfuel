@@ -15,6 +15,7 @@ normal for this engine, the file is deleted.
 | `idle-log.md` | **the diary of the idle investigation**: what was done and measured at each stage. **Stays** |
 | `plan.md` | **the planned fixes, in order**. Emptied as the work is done |
 | `lambda-adaptation.md` | **032's negative idle cell**: every reading, what the data say, its causes ranked (since 28/11) |
+| `roi-plan.md` | **the next steps for S1 and S3 by what they cost against what they settle** — a review at the owner's request (10/12), not the plan |
 
 **The full text this file was condensed from** — every alignment,
 every table session by session, every argument and its corrections — is
@@ -99,7 +100,11 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **Not the swell's cause, measured**: 3's air or fuel as a quantity,
   its spark, the supply, the probes, the purge (C25), a shared earth
   (C26); **nor its floor**: injector 3 (C29), runner 3's lower gasket
-  (C28). **Changed and moving neither part**: every part in the fuel
+  (C28), **nor fuel short on 3 by any road** — the lambda controller's
+  mean holds within a few tenths of a per cent while 3 goes from −14…−19
+  % to level (`58`) and through a swell and its fall (`65`), where fuel
+  short by that much on one cylinder moves it by about 3 % (10/12, the
+  review; S1, *Thirty-two minutes level*). **Changed and moving neither part**: every part in the fuel
   and ignition path but the meter and the plugs and leads, the
   cleaners, the oil, the hydrogen clean, the canister and N80, the
   gasket, the earth points, the probes and their sockets, the meter's
@@ -174,9 +179,12 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   swinging with the front at a warm idle (the exhaust's, not the idle's).
 
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*;
-unchanged by the sixth research): **B, cylinder 3** — H1 a seat on 3
-(its dilution form), H13 deposits, H4 the injector loom at 3, H20
-coolant into 3. **A, the common part** — H0 normal for this engine,
+unchanged by the sixth research; **list B's last two changed places
+10/12**, the review's proposal at the owner's request): **B, cylinder
+3** — H1 a valve of 3 that does not close cleanly (a seat, a stem, last
+a tappet), H13 deposits, H20 coolant into 3, H4 the injector loom at 3
+(last: the mixture does not move with 3's deficit). **A, the common
+part** — H0 normal for this engine,
 H13 deposits on all four in their own measure, H8 the throttle and
 idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
@@ -246,6 +254,17 @@ one swell from the 10th to the 25th minute; the charging 13.56 V with
 the lights and heaters (26/9: 12.72). **Before that, the earth point C
 in the engine bay renewed** (4/12): 004's gap to the battery as before,
 032's idle cell back in its band on the third drive (7/12).
+
+**The review of 10/12** (*the owner's request*: everything read
+again, the next steps by return): **`roi-plan.md`** — cylinder 3's part
+is inside the engine, at one of 3's valves most likely; not fuel short
+on 3, measured (above); the best return is **one session with the upper
+intake off** (the plugs, a leak-down with 3 first, the borescope with
+3's valves open, a soak of 3's chamber and inlet port, the leak-down
+again), with a vacuum gauge and a pulse pickup through a swell before
+it at next to no cost; the closures in `refuted.md` read again and
+agreed with. A proposal: nothing of it is in `plan.md` until the owner
+puts it there.
 
 **Next** (`plan.md`; *the owner*: only confirmed steps): `first3`
 (014 003 020, a captured drive) later, no date — 020 in the low state
@@ -464,7 +483,9 @@ stroke's work against the four's mean, warm:
 - **What it does not say**: why 3 is short. Not its plug, lead or coil
   (each changed, 3 unchanged), not its injector (C29), not the lower
   gasket (C28). **Left for 3 alone: its valves, seats, guides and lifters
-  (H1), the deposit (H13), its injector's wiring (H4), coolant (H20).**
+  (H1), the deposit (H13), coolant (H20), and last its injector's
+  wiring (H4)** — against the wiring since 10/12, the mixture not
+  moving with 3's deficit (*Thirty-two minutes level*).
 - **Thirty-two minutes level** (1/12 night, `58`; nothing changed since
   `56`): after five pulls, the first six minutes as always (3 −14 to −20
   %); **then 3 came up within one minute and stayed level for 32
@@ -473,6 +494,22 @@ stroke's work against the four's mean, warm:
   none of them 3's; 2 fell to −5 to −9 % as 3 rose; **the common part,
   the governor and the lambda controller did not move**. `56`'s 27
   minutes 20 hours earlier, the same −3.5 °C day, held 3 at −9.4 %.
+  **The lambda controller through the step, in figures** (10/12, the
+  review; 033 of `vcds-step8f-home-drive-014-020-033-2.csv`, each minute
+  of the stop's standing idle; *measured*, an ad-hoc script, not kept):
+  its mean **−0.49 %** over the five minutes with 3 at −14 to −19 %
+  (−0.26 to −0.67 by the minute) and **−0.37 %** over the thirty after
+  with 3 level (+0.02 to −0.64) — **no step**. Fuel short on one
+  cylinder by the 14–19 % of a stroke it lost would lean the four's
+  mean by a quarter of it, and the controller would stand about 3 %
+  higher before the step than after (*reasoned*: lean of λ 1 the work
+  follows the fuel); it stood 0.1 % lower. **The same on `65`** (001 of
+  `vcds-first1-014-001-003.csv`): −0.15 to −0.38 % on 3's floor, −0.36,
+  −0.33 and +0.57 in the three minutes of its swell (3 to −20 %, 014's
+  rises 12, 11 and 13 a minute), −0.32 and −0.36 after its fall. **So
+  3's deficit, from level through the floor to a swell, is not fuel
+  short on 3** — not its injector's wire or driver (H4), nor unmetered
+  air at 3 — but what 3 keeps of its charge and how it burns.
   **Not predicted, one drive: watched.** *The owner's reading*: partly
   the temperature and the cleaner (6t), or deposits going a little at a
   time (H13); a step within a minute fits deposit that moves (a flake,
@@ -1920,6 +1957,17 @@ probe seated loose is a leak in this zone of its own making, hence
 their check (*Kept for later*, 8e).
 
 ### H4. Weak spark from what feeds the parts (earth, wiring, coil feed)
+
+**Re-read 10/12, the review** (S1, *Thirty-two minutes level*):
+**against, for the floor as well.** What was left of this entry for 3
+was fuel short by a fixed amount through its injector's wire or driver
+— the floor at most. On `58` 3 came up from −14…−19 % to level within a
+minute and the lambda controller's mean did not step (−0.49 → −0.37 %,
+about 3 % expected); through `65`'s swell and its fall the same. A wire
+has no way to cost 3 a fifth of a stroke without leaning the four's
+mean, and the floor itself comes and goes (`58`, 5/12, `65`), which a
+resistance at rest does not. **Last of list B since 10/12**, below H20;
+6n is not worth the ECU's plug off for the idle's sake (`roi-plan.md`).
 
 **Re-read 12/11, the third research** (S1, *Every stroke named*): what
 is left of it is read **for 3**: the injector loom where it reaches 3
@@ -4743,15 +4791,31 @@ score`: H0 4 as predicted; H8 1 as predicted, 1 not shown; H22 1 as
 predicted (on a probable reset; the earth point C's, read by hand
 without a capture, not met); H23 3 as predicted, 1 not shown, 1 not
 read; H13 1 not shown, 2 not read.
+**Re-read 10/12, the review** (*the owner's request*: is the order
+right, and are the closures; `roi-plan.md`): **list B — H1 and H13
+stay first and second, H4 goes last, below H20**; **list A unchanged**.
+Why: with the air metered and the mixture's mean unmoved while 3's
+deficit comes and goes (S1, *Thirty-two minutes level*), 3 is not short
+of fuel, which was all that H4 had left; H20's steam is at least a
+diluent of the kind the evidence asks for. H1's forms in order: a seat
+with deposit on it or a stem dragging in its guide first (S18 of 18/10,
+`refuted.md` D10, was a valve of 3 hung outright), a tappet holding
+its valve off last. **Every closure in `refuted.md` read again and
+agreed with** (H23's own entries and §D's long ones in their summaries
+only). List A is not worth a step for S1 and S3 (*the review's view;
+the owner decides*): its engine share is about 7 % of a stroke, inside
+ordinary cycle-to-cycle variation at an unloaded idle (*general*:
+Heywood, §9.4.1, driveability above about 10 % of IMEP), and 014
+counts nothing of it.
 
 **B. One cylinder — what makes 3 worse than the rest:**
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
-| B1 | **H1** a seat or lifter on 3 | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9) |
+| B1 | **H1** a valve of 3 that does not close cleanly — a seat, a stem, last a tappet | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute **10/12, the review**: 3's deficit comes and goes with the mixture's mean unmoved (S1, *Thirty-two minutes level*) — what a valve that seats better and worse gives, and not a fuel fault; the forms in order: deposit on a seat or a stem dragging in its guide (S18, 18/10: a valve of 3 hung outright, `refuted.md` D10), a tappet last | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9); the session and what comes before it by return, `roi-plan.md` |
 | B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, the decarbonisation (6s): 3's floor nearer zero |
-| B3 | **H4** the injector loom at 3 | 3's deficit is an amount at a small charge, not a share — what an injector opening late through a raised resistance gives; the wiring is what stays with the cylinder through a change of injectors. Against: the supply steady through a whole stop, no step at a swell (004, 15/11); a wire has no reason to swell and mend, so the floor at most; the spark side against, 3 level at full load. **17/11, the fourth research**: weakly against, the enriched cold idle worse at matched load than the warm | **6m, 17/11**: each injector 16.0–16.1 Ω, the supply side 0.2 Ω on every pair, flexing moved nothing — the coil and the supply cleared, cold and at rest. Left: the control wire to the ECU's pin 58 (*Kept for later*, 6n); injector 3's voltage and current against 4's, warm and running (the fourth research, 17/11), closer to the fault, dropped 26/11 night (*the owner*: 3's contact 2 not reached with the upper intake on) |
-| B4 | **H20** coolant into 3 | Fits one cylinder at idle, where the cylinder's pressure is lowest, and the fading with load; plug 3 the cleanest of the 10/10 set (*the owner*, 4/11, weak). Against: the level holds (*owner*), no emulsion, no steam-cleaned crown in the photos; nothing in it fills and empties; **17/11**: 3 a little better, not worse, with the warmer coolant of the fan's cycle (weak) | the CO₂ test of the coolant (it can miss a small weep, 17/11); bubbles at the tank in the leak-down (*Kept for later*, 9); the system held at the cap's pressure and the borescope in 3 (a lead, 17/11) |
+| B3 | **H20** coolant into 3 | Fits one cylinder at idle, where the cylinder's pressure is lowest, and the fading with load; plug 3 the cleanest of the 10/10 set (*the owner*, 4/11, weak). Against: the level holds (*owner*), no emulsion, no steam-cleaned crown in the photos; nothing in it fills and empties; **17/11**: 3 a little better, not worse, with the warmer coolant of the fan's cycle (weak) **10/12, the review: above H4** — steam is a diluent that leaves the mixture's mean where it is, as 3's deficit does; still weak, nothing in it comes and goes within a minute | the CO₂ test of the coolant (it can miss a small weep, 17/11); bubbles at the tank in the leak-down (*Kept for later*, 9); the system held at the cap's pressure and the borescope in 3 (a lead, 17/11) |
+| B4 | **H4** the injector loom at 3 | 3's deficit is an amount at a small charge, not a share — what an injector opening late through a raised resistance gives; the wiring is what stays with the cylinder through a change of injectors. Against: the supply steady through a whole stop, no step at a swell (004, 15/11); a wire has no reason to swell and mend, so the floor at most; the spark side against, 3 level at full load. **17/11, the fourth research**: weakly against, the enriched cold idle worse at matched load than the warm **10/12, the review: last of B** — the lambda controller's mean does not step when 3 goes from −14…−19 % to level (`58`: −0.49 → −0.37 %, about 3 % expected of fuel short on 3) nor through `65`'s swell, and the floor itself comes and goes; a wire can do neither (S1, *Thirty-two minutes level*) | **6m, 17/11**: each injector 16.0–16.1 Ω, the supply side 0.2 Ω on every pair, flexing moved nothing — the coil and the supply cleared, cold and at rest. Left: the control wire to the ECU's pin 58 (*Kept for later*, 6n); injector 3's voltage and current against 4's, warm and running (the fourth research, 17/11), closer to the fault, dropped 26/11 night (*the owner*: 3's contact 2 not reached with the upper intake on); **not worth the ECU's plug off for the idle** (the review, 10/12; the owner decides) |
 
 **A. The common part — what makes every cylinder alike rougher** (the
 small unevenness on all four, most of `IdleHealth`'s floor and nothing
@@ -4804,6 +4868,10 @@ large leak the gauge can see.
 ---
 
 ## The plan, the routine, and what is kept for later
+
+**The steps by return, as a review reads them** (10/12, *the owner's
+request*): `roi-plan.md` — a proposal beside this section, not part of
+the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
 confirmed steps (*the owner*): `first3`, a captured drive with nothing changed, no date; **Step 4, the
@@ -4928,7 +4996,10 @@ rose slightly; put back the same day (`refuted.md` D9).
   off (032 and 055 read first), contact 2 of each injector's connector
   to pins 73 (1), 80 (2), 58 (3) and 65 (4) through one extension lead
   whose own resistance is taken off — three alike and one higher names
-  the joint; the probes' wires to the ECU the same time.
+  the joint; the probes' wires to the ECU the same time. **10/12, the
+  review**: the mixture does not move with 3's deficit (S1,
+  *Thirty-two minutes level*), so for the idle this reads nothing
+  that could explain 3 (`roi-plan.md`).
 - **6r, the scope on G28 and G40** (H4; H24's until it was settled 8/12, `refuted.md` C34; *the owner*, 17/11): the
   cam's phase against the crank's wheel, 30 s of warm idle — the belt
   renewed 8/12 without it, so a reading of the new belt only; the LHT00SU1 under sigrok through
