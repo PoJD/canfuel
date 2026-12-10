@@ -19,28 +19,10 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — Step 2's captured drive, `step2`
+## Next — 032 at the end of the three drives after Step 2
 
-The earth point by the ECU renewed 10/12 (Step 2: the rings, the
-battery and the ECU off, so **032 and 055 start from zero**; 098 done).
-**It is also `first2`'s drive** (*the owner*, 10/12): the same groups,
-**VCDS 014 003 004**. The laptop session, the MFD out; "jedeme plán"
-starts it, the session named `step2`, the fixture `66_step2_z1.txt`,
-VCDS `--groups 014 003 004 --out "C:/Users/Luboš/Downloads/step2
-14-3-4 YY-MM-DD.CSV"`:
-1. 032 and 055 for 20 s and the fault memory, cold, before the start.
-2. The USBtin capture from before the ignition; VCDS 014 003 004
-   throughout.
-3. A drive of at least 20 minutes to oil 90 °C, with a motorway stretch
-   and **three to five full-throttle pulls in 3rd or 4th** to about
-   5,500 rpm, where it is safe (called at 90 °C).
-4. **A warm stop of at least 25 minutes** in the everyday state, the
-   A/C off, the parking brake on, nothing touched (its 25 minutes
-   called from the bus).
-5. 032 and 055 for 20 s and the fault memory at the end ("konec").
-
-Then **032 and 055 for 20 s at the end of each of the next three
-drives**, the date and the kind of drive with each.
+**032 and 055 for 20 s at the end of each of the next three drives**,
+the date and the kind of drive with each.
 
 **Later, no date: `first3`** — a captured drive with nothing changed,
 VCDS 014 003 020, a few full-throttle pulls and a warm stop of at least
@@ -122,12 +104,13 @@ kelvin at most (`open.md` S3, *What it costs the converter*).
 
 ## The captured drives with nothing changed — why, and how they are read
 
-**Since 10/12** (*the owner*): `first1` done; Step 2 came after it, so
-`first2`'s groups ride on Step 2's captured drive (`step2`, *Next*) and
-Step 2's reset ends the reading of the garage's reset below — 032's
-idle cell is read from then on against C27, over the three drives after
-Step 2 (*Step 2 — why*); `first3` (014 003 020) has no date. What
-follows is the reading as written for the three.
+**Since 10/12** (*the owner*): `first1` done (`65`); Step 2 came after
+it and `first2`'s groups rode on its captured drive (`step2`, `66`,
+read 10/12); Step 2's reset ends the reading of the garage's reset
+below — 032's idle cell is read from then on against C27, over the
+three drives after Step 2 (*Step 2's three drives*); `first3` (014 003
+020) has no date. What follows is the reading as written for the
+three.
 
 **The owner's decision** (8/12 evening, after Step 1's drive): the MFD
 stays out and a few drives are captured before anything else is
@@ -160,12 +143,17 @@ nothing is predicted.**
   beginning*); 014 by cylinder, pooled over 30 days.
 - **Figures nobody predicted, watched until a second drive repeats
   them**: after Step 1's drive, the full-throttle air low (442 and
-  439 mg) — **repeated on `first1`** (418 mg, b7 157), so it counts
-  (`open.md` H23, *Not one night*); the spark's gain on `64` and the
-  stroke-to-stroke coupling — back in their ranges on `first1`, not
-  repeated. From `first1`: **4's level at the warm stop +8.2 %**, above
-  every capture since 24/9; **014's load 33.5 %**, the highest — part of
-  S3, not a symptom of its own (*the owner*, 9/12).
+  439 mg) — **repeated on `first1`** (418 mg, b7 157) and on `step2`
+  (426 mg, b7 157), so it counts (`open.md` H23, *Not one night*); the
+  spark's gain on `64` and the stroke-to-stroke coupling — back in
+  their ranges on `first1`, not repeated. From `first1`: **4's level at
+  the warm stop +8.2 %**, above every capture since 24/9 — **not
+  repeated on `step2`** (+1.5 %); **014's load 33.5 %**, the highest —
+  part of S3, not a symptom of its own (*the owner*, 9/12); back to
+  28.9 after Step 2's reset (`open.md` S3). From `step2`: **1 at −10 to
+  −14 % for the first two minutes of the stop after the pulls**, and
+  **3 less 2 at a light pedal −27 %**, below every capture (`open.md`
+  S1, *After high revs*).
 - **The groups of `first2` and `first3`** (*the owner*, 9/12): VCDS
   logs three groups at once, so 001 gives way — to 004 on one drive and
   to 020 on the other — and the pulls are asked of both so that the
@@ -183,57 +171,40 @@ nothing is predicted.**
   own state, from b7 at full throttle; **nothing predicted** — nothing
   is changed and the state switches by itself. What the two drives
   lose: 001's lambda controller (`changecheck.py`'s `lambda` and
-  `lambda_sd` blank for them).
+  `lambda_sd` blank for them). **`first2`'s, read on `step2`** (`66`,
+  10/12, a low drive): 004 13.37–13.86 V at the pulls against 13.79 at
+  part load — no sag; G42 7.5–10.5 °C, the outside air's — **the warm
+  intake settled** (`refuted.md` C35).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
 
-## Step 2 — why, and how it is read
+## Step 2's three drives — why, and how they are read
 
-**The owner's decision** (2/12): the earth point by the ECU — two brown
-wires, one from each of the ECU's connectors, on a flanged bolt — was
-found corroded on 16/11 (verdigris on the crimps and the wires behind
-them, one ring white), sanded to bare metal that night and brushed on
-24/11, but **its crimps were never renewed**: no spare rings at home,
-and solder-type rings stiffen the wire where it vibrates (*general*;
-`idle-log.md`, 16/11 and 24/11). **What it can show**: the first drive
-after the brushing put 032's idle cell at −1.6 %, nearer zero than any
-reading before or since, and it was back at −6.3 by the next day
-(`refuted.md` C27, not revived on one drive, *agreed with the owner*).
-C27 named what would revive it: **the idle cell nearer zero after the
-crimps are renewed, or a voltage under current at that earth of more
-than a few tens of millivolts** — hence the readings before and after
-the rings, and 032 over three drives. **The voltage was not read**
-(*the owner*, 10/12), so 032 over the three drives decides alone. **And H22** (`open.md`): on
-27/11 004 read about 0.5 V under fuse 32 with every consumer on, and
-0.1–0.2 V of it entered between the fuses and 004 — the earth side; an
-ECU that sees less voltage than the injectors get over-allows their
-opening delay and runs rich at idle (*reasoned*), the sign of 032's idle
-cell. The supply's branch at the fuse panel (8af) stays for later
-(`open.md`, *The plan, the routine, and what is kept for later*).
-
-**The drive** (*the owner*, 10/12): Step 2's captured drive takes
-`first2`'s groups, 014 003 004 — 014 by cylinder, 003 the air and the
-spark, 004 the ECU's supply at the pulls (H22, the renewed earth's own
-reading now that its drop was not measured) and G42, the air's
-temperature at the meter, against the meter's state (`open.md` H23).
-**On fresh adaptations**: 014 has read silent at the start of a drive
-on a just-reset ECU (`54`, `42`), and 032's idle cell relearns within
-minutes of warm idle; the drive and the pulls come before the stop, so
-the stop reads a learnt cell, and an early silence of 014 is the
-reset's, not the earth's. **The light switch the same evening** (9/12): the plan kept Step 2 off
-the day of another change; the switch sits on the lamps' side of the
-feed the ECU's fuses share with the lights (H22, 27/11), so it changes
-the lamps' voltage, not the ECU's, and **nothing is predicted for it**
-(*reasoned*). **Water in the ECU's bay** (9–10/12, `open.md` H22): the
-rings sit in it; the ECU's two connectors were found clean and dry
-inside (*the owner*, 10/12). **Why after the belt**: one change at a time, so each captured drive
-reads one of them; the belt came first (8/12), then three captured
-drives with nothing changed (above); the earth is the owner's own
-work, and the next he means to do (*the owner*, 8/12 evening). **Why ratchet-crimped**: a crimp seals the copper against the
-barrel cold; solder wicks into the strands and leaves a stiff point
-that cracks with vibration (*general*). **Why the battery off**: the
-work is beside the ECU's own earth; it resets 032 and 055, so they are
-read first.
+**Step 2, done 9–10/12** (*the owner's decision* of 2/12;
+`idle-log.md`): the earth point by the ECU — two brown wires, one from
+each of the ECU's connectors, on a flanged bolt, found corroded 16/11
+and brushed 24/11 with their crimps left — given new rings, crimped
+and heat-shrunk; **the drop not measured** (*the owner*, 10/12). **Why
+three drives**: C27 named what would revive it — **the idle cell
+nearer zero after the crimps are renewed** (the first drive after the
+brushing, 25/11, put it at −1.6 %, back at −6.3 by the next day;
+`refuted.md` C27) — and with the voltage not read, 032 decides alone;
+**and H22** (`open.md`): an ECU that sees less voltage than the
+injectors get over-allows their opening delay and runs rich at idle
+(*reasoned*), the sign of 032's idle cell. **Its captured drive**
+(`step2`, `66`, 10/12; *After a change*, below): from zero to −3.1 /
++7.0, as the first drive after 4/12's reset — one drive from a reset
+says nothing yet. **How they are read**: the idle cell at the end of
+each, with that day's cold starts, the minutes of oil above 90 °C and
+the last warm idle's length (`lambda-adaptation.md` T2): **nearer zero
+than −3.9 at the end of all three** revives C27's earth form, read
+with the owner (H22, `lambda-adaptation.md` M2, M3); **back to −4 to
+−9** leaves it settled. **On fresh adaptations** 014 stays silent at
+idle for a drive or more (`66`, 5/12, `54`, `42`; `open.md` S3), so
+these drives' 014 is not a reading of the idle. The light switch the
+same evening sits on the lamps' side of the feed (H22, 27/11): nothing
+predicted for it (*reasoned*). The water in the ECU's bay is part of
+this repair (H22, *Water in the ECU's bay*).
 
 ## Step 3 — why, and how it is read
 
@@ -269,15 +240,16 @@ at 8ae), so its pins can be reached from behind with the meter running.
 **Why**: H23 and `lambda-adaptation.md` M2 claim a contact on the
 meter's earth (contact 3, which carries the heater's current as well
 as the signal's reference) that lifts the signal, more with more air.
-What the captures show since is the other way: eight of the sixteen
+What the captures show since is the other way: nine of the seventeen
 drives on the original map read 13–17 % *low* at full throttle with the
 same acceleration — the reading low, not the air (H23, *What the maxima
 follow*, 9/12), which an earth lifting the signal would not do. The
 step as written reads the earth and the pins at rest and in neutral,
 so a supply that sags only at a pull's flow would pass it unseen
-(*reasoned*; kept as it is, *the owner*, 9/12); `first2`'s 004 reads
-the air's temperature at the meter at the pulls first (*Next*,
-above). **No change, so no `--expect`.**
+(*reasoned*; kept as it is, *the owner*, 9/12); `first2`'s 004, read
+on `step2` (`66`, 10/12, a low drive), found neither a sag at the
+pulls nor warm air at the meter (`refuted.md` C35). **No change, so no
+`--expect`.**
 
 **Which pin** (Bosch's sheet for the HFM 5, pp. 56–57 of its sensor
 catalogue, `open.md` H23, *What the literature says*; *until 9/12
@@ -356,13 +328,12 @@ ranking is.
   8/12: H0's `common=` and `grade=` met, H24's not shown, H24 settled);
   the earth point C (4/12, read by hand: 004's gap and 032's idle cell
   not met, `refuted.md` C27); the throttle body's plug (`65`, 8/12: H0
-  met, H8's `hunt_rpm-` not shown). The text as it stood: `git show
+  met, H8's `hunt_rpm-` not shown); **Step 2, the earth point's rings**
+  (`66`, 10/12, `changecheck.py check 66 --record "Step 2 ECU earth"`:
+  H22's `grade=` met, `a032_idle_after+` not shown — −3.1 from zero, as
+  after 4/12's reset; the three drives after it decide, *Step 2's three
+  drives*). The text as it stood: `git show
   d8cbf35:docs/engine-health/plan.md`.
-- **Step 2, the earth point's rings**: `--expect a032_idle_after+@H22
-  grade=@H22`, and 032's idle cell over the three drives after it
-  against C27's threshold — nearer zero than the −3.9 to −9.4 % of
-  every drive since 16/11 but 25/11's −1.6; the common part and 3's
-  floor watched, predicted by nothing.
 - **Step 3, the decarbonisation (6s)**: `--expect common-@H13 grade-@H13
   floor_d3+@H13` (*Step 3 — why*, above).
 

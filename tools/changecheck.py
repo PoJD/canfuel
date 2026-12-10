@@ -197,6 +197,10 @@ LOGS = {
     # the first of the three captured drives with nothing changed (plan.md,
     # *First*), the first after the throttle body's plug was cleaned
     "65": ("first1-",),
+    # Step 2's captured drive after the earth point by the ECU (the ECU
+    # unplugged, so every adaptation fresh), with first2's groups 014 003
+    # 004; after the warm stop a restart, a calm drive and a short stop
+    "66": ("step2-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19

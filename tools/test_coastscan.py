@@ -140,7 +140,7 @@ class AgainstTheFixtures(unittest.TestCase):
     def test_a_log_without_timestamps_is_skipped_rather_than_guessed_at(self):
         self.assertEqual(samples(os.path.join(FIXTURES, "03_drive.txt")), [])
 
-    def test_the_corpus_holds_1533_overrun_fuel_cuts(self):
+    def test_the_corpus_holds_1603_overrun_fuel_cuts(self):
         """Four in 17_drive_property_z1, 72 in the hour of 19, 33 in 24,
         17 and 15 in the two halves of session A, 25 and 26, and 13 and 26
         in the two halves of its second run, 27 and 28, 22 in session B,
@@ -166,12 +166,14 @@ class AgainstTheFixtures(unittest.TestCase):
         its second captured drive, 61, and 30 in its third, to work, 62, and
         68 and 16 in the captured drive after the timing belt and the
         alternator and the drive home after it, 63 and 64, and 32 in the
-        first of the three captured drives with nothing changed, 65.
+        first of the three captured drives with nothing changed, 65, and
+        70 in Step 2's captured drive after the earth point by the ECU,
+        66.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(len(self.cuts), 1533)
+        self.assertEqual(len(self.cuts), 1603)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -209,7 +211,8 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "62_8ae_work_z1.txt": 30,
                                         "63_belt_drive_z1.txt": 68,
                                         "64_belt_home_z1.txt": 16,
-                                        "65_first1_z1.txt": 32})
+                                        "65_first1_z1.txt": 32,
+                                        "66_step2_z1.txt": 70})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.63-16.66 s after the lift across the corpus, never at once.

@@ -22,3 +22,5 @@ throttle plug,65,2026-12-08,H0,common,=,2.762,2.843,-0.30,hit
 throttle plug,65,2026-12-08,H0,grade,=,45.7,64.2,-1.13,hit
 throttle plug,65,2026-12-08,H8,hunt_rpm,-,3.445,4.067,-0.81,not shown
 throttle plug,65,2026-12-08,H8,throttle,=,2.486,2.481,0.02,hit
+Step 2 ECU earth,66,2026-12-10,H22,a032_idle_after,+,-3.10,-2.30,-0.67,not shown
+Step 2 ECU earth,66,2026-12-10,H22,grade,=,60.7,45.7,0.79,hit

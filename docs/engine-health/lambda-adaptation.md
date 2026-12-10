@@ -26,7 +26,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 9 December 2026
+## Where it stands — 10 December 2026
 
 *Condensed 9/12/2026 at the owner's request: the dated paragraphs of
 1/12–8/12 are folded into what they showed; each reading stays in *The
@@ -102,23 +102,33 @@ cold → −2.3** — five readings nearer zero than C27's band (−3.9 to
 −9.4 since 16/11 but 25/11's −1.6), but a reset's first drives read so
 (5/12's −3.1 and −2.3 went back to −4.7 on the third). The part-load
 cell +1.6 to +6.3, low after the reset as always until a brisk drive.
+**After Step 2's reset** (10/12, the ECU unplugged; `step2`, `66`):
+**0.0 / 0.0 cold → −3.1 / +7.0** at the end, 055's learnt air 0.00 →
+−0.80 g/s — the same first reading as after 4/12's reset (−3.1 / +2.3,
+5/12), not nearer zero; `changecheck.py check 66`: H22's
+`a032_idle_after+` not shown on the first drive. The part-load cell
+already +7.0 after twenty pulls and a motorway stretch.
 
 **Next**: 032 at the end of every drive, **each reading set beside the
 drive before it** (cold starts that day, minutes of oil above 90 °C,
 the last warm idle's length; T2) — the one record that reads M1
 against M2 with nothing new to do. **`first2` and `first3`** (*the
-owner*, 8/12 evening; `plan.md`, *Next*) read 032 cold before and at
-the end: **back to −4 to −9** says the garage's reset; **above the band
-at the end of all three** reopens the causes with the owner, **M3
-first** (the new alternator charges 13.56 V where the old one gave
-12.72: a smaller dead-time error at a higher voltage, *reasoned*), the
-earth point C second. **Step 2's earth by the ECU (M2, M3) was taken
-ahead of them, 9–10/12 night** (*the owner*), with the water found in
+owner*, 8/12 evening) were to read the garage's reset — back to −4 to
+−9, or above the band at the end of all three, reopening the causes
+with the owner, **M3 first** (the new alternator charges 13.56 V where
+the old one gave 12.72: a smaller dead-time error at a higher voltage,
+*reasoned*), the earth point C second; **Step 2's reset ended that
+reading** (`first2`'s groups rode on its drive, `first3` has no date).
+**Step 2's earth by the ECU (M2, M3) was taken ahead of them, 9–10/12
+night** (*the owner*), with the water found in
 its bay; the ECU unplugged before 032 was read, so it reset, and
 `first1`'s −2.3 / +4.7 (8/12) is the reading before it (only about
-three minutes' driving since, 9/12); **032 and 055 read zero after it** (10/12, *the owner*); its captured
-drive (`step2`, `first2`'s groups, `plan.md` *Next*) and the three
-drives after it read the cell against C27. Then **the
+three minutes' driving since, 9/12); **032 and 055 read zero after it**
+(10/12, *the owner*); **its captured drive** (`step2`, `66`, 10/12)
+**ended at −3.1 / +7.0**, as the first drive after 4/12's reset did;
+**the three drives after it read the cell against C27** — nearer zero
+than −3.9 at the end of all three revives C27's earth form, back to
+−4 to −9 leaves it settled. Then **the
 breather test** (`open.md`, *Kept for later*, 8ag; *Tests*, T1) and
 8u's gauge for M5 by opportunity.
 
@@ -231,6 +241,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 7/12 morning | **−2.3 / +1.6 → −4.7 / +3.9** (at the garage, the engine running at 780 rpm, photographed 09:02) | the third drive after the earth point C, **to the garage**: a cold start (*reasoned*: the morning), town traffic and a rough surface, **two full pulls in 3rd to about 6,000 rpm and two in 2nd, no long motorway pulls** (*owner*), **4.4 min of warm idle** (the display), oil 95–96 °C at the end; no capture. 055 −1.33 |
 | 8/12 afternoon | **−1.6 / +1.6** (cold, before the start, 16:05) **→ −0.8 / +4.7** (warm, the engine running at the end of the stop, 17:30) **→ −1.6 / +6.3** (home, 17:47) | **Step 1's captured drive** (`63`–`64`), the first after the garage (the belt, the pump, the ribbed belt, **a new alternator**): the cold reading already nearer zero than 7/12's −4.7 / +3.9, 055 −0.83 against −1.33 — *reasoned*: the battery off for the alternator, so a reset, and some minutes learnt at the garage (not reported); then 18 full pulls and a motorway stretch, **a 25-minute warm stop**, blips, **13 minutes of idle under the charging's loads** (every consumer, the A/C included) before the second reading; the drive home with a pull and a 4-minute stop before the third. 055 −1.20, −1.30 |
 | 8/12 late evening | **−1.6 / +6.3** (before the start, 23:02, oil 30 °C) **→ −2.3 / +4.7** (about a minute into the drive home, 00:01) | **`first1`** (`65`), the first of the three captured drives with nothing changed, about five hours after `63`–`64`: a start at oil 30 °C, a minute's cold idle, 17 full pulls and a motorway stretch, **a 28.7-minute warm stop at oil 97–102 °C** (about 43 minutes of oil above 90 °C in all), the tank about 15 l. 055 −1.30 → −1.28 |
+| 10/12 night | **0.0 / 0.0** (cold, before the start, 02:37, ignition on, engine off: the reset) **→ −3.1 / +7.0** (warm, at the end, the engine at 800 rpm, 04:09) | **Step 2's captured drive** (`step2`, `66`): the earth point by the ECU renewed that night, **the ECU unplugged, so 032 and 055 from zero**; a cold start (oil 21 °C), oil 90 °C 16 minutes after it, **20 full-throttle pulls** and a motorway stretch, **a 26.5-minute warm stop** at oil 98–102 °C, a restart, a calm drive, a six-minute stop, a drive with pulls (about 34 minutes of warm idle in all); the tank about 11 l; the meter low (b7 157). 055 0.00 → −0.80 learnt, the regulator −0.43 |
 
 ## What the data say
 
@@ -616,10 +627,11 @@ cell back in its band, so not the meter's earth if it runs there.
 *Not one night* and *What the maxima follow*; *measured*): all nine
 drives on the remap high, **eight of sixteen on the original map 13–17 %
 low at full throttle and about 4 % low at idle** (003's 3.05–3.10 g/s,
-O9's lower level), all three since the garage among them — the
-acceleration not weaker, the fuel down only 8 %: **the reading low, not
-the air** (by the outside air's density; G42 at the meter never read
-against it). **The cells were the same in both states** (the
+O9's lower level), all three since the garage among them (and
+`66`, 10/12, the fourth) — the acceleration not weaker, the fuel down
+only 8 %: **the reading low, not the air** (by the outside air's
+density; G42 at the meter, read on `66`'s pulls, the outside air's,
+`refuted.md` C35). **The cells were the same in both states** (the
 part-load cell +3.9 to +8.6 low, +3.1 to +7.8 high; the idle cell
 before the garage alike), so the large-flow state does not move them;
 the earth form of M2 would read high, not low (*until 9/12 this said
@@ -656,7 +668,11 @@ closed 8/12, `refuted.md` D16): 004 11.83–12.39 V under every load at idle, as
 battery 13.56 V with the lights and heaters (26/9: 12.72) — **the
 ECU's supply under full load unchanged**, so M3's gap is not the old
 machine's; the cell −0.8 at the end of those loads, on a probable
-reset. It can be at most a part of the floor.
+reset. It can be at most a part of the floor. **10/12, Step 2's earth
+by the ECU** (`66`, *measured*): 004 13.3–13.7 V at the warm idle,
+13.37–13.86 at the pulls against 13.79 at part load (the battery not
+read); the cell from zero to −3.1 on the first drive, as after 4/12's
+reset — the three drives after it decide.
 
 ### M4. The front probe read rich by cylinder 3's imbalance (H11's hydrogen form, not refuted by `refuted.md` C32)
 
@@ -760,7 +776,10 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   threshold — **done 7/12**: −3.1, −2.3, then −4.7 at the garage, back in
   the band; 004 against the battery read 5/12, unchanged; not the cell's
   earth (C27);
-- **The earth point by the ECU renewed** (M2) — `plan.md` Step 2;
+- **The earth point by the ECU renewed** (M2, M3) — `plan.md` Step 2,
+  done 10/12 (the rings, the drop not measured): the cell from zero to
+  −3.1 on its captured drive (`66`); **the three drives after it** read
+  it against C27;
   **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 
 ---

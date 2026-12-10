@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 86 % of them are 3's over the last 30 days (to 8/12, `65`; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 86 % of them are 3's over the last 30 days (to 10/12; `66` none, the reset's; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -2985,8 +2985,9 @@ change*) and `open.md` H8.
     within 1–2 s of each, and in the seat about 23:52 as 3 fell; 014
     silent in the calm minutes about 23:58, counting again about 23:59;
     014's load never under 30 since the garage.
-  - *not known:* whether 032's idle cell goes back to its band (`first2`,
-    `first3`).
+  - *not known:* whether 032's idle cell goes back to its band — Step
+    2's reset (10/12) ended that reading; the three drives after it
+    read the cell against C27.
 
 Read in `open.md` S1, S3, H8, H23 and *Naming the cylinder* (the
 names held through the stop), and `lambda-adaptation.md`.
@@ -3024,9 +3025,9 @@ names held through the stop), and `lambda-adaptation.md`.
   out for Step 2, the car having stood outdoors (the album 10/12
   00:30, five frames).
 - **Changes after:**
-  - *not known:* everything; Step 2's captured drive (`step2`, VCDS
-    014 003 004, `plan.md` *Next*) and 032 over the three drives after
-    it read it.
+  - *measured:* Step 2's captured drive the same night (`66`, the next
+    entry);
+  - *not known:* 032 over the three drives after it.
 
 **As found** (*the owner*; the album): **water round the ECU and on the
 bay's floor, the Tesa-wrapped looms and the ECU wet** — the looms not
@@ -3040,3 +3041,49 @@ carries no label; left as it is (*the owner*, 10/12). **The ECU's two
 connectors clean and dry inside** (*the owner*, 10/12). Why it matters: the earth point by the ECU, in the
 same bay, was found green with verdigris on 16/11 (`open.md` H22, *Water
 in the ECU's bay*).
+
+## 10 December 2026 night — `step2`, Step 2's captured drive
+
+- **Tests:** the captured drive by the protocol (`66`, 02:46–04:08;
+  Claude on the laptop, the MFD out), the first after Step 2 (**the
+  ECU unplugged, so every adaptation from zero**) and with `first2`'s
+  groups: 032/055 cold before the start, VCDS **014 003 004**
+  throughout (the start dropped the K-line, a second part from
+  02:48:59), oil 90 °C at 03:03, **twenty full-throttle pulls** and a
+  motorway stretch, **a 26.5-minute warm stop** untouched (03:19–03:45),
+  a restart (the key off 11 s) and 2½ minutes of idle, **a calm
+  five-minute drive, a six-minute stop** (03:54–04:00), a drive with
+  pulls; 032/055 warm at the end (04:09); the fault memory empty at
+  every read.
+- **Changes after:**
+  - *measured:* **Step 2's prediction: H22's `grade=` met,
+    `a032_idle_after+` not shown** (`changecheck.py check 66`) — **032
+    0.0 / 0.0 → −3.1 / +7.0**, 055's learnt air 0.00 → −0.80 g/s, as on
+    the first drive after 4/12's reset; **004 13.37–13.86 V at the
+    pulls** against 13.79 at part load, 13.3–13.7 at the warm idle;
+    **G42 7.5–10.5 °C at the pulls of the first half** on a low drive
+    (b7 157, 426 mg) — **warm air at the meter settled** (`refuted.md`
+    C35) — and 11 → 45 °C over the warm stop; **the warm stop**: the
+    first minute graded 97, **1 at −10 to −14 % for two minutes**, then
+    3 at −10 to −16 % (graded 56–82) with one swell to −23 % in minutes
+    18–21, the stop's grade 61, the common part 2.75 rpm rms, both in
+    their range; after the restart 3 at −13 to −16 %; **the six-minute
+    stop after the calm drive: 3 on its floor, −7 to −10 %, graded
+    37–48**, sinking to −12 % by its end; **014 zero at every standing
+    idle** with its detection on — the reset's — counting off idle six
+    times; 3 less 2 at a light pedal −27 %, below every capture; the
+    engine lamp only at the two key-ons.
+  - *felt* (*owner*, reported during the drive): the warm stop's start
+    "dost neklidný"; about 03:27 "trojka zatím nic moc"; about 03:28
+    and again 03:48 014 "nepočítá jak jsme čekali", after the restart
+    too, the idle still swelling; after the calm drive "jel jsem hodně
+    klidně a trojka je teď na dně".
+  - *not known:* 032 over the three drives after it.
+
+The owner's two questions — why the idle after the calm drive was calmer
+than after the pulls, and why 014 did not count — are read in
+`open.md` S1 (*After high revs*: 3 in a swell at the first stop and on
+its floor at the second, nothing measured apart; the pulls or the
+stop's length not told apart by one drive) and S3 (the detector after
+a reset, `refuted.md` C19). Also H22, H23 (*The intake's
+temperature*), `lambda-adaptation.md`.

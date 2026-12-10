@@ -921,6 +921,24 @@ not make a counting 014 worse, **but it can quiet it** — 4/10 A, 17/11
 014 on fresh adaptations is again no evidence of a repair**, as `open.md`
 S3's closing rule asks for settled adaptations anyway. 4/10 A is no
 longer the one exception; what turns the count on stays not known.
+**10/12/2026 — a third, and counting off idle** (`step2`, `66`, with a
+capture; `vcds-step2-drive-014-003-004-2.csv`; `open.md` S3): the ECU
+unplugged for Step 2 (032 and 055 from zero), then **014 at zero
+through 34 minutes of warm idle in three runs**, *aktivováno*
+throughout but for the seconds after a restart, while 3 sat at −8 to
+−23 % and the bus's estimate read 5.1 a minute — again the detector.
+**A restart after twenty pulls did not switch it on** (17/11's did).
+**But off idle it counted** — six times at 2,080–3,320 rpm, among them
+84 in five seconds of steady cruising at 2,080 rpm — after **seventy
+overrun cuts, every one at 1,500 rpm and over** (`coastscan.py`). That
+is the per-speed-range form of the patents (US 5,696,316: the
+threshold "must be increased relatively sharply" until the tooth
+tolerances are adapted, per speed range): detection back where the
+cuts were, not at the idle's 800 rpm, where no cut ever happens
+(*reasoned*; it fits, and fits 5/12's limiter cuts not switching the
+idle on). Which range the idle reads with, and whether unplugging the
+ECU clears the tooth adaptation, stay not known. After 4/12's reset
+014 counted again by `63` (8/12, nothing logged between).
 
 ### C20. "The fuel pressure regulator does not answer its vacuum reference, or leaks through its diaphragm" (`open.md` H7) — measured
 
@@ -1975,6 +1993,32 @@ marks of 8i, VW's references, the torque curve, the hearsay, the
 garage and the captured drive after it — is in
 `git show dd9fb38:docs/engine-health/open.md`, the heading *H24*; its
 row A1 in *The idle's candidates, ranked* the same.
+
+### C35. "The air mass meter's low state is warm air drawn in — the reading right, the air thinner" (`open.md` H23, its intake form) — measured
+
+**Believed:** 9/12 (the sixth research, `open.md` H23, *The intake's
+temperature*): air 40–50 K warmer is 13–17 % thinner, so an intake
+drawing warm air on some drives would lower the real air at full
+throttle by the low state's amount — the meter right, and only the
+acceleration figure wrong. Already unlikely the same day: **no
+warm-air intake on this car** (*the owner*, off the car: the air box
+draws from the front, by the driver's headlight); VW's warm air trap
+`06A 253 041 AD` belongs to the 1.6 engines.
+**Measured:** **`step2`, 10/12** (`66`, VCDS 014 003 004 through
+twenty pulls; *measured*): on a drive whose meter read low (b7 157 at
+4,500 rpm, 426 mg a stroke), **G42 — the air's temperature in the
+meter itself — read 7.5–10.5 °C through every full-throttle pull of
+the first half** (03:05–03:18, to 5,500–6,300 rpm), the outside air
+of a December night; 16.5–25.5 °C only at the pulls straight after
+the standing idles, the bay not yet flushed. The meter read low on
+cold air. **Settled against at the reading** (it was a reading of
+H23's, not a ranked hypothesis; H23 itself stands).
+**What it does not refute:** the high state's G42, not logged (not
+needed: one low drive on cold air is enough against this form); that
+the air the meter sees differs in some other way (its film, a pull's
+pulsation — H23, *What the literature says*).
+**What would revive it:** G42 at the pulls of a low drive markedly
+above the outside air, or above a high drive's in the same weather.
 
 ---
 

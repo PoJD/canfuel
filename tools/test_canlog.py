@@ -204,7 +204,8 @@ class TestFixtureContent(unittest.TestCase):
                 "59_8f_home_drive_end_z1.txt",
                 "60_8ae_drive_z1.txt", "61_8ae_drive2_z1.txt",
                 "62_8ae_work_z1.txt", "63_belt_drive_z1.txt",
-                "64_belt_home_z1.txt", "65_first1_z1.txt"}
+                "64_belt_home_z1.txt", "65_first1_z1.txt",
+                "66_step2_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus
@@ -567,7 +568,8 @@ class TestFixtureContent(unittest.TestCase):
         until that restart -- lit, not frozen, and the gate rejects it all the
         same. 60_8ae_drive_z1, started before the ignition and keyed off for
         about a minute and a half at a petrol station, has it at the key-on
-        after that silence.
+        after that silence, and 66_step2_z1, keyed off for 11 s after its warm
+        stop: 0x43 for 1.6 s at the key-on of the restart.
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -576,7 +578,7 @@ class TestFixtureContent(unittest.TestCase):
                     "50_queue_drive_z1.txt", "51_n80_drive_z1.txt",
                     "54_8z_first_drive_z1.txt",
                     "56_8e_rear_probe_drive_z1.txt",
-                    "60_8ae_drive_z1.txt")
+                    "60_8ae_drive_z1.txt", "66_step2_z1.txt")
         for name, frames in self.frames.items():
             gates = {f.data[1] for f in frames if f.can_id == 0x1A0}
             if name in boundary:

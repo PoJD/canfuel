@@ -34,4 +34,5 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 63,capture,72,17,36,4.15,-20.59,-11.53,-24.96,-0.75,-3.17,2.64,3.56,2.33,2.27,"4-8/12 earth C; belt, pump, alternator","4–8/12 kostra C; rozvody, pumpa, alternátor"
 64,capture,10,0,7,-0.76,-23.33,,-27.77,-4.39,5.57,2.74,3.84,2.76,2.01,,
 65,capture,57,35,6,-2.90,-11.36,-9.23,-24.53,7.06,-3.10,2.79,3.26,2.32,2.06,8/12 throttle body plug,8/12 konektor škrticí klapky
+66,capture,68,17,15,-0.53,-17.25,-9.03,-21.99,-3.28,3.45,2.89,3.38,2.68,2.05,10/12 earth by the ECU,10/12 kostra u ECU
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,
