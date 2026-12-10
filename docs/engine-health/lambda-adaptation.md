@@ -107,7 +107,7 @@ cell +1.6 to +6.3, low after the reset as always until a brisk drive.
 drive before it** (cold starts that day, minutes of oil above 90 °C,
 the last warm idle's length; T2) — the one record that reads M1
 against M2 with nothing new to do. **`first2` and `first3`** (*the
-owner*, 8/12 evening; `plan.md`, *First*) read 032 cold before and at
+owner*, 8/12 evening; `plan.md`, *Next*) read 032 cold before and at
 the end: **back to −4 to −9** says the garage's reset; **above the band
 at the end of all three** reopens the causes with the owner, **M3
 first** (the new alternator charges 13.56 V where the old one gave
@@ -116,8 +116,9 @@ earth point C second. **Step 2's earth by the ECU (M2, M3) was taken
 ahead of them, 9–10/12 night** (*the owner*), with the water found in
 its bay; the ECU unplugged before 032 was read, so it reset, and
 `first1`'s −2.3 / +4.7 (8/12) is the reading before it (only about
-three minutes' driving since, 9/12); its captured drive and the three drives after it read the
-cell. Then **the
+three minutes' driving since, 9/12); **032 and 055 read zero after it** (10/12, *the owner*); its captured
+drive (`step2`, `first2`'s groups, `plan.md` *Next*) and the three
+drives after it read the cell against C27. Then **the
 breather test** (`open.md`, *Kept for later*, 8ag; *Tests*, T1) and
 8u's gauge for M5 by opportunity.
 
@@ -743,7 +744,7 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   it costs*: the crankcase vents into the engine bay for a minute; a
   smell of fuel at the hose's end is a reading too.
 - **T2 — 032 beside the drive** (from 8/12 evening also `plan.md`'s
-  three captured drives, *First*; otherwise no new step: `open.md`, *Routine*, 8f's readings,
+  captured drives, *Next*; otherwise no new step: `open.md`, *Routine*, 8f's readings,
   with that day's cold starts, the minutes of oil above 90 °C, the
   last warm idle's length and **the tank's level** (O7) written beside
   each).

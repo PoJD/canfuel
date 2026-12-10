@@ -111,8 +111,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   misfires a minute at the warm stop against 1.4** — a lead, which the
   sixth research found holds with `42`'s reset zero left out and on the
   long stops alone (S3). **Never read against it: the air's
-  temperature at the meter** (G42, 004's fourth field) — `first2` logs
-  004 through its pulls; expected the same in both states, the car
+  temperature at the meter** (G42, 004's fourth field) — `step2` (`first2`'s
+  groups) logs 004 through its pulls; expected the same in both states, the car
   having no warm-air intake (*the owner*, 9/12; H23, *The intake's
   temperature*). **The meter's research** (9/12, H23, *What the
   literature says*): no meter in two states on record; the one
@@ -173,13 +173,17 @@ the lights and heaters (26/9: 12.72). **Before that, the earth point C
 in the engine bay renewed** (4/12): 004's gap to the battery as before,
 032's idle cell back in its band on the third drive (7/12).
 
-**Under way** (9–10/12 night, *the owner*): **Step 2, the earth point
-by the ECU renewed**, ahead of `first2` and `first3`; the same evening
-**the light switch renewed** and **water found in the ECU's bay**, part of Step 2's repair, not a symptom
-(H22, *Water in the ECU's bay*). **Next** (`plan.md`; *the owner*: only
-confirmed steps): **Step 2's captured drive**; where `first2` and
-`first3` (VCDS 014 003 004 and 014 003 020, a few pulls) go now is the
-owner's to say; **Step 3, the decarbonisation (6s)** on a warm day; **Step 4,
+**Last done** (10/12 night, *the owner*): **Step 2, the earth point by
+the ECU renewed**, ahead of `first2` and `first3` — the small
+connector's wire corroded black and too short to cut back, the large
+one's cut back to clean copper, new rings crimped and heat-shrunk; the
+drop not measured; 032 and 055 at zero after it, the fault memory empty,
+098 done. The same evening **the light switch renewed** and **water
+found in the ECU's bay**, part of Step 2's repair, not a symptom (H22,
+*Water in the ECU's bay*). **Next** (`plan.md`; *the owner*: only
+confirmed steps): **Step 2's captured drive, `step2`**, with `first2`'s
+groups, VCDS 014 003 004, by the protocol; `first3` (014 003 020) later,
+no date; **Step 3, the decarbonisation (6s)** on a warm day; **Step 4,
 the meter's plug measured from behind**, no date. The routine and
 every test kept for later: *The plan, the routine, and what is kept
 for later*, at the end of this file.
@@ -902,7 +906,7 @@ retard):
   more for the knock control to take back. **No 020 since 2/12**:
   `63`–`65`, all three low, logged 014 001 003 by the protocol, so
   whether the low state knocks more is not read; `first3` logs 014 003
-  020 with its pulls (*the owner*, 9/12; `plan.md`, *First*). On 26/11 4 reached 15.0 °CA, VW's limit, on
+  020 with its pulls (*the owner*, 9/12; `plan.md`, *Next*). On 26/11 4 reached 15.0 °CA, VW's limit, on
   tip-ins on the motorway right after the pulls.
 - **2 is the strongest cylinder at a warm idle**, which makes its retard
   at the limiter odd (*the owner*) — but **not odd for knock** (*general*):
@@ -3101,7 +3105,7 @@ line names only 1.6 engines (AWH, AYD, BFS, APF, AVU, AUR, BCD) — the
 1.6's preheating, not this engine's. **So the warm intake is unlikely**;
 what is left is the air box and the meter warming in the bay at a stop
 (51 °C on `63`), which a pull at speed flushes in seconds (*reasoned*).
-**`first2` logs 014 003 004**, so G42 is read at each pull at no cost:
+**`step2` logs 014 003 004** (`first2`'s groups), so G42 is read at each pull at no cost:
 **the same G42 in both states leaves the reading at fault**, as
 expected; markedly warmer air at the low state's pulls would reopen
 the intake.
@@ -3114,8 +3118,8 @@ lifts the meter and the ECU's reference together, and it cancels in the
 reading. It would show instead in 004, which the ECU reads against its
 own earth (H22), and the more at a pull's current — so 004 logged at a
 pull sees the ECU's earth and the supply as a whole, not the meter's
-own +12 V or its contacts; `first2` logs 014 003 004 with its pulls
-(*the owner*, 9/12; `plan.md`, *First*). **A fixed loss in the
+own +12 V or its contacts; `step2` logs 014 003 004 with its pulls
+(*the owner*, 9/12; `plan.md`, *Next*). **A fixed loss in the
 signal's volts does not read low by more per cent at more flow**
 (9/12, Bosch's curves, *What the literature says*, below): the curve
 is flatter at the top, so one loss in volts is a larger error at full
@@ -4195,7 +4199,7 @@ arguments: **the time in 3's swells no longer follows the cold** (S1,
 on a cold day") and against H13's slow clean both lapse — the swell's
 course is unexplained by anything measured, which reads for none of
 list B; **H23's 014 lead holds its two checks** (S3) and gains a test
-at no cost, G42 at `first2`'s pulls (H23, *The intake's temperature*);
+at no cost, G42 at `step2`'s pulls (H23, *The intake's temperature*);
 H7 gains and loses at once a form for 3's place on the rail; H22 is
 read on 004 alone (the bus cannot show the dead time). `changecheck.py
 score`: H0 4 as predicted; H8 1 as predicted, 1 not shown; H22 1 as
@@ -4239,7 +4243,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known. Added last, *agreed with the owner*, 27/11 | `plan.md` Step 2: the earth point by the ECU renewed, read on 032's idle cell over three drives; the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3). Added last, *at the owner's request*, 28/11 | **G42 at `first2`'s pulls** (004, *The intake's temperature*); the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (after Step 3, *the owner*, 9/12); 032 at the end of drives |
+| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3). Added last, *at the owner's request*, 28/11 | **G42 at `step2`'s pulls** (004, *The intake's temperature*); the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (after Step 3, *the owner*, 9/12); 032 at the end of drives |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.

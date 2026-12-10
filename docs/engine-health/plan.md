@@ -19,62 +19,32 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## First — three captured drives, nothing changed
+## Next — Step 2's captured drive, `step2`
 
-The MFD stays out; three ordinary drives on three different days, each
-a laptop session:
+The earth point by the ECU renewed 10/12 (Step 2: the rings, the
+battery and the ECU off, so **032 and 055 start from zero**; 098 done).
+**It is also `first2`'s drive** (*the owner*, 10/12): the same groups,
+**VCDS 014 003 004**. The laptop session, the MFD out; "jedeme plán"
+starts it, the session named `step2`, the fixture `66_step2_z1.txt`,
+VCDS `--groups 014 003 004 --out "C:/Users/Luboš/Downloads/step2
+14-3-4 YY-MM-DD.CSV"`:
 1. 032 and 055 for 20 s and the fault memory, cold, before the start.
-2. The USBtin capture from before the ignition, VCDS throughout:
-   **`first2` 014 003 004, `first3` 014 003 020**.
-3. The drive as the day needs it, the oil to 90 °C, **with a few
-   full-throttle pulls in 3rd or 4th** where it is safe; **a warm stop
-   of at least 10 minutes** in the everyday state (a petrol station if
-   the traffic gives none).
-4. **One of the three by the protocol** (below): the pulls and the
-   25-minute warm stop — done on `first1`.
+2. The USBtin capture from before the ignition; VCDS 014 003 004
+   throughout.
+3. A drive of at least 20 minutes to oil 90 °C, with a motorway stretch
+   and **three to five full-throttle pulls in 3rd or 4th** to about
+   5,500 rpm, where it is safe (called at 90 °C).
+4. **A warm stop of at least 25 minutes** in the everyday state, the
+   A/C off, the parking brake on, nothing touched (its 25 minutes
+   called from the bus).
 5. 032 and 055 for 20 s and the fault memory at the end ("konec").
 
-Between them, 032 and 055 for 20 s at the end of every other drive, the
-date and the kind of drive with each.
+Then **032 and 055 for 20 s at the end of each of the next three
+drives**, the date and the kind of drive with each.
 
-**On the laptop, "jedeme plán" starts the next of them** (*the owner*,
-8/12): the laptop session as `CLAUDE.md` gives it (*Sessions at the
-car*), the MFD out, VCDS `--groups` as step 2 names them (`first1`
-had 014 001 003), the session named
-`first1`, `first2`, `first3` in turn, the fixture the next
-free `NN_firstK_z1.txt`; the oil at 90 °C and the stop's ten minutes
-called. Done: `first1`, 8/12 23:02–00:02 (`65`), by the protocol.
-**Step 2 was taken ahead of `first2` and `first3`** (*the owner*,
-9–10/12 night); where they go now is his to say.
-
-## Step 2 — the earth point by the ECU renewed
-
-**Under way, 9–10/12 night** (*the owner*), after `first1`; the light
-switch renewed the same evening. **1 and 2 not done**: the ECU was
-unplugged first, so 032 and 055 reset; `first1`'s end (−2.3 / +4.7,
-8/12) stands as the reading before (*the owner*), with only about three
-minutes' driving since. **4 not done either** (*the owner*, 10/12: the
-whole loom is probably corroded, the end at least is renewed); the rings
-crimped 10/12 and 5 is what is left. The dashboard's top off; the battery stays connected for the
-readings.
-
-1. **Before**, warm, every consumer on, the engine running; the
-   multimeter's black lead **on the battery's minus post**: bare metal
-   beside the bolt, each ring's barrel, and the copper just behind each
-   crimp; then the same with the ignition on and the engine off. The
-   figures into the chat.
-2. **032 and 055 for 20 s**, then the battery's minus off.
-3. **Both brown wires' rings renewed**: the old rings cut off, each
-   wire cut back to bright copper if it reaches (how far the green
-   goes into it, photographed), **new crimped ring terminals for the
-   same bolt — crimped with a ratchet crimper, never soldered** —
-   heat-shrink over each barrel; the bolt, its flange and the body
-   under it to bare metal; the rings back as found (the smaller
-   connector's the lower), tightened, nothing between the faces.
-4. The battery on; **the same readings as in 1**.
-5. **A captured drive by the protocol** (below); 032 and 055 for 20 s
-   at the end of the next three drives after it, the date and the kind
-   of drive with each.
+**Later, no date: `first3`** — a captured drive with nothing changed,
+VCDS 014 003 020, a few full-throttle pulls and a warm stop of at least
+10 minutes (*the owner*, 10/12: "the 020 another time").
 
 ## Step 3 — the combustion chambers decarbonised (6s)
 
@@ -150,7 +120,14 @@ list**; what goes into this plan is the owner's choice. Run the engine
 as the day needs it: the idle's misfires heat the converter by tens of
 kelvin at most (`open.md` S3, *What it costs the converter*).
 
-## First, the three captured drives — why, and how they are read
+## The captured drives with nothing changed — why, and how they are read
+
+**Since 10/12** (*the owner*): `first1` done; Step 2 came after it, so
+`first2`'s groups ride on Step 2's captured drive (`step2`, *Next*) and
+Step 2's reset ends the reading of the garage's reset below — 032's
+idle cell is read from then on against C27, over the three drives after
+Step 2 (*Step 2 — why*); `first3` (014 003 020) has no date. What
+follows is the reading as written for the three.
 
 **The owner's decision** (8/12 evening, after Step 1's drive): the MFD
 stays out and a few drives are captured before anything else is
@@ -234,7 +211,16 @@ opening delay and runs rich at idle (*reasoned*), the sign of 032's idle
 cell. The supply's branch at the fuse panel (8af) stays for later
 (`open.md`, *The plan, the routine, and what is kept for later*).
 
-**The light switch the same evening** (9/12): the plan kept Step 2 off
+**The drive** (*the owner*, 10/12): Step 2's captured drive takes
+`first2`'s groups, 014 003 004 — 014 by cylinder, 003 the air and the
+spark, 004 the ECU's supply at the pulls (H22, the renewed earth's own
+reading now that its drop was not measured) and G42, the air's
+temperature at the meter, against the meter's state (`open.md` H23).
+**On fresh adaptations**: 014 has read silent at the start of a drive
+on a just-reset ECU (`54`, `42`), and 032's idle cell relearns within
+minutes of warm idle; the drive and the pulls come before the stop, so
+the stop reads a learnt cell, and an early silence of 014 is the
+reset's, not the earth's. **The light switch the same evening** (9/12): the plan kept Step 2 off
 the day of another change; the switch sits on the lamps' side of the
 feed the ECU's fuses share with the lights (H22, 27/11), so it changes
 the lamps' voltage, not the ECU's, and **nothing is predicted for it**
@@ -290,7 +276,7 @@ follow*, 9/12), which an earth lifting the signal would not do. The
 step as written reads the earth and the pins at rest and in neutral,
 so a supply that sags only at a pull's flow would pass it unseen
 (*reasoned*; kept as it is, *the owner*, 9/12); `first2`'s 004 reads
-the air's temperature at the meter at the pulls first (*First*,
+the air's temperature at the meter at the pulls first (*Next*,
 above). **No change, so no `--expect`.**
 
 **Which pin** (Bosch's sheet for the HFM 5, pp. 56–57 of its sensor

@@ -3004,15 +3004,19 @@ names held through the stop), and `lambda-adaptation.md`.
   (`…-wire-large-connector-2026-12-10.jpg`). **New blue insulated ring
   terminals crimped on both**; neither wire moves when pulled
   (`…-new-ring-2026-12-10.jpg`; the old crimp,
-  `…-old-crimp-2026-12-10.jpg`). **The earth's drop not measured,
-  before or after** (*the owner*: the loom is probably corroded along
-  its length; the end at least is renewed). **The light switch renewed** (the Herth+Buss of 9/2026,
+  `…-old-crimp-2026-12-10.jpg`). **Heat-shrink over each ring's barrel
+  onto the wire**, both rings back on the stud under the round plastic
+  retainer, the ECU back in its tray and plugged in (the album 01:46–02:02).
+  **The earth's drop not measured, before or after** (*the owner*: the
+  loom is probably corroded along its length; the end at least is
+  renewed); **098 run after it** (*the owner*). **The light switch renewed** (the Herth+Buss of 9/2026,
   whose contacts were cleaned on 6/12 — the rear fog's flicker had not
   come back since; renewed for the play in its dial, the new one firm
   as the original was, *the owner*; a MEYLE `100 890 0011`); **the window sealant in the corner of the ECU's bay
   opened again**, so that the moisture can get out (*the owner*;
   `vehicle-history.md`).
-- **Tests:** **032 and 055 not read before the ECU was unplugged**
+- **Tests:** after it, ignition on: **the fault memory empty, 032 and
+  055 at zero** (*the owner*); **032 and 055 not read before the ECU was unplugged**
   (*the owner*: the last reading stands for it — `first1`'s end,
   −2.3 / +4.7, 8/12; since then only about three minutes into the
   garage on 9/12); **the ECU unplugged, so 032 and 055 reset**; the
@@ -3020,8 +3024,9 @@ names held through the stop), and `lambda-adaptation.md`.
   out for Step 2, the car having stood outdoors (the album 10/12
   00:30, five frames).
 - **Changes after:**
-  - *not known:* everything; Step 2's rings follow the same night, and
-    its captured drive reads both (`plan.md`).
+  - *not known:* everything; Step 2's captured drive (`step2`, VCDS
+    014 003 004, `plan.md` *Next*) and 032 over the three drives after
+    it read it.
 
 **As found** (*the owner*; the album): **water round the ECU and on the
 bay's floor, the Tesa-wrapped looms and the ECU wet** — the looms not
