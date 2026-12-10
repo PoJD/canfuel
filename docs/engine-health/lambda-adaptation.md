@@ -657,7 +657,11 @@ the pedal** (10/12, *the owner's question*; `open.md` H23, *Not the
 pedal*): the throttle on its stop at the low pulls as at the high (b5
 218, 003's plate 88–90°), and the loop's opening following b7 with it
 there — so the closed loop is the low load read, not a part-open
-throttle.
+throttle. **A wet loom** (10/12, `open.md` H23, *A wet loom*): the
+meter's wires measured sound end to end at 8y; only a leak between
+two wires, not measured, could read low by more at more flow, and the
+low state's absence on the remap's nine drives, on the same loom,
+stands against the loom (*reasoned*).
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 
@@ -671,7 +675,11 @@ step (S25, closed 8/12 in `refuted.md` D16; `open.md` H22).
 was learnt at night with the lights on, the least negative reading of
 all.
 **Water in the ECU's bay** (9–10/12, above, *Where it stands*): the earth
-point by the ECU and both of its connectors stood in it.
+point by the ECU and both of its connectors stood in it; **the loom by
+the ECU for a long time, not this once only** (*owner*, 10/12), and the
+small connector's earth wire black inside beyond where it could be cut
+back (Step 2) — so the ECU's earth may still carry a drop under
+current; Step 2's three drives read it.
 **Tests:** `open.md`, *Kept for later*, 8af, and the cell after the fuse holder and cables
 are renewed (H22's own tests). **The earth point C** (4/12; `plan.md`):
 **004 read 5/12 — as far under the battery as on 27/11**, so the earth

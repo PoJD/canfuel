@@ -2709,7 +2709,11 @@ so a load would widen the gap and enrich more (*reasoned*).
   a cause for the verdigris found on 16/11** (*reasoned*), and the
   ECU's two connectors a way to take water. **Not a symptom** (*the
   owner's decision*, 10/12): recorded with Step 2's repair
-  (`idle-log.md`). What it would cost the idle is not known: a damp
+  (`idle-log.md`). **The loom by the ECU has stood in water for a long
+  time, not this once only** (*owner*, 10/12, from Step 2: the loom,
+  not its connector; the small connector's earth wire black along its
+  stripped length, the dried tide mark under the leaves) — for the
+  meter's wires through it, H23, *A wet loom*. What it would cost the idle is not known: a damp
   contact on the ECU's supply or earth is H22's kind of loss, and it
   would come and go with the weather (*reasoned*).
 - **The bus cannot show it** (9/12, the sixth research; *measured*,
@@ -3365,6 +3369,61 @@ throttle in g/s but a smaller one in per cent — two to three times
 smaller than at idle. *Until 9/12 this said that a fixed loss — a leak
 to earth inside the plug, the film — is a small error at idle and a
 larger one at full throttle, which holds in g/s only.*
+
+**A wet loom, and the old meter's high reading — one cause?** (10/12,
+*the owner's question*: the old meter read high and the new one reads
+in two states — could both be one cause in the meter's wiring, the
+loom by the ECU having stood in water for a long time (not its
+connector, *owner*, 10/12; *Water in the ECU's bay*, H22) and the small
+connector's earth wire black inside at Step 2?; *reasoned*, with what
+the data hold):
+- **Which way a corroded wire moves the reading depends on where it
+  is** (*reasoned*, Ohm's law; no source says it for this meter —
+  Bosch's sheet gives only the pins' roles and the meter's current,
+  under 0.1 A, *What the literature says*): resistance in **the meter's
+  earth** (contact 3) lifts the meter against the ECU's reference by
+  that current times it, so it reads **high** — the claim of 8ae's
+  prediction and Step 4, above; in **the ECU's own earth** (Step 2's
+  brown wires) it lifts the meter and the ECU's reference together and
+  cancels (*Not the ECU's earth either*), showing in 004 instead; in
+  **the signal wire** (contact 5) it does nothing unless the ECU's
+  input draws a current (whether M5.9.2's does, not known), and then
+  reads low by a fixed share — short of the pattern, as above. **A
+  leak between two wires** through a wet loom's insulation, which is
+  not a resistance along a wire, pulls the signal towards the other
+  wire's voltage: towards earth low, towards the 5 V reference or
+  +12 V high, and towards a wire at a middle voltage — G42's, contact
+  1, with its pull-up in the ECU (4.6 V with the plug off, 15/11; not
+  read running) — high below it and low above it, so most at a pull's
+  4–5 V. That is the one electrical form found here that reads low by
+  more per cent at more flow; against it, the low state reads about
+  4 % low at idle too, where such a leak would read high unless G42's
+  wire sits lower than the idle's 1.3–1.7 V.
+- **What was measured**: contacts 3, 4 and 5 end to end at 8y (16/11),
+  0.2–0.5 Ω with the leads alone 0.2–0.5 Ω, inside VW's 1.5 Ω — a wire
+  corroded along its length would have read there, and none did.
+  Contacts 1 and 2 were not measured, nor any wire against another or
+  against the body: **a leak is not measured**.
+- **Against one cause for both**: the old meter's high reading at idle
+  and part load (032 −16.4 / −13.3 %, *What was seen at 24/9*, above) went
+  with the meter and its plug half on 24/9 while the loom stayed — so
+  not the loom; the old plug's loose terminals (8ae) on the earth
+  contact fit it, an earth reading high (*reasoned*). **The low state
+  came only on the original map**: none of the nine drives on the remap
+  from 24/9 to 3/11, on the same loom through a wet October, eight of
+  sixteen since; a loom would have had to start on the day of the
+  reflash (*The ECU's own software?*, below). It outlived the new plug (8ae)
+  and Step 2's rings (`66`'s first nine pulls).
+- **What the data can say** (*measured*, `66`'s 004 aligned on the
+  bus): a leak towards G42's wire would pull G42 colder at the pulls,
+  in the low state only; **G42 dipped 0–1.5 K at the pulls in both
+  states alike**, in its 1.5-K steps — too coarse to see a small leak.
+  The data neither show one nor rule it out.
+- **What would show it**: with the ECU's and the meter's plugs both
+  off, each of the meter's five wires against each of the others and
+  against the body, on the multimeter's highest Ω range — open is
+  sound, kΩ to MΩ is a leak; at the ECU's plug as on Step 2. *Proposed
+  10/12, not planned: the owner's decision.*
 
 **What the literature says — the meter's research** (9/12, *the
 owner's request*: the meter and its two states alone, any engine;
@@ -4497,7 +4556,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known; **Step 2's earth by the ECU (10/12): 004 holds at the pulls, 032 −3.1 from zero on the first drive** (as after 4/12's reset). Added last, *agreed with the owner*, 27/11 | 032's idle cell over the three drives after Step 2 (`plan.md`); the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35); **not the warm-up**: the first pull high on nine drives and low on ten, and it turns both ways with no key-off (10/12); **nothing on the bus or in VCDS switches with it** but what the ECU reckons from the air, and at full throttle the low state's lambda loop stays closed and adds 6–22 % — the ECU's own probe finding more air than read (10/12); the throttle on its stop in both states, the loop opening on the load read, not the pedal (10/12). Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (before Step 3, *the owner*, 10/12; the signal on the scope through a drive declined, 10/12); 032 at the end of drives |
+| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35); **not the warm-up**: the first pull high on nine drives and low on ten, and it turns both ways with no key-off (10/12); **nothing on the bus or in VCDS switches with it** but what the ECU reckons from the air, and at full throttle the low state's lambda loop stays closed and adds 6–22 % — the ECU's own probe finding more air than read (10/12); the throttle on its stop in both states, the loop opening on the load read, not the pedal (10/12). **A wet loom** (10/12): the meter's wires sound end to end at 8y; only a leak between two wires, not measured, would read low by more at more flow, and the remap's nine high drives on the same loom stand against it. Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (before Step 3, *the owner*, 10/12; the signal on the scope through a drive declined, 10/12); 032 at the end of drives |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.
