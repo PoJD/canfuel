@@ -135,7 +135,7 @@ then −6.3 and −5.5 (10/12), back in the band (`refuted.md` C27).
 `first3` has no date. Then **the breather test** (`open.md`, *Kept
 for later*, 8ag; *Tests*, T1) and 8u's gauge for M5 by opportunity;
 Step 4 (`plan.md`), the meter's plug measured from behind, before
-Step 3's decarbonisation and EPR flush in the spring.
+Step 3's soak of 3's and 4's chambers and ports (repair A) and EPR flush in the spring.
 
 **29/11**: an oil leak found at the oil cooler's line by the sump
 (`open.md` S28, *owner*) — nothing here: not the breather's path.

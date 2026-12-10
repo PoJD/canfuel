@@ -142,8 +142,10 @@ cannot be timed to a swell.
 **Why this one session is the best return**: it is the only way to the
 plugs, and through the plug holes to everything that names the cause —
 and it can carry the cure's first try in the same sitting, with a
-reading before and after. It also brings forward `plan.md` Step 3's aim
-(the deposit) in a form that reaches 3 for certain.
+reading before and after. **The cure's try is now `plan.md` Step 3**
+(the soak, *the owner*, 10/12 evening, with no reading before it); the
+readings below are what the same session could add, the owner's
+decision.
 
 In order:
 1. **The drive and the stop first**: a drive with pulls, then a warm
@@ -164,29 +166,12 @@ In order:
    the seat's face and the valve's, which no frame of 19–20/10 shows
    for 3 (`open.md` H1); then cylinder 2's the same way, for a sound
    one beside it.
-5. **The soak, on 3 (and 4), whatever 3 read** — H13's cure and H1's
-   deposit form at once (*reasoned*; no VW procedure — GM's and
-   Kia/Hyundai's are the pattern, `open.md` H1, H13):
-   - **the chamber**: the piston at TDC on compression, the chamber
-     **filled to the plug's thread** with the cleaner, so that it
-     stands against the roof and both valves' heads and seat edges, not
-     only on the crown; topped up as it seeps past the rings; two to
-     three hours;
-   - **the inlet port**: with the upper intake off runner 3's mouth is
-     open — cleaner poured down it onto the closed inlet valve, where
-     the crust and the lump sit (`open.md` H1, the port photos), the
-     same hours.
-   - **Out again before anything turns**: drawn out with a syringe and
-     a hose, then the engine turned by hand and cranked **with every
-     plug out**, rags over the holes, the injection and ignition
-     disabled — liquid left in a cylinder locks and bends the engine.
-     A few tens of millilitres reach the oil; the oil's change stays
-     the owner's call (`plan.md` Step 3).
+5. **The soak** — **moved into `plan.md` as Step 3, repair A** (*the
+   owner*, 10/12 evening: in the spring, with no reading before it);
+   one cylinder at a time, 3 and 4 first. If the readings above are
+   ever taken, they ride on that same session, before it.
 6. **The leak-down on 3 again**, after the soak — the before and after
    on the spot.
-7. Assembled; **a captured drive by the protocol**, another day
-   (`plan.md`), predicted before it as Step 3 is: `--expect
-   floor_d3+@H13 swells_h-@H1`.
 
 **How Stage 1 is read, and what it leads to:**
 
@@ -194,7 +179,7 @@ In order:
 |---|---|---|
 | hisses at the **throttle** | the inlet valve of 3 | the port soak (5) and the reading after; if it stays — Stage 2 |
 | hisses at the **tailpipe** | the exhaust valve of 3 | the chamber soak (5) and the reading after; if it stays — Stage 2, or S1 closed as *acceptable, cause known* (*the owner*, 4/11: no head off) with Stage Z |
-| hisses at the **oil filler**, more than 1, 2, 4 | 3's rings (H13's ring form) | the ring soak and the EPR flush of `plan.md` Step 3 |
+| hisses at the **oil filler**, more than 1, 2, 4 | 3's rings (H13's ring form) | the ring soak, and the EPR flush that rides with `plan.md` Step 3 |
 | **bubbles** at the tank | the gasket or the head (H20) | cause known; the owner's decision |
 | **3 like the others** | the fault shows only running and hot, or it is the deposit's burn (H13) | the soak's capture decides; then a running pressure trace in 3 (below) |
 
@@ -221,6 +206,32 @@ made permanent (*reasoned*): about 0.2 l/h more fuel at idle and a
 warmer exhaust, 3's deficit still there under it, 014 most likely
 silent. **A cover, not a repair** — worth its price only once the cause
 is named and judged not worth mending.
+
+### The repairs beyond it, with no reading first (10/12, *the owner's question*)
+
+*The owner's question*: the cheapest repairs aimed at 3's valves (or
+all eight) if the leak-down and the other readings are left out.
+**Repair A**, the soak, is `plan.md` Step 3 (*the owner*, 10/12
+evening). What would come after it, by price; **the chance each mends
+3 is the review's estimate** (*reasoned*), read off the odds above:
+
+| | repair | parts and tools | time | reaches | chance it mends 3 |
+|---|---|---|---|---|---|
+| A | the soak, chamber and port (`plan.md` Step 3) | 500–1,000 Kč | half a day a cylinder | deposit on a seat or in the chamber | about 20–30 % |
+| B | **the camshaft out, the head on** (Stage 2 above): all eight tappets, 3's (or all) stem seals, the stem cleaned, the guide's play felt | 2,000–4,500 Kč (tappets, seals, the cover's gasket, the cam's seal, a spring compressor for a head on the engine, an air adapter for the plug hole) | a day to a weekend | a tappet, a stem dragging, oil down a stem | about 15–20 % more than A |
+| C | **the head off**: all eight seats lapped or recut, the stem seals, the guides checked, the chambers and crowns cleaned | 6,000–10,000 Kč at home (the gasket set, the head bolts, a machine shop's valve work); 15,000–25,000 Kč at a garage | two weekends | every form of H1, a burnt seat face included, H13, H18, a head gasket (H20) | about 70–75 % |
+
+- **B takes the timing belt off the camshaft's wheel** (*general*) —
+  the belt renewed on 8/12 can go back on if it is marked first, and
+  the timing is set again.
+- **A and B together cost about half of C** and cover about 40–50 % of
+  the odds; **C alone** is the single repair most likely to mend 3,
+  against *the owner*'s leaning of 4/11 (no head off).
+- **Between A and B, a reading at a few hundred crowns**: a compression
+  tester's hose with its valve core out, in 3's plug hole on a
+  compressor's air — no per cent, but where it hisses (the throttle,
+  the tailpipe, the oil filler) says whether B or C is the one that
+  can reach it. Not in the plan; *the owner* decides.
 
 ### Further off
 
@@ -250,12 +261,6 @@ is named and judged not worth mending.
   through how readily 014 counts (the ruler, `open.md` S3), not through
   what 3 does. Worth doing for H23's and S4's own sake, not for the
   idle's.
-- **`plan.md` Step 3 as it stands** — the cleaner through a vacuum hose
-  in the spring, with the EPR flush and the oil: Stage 1's soak puts
-  many times the dose on the one cylinder that needs it, reads it
-  before and after the same day, needs no warm day and no oil change,
-  and costs less. The spring's flush then stands on its own, for the
-  rings, if the leak-down hisses at the filler.
 - **8u the rail's gauge, 8af the supply's cables, 8ag the breather, 8e's
   checks, H2's leak, H8's throttle** — list A or the mixture; none can
   pick a cylinder.
@@ -265,6 +270,11 @@ is named and judged not worth mending.
 ---
 
 ## What this review changed elsewhere (10/12)
+
+- **10/12 evening**: Stage 1's soak moved into `plan.md` as Step 3,
+  repair A, in place of the cleaner drawn in through a vacuum hose
+  (*the owner*); the repairs beyond it priced (*The repairs beyond
+  it*).
 
 - `open.md`, *The idle's candidates, ranked*: **H4 last of list B**,
   below H20 (the mixture's evidence, item 2); H1's forms put in order;

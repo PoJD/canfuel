@@ -51,30 +51,52 @@ battery's minus post or bare body metal**.
    idle, then 40 more held at about 3,000 rpm in neutral.
 5. 032 and 055 for 20 s and the fault memory.
 
-## Step 3 — the combustion chambers decarbonised (6s)
+## Step 3 — repair A: the cleaner soaked in 3's and 4's chambers and inlet ports, the upper intake off
 
-**In the spring, on a warm day** (*the owner*, 10/12), after Step 4,
-**the oil flushed with BG EPR in the same day**. The labels win on
-amounts and times.
+**In the spring** (*the owner*, 10/12), after Step 4, **the oil flushed
+with BG EPR the same day**; half a day for each cylinder soaked. The
+cleaner's label wins on the product's own limits.
 1. **Before**: 032 and 055 for 20 s, cold.
-2. The engine warm, the oil at 80 °C or more; the car standing, the
-   parking brake on, a helper holding about **2,000 rpm**.
-3. **The cleaner drawn in slowly** through a vacuum hose after the
-   throttle (the brake servo's, or the intake's port that reaches all
-   four), **over about 3 minutes**, the speed held; **never fast and
-   never at idle** — it can stall the engine and lock it with liquid.
-4. The engine stopped, warm, and **left to soak 2.5–3 hours**.
-5. Started (smoke is expected), idled two minutes, then **a brisk drive
-   of 20 minutes or more**, the revs used.
-6. **The oil flushed with BG EPR and changed, as on 26/10**: two cans,
-   each run 30 minutes at about 1,250 rpm, drained hot, a Bosch filter
-   between; then the VW filter, a new VW drain plug at about 30 Nm and
-   the oil, about 4 l.
-7. **055 and the fault memory** (`--groups 032 055 --seconds 20`): 055
-   outside ±1.50 g/s → a warm standing idle, nothing touched, until it
-   is back inside (26/10: about 13 minutes); the codes cleared only
-   after that reading.
-8. **A captured drive by the protocol** (below), another day.
+2. A drive of 20 minutes or more; then, the engine still warm, **the
+   upper intake off** at once, the runners' mouths covered.
+3. **The injectors' connectors and the coil's plug unplugged**.
+4. **The plugs out in firing order and photographed** close on their
+   firing ends, plug 3 beside the others; the holes covered.
+5. **Cylinder 3**: the crank turned by hand, the engine's way, at the
+   crank bolt, until 3's piston is at the top **on compression** (both
+   of 3's valves closed).
+   - **The chamber**: the cleaner poured through 3's plug hole **until
+     it stands at the plug's thread** (about 50 ml); the amount noted.
+   - Half an hour later, the amount needed to top it back up to the
+     thread noted, and **whether any has come out into 3's inlet port**.
+   - **The inlet port**: then the cleaner poured down runner 3 onto the
+     closed inlet valve, until it covers the valve's back.
+   - **Left 2–3 hours**, the chamber topped up to the thread each half
+     hour, each top-up noted.
+   - **Out**: the port and the chamber drawn empty with a syringe and a
+     hose.
+6. **Cylinder 4 the same way**, its piston at the top on compression
+   (half a turn of the crank on from 3's, the engine's way).
+7. **Cylinders 1 and 2 the same way only if the day allows**, each a
+   round of its own; never two cylinders filled at once.
+8. **Before anything is started**: every plug still out, rags over the
+   holes, the crank turned two turns by hand, then the starter for a
+   few seconds — the injectors and the coil still unplugged. **No
+   liquid may be left in a cylinder.**
+9. The plugs in, the connectors on, **the upper intake on with a new
+   gasket**.
+10. Started (smoke is expected), idled two minutes, then **a brisk
+    drive of 20 minutes or more**, the revs used.
+11. **The oil flushed with BG EPR and changed, as on 26/10**: two cans,
+    each run 30 minutes at about 1,250 rpm, drained hot, a Bosch filter
+    between; then the VW filter, a new VW drain plug at about 30 Nm and
+    the oil, about 4 l.
+12. **055 and the fault memory** (`--groups 032 055 --seconds 20`): 055
+    outside ±1.50 g/s → a warm standing idle, nothing touched, until it
+    is back inside (26/10: about 13 minutes); the codes cleared only
+    after that reading.
+13. **A captured drive by the protocol** (below), another day.
+14. The top-ups and the photographs into the chat.
 
 ## The protocol after every change
 
@@ -245,47 +267,80 @@ reference or the signal puts 12 V into the ECU's input.
 
 ## Step 3 — why, and how it is read
 
-**The owner's decision** (8/12 evening): `open.md`'s 6s, kept for later
-since 17/11, enters the plan after the earth point, with no date — a
-warm day — and the owner sceptical: every cleaner so far (the DFI can,
-Liqui Moly, two 44K Platinum tanks, the hydrogen) moved neither 3's
-part nor the common part (`open.md` H13). **Why this one differs**: the
-others were fuel additives or a gas, diluted in the charge; this puts
-the cleaner itself on the crowns and valves and **leaves it there hot
-for hours**, the one documented aim at chamber and valve carbon short
-of the head (GM PIP5029F, bulletin 16-NA-383, *general*; `open.md` H1,
-the fourth research). **No maker gives a recovery rate**; GM repeats it
-if the first improved. **Which product**: not settled — GM's own Top
-Engine Cleaner (ACDelco) is the one the bulletin names; a petrol intake
-cleaner sold for running through the intake does the drawing-in but not
-necessarily the soak (*decided*: the soak kept whatever the product).
-**Why a vacuum hose**: the cleaner reaches every cylinder only after
-the throttle; how evenly it divides among the four is not known.
+**The owner's decision** (10/12 evening, after the review's
+`roi-plan.md`): Step 3 is **repair A** — the cleaner soaked in the
+chambers and inlet ports through the plug holes and the runners, the
+upper intake off — **in place of the cleaner drawn in through a vacuum
+hose** (GM's way, `open.md` 6s, in the plan since 8/12), **with no
+leak-down or other reading before it** (*the owner*: the readings
+skipped, the repair aimed at 3's valves). What it was: `git show
+58982d9:docs/engine-health/plan.md`.
 
-**In the spring, with the oil flush, after Step 4** (*the owner*,
-10/12): the cleaner thins the oil and the step changes it, so it waits
-for a warm day in the spring rather than put the oil changed on 26/10
-out early; the flush is BG EPR as on 26/10, aimed at ring-groove
-deposit (H13's ring form, `open.md`). **The capture after reads the two
-together and cannot tell them apart** (*decided*: one oil change, the
-owner's choice); 26/10's flushes moved nothing known on the idle
-(`idle-log.md`), so the prediction stays H13's. **Why item 7**: on
-26/10 the half hour held at 1,250 rpm left P0507 after each flush and
-P1582 after the second, 055 at −2.78 g/s against VW's ±1.50, and the
-engine nearly stalled after two warm starts; 055 learns only at a warm
-standing idle and came back inside the limit after about 13 minutes of
-it (`vcds/vcds-step6a-055-relearn-014-055-001.csv`; −0.97 after
-37). The capture is read on an idle air adaptation that has relearnt,
-not on the flush's speed held.
+**Why this way** (*reasoned*, the review): drawn in at 2,000 rpm the
+cleaner goes to all four as a mist, most of it burnt or blown out as
+it goes, and what soaks for the hours is a film; poured in, about
+50 ml stand on **3's chamber roof, both valves' heads and the edges of
+their seats** and on the inlet valve's back in the port, where the
+crust and the lump of the port photos sit (`open.md` H1, 7/11) — many
+times the dose, on the cylinder that needs it, and **the place a
+valve of 3 that does not close cleanly would be cured** (the review's
+odds about 65 % for that cause, `roi-plan.md`; chamber deposit about
+10 %). **Filled to the plug's thread** with the piston at the top on
+compression, because a soak at mid-stroke lies on the crown only and
+never reaches the roof (`open.md` H1, *How the seat is reached*).
+**3 and 4 first**: the ports and chambers rank 3 > 4 > 2 > 1, 3 and 4
+carry the crust at the inlet seat; **one cylinder at a time** because
+only the cylinder at the top on compression has both valves shut — the
+one beside it in the pair is at the top of its exhaust stroke with
+both valves a little open, and the other two are at the bottom with a
+valve open (*general*, the four-stroke's timing), so filling any of
+them runs the cleaner into the ports. Hence about half a day per
+cylinder. **No maker's procedure for this engine**; Kia/Hyundai's TSB
+23-EM-007H and GM's bulletins are the pattern; **no recovery rate** is
+known (`open.md` H13).
+
+**What it cannot mend** (*reasoned*): a seat face burnt or worn, a
+guide worn, a tappet that sticks (the review's ~8 %), oil down a stem,
+coolant — those want the camshaft out or the head off
+(`roi-plan.md`, *The repairs beyond it*).
+
+**The top-ups, a reading at no cost** (*decided* with the procedure):
+the chamber stands at the plug's thread with both valves shut, so what
+it loses goes past a seat or the rings. **Cleaner in 3's inlet port
+before any was poured there** names its inlet seat; **3 needing more
+than 4 to stay full**, with nothing in the port, points at its exhaust
+seat or its rings. No maker's figure; it is read only as 3 against 4.
+The plugs' photographs are `open.md`'s 8v, plug 3 beside the others
+(H18, H20).
+
+**Why the drive and the oil after** (*the owner*, 10/12): a few tens
+of millilitres reach the sump past the rings, and the step changes the
+oil anyway with BG EPR as on 26/10, aimed at ring-groove deposit
+(H13's ring form). **The capture after reads the soak and the flush
+together and cannot tell them apart** (*decided*: one oil change);
+26/10's flushes moved nothing known on the idle (`idle-log.md`).
+**Why item 12**: on 26/10 the half hour held at 1,250 rpm left P0507
+after each flush and P1582 after the second, 055 at −2.78 g/s against
+VW's ±1.50, and the engine nearly stalled after two warm starts; 055
+learns only at a warm standing idle and came back inside the limit
+after about 13 minutes of it
+(`vcds/vcds-step6a-055-relearn-014-055-001.csv`; −0.97 after 37). The
+capture is read on an idle air adaptation that has relearnt.
+
+**What mending 3 would give, measured** (`58`, 3 level for 32 minutes;
+`roi-plan.md`): the grade about 36–42 instead of 61–67, 014 about 0.3 a
+minute instead of 3–5 — **not by itself the zero of *When S3 closes***.
 
 **Predicted before it is made** (`changecheck.py check NN --expect
-common-@H13 grade-@H13 floor_d3+@H13 --record "6s decarbonisation and
-EPR flush"`): H13's list-A form moves the common part and the grade
-down, the scatter's order 3 > 4 ≈ 1 > 2 kept; its list-B form, and its
-ring form with the flush, bring 3's floor nearer zero; nothing moving
-reads against both forms or for a cleaner too weak — told apart only
-by a second application, which GM allows. 032, 055 and the
-full-throttle air are watched, predicted by nothing.
+floor_d3+@H13 swells_h-@H1 grade-@H1 --record "Step 3 soak 3 and 4,
+EPR flush"`): a deposit on 3's chamber or seat that the soak takes
+brings 3's floor towards zero (H13); a valve of 3 that now closes
+cleanly ends or thins the swells (H1), and the grade falls with them.
+**Nothing moving** reads against the deposit forms the cleaner
+reaches — a burnt seat, a stem, a tappet are left, and the review's
+Stage 2 (the camshaft out) is next by return. **With 1 and 2 soaked as
+well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
+055 and the full-throttle air are watched, predicted by nothing.
 
 ## After a change — why, and how it is read
 
@@ -340,8 +395,10 @@ ranking is.
   band, so `a032_idle_after+` not met and C27 stays settled, 10/12).
   The text as it stood: `git show d8cbf35:docs/engine-health/plan.md`;
   *Step 2's three drives*, `git show 0f4f552:docs/engine-health/plan.md`.
-- **Step 3, the decarbonisation (6s) and the EPR flush**: `--expect
-  common-@H13 grade-@H13 floor_d3+@H13` (*Step 3 — why*, above).
+- **Step 3, repair A — the soak of 3's and 4's chambers and inlet
+  ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
+  grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —
+  why*, above).
 
 **Between captures, the display** (*the owner*, 29/11): every drive's
 summary (0x606) is photographed into an album of its own and written into
