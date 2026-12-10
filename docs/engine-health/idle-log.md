@@ -3004,8 +3004,9 @@ names held through the stop), and `lambda-adaptation.md`.
   (`…-wire-large-connector-2026-12-10.jpg`). **New blue insulated ring
   terminals crimped on both**; neither wire moves when pulled
   (`…-new-ring-2026-12-10.jpg`; the old crimp,
-  `…-old-crimp-2026-12-10.jpg`). Not yet bolted back at the time of the
-  photographs. **The light switch renewed** (the Herth+Buss of 9/2026,
+  `…-old-crimp-2026-12-10.jpg`). **The earth's drop not measured,
+  before or after** (*the owner*: the loom is probably corroded along
+  its length; the end at least is renewed). **The light switch renewed** (the Herth+Buss of 9/2026,
   whose contacts were cleaned on 6/12 — the rear fog's flicker had not
   come back since; renewed for the play in its dial, the new one firm
   as the original was, *the owner*; a MEYLE `100 890 0011`); **the window sealant in the corner of the ECU's bay

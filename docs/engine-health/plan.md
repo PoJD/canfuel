@@ -53,7 +53,9 @@ called. Done: `first1`, 8/12 23:02–00:02 (`65`), by the protocol.
 switch renewed the same evening. **1 and 2 not done**: the ECU was
 unplugged first, so 032 and 055 reset; `first1`'s end (−2.3 / +4.7,
 8/12) stands as the reading before (*the owner*), with only about three
-minutes' driving since. The dashboard's top off; the battery stays connected for the
+minutes' driving since. **4 not done either** (*the owner*, 10/12: the
+whole loom is probably corroded, the end at least is renewed); the rings
+crimped 10/12 and 5 is what is left. The dashboard's top off; the battery stays connected for the
 readings.
 
 1. **Before**, warm, every consumer on, the engine running; the
@@ -223,7 +225,8 @@ reading before or since, and it was back at −6.3 by the next day
 C27 named what would revive it: **the idle cell nearer zero after the
 crimps are renewed, or a voltage under current at that earth of more
 than a few tens of millivolts** — hence the readings before and after
-the rings, and 032 over three drives. **And H22** (`open.md`): on
+the rings, and 032 over three drives. **The voltage was not read**
+(*the owner*, 10/12), so 032 over the three drives decides alone. **And H22** (`open.md`): on
 27/11 004 read about 0.5 V under fuse 32 with every consumer on, and
 0.1–0.2 V of it entered between the fuses and 004 — the earth side; an
 ECU that sees less voltage than the injectors get over-allows their
