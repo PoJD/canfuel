@@ -254,6 +254,9 @@ slight jerk in the seat and heard (*owner*, 23/10), and at a calm warm
 stop as frequent small shudders (12/11, `IdleHealth` 35–40: the common
 part's steps on all four, not 3's misfires). In calmer stretches the
 engine speed drops a little and holds (*owner*, by ear, 25/10).
+After a puff from the exhaust the idle calms for seconds to minutes,
+every time (*owner*, 10/12; S2, *After a puff the idle calms*, with
+its test).
 
 **How it is measured.** `IdleHealth` on 0x604 grades one firing against
 the next, the mean step in rpm × 50 (*owner's decision*, 12/10); lower is
@@ -778,6 +781,20 @@ has not said.
 about 06:57, `54`'s warm stop): **the puffs heard as before** —
 unchanged by 8z, as 3's swell was (S1, *The first stop on the new
 gasket*).
+**After a puff the idle calms** (*owner*, 10/12, on the drive home, no
+capture; added to S2 and S1 at his decision): **every time, for a few
+seconds up to minutes, the idle settles after a puff**, as if something
+cleared out of the engine, cylinder 3 or elsewhere. The same evening, at
+a stop before the report, the display read cylinder 3's swell at −20 %
+and `IdleHealth` up to about 90 (photographed). **Not yet read
+against the captures.** The test, from the bus, where a puff itself is
+not seen: take the largest weak strokes of 3 on every capture since 24/9
+as the puff's stand-in (`50`'s one aligned puff came two firings after
+3's deepest stroke), and set `IdleHealth` 30–120 s after each against
+30–120 s before, and against the ordinary end of a swell with no such
+stroke. A calm only as large as a swell's ordinary fall (S1: it falls
+back in under a minute) is the swell's end; a larger one is something
+more (*reasoned*).
 
 ### S3. Misfires counted by the ECU at idle
 
