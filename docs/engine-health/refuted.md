@@ -1294,6 +1294,13 @@ three drives from the reset: **−3.1, −2.3, then −4.7** at the garage
 (7/12) — the third back in the band; not a revival, by this earth or
 by the meter's plug renewed 2/12 (8ae). C27 as it was; the rings by the
 ECU (`plan.md` Step 2) still its test.
+**9–10/12** (`idle-log.md`; `lambda-adaptation.md`): **the rings by the
+ECU renewed** (`plan.md` Step 2; the small connector's wire corroded
+black, the large one's cut back to clean copper), the ECU unplugged, so
+032 from zero: **−3.1 at the end of its captured drive** (`66`), **−6.3
+after the four drives of the next morning, −5.5 after the drive home**
+(10/12) — back in the band, not a revival. **C27's last named test is
+done**: neither earth point nor the meter's plug moves the idle cell.
 
 ### C28. "A small unmetered air leak at runner 3 — the lower manifold's gasket — makes cylinder 3's floor" (`open.md` H3) — replaced
 

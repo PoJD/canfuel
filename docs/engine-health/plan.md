@@ -19,14 +19,11 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — 032 at the end of the three drives after Step 2
+## Later, no date — `first3`
 
-**032 and 055 for 20 s at the end of each of the next three drives**,
-the date and the kind of drive with each.
-
-**Later, no date: `first3`** — a captured drive with nothing changed,
-VCDS 014 003 020, a few full-throttle pulls and a warm stop of at least
-10 minutes (*the owner*, 10/12: "the 020 another time").
+A captured drive with nothing changed, VCDS 014 003 020, a few
+full-throttle pulls and a warm stop of at least 10 minutes (*the
+owner*, 10/12: "the 020 another time").
 
 ## Step 4 — the air mass meter's plug measured from behind
 
@@ -114,9 +111,11 @@ kelvin at most (`open.md` S3, *What it costs the converter*).
 **Since 10/12** (*the owner*): `first1` done (`65`); Step 2 came after
 it and `first2`'s groups rode on its captured drive (`step2`, `66`,
 read 10/12); Step 2's reset ends the reading of the garage's reset
-below — 032's idle cell is read from then on against C27, over the
-three drives after Step 2 (*Step 2's three drives*); `first3` (014 003
-020) has no date. What follows is the reading as written for the
+below, and the drives after Step 2 read 032's idle cell back in its
+band (−6.3 after the fourth, −5.5 after the fifth, 10/12;
+`refuted.md` C27); `first3` (014 003 020) has no date — 020 was
+logged on the drive home of 10/12, VCDS only, every pull in the
+meter's high state, so `first3` is still wanted for the low state. What follows is the reading as written for the
 three.
 
 **The owner's decision** (8/12 evening, after Step 1's drive): the MFD
@@ -176,7 +175,7 @@ nothing is predicted.**
   air at the low state's pulls would reopen the intake; `open.md` H23,
   *The intake's temperature*). **020 at each pull**: does the low
   state retard more above 5,300 rpm (`open.md` S4, *Against the meter's
-  two states*; none logged since 2/12). Each read against the drive's
+  two states*; none logged from 2/12 to the drive home of 10/12, all of its pulls high). Each read against the drive's
   own state, from b7 at full throttle; **nothing predicted** — nothing
   is changed and the state switches by itself. What the two drives
   lose: 001's lambda controller (`changecheck.py`'s `lambda` and
@@ -187,34 +186,6 @@ nothing is predicted.**
   settled** (`refuted.md` C35).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
-
-## Step 2's three drives — why, and how they are read
-
-**Step 2, done 9–10/12** (*the owner's decision* of 2/12;
-`idle-log.md`): the earth point by the ECU — two brown wires, one from
-each of the ECU's connectors, on a flanged bolt, found corroded 16/11
-and brushed 24/11 with their crimps left — given new rings, crimped
-and heat-shrunk; **the drop not measured** (*the owner*, 10/12). **Why
-three drives**: C27 named what would revive it — **the idle cell
-nearer zero after the crimps are renewed** (the first drive after the
-brushing, 25/11, put it at −1.6 %, back at −6.3 by the next day;
-`refuted.md` C27) — and with the voltage not read, 032 decides alone;
-**and H22** (`open.md`): an ECU that sees less voltage than the
-injectors get over-allows their opening delay and runs rich at idle
-(*reasoned*), the sign of 032's idle cell. **Its captured drive**
-(`step2`, `66`, 10/12; *After a change*, below): from zero to −3.1 /
-+7.0, as the first drive after 4/12's reset — one drive from a reset
-says nothing yet. **How they are read**: the idle cell at the end of
-each, with that day's cold starts, the minutes of oil above 90 °C and
-the last warm idle's length (`lambda-adaptation.md` T2): **nearer zero
-than −3.9 at the end of all three** revives C27's earth form, read
-with the owner (H22, `lambda-adaptation.md` M2, M3); **back to −4 to
-−9** leaves it settled. **On fresh adaptations** 014 stays silent at
-idle for a drive or more (`66`, 5/12, `54`, `42`; `open.md` S3), so
-these drives' 014 is not a reading of the idle. The light switch the
-same evening sits on the lamps' side of the feed (H22, 27/11): nothing
-predicted for it (*reasoned*). The water in the ECU's bay is part of
-this repair (H22, *Water in the ECU's bay*).
 
 ## Step 4 — why, and how it is read
 
@@ -365,9 +336,10 @@ ranking is.
   met, H8's `hunt_rpm-` not shown); **Step 2, the earth point's rings**
   (`66`, 10/12, `changecheck.py check 66 --record "Step 2 ECU earth"`:
   H22's `grade=` met, `a032_idle_after+` not shown — −3.1 from zero, as
-  after 4/12's reset; the three drives after it decide, *Step 2's three
-  drives*). The text as it stood: `git show
-  d8cbf35:docs/engine-health/plan.md`.
+  after 4/12's reset; the drives after it, −6.3 and −5.5, back in the
+  band, so `a032_idle_after+` not met and C27 stays settled, 10/12).
+  The text as it stood: `git show d8cbf35:docs/engine-health/plan.md`;
+  *Step 2's three drives*, `git show 0f4f552:docs/engine-health/plan.md`.
 - **Step 3, the decarbonisation (6s) and the EPR flush**: `--expect
   common-@H13 grade-@H13 floor_d3+@H13` (*Step 3 — why*, above).
 

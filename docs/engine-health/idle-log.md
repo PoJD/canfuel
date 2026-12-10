@@ -2986,8 +2986,8 @@ change*) and `open.md` H8.
     silent in the calm minutes about 23:58, counting again about 23:59;
     014's load never under 30 since the garage.
   - *not known:* whether 032's idle cell goes back to its band — Step
-    2's reset (10/12) ended that reading; the three drives after it
-    read the cell against C27.
+    2's reset (10/12) ended that reading; after it the cell went back,
+    −6.3 and −5.5 (10/12, *the drives after Step 2*).
 
 Read in `open.md` S1, S3, H8, H23 and *Naming the cylinder* (the
 names held through the stop), and `lambda-adaptation.md`.
@@ -3027,7 +3027,8 @@ names held through the stop), and `lambda-adaptation.md`.
 - **Changes after:**
   - *measured:* Step 2's captured drive the same night (`66`, the next
     entry);
-  - *not known:* 032 over the three drives after it.
+  - *read later:* 032 back in its band over the drives after it, −6.3
+    and −5.5 (10/12, *the drives after Step 2*).
 
 **As found** (*the owner*; the album): **water round the ECU and on the
 bay's floor, the Tesa-wrapped looms and the ECU wet** — the looms not
@@ -3080,7 +3081,8 @@ in the ECU's bay*).
     and again 03:48 014 "nepočítá jak jsme čekali", after the restart
     too, the idle still swelling; after the calm drive "jel jsem hodně
     klidně a trojka je teď na dně".
-  - *not known:* 032 over the three drives after it.
+  - *read later:* 032 back in its band over the drives after it, −6.3
+    and −5.5 (10/12, *the drives after Step 2*).
 
 The owner's two questions — why the idle after the calm drive was calmer
 than after the pulls, and why 014 did not count — are read in
@@ -3089,3 +3091,37 @@ its floor at the second, nothing measured apart; the pulls or the
 stop's length not told apart by one drive) and S3 (the detector after
 a reset, `refuted.md` C19). Also H22, H23 (*The intake's
 temperature*), `lambda-adaptation.md`.
+
+## 10 December 2026 — the drives after Step 2, and the drive home with VCDS
+
+- **Tests:** four drives in the morning on the MFD (to the doctor, to
+  the kindergarten, towards work, on to work; the last two photographed,
+  `display.csv`), the car parked through the day; **032/055 at 15:58**,
+  the ignition on, the engine off; **the drive home** (16:00–17:08,
+  Claude on the laptop, the MFD on, no capture): VCDS **014 003 020**
+  throughout, one part; **thirteen full-throttle pulls**, a warm stop
+  of about 13 minutes (16:41–16:54) and a short idle at the end;
+  032/055 at the end with the engine running (17:09); the fault memory
+  empty before and after.
+- **Changes after:**
+  - *measured:* **032 −3.1 / +7.0 (end of `step2`) → −6.3 / +8.6 after
+    the morning's four drives → −5.5 / +9.4 at the end of the drive
+    home**, 055 −1.33 → −1.20 — back in the band: **Step 2 did not move
+    the idle cell** (`refuted.md` C27); the part-load cell the highest
+    since 21/10. **Every pull in the meter's high state** (003 463–502
+    mg a stroke, 83–90 g/s at 5,200–5,800 rpm); **020**: 4 alone above
+    5,300 rpm, 16 % of samples, to 4.5 °CA, 0.60 °CA summed — a high
+    drive's figure; **014 counting again**: 92 misfires in 19.9 minutes
+    of standing idle, **5.0 a minute at the warm stop** — as the low
+    drives count, though this one was high at full throttle; the stop's
+    003 3.06 g/s and 3.6° (the low state's idle figures), 014's load
+    25.8–27.0 %.
+  - *felt* (*owner*, 16:51): **after a puff from the exhaust the idle
+    calms, every time, for seconds up to minutes**; at that stop the
+    display read 3's swell at −20 % and `IdleHealth` up to about 90
+    (photographed; not in the album when this was read, 10/12 evening).
+  - *not known:* which cylinder 014 counted (no capture).
+
+Read in `open.md` S2 (*After a puff the idle calms*, tested on the
+captures since 24/9), S3 (*Against the air mass meter's state*), S4,
+H23 (*Not one night*) and `lambda-adaptation.md`.

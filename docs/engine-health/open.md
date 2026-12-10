@@ -135,7 +135,10 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   misfires a minute at the warm stop against 1.4** — a lead, which the
   sixth research found holds with `42`'s reset zero left out and on the
   long stops alone (S3); `66`'s zero after Step 2's reset is left out
-  the same way. **The air's temperature at the meter** (G42, 004's
+  the same way. **Against it, the drive home of 10/12** (VCDS only):
+  every pull high, yet 5.0 a minute at a 13-minute warm stop whose 003
+  read the low state's idle air and advance — 014 going with what the
+  ECU reckons at idle, not with the pulls (one drive). **The air's temperature at the meter** (G42, 004's
   fourth field), read at last on `step2`'s pulls (10/12): **7.5–10.5
   °C, the outside air's, through its low pulls and its high ones
   alike** — the low state is not warm air drawn in (`refuted.md` C35; H23, *The intake's temperature*). **The meter's research** (9/12, H23, *What the
@@ -159,8 +162,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **The mixture**: S19 P0172 once, and 032's split — **ranked in
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading before the garage, −0.8 to −2.3 on the five since its
-  probable reset, −3.1 on the first drive after Step 2's (10/12); the
-  part-load cell +2 to +9 %.
+  probable reset, −3.1 on the first drive after Step 2's, then −6.3
+  and −5.5, back in the band (10/12; C27 stays settled); the part-load
+  cell +2 to +9.4 %.
 - **The drive**: **S30** a jerk at a crawl and on moving off, the
   driveline's play; S12 the speed wandering at a held pedal, a hopping
   at a light pedal.
@@ -178,12 +182,28 @@ idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`; 10/12 night, `66`): **Step 2's captured
+**Last done** (`idle-log.md`, 10/12): **the drives after Step 2** —
+032 **−6.3 / +8.6 after the morning's four, −5.5 / +9.4 after the drive
+home**: back in the band, **Step 2 did not move the idle cell**
+(`refuted.md` C27, its last named test). **The drive home** (VCDS 014
+003 020, no capture): **every one of thirteen pulls high**; 020 4 alone
+above 5,300 rpm, 0.60 °CA summed, a high drive's figure (S4); **014
+counting again, 5.0 a minute at a 13-minute warm stop**, the stop's
+003 at the low state's idle figures (S3, H23); 014's load 26–27 %, not
+climbed back (S3); the fault memory empty. **The owner's observation
+there: after a puff the idle calms, every time, for seconds to
+minutes** (S2, S1): **on the captures since 24/9 no calm follows 3's
+deepest strokes** beyond a swell's ordinary fall (S2, *After a puff the
+idle calms*); at that stop the display read 3 from −26 to −3 % in two
+minutes after 16:51:37.
+
+**Before that** (10/12 night, `66`): **Step 2's captured
 drive, `step2`**, by the protocol with `first2`'s groups (VCDS 014 003
 004), on adaptations Step 2 had reset — **its prediction: H22's
 `grade=` met, `a032_idle_after+` not shown** (`plan.md`, *After a
 change*): 032 from zero to −3.1 / +7.0 %, as the first drive after
-4/12's reset (−3.1 / +2.3), so the three drives after it decide (C27);
+4/12's reset (−3.1 / +2.3); the drives after it read −6.3 and −5.5, back
+in the band (C27 stays settled, *Last done*);
 **004 held at the pulls** (13.37–13.86 V, a few tenths under part
 load) and **G42 read the outside air there** (7.5–10.5 °C), **the
 meter low through the first nine pulls (to 03:11) and high from the
@@ -209,7 +229,7 @@ fault memory empty, 098 done. The same evening **the light switch
 renewed** and **water found in the ECU's bay**, part of Step 2's
 repair, not a symptom (H22, *Water in the ECU's bay*).
 
-**Before that** (`idle-log.md`): **`first1`, 8/12 late evening** (`65`),
+**Before it** (`idle-log.md`): **`first1`, 8/12 late evening** (`65`),
 the first of three captured drives with nothing changed and the first
 after the owner cleaned and sealed the throttle body's plug — **H0's
 prediction met, H8's not shown**; the stop the third calmest of 37,
@@ -227,9 +247,9 @@ the lights and heaters (26/9: 12.72). **Before that, the earth point C
 in the engine bay renewed** (4/12): 004's gap to the battery as before,
 032's idle cell back in its band on the third drive (7/12).
 
-**Next** (`plan.md`; *the owner*: only confirmed steps): **032 and
-055 at the end of each of the next three drives** (Step 2's reading
-against C27); `first3` (014 003 020) later, no date; **Step 4, the
+**Next** (`plan.md`; *the owner*: only confirmed steps): `first3`
+(014 003 020, a captured drive) later, no date — 020 in the low state
+still not logged; **Step 4, the
 meter's plug measured from behind**, no date, **before Step 3, the
 decarbonisation (6s) with a BG EPR oil flush, in the spring** (*the
 owner*, 10/12). The routine and every test kept for
@@ -255,8 +275,9 @@ stop as frequent small shudders (12/11, `IdleHealth` 35–40: the common
 part's steps on all four, not 3's misfires). In calmer stretches the
 engine speed drops a little and holds (*owner*, by ear, 25/10).
 After a puff from the exhaust the idle calms for seconds to minutes,
-every time (*owner*, 10/12; S2, *After a puff the idle calms*, with
-its test).
+every time (*owner*, 10/12; S2, *After a puff the idle calms*: on the
+captures since 24/9 no calm follows 3's deepest strokes beyond a
+swell's ordinary end).
 
 **How it is measured.** `IdleHealth` on 0x604 grades one firing against
 the next, the mean step in rpm × 50 (*owner's decision*, 12/10); lower is
@@ -786,15 +807,33 @@ capture; added to S2 and S1 at his decision): **every time, for a few
 seconds up to minutes, the idle settles after a puff**, as if something
 cleared out of the engine, cylinder 3 or elsewhere. The same evening, at
 a stop before the report, the display read cylinder 3's swell at −20 %
-and `IdleHealth` up to about 90 (photographed). **Not yet read
-against the captures.** The test, from the bus, where a puff itself is
-not seen: take the largest weak strokes of 3 on every capture since 24/9
-as the puff's stand-in (`50`'s one aligned puff came two firings after
-3's deepest stroke), and set `IdleHealth` 30–120 s after each against
-30–120 s before, and against the ordinary end of a swell with no such
-stroke. A calm only as large as a swell's ordinary fall (S1: it falls
-back in under a minute) is the swell's end; a larger one is something
-more (*reasoned*).
+and `IdleHealth` up to about 90 (photographed). **The display's photographs
+of that stop** (16:41–16:54, the cylinders' page, `display.csv`): 3 at
+−9.5 to −14.5 with the grade 57–82 for ten minutes, then **a swell to
+−22.5 at 16:51:17 and −26.0 at 16:51:37** (the grade 79, 95) — his
+report came at 16:51 — **falling to −16.0 by 16:53:02 (64) and −3.0 by
+16:53:46 (43)**, 3 near the others for the stop's last minute: a calm
+after the swell's deepest, as he heard it, and as a swell ends.
+**Read against the captures** (10/12, *measured*; every warm, named,
+A/C-off standing idle of the captures since 24/9, `56`'s unplugged
+meter left out; a script in the scratchpad, not kept): **3's deepest
+strokes as the puff's stand-in** (`50`'s one aligned puff came two
+firings after 3's deepest stroke), the grade (`IdleHealth`'s scale)
+over 2–15, 15–60 and 60–120 s after each, against what any moment with
+the same grade over the 55 s before it shows next. **No calm after
+them**: 46 strokes of 22 rpm or more (one a minute at most, 18
+captures) are followed by a grade **4, 6 and 12 points rougher** than
+expected, the ordinary weak strokes of 12–18 rpm by 3, 2 and 5, random
+moments by 0–3 — the deep strokes sit in rough stretches that go on;
+inside a swell (3 at −15 % or deeper over the minute before) the
+deepest are followed by **the same fall as any moment of a swell**: 3
+back by 1.8 points over the next minute against 2.0, the grade 70 →
+65 → 66 against 69 → 66 → 58. **So the bus does not show a deep stroke
+ending a swell or calming the idle**; the calm he hears is a swell's
+ordinary end (S1: it falls back in under a minute), which a puff
+comes near because both come at a swell's deepest (*reasoned*). What
+this cannot test: whether every puff is 3's deepest stroke — one puff
+aligned (`50`); a phone at the tailpipe beside a capture would.
 
 ### S3. Misfires counted by the ECU at idle
 
@@ -925,8 +964,10 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   back** (`66`, 10/12, the ECU unplugged for Step 2): **28.9 %, 9.4 a
   gram**, and flat (27–31 %) over 34 minutes of warm idle while G42 at
   the meter went from 11 to 45 °C — **a learnt factor fits, the intake's
-  temperature does not** (*reasoned*, one drive); the next drives show
-  whether it climbs back. **Why it matters to
+  temperature does not** (*reasoned*, one drive); **not climbed back
+  on the drive home of 10/12** (VCDS only, five drives after the reset):
+  **25.8–27.0 % at its 13-minute warm stop, about 8.7 a gram** (003
+  3.06 g/s), the lowest since October. **Why it matters to
   S3**: the detector's threshold rises with load (*What it counts*,
   above; the weight 13 from about 34 %), so the same weak stroke counts
   less often at 33 % than at 24 % (*reasoned*). **Part of S3, not a
@@ -940,7 +981,21 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   full throttle, 1.4 on the six high** (p 0.013; 3's share of them 91
   against 71 %), holding with the high revs before the stop and the
   date held out; over all 24 drives, the remap's included, no link. A
-  lead, not a finding (28 figures on sixteen drives). **Its two weak
+  lead, not a finding (28 figures on sixteen drives). **The drive home
+  of 10/12 against it** (VCDS 014 003 020, no capture, one drive):
+  **all thirteen pulls high** (463–502 mg a stroke and 83–90 g/s at
+  5,200–5,800 rpm, where `step2`'s low pulls read 397–425 and 68–74),
+  yet **014 counted 5.0 a minute at its 13-minute warm stop** (64 in
+  12.9 minutes; 2.8 in the first six, 6.8 in the next seven) — a high
+  drive counting as the low ones do, above the long stops' high range
+  of 1.0–1.9. **The stop's own 003 read like a low drive's**: 3.06 g/s
+  and 3.6° of advance, where the low drives read 3.05–3.10 and
+  3.4–4.1° and the high 3.16–3.38 and 2.6–3.2 (H23, *The idle in the
+  two states*). So on this drive 014 went with **what the ECU reckoned
+  at idle**, not with the state at full throttle — the road H23 already
+  names (the reckoned load and advance), and one more sign that the
+  idle's state and the pull's need not be the same (*reasoned*, one
+  drive, no bus to count 3's weak strokes). **Its two weak
   points checked** (the sixth research, 9/12): `42`, among the high,
   read 0 on fresh adaptations — the detector's state (`refuted.md`
   C19), not the engine — and left out the rest still part (p about
@@ -1040,6 +1095,7 @@ retard):
 | 26/11 (`55`) | 4 24 %, to 12.0 | 4 40 % | **4 51 %, 2 51 %**, 3 22 %, 1 never |
 | 1/12 night (`58`) | 4 1 of 29 | none | 4 38 % |
 | 2/12 (`62`, eight pulls) | **4 28 %, to 9.0** | 4 26 % | **none in 24** |
+| 10/12 (the drive home, VCDS only, thirteen pulls, all high) | 4 5 %, to 2.2 | none in 27 | 4 16 %, to 4.5 |
 
 - **4's retard at 3,000–4,700 rpm stays on every drive**; **the top
   band's retard on 2 and 3 comes and goes between drives** with nothing
@@ -1060,10 +1116,15 @@ retard):
   5.6–5.8 °C, 1.4 against 1.7, and `55`, low at +0.3 °C, still 3.5.
   *Reasoned*: a meter reading low gives a lower load and the map more
   advance (003 at full throttle 1–2.5° more on the low drives, H23), so
-  more for the knock control to take back. **No 020 since 2/12**:
+  more for the knock control to take back. **No 020 from 2/12 to 10/12**:
   `63`–`65`, all three low, logged 014 001 003 by the protocol, so
   whether the low state knocks more is not read; `first3` logs 014 003
-  020 with its pulls (*the owner*, 9/12; `plan.md`, *Next*). On 26/11 4 reached 15.0 °CA, VW's limit, on
+  020 with its pulls (*the owner*, 9/12; `plan.md`). **The drive home
+  of 10/12** (VCDS 014 003 020, no capture, all thirteen pulls high):
+  above 5,300 rpm 4 in 16 % of 25 samples, to 4.5 °CA, the others
+  never, **0.60 °CA summed** — inside the high drives' 0.0–1.4; at
+  3,000–4,700 rpm 4 in 5 % of 62; 2 once, 3.0 °CA at 5,400 rpm off
+  full load; the low state still not logged with 020. On 26/11 4 reached 15.0 °CA, VW's limit, on
   tip-ins on the motorway right after the pulls.
 - **2 is the strongest cylinder at a warm idle**, which makes its retard
   at the limiter odd (*the owner*) — but **not odd for knock** (*general*):
@@ -1286,7 +1347,9 @@ leak would push the other way (`refuted.md` A7). **Left**: fuel from the
 oil through the breather (M1, ranked first, *agreed with the owner*;
 8ag), a leaking injector or high fuel pressure (8u), the ECU's supply
 (H22) and its earth — **renewed 10/12** (`plan.md` Step 2), read on
-this cell over three drives: from zero to −3.1 on the first (`66`).
+this cell over the drives after it: from zero to −3.1 on the first
+(`66`), then −6.3 and −5.5 (10/12) — back in the band, so not the
+earth (`refuted.md` C27).
 
 ### S22. A tick once per engine cycle — reopened 11/11 night
 
@@ -2861,10 +2924,10 @@ so a load would widen the gap and enrich more (*reasoned*).
   and at the next six, high); **032 from zero to −3.1 / +7.0 %**, as on the
   first drive after 4/12's reset (−3.1 / +2.3): not nearer zero on
   the first drive, so **`a032_idle_after+` not shown**, `grade=` met
-  (`changecheck.py check 66`); the three drives after it decide
-  against C27 (`lambda-adaptation.md` M3).
-- **Tests:** 032's idle cell over the three drives after Step 2
-  (`plan.md`; its drop not measured); then, another day, *Kept for
+  (`changecheck.py check 66`); **the drives after it, −6.3 and −5.5
+  (10/12), back in the band** — the renewed earth by the ECU did not
+  move the idle cell (`refuted.md` C27; `lambda-adaptation.md` M3).
+- **Tests:** another day, *Kept for
   later*, 8af — the branch the ECU's fuses share with the lights found,
   and 2c's readings again after the fuse holder and the cables are
   renewed (the owner's intention) or the branch mended.
@@ -3131,6 +3194,15 @@ the second), the low state's idle figure, with the fuel a stroke as
 always (1.10 l/h) — on adaptations learning from zero, the throttle
 open 2.68° against 2.34–2.54 since 26/11 (055's learnt air at −0.80);
 watched, not read.
+**The drive home the same afternoon** (VCDS 014 003 020 only, no
+capture; 003 at full throttle, pull by pull, against `step2`'s pulls
+whose state the bus named — low 397–425 mg a stroke at 3,000–4,500 rpm
+and 68–74 g/s at 5,200–5,800, high 442–488 and 84–88): **all thirteen
+pulls high**, 463–502 mg and 83–90 g/s, from the first at 16:20 to the
+last at 17:02 — the state `66` ended in, still there twelve hours and
+four drives later. **Its 13-minute warm stop again read the low
+state's idle figures**: 3.06 g/s and 3.6° of advance — and 014 counted
+as on the low drives (S3, *Against the air mass meter's state*).
 
 **Not the warm-up, and not a step met once in the drive** (10/12, *the
 owner's question*: are the first pulls always low, soon after the
@@ -4734,9 +4806,7 @@ large leak the gauge can see.
 ## The plan, the routine, and what is kept for later
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): **032 over the three drives after Step
-2** (the earth point by the ECU, renewed 10/12 and read on `66`);
-`first3`, a captured drive with nothing changed, no date; **Step 4, the
+confirmed steps (*the owner*): `first3`, a captured drive with nothing changed, no date; **Step 4, the
 air mass meter's plug measured from behind, before Step 3, the
 decarbonisation (6s, from *Kept for later* 8/12) with a BG EPR oil
 flush, in the spring** (*the owner*, 10/12), Step 3 read by a captured

@@ -117,29 +117,25 @@ cell +1.6 to +6.3, low after the reset as always until a brisk drive.
 5/12), not nearer zero; `changecheck.py check 66`: H22's
 `a032_idle_after+` not shown on the first drive. The part-load cell
 already +7.0 after twenty pulls and a motorway stretch.
+**The drives after it** (10/12): **−6.3 / +8.6 after the four morning
+drives, −5.5 / +9.4 after the drive home** — back in C27's band, so
+C27's earth form stays settled (`refuted.md` C27): **Step 2 did not
+move the idle cell**, as neither earth point nor the meter's plug did.
+The three were read together after the fourth drive, not one by one
+(*owner*), which the rule does not need: nearer zero than −3.9 at the
+end of all three was the revival, and the fourth already reads −6.3.
 
 **Next**: 032 at the end of every drive, **each reading set beside the
 drive before it** (cold starts that day, minutes of oil above 90 °C,
 the last warm idle's length; T2) — the one record that reads M1
-against M2 with nothing new to do. **`first2` and `first3`** (*the
-owner*, 8/12 evening) were to read the garage's reset — back to −4 to
-−9, or above the band at the end of all three, reopening the causes
-with the owner, **M3 first** (the new alternator charges 13.56 V where
-the old one gave 12.72: a smaller dead-time error at a higher voltage,
-*reasoned*), the earth point C second; **Step 2's reset ended that
-reading** (`first2`'s groups rode on its drive, `first3` has no date).
-**Step 2's earth by the ECU (M2, M3) was taken ahead of them, 9–10/12
-night** (*the owner*), with the water found in
-its bay; the ECU unplugged before 032 was read, so it reset, and
-`first1`'s −2.3 / +4.7 (8/12) is the reading before it (only about
-three minutes' driving since, 9/12); **032 and 055 read zero after it**
-(10/12, *the owner*); **its captured drive** (`step2`, `66`, 10/12)
-**ended at −3.1 / +7.0**, as the first drive after 4/12's reset did;
-**the three drives after it read the cell against C27** — nearer zero
-than −3.9 at the end of all three revives C27's earth form, back to
-−4 to −9 leaves it settled. Then **the
-breather test** (`open.md`, *Kept for later*, 8ag; *Tests*, T1) and
-8u's gauge for M5 by opportunity.
+against M2 with nothing new to do. **Step 2's earth by the ECU (M2,
+M3), 9–10/12**, with the water found in its bay, **moved nothing**:
+from its reset −3.1 at the end of its captured drive (`step2`, `66`),
+then −6.3 and −5.5 (10/12), back in the band (`refuted.md` C27).
+`first3` has no date. Then **the breather test** (`open.md`, *Kept
+for later*, 8ag; *Tests*, T1) and 8u's gauge for M5 by opportunity;
+Step 4 (`plan.md`), the meter's plug measured from behind, before
+Step 3's decarbonisation and EPR flush in the spring.
 
 **29/11**: an oil leak found at the oil cooler's line by the sump
 (`open.md` S28, *owner*) — nothing here: not the breather's path.
@@ -251,6 +247,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 8/12 afternoon | **−1.6 / +1.6** (cold, before the start, 16:05) **→ −0.8 / +4.7** (warm, the engine running at the end of the stop, 17:30) **→ −1.6 / +6.3** (home, 17:47) | **Step 1's captured drive** (`63`–`64`), the first after the garage (the belt, the pump, the ribbed belt, **a new alternator**): the cold reading already nearer zero than 7/12's −4.7 / +3.9, 055 −0.83 against −1.33 — *reasoned*: the battery off for the alternator, so a reset, and some minutes learnt at the garage (not reported); then 18 full pulls and a motorway stretch, **a 25-minute warm stop**, blips, **13 minutes of idle under the charging's loads** (every consumer, the A/C included) before the second reading; the drive home with a pull and a 4-minute stop before the third. 055 −1.20, −1.30 |
 | 8/12 late evening | **−1.6 / +6.3** (before the start, 23:02, oil 30 °C) **→ −2.3 / +4.7** (about a minute into the drive home, 00:01) | **`first1`** (`65`), the first of the three captured drives with nothing changed, about five hours after `63`–`64`: a start at oil 30 °C, a minute's cold idle, 17 full pulls and a motorway stretch, **a 28.7-minute warm stop at oil 97–102 °C** (about 43 minutes of oil above 90 °C in all), the tank about 15 l. 055 −1.30 → −1.28 |
 | 10/12 night | **0.0 / 0.0** (cold, before the start, 02:37, ignition on, engine off: the reset) **→ −3.1 / +7.0** (warm, at the end, the engine at 800 rpm, 04:09) | **Step 2's captured drive** (`step2`, `66`): the earth point by the ECU renewed that night, **the ECU unplugged, so 032 and 055 from zero**; a cold start (oil 21 °C), oil 90 °C 16 minutes after it, **20 full-throttle pulls** and a motorway stretch, **a 26.5-minute warm stop** at oil 98–102 °C, a restart, a calm drive, a six-minute stop, a drive with pulls (about 34 minutes of warm idle in all); the tank about 11 l; the meter low for the first nine pulls, high from the tenth (03:15) and at the last five. 055 0.00 → −0.80 learnt, the regulator −0.43 |
+| 10/12 afternoon | **−3.1 / +7.0 → −6.3 / +8.6** (the ignition on, the engine off, 15:58, after the morning's drives) **→ −5.5 / +9.4** (warm, the engine running at 810–910 rpm, at the end, 17:09) | **the four drives after `step2`** on the MFD, read together (*owner*: to the doctor, to the kindergarten, towards work with 9.6 min of warm idle, on to work with 2.4; `display.csv`), the car parked through the day; then **the drive home**, VCDS 014 003 020 only, no capture (16:00–17:08): a cold start after the day parked (*reasoned*), **thirteen full-throttle pulls, every one in the meter's high state** (003), **a 13-minute warm stop** (16:41–16:54) and a short idle at the end. **The part-load cell +9.4, the highest since 21/10.** 055 −1.33 → −1.20 |
 
 ## What the data say
 
@@ -687,7 +684,7 @@ point by the ECU and both of its connectors stood in it; **the loom by
 the ECU for a long time, not this once only** (*owner*, 10/12), and the
 small connector's earth wire black inside beyond where it could be cut
 back (Step 2) — so the ECU's earth may still carry a drop under
-current; Step 2's three drives read it.
+current; the cell after Step 2 read it, back in the band (below).
 **Tests:** `open.md`, *Kept for later*, 8af, and the cell after the fuse holder and cables
 are renewed (H22's own tests). **The earth point C** (4/12; `plan.md`):
 **004 read 5/12 — as far under the battery as on 27/11**, so the earth
@@ -704,7 +701,8 @@ reset. It can be at most a part of the floor. **10/12, Step 2's earth
 by the ECU** (`66`, *measured*): 004 13.3–13.7 V at the warm idle,
 13.37–13.86 at the pulls against 13.79 at part load (the battery not
 read); the cell from zero to −3.1 on the first drive, as after 4/12's
-reset — the three drives after it decide.
+reset; **then −6.3 and −5.5 (10/12), back in the band** — the renewed
+earth did not move the cell (`refuted.md` C27).
 
 ### M4. The front probe read rich by cylinder 3's imbalance (H11's hydrogen form, not refuted by `refuted.md` C32)
 
@@ -810,8 +808,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
   earth (C27);
 - **The earth point by the ECU renewed** (M2, M3) — `plan.md` Step 2,
   done 10/12 (the rings, the drop not measured): the cell from zero to
-  −3.1 on its captured drive (`66`); **the three drives after it** read
-  it against C27;
+  −3.1 on its captured drive (`66`), **then −6.3 and −5.5, back in the
+  band — done 10/12**, not the cell's earth (C27);
   **8af** (M2, M3) and **8u** (M5) — `open.md`, *Kept for later*.
 
 ---
