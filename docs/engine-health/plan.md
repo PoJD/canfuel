@@ -28,28 +28,10 @@ the date and the kind of drive with each.
 VCDS 014 003 020, a few full-throttle pulls and a warm stop of at least
 10 minutes (*the owner*, 10/12: "the 020 another time").
 
-## Step 3 — the combustion chambers decarbonised (6s)
-
-No date: **a warm day** (*the owner*, 8/12 evening), after Step 2's
-captured drive. The cleaner's own label wins on amounts and times.
-1. **Before**: 032 and 055 for 20 s, cold.
-2. The engine warm, the oil at 80 °C or more; the car standing, the
-   parking brake on, a helper holding about **2,000 rpm**.
-3. **The cleaner drawn in slowly** through a vacuum hose after the
-   throttle (the brake servo's, or the intake's port that reaches all
-   four), **over about 3 minutes**, the speed held; **never fast and
-   never at idle** — it can stall the engine and lock it with liquid.
-4. The engine stopped, warm, and **left to soak 2.5–3 hours**.
-5. Started (smoke is expected), idled two minutes, then **a brisk drive
-   of 20 minutes or more**, the revs used.
-6. **The oil and its filter changed.**
-7. **A captured drive by the protocol** (below).
-
 ## Step 4 — the air mass meter's plug measured from behind
 
-No date (*the owner*, 8/12 evening: kept, moved back; kept there 9/12
-after the full-throttle reading); after Step 3, any
-day; nothing on the car is changed. The plug's rear cover off, the plug left on the meter;
+No date; **before Step 3** (*the owner*, 10/12), any day; nothing on
+the car is changed. The plug's rear cover off, the plug left on the meter;
 **every probe from behind, along the wire, never between two pins**;
 the scope's earth clip and the multimeter's black lead **only on the
 battery's minus post or bare body metal**.
@@ -71,6 +53,31 @@ battery's minus post or bare body metal**.
    divider**; `injscope.py capture --label maf --count 40` at a warm
    idle, then 40 more held at about 3,000 rpm in neutral.
 5. 032 and 055 for 20 s and the fault memory.
+
+## Step 3 — the combustion chambers decarbonised (6s)
+
+**In the spring, on a warm day** (*the owner*, 10/12), after Step 4,
+**the oil flushed with BG EPR in the same day**. The labels win on
+amounts and times.
+1. **Before**: 032 and 055 for 20 s, cold.
+2. The engine warm, the oil at 80 °C or more; the car standing, the
+   parking brake on, a helper holding about **2,000 rpm**.
+3. **The cleaner drawn in slowly** through a vacuum hose after the
+   throttle (the brake servo's, or the intake's port that reaches all
+   four), **over about 3 minutes**, the speed held; **never fast and
+   never at idle** — it can stall the engine and lock it with liquid.
+4. The engine stopped, warm, and **left to soak 2.5–3 hours**.
+5. Started (smoke is expected), idled two minutes, then **a brisk drive
+   of 20 minutes or more**, the revs used.
+6. **The oil flushed with BG EPR and changed, as on 26/10**: two cans,
+   each run 30 minutes at about 1,250 rpm, drained hot, a Bosch filter
+   between; then the VW filter, a new VW drain plug at about 30 Nm and
+   the oil, about 4 l.
+7. **055 and the fault memory** (`--groups 032 055 --seconds 20`): 055
+   outside ±1.50 g/s → a warm standing idle, nothing touched, until it
+   is back inside (26/10: about 13 minutes); the codes cleared only
+   after that reading.
+8. **A captured drive by the protocol** (below), another day.
 
 ## The protocol after every change
 
@@ -209,37 +216,12 @@ same evening sits on the lamps' side of the feed (H22, 27/11): nothing
 predicted for it (*reasoned*). The water in the ECU's bay is part of
 this repair (H22, *Water in the ECU's bay*).
 
-## Step 3 — why, and how it is read
-
-**The owner's decision** (8/12 evening): `open.md`'s 6s, kept for later
-since 17/11, enters the plan after the earth point, with no date — a
-warm day — and the owner sceptical: every cleaner so far (the DFI can,
-Liqui Moly, two 44K Platinum tanks, the hydrogen) moved neither 3's
-part nor the common part (`open.md` H13). **Why this one differs**: the
-others were fuel additives or a gas, diluted in the charge; this puts
-the cleaner itself on the crowns and valves and **leaves it there hot
-for hours**, the one documented aim at chamber and valve carbon short
-of the head (GM PIP5029F, bulletin 16-NA-383, *general*; `open.md` H1,
-the fourth research). **No maker gives a recovery rate**; GM repeats it
-if the first improved. **Which product**: not settled — GM's own Top
-Engine Cleaner (ACDelco) is the one the bulletin names; a petrol intake
-cleaner sold for running through the intake does the drawing-in but not
-necessarily the soak (*decided*: the soak kept whatever the product).
-**Why a vacuum hose**: the cleaner reaches every cylinder only after
-the throttle; how evenly it divides among the four is not known.
-
-**Predicted before it is made** (`changecheck.py check NN --expect
-common-@H13 grade-@H13 floor_d3+@H13 --record "6s decarbonisation"`):
-H13's list-A form moves the common part and the grade down, the
-scatter's order 3 > 4 ≈ 1 > 2 kept; its list-B form brings 3's floor
-nearer zero; nothing moving reads against both forms or for a cleaner
-too weak — told apart only by a second application, which GM allows.
-032 and the full-throttle air are watched, predicted by nothing.
-
 ## Step 4 — why, and how it is read
 
 **The owner's decision** (3/12): the plug's rear cover comes off (found
-at 8ae), so its pins can be reached from behind with the meter running.
+at 8ae), so its pins can be reached from behind with the meter running;
+**before Step 3 since 10/12** (*the owner*), Step 3 waiting for the
+spring.
 **Why**: H23 and `lambda-adaptation.md` M2 claim a contact on the
 meter's earth (contact 3, which carries the heater's current as well
 as the signal's reference) that lifts the signal, more with more air.
@@ -250,7 +232,10 @@ same acceleration — the reading low, not the air (H23, *What the maxima
 follow*, 9/12), which an earth lifting the signal would not do. The
 step as written reads the earth and the pins at rest and in neutral,
 so a supply that sags only at a pull's flow would pass it unseen
-(*reasoned*; kept as it is, *the owner*, 9/12); `first2`'s 004, read
+(*reasoned*; kept as it is, *the owner*, 9/12), and **the signal on
+the scope through a drive** (proposed 10/12, `open.md` H23, *ECU
+software*) **is declined** (*the owner*, 10/12: the plug too cramped
+to drive with the probes on it); `first2`'s 004, read
 on `step2` (`66`, 10/12, in both states), found neither a sag at the
 pulls nor warm air at the meter (`refuted.md` C35). **No change, so no
 `--expect`.**
@@ -285,6 +270,50 @@ reference or the signal puts 12 V into the ECU's input.
   would smooth over. A steady trace with the intake's pulsing is sound;
   a drop towards 0 V or a jump of a step or more that is not the
   pulsing is a contact.
+
+## Step 3 — why, and how it is read
+
+**The owner's decision** (8/12 evening): `open.md`'s 6s, kept for later
+since 17/11, enters the plan after the earth point, with no date — a
+warm day — and the owner sceptical: every cleaner so far (the DFI can,
+Liqui Moly, two 44K Platinum tanks, the hydrogen) moved neither 3's
+part nor the common part (`open.md` H13). **Why this one differs**: the
+others were fuel additives or a gas, diluted in the charge; this puts
+the cleaner itself on the crowns and valves and **leaves it there hot
+for hours**, the one documented aim at chamber and valve carbon short
+of the head (GM PIP5029F, bulletin 16-NA-383, *general*; `open.md` H1,
+the fourth research). **No maker gives a recovery rate**; GM repeats it
+if the first improved. **Which product**: not settled — GM's own Top
+Engine Cleaner (ACDelco) is the one the bulletin names; a petrol intake
+cleaner sold for running through the intake does the drawing-in but not
+necessarily the soak (*decided*: the soak kept whatever the product).
+**Why a vacuum hose**: the cleaner reaches every cylinder only after
+the throttle; how evenly it divides among the four is not known.
+
+**In the spring, with the oil flush, after Step 4** (*the owner*,
+10/12): the cleaner thins the oil and the step changes it, so it waits
+for a warm day in the spring rather than put the oil changed on 26/10
+out early; the flush is BG EPR as on 26/10, aimed at ring-groove
+deposit (H13's ring form, `open.md`). **The capture after reads the two
+together and cannot tell them apart** (*decided*: one oil change, the
+owner's choice); 26/10's flushes moved nothing known on the idle
+(`idle-log.md`), so the prediction stays H13's. **Why item 7**: on
+26/10 the half hour held at 1,250 rpm left P0507 after each flush and
+P1582 after the second, 055 at −2.78 g/s against VW's ±1.50, and the
+engine nearly stalled after two warm starts; 055 learns only at a warm
+standing idle and came back inside the limit after about 13 minutes of
+it (`vcds/vcds-step6a-055-relearn-014-055-001.csv`; −0.97 after
+37). The capture is read on an idle air adaptation that has relearnt,
+not on the flush's speed held.
+
+**Predicted before it is made** (`changecheck.py check NN --expect
+common-@H13 grade-@H13 floor_d3+@H13 --record "6s decarbonisation and
+EPR flush"`): H13's list-A form moves the common part and the grade
+down, the scatter's order 3 > 4 ≈ 1 > 2 kept; its list-B form, and its
+ring form with the flush, bring 3's floor nearer zero; nothing moving
+reads against both forms or for a cleaner too weak — told apart only
+by a second application, which GM allows. 032, 055 and the
+full-throttle air are watched, predicted by nothing.
 
 ## After a change — why, and how it is read
 
@@ -338,8 +367,8 @@ ranking is.
   after 4/12's reset; the three drives after it decide, *Step 2's three
   drives*). The text as it stood: `git show
   d8cbf35:docs/engine-health/plan.md`.
-- **Step 3, the decarbonisation (6s)**: `--expect common-@H13 grade-@H13
-  floor_d3+@H13` (*Step 3 — why*, above).
+- **Step 3, the decarbonisation (6s) and the EPR flush**: `--expect
+  common-@H13 grade-@H13 floor_d3+@H13` (*Step 3 — why*, above).
 
 **Between captures, the display** (*the owner*, 29/11): every drive's
 summary (0x606) is photographed into an album of its own and written into

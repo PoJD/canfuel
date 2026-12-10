@@ -216,9 +216,10 @@ in the engine bay renewed** (4/12): 004's gap to the battery as before,
 
 **Next** (`plan.md`; *the owner*: only confirmed steps): **032 and
 055 at the end of each of the next three drives** (Step 2's reading
-against C27); `first3` (014 003 020) later, no date; **Step 3, the
-decarbonisation (6s)** on a warm day; **Step 4, the meter's plug
-measured from behind**, no date. The routine and every test kept for
+against C27); `first3` (014 003 020) later, no date; **Step 4, the
+meter's plug measured from behind**, no date, **before Step 3, the
+decarbonisation (6s) with a BG EPR oil flush, in the spring** (*the
+owner*, 10/12). The routine and every test kept for
 later: *The plan, the routine, and what is kept for later*, at the end
 of this file.
 
@@ -2380,7 +2381,9 @@ deposit, fell in the week the time on the floor rose. Against: 12 bar
 even cold, little oil burnt, the plugs dry; it gives no swell. **Its
 test**: the leak-down hissing at the oil filler on 3 (item 9), a dry and
 a wet compression on 3 against the others; its cure an EPR flush or
-the ring soak of Kia/Hyundai's TSB 23-EM-007H.
+the ring soak of Kia/Hyundai's TSB 23-EM-007H — **an EPR flush rides
+with `plan.md` Step 3** (*the owner*, 10/12), read with the chambers'
+clean and not told apart from it.
 *Added 15/10 at the owner's request.* The engine seldom saw more than
 3000 rpm for at least nine years (*owner*). Gentle use builds deposits where
 hard use burns them off (*general*).
@@ -2436,7 +2439,7 @@ hard use burns them off (*general*).
   (3 > 4 ≈ 1 > 2) and each cylinder's floor — so H13 may make the
   common part as well as 3's share. Against: no cleaner moved the
   common part; the inlet valves carry only lacquer. Read by 6s
-  (`plan.md` Step 3 since 8/12).
+  (`plan.md` Step 3 since 8/12, in the spring since 10/12).
 - **Consequence more than cause** (*the owner's reasoning*, 20/10): every
   cause put forward for deposits acts on all four alike, and 3 and 4 are
   worse — so their extra deposit reads as **years of poorer combustion on 3
@@ -3470,8 +3473,10 @@ ECU after all; *reasoned* from the figures above, nothing new measured):
   003 is the meter, holding while 003 falls is the ECU. Its step is
   78 mV (Step 4, Part 2); how many steps the two states lie apart at
   full throttle is not known here, this meter's curve not being in the
-  repository. A lead into the cabin on a drive. *Proposed 10/12, not
-  planned: the owner's decision.*
+  repository. A lead into the cabin on a drive. *Proposed 10/12;
+  declined by the owner the same day: the plug too cramped to drive
+  with the probes on it.* Neither reading is planned, so this stays
+  open.
 
 **The idle in the two states** (9/12, *the owner's question*: is there
 any link with the idle — 014, the common part, any property of 3's
@@ -4462,13 +4467,13 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
 | A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. **17/11, the fourth research**: still no healthy M5.9.2 log found; it gains only as the belt loses | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
-| A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. Its form for 3 is B2 | 6s, a combustion-chamber clean (`plan.md` Step 3, no date): `--expect common-@H13 grade-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
+| A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. Its form for 3 is B2 | 6s, a combustion-chamber clean with a BG EPR flush (`plan.md` Step 3, in the spring): `--expect common-@H13 grade-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dates from this throttle (*owner*). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known; **Step 2's earth by the ECU (10/12): 004 holds at the pulls, 032 −3.1 from zero on the first drive** (as after 4/12's reset). Added last, *agreed with the owner*, 27/11 | 032's idle cell over the three drives after Step 2 (`plan.md`); the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35); **not the warm-up**: the first pull high on nine drives and low on ten, and it turns both ways with no key-off (10/12); **nothing on the bus or in VCDS switches with it** but what the ECU reckons from the air, and at full throttle the low state's lambda loop stays closed and adds 6–22 % — the ECU's own probe finding more air than read (10/12). Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (after Step 3, *the owner*, 9/12); 032 at the end of drives |
+| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35); **not the warm-up**: the first pull high on nine drives and low on ten, and it turns both ways with no key-off (10/12); **nothing on the bus or in VCDS switches with it** but what the ECU reckons from the air, and at full throttle the low state's lambda loop stays closed and adds 6–22 % — the ECU's own probe finding more air than read (10/12). Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (before Step 3, *the owner*, 10/12; the signal on the scope through a drive declined, 10/12); 032 at the end of drives |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.
@@ -4496,10 +4501,11 @@ large leak the gauge can see.
 **The order of work is `plan.md`**, and since 2/12 it holds only
 confirmed steps (*the owner*): **032 over the three drives after Step
 2** (the earth point by the ECU, renewed 10/12 and read on `66`);
-`first3`, a captured drive with nothing changed, no date; **Step 3, the
-decarbonisation (6s, from *Kept for later* 8/12); Step 4, the air mass
-meter's plug measured from behind**, Step 3 read by a captured drive
-by the protocol (Step 1, the belt, the pump and the alternator, done
+`first3`, a captured drive with nothing changed, no date; **Step 4, the
+air mass meter's plug measured from behind, before Step 3, the
+decarbonisation (6s, from *Kept for later* 8/12) with a BG EPR oil
+flush, in the spring** (*the owner*, 10/12), Step 3 read by a captured
+drive by the protocol (Step 1, the belt, the pump and the alternator, done
 8/12 and read on `63`; Step 2 on `66`). Everything
 below is routine or kept for later; none of it is a step until the
 owner puts it into the plan. The full steps of each item, as they stood
@@ -4626,7 +4632,7 @@ rose slightly; put back the same day (`refuted.md` D9).
   not reached with the upper intake on).
 - **6s, the valves' carbon, GM's way** — **moved into `plan.md` as
   Step 3** (*the owner*, 8/12 evening), with its procedure and its
-  `--expect`.
+  `--expect`; in the spring with a BG EPR flush since 10/12.
 - **7, the high-voltage side in the dark** (H4; `refuted.md` C24), only
   if Claude asks: a damp evening, a warm idle, the lights off, the
   leads and the coil watched for a glow, then a fine mist one lead at a
