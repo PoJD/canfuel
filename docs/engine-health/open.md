@@ -267,6 +267,14 @@ agreed with. A proposal: nothing of it is in `plan.md` until the owner
 puts it there — **but for the soak, which is `plan.md` Step 3 since
 10/12 evening** (repair A, with no reading before it, *the owner*).
 
+**What 3's level stretches tell apart** (10/12 evening, *agreed with
+the owner*; S1, *What the level states tell apart*): 3 runs level for
+minutes after every swell's fall and once for 32 minutes (`58`), 014
+agreeing — so the fault is one that moves (deposit at a seat's edge, a
+stem), not one that is fixed (a burnt seat face, worn rings, a weep,
+oil down a stem); floor and swell are one mechanism. The ranking's
+order is kept; the review's odds moved with it (`roi-plan.md`).
+
 **Next** (`plan.md`; *the owner*: only confirmed steps): `first3`
 (014 003 020, a captured drive) later, no date — 020 in the low state
 still not logged; **Step 4, the
@@ -513,6 +521,45 @@ stroke's work against the four's mean, warm:
   3's deficit, from level through the floor to a swell, is not fuel
   short on 3** — not its injector's wire or driver (H4), nor unmetered
   air at 3 — but what 3 keeps of its charge and how it burns.
+  **What the level states tell apart** (10/12 evening, *the owner's
+  question*: why does 3 sometimes run level, and does that alone tell
+  its hypotheses apart?; *reasoned* from the figures here, agreed with
+  the owner). **3 has three states, not two**: **level** — about two
+  minutes after every swell's fall (*The swell's shape*), eight minutes
+  on 5/12, three on `65`, 32 on `58` — **its floor** (−6 to −9 %) and
+  **its swell**; **a fall lands on level, not on the floor**, so the
+  cycle is clean → the floor within minutes → the swell over minutes →
+  clean at once. **Real, not a naming slip**: 014, which names its
+  cylinders from the camshaft's sensor and not from this file's tools,
+  put none of `58`'s ten misfires on the level stretch on 3, where it
+  had put 34 of the 40 before it; the lambda controller's mean did not
+  step. **What it weighs against**: anything fixed — a seat face burnt
+  or worn, a worn guide, worn rings or one stuck in its groove (H13's
+  ring form), a weep under the coolant's steady warm pressure (H20),
+  oil down a stem drawn by the idle's steady vacuum (H18), the
+  chamber's hard deposit as the floor's cause (the crust stayed where
+  it was through the 32 minutes; inlet-valve deposit takes about 200
+  hours to form, SAE 922263). None of them takes a half-hour break at a
+  warm idle and is back the next day. The split read after 9/11 (H1: "a
+  seat that leaks as a part makes the floor, a deposit the swell") falls
+  with them, since the floor went too: **floor and swell are one
+  mechanism in two degrees**. **What it leaves**: something that moves
+  — a piece of deposit at a seat's edge (the lump at 3's inlet seat, H1
+  with H13), which fits the fall in 30–45 s and the fouling over
+  minutes best; a stem that drags and frees (S18 its extreme,
+  `refuted.md` D10); last a tappet's sticking check ball, whose pump-up
+  runs the swell's course backwards (INA). Between those three `58`
+  says little. **Why `58` held 32 minutes, not two**: not known —
+  nothing measured differed from `56` twenty hours before; what fits is
+  a fall that shed more than usual, with what fouls the seat again
+  missing for the rest of the stop and its source still there (`60`
+  swelled again). **2's fall in the same minute** (+11 → −5 to −9 %) is
+  about 3 points of arithmetic (each share is against the four's mean),
+  the rest unexplained. **For the repair**: 3 can give a full stroke
+  for half an hour warm, so its compression, seat faces and rings are
+  sound in principle — the fault comes and goes, which `plan.md` Step 3
+  (the soak) aims at; the odds in `roi-plan.md` moved with it (10/12
+  evening, *with the owner*).
   **Not predicted, one drive: watched.** *The owner's reading*: partly
   the temperature and the cleaner (6t), or deposits going a little at a
   time (H13); a step within a minute fits deposit that moves (a flake,
@@ -1653,6 +1700,14 @@ of the grade or of the one cylinder.
 
 ### H1. A lifter or valve on one cylinder (valvetrain)
 
+**10/12 evening, the level states** (S1, *Thirty-two minutes level*,
+*What the level states tell apart*; *agreed with the owner*): 3 runs
+level for about two minutes after every swell's fall and for 32
+minutes on `58`, 014 agreeing — a fixed fault cannot. **For the forms
+that move** (deposit at a seat's edge, a stem that drags and frees),
+**against a seat face burnt or worn** and a worn guide; the floor and
+the swell are one mechanism in two degrees, so the floor is no longer
+read as a part that leaks for good. A tappet stays last.
 **Re-read 12/11, the third research** (S1, *Every stroke named*):
 **for, and the cylinder is 3 by every measure** — its steady deficit
 (−9 % at its floor), its misfires (80 % of 014's rises), and a state
@@ -2476,6 +2531,12 @@ margin; the order of spark and speed step is finer than VCDS reads.
 
 ### H13. Deposits after years of gentle driving — inlet valves, chambers, ring lands
 
+**10/12 evening, the level states** (S1, *What the level states tell
+apart*; *agreed with the owner*): 3 level for 32 minutes on `58` with
+its chamber's crust and its ring grooves as they were — **against the
+chamber's hard deposit and a ring stuck in its groove as 3's floor**,
+both fixed; **for the deposit that moves at a seat's edge**, the form
+read with H1.
 **Re-read 12/11, the third research** (S1, *Every stroke named*):
 **for.** Cold, the weak strokes fall 3 > 4 > 1 > 2 and 4 is weak beside
 3 — the borescope's order of the deposit (3 > 4 > 2 > 1) but for the
@@ -2664,6 +2725,10 @@ EPR flushes and fresh oil, done 26/10).
 
 ### H18. Oil past the valve-stem seals, drawn in at idle
 
+**10/12 evening, the level states** (S1, *What the level states tell
+apart*; *agreed with the owner*): **its one-valve form on 3 weaker** —
+the idle's vacuum and the oil's supply to the guide are as steady
+through `58`'s 32 level minutes as through any floor.
 **12/11 evening** (S1, *The swell's shape, and what the common part
 follows*): **for one valve, 3's inlet, as the swell's second reading** —
 oil gathering at idle's vacuum and drawn in at once is a trap that
@@ -2760,6 +2825,10 @@ test does not reach the seals.
 
 ### H20. Coolant into cylinder 3 — a weep at the head gasket or the head
 
+**10/12 evening, the level states** (S1, *What the level states tell
+apart*; *agreed with the owner*): **weaker still** — a weep under the
+coolant's steady warm pressure does not stop for 32 minutes (`58`) and
+start again the next day.
 **Re-read 12/11, the third research** (S1, *Every stroke named*): 3 is
 the cylinder by every measure, which this entry needs; a weep would be
 worst after a hot drive, as the swells often are, but they also start
@@ -4823,9 +4892,9 @@ part's tail is not known).
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
-| B1 | **H1** a valve of 3 that does not close cleanly — a seat, a stem, last a tappet | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute **10/12, the review**: 3's deficit comes and goes with the mixture's mean unmoved (S1, *Thirty-two minutes level*) — what a valve that seats better and worse gives, and not a fuel fault; the forms in order: deposit on a seat or a stem dragging in its guide (S18, 18/10: a valve of 3 hung outright, `refuted.md` D10), a tappet last | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9); the session and what comes before it by return, `roi-plan.md` |
-| B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, repair A — the soak of 3's and 4's chambers and inlet ports (in the spring): 3's floor nearer zero, the swells fewer |
-| B3 | **H20** coolant into 3 | Fits one cylinder at idle, where the cylinder's pressure is lowest, and the fading with load; plug 3 the cleanest of the 10/10 set (*the owner*, 4/11, weak). Against: the level holds (*owner*), no emulsion, no steam-cleaned crown in the photos; nothing in it fills and empties; **17/11**: 3 a little better, not worse, with the warmer coolant of the fan's cycle (weak) **10/12, the review: above H4** — steam is a diluent that leaves the mixture's mean where it is, as 3's deficit does; still weak, nothing in it comes and goes within a minute | the CO₂ test of the coolant (it can miss a small weep, 17/11); bubbles at the tank in the leak-down (*Kept for later*, 9); the system held at the cap's pressure and the borescope in 3 (a lead, 17/11) |
+| B1 | **H1** a valve of 3 that does not close cleanly — a seat, a stem, last a tappet | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute **10/12, the review**: 3's deficit comes and goes with the mixture's mean unmoved (S1, *Thirty-two minutes level*) — what a valve that seats better and worse gives, and not a fuel fault; the forms in order: deposit on a seat or a stem dragging in its guide (S18, 18/10: a valve of 3 hung outright, `refuted.md` D10), a tappet last **10/12 evening, the level states** (S1, *What the level states tell apart*): 3 level for minutes after every fall and 32 minutes on `58` — a fixed fault cannot, so the moving forms (deposit at a seat's edge, a stem) up, a burnt or worn seat face down; floor and swell one mechanism | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9); the session and what comes before it by return, `roi-plan.md` |
+| B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 **10/12 evening** (S1, *What the level states tell apart*): the level states weigh against the chamber's hard deposit and a stuck ring as 3's floor (both fixed) and for the deposit that moves at a seat, H1's form | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, repair A — the soak of 3's and 4's chambers and inlet ports (in the spring): 3's floor nearer zero, the swells fewer |
+| B3 | **H20** coolant into 3 | Fits one cylinder at idle, where the cylinder's pressure is lowest, and the fading with load; plug 3 the cleanest of the 10/10 set (*the owner*, 4/11, weak). Against: the level holds (*owner*), no emulsion, no steam-cleaned crown in the photos; nothing in it fills and empties; **17/11**: 3 a little better, not worse, with the warmer coolant of the fan's cycle (weak) **10/12, the review: above H4** — steam is a diluent that leaves the mixture's mean where it is, as 3's deficit does; still weak, nothing in it comes and goes within a minute **10/12 evening**: weaker still — a weep under the coolant's steady warm pressure does not stop for 32 minutes (`58`) | the CO₂ test of the coolant (it can miss a small weep, 17/11); bubbles at the tank in the leak-down (*Kept for later*, 9); the system held at the cap's pressure and the borescope in 3 (a lead, 17/11) |
 | B4 | **H4** the injector loom at 3 | 3's deficit is an amount at a small charge, not a share — what an injector opening late through a raised resistance gives; the wiring is what stays with the cylinder through a change of injectors. Against: the supply steady through a whole stop, no step at a swell (004, 15/11); a wire has no reason to swell and mend, so the floor at most; the spark side against, 3 level at full load. **17/11, the fourth research**: weakly against, the enriched cold idle worse at matched load than the warm **10/12, the review: last of B** — the lambda controller's mean does not step when 3 goes from −14…−19 % to level (`58`: −0.49 → −0.37 %, about 3 % expected of fuel short on 3) nor through `65`'s swell, and the floor itself comes and goes; a wire can do neither (S1, *Thirty-two minutes level*) | **6m, 17/11**: each injector 16.0–16.1 Ω, the supply side 0.2 Ω on every pair, flexing moved nothing — the coil and the supply cleared, cold and at rest. Left: the control wire to the ECU's pin 58 (*Kept for later*, 6n); injector 3's voltage and current against 4's, warm and running (the fourth research, 17/11), closer to the fault, dropped 26/11 night (*the owner*: 3's contact 2 not reached with the upper intake on); **not worth the ECU's plug off for the idle** (the review, 10/12; the owner decides) |
 
 **A. The common part — what makes every cylinder alike rougher** (the
@@ -4853,7 +4922,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dates from this throttle (*owner*). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
-| A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
+| A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum **10/12 evening**: the one-valve form on 3 weaker — the vacuum and the oil's supply are steady through `58`'s 32 level minutes | the oil level on the fresh oil (*Routine*, the oil level); the plugs at `plan.md` Step 3 (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known; **Step 2's earth by the ECU (10/12): 004 holds at the pulls, 032 −3.1 from zero on the first drive** (as after 4/12's reset). Added last, *agreed with the owner*, 27/11 | 032's idle cell over the three drives after Step 2 (`plan.md`); the shared branch found and mended (*Kept for later*, 8af) another day |
 | A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle while the car pulls the same — the reading low, not the air, by the outside air's density; **only with the throttle open**: part throttle reads alike, full throttle low at the same reading, the low state three times the smoother — not the wire, a wet loom or a damp ECU board (`refuted.md` C36), and not a learning still settling (1,960 km, the low state on the reflash's own day) (10/12 evening); not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35); **not the warm-up**: the first pull high on nine drives and low on ten, and it turns both ways with no key-off (10/12); **nothing on the bus or in VCDS switches with it** but what the ECU reckons from the air, and at full throttle the low state's lambda loop stays closed and adds 6–22 % — the ECU's own probe finding more air than read (10/12); the throttle on its stop in both states, the loop opening on the load read, not the pedal (10/12). **A wet loom** (10/12): the meter's wires sound end to end at 8y; a leak between two wires, not measured, falls with every form on the voltage (10/12 evening), and the remap's nine high drives on the same loom stand against it; the wet loom stays H22's. Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (before Step 3, *the owner*, 10/12; the signal on the scope through a drive declined, 10/12); 032 at the end of drives |
 

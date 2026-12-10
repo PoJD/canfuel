@@ -64,13 +64,22 @@ a measurement; the prices are parts and tools for work done at home.
 
 | cause | odds | named by |
 |---|---|---|
-| a valve of 3 that does not close cleanly — deposit on a seat, a lump at the inlet seat's edge, a stem dragging in its guide (H1 with H13; S18 of 18/10 its extreme) | about 65 % | the leak-down; the borescope with the valve open |
-| chamber or ring-groove deposit on 3 with the valves tight (H13) | about 10 % | the leak-down at the oil filler; the soak's before and after |
+| a valve of 3 that does not close cleanly — deposit on a seat, a lump at the inlet seat's edge, a stem dragging in its guide (H1 with H13; S18 of 18/10 its extreme) | about 72 % (65 until 10/12 evening) | the leak-down; the borescope with the valve open |
+| chamber or ring-groove deposit on 3 with the valves tight (H13) | about 6 % (10) | the leak-down at the oil filler; the soak's before and after |
 | a tappet of 3 holding its valve off (H1's lifter form) | about 8 % | the leak-down, then VW's tappet check |
-| oil down one stem or guide of 3 (H18, its one-valve form) | about 5 % | plug 3 beside the others; the borescope |
-| coolant into 3 (H20) | about 3 % | the CO₂ test; bubbles at the tank in the leak-down |
+| oil down one stem or guide of 3 (H18, its one-valve form) | about 3 % (5) | plug 3 beside the others; the borescope |
+| coolant into 3 (H20) | about 2 % (3) | the CO₂ test; bubbles at the tank in the leak-down |
 | injector 3's wire or driver (H4) | 2 % at most | — (item 2 above) |
 | something not on the list | about 7 % | — |
+
+**Re-read 10/12 evening** (*agreed with the owner*; `open.md` S1,
+*What the level states tell apart*): 3 runs level for about two
+minutes after every swell's fall and once for 32 minutes (`58`), 014
+agreeing. A fixed fault cannot, so the forms that move gain — a
+deposit at a seat's edge, a stem that drags and frees — and the fixed
+ones lose: the chamber's hard deposit and a stuck ring as the floor,
+oil down a stem, a weep; within the first row, a burnt or worn seat
+face loses to the deposit. Floor and swell are one mechanism.
 
 ---
 
@@ -217,16 +226,19 @@ evening). What would come after it, by price; **the chance each mends
 
 | | repair | parts and tools | time | reaches | chance it mends 3 |
 |---|---|---|---|---|---|
-| A | the soak, chamber and port (`plan.md` Step 3) | 500–1,000 Kč | half a day a cylinder | deposit on a seat or in the chamber | about 20–30 % |
+| A | the soak, chamber and port (`plan.md` Step 3) | 500–1,000 Kč | half a day a cylinder | deposit on a seat or in the chamber | about 30–40 % (20–30 until the level states were read, 10/12 evening) |
 | B | **the camshaft out, the head on** (Stage 2 above): all eight tappets, 3's (or all) stem seals, the stem cleaned, the guide's play felt | 2,000–4,500 Kč (tappets, seals, the cover's gasket, the cam's seal, a spring compressor for a head on the engine, an air adapter for the plug hole) | a day to a weekend | a tappet, a stem dragging, oil down a stem | about 15–20 % more than A |
 | C | **the head off**: all eight seats lapped or recut, the stem seals, the guides checked, the chambers and crowns cleaned | 6,000–10,000 Kč at home (the gasket set, the head bolts, a machine shop's valve work); 15,000–25,000 Kč at a garage | two weekends | every form of H1, a burnt seat face included, H13, H18, a head gasket (H20) | about 70–75 % |
 
 - **B takes the timing belt off the camshaft's wheel** (*general*) —
   the belt renewed on 8/12 can go back on if it is marked first, and
   the timing is set again.
-- **A and B together cost about half of C** and cover about 40–50 % of
+- **A and B together cost about half of C** and cover about half of
   the odds; **C alone** is the single repair most likely to mend 3,
-  against *the owner*'s leaning of 4/11 (no head off).
+  against *the owner*'s leaning of 4/11 (no head off) — and **less
+  likely to be needed since the level states** (10/12 evening): what C
+  alone reaches, a burnt or worn seat face, is a fixed fault, which 3's
+  half hour level on `58` weighs against.
 - **Between A and B, a reading at a few hundred crowns**: a compression
   tester's hose with its valve core out, in 3's plug hole on a
   compressor's air — no per cent, but where it hisses (the throttle,
@@ -271,6 +283,9 @@ evening). What would come after it, by price; **the chance each mends
 
 ## What this review changed elsewhere (10/12)
 
+- **10/12 evening**: the odds re-read on 3's level states (above the
+  steps; `open.md` S1, *What the level states tell apart*, with H1,
+  H13, H18 and H20 and their rows in the ranking).
 - **10/12 evening**: Stage 1's soak moved into `plan.md` as Step 3,
   repair A, in place of the cleaner drawn in through a vacuum hose
   (*the owner*); the repairs beyond it priced (*The repairs beyond
