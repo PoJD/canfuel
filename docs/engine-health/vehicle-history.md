@@ -426,6 +426,10 @@ are in the owner's album, not here.
 | `lambda-harness-wire-stripped-2026-11-26.jpg` | a harness wire stripped back under the car: the copper dark under the insulation |
 | `lambda-harness-joints-2026-11-26.jpg` | the new yellow repair wires joined to the harness, the joints staggered under heat-shrink, before wrapping |
 | `earth-point-c-old-crimp-2026-12-04.jpg` | one of the earth point C's two old rings off the stud, 4/12: verdigris over the barrel, the strands black inside it |
+| `earth-point-by-ecu-old-crimp-2026-12-10.jpg` | an old brass ring of the earth point by the ECU off the stud, 10/12: the strands at the barrel's mouth dark and corroded |
+| `earth-point-by-ecu-wire-small-connector-2026-12-10.jpg` | the small connector's earth wire stripped, 10/12: **every strand black with corrosion**; it could not be cut back further |
+| `earth-point-by-ecu-wire-large-connector-2026-12-10.jpg` | the large connector's earth wire (a red trace) cut back about 2 cm, 10/12: bright copper |
+| `earth-point-by-ecu-new-ring-2026-12-10.jpg` | a new blue insulated ring crimped on, 10/12 |
 | `earth-point-c-new-rings-2026-12-04.jpg` | the earth point C with its two new yellow insulated rings on the stud, under the plastic retainer, before the grease |
 
 ---
