@@ -63,26 +63,34 @@ cleaner's label wins on the product's own limits.
 4. **The plugs out in firing order and photographed** close on their
    firing ends, plug 3 beside the others; the holes covered.
 5. **Cylinder 3**: the crank turned by hand, the engine's way, at the
-   crank bolt, until 3's piston is at the top **on compression** (both
-   of 3's valves closed).
+   crank bolt — **never backwards** — until 3's piston is at the top
+   **on compression**: a finger on 3's plug hole feels the air pushed
+   out, then a wooden skewer in the hole rises to its highest.
    - **The chamber**: the cleaner poured through 3's plug hole **until
      it stands at the plug's thread** (about 50 ml); the amount noted.
-   - Half an hour later, the amount needed to top it back up to the
-     thread noted, and **whether any has come out into 3's inlet port**.
+   - After the first interval, the amount needed to top it back up to
+     the thread noted, and **whether any has come out into 3's inlet
+     port**.
    - **The inlet port**: then the cleaner poured down runner 3 onto the
-     closed inlet valve, until it covers the valve's back.
-   - **Left 2–3 hours**, the chamber topped up to the thread each half
-     hour, each top-up noted.
+     closed inlet valve, **only until it covers the valve's back**.
+   - **Left for the label's time**, the chamber topped up to the thread
+     and each top-up noted.
    - **Out**: the port and the chamber drawn empty with a syringe and a
-     hose.
+     hose, **each round into a clear jar of its own**, labelled, and
+     photographed against white paper.
+   - **Again** while what comes out is visibly darker than the fresh
+     cleaner, at most four rounds a cylinder.
 6. **Cylinder 4 the same way**, its piston at the top on compression
-   (half a turn of the crank on from 3's, the engine's way).
+   (half a turn of the crank on from 3's, the engine's way), **only once
+   3 is drawn empty**.
 7. **Cylinders 1 and 2 the same way only if the day allows**, each a
    round of its own; never two cylinders filled at once.
-8. **Before anything is started**: every plug still out, rags over the
-   holes, the crank turned two turns by hand, then the starter for a
-   few seconds — the injectors and the coil still unplugged. **No
-   liquid may be left in a cylinder.**
+8. **At the very end, before anything is started**: every plug still
+   out, **2–3 ml of engine oil into each soaked cylinder**, rags over
+   the holes, the crank turned two turns by hand — if it stops hard,
+   liquid is left: drawn out again, never forced — then the starter
+   for a few seconds, the injectors and the coil still unplugged,
+   goggles on. **No liquid may be left in a cylinder.**
 9. The plugs in, the connectors on, **the upper intake on with a new
    gasket**.
 10. Started (smoke is expected), idled two minutes, then **a brisk
@@ -96,7 +104,8 @@ cleaner's label wins on the product's own limits.
     is back inside (26/10: about 13 minutes); the codes cleared only
     after that reading.
 13. **A captured drive by the protocol** (below), another day.
-14. The top-ups and the photographs into the chat.
+14. The top-ups, the plugs' photographs and the jars' photographs into
+    the chat.
 
 ## The protocol after every change
 
@@ -312,6 +321,33 @@ than 4 to stay full**, with nothing in the port, points at its exhaust
 seat or its rings. No maker's figure; it is read only as 3 against 4.
 The plugs' photographs are `open.md`'s 8v, plug 3 beside the others
 (H18, H20).
+
+**The rounds, the jars and the end** (*the owner*, 10/12 night: the
+soak repeated while what comes out is dark; the crank and the starter
+only at the very end). **The colour is no proof by itself** (*reasoned*):
+the first round comes out dark whatever the seat does — it dissolves
+the oil film on the bore and the soft soot on the crown — so what is
+read is **round against round**: still black on the second and third,
+still dissolving; clear, done. The jars, one a round, are that record.
+**At most four rounds a cylinder** (*decided*): each sends a little
+solvent past the rings into the sump and washes the bore's oil off, so
+the oil change follows and **a few millilitres of oil go into each
+soaked cylinder before the first turn** — the usual practice after a
+solvent soak (*general*). **Each cylinder drawn empty before the crank
+moves on**: turned, its valves open and what is left runs into the
+ports and the exhaust; harmless with the plugs out, but it is lost to
+the soak and smokes at the start. **The port only to the valve's
+back** (*reasoned*): the stem seal sits above the guide, and solvent
+standing in the port for hours is kept away from its rubber. **What
+others found** (searched 10/12 night): GM's bulletins tie P030x to
+carbon on the inlet and exhaust valves and sticking valves and prescribe
+the clean, Kia's TSB 23-EM-007H the chamber's soak — **neither gives a
+recovery rate, and no owner's report of one cylinder's idle misfire
+cured by a soak was found**; a forum report of exhaust valves too coked
+for a week's soak on the bench (`roi-plan.md`'s Stage 2 and C are what
+follows if it moves nothing). **Which product**: the owner's choice;
+XADO VeryLube Anticarbon is made for the plug hole (its label: 10–20
+minutes a round), Sea Foam's maker allows hours; the label wins.
 
 **Why the drive and the oil after** (*the owner*, 10/12): a few tens
 of millilitres reach the sump past the rings, and the step changes the
