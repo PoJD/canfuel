@@ -108,7 +108,11 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   (about 4 % at idle) while the car pulls the same: the reading low, not
   the air; **`66` (10/12) switched within the drive**, its first nine
   pulls low and its last eleven high, and pull by pull six of the
-  seventeen read both states (*Not one night*). It switches
+  seventeen read both states (*Not one night*). **Not the warm-up
+  and not a step done once in the drive** (10/12, *the owner's
+  question*): the first pull read high on nine drives and low on ten,
+  and it turns high to low within a drive as well as low to high, with
+  no key-off between. It switches
   within a day and drifts within a drive; not the weather, the hour, the oil,
   the plus's level, 8ae, the ECU's earth, a reset of the adaptations
   nor (the sixth research) the ECU's altitude factor on the bus. **On the low drives 014 counts 4.5
@@ -3085,6 +3089,30 @@ always (1.10 l/h) — on adaptations learning from zero, the throttle
 open 2.68° against 2.34–2.54 since 26/11 (055's learnt air at −0.80);
 watched, not read.
 
+**Not the warm-up, and not a step met once in the drive** (10/12, *the
+owner's question*: are the first pulls always low, soon after the
+warm-up or before something in the drive has happened, and right after
+it — a quirk of the ECU's software?; *measured*, every pull of the
+nineteen drives on the original map with a pull read, against its
+minutes since the engine's start or restart and its oil): **the first
+pull read was high on nine drives and low on ten** — high at 11–17
+minutes with the oil at 85–103 °C on `42`, `46`, `58` and `62`, low at
+9–18 minutes with the oil at 83–92 °C on `43`, `49`, `53`, `55`, `56`,
+`60`, `65` and `66` — and **low late as well**: `44` at 35 minutes,
+`63` from 31 to 40, `56` thirteen minutes after its restart. High
+pulls: 4 of 14 under 12 minutes, 8 of 14 at 12–15, 8 of 34 at 15–20,
+8 of 29 at 20–25, 8 of 16 at 25–35, 5 of 12 later; within the drives
+b7 against the minutes ρ +0.11 and against the oil +0.20 (116 pulls) —
+a lean towards high later, carried by `43`, `53` and `66`, not a rule.
+**It turns both ways with no key-off between**: low to high on `43`
+(13 → 19 minutes), `49` (13 → 16), `53` (9 → 14) and `66` (24 → 28);
+high to low on `63` (29 → 31, through three pulls between), `54` (21 →
+25) and `49` (16 → 20, back again). A condition the ECU meets once in a
+drive and then reads right by would not undo itself before the next
+key-off (*reasoned*). Pulls seconds apart read alike; a change shows
+across one to four and a half minutes without a pull, or slides over
+three (`63`).
+
 **What the maxima follow, and which reading is right** (9/12, *the
 owner's question*; *measured*, every full-throttle second of the 27
 captures with pulls, 3rd and 4th at 3,500–5,300 rpm, b7 brought to
@@ -3099,7 +3127,8 @@ hour's weather at Ruzyně from Open-Meteo's archive):
 - **Nothing measured goes with it**: not the outside temperature
   (−5.0 to +9.2 °C at the hour), the pressure (956–989 hPa), the air's
   density (1.18–1.29 kg/m³) or its humidity (68–97 %); not the hour,
-  the oil at the pulls (86–107 °C), the minutes since the start, the
+  the oil at the pulls (86–107 °C), the minutes since the start (pull
+  by pull as well, 10/12, *Not the warm-up* above), the
   tank or 032; **nor the ECU's altitude factor on the bus** (0x488 b3,
   read in the raw captures, 9/12, the sixth research: 0x8D throughout
   `60` low, `61` high and `65` low); **nor a reset of the adaptations**
@@ -3379,14 +3408,27 @@ ECU after all; *reasoned* from the figures above, nothing new measured):
   them (`refuted.md` C33), so a function that switches would sit in
   both and the remap's tables would have to hide it; it drifts over
   minutes within a drive, as a physical change does (a learnt value
-  could too); no fault code and no reset goes with it (above).
+  could too), **and from high to low as readily as from low to high**,
+  which no step met once in a drive does (10/12, *Not the warm-up*,
+  above); no fault code and no reset goes with it (above).
 - **What would decide it**: **the meter's voltage beside 003 at a warm
   idle, standing, in each state** — Step 4's point 3 (the signal against
   003) done on two days, the state read off 003 itself (3.05–3.10 g/s
   low, 3.16–3.38 high) and the drive's pulls: the voltage about 20 mV
   lower with 003 is the meter, the same voltage with 003 lower is the
   ECU. Standing, so no lead into the cabin. Not planned (*the owner*,
-  9/12: no real effect).
+  9/12: no real effect). **`66` (10/12) read the idle's 3.07 g/s after
+  its pulls had turned high** (*The idle did not follow*, above), so the
+  idle's 003 does not name the state and a standing reading cannot be
+  told which one it caught (*reasoned*); **the signal logged through a
+  drive's pulls beside 003** would: the LHT00SU1 on the signal pin as
+  in Step 4's point 4, through a drive, the volts at full throttle at
+  one engine speed against 003's g/s, pull by pull — stepping down with
+  003 is the meter, holding while 003 falls is the ECU. Its step is
+  78 mV (Step 4, Part 2); how many steps the two states lie apart at
+  full throttle is not known here, this meter's curve not being in the
+  repository. A lead into the cabin on a drive. *Proposed 10/12, not
+  planned: the owner's decision.*
 
 **The idle in the two states** (9/12, *the owner's question*: is there
 any link with the idle — 014, the common part, any property of 3's
@@ -4383,7 +4425,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum | the oil level on the fresh oil (*Routine*, the oil level); the plugs at the next change (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known; **Step 2's earth by the ECU (10/12): 004 holds at the pulls, 032 −3.1 from zero on the first drive** (as after 4/12's reset). Added last, *agreed with the owner*, 27/11 | 032's idle cell over the three drives after Step 2 (`plan.md`); the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35). Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (after Step 3, *the owner*, 9/12); 032 at the end of drives |
+| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle and about 4 % at idle while the car pulls the same — the reading low, not the air, by the outside air's density; not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35); **not the warm-up**: the first pull high on nine drives and low on ten, and it turns both ways with no key-off (10/12). Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (after Step 3, *the owner*, 9/12); 032 at the end of drives |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.
