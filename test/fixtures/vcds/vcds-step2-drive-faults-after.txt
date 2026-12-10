@@ -1,0 +1,2 @@
+2026-12-10 04:08:15  01-Motor, fault memory after (read by vcds_log.py)
+Nenalezena žádná chyba.
