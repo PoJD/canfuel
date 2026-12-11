@@ -299,7 +299,13 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 still not logged; **`calm1`** (11/12, *the owner*), later, no date — a
 gentle drive under 3,000 rpm with no pulls and a 25-minute warm stop,
 VCDS 014 001 003 and the capture: whether a stop swells without pulls
-before it (S1, *After the pulls and after a calm drive*); **Step 4, the
+before it (S1, *After the pulls and after a calm drive*); **`ecu1`**
+(11/12, *the owner*), no date — the engine ECU read and probed with
+NefMoto's ECUFlasher, nothing written, the tools and the cable proven;
+**`ecu2`** after it, once the OBD 13–16 bridge is built — the original
+written back as a test, then **Stage Z** (`roi-plan.md`: the idle's
+spark later, the charge larger — a cover, not a repair) and a captured
+drive by the protocol; **Step 4, the
 meter's plug measured from behind**, no date, **before Step 3, repair
 A — the cleaner soaked in 3's and 4's chambers and inlet ports through
 the plug holes, the upper intake off, with a BG EPR oil flush, in the

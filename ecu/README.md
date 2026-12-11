@@ -91,7 +91,12 @@ idle.
 **What else it touches**: rows are interpolated, so above the last row
 lowered the change fades out towards the next row (`0x0B87B`: 1,000 to
 9,640 rpm; `0x0B850`: 1,200 to 2,400 rpm) — throttle-closed running above
-idle, mostly coasting on fuel cut. If either table is the cold start's
+idle, mostly coasting on fuel cut. **The owner wanted the change only up
+to about 1,500 rpm**, the cold idle's range (11/12): `0x0B87B` has no
+row between 1,000 and 9,640, so at a closed throttle 1,500 rpm keeps 3.8
+of the 4 steps and 3,000 rpm 3.1; ending it at 1,500 would mean moving
+the table's last rpm point, which shifts the original's own spark above
+1,000 rpm by up to 3 steps — the images are kept as built (decision). If either table is the cold start's
 catalyst heating instead, a cold start also runs a little later (warmer
 exhaust, the catalyst lit sooner). The 8-step image is only for a 4-step
 result that moves 003 too little.
@@ -151,6 +156,11 @@ could pull the voltage down). A switch with a lamp shows the state.
   listed is a driver question, settled before the car.
 
 ### At the car — in this order
+
+**In two sessions** (`docs/engine-health/plan.md`, `ecu1` and `ecu2`;
+*the owner*, 11/12): the first runs *Before the day*, steps 3 and — with
+the bridge built — 2 and 4, and writes nothing; the second runs 1–7, the
+same day if the bridge is ready by then.
 
 Engine **cold** (no fan running on after the ignition), parked, the
 battery charged, lights, blower, seat heaters and radio off.

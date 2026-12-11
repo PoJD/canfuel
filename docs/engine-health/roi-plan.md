@@ -294,6 +294,10 @@ them):
   NefMoto's own algorithm, which reproduces this image's stored word.
   The Stage Z images (4 and 8 steps) are in the owner's private
   artifact *Beetle AQY Stage Z flash*, never in the repository.
+- **In `plan.md` since 11/12** (*the owner*): `ecu1`, the read and the
+  probe, nothing written; `ecu2`, the original written back as a test,
+  then Stage Z at 4 steps and a captured drive by the protocol, its
+  prediction in *After a change*.
 
 ### The repairs beyond it, with no reading first (10/12, *the owner's question*)
 

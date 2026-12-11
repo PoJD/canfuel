@@ -37,6 +37,39 @@ The laptop session, the MFD out:
    A/C off, the parking brake on, nothing touched.
 5. 032 and 055 for 20 s and the fault memory at the end.
 
+## Later, no date — `ecu1`, the engine ECU read and probed, nothing written
+
+The first session of Stage Z (*the owner*, 11/12): the tools and the
+cable proven, **nothing written**. The laptop, `ecu/README.md`,
+*The procedure*; engine cold, loads off.
+1. *Before the day* in `ecu/README.md`: the images unpacked and
+   verified, the laptop set up, `flash_m59.py check` lists the cable
+   (the black FTDI KKL first, the blue one if it is not listed).
+2. **The read**, the bridge's switch OFF or no bridge:
+   `flash_m59.py read --orig original.bin --out DIR` — equal to the
+   original from the tuner.
+3. **Only if the bridge is built**: OBD 13 checked (`ecu/README.md`,
+   step 2), then **the probe** (step 4); then the switch OFF, ignition
+   off a minute.
+4. The fault memory with VCDS at the end, read only.
+5. The read's and the probe's output into the chat.
+
+## Later, no date — `ecu2`, the original written back, then Stage Z
+
+After `ecu1`, **once the bridge is built** — the same day as `ecu1`
+if it is ready by then. The laptop, `ecu/README.md`, *At the car*,
+steps 1–6:
+1. 032 and 055 for 20 s and the fault memory, cold.
+2. OBD 13 checked, the read, the probe — as in `ecu1`.
+3. **The original written** (`flash_m59.py write original.bin`) and
+   read back: equal.
+4. **Stage Z, 4 steps, written** (`stagez-4.bin --steps 4`) and read
+   back with `--expect stagez-4.bin`: equal. **The switch OFF before
+   the start.**
+5. Started; idled; the fault memory.
+6. **A captured drive by the protocol** (below), the same day or the
+   next; 003 at the warm stop.
+
 ## Step 4 — the air mass meter's plug measured from behind
 
 No date; **before Step 3** (*the owner*, 10/12), any day; nothing on
@@ -268,6 +301,58 @@ minutes**, the time in swells against the long stops after pulls.
 without `--expect`). The air mass meter's state is read from its idle
 figures only (003), there being no pulls.
 
+## `ecu1` and `ecu2` — why, and how they are read
+
+**The owner's decision** (11/12, after `roi-plan.md`'s *Stage Z* and
+the tools in `ecu/`): Stage Z done at home with NefMoto's ECUFlasher,
+**the read first, as a session of its own** — the black FTDI KKL cable,
+the tool and the ECU's session proven on a step that changes nothing —
+and **the write when the OBD 13–16 bridge is built**, the same day if it
+is ready. **A test write of the same map comes before Stage Z** (the
+original, `ecu2` step 3): the whole path proven on a file known to run
+the car, and the way back proven before it is needed.
+
+**Why the read is worth a session**: it is the owner's route for any
+car (11/12) — the map read out of the car, changed beside it with
+`m59img.py`, written back — and it checks the ECU's calibration
+against the tuner's original before anything is built on it. **Its
+limit** (*reasoned*, from ECUFlasher's README and `ecu/README.md`):
+the held session reads the calibration only, `0x0000`–`0xBFFF` of the
+256 KB, and the write takes the whole image (a calibration-only write
+is not supported, NefMoto issue #175); so the rest has to come from a
+whole image of the same software number — here the tuner's — unless a
+whole read works on this ECU, which is not known (`ecu/README.md`,
+*What is not known*). On another car the read alone is not enough to
+write.
+
+**The rows changed** (*the owner*, 11/12: "only up to about 1,500 rpm,
+where the cold idle runs"): the images change `0x0B87B`'s rows up to
+1,000 rpm and `0x0B850`'s up to 1,200 rpm and nothing above; between
+the rows the ECU interpolates, so `0x0B850`'s change is gone by 2,400
+rpm, while `0x0B87B`, with no row between 1,000 and 9,640, keeps most
+of it at a closed throttle above 1,500 (*reasoned*: 3.8 of 4 steps at
+1,500, 3.1 at 3,000). Above idle its rows run only with the throttle
+closed — the first second or two of engine braking before the fuel is
+cut, the fuel's return at 1,400–1,750 rpm, the revs falling with the
+clutch in — so the images are kept as built (*decision*, 11/12: to end
+the change at 1,500 the table's last rpm point would have to move, which
+alters the original's own shape above 1,000 by up to 3 steps).
+
+**How `ecu1` is read**: the read equal to the original (`calcheck`,
+0x0200–0xBFFF but the 0x0400–0x04FF block ECUFlasher fills) — the
+cable, the tool and the ECU as expected; not equal — the difference
+listed and read before anything is written. The probe answering in the
+write session — OBD 13 reaches pin 43; silent — the wire from OBD 13 to
+pin 43 (`ecu/README.md`, step 4).
+
+**How `ecu2` is read**: by its prediction (*After a change*, below),
+against the captures since 24/9. **The flash resets 032 and 055**, as
+the tuner's of 3/11 did, so the capture after it reads fresh
+adaptations (`adapt_fresh`), as `66` did. **It is a cover, not a
+repair** (`roi-plan.md`): a repair read after Stage Z is read on Stage
+Z's map, so Step 3 reads either on Stage Z with captures after `ecu2`
+as its baseline, or on the original written back before it.
+
 ## Step 4 — why, and how it is read
 
 **The owner's decision** (3/12): the plug's rear cover comes off (found
@@ -485,6 +570,27 @@ ranking is.
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —
   why*, above).
+- **`ecu2`, Stage Z at 4 steps** (11/12): `--expect advance- air+
+  throttle+ inj+ fuel_lh+ rpm= weak3-@H1 misf014-@H1 swell_share-@H1
+  grade-@H1`. The first six are the mechanism, not a
+  hypothesis (`ecu/README.md`, *Why more air follows*): 003's advance
+  at the warm stop lower by about 3° (4 × 0.75°), the air higher by
+  roughly a fifth and the throttle open further with it, the injection
+  and the fuel at idle up with the air (about 0.2 l/h, `roi-plan.md`),
+  the speed held at the 780 target. **The advance
+  and the air both unmoved** say neither table runs the warm idle, and
+  Stage Z is read no further. The last four are the cover: 3's weak
+  strokes live at the lowest load only (b7 21 and under, none above 25)
+  and are gone with the A/C on (`roi-plan.md`, *Stage Z*), so a larger
+  charge thins them, 014's count and 3's swells with them — on H1 or
+  any of list B, the loss a fixed amount and the charge larger. `@H1`
+  stands for list B as a whole; **the common part (`common`) is not
+  predicted** (list A, no reason the charge moves it). b7 is watched,
+  not predicted. **The flash resets the adaptations**: 055 relearns
+  from zero, so it is watched, not predicted, and `66` read 014 at zero
+  after Step 2's reset (the misfire detection's, not the engine's;
+  `open.md` S3) — **`misf014-` counts only on a drive with 014 counting
+  again**, the second capture if the first reads zero.
 
 **Between captures, the display** (*the owner*, 29/11): every drive's
 summary (0x606) is photographed into an album of its own and written into
