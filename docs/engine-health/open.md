@@ -1553,7 +1553,9 @@ the middle or the right of it.
 
 **How it goes** (*owner*, 11/12): **a higher pitch first, then a little
 lower, fading, and from a certain pitch it stops; about 10 s as a
-rule.** *Reasoned*: a pitch that falls steadily while the engine holds
+rule** — and **every time at idle** (*owner*, 11/12, correcting 28/11's
+"standing as well as driving"), so its pitch is the engine's at none.
+*Reasoned*: a pitch that falls steadily while the engine holds
 its idle is **something slowing down that the crank does not drive** —
 every part on the ribbed belt turns at a fixed ratio to the crank and
 cannot slow at a steady idle. **The radiator fan's motor fits**: it is
@@ -1568,18 +1570,19 @@ part spinning up; it sits at the front, across the middle, where the
 owner heard it. **The A/C compressor's pulley bearing** (*the owner*,
 11/12) turns whenever the engine does — the pulley runs on it on the
 compressor's fixed nose, the clutch in or out (*general*; corrected the
-same day, Claude had it stopping with the clutch in) — so it is a
-candidate for a squeal while driving, but it cannot fall in pitch at a
-steady idle. **1/12's recording** (3.8 s, 787–806 rpm, its pitch not
+same day, Claude had it stopping with the clutch in) — and so it cannot
+fall in pitch at a steady idle. **1/12's recording** (3.8 s, 787–806 rpm, its pitch not
 following the engine, stopping within a quarter of a second) is not
 against the fan: a 2.4 % span of engine speed settles nothing about the
 crank's parts, and it may hold only the end of a run-down. **The
 secondary air pump**, also an electric motor, runs only for the first
 minutes after a cold start (`idle-log.md`, 17/11 and 20/11), so not at
 a warm idle. **Behind the fan**: the compressor's pulley bearing, the
-tensioner's pulley, the steering pump's bearing (each only if a squeal
-comes while driving with no fall in pitch), the new belt not yet bedded
-in. *Not known*: whether the fan was running or had just stopped on
+tensioner's pulley, the steering pump's bearing, the new belt not yet
+bedded in — none of them can fall in pitch at a steady idle, and the
+squeal comes only there. Driving, the fan seldom runs in winter
+(*general*: the air through the radiator does its work), which fits a
+squeal at idle only. *Not known*: whether the fan was running or had just stopped on
 11/12.
 
 **It bears on the idle not at all** (*reasoned*: the squeal of
