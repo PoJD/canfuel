@@ -18,7 +18,7 @@ SHA-256; every image is checked against it before use.
 | --- | --- |
 | `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and verifies it |
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `write`, each guarded and logged |
-| `test_m59img.py` | the tests, on a synthetic image (CI runs them) |
+| `test_m59img.py`, `test_flash_m59.py` | the tests, on a synthetic image and a fake `ecuflash` (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -45,9 +45,15 @@ out of the image by their own structure (`m59img.py tables`). What a table
   `0x200`–`0xBEFF` less `0x400`–`0x4FF`, `0x1B00`–`0x1BFF` and
   `0x1F00`–`0x201F`, plus `0xC000`–`0x3BFFF` — NefMoto's
   `FirstWakeFlash.cs` (`M38M59ByteSum`). It reproduces this image's stored
-  `0xA808` with the hole ending at `0x2020` and not at `0x2000`. **ECUFlasher
-  rewrites that word on every full write**, so a file whose sum is right is
-  written unchanged.
+  `0xA808` with the hole ending at `0x2020` and not at `0x2000`. The hole's
+  end is not guessed: NefMoto finds it in the ECU's own code (`M38M59HoleEnd`:
+  a compare with `#0x1F00`, then `ADD RWF4,#0x120`), at `0x2F261`/`0x2F269`
+  in this image — the ECU's own checksum routine, most likely.
+- **What ECUFlasher sends** (`PrepareImage`): `0x000`–`0x1FF` and
+  `0x400`–`0x4FF` filled with `0xFF`, then the `0xBF00` word rewritten from
+  that sum — always, unasked. **For the original and both Stage Z images
+  the prepared image equals the file byte for byte** (`m59img.py info`,
+  *NefMoto*; `verify` refuses an image for which it would not).
 - **The 2018 remap balanced its change** in the erased block
   `0xBD00`–`0xBE00` (257 bytes of `0xFF` written lower), keeping the
   16-bit sum of every byte: its sum differs from the original's by exactly
@@ -64,27 +70,50 @@ out of the image by their own structure (`m59img.py tables`). What a table
 3. Takes `65,536 − removed` out of the `0xFF` block, keeping the sum.
 4. Runs `verify`: same size and ident, the whole-image and the
    `0x0000`–`0xBFFF` sums unchanged, `0xBF00` matching and unchanged, no
-   byte changed outside the two tables and the block, and the file equal
-   to a fresh Stage Z at the same steps. A failing image is not written.
+   byte changed outside the two tables and the block, no NefMoto marker,
+   NefMoto's preparation leaving it unchanged, and the file equal to a
+   fresh Stage Z at the same steps. A failing image is not written, and
+   `flash_m59.py` will not send it.
 
-The idle target stays 780. **Read on VCDS 003 at the warm stop**: the
-advance lower by steps × 0.75°, the air mass higher. Neither moving means
-the other table, or none of them, runs the idle.
+The idle target stays 780. **Why more air follows** (*reasoned*): the
+cell is the spark's base at idle, 4.25° before top dead centre — already
+far later than the spark that would give the most torque, on purpose, so
+that the ECU can catch a dip by advancing the spark within one firing
+while the air would take a fraction of a second. Stage Z sets the base
+later still (4 steps: 1.25° BTDC; 8 steps: 1.75° after TDC), so each
+charge gives less torque; the engine would slow, and the idle governor
+opens the throttle until 780 rpm holds again — on more air, with the fuel
+following at λ = 1. **Read on VCDS 003 at the warm stop**: the advance
+lower by about steps × 0.75°, the air mass higher; 055's idle learning
+higher. Neither moving means the other table, or none of them, runs the
+idle.
+
+**What else it touches**: rows are interpolated, so above the last row
+lowered the change fades out towards the next row (`0x0B87B`: 1,000 to
+9,640 rpm; `0x0B850`: 1,200 to 2,400 rpm) — throttle-closed running above
+idle, mostly coasting on fuel cut. If either table is the cold start's
+catalyst heating instead, a cold start also runs a little later (warmer
+exhaust, the catalyst lit sooner). The 8-step image is only for a 4-step
+result that moves 003 too little.
 
 ## The procedure
 
-**Where pin 43 is**: it is a pin of the ECU's **harness connector**, not a
-point on the board. With pin 43 at +12 V before the ECU powers up it
-starts in its write session (NefMoto, `docs/M5.9.2.md`): "In the car the
+**Where pin 43 is**: a pin of the ECU's **harness connector**, not a point
+on the board. With pin 43 at +12 V when the ECU powers up it starts in its
+write session, the "OTP boot" (NefMoto, `docs/M5.9.2.md`): "In the car the
 usual OBD pin is 13: bridging it to pin 16 (+12 V) selects that boot." VW
 looms often wire OBD 13 to ECU 43; some leave it empty. **Nothing is
-opened**: the bridge is a fused jumper in the diagnostic socket.
+opened**: the bridge is a fused switch in the diagnostic socket. *OTP*
+names the microcontroller's one-time-programmable memory: the loader lives
+there, not in the flash a write erases (*reasoned* from the name and from
+NefMoto's recovery, which is to power up in the same session and write
+again), so an interrupted write is written again, not a dead ECU.
 
-What is needed: a dumb K-line cable with a genuine FTDI or a CH340 chip
-(Ross-Tech HEX-V2 and HEX-NET are not supported; cheap "KWP2000" cables
-with counterfeit FTDI chips do not enumerate); NefMoto ECUFlasher (MSI,
-.NET 10 Desktop Runtime); an OBD breakout or back-probe pins for OBD 13 and
-16 with a 1 A fuse between them; a battery charger.
+**What is needed**: a dumb K-line cable with a genuine FTDI or a CH340 chip
+(the owner's two KKL cables ran the old VAG-COM; Ross-Tech HEX-V2 and
+HEX-NET are not supported); NefMoto ECUFlasher (MSI, .NET 10 Desktop
+Runtime, `ecuflash.exe` beside it); Python on the laptop; the bridge; a
+multimeter; VCDS for the readings before and after.
 
 **The bridge** sits between the car's socket and the K-line cable, which
 uses only OBD 4, 5, 7 and 16, so pin 13 is free. Either an OBD breakout
@@ -106,39 +135,85 @@ A 1 A fuse against a short; the input itself draws next to nothing. No
 series resistor (decision: the input's load is not known, and a resistor
 could pull the voltage down). A switch with a lamp shows the state.
 **Cheap extensions often wire only 4, 5, 6, 7, 14, 15, 16**: check 13, 16,
-7, 4 and 5 male to female with a meter before use. In the car, ignition
-off, the ECU connected: switch off, OBD 13 to OBD 4 reads 0 V; switch on,
-battery voltage. **Switch on before the ignition** for a write; off for a
-read.
+7, 4 and 5 male to female with a meter before use.
 
-0. **Is OBD 13 wired?** Look into the socket: a contact in position 13.
-   Then, ignition off, ECU connector unplugged, a meter from OBD 13 to pin
-   43 of the harness connector (the numbers are moulded on it): continuity.
-   If there is none, a wire from OBD 13 to harness pin 43 (back-probed) —
-   still nothing opened.
-1. `python flash_m59.py check` — the tool, the layouts, the cable.
-2. **Read** (no bridge, ignition on, engine off):
-   `python flash_m59.py read --orig original.bin --out DIR` —
-   `ecuflash kwp read cal --slow`, then `m59img.py calcheck` against the
-   original. Nothing is written. **Equal**: the cable, the tool and the
-   ECU's contents are as expected. Not equal: stop.
-3. **Write the original** (ignition off; bridge fitted; ignition on; the
-   charger on; engine off):
-   `python flash_m59.py write original.bin --orig original.bin --out DIR`
-   — `ecuflash kwp write full --layout 29F200`. Then ignition off, bridge
-   out, 10 s, ignition on, step 2 again: equal. This proves the write path
-   on a file known to run the car.
-4. **Write Stage Z** the same way, then `read --expect stagez-4.bin`:
-   equal. Start the engine; VCDS 003 at the warm stop.
-5. **The way back** is step 3.
+### Before the day
+
+- **The images on the laptop**, outside the repository: from the private
+  artifacts, each with `python m59img.py unpack FILE.b64.txt OUT.bin --sha
+  <the SHA-256 the artifact lists>`; then `python m59img.py info` on each
+  (*NefMoto: writes the file unchanged*) and `python m59img.py verify
+  original.bin stagez-4.bin --steps 4`: OK.
+- **The laptop**: on mains; sleep and hibernation off; USB selective
+  suspend off (Power Options); VCDS closed — one program on the cable.
+- `python flash_m59.py check` — the tool's version, its layouts (29F200
+  among them), the cable listed by `ecuflash usb`. A cable that is not
+  listed is a driver question, settled before the car.
+
+### At the car — in this order
+
+Engine **cold** (no fan running on after the ignition), parked, the
+battery charged, lights, blower, seat heaters and radio off.
+
+1. **VCDS first**: the fault memory, then **032 and 055** (`vcds_log.py
+   --groups 032 055 --seconds 20`, saved as
+   `test/fixtures/vcds/vcds-<step>-adaptations-032-055.csv`): a write
+   resets them, as the tuner's of 3/11 did. VCDS closed.
+2. **Is OBD 13 safe to bridge?** Switch OFF, the bridge in the socket, no
+   cable yet. Ignition OFF: OBD 13 to OBD 4 is not a short (above about
+   1 kΩ; a short would only blow the fuse, but it means pin 13 is a
+   ground). Ignition ON: OBD 13 reads **0 V**. A voltage of
+   its own means something drives pin 13: **stop**, nothing is bridged.
+   Switch ON (ignition off): OBD 13 reads battery voltage. Switch OFF.
+   A socket with no contact in position 13 is not wired: stop.
+3. **Read** (switch OFF, the cable in the bridge, ignition ON, engine off):
+   `python flash_m59.py read --orig original.bin --out DIR`. Equal: the
+   cable, the tool and the ECU's contents are as expected. Not equal, or
+   no file: stop. Nothing has been written.
+4. **Probe** (ignition OFF, wait a minute, **switch ON, then** ignition
+   ON): `python flash_m59.py probe --out DIR` — `ecuflash kwp info`; the
+   ECU answering in its write session shows OBD 13 reaches pin 43. Then
+   ignition OFF, a minute. If it does not answer, OBD 13 is not wired to
+   pin 43: a wire from OBD 13 to the harness connector's pin 43,
+   back-probed with the ECU unplugged — still nothing opened (the numbers
+   are moulded on the connectors; the ECU has two).
+5. **Write the original** (switch ON, then ignition ON, engine off):
+   `python flash_m59.py write original.bin --orig original.bin --out
+   DIR`. It refuses any other file, asks for YES, runs `ecuflash kwp write
+   full --layout 29F200 -f`, and reports the tool's verdict. Then ignition
+   OFF, a minute, **switch OFF**, ignition ON, step 3 again: equal. This
+   proves the whole path on a file known to run the car.
+6. **Write Stage Z** the same way (`write stagez-4.bin ... --steps 4`),
+   then `read --expect stagez-4.bin`: equal. **Switch OFF before the
+   engine is started.** Start; idle; VCDS fault memory.
+7. **The drive** by `plan.md`'s protocol (*The protocol after every
+   change*), captured, with 003 at the warm stop.
+8. **The way back** is step 5, at any time.
 
 **If a write fails** (NefMoto, *troubleshooting*, "M5.9.2 write fails"):
-ignition off, the bridge left in, ignition on, the write again — "Leaving
-the ECU powered does not clear a failed write." A failed security key
-starts a lockout that a power cycle does not clear: wait it out.
+ignition OFF, **the switch left ON**, a minute, ignition ON, the write
+again — "Leaving the ECU powered does not clear a failed write." Do not
+start the engine. A failed security key starts a lockout that switching off
+does not clear: wait it out. If `ecuflash` still shows a prompt that `-f`
+does not skip, `flash_m59.py` closes its input and the tool cancels before
+erasing ("Cancelled. Nothing was erased."): run the same command by hand in
+a terminal and press Enter.
 
-**What is not known** (each costs what it says): the delay between
-ignition off and on (10 s chosen); whether the ignition alone powers the
-write session or the ECU's constant feed must also be cycled (the ignition
-is what the procedure cycles); whether `kwp read full` works on this ECU
-(not used: the calibration read covers every byte Stage Z changes).
+**What is not known**, and what was decided:
+
+- How long the ECU keeps itself powered after the ignition goes off:
+  **a minute** is waited before each power-up (decision; a cold engine so
+  no fan runs on). Too short shows as the next step finding the ECU in the
+  wrong session.
+- Whether "power" in "pin 43 at +12 V before power" is the ignition or the
+  constant feed: the ignition is what is cycled (NefMoto's in-car use of
+  OBD 13 implies it). If the probe never sees the write session, the next
+  thing to try is the battery's negative off for a minute, switch ON, then
+  the battery back — 032/055 reset either way.
+- What `ecuflash kwp info` prints in each session: read from its output on
+  the day.
+- Whether `-f` skips the OTP write's own confirmation (`ConfirmOtpWrite`):
+  above.
+- Whether `kwp read full` works on this ECU: not used — the calibration
+  read covers every byte Stage Z changes (`0xB85F`–`0xBE00`) and the
+  checksum word.

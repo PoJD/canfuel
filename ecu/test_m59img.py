@@ -23,6 +23,8 @@ def axis_bytes(t, pts):
 
 def synthetic():
     img = bytearray(b"\x5a" * m59img.SIZE)
+    img[0:0x200] = b"\xff" * 0x200          # as NefMoto fills them
+    img[0x400:0x500] = b"\xff" * 0x100
     lo, hi = m59img.BALANCE
     img[lo:hi] = b"\xff" * (hi - lo)
     # 0x0B850: rows 160..9640 rpm, columns load; data 7 x 4
@@ -125,6 +127,63 @@ class Sums(unittest.TestCase):
         img[0xC000] = 5
         img[0x300] = 1
         self.assertEqual(m59img.m59_sum(img), 6)
+
+
+class NefMoto(unittest.TestCase):
+    def test_hole_end_scan(self):
+        img = bytearray(b"\x5a" * 0x100)
+        self.assertEqual(m59img.hole_end(img)[0], 0x2020)      # fallback
+        img[0x10:0x12] = b"\x00\x1f"                          # CMP #0x1F00
+        img[0x14:0x18] = b"\x65\x00\x01\xf4"                  # ADD #0x100
+        self.assertEqual(m59img.hole_end(img), (0x2000, 0x10, 0x14))
+        img[0x14:0x18] = b"\x65\x20\x01\xf4"                  # ADD #0x120
+        self.assertEqual(m59img.hole_end(img)[0], 0x2020)
+        img[0x14:0x18] = b"\x65\x30\x01\xf4"                  # other imm
+        self.assertEqual(m59img.hole_end(img), (0x2020, None, None))
+        img[0x14:0x18] = b"\x5a\x5a\x5a\x5a"
+        img[0x1C:0x20] = b"\x65\x00\x01\xf4"                  # 12 bytes on
+        self.assertEqual(m59img.hole_end(img)[1], None)
+
+    def test_prepare_leaves_a_good_image_alone(self):
+        img = synthetic()
+        self.assertEqual(m59img.nefmoto_prepare(img), img)
+
+    def test_prepare_rewrites_a_wrong_word_and_fills(self):
+        img = bytearray(synthetic())
+        img[0xBF00] ^= 0x55
+        p = m59img.nefmoto_prepare(bytes(img))
+        self.assertEqual(m59img.stored_sum(p), m59img.m59_sum(p))
+        img[0xBF00] ^= 0x55
+        img[0x10] = 0x00
+        self.assertNotEqual(m59img.nefmoto_prepare(bytes(img)), bytes(img))
+
+    def test_verify_refuses_what_nefmoto_would_change(self):
+        orig = synthetic()
+        with mock.patch.object(m59img, "ORIGINAL_SHA256",
+                               hashlib.sha256(orig).hexdigest()):
+            img, _ = m59img.stagez(orig, 4)
+            bad = bytearray(img)
+            bad[0x7400:0x7402] = b"\x00t"                      # a marker
+            self.assertTrue(any("marker" in b for b in
+                                m59img.verify(orig, bytes(bad), 4)))
+
+
+class Unpack(unittest.TestCase):
+    def test_checks_the_sha(self):
+        import base64
+        img = synthetic()
+        with tempfile.TemporaryDirectory() as d:
+            b = os.path.join(d, "x.b64.txt")
+            out = os.path.join(d, "x.bin")
+            open(b, "wb").write(base64.encodebytes(img))
+            sha = hashlib.sha256(img).hexdigest()
+            with mock.patch("sys.stdout"):
+                self.assertEqual(m59img.main(["unpack", b, out, "--sha",
+                                              "0" * 64]), 1)
+                self.assertFalse(os.path.exists(out))
+                self.assertEqual(m59img.main(["unpack", b, out, "--sha",
+                                              sha]), 0)
+            self.assertEqual(open(out, "rb").read(), img)
 
 
 class CalCheck(unittest.TestCase):

@@ -3,19 +3,27 @@
 
 Not the canfuel firmware: see ecu/README.md, *The procedure*. Windows, the
 maintainer's laptop, a dumb FTDI/CH340 K-line cable. Every step logs the
-tool's whole output beside the files; nothing here branches on ecuflash's
-exit code: success is decided by reading the calibration back and comparing
-it (`m59img.py calcheck`).
+tool's whole output (ecuflash writes it all to stderr) beside the files.
+Nothing here branches on ecuflash's exit code: what the ECU holds is decided
+by reading the calibration back and comparing it (`m59img.py calcheck`); the
+tool's own words are only reported.
 
     python flash_m59.py check
-    python flash_m59.py read --orig ORIG.bin --out DIR [--expect IMAGE.bin]
+    python flash_m59.py read  --orig ORIG.bin --out DIR [--expect IMAGE.bin]
+    python flash_m59.py probe --out DIR
     python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR [--steps N]
 
-`read`  : pin 43 OFF (no bridge between OBD 13 and 16), ignition on.
-`write` : pin 43 ON (the bridge fitted BEFORE the ignition), ignition on.
-          Writes only the original image or a Stage Z image that passes
-          `m59img.py verify`; anything else is refused before the cable is
-          opened.
+`read`  : switch OFF (pin 43 not at +12 V), ignition on, engine off.
+          `ecuflash kwp read cal --slow`: the held KWP1281 session, nothing
+          written.
+`probe` : switch ON before the ignition, ignition on, engine off.
+          `ecuflash kwp info`: shows whether the ECU answers in its write
+          session (pin 43 reached through OBD 13). Nothing written.
+`write` : switch ON before the ignition, ignition on, engine off.
+          `ecuflash kwp write full --layout 29F200`. Only the original image
+          or a Stage Z image that passes `m59img.py verify` (NefMoto's own
+          preparation included) is written; anything else is refused before
+          the cable is opened.
 """
 
 import argparse
@@ -32,6 +40,18 @@ import m59img  # noqa: E402
 
 DEFAULT_EXE = r"C:\Program Files\NefMotoECUFlasher\ecuflash.exe"
 
+# ecuflash's own words (ecuflash/Program.cs, FirstWakeFlash.cs, read 11/12)
+READ_OK = "Calibration read succeeded"
+WRITE_OK = "Writing ECU flash memory succeeded"
+WRITE_FAIL = ("Writing ECU flash memory failed", "FAILURE at ")
+NEED_SLOW = "need the held session"
+CANCELLED = "Cancelled."
+
+# Decision (README, *What is not known*): the ECU keeps itself powered for a
+# while after the ignition goes off; a minute lets it shut down before the
+# next power-up decides between the write session and the normal one.
+OFF_WAIT_S = 60
+
 
 def find_exe(given):
     for p in (given, shutil.which("ecuflash"), DEFAULT_EXE):
@@ -42,14 +62,19 @@ def find_exe(given):
 
 
 def run(exe, args, log):
-    """Run ecuflash with args, echo and log everything, return the output."""
+    """Run ecuflash with args, echo and log everything, return the output.
+
+    stdin is closed: a prompt the tool still shows reads end-of-file and
+    cancels ("Cancelled. Nothing was sent / erased."), which is safe.
+    """
     cmd = [exe] + args
     stamp = datetime.datetime.now().strftime("%H:%M:%S")
     line = f"[{stamp}] $ {' '.join(cmd)}"
     print(line, flush=True)
     with open(log, "a", encoding="utf-8") as f:
         f.write(line + "\n")
-        p = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+        p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, text=True,
                              errors="replace")
         out = []
@@ -69,6 +94,10 @@ def ask(text):
     return input("Type YES to go on: ").strip() == "YES"
 
 
+def after_power(what):
+    print(f"\nNext: ignition OFF, wait {OFF_WAIT_S} s, {what}.")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--exe", help="path to ecuflash.exe")
@@ -80,6 +109,9 @@ def main(argv=None):
     s.add_argument("--expect", help="the image the ECU should hold "
                    "(default: the original)")
     s.add_argument("--usb", help="ecuflash --usb index")
+    s = sub.add_parser("probe")
+    s.add_argument("--out", required=True)
+    s.add_argument("--usb", help="ecuflash --usb index")
     s = sub.add_parser("write")
     s.add_argument("image")
     s.add_argument("--orig", required=True)
@@ -88,7 +120,8 @@ def main(argv=None):
     s.add_argument("--usb", help="ecuflash --usb index")
     s.add_argument("--yes", action="store_true",
                    help="skip the typed YES (only when the maintainer has "
-                        "confirmed in the chat that pin 43 is bridged)")
+                        "confirmed in the chat that the switch is ON and the "
+                        "ignition was switched on after it)")
     a = ap.parse_args(argv)
     exe = find_exe(a.exe)
 
@@ -102,22 +135,33 @@ def main(argv=None):
 
     os.makedirs(a.out, exist_ok=True)
     log = os.path.join(a.out, "ecuflash.log")
+    usb = ["--usb", a.usb] if a.usb else []
+
+    if a.cmd == "probe":
+        out = run(exe, ["kwp", "info"] + usb, log)
+        print("\nRead the lines above: the ECU's answer in its write session "
+              "(pin 43 at +12 V) differs from its normal ident. No answer at "
+              "all: the switch, OBD 13, or the ignition order.")
+        after_power("switch as the next step needs, ignition ON")
+        return 0 if out.strip() else 1
+
     orig = m59img.load(a.orig)
     if hashlib.sha256(orig).hexdigest() != m59img.ORIGINAL_SHA256:
         sys.exit("--orig is not the original image (SHA-256 differs)")
-    usb = ["--usb", a.usb] if a.usb else []
 
     if a.cmd == "read":
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         cal = os.path.join(a.out, f"cal-read-{stamp}.bin")
-        run(exe, ["kwp", "read", "cal", "--slow"] + usb + [cal], log)
+        out = run(exe, ["kwp", "read", "cal", "--slow"] + usb + [cal], log)
+        if NEED_SLOW in out:
+            print("\nThe tool asks for the held session: is the switch OFF?")
         if not os.path.exists(cal):
-            print("\nNO FILE: the read did not finish. Ignition off, wait "
-                  "10 s, on, and run again (pin 43 must be OFF).")
+            print("\nNO FILE: the read did not finish. Switch OFF, ignition "
+                  f"OFF, wait {OFF_WAIT_S} s, ignition ON, `read` again.")
             return 1
         expect = a.expect or a.orig
         name = "the original" if expect == a.orig else expect
-        print()
+        print(f"\necuflash said: {'read succeeded' if READ_OK in out else 'no success line'}")
         rc = m59img.main(["calcheck", cal, expect])
         print(f"\nTHE ECU HOLDS {name}" if rc == 0 else
               f"\nTHE ECU DOES NOT HOLD {name} (see the differences)")
@@ -128,27 +172,40 @@ def main(argv=None):
         sha = hashlib.sha256(img).hexdigest()
         if sha == m59img.ORIGINAL_SHA256:
             what = "the ORIGINAL image"
+            if m59img.nefmoto_prepare(img) != img:
+                sys.exit("REFUSED: NefMoto would change the original")
         else:
             bad = m59img.verify(orig, img, a.steps)
             if bad:
                 sys.exit("REFUSED, not a Stage Z image at "
                          f"{a.steps} steps: " + "; ".join(bad))
             what = f"Stage Z, {a.steps} steps"
-        print(f"image   {a.image}\nsha256  {sha}\nwhat    {what}")
+        print(f"image   {a.image}\nsha256  {sha}\nwhat    {what}\n"
+              "NefMoto sends it unchanged (checked)")
         if not a.yes and not ask(
-                "Pin 43 bridged (OBD 13 to 16, fused), fitted BEFORE the "
-                "ignition; ignition on, engine off; battery on a charger; "
-                "laptop on mains."):
+                "Switch ON (pin 43 at +12 V) and THEN the ignition on; "
+                "engine off and cold; lights, blower, seat heaters, radio "
+                "off; VCDS closed; laptop on mains, sleep off."):
             return 1
         out = run(exe, ["kwp", "write", "full", "--layout", "29F200", "-f"]
                   + usb + [a.image], log)
-        print("\nThe write has ended (whatever it printed). Now, in this "
-              "order: ignition OFF, remove the bridge, wait 10 s, ignition "
-              "ON, then `read` to see what the ECU holds.")
-        if "7F" in out:
-            print("The output carries a negative reply (7F ..): if the read "
-                  "shows the old image, power-cycle WITH the bridge and "
-                  "write again (troubleshooting: 'M5.9.2 write fails').")
+        if WRITE_OK in out:
+            verdict = "the tool says the write SUCCEEDED"
+        elif any(w in out for w in WRITE_FAIL):
+            print("\nThe tool says the write FAILED. Next: ignition OFF, "
+                  f"LEAVE THE SWITCH ON, wait {OFF_WAIT_S} s, ignition ON, "
+                  "`write` again (NefMoto: a failed write is not cleared "
+                  "while the ECU stays powered). Do not start the engine.")
+            return 1
+        elif CANCELLED in out:
+            verdict = ("the tool CANCELLED before erasing (a prompt -f did "
+                       "not skip): run the same ecuflash command by hand in "
+                       "a terminal and press Enter at its prompt")
+        else:
+            verdict = "no verdict line found: read the output above"
+        print(f"\n{verdict}.")
+        after_power("switch OFF, ignition ON, then `read --expect "
+                    f"{a.image}` to see what the ECU holds")
         return 0
     return 2
 

@@ -13,6 +13,8 @@ ecu/README.md for what everything means and why.
                                           against a whole image
     python m59img.py stagez ORIG OUT [--steps N]
     python m59img.py verify ORIG FILE [--steps N]
+    python m59img.py unpack B64 OUT --sha SHA256   an artifact's base64 file
+                                          to an image, its SHA-256 checked
 
 Images never go into the repository (VW/Bosch software, the repository is
 public): keep them in the scratchpad or outside the checkout.
@@ -75,6 +77,54 @@ def m59_sum(img, hole_end=0x2020):
 
 def stored_sum(img):
     return int.from_bytes(img[SUM_ADDR:SUM_ADDR + 2], "big")
+
+
+def hole_end(img):
+    """Where NefMoto ends the hole after 0x1F00 (FirstWakeFlash.cs,
+    M38M59HoleEnd): the first `00 1F` (a compare with #0x1F00) followed
+    within 2..11 bytes by `65 lo hi F4` (ADD RWF4,#imm16) with imm 0x100 or
+    0x120 gives 0x1F00 + imm; nothing found gives 0x2020.
+
+    Returns (end, address of the compare, address of the ADD) — the last
+    two None on the fallback. In this ECU's original the scan finds the
+    ECU's own code at 0x2F261 / 0x2F269 with 0x120 (11/12/2026).
+    """
+    n = len(img)
+    for i in range(0, n - 8):
+        if img[i] != 0x00 or img[i + 1] != 0x1F:
+            continue
+        for j in range(i + 2, min(i + 12, n - 3)):
+            if img[j] != 0x65 or img[j + 3] != 0xF4:
+                continue
+            imm = img[j + 1] | (img[j + 2] << 8)
+            if imm in (0x100, 0x120):
+                return 0x1F00 + imm, i, j
+    return 0x2020, None, None
+
+
+def marked(img):
+    """NefMoto's calibration marker (HasCalibrationMarker)."""
+    return ((img[0x6900] == 0x00 and img[0x6901] == ord("i"))
+            or (img[0x7400] == 0x00 and img[0x7401] == ord("t"))
+            or (img[0x6C00] == 0x00 and img[0x6C01] == ord("l")))
+
+
+def nefmoto_prepare(img):
+    """The image as NefMoto's full write sends it (PrepareImage): 0x000-0x1FF
+    and 0x400-0x4FF filled with 0xFF, then — for an unmarked image whose
+    ident names M3.8 or M5.9 — the 0xBF00 word rewritten from the sum with
+    the hole hole_end() finds. Equal to the file means the ECU receives
+    exactly the file.
+    """
+    out = bytearray(img)
+    out[0:0x200] = b"\xff" * 0x200
+    out[0x400:0x500] = b"\xff" * 0x100
+    idt = bytes(out[IDENT[0]:IDENT[1]])
+    if not marked(out) and len(out) in (0x20000, 0x40000) and (
+            b"M3.8" in idt or b"M5.9" in idt):
+        v = m59_sum(out, hole_end(out)[0])
+        out[SUM_ADDR:SUM_ADDR + 2] = v.to_bytes(2, "big")
+    return bytes(out)
 
 
 # --------------------------------------------------------------- structure
@@ -200,6 +250,10 @@ def verify(orig, img, steps):
         bad.append("0xBF00 word does not match the sum")
     if stored_sum(img) != stored_sum(orig):
         bad.append("0xBF00 word changed")
+    if marked(img):
+        bad.append("a NefMoto calibration marker is set")
+    if nefmoto_prepare(img) != img:
+        bad.append("NefMoto's write would change the image")
     ref, _ = stagez(orig, steps)
     if img != ref:
         diff = [a for a in range(SIZE) if img[a] != ref[a]]
@@ -247,6 +301,8 @@ def main(argv=None):
                    help="print ignition cells in degrees (fitted scale)")
     s = sub.add_parser("compare"); s.add_argument("a"); s.add_argument("b")
     s = sub.add_parser("calcheck"); s.add_argument("cal"); s.add_argument("full")
+    s = sub.add_parser("unpack"); s.add_argument("b64"); s.add_argument("out")
+    s.add_argument("--sha", required=True, help="the SHA-256 the artifact lists")
     for name in ("stagez", "verify"):
         s = sub.add_parser(name)
         s.add_argument("orig")
@@ -254,6 +310,18 @@ def main(argv=None):
         s.add_argument("--steps", type=int, default=4)
     a = ap.parse_args(argv)
 
+    if a.cmd == "unpack":
+        import base64
+        with open(a.b64, "rb") as f:
+            img = base64.b64decode(b"".join(f.read().split()))
+        sha = hashlib.sha256(img).hexdigest()
+        if sha != a.sha.lower():
+            print(f"REFUSED: SHA-256 {sha}, expected {a.sha}")
+            return 1
+        with open(a.out, "wb") as f:
+            f.write(img)
+        print(f"{a.out}: {len(img)} bytes, SHA-256 matches")
+        return 0
     if a.cmd == "info":
         img = load(a.file)
         print(f"file      {a.file}")
@@ -263,8 +331,13 @@ def main(argv=None):
         if len(img) >= IDENT[1]:
             print(f"ident     {ident(img)}")
         if len(img) == SIZE:
-            print(f"0xBF00    stored 0x{stored_sum(img):04X}, "
-                  f"computed 0x{m59_sum(img):04X}")
+            end, i, j = hole_end(img)
+            where = (f"found at 0x{i:05X}/0x{j:05X}" if i is not None
+                     else "not found, the fallback")
+            print(f"0xBF00    stored 0x{stored_sum(img):04X}, computed "
+                  f"0x{m59_sum(img, end):04X} (hole to 0x{end:04X}, {where})")
+            same = nefmoto_prepare(img) == img
+            print(f"NefMoto   {'writes the file unchanged' if same else 'WOULD CHANGE THE FILE'}")
         print(f"byte sum  0x{byte_sum(img) & 0xFFFF:04X} (whole), "
               f"0x{byte_sum(img, 0, CAL_END) & 0xFFFF:04X} (0x0000-0xBFFF)")
         return 0
