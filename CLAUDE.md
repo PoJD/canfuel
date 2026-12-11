@@ -107,6 +107,8 @@ test/             tt.h, logread.h, replay_core.h, sched.h (header-only on
 mplab/            Makefile (the authoritative device build, what CI runs),
                   canfuel.X (IDE), README.md (toolchain traps, JP2)
 tools/            Python, standard library unless noted below
+ecu/              the car's engine ECU (M5.9.2), not this firmware:
+                  Stage Z's image tools; no image ever committed
 test/fixtures/    recordings from the car; README.md documents every one
 docs/firmware/    everything the converter needs
 docs/engine-health/  the car's own engine

@@ -20,6 +20,10 @@ jobs:
         working-directory: tools
         run: python -m unittest discover -p 'test_*.py' -v
 
+      - name: tests for the engine ECU's image tools (ecu/)
+        working-directory: ecu
+        run: python -m unittest discover -p 'test_*.py' -v
+
       # Every documentation fix on 2026-08-12 was a number rather than an
       # argument: one constant moved in config.h and eleven sentences elsewhere
       # did not follow, in files that grep by constant name cannot find. This

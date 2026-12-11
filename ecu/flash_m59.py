@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Drive NefMoto's ecuflash.exe for the engine ECU, one guarded step at a time.
+
+Not the canfuel firmware: see ecu/README.md, *The procedure*. Windows, the
+maintainer's laptop, a dumb FTDI/CH340 K-line cable. Every step logs the
+tool's whole output beside the files; nothing here branches on ecuflash's
+exit code: success is decided by reading the calibration back and comparing
+it (`m59img.py calcheck`).
+
+    python flash_m59.py check
+    python flash_m59.py read --orig ORIG.bin --out DIR [--expect IMAGE.bin]
+    python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR [--steps N]
+
+`read`  : pin 43 OFF (no bridge between OBD 13 and 16), ignition on.
+`write` : pin 43 ON (the bridge fitted BEFORE the ignition), ignition on.
+          Writes only the original image or a Stage Z image that passes
+          `m59img.py verify`; anything else is refused before the cable is
+          opened.
+"""
+
+import argparse
+import datetime
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import m59img  # noqa: E402
+
+DEFAULT_EXE = r"C:\Program Files\NefMotoECUFlasher\ecuflash.exe"
+
+
+def find_exe(given):
+    for p in (given, shutil.which("ecuflash"), DEFAULT_EXE):
+        if p and os.path.exists(p):
+            return p
+    sys.exit("ecuflash.exe not found: install NefMoto ECUFlasher (MSI) or "
+             "pass --exe")
+
+
+def run(exe, args, log):
+    """Run ecuflash with args, echo and log everything, return the output."""
+    cmd = [exe] + args
+    stamp = datetime.datetime.now().strftime("%H:%M:%S")
+    line = f"[{stamp}] $ {' '.join(cmd)}"
+    print(line, flush=True)
+    with open(log, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True,
+                             errors="replace")
+        out = []
+        for chunk in p.stdout:
+            sys.stdout.write(chunk)
+            sys.stdout.flush()
+            f.write(chunk)
+            out.append(chunk)
+        p.wait()
+        f.write(f"[exit {p.returncode}, not used]\n")
+    return "".join(out)
+
+
+def ask(text):
+    print()
+    print(text)
+    return input("Type YES to go on: ").strip() == "YES"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--exe", help="path to ecuflash.exe")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("check")
+    s = sub.add_parser("read")
+    s.add_argument("--orig", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--expect", help="the image the ECU should hold "
+                   "(default: the original)")
+    s.add_argument("--usb", help="ecuflash --usb index")
+    s = sub.add_parser("write")
+    s.add_argument("image")
+    s.add_argument("--orig", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--steps", type=int, default=4)
+    s.add_argument("--usb", help="ecuflash --usb index")
+    s.add_argument("--yes", action="store_true",
+                   help="skip the typed YES (only when the maintainer has "
+                        "confirmed in the chat that pin 43 is bridged)")
+    a = ap.parse_args(argv)
+    exe = find_exe(a.exe)
+
+    if a.cmd == "check":
+        log = os.path.join(os.getcwd(), "ecuflash-check.log")
+        run(exe, ["--version"], log)
+        run(exe, ["layouts"], log)
+        run(exe, ["usb"], log)
+        print(f"\nlog: {log}")
+        return 0
+
+    os.makedirs(a.out, exist_ok=True)
+    log = os.path.join(a.out, "ecuflash.log")
+    orig = m59img.load(a.orig)
+    if hashlib.sha256(orig).hexdigest() != m59img.ORIGINAL_SHA256:
+        sys.exit("--orig is not the original image (SHA-256 differs)")
+    usb = ["--usb", a.usb] if a.usb else []
+
+    if a.cmd == "read":
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        cal = os.path.join(a.out, f"cal-read-{stamp}.bin")
+        run(exe, ["kwp", "read", "cal", "--slow"] + usb + [cal], log)
+        if not os.path.exists(cal):
+            print("\nNO FILE: the read did not finish. Ignition off, wait "
+                  "10 s, on, and run again (pin 43 must be OFF).")
+            return 1
+        expect = a.expect or a.orig
+        name = "the original" if expect == a.orig else expect
+        print()
+        rc = m59img.main(["calcheck", cal, expect])
+        print(f"\nTHE ECU HOLDS {name}" if rc == 0 else
+              f"\nTHE ECU DOES NOT HOLD {name} (see the differences)")
+        return rc
+
+    if a.cmd == "write":
+        img = m59img.load(a.image)
+        sha = hashlib.sha256(img).hexdigest()
+        if sha == m59img.ORIGINAL_SHA256:
+            what = "the ORIGINAL image"
+        else:
+            bad = m59img.verify(orig, img, a.steps)
+            if bad:
+                sys.exit("REFUSED, not a Stage Z image at "
+                         f"{a.steps} steps: " + "; ".join(bad))
+            what = f"Stage Z, {a.steps} steps"
+        print(f"image   {a.image}\nsha256  {sha}\nwhat    {what}")
+        if not a.yes and not ask(
+                "Pin 43 bridged (OBD 13 to 16, fused), fitted BEFORE the "
+                "ignition; ignition on, engine off; battery on a charger; "
+                "laptop on mains."):
+            return 1
+        out = run(exe, ["kwp", "write", "full", "--layout", "29F200", "-f"]
+                  + usb + [a.image], log)
+        print("\nThe write has ended (whatever it printed). Now, in this "
+              "order: ignition OFF, remove the bridge, wait 10 s, ignition "
+              "ON, then `read` to see what the ECU holds.")
+        if "7F" in out:
+            print("The output carries a negative reply (7F ..): if the read "
+                  "shows the old image, power-cycle WITH the bridge and "
+                  "write again (troubleshooting: 'M5.9.2 write fails').")
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -235,8 +235,11 @@ on all four cylinders could not even it on one.
 day). **The write path exists and is free**: NefMoto's open-source
 ECUFlasher reads and writes M5.9.2 (an 80C196, no C167 boot mode) over
 KWP2000 on the K-line with a dumb FTDI or CH340 cable — **writing needs
-+12 V on the ECU's pin 43 during start-up**, which is why the ECU is
-opened (the tuner opened it too, *the owner*); a full-flash write works,
++12 V on the ECU's pin 43 during start-up** — a pin of the harness
+connector, which VW looms usually wire to the diagnostic socket's pin
+13, so a fused bridge from OBD 13 to 16 sets it with nothing opened
+(NefMoto, `docs/M5.9.2.md`; the tuner opened the ECU, *the owner*, his
+tool's way, not one this needs); a full-flash write works,
 a calibration-only read works, a calibration-only write does not yet
 (NefMoto's README; GitHub issues #43, closed 9/11/2026, and #175, open
 since 8/12/2026 — new support, little tried). Ross-Tech's HEX-V2 and
@@ -284,6 +287,13 @@ them):
   78, the sum rebalanced in the same block. **Read on 003**: the advance
   at the stop lower by the steps × 0.75°, the air mass higher; neither
   moving says the other table runs the idle.
+- **The tools and the procedure are in `ecu/`** (11/12, *the owner*:
+  everything prepared, kept apart from the firmware): `m59img.py`
+  builds and verifies Stage Z, `flash_m59.py` drives ECUFlasher step by
+  step, `ecu/README.md` is the procedure; the checksum there is
+  NefMoto's own algorithm, which reproduces this image's stored word.
+  The Stage Z images (4 and 8 steps) are in the owner's private
+  artifact *Beetle AQY Stage Z flash*, never in the repository.
 
 ### The repairs beyond it, with no reading first (10/12, *the owner's question*)
 
