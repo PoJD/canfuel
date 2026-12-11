@@ -157,8 +157,14 @@ only with the ignition OFF. Decided here:
 - **Position 13 often has no contact in a KKL plug** (they carry 4, 5, 7,
   16, sometimes 15): a loose male OBD terminal is pushed in from behind, or
   the plug is opened and a contact added; the wire soldered to pin 16's
-  contact or its lead inside the plug. Checked with a meter, plug off the
-  car: 13 to 16 a few ohms through the fuse, 13 to 4 and 5 open.
+  contact or its lead inside the plug. Position 13 is in the row of 9–16,
+  directly under 5. Checked with a meter, plug off the car and the
+  laptop: 13 to 16 under an ohm or two (the fuse); 13 to 7 open; 13 to 4
+  and to 5 the same reading as 16 to 4 (the cable's own electronics
+  between its supply and its earth), never near 0 Ω.
+- **Step 2 with this cable** (OBD 13 safe to bridge) is measured on the
+  car's bare socket, no cable in it: 13 to 4 not a short, 0 V on 13 with
+  the ignition on. The bridged cable goes in only after that.
 - **The bridged cable is labelled** ("PIN 43 — FLASH ONLY"): left in the
   socket at a start it starts the ECU in its write session — the engine
   does not start, nothing is harmed, but it reads as a dead car.
