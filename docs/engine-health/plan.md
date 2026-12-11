@@ -351,7 +351,10 @@ first), woke again each time and finished equal to the original: the
 three reads agree byte for byte outside the windows. **Before `ecu2`**:
 Windows' USB selective suspend was found on, on mains and battery
 (`ecu/README.md`, *Before the day*, wants it off), and nobody touches
-the car — doors and boot included — while the tool runs.
+the car — doors and boot included — while the tool runs. With
+suspend turned off and the car untouched, **a third blue read**
+(23:24–23:38) held its session from start to end, equal to the
+original.
 
 **Why the read is worth a session**: it is the owner's route for any
 car (11/12) — the map read out of the car, changed beside it with
