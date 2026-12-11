@@ -47,7 +47,8 @@ bridged 13–16 for good, the blue one plain; every `flash_m59.py` with
 (*the owner*, 11/12). "The switch ON" below is the bridged cable in
 the socket, "OFF" the plain one, changed with the ignition off. The
 laptop, `ecu/README.md`, *At the car*, steps 1–6:
-1. 032 and 055 for 20 s and the fault memory, cold.
+1. 032 and 055 for 20 s and the fault memory, cold. USB selective
+   suspend off; nobody opens a door or the boot while the tool runs.
 2. The read with the plain cable, then **the probe** with the bridged
    one (step 4).
 3. **The original written** (`flash_m59.py write original.bin`) and
@@ -343,7 +344,14 @@ kΩ** with the ignition off, **2.3 mV** with it on (16 to 4: 13.36 V
 off, 12.9 V on) — not a short, not driven, and not open: something
 with about 1.4 kΩ to earth is on it, which an ECU input with its own
 pull-down would read as (*reasoned*; the probe in `ecu2` settles that
-it is pin 43); bridged, about 9 mA flows.
+it is pin 43); bridged, about 9 mA flows. **A second blue read**
+(22:52–23:0x, the owner at the car's boot meanwhile) lost the session
+twice (0x6830, 0x8B60; the laptop failing to write to the cable
+first), woke again each time and finished equal to the original: the
+three reads agree byte for byte outside the windows. **Before `ecu2`**:
+Windows' USB selective suspend was found on, on mains and battery
+(`ecu/README.md`, *Before the day*, wants it off), and nobody touches
+the car — doors and boot included — while the tool runs.
 
 **Why the read is worth a session**: it is the owner's route for any
 car (11/12) — the map read out of the car, changed beside it with
