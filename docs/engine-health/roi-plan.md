@@ -254,6 +254,37 @@ remap's five tables were at high load only (C33), so the tuner needed
 no idle table. A failed write is a car that does not start; both whole
 images are in the owner's private artifact *Beetle AQY ECU flashes*.
 
+**The idle's tables in the original image** (11/12, read off the
+image by its own structure — every table is its axes, each a type byte,
+a count and increments, then the data; 107 two-dimensional tables and
+about 200 curves walk out cleanly; *reasoned*, no definition behind
+them):
+- **The idle speed target**: four identical curves on axis type 155
+  (most likely coolant) at 0x0A283–0x0A2A1, 117 / 95 / 82 / 78 — at
+  10 rpm a unit, 1,170 rpm cold to **780 warm**, the idle the car holds.
+- **The idle's ignition**: 0x0B87B, rows on the rpm axis (type 164, 40
+  rpm a unit) at 120 / 360 / 680 / **760** / 920 / 1,000 rpm, columns
+  on load (type 166): 39 at and below 760, falling to 35–38 at 920 and
+  21–36 at 1,000 — the spark taken away above the target. **39 is
+  4.25 °BTDC** on the scale fitted to 003 (0.75° a step, −25°;
+  *Beetle AQY remap diff*), and **003 reads a median 3.8° at the warm
+  stop** (`vcds-stepplanC-stop`, 307 samples, 0.8–6.0° between the
+  tenth and ninetieth percentiles): the table, not the main map (T3's
+  idle cells give 7–9.5°). Its twin 0x0B850 holds the same 39 to 1,200
+  rpm and rises above; which of the two runs at a stop is not known.
+- **The checksum**: the remap's 257 bytes at 0x0BD00–0x0BE00 (0xFF
+  written 0x00, the last 0x7B) **keep the 16-bit sum of every byte
+  unchanged** — the remap's sum differs from the original's by exactly
+  −65,536 over the whole image and over 0x08000–0x0C000 — so the
+  checksum is most likely a byte sum, balanced in that block.
+- **Stage Z on these** (*reasoned*): the idle's ignition lowered by the
+  same steps in every cell up to 1,000 rpm (0x0B87B) and 1,200 rpm
+  (0x0B850), its shape kept — a lower row at 760 alone would give more
+  spark above the target and unsettle the governor — the target left at
+  78, the sum rebalanced in the same block. **Read on 003**: the advance
+  at the stop lower by the steps × 0.75°, the air mass higher; neither
+  moving says the other table runs the idle.
+
 ### The repairs beyond it, with no reading first (10/12, *the owner's question*)
 
 *The owner's question*: the cheapest repairs aimed at 3's valves (or
