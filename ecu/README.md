@@ -150,6 +150,10 @@ an in-line 0.5–1 A fuse (or none, below) to a contact in position 13. **The pl
 (the probe, the writes, a failed write's retry); everything below that
 says *switch* means which cable is in the socket, and the cable is changed
 only with the ignition OFF. Decided here:
+- **The chips, as `ecuflash usb` lists them** (the laptop, 11/12): the
+  black cable a genuine FTDI FT232R (Windows' own driver); the blue one
+  a CH340 (USB 1A86:7523), listed only once WCH's CH341SER driver was
+  installed. One cable in at a time, each is index 0.
 - **Which cable is bridged**: the black FTDI one, the better chip for the
   step that matters (the write); the blue one stays plain for the reads —
   **only once `ecu1` has read with both** (`check` lists each, `read` with
@@ -164,9 +168,14 @@ only with the ignition OFF. Decided here:
   laptop: 13 to 16 under an ohm or two (the fuse); 13 to 7 open; 13 to 4
   and to 5 the same reading as 16 to 4 (the cable's own electronics
   between its supply and its earth), never near 0 Ω.
-- **Step 2 with this cable** (OBD 13 safe to bridge) is measured on the
-  car's bare socket, no cable in it: 13 to 4 not a short, 0 V on 13 with
-  the ignition on. The bridged cable goes in only after that.
+- **Step 2 with this cable** (OBD 13 safe to bridge) is measured before
+  the bridge is made: on the car's bare socket, or on the back of the
+  black cable's opened plug in the socket, its 13 seen wired to nothing
+  (*the owner*, 11/12) — 13 to 4 not a short, 0 V on 13 with the
+  ignition on. From the back of the plug the rows are mirrored: find 16
+  as the contact at battery voltage to 4 (ignition off); 13 is the
+  fourth in 16's row counting from 16, under 5. The bridged cable goes
+  in only after that.
 - **The bridged cable is labelled** ("PIN 43 — FLASH ONLY"): left in the
   socket at a start it starts the ECU in its write session — the engine
   does not start, nothing is harmed, but it reads as a dead car.
@@ -187,9 +196,9 @@ only with the ignition OFF. Decided here:
 ### At the car — in this order
 
 **In two sessions** (`docs/engine-health/plan.md`, `ecu1` and `ecu2`;
-*the owner*, 11/12): the first runs *Before the day*, steps 3 and — with
-the bridge built — 2 and 4, and writes nothing; the second runs 1–7, the
-same day if the bridge is ready by then.
+*the owner*, 11/12): the first runs *Before the day*, step 3 with each
+cable and step 2 (OBD 13's two readings, before the bridge is made),
+and writes nothing; the second runs 1 and 3–7, the bridge made.
 
 Engine **cold** (no fan running on after the ignition), parked, the
 battery charged, lights, blower, seat heaters and radio off.
