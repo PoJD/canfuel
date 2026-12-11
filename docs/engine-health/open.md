@@ -296,7 +296,10 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps): `first3`
 (014 003 020, a captured drive) later, no date — 020 in the low state
-still not logged; **Step 4, the
+still not logged; **`calm1`** (11/12, *the owner*), later, no date — a
+gentle drive under 3,000 rpm with no pulls and a 25-minute warm stop,
+VCDS 014 001 003 and the capture: whether a stop swells without pulls
+before it (S1, *After the pulls and after a calm drive*); **Step 4, the
 meter's plug measured from behind**, no date, **before Step 3, repair
 A — the cleaner soaked in 3's and 4's chambers and inlet ports through
 the plug holes, the upper intake off, with a BG EPR oil flush, in the
@@ -731,7 +734,9 @@ the controller more to take away at idle, and 3's weak strokes sit in
 its lean half, *The lambda controller's swing*). **What would tell**
 (*reasoned*): a warm stop of 25 minutes after a calm drive with no
 pulls — a swell in it puts the night's difference on the stop's
-length, none on the pulls; not in the plan (the owner decides).
+length, none on the pulls; **in the plan since 11/12 as `calm1`**, at
+the owner's request (gentle, under 3,000 rpm, to oil 85 °C, VCDS 014
+001 003 and the capture).
 
 **3's swells more frequent since 8ae?** (*owner*, 3/12: "it may be
 chance, but it is since the meter's plug was renewed"). The captures'

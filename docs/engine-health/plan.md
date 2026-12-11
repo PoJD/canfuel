@@ -25,6 +25,18 @@ A captured drive with nothing changed, VCDS 014 003 020, a few
 full-throttle pulls and a warm stop of at least 10 minutes (*the
 owner*, 10/12: "the 020 another time").
 
+## Later, no date — `calm1`, a gentle drive and a long stop
+
+The laptop session, the MFD out:
+1. 032 and 055 for 20 s and the fault memory, cold, before the start.
+2. The USBtin capture from before the ignition, **VCDS 014 001 003
+   throughout**.
+3. **A gentle drive, never above 3,000 rpm, no pulls**, until the oil
+   reads 85 °C.
+4. **A warm stop of at least 25 minutes** in the everyday state, the
+   A/C off, the parking brake on, nothing touched.
+5. 032 and 055 for 20 s and the fault memory at the end.
+
 ## Step 4 — the air mass meter's plug measured from behind
 
 No date; **before Step 3** (*the owner*, 10/12), any day; nothing on
@@ -217,6 +229,44 @@ nothing is predicted.**
   settled** (`refuted.md` C35).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
+
+## `calm1` — why, and how it is read
+
+**Asked by the owner** (11/12, after two short gentle drives that read
+the display's roughest idles: "a gentle drive and the protocol's 25
+minutes standing, with VCDS and the bus"). It is the test `open.md` S1,
+*After the pulls and after a calm drive*, names as the one that would
+tell: on `66` the stop after twenty pulls sat in 3's swell and the stop
+after five calm minutes on 3's floor, and nineteen long stops say the
+high revs before a stop predict nothing (t −1.3) while *How the
+symptoms relate* rates "after high revs a stop starts rough" medium.
+
+**Decided here, not by a datasheet**: the drive runs **until the oil
+reads 85 °C** (0x606's warm gate, `HIST_WARM_OIL_C100`), however long
+that takes gently, so that the stop is a warm stop like the nineteen it
+is set against — today's two idles warmed while they idled, which none
+of those did. **001 in place of 020 or 004**: `66` left its confound
+unread — its first stop was the first warm idle on fresh adaptations
+and 001 was not logged (S1, *After the pulls*); 001 reads the lambda
+controller beside 3's weak strokes (*The lambda controller's swing*).
+
+**How it is read** (the whole cloud reading, `changecheck.py check`,
+`cylscan.py --minutes`): **3's state minute by minute through the 25
+minutes**, the time in swells against the long stops after pulls.
+- **A swell within the 25 minutes, as after pulls** → `66`'s difference
+  was the stop's length, not the pulls; the S1 ↔ the drive before
+  relation weakens.
+- **3 on its floor for all 25 minutes** → the pulls before a stop feed
+  its swell; the relation firms, and the next question is what the
+  pulls leave behind (the oil's and the head's heat, the deposits
+  stirred, the adaptations).
+- Either way one drive: a swell's first minute has ranged 0–17 into a
+  long stop (median 2), so a calm 25 minutes is weaker evidence than a
+  swell in it.
+
+**Nothing changed, so nothing predicted** (`changecheck.py check`
+without `--expect`). The air mass meter's state is read from its idle
+figures only (003), there being no pulls.
 
 ## Step 4 — why, and how it is read
 
