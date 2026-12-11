@@ -37,38 +37,51 @@ The laptop session, the MFD out:
    A/C off, the parking brake on, nothing touched.
 5. 032 and 055 for 20 s and the fault memory at the end.
 
-## Later, no date — `ecu1`, the engine ECU read and probed, nothing written
+## Next — `ecu0`, the laptop and both KKL cables at home, no car
 
-The first session of Stage Z (*the owner*, 11/12): the tools and the
-cable proven, **nothing written**. The laptop, `ecu/README.md`,
-*The procedure*; engine cold, loads off.
-1. *Before the day* in `ecu/README.md`: the images unpacked and
-   verified, the laptop set up, `flash_m59.py check` with **each KKL
-   cable** in turn: both listed.
-2. **The read with each cable** (nothing bridged): `flash_m59.py read
-   --orig original.bin --out DIR` — equal to the original from the
-   tuner, both times.
-3. **Only if the bridged cable is made** (`ecu/README.md`, *The
-   bridge*: the black one bridged 13–16 for good, the blue one plain):
-   OBD 13 checked (step 2), then **the probe** with the bridged cable
-   (step 4); then the plain cable back, ignition off a minute.
+The laptop session, at home (*the owner*, 11/12): everything installed
+and both cables tried before the car. Claude runs it.
+1. **Installed**: the .NET 10 Desktop Runtime, NefMoto ECUFlasher (the
+   latest release's MSI; `ecuflash.exe` beside it), Python 3, the
+   repository pulled; the cables' drivers if Windows has none.
+2. **The images** into a folder outside the repository, from the
+   private artifact *Beetle AQY ECU flashes* (the original) and *Beetle
+   AQY Stage Z flash* (4 and 8 steps): `m59img.py unpack` each against
+   its SHA-256, `m59img.py info` each, `m59img.py verify original.bin
+   stagez-4.bin --steps 4`: OK.
+3. **Each cable in turn, the other unplugged**: `ecuflash usb` — the
+   chip (FTDI or CH340), its index; `flash_m59.py check`. A cable not
+   listed is a driver to install now, not at the car.
+4. The output of 3 for each cable into the chat; nothing else.
+
+## Later, no date — `ecu1`, the engine ECU read with both cables
+
+After `ecu0`; nothing written, the cables plain. The laptop,
+`ecu/README.md`, *At the car*, step 3; engine cold, loads off, the
+car where it stands (a read needs no charger).
+1. 032 and 055 for 20 s and the fault memory, cold, VCDS then closed.
+2. **The black cable**: ignition ON, engine off, `flash_m59.py read
+   --orig original.bin --out DIR` — equal to the original; ignition
+   OFF.
+3. **The blue cable**, the same.
 4. The fault memory with VCDS at the end, read only.
-5. The read's and the probe's output into the chat.
 
 ## Later, no date — `ecu2`, the original written back, then Stage Z
 
-After `ecu1`, **once the bridged cable is made** — the same day as
-`ecu1` if it is ready by then. "The switch ON" below is the bridged
-cable in the socket, "OFF" the plain one, changed with the ignition
-off. The laptop, `ecu/README.md`, *At the car*,
-steps 1–6:
+After `ecu1`, **with the bridged cable made** (`ecu/README.md`, *The
+bridge*: the black one bridged 13–16 for good, the blue one plain) and
+**the car in the garage on the battery charger, the laptop on mains**
+(*the owner*, 11/12). "The switch ON" below is the bridged cable in
+the socket, "OFF" the plain one, changed with the ignition off. The
+laptop, `ecu/README.md`, *At the car*, steps 1–6:
 1. 032 and 055 for 20 s and the fault memory, cold.
-2. OBD 13 checked, the read, the probe — as in `ecu1`.
+2. **OBD 13 checked on the bare socket** (step 2), then the read with
+   the plain cable, then **the probe** with the bridged one (step 4).
 3. **The original written** (`flash_m59.py write original.bin`) and
    read back: equal.
 4. **Stage Z, 4 steps, written** (`stagez-4.bin --steps 4`) and read
-   back with `--expect stagez-4.bin`: equal. **The switch OFF before
-   the start.**
+   back with `--expect stagez-4.bin`: equal. **The plain cable in, or
+   none, before the start.**
 5. Started; idled; the fault memory.
 6. **A captured drive by the protocol** (below), the same day or the
    next; 003 at the warm stop.
@@ -304,15 +317,27 @@ minutes**, the time in swells against the long stops after pulls.
 without `--expect`). The air mass meter's state is read from its idle
 figures only (003), there being no pulls.
 
-## `ecu1` and `ecu2` — why, and how they are read
+## `ecu0`, `ecu1` and `ecu2` — why, and how they are read
 
 **The owner's decision** (11/12, after `roi-plan.md`'s *Stage Z* and
 the tools in `ecu/`; the bridge a KKL cable bridged for good in place of
 a switch, the same day): Stage Z done at home with NefMoto's ECUFlasher,
 **the read first, as a session of its own** — the black FTDI KKL cable,
 the tool and the ECU's session proven on a step that changes nothing —
-and **the write when the OBD 13–16 bridge is built**, the same day if it
-is ready. **A test write of the same map comes before Stage Z** (the
+and **the write when the OBD 13–16 bridge is built**. **Then three
+sessions** (*the owner*, 11/12 evening): `ecu0` both cables on the
+laptop alone, so that a driver is never settled at the car; `ecu1` the
+read with each, where the car stands; `ecu2` the write **in the garage
+with the battery on the charger and the laptop on mains**, a write
+lasting minutes with the ignition on and a flat battery during one
+being the one failure the procedure cannot afford. **The cables**
+(the owner's photographs, 11/12): both plugs open with screws and
+**both carry all sixteen contacts** (as many cheap shells do, the
+unused ones not wired), so the bridge is a wire from 16 to 13 at the
+back of the insert, once 13 is seen to be connected to nothing inside.
+`ecu0` cannot prove the K-line itself: the cable's interface takes its
+supply from OBD 16, which only the car gives; it proves the drivers,
+the chip and the tool. **A test write of the same map comes before Stage Z** (the
 original, `ecu2` step 3): the whole path proven on a file known to run
 the car, and the way back proven before it is needed.
 
@@ -347,12 +372,21 @@ clutch in — so the images are kept as built (*decision*, 11/12: to end
 the change at 1,500 the table's last rpm point would have to move, which
 alters the original's own shape above 1,000 by up to 3 steps).
 
+**How `ecu0` is read**: each cable listed by `ecuflash usb` with its
+chip — the black one is sold as FTDI; the blue one's chip is what the
+listing says (blue "409.1" clones often carry a counterfeit FTDI, which
+an FTDI driver may refuse; *general*). A cable not listed is a driver
+question settled at home.
+
 **How `ecu1` is read**: the read equal to the original (`calcheck`,
-0x0200–0xBFFF but the 0x0400–0x04FF block ECUFlasher fills) — the
-cable, the tool and the ECU as expected; not equal — the difference
-listed and read before anything is written. The probe answering in the
-write session — OBD 13 reaches pin 43; silent — the wire from OBD 13 to
-pin 43 (`ecu/README.md`, step 4).
+0x0200–0xBFFF but the 0x0400–0x04FF block ECUFlasher fills), with each
+cable — the cable, the tool and the ECU as expected; not equal — the
+difference listed and read before anything is written. **Both cables
+reading** decides the bridge (`ecu/README.md`, *The bridge*): the black
+one bridged, the blue one plain; the blue one failing keeps the black
+one plain and the bridge a switch. **The probe moves to `ecu2`**: it
+answering in the write session — OBD 13 reaches pin 43; silent — the
+wire from OBD 13 to pin 43 (`ecu/README.md`, step 4).
 
 **How `ecu2` is read**: by its prediction (*After a change*, below),
 against the captures since 24/9. **The flash resets 032 and 055**, as

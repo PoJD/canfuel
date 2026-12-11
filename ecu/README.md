@@ -154,10 +154,12 @@ only with the ignition OFF. Decided here:
   step that matters (the write); the blue one stays plain for the reads —
   **only once `ecu1` has read with both** (`check` lists each, `read` with
   each). If the blue one fails there, the bridge is a switch after all.
-- **Position 13 often has no contact in a KKL plug** (they carry 4, 5, 7,
-  16, sometimes 15): a loose male OBD terminal is pushed in from behind, or
-  the plug is opened and a contact added; the wire soldered to pin 16's
-  contact or its lead inside the plug. Position 13 is in the row of 9–16,
+- **Both of the owner's plugs carry all sixteen contacts** (his
+  photographs, 11/12; both shells open with screws): no contact is added.
+  The plug opened, **13 is checked to be wired to nothing inside** (no
+  lead, no track on the board), then a wire from the back of 16's contact
+  (or its lead) to the back of 13's. A plug with no contact in 13 would
+  need a loose male OBD terminal pushed in from behind. Position 13 is in the row of 9–16,
   directly under 5. Checked with a meter, plug off the car and the
   laptop: 13 to 16 under an ohm or two (the fuse); 13 to 7 open; 13 to 4
   and to 5 the same reading as 16 to 4 (the cable's own electronics
