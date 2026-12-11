@@ -28,6 +28,9 @@ import sys
 
 SIZE = 0x40000                     # AM29F200, 256 KB
 CAL_END = 0xC000                   # what `ecuflash kwp read cal` returns
+# Where the held read does not return flash (calcheck, measured 11/12)
+HELD_READ_WINDOWS = ((0x1B00, 0x1BE0, "code, read as 0xFF"),
+                     (0x1F60, 0x2000, "erased, read as other data"))
 SUM_ADDR = 0xBF00                  # the 16-bit byte sum, big-endian
 IDENT = (0xBF06, 0xBF7A)
 EXPECTED_SW = b"1037352075"
@@ -368,9 +371,23 @@ def main(argv=None):
         # ECUFlasher fills 0x000-0x1FF and 0x400-0x4FF with 0xFF when it
         # writes; compare from 0x200 and skip 0x400-0x4FF.
         skip = set(range(0, 0x200)) | set(range(0x400, 0x500))
+        # The held KWP1281 read does not return flash in two windows (the
+        # blue cable's read of 11/12, every block answered): 0x1B00-0x1BDF
+        # comes back as 0xFF over program code, and 0x1F60-0x1FFF, erased
+        # in the image, comes back holding data the flash cannot hold
+        # unprogrammed. Decision: both skipped, and each reported, so a
+        # read that does return them is seen.
+        for lo, hi, what in HELD_READ_WINDOWS:
+            seg = cal[lo:min(hi, n)]
+            state = ("all 0xFF" if seg and all(b == 0xFF for b in seg)
+                     else "equal to the image" if seg == full[lo:min(hi, n)]
+                     else "other bytes")
+            print(f"skipped 0x{lo:04X}-0x{hi-1:04X} ({what}): read {state}")
+            skip |= set(range(lo, hi))
         diff = [i for i in range(n) if i not in skip and cal[i] != full[i]]
         print(f"calibration read {len(cal)} bytes; compared 0x0200-0x{n-1:04X}"
-              f" less 0x0400-0x04FF; {len(diff)} bytes differ")
+              f" less 0x0400-0x04FF and the windows above;"
+              f" {len(diff)} bytes differ")
         for i in diff[:50]:
             print(f"  0x{i:05X}: read {cal[i]:3d}, image {full[i]:3d}")
         if len(cal) != CAL_END:

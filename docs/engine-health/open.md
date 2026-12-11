@@ -300,9 +300,9 @@ still not logged; **`calm1`** (11/12, *the owner*), later, no date — a
 gentle drive under 3,000 rpm with no pulls and a 25-minute warm stop,
 VCDS 014 001 003 and the capture: whether a stop swells without pulls
 before it (S1, *After the pulls and after a calm drive*); **`ecu0`**
-done 11/12 (ECUFlasher installed, both cables listed); **`ecu1`**, next,
-11/12 evening — the engine ECU's calibration read with each cable,
-nothing written, and OBD 13 measured;
+done 11/12 (ECUFlasher installed, both cables listed); **`ecu1`**, next — the
+calibration read with the blue cable 11/12 (equal to the original), the
+black cable's read and OBD 13 in the garage still to do;
 **`ecu2`** after it, in the garage with the battery on the charger and
 one cable bridged 13–16 for good — the original written back as a
 test, then **Stage Z** (`roi-plan.md`: the idle's

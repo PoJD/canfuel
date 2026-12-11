@@ -17,7 +17,8 @@ tool's own words are only reported.
 (ecu/README.md, *The bridge*) the bridged cable in the socket / the plain one.
 
 `read`  : switch OFF (pin 43 not at +12 V), ignition on, engine off.
-          `ecuflash kwp read cal --slow`: the held KWP1281 session, nothing
+          `ecuflash kwp read cal --slow -f -vv` (NefMoto after v1.9.9.3, which
+          wakes the ECU twice): the held KWP1281 session, 0x0000-0xBFFF, nothing
           written.
 `probe` : switch ON before the ignition, ignition on, engine off.
           `ecuflash kwp info`: shows whether the ECU answers in its write
@@ -155,7 +156,7 @@ def main(argv=None):
     if a.cmd == "read":
         stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         cal = os.path.join(a.out, f"cal-read-{stamp}.bin")
-        out = run(exe, ["kwp", "read", "cal", "--slow"] + usb + [cal], log)
+        out = run(exe, ["kwp", "read", "cal", "--slow", "-f", "-vv"] + usb + [cal], log)
         if NEED_SLOW in out:
             print("\nThe tool asks for the held session: is the switch OFF?")
         if not os.path.exists(cal):

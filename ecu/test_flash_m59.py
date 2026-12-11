@@ -81,8 +81,8 @@ class Flash(unittest.TestCase):
         out = os.path.join(self.d, "o")
         self.assertEqual(self.flash("read", "--orig", self.origf,
                                     "--out", out), 0)
-        self.assertEqual(self.called()[0].split()[:4],
-                         ["kwp", "read", "cal", "--slow"])
+        self.assertEqual(self.called()[0].split()[:6],
+                         ["kwp", "read", "cal", "--slow", "-f", "-vv"])
 
     def test_read_tells_stagez_from_the_original(self):
         out = os.path.join(self.d, "o")

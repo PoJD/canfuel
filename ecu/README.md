@@ -192,6 +192,21 @@ only with the ignition OFF. Decided here:
 - `python flash_m59.py check` — the tool's version, its layouts (29F200
   among them), the cable listed by `ecuflash usb`. A cable that is not
   listed is a driver question, settled before the car.
+- **The ecuflash that reads** (the car, 11/12): the release v1.9.9.3 has
+  no `kwp read cal` (its held read is `kwp read full --slow` with no
+  layout) and wakes the ECU a second time at the start of the read,
+  which this ECU does not answer. NefMoto's source after it (`git clone`
+  of `NefMoto/NefMotoOpenSource`, `dotnet publish ecuflash/ecuflash.csproj
+  -c Release -r win-x64 --self-contained false -o DIR`, the .NET 10
+  SDK) continues the held greeting instead, and is what `flash_m59.py
+  --exe DIR\ecuflash.exe` runs. Its connect still wakes twice — once for
+  the ident, once to hold the session — and the ECU leaves the second
+  wake unanswered more often than not, either cable; **decision**: the
+  local copy raises `KWP2000SettingsDefaults.NumConnectionAttempts` from
+  3 to 10 and `TimeBetweenSlowInitForKWP2000MS` from 1500 to 3000, more
+  tries rather than a different protocol. The blue cable held the
+  session at its second connect and read the whole calibration (13 min,
+  every block answered first time).
 
 ### At the car — in this order
 

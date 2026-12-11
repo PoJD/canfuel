@@ -39,15 +39,14 @@ The laptop session, the MFD out:
 
 ## Next — `ecu1`, the engine ECU read with both cables
 
-Nothing written, the cables plain, no VCDS. The laptop in the car,
-`ecu/README.md`, *At the car*, step 3; engine cold, loads off, the car
-outside where it stands, no charger — moved into the garage if it takes
-long. Each cable changed with the ignition OFF and a minute waited.
-1. **The black cable**: ignition ON, engine off, `flash_m59.py read
-   --orig original.bin --out DIR` — equal to the original; ignition
-   OFF.
-2. **The blue cable**, the same.
-3. **OBD 13 at the socket** (`ecu/README.md`, *At the car*, step 2),
+Nothing written, the cable plain, no VCDS. The laptop in the car,
+`ecu/README.md`, *At the car*, step 3; engine cold, loads off. The blue
+cable's read is done.
+1. **The black cable**, in the garage, the car on the charger, the
+   laptop on mains: ignition ON, engine off, `flash_m59.py --exe
+   <the source build> read --orig original.bin --out DIR` — equal to
+   the original; ignition OFF.
+2. **OBD 13 at the socket** (`ecu/README.md`, *At the car*, step 2),
    through the black cable's plug, opened, in the socket: 13 to 4 not a
    short with the ignition OFF, **0 V** with it ON.
 
@@ -336,7 +335,16 @@ runs long; **OBD 13 measured in `ecu1`**, not `ecu2`, through the
 black cable's opened plug in the socket rather than the bare socket:
 its contact 13 is wired to nothing inside (the photographs), so the
 meter on its back reads the car's OBD 13 alone, and the plug opened is
-the one about to be bridged.
+the one about to be bridged. **Read outside on 11/12 evening**: the
+blue cable read the calibration whole and it equals the original
+(`calcheck`, the two windows the held read does not return skipped —
+`ecu/m59img.py`, `HELD_READ_WINDOWS`), Stage Z's tables and the
+checksum word among it; the black cable reached the ECU every time
+(the ident read about ten times) but never held the session for the
+read — on the release it fell at 0x1B00, the first window, on the
+source build it never got past the second wake (`ecu/README.md`,
+*The ecuflash that reads*). Its read moved to the garage with the
+charger, before the bridge is made on it.
 
 **Why the read is worth a session**: it is the owner's route for any
 car (11/12) — the map read out of the car, changed beside it with
