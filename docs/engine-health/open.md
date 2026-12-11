@@ -183,8 +183,9 @@ belt, the alternator and the pump renewed 8/12; very rare (once in about
 four hours' driving), not pursued until it comes more often (*the
 owner*); the A/C off and the
 wheel untouched when it came back, the belt looking all right (*owner*),
-**the radiator fan's motor or the compressor's pulley bearing** first
-— switching the A/C on at a squeal tells them apart (not the idle's).
+**the radiator fan's motor first** — its pitch falls for about 10 s at
+a steady idle, a part slowing that the crank does not drive (not the
+idle's).
 
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*;
 unchanged by the sixth research; **list B's last two changed places
@@ -1527,7 +1528,7 @@ joint's oil was left on the sump (*owner*, 31/10); **since 29/11 S28**:
 a hose at the sump leaks too, so a falling dipstick level is no longer
 oil burnt alone.
 
-### S26. A loud squeal from the engine bay now and then — reopened 11/12; the radiator fan or the compressor's pulley
+### S26. A loud squeal from the engine bay now and then — reopened 11/12; the radiator fan first
 
 *Added 28/11 at the owner's request; closed 10/12 at his decision
 (`refuted.md` D17); **reopened 11/12 at his decision**: "the sound we
@@ -1550,33 +1551,36 @@ at idle, so it is not loaded; **the ribbed belt** — it looks all right.
 **Where** (*owner*, the one time he heard it in the engine bay): from
 the middle or the right of it.
 
-**Two candidates lead** (*reasoned*, 11/12; the second *the owner's*).
-**The radiator fan's motor**: it runs **at a warm standing idle** on the
-coolant's cycle (92–100.5 °C every 74–90 s, S1, *The radiator fan's
-cycle*; 95 °C at 09:12) and, as on most cars of its day, **with the A/C
-on** (*general*) — which is why the squeal came "often after the A/C
-was switched on, but not only then"; "something with dragging bearings
-starting to turn" is how a dry motor bearing sounds as a fan starts
-(*general*); the fan sits at the front, across the middle, where the
+**How it goes** (*owner*, 11/12): **a higher pitch first, then a little
+lower, fading, and from a certain pitch it stops; about 10 s as a
+rule.** *Reasoned*: a pitch that falls steadily while the engine holds
+its idle is **something slowing down that the crank does not drive** —
+every part on the ribbed belt turns at a fixed ratio to the crank and
+cannot slow at a steady idle. **The radiator fan's motor fits**: it is
+switched off (or down a stage) at the end of each cycle and coasts down
+over seconds, and a dry bearing or bushing squeals by stick-slip in a
+band of speeds and falls silent below it; it runs **at a warm standing
+idle** on the coolant's cycle (92–100.5 °C every 74–90 s, S1, *The
+radiator fan's cycle*; 95 °C at 09:12) and, as on most cars of its day,
+**with the A/C on** (*general*) — "often after the A/C was switched on";
+"something with dragging bearings starting to turn" (28/11) is the same
+part spinning up; it sits at the front, across the middle, where the
 owner heard it. **The A/C compressor's pulley bearing** (*the owner*,
-11/12): with the clutch out the pulley freewheels on its own bearing
-under the belt's whole tension, so it turns with the A/C off, as on
-11/12 (*general*); **with the clutch in, pulley and shaft turn as one
-and that bearing stops turning within itself** — so a dry pulley
-bearing squeals with the A/C off and falls quiet with it on, the other
-way to 28/11's "often after the A/C was switched on". **What 1/12's
-pitch does not settle** (*reasoned*, correcting the closing's argument):
-the recording spanned 787–806 rpm, 2.4 %, so a tone tied to the crank
-would have moved only about 14 Hz in 600; and a dry bearing's squeal is
-stick-slip at a resonance of its own, which does not follow the shaft's
-speed either — "not following the engine" keeps the bearings in.
-**The secondary air pump**, also an electric motor, runs only for the
-first minutes after a cold start (`idle-log.md`, 17/11 and 20/11), so it
-does not fit a squeal at a warm idle. **Behind the two**: the
-tensioner's pulley, the steering pump's bearing (unloaded at idle: the
-owner does not touch the wheel), the new belt not yet bedded in.
-*Not known*: whether 11/12's squeal was 1/12's tone, and whether the
-fan was running then.
+11/12) turns whenever the engine does — the pulley runs on it on the
+compressor's fixed nose, the clutch in or out (*general*; corrected the
+same day, Claude had it stopping with the clutch in) — so it is a
+candidate for a squeal while driving, but it cannot fall in pitch at a
+steady idle. **1/12's recording** (3.8 s, 787–806 rpm, its pitch not
+following the engine, stopping within a quarter of a second) is not
+against the fan: a 2.4 % span of engine speed settles nothing about the
+crank's parts, and it may hold only the end of a run-down. **The
+secondary air pump**, also an electric motor, runs only for the first
+minutes after a cold start (`idle-log.md`, 17/11 and 20/11), so not at
+a warm idle. **Behind the fan**: the compressor's pulley bearing, the
+tensioner's pulley, the steering pump's bearing (each only if a squeal
+comes while driving with no fall in pitch), the new belt not yet bedded
+in. *Not known*: whether the fan was running or had just stopped on
+11/12.
 
 **It bears on the idle not at all** (*reasoned*: the squeal of
 28/11–8/12 went with no change in the grade; a fan's load is on the
@@ -1587,14 +1591,9 @@ random — this time after about four hours of driving since the last**;
 his reading: a bearing that sticks now and then. **Not pursued until it
 comes more often** (*the owner's decision*, 11/12): too rare to look
 for, and he will not stand at an open bonnet waiting for it. **Tests**
-(kept for when it does; the first costs nothing at the moment it
-squeals): **when it squeals at a warm idle, the A/C switched on** — the squeal stopping
-names the compressor's pulley bearing (the clutch locks it), going on
-or starting with the fan names the fan; **the bonnet up at a warm idle
-until the fan switches on, listening at the fan**; **engine off and
-cold, the fan's blade and the compressor's pulley (the clutch out, it
-spins free) turned by hand** — rough, noisy or with play is a worn
-bearing; a phone recording of the next squeal from the engine bay,
+(kept for when it does): **engine off and cold, the fan's blade turned
+by hand and let go** — rough, noisy, with play, or stopping short is a
+worn bearing; the compressor's pulley and the tensioner the same way; a phone recording of the next squeal from the engine bay,
 set against 1/12's 600 Hz; the tensioner's and each pulley's play
 turned by hand. On a captured drive its clock time is set against the
 fan's cycle (the coolant on 0x288 and the load step in 0x280 b7).
