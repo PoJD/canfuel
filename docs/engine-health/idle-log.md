@@ -3141,13 +3141,14 @@ H23 (*Not one night*) and `lambda-adaptation.md`.
     7.5 / −13.0 at its end);
   - *felt* (*owner*): **the idle unsettled**; **the squeal from the
     accessory drive heard again during the idle** — S26 reopened at
-    his decision;
-  - *not known:* whether the A/C was on; whether the squeal was 1/12's
-    600 Hz tone.
+    his decision; **the A/C off** (*owner*: he hardly switches it on
+    now);
+  - *not known:* whether the squeal was 1/12's 600 Hz tone.
 
 The warm minutes were the stop's start only, after a drive too short to
 warm the oil — a rough start after a gentle drive, one drive, watched
 (`open.md` S1, *The rough start of a warm stop*). The squeal three days
-after the belt, the alternator and the pump were renewed leaves the
-compressor, the steering pump and the ribbed belt's tensioner
+after the belt, the alternator and the pump were renewed, the A/C off,
+leaves the steering pump, the ribbed belt's tensioner and the
+compressor's pulley bearing
 (`open.md` S26).

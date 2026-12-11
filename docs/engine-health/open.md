@@ -179,9 +179,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   resonance and a metal knock on the exhaust; **S29** the rear probe
   swinging with the front at a warm idle (the exhaust's, not the idle's);
 **S26** the squeal from the accessory drive, **reopened 11/12** — the
-belt, the alternator and the pump renewed 8/12, so the compressor, the
-steering pump and the ribbed belt's tensioner are what is left (not the
-idle's).
+belt, the alternator and the pump renewed 8/12, the A/C off when it
+came back, so the steering pump, the ribbed belt's tensioner and the
+compressor's pulley bearing are what is left (not the idle's).
 
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*;
 unchanged by the sixth research; **list B's last two changed places
@@ -202,7 +202,7 @@ minute / −19.5 %, cylinder 3** over 5.4 warm minutes, the highest
 `DrvHealth` of the display's 16 drives, all of it the stop's first warm
 minutes (S1, *The rough start of a warm stop*; one drive, watched);
 **the owner felt the idle unsettled**; **S26's squeal heard again during
-that idle — S26 reopened** at his decision.
+that idle, the A/C off — S26 reopened** at his decision.
 
 **Before it** (`idle-log.md`, 10/12): **the drives after Step 2** —
 032 **−6.3 / +8.6 after the morning's four, −5.5 / +9.4 after the drive
@@ -1545,15 +1545,20 @@ tensioner and idler; not heard on four drives after it (8–10/12), so
 closed. **What is left** (D17, *reasoned*): **the A/C compressor
 (its clutch or bearing), the power-steering pump, the ribbed belt's
 tensioner and its pulley** — and a new belt that slips on a glazed or
-misaligned pulley of one of them, or one not yet bedded in. *Not
-known*: whether the A/C was on (no capture), whether this is the same
-tone as 1/12's. **It bears on the idle not at all** (*reasoned*: a
+misaligned pulley of one of them, or one not yet bedded in. **The A/C
+was off** (*owner*, 11/12: he hardly switches it on now), so not the
+compressor working nor its clutch engaging; **of the compressor only
+its pulley's bearing is left**, which turns with the belt whether the
+clutch is in or not (*general*); the steering pump and the tensioner
+come first. *Not known*: whether this is the same tone as 1/12's. **It bears on the idle not at all** (*reasoned*: a
 belt slipping takes a little load at most, and the squeal of 28/11–8/12
 went with no change in the grade), so it stands outside the fit
 tables — no hypothesis here is of the belt or its pulleys, and no
 column is added. **Tests** (proposed, not planned): a phone recording
 of the next one from the engine bay, to set against 1/12's 600 Hz; at a
-warm idle the A/C switched on and off while listening; with the engine
+warm idle the steering wheel turned towards full lock while listening
+(it loads the steering pump and the belt: a squeal that comes with it
+points at them, *general*); with the engine
 off, the tensioner's and each pulley's play and bearing turned by hand.
 On a captured drive its clock time is set against the A/C and the
 lights on the bus.
