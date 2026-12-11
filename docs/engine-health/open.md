@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 10 December 2026
+## Where it stands — 11 December 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -55,7 +55,8 @@ trim, S10 the oil leak at the back of the head, S13 the throttle's
 routine, S15 the sputter, S16 the tick in neutral, S18 cylinder 3 out
 with a tick, S21 P0440 and the summer overpressure, S23 the new rear
 probe's signal at zero, S24 the coolant reading, S25 the supply at idle
-under load (8/12), **S26 the squeal from the accessory drive (10/12)**.
+under load (8/12). **S26, the squeal from the accessory drive, closed
+10/12 and reopened 11/12** (heard again at a warm idle).
 **Hypotheses settled** (`refuted.md` §C): H3 (C28),
 H9, H10, H11 (C32), H14 (C23, C33), H15, H16 (C30), H17, H19, H21
 (C31), **H24, the timing belt (C34, 8/12)**, and the forms C25 (the
@@ -176,7 +177,11 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **S22** a tick once per engine cycle, warm, and in waves at about
   2,400 rpm in neutral; **S28** oil leaking at the oil cooler's line; **S17** a
   resonance and a metal knock on the exhaust; **S29** the rear probe
-  swinging with the front at a warm idle (the exhaust's, not the idle's).
+  swinging with the front at a warm idle (the exhaust's, not the idle's);
+**S26** the squeal from the accessory drive, **reopened 11/12** — the
+belt, the alternator and the pump renewed 8/12, so the compressor, the
+steering pump and the ribbed belt's tensioner are what is left (not the
+idle's).
 
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*;
 unchanged by the sixth research; **list B's last two changed places
@@ -190,7 +195,16 @@ idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`, 10/12): **the drives after Step 2** —
+**Last done** (`idle-log.md`, 11/12 morning): **a short drive on the
+MFD** — about ten minutes gently, oil 70 °C at its end, then about 15
+minutes of idle, the oil reaching 85 °C during it: 0x606 **105 / 10.2 a
+minute / −19.5 %, cylinder 3** over 5.4 warm minutes, the highest
+`DrvHealth` of the display's 16 drives, all of it the stop's first warm
+minutes (S1, *The rough start of a warm stop*; one drive, watched);
+**the owner felt the idle unsettled**; **S26's squeal heard again during
+that idle — S26 reopened** at his decision.
+
+**Before it** (`idle-log.md`, 10/12): **the drives after Step 2** —
 032 **−6.3 / +8.6 after the morning's four, −5.5 / +9.4 after the drive
 home**: back in the band, **Step 2 did not move the idle cell**
 (`refuted.md` C27, its last named test). **The drive home** (VCDS 014
@@ -205,7 +219,7 @@ deepest strokes** beyond a swell's ordinary fall (S2, *After a puff the
 idle calms*); at that stop the display read 3 from −26 to −3 % in two
 minutes after 16:51:37.
 
-**Before that** (10/12 night, `66`): **Step 2's captured
+**Before those** (10/12 night, `66`): **Step 2's captured
 drive, `step2`**, by the protocol with `first2`'s groups (VCDS 014 003
 004), on adaptations Step 2 had reset — **its prediction: H22's
 `grade=` met, `a032_idle_after+` not shown** (`plan.md`, *After a
@@ -633,7 +647,15 @@ right about 23:46, a slight jerk with each of 014's counts from about
 −18 to −20 %, a few blips to 2,300–4,200 rpm, 3 at −8 to −11 % for
 about three minutes after, then back to −13 to −21 % — the revving
 lifted the swell for minutes, as the sweeps before `55`'s and `62`'s
-calm stops (S3); one try, watched.
+calm stops (S3); one try, watched. **The display, 11/12 morning**: after
+ten gentle minutes (oil 70 °C) an idle of about 15 minutes in which the
+oil reached 85 °C — so 0x606's 5.4 warm minutes are the stop's start
+only: **105 / 10.2 a minute / −19.5 %**, the highest `DrvHealth` of the
+display's 16 drives (89 the next), 3 at −21.0 % and `IdleHealth` 96–100
+at 09:12 (1 +7.0, 2 +16.5, 4 −2.5), the owner feeling it unsettled — a
+rough start after a gentle drive, not after high revs; one drive, and
+none before it read a stop that turned warm only while it idled:
+watched until a second repeats it.
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,
 `step2`; *the owner's question*: why is the idle after a calm drive
@@ -709,7 +731,7 @@ measured predicts the time in swells (*From the beginning*). **The
 display's drives** (`displaylog.py compare`, 3/12, two a side):
 `DrvHealth` 64 → 76, `DrvMisf` 4.8 → 9.2 a minute, `DrvWeak` −9.5 →
 −15.3 % — the owner's direction; those of 5–7/12 as before 4/12; the
-display out since 8/12. Watched, not read as 8ae's.
+display out 8–9/12, back from 10/12. Watched, not read as 8ae's.
 
 **The first captured stop on the canister** (12/11, `49`): the swell
 as before (3 to −23 %, 37 of 40 rises on 3), then a step to −6 % and a
@@ -1502,6 +1524,40 @@ joint's oil was left on the sump (*owner*, 31/10); **since 29/11 S28**:
 a hose at the sump leaks too, so a falling dipstick level is no longer
 oil burnt alone.
 
+### S26. A loud squeal from the engine bay now and then — the accessory drive — reopened 11/12
+
+*Added 28/11 at the owner's request; closed 10/12 at his decision
+(`refuted.md` D17); **reopened 11/12 at his decision**: "the sound we
+suspected the pulley of has come back, right now"* — at a warm idle of
+about 15 minutes after a short gentle drive (*owner*, 11/12 morning,
+about 09:00–09:12; the MFD on, no capture). **What was heard before**
+(*owner*, 28/11): from time to time a loud squeal from the engine bay,
+"as if something with dragging bearings had started turning", standing
+and driving, often after the A/C was switched on but not only then.
+**Recorded once from the cabin, 1/12** (3.8 s, warm idle, 787–806 rpm):
+**a pure tone at about 600 Hz** with its harmonics, **its pitch not
+following the engine**, stopping within a quarter of a second —
+*reasoned*: a bearing's tone follows the speed it turns at, so **not a
+bearing**; a ribbed belt slipping squeals by stick-slip at its own
+resonance and stops the instant it grips. **Step 1** (8/12) renewed the
+ribbed belt, the alternator, the water pump and the timing belt's
+tensioner and idler; not heard on four drives after it (8–10/12), so
+closed. **What is left** (D17, *reasoned*): **the A/C compressor
+(its clutch or bearing), the power-steering pump, the ribbed belt's
+tensioner and its pulley** — and a new belt that slips on a glazed or
+misaligned pulley of one of them, or one not yet bedded in. *Not
+known*: whether the A/C was on (no capture), whether this is the same
+tone as 1/12's. **It bears on the idle not at all** (*reasoned*: a
+belt slipping takes a little load at most, and the squeal of 28/11–8/12
+went with no change in the grade), so it stands outside the fit
+tables — no hypothesis here is of the belt or its pulleys, and no
+column is added. **Tests** (proposed, not planned): a phone recording
+of the next one from the engine bay, to set against 1/12's 600 Hz; at a
+warm idle the A/C switched on and off while listening; with the engine
+off, the tensioner's and each pulley's play and bearing turned by hand.
+On a captured drive its clock time is set against the A/C and the
+lights on the bus.
+
 ### S28. Oil leaking from a hose at the sump, under an old makeshift repair
 
 *Added 29/11 at the owner's request, a full symptom "for safety".*
@@ -1618,9 +1674,10 @@ crank pulley's damper fine by eye. **Tests**: none planned;
 window** (S4, S5), with S17 perhaps beside it. S11 sits beside the idle, unplaced; S19 beside
 it, the trims. S29, the rear probe at idle,
 beside the exhaust (S17). *S23, the new rear probe's
-signal, stood apart until it closed 12/11 (`refuted.md` D13); S26, the
-squeal from the accessory drive, until it closed 10/12 (D17), after
-Step 1 renewed the belt, the alternator and the pump.*
+signal, stood apart until it closed 12/11 (`refuted.md` D13).* **S26**,
+the squeal from the accessory drive, stands apart: closed 10/12 after
+Step 1 renewed the belt, the alternator and the pump (D17), reopened
+11/12.
 
 ---
 

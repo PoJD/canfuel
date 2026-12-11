@@ -3125,3 +3125,29 @@ temperature*), `lambda-adaptation.md`.
 Read in `open.md` S2 (*After a puff the idle calms*, tested on the
 captures since 24/9), S3 (*Against the air mass meter's state*), S4,
 H23 (*Not one night*) and `lambda-adaptation.md`.
+
+## 11 December 2026 morning — a short drive and an idle on the MFD; the squeal again
+
+- **Tests:** about ten minutes of gentle driving (oil 70 °C at its
+  end), then about 15 minutes of idle in which the oil reached 85 °C,
+  read on the MFD and photographed (the display's album 09:12:12–34,
+  the engine running); no capture, no VCDS.
+- **Changes after:**
+  - *measured:* 0x606 **105 / 10.2 a minute / −19.5 %, cylinder 3**
+    over 5.4 warm minutes — the highest `DrvHealth` of the display's
+    16 drives; at 09:12 `IdleHealth` 96–100, `Misfires` 9, 3 −21.0 %
+    (1 +7.0, 2 +16.5, 4 −2.5), oil 90 °C, coolant 95 °C, 13.9 V; 0x607
+    72 / 6.8 / −13.0, the drive home of 10/12 as it closed (read 74 /
+    7.5 / −13.0 at its end);
+  - *felt* (*owner*): **the idle unsettled**; **the squeal from the
+    accessory drive heard again during the idle** — S26 reopened at
+    his decision;
+  - *not known:* whether the A/C was on; whether the squeal was 1/12's
+    600 Hz tone.
+
+The warm minutes were the stop's start only, after a drive too short to
+warm the oil — a rough start after a gentle drive, one drive, watched
+(`open.md` S1, *The rough start of a warm stop*). The squeal three days
+after the belt, the alternator and the pump were renewed leaves the
+compressor, the steering pump and the ribbed belt's tensioner
+(`open.md` S26).
