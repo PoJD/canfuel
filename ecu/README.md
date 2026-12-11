@@ -86,6 +86,31 @@ with counterfeit FTDI chips do not enumerate); NefMoto ECUFlasher (MSI,
 .NET 10 Desktop Runtime); an OBD breakout or back-probe pins for OBD 13 and
 16 with a 1 A fuse between them; a battery charger.
 
+**The bridge** sits between the car's socket and the K-line cable, which
+uses only OBD 4, 5, 7 and 16, so pin 13 is free. Either an OBD breakout
+box (male to the car, female for the cable, every pin on a jack) with two
+banana leads through a fuse holder, or — the one preferred, since the
+state is switched without touching wires — a male-to-female OBD
+extension with a tap from 16 to 13:
+
+```
+ male (to the car)                         female (for the cable)
+   16 (+12 V) ───────────┬────────────────── 16
+                      [fuse 1 A]
+                      [switch]   ON = ECU pin 43 at +12 V
+   13 ───────────────────┴────────────────── 13
+   (every other pin straight through)
+```
+
+A 1 A fuse against a short; the input itself draws next to nothing. No
+series resistor (decision: the input's load is not known, and a resistor
+could pull the voltage down). A switch with a lamp shows the state.
+**Cheap extensions often wire only 4, 5, 6, 7, 14, 15, 16**: check 13, 16,
+7, 4 and 5 male to female with a meter before use. In the car, ignition
+off, the ECU connected: switch off, OBD 13 to OBD 4 reads 0 V; switch on,
+battery voltage. **Switch on before the ignition** for a write; off for a
+read.
+
 0. **Is OBD 13 wired?** Look into the socket: a contact in position 13.
    Then, ignition off, ECU connector unplugged, a meter from OBD 13 to pin
    43 of the harness connector (the numbers are moulded on it): continuity.
