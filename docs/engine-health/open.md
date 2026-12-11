@@ -55,7 +55,7 @@ trim, S10 the oil leak at the back of the head, S13 the throttle's
 routine, S15 the sputter, S16 the tick in neutral, S18 cylinder 3 out
 with a tick, S21 P0440 and the summer overpressure, S23 the new rear
 probe's signal at zero, S24 the coolant reading, S25 the supply at idle
-under load (8/12). **S26, the squeal from the accessory drive, closed
+under load (8/12). **S26, the squeal from the engine bay, closed
 10/12 and reopened 11/12** (heard again at a warm idle).
 **Hypotheses settled** (`refuted.md` §C): H3 (C28),
 H9, H10, H11 (C32), H14 (C23, C33), H15, H16 (C30), H17, H19, H21
@@ -178,10 +178,12 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   2,400 rpm in neutral; **S28** oil leaking at the oil cooler's line; **S17** a
   resonance and a metal knock on the exhaust; **S29** the rear probe
   swinging with the front at a warm idle (the exhaust's, not the idle's);
-**S26** the squeal from the accessory drive, **reopened 11/12** — the
-belt, the alternator and the pump renewed 8/12, the A/C off when it
-came back, so the steering pump, the ribbed belt's tensioner and the
-compressor's pulley bearing are what is left (not the idle's).
+**S26** the squeal from the engine bay, **reopened 11/12** — the
+belt, the alternator and the pump renewed 8/12; the A/C off and the
+wheel untouched when it came back, the belt looking all right (*owner*),
+**the radiator fan's motor first** — the tone of 1/12 does not follow
+the engine, the fan runs at a warm idle and with the A/C (not the
+idle's).
 
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*;
 unchanged by the sixth research; **list B's last two changed places
@@ -1524,44 +1526,65 @@ joint's oil was left on the sump (*owner*, 31/10); **since 29/11 S28**:
 a hose at the sump leaks too, so a falling dipstick level is no longer
 oil burnt alone.
 
-### S26. A loud squeal from the engine bay now and then — the accessory drive — reopened 11/12
+### S26. A loud squeal from the engine bay now and then — reopened 11/12; the radiator fan first
 
 *Added 28/11 at the owner's request; closed 10/12 at his decision
 (`refuted.md` D17); **reopened 11/12 at his decision**: "the sound we
 suspected the pulley of has come back, right now"* — at a warm idle of
 about 15 minutes after a short gentle drive (*owner*, 11/12 morning,
-about 09:00–09:12; the MFD on, no capture). **What was heard before**
-(*owner*, 28/11): from time to time a loud squeal from the engine bay,
-"as if something with dragging bearings had started turning", standing
-and driving, often after the A/C was switched on but not only then.
-**Recorded once from the cabin, 1/12** (3.8 s, warm idle, 787–806 rpm):
-**a pure tone at about 600 Hz** with its harmonics, **its pitch not
-following the engine**, stopping within a quarter of a second —
-*reasoned*: a bearing's tone follows the speed it turns at, so **not a
-bearing**; a ribbed belt slipping squeals by stick-slip at its own
-resonance and stops the instant it grips. **Step 1** (8/12) renewed the
-ribbed belt, the alternator, the water pump and the timing belt's
-tensioner and idler; not heard on four drives after it (8–10/12), so
-closed. **What is left** (D17, *reasoned*): **the A/C compressor
-(its clutch or bearing), the power-steering pump, the ribbed belt's
-tensioner and its pulley** — and a new belt that slips on a glazed or
-misaligned pulley of one of them, or one not yet bedded in. **The A/C
-was off** (*owner*, 11/12: he hardly switches it on now), so not the
-compressor working nor its clutch engaging; **of the compressor only
-its pulley's bearing is left**, which turns with the belt whether the
-clutch is in or not (*general*); the steering pump and the tensioner
-come first. *Not known*: whether this is the same tone as 1/12's. **It bears on the idle not at all** (*reasoned*: a
-belt slipping takes a little load at most, and the squeal of 28/11–8/12
-went with no change in the grade), so it stands outside the fit
-tables — no hypothesis here is of the belt or its pulleys, and no
-column is added. **Tests** (proposed, not planned): a phone recording
-of the next one from the engine bay, to set against 1/12's 600 Hz; at a
-warm idle the steering wheel turned towards full lock while listening
-(it loads the steering pump and the belt: a squeal that comes with it
-points at them, *general*); with the engine
-off, the tensioner's and each pulley's play and bearing turned by hand.
-On a captured drive its clock time is set against the A/C and the
-lights on the bus.
+about 09:00–09:12; the MFD on, no capture; the coolant 95 °C at
+09:12). **What was heard before** (*owner*, 28/11): from time to time a
+loud squeal from the engine bay, "as if something with dragging
+bearings had started turning", standing and driving, often after the
+A/C was switched on but not only then. **Recorded once from the cabin,
+1/12** (3.8 s, warm idle, 787–806 rpm): **a pure tone at about 600 Hz**
+with its harmonics, **its pitch not following the engine**, stopping
+within a quarter of a second. **Step 1** (8/12) renewed the ribbed
+belt, the alternator, the water pump and the timing belt's tensioner
+and idler; not heard on four drives after it (8–10/12), so closed.
+
+**What the owner rules out** (11/12): **the A/C** — off, he hardly
+switches it on now; **the steering pump** — he does not touch the wheel
+at idle, so it is not loaded; **the ribbed belt** — it looks all right.
+**Where** (*owner*, the one time he heard it in the engine bay): from
+the middle or the right of it.
+
+**The radiator fan first** (*reasoned*, 11/12). The 1/12 tone did not
+follow the engine, which every bearing or belt the crank drives does —
+the steering pump's, the tensioner's, the compressor's pulley's, a belt
+slipping by stick-slip at most excepted — but **an electric motor turns
+at its own speed**, and the fan is one: it runs **at a warm standing
+idle** on the coolant's cycle (92–100.5 °C every 74–90 s, S1, *The
+radiator fan's cycle*; 95 °C at 09:12) and, as on most cars of its day,
+**with the A/C on** (*general*) — which is why the squeal came "often
+after the A/C was switched on, but not only then"; "something with
+dragging bearings starting to turn" is how a dry motor bearing or
+bushing sounds as a fan starts (*general*); the fan sits at the front,
+across the middle; and a short squeal that stops at once fits a dry
+bearing at the fan's start or a change of its speed stage. That it was
+not heard on the four drives after Step 1 fits a fan that ran little on
+cold drives and short stops, and fits a renewed belt as well. **The
+secondary air pump**, also an electric motor, runs only for the first
+minutes after a cold start (`idle-log.md`, 17/11 and 20/11), so it does
+not fit a squeal at a warm idle or with the A/C. **Still in, behind the
+fan**: the tensioner's pulley and the steering pump's bearing (they turn
+whatever the load, but their tone would follow the engine), the
+compressor's pulley bearing (the same), the new belt not yet bedded in.
+*Not known*: whether 11/12's squeal was 1/12's tone, and whether the
+fan was running then.
+
+**It bears on the idle not at all** (*reasoned*: the squeal of
+28/11–8/12 went with no change in the grade; a fan's load is on the
+fan's own cycle, which does not pick 3), so it stands outside the fit
+tables — no hypothesis here is of the fan, the belt or its pulleys, and
+no column is added. **Tests** (proposed, not planned): **the bonnet up
+at a warm idle until the fan switches on, listening at the fan** — or
+the A/C switched on, which starts it at once; **engine off and cold,
+the fan's blade turned by hand** — rough, noisy or with end play is a
+worn bearing; a phone recording of the next squeal from the engine bay,
+set against 1/12's 600 Hz; the tensioner's and each pulley's play
+turned by hand. On a captured drive its clock time is set against the
+fan's cycle (the coolant on 0x288 and the load step in 0x280 b7).
 
 ### S28. Oil leaking from a hose at the sump, under an old makeshift repair
 
@@ -1680,7 +1703,7 @@ window** (S4, S5), with S17 perhaps beside it. S11 sits beside the idle, unplace
 it, the trims. S29, the rear probe at idle,
 beside the exhaust (S17). *S23, the new rear probe's
 signal, stood apart until it closed 12/11 (`refuted.md` D13).* **S26**,
-the squeal from the accessory drive, stands apart: closed 10/12 after
+the squeal from the engine bay, stands apart: closed 10/12 after
 Step 1 renewed the belt, the alternator and the pump (D17), reopened
 11/12.
 

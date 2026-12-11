@@ -3149,6 +3149,6 @@ The warm minutes were the stop's start only, after a drive too short to
 warm the oil — a rough start after a gentle drive, one drive, watched
 (`open.md` S1, *The rough start of a warm stop*). The squeal three days
 after the belt, the alternator and the pump were renewed, the A/C off,
-leaves the steering pump, the ribbed belt's tensioner and the
-compressor's pulley bearing
-(`open.md` S26).
+the wheel untouched and the belt looking all right (*owner*), puts the
+radiator fan's motor first: 1/12's tone did not follow the engine, and
+the fan runs at a warm idle and with the A/C (`open.md` S26).
