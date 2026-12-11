@@ -165,9 +165,15 @@ only with the ignition OFF. Decided here:
   (or its lead) to the back of 13's. A plug with no contact in 13 would
   need a loose male OBD terminal pushed in from behind. Position 13 is in the row of 9–16,
   directly under 5. Checked with a meter, plug off the car and the
-  laptop: 13 to 16 under an ohm or two (the fuse); 13 to 7 open; 13 to 4
-  and to 5 the same reading as 16 to 4 (the cable's own electronics
-  between its supply and its earth), never near 0 Ω.
+  laptop: 13 to 16 under an ohm or two (the fuse); 13 to 7 and 13 to 4
+  and 5 each the same reading as from 16 (the cable's own electronics:
+  its K-line pull-up from 16 to 7, its supply to its earth), never near
+  0 Ω. **The black one, made 11/12**: no fuse (the 9 mA it carries, the
+  socket's 13 measured), 0.5 mm² FLRY soldered from the back of 16's
+  contact to 13's on the plug's own small board, after 13 read open to
+  every contact of both plugs, the header between the boards and both
+  ICs; then 13–16 0.02 Ω, 13–4 about 19.6 kΩ and 13–7 about 1 kΩ, each
+  as from 16. Its PVC tape under the wire stays (an insulator).
 - **Step 2 with this cable** (OBD 13 safe to bridge) is measured before
   the bridge is made: on the car's bare socket, or on the back of the
   black cable's opened plug in the socket, its 13 seen wired to nothing

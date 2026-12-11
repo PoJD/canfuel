@@ -39,9 +39,10 @@ The laptop session, the MFD out:
 
 ## Next — `ecu2`, the original written back, then Stage Z
 
-`ecu1` done (both cables read the original; OBD 13 safe). **With the
-bridged cable made** (`ecu/README.md`, *The bridge*: the black one
-bridged 13–16 for good, the blue one plain; every `flash_m59.py` with
+`ecu1` done (both cables read the original; OBD 13 safe; the black
+cable bridged 11/12 night, measured). **With the bridged cable**
+(`ecu/README.md`, *The bridge*: the black one bridged 13–16 for good,
+labelled "PIN 43 — FLASH ONLY", the blue one plain; every `flash_m59.py` with
 `--exe` the source build, *The ecuflash that reads*) and
 **the car in the garage on the battery charger, the laptop on mains**
 (*the owner*, 11/12). "The switch ON" below is the bridged cable in
