@@ -56,6 +56,13 @@ CANCELLED = "Cancelled."
 # next power-up decides between the write session and the normal one.
 OFF_WAIT_S = 60
 
+# The car, 12/12: with pin 43 at +12 V the OTP boot left every fast init
+# unanswered through the black FTDI cable, and answered slow init at 0x01
+# (key bytes 6F 0F, `10 81` refused 7F 10 12). ecuflash wakes the write the
+# way the connection was opened (KWP2000Interface.WakeForFirstWakeFlash), so
+# --slow makes the 0x11 wake a slow init as well.
+SLOW_HELP = "ecuflash --slow: slow init for the connect and the write's wake"
+
 
 def find_exe(given):
     for p in (given, shutil.which("ecuflash"), DEFAULT_EXE):
@@ -116,12 +123,14 @@ def main(argv=None):
     s = sub.add_parser("probe")
     s.add_argument("--out", required=True)
     s.add_argument("--usb", help="ecuflash --usb index")
+    s.add_argument("--slow", action="store_true", help=SLOW_HELP)
     s = sub.add_parser("write")
     s.add_argument("image")
     s.add_argument("--orig", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--steps", type=int, default=4)
     s.add_argument("--usb", help="ecuflash --usb index")
+    s.add_argument("--slow", action="store_true", help=SLOW_HELP)
     s.add_argument("--yes", action="store_true",
                    help="skip the typed YES (only when the maintainer has "
                         "confirmed in the chat that the switch is ON and the "
@@ -140,9 +149,10 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     log = os.path.join(a.out, "ecuflash.log")
     usb = ["--usb", a.usb] if a.usb else []
+    slow = ["--slow"] if getattr(a, "slow", False) else []
 
     if a.cmd == "probe":
-        out = run(exe, ["kwp", "info"] + usb, log)
+        out = run(exe, ["kwp", "info", "-vv"] + slow + usb, log)
         print("\nRead the lines above: the ECU's answer in its write session "
               "(pin 43 at +12 V) differs from its normal ident. No answer at "
               "all: the switch, OBD 13, or the ignition order.")
@@ -191,8 +201,8 @@ def main(argv=None):
                 "engine off and cold; lights, blower, seat heaters, radio "
                 "off; VCDS closed; laptop on mains, sleep off."):
             return 1
-        out = run(exe, ["kwp", "write", "full", "--layout", "29F200", "-f"]
-                  + usb + [a.image], log)
+        out = run(exe, ["kwp", "write", "full", "--layout", "29F200", "-f", "-vv"]
+                  + slow + usb + [a.image], log)
         if WRITE_OK in out:
             verdict = "the tool says the write SUCCEEDED"
         elif any(w in out for w in WRITE_FAIL):

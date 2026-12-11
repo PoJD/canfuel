@@ -357,6 +357,31 @@ suspend turned off and the car untouched, **a third blue read**
 (23:24–23:38) held its session from start to end, equal to the
 original.
 
+**`ecu2`, its first half, 12/12 after midnight** (the garage, the
+charger on, the laptop on mains, USB suspend off). 032 −3.9 % / +7.0 %,
+055 −1.04 g/s, the fault memory empty before and after
+(`test/fixtures/vcds/vcds-ecu2-adaptations-*`). **The probe** (the
+bridged black cable in, then the ignition): the coolant on the bus
+went to zero and the throttle body stayed silent — the engine's
+program not running. **Fast init went unanswered** at 0x01, 0x11 and
+0x10, two runs of three rounds, where NefMoto's `docs/M5.9.2.md` has
+the OTP boot answer it; **slow init at 0x01 answered** at once as that
+page describes the OTP boot otherwise: key bytes 6F 0F, `10 81`
+refused 7F 10 12, idents 1A 94, 95 (1037352075), 9B (06A906018EJ) and
+9C, the flash status `00 00 00 00` (no attempt counted). **Decision**:
+the write with `--slow` (`flash_m59.py`), since ecuflash wakes the
+write the way it connected (`KWP2000Interface.WakeForFirstWakeFlash`);
+everything before the erase is harmless if it fails, and the OTP boot
+is not erased by the write. **The original written** 00:25–00:41: slow
+init at 0x11 answered first time, the speed byte 0x50 (38400)
+accepted, the erase refused for security, the key accepted, the
+erase, 256 KB sent, checksum 4F1E matched, "Writing ECU flash memory
+succeeded". Ignition off, a minute, the blue cable in, ignition on:
+the throttle body heard again, the MFD's figures back (its trip
+distance kept). **Read back** 00:48–01:0x with the blue cable: equal
+to the original (one session lost at 0x6720, woken again, nobody at
+the car).
+
 **Why the read is worth a session**: it is the owner's route for any
 car (11/12) — the map read out of the car, changed beside it with
 `m59img.py`, written back — and it checks the ECU's calibration
