@@ -241,10 +241,15 @@ a calibration-only read works, a calibration-only write does not yet
 (NefMoto's README; GitHub issues #43, closed 9/11/2026, and #175, open
 since 8/12/2026 — new support, little tried). Ross-Tech's HEX-V2 and
 HEX-NET are not supported, a legacy HEX-USB is. **The map definition
-is what is missing**: no free complete XDF for M5.9.2 was found; the
-community's map packs are pieced together from M3.8.1 and M3.8.3
-definitions, and commercial WinOLS damos files are locked to a WinOLS
-licence (NefMoto's own threads refused the fetch, not read). The
+is what is missing**: no free complete XDF for M5.9.2 was found, and
+NefMoto's thread on the 06A906018AB (2024, read from the owner's export
+11/12) says none exists for the 2.0 8v (the AEG, the AQY's American
+twin): the only map pack was pieced together by one tuner from the
+M3.8.1 VR6 damos and the M3.8.3 / M5.9.2 1.8T definitions, "fueling
+calibration is the same as any other m3.8.3 / m5.9.2", and map
+locations are given on the forum only against the original file posted
+(the forum's rule). Commercial WinOLS damos files are locked to a WinOLS
+licence. The bench flash there is the MPPS cable on the ECU's pinout. The
 remap's five tables were at high load only (C33), so the tuner needed
 no idle table. A failed write is a car that does not start; both whole
 images are in the owner's private artifact *Beetle AQY ECU flashes*.
