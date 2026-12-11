@@ -216,6 +216,32 @@ warmer exhaust, 3's deficit still there under it, 014 most likely
 silent. **A cover, not a repair** — worth its price only once the cause
 is named and judged not worth mending.
 
+**Why the lambda controller does not undo it** (11/12, *the owner's
+question*). The controller holds the **ratio** of air to fuel, not the
+amount: the map lets about a fifth more air in, the controller adds the
+fuel to match, and the mixture stays at λ = 1 — **each stroke gets more
+of the same mixture**, not a richer one. The spark is moved later so
+that the larger charge still holds 780 rpm; that is where the extra
+fuel goes, as heat in the exhaust. What it changes for 3 (*reasoned*,
+on the measured split at b7 21–25 and the A/C's silence above): at the
+lowest load the manifold's vacuum is deepest and the charge smallest,
+so burnt gas held at or drawn back past a valve, or charge lost past a
+valve or the rings, is the largest share of what 3 burns; a larger
+charge makes the same loss a smaller share and the flame surer. Fuel
+was never the lever (*Where the review lands*, item 2), and one probe
+on all four cylinders could not even it on one.
+
+**Doing it at home** (11/12, *the owner's question*): not
+recommended. M5.9.2 has no complete public map definition (its
+documentation leaked and incomplete, `open.md` H23), so the idle's
+tables would have to be found in the image by reverse engineering, and
+the checksum corrected; whether this ECU writes over the diagnostic
+port or only opened on the bench was not checked. A failed write is a
+car that does not start; both whole images are in the owner's private
+artifact *Beetle AQY ECU flashes*, so a way back exists only if the
+write path works. The tuner, who wrote the original back on 3/11, has
+the tools and both images.
+
 ### The repairs beyond it, with no reading first (10/12, *the owner's question*)
 
 *The owner's question*: the cheapest repairs aimed at 3's valves (or
