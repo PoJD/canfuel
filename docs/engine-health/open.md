@@ -179,7 +179,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   resonance and a metal knock on the exhaust; **S29** the rear probe
   swinging with the front at a warm idle (the exhaust's, not the idle's);
 **S26** the squeal from the engine bay, **reopened 11/12** — the
-belt, the alternator and the pump renewed 8/12; the A/C off and the
+belt, the alternator and the pump renewed 8/12; very rare (once in about
+four hours' driving), not pursued until it comes more often (*the
+owner*); the A/C off and the
 wheel untouched when it came back, the belt looking all right (*owner*),
 **the radiator fan's motor or the compressor's pulley bearing** first
 — switching the A/C on at a squeal tells them apart (not the idle's).
@@ -1580,8 +1582,13 @@ fan was running then.
 28/11–8/12 went with no change in the grade; a fan's load is on the
 fan's own cycle, which does not pick 3), so it stands outside the fit
 tables — no hypothesis here is of the fan, the belt or its pulleys, and
-no column is added. **Tests** (proposed, not planned): **when it
-squeals at a warm idle, the A/C switched on** — the squeal stopping
+no column is added. **How often** (*owner*, 11/12): **very rarely and at
+random — this time after about four hours of driving since the last**;
+his reading: a bearing that sticks now and then. **Not pursued until it
+comes more often** (*the owner's decision*, 11/12): too rare to look
+for, and he will not stand at an open bonnet waiting for it. **Tests**
+(kept for when it does; the first costs nothing at the moment it
+squeals): **when it squeals at a warm idle, the A/C switched on** — the squeal stopping
 names the compressor's pulley bearing (the clutch locks it), going on
 or starting with the fan names the fan; **the bonnet up at a warm idle
 until the fan switches on, listening at the fan**; **engine off and
