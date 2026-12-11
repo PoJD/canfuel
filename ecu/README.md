@@ -142,6 +142,27 @@ could pull the voltage down). A switch with a lamp shows the state.
 **Cheap extensions often wire only 4, 5, 6, 7, 14, 15, 16**: check 13, 16,
 7, 4 and 5 male to female with a meter before use.
 
+**The owner's choice (11/12): no switch — one KKL cable bridged for good.**
+He has two KKL cables and needs neither for VCDS (the Ross-Tech cable does
+that), so one is given up: inside its OBD plug, a wire from pin 16 through
+an in-line 1 A fuse to a contact in position 13. **The plain cable is
+"switch OFF"** (the read, the read-back), **the bridged one "switch ON"**
+(the probe, the writes, a failed write's retry); everything below that
+says *switch* means which cable is in the socket, and the cable is changed
+only with the ignition OFF. Decided here:
+- **Which cable is bridged**: the black FTDI one, the better chip for the
+  step that matters (the write); the blue one stays plain for the reads —
+  **only once `ecu1` has read with both** (`check` lists each, `read` with
+  each). If the blue one fails there, the bridge is a switch after all.
+- **Position 13 often has no contact in a KKL plug** (they carry 4, 5, 7,
+  16, sometimes 15): a loose male OBD terminal is pushed in from behind, or
+  the plug is opened and a contact added; the wire soldered to pin 16's
+  contact or its lead inside the plug. Checked with a meter, plug off the
+  car: 13 to 16 a few ohms through the fuse, 13 to 4 and 5 open.
+- **The bridged cable is labelled** ("PIN 43 — FLASH ONLY"): left in the
+  socket at a start it starts the ECU in its write session — the engine
+  does not start, nothing is harmed, but it reads as a dead car.
+
 ### Before the day
 
 - **The images on the laptop**, outside the repository: from the private
@@ -224,6 +245,9 @@ a terminal and press Enter.
   the day.
 - Whether `-f` skips the OTP write's own confirmation (`ConfirmOtpWrite`):
   above.
-- Whether `kwp read full` works on this ECU: not used — the calibration
-  read covers every byte Stage Z changes (`0xB85F`–`0xBE00`) and the
-  checksum word.
+- **A whole read (`kwp read full`)**: settled 11/12 from
+  NefMoto's source: it does not; the write session refuses it and the held
+  session serves `0x0000`–`0xBFFF` alone. The calibration read covers every
+  byte Stage Z changes (`0xB85F`–`0xBE00`) and the checksum word. NefMoto's
+  `kwp write cal --slow` (calibration only, no pin 43) entered its code on
+  8/12, after v1.9.9.3, and is not used here.

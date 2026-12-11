@@ -240,8 +240,9 @@ connector, which VW looms usually wire to the diagnostic socket's pin
 13, so a fused bridge from OBD 13 to 16 sets it with nothing opened
 (NefMoto, `docs/M5.9.2.md`; the tuner opened the ECU, *the owner*, his
 tool's way, not one this needs); a full-flash write works,
-a calibration-only read works, a calibration-only write does not yet
-(NefMoto's README; GitHub issues #43, closed 9/11/2026, and #175, open
+a calibration-only read works, a calibration-only write was not yet
+released (NefMoto's README; it entered the code 8/12, after v1.9.9.3,
+`plan.md`, *`ecu1` and `ecu2`*; GitHub issues #43, closed 9/11/2026, and #175, open
 since 8/12/2026 — new support, little tried). Ross-Tech's HEX-V2 and
 HEX-NET are not supported, a legacy HEX-USB is. **The map definition
 is what is missing**: no free complete XDF for M5.9.2 was found, and

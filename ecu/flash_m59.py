@@ -13,6 +13,9 @@ tool's own words are only reported.
     python flash_m59.py probe --out DIR
     python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR [--steps N]
 
+"Switch ON/OFF": the bridge's switch, or with the owner's two cables
+(ecu/README.md, *The bridge*) the bridged cable in the socket / the plain one.
+
 `read`  : switch OFF (pin 43 not at +12 V), ignition on, engine off.
           `ecuflash kwp read cal --slow`: the held KWP1281 session, nothing
           written.

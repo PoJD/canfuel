@@ -43,21 +43,24 @@ The first session of Stage Z (*the owner*, 11/12): the tools and the
 cable proven, **nothing written**. The laptop, `ecu/README.md`,
 *The procedure*; engine cold, loads off.
 1. *Before the day* in `ecu/README.md`: the images unpacked and
-   verified, the laptop set up, `flash_m59.py check` lists the cable
-   (the black FTDI KKL first, the blue one if it is not listed).
-2. **The read**, the bridge's switch OFF or no bridge:
-   `flash_m59.py read --orig original.bin --out DIR` — equal to the
-   original from the tuner.
-3. **Only if the bridge is built**: OBD 13 checked (`ecu/README.md`,
-   step 2), then **the probe** (step 4); then the switch OFF, ignition
-   off a minute.
+   verified, the laptop set up, `flash_m59.py check` with **each KKL
+   cable** in turn: both listed.
+2. **The read with each cable** (nothing bridged): `flash_m59.py read
+   --orig original.bin --out DIR` — equal to the original from the
+   tuner, both times.
+3. **Only if the bridged cable is made** (`ecu/README.md`, *The
+   bridge*: the black one bridged 13–16 for good, the blue one plain):
+   OBD 13 checked (step 2), then **the probe** with the bridged cable
+   (step 4); then the plain cable back, ignition off a minute.
 4. The fault memory with VCDS at the end, read only.
 5. The read's and the probe's output into the chat.
 
 ## Later, no date — `ecu2`, the original written back, then Stage Z
 
-After `ecu1`, **once the bridge is built** — the same day as `ecu1`
-if it is ready by then. The laptop, `ecu/README.md`, *At the car*,
+After `ecu1`, **once the bridged cable is made** — the same day as
+`ecu1` if it is ready by then. "The switch ON" below is the bridged
+cable in the socket, "OFF" the plain one, changed with the ignition
+off. The laptop, `ecu/README.md`, *At the car*,
 steps 1–6:
 1. 032 and 055 for 20 s and the fault memory, cold.
 2. OBD 13 checked, the read, the probe — as in `ecu1`.
@@ -304,7 +307,8 @@ figures only (003), there being no pulls.
 ## `ecu1` and `ecu2` — why, and how they are read
 
 **The owner's decision** (11/12, after `roi-plan.md`'s *Stage Z* and
-the tools in `ecu/`): Stage Z done at home with NefMoto's ECUFlasher,
+the tools in `ecu/`; the bridge a KKL cable bridged for good in place of
+a switch, the same day): Stage Z done at home with NefMoto's ECUFlasher,
 **the read first, as a session of its own** — the black FTDI KKL cable,
 the tool and the ECU's session proven on a step that changes nothing —
 and **the write when the OBD 13–16 bridge is built**, the same day if it
@@ -318,12 +322,17 @@ car (11/12) — the map read out of the car, changed beside it with
 against the tuner's original before anything is built on it. **Its
 limit** (*reasoned*, from ECUFlasher's README and `ecu/README.md`):
 the held session reads the calibration only, `0x0000`–`0xBFFF` of the
-256 KB, and the write takes the whole image (a calibration-only write
-is not supported, NefMoto issue #175); so the rest has to come from a
-whole image of the same software number — here the tuner's — unless a
-whole read works on this ECU, which is not known (`ecu/README.md`,
-*What is not known*). On another car the read alone is not enough to
-write.
+256 KB, and **no whole read exists for M5.9.2** (NefMoto's source,
+11/12: `kwp read full` is refused in the write session, and the held
+session serves the calibration alone); the full write takes the whole
+image, so the rest has to come from a whole image of the same software
+number — here the tuner's. **A calibration-only write** (`kwp write
+cal --slow`, `0x0000`–`0xBFFF` with the pin 43 bridge off) **entered
+NefMoto's code on 8/12**, after its last release (v1.9.9.3, 7/12): it
+needs the ECU's own program to answer a programming wake, which is not
+known for this one, and it still asks a whole 256 KB image to check the
+sum. Not used here; it would make the route work on another car with
+the read alone once it is released and proven.
 
 **The rows changed** (*the owner*, 11/12: "only up to about 1,500 rpm,
 where the cold idle runs"): the images change `0x0B87B`'s rows up to
