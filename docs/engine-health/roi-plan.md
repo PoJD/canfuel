@@ -231,16 +231,23 @@ charge makes the same loss a smaller share and the flame surer. Fuel
 was never the lever (*Where the review lands*, item 2), and one probe
 on all four cylinders could not even it on one.
 
-**Doing it at home** (11/12, *the owner's question*): not
-recommended. M5.9.2 has no complete public map definition (its
-documentation leaked and incomplete, `open.md` H23), so the idle's
-tables would have to be found in the image by reverse engineering, and
-the checksum corrected; whether this ECU writes over the diagnostic
-port or only opened on the bench was not checked. A failed write is a
-car that does not start; both whole images are in the owner's private
-artifact *Beetle AQY ECU flashes*, so a way back exists only if the
-write path works. The tuner, who wrote the original back on 3/11, has
-the tools and both images.
+**Doing it at home** (11/12, *the owner's question*; searched the same
+day). **The write path exists and is free**: NefMoto's open-source
+ECUFlasher reads and writes M5.9.2 (an 80C196, no C167 boot mode) over
+KWP2000 on the K-line with a dumb FTDI or CH340 cable — **writing needs
++12 V on the ECU's pin 43 during start-up**, which is why the ECU is
+opened (the tuner opened it too, *the owner*); a full-flash write works,
+a calibration-only read works, a calibration-only write does not yet
+(NefMoto's README; GitHub issues #43, closed 9/11/2026, and #175, open
+since 8/12/2026 — new support, little tried). Ross-Tech's HEX-V2 and
+HEX-NET are not supported, a legacy HEX-USB is. **The map definition
+is what is missing**: no free complete XDF for M5.9.2 was found; the
+community's map packs are pieced together from M3.8.1 and M3.8.3
+definitions, and commercial WinOLS damos files are locked to a WinOLS
+licence (NefMoto's own threads refused the fetch, not read). The
+remap's five tables were at high load only (C33), so the tuner needed
+no idle table. A failed write is a car that does not start; both whole
+images are in the owner's private artifact *Beetle AQY ECU flashes*.
 
 ### The repairs beyond it, with no reading first (10/12, *the owner's question*)
 
