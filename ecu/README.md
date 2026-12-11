@@ -171,8 +171,9 @@ only with the ignition OFF. Decided here:
 - **Step 2 with this cable** (OBD 13 safe to bridge) is measured before
   the bridge is made: on the car's bare socket, or on the back of the
   black cable's opened plug in the socket, its 13 seen wired to nothing
-  (*the owner*, 11/12) — 13 to 4 not a short, 0 V on 13 with the
-  ignition on. From the back of the plug the rows are mirrored: find 16
+  — 13 to 4 not a short, 0 V on 13 with the ignition on (the owner
+  chose the bare socket, 11/12). The socket's face: `obd-socket.svg`
+  (SAE J1962's standard layout). From the back of the plug the rows are mirrored: find 16
   as the contact at battery voltage to 4 (ignition off); 13 is the
   fourth in 16's row counting from 16, under 5. The bridged cable goes
   in only after that.

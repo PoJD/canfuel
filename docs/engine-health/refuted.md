@@ -3101,6 +3101,10 @@ earth by the ECU (`plan.md` Step 2) and the supply branch (8af). Its
 column in the fit tables (✔ for H22, ~ for H4) went with it. The full
 entry, every reading since 26/9: `git show dd9fb38:docs/engine-health/open.md`,
 the heading *S25*. **Seen again with the usual loads → it reopens.**
+**Since** (*owner*, 11/12 evening): **14.5 V on the MFD** at a warm
+idle after the drive home with every consumer off — never seen on the
+display before; within a regulator's usual 14.0–14.8 V, which a cold
+battery pushes up (*general*). Not a symptom (the owner).
 
 ### D17. S26 — a loud squeal from the engine bay now and then, the accessory drive — closed 10/12/2026 (reopened 11/12/2026, `open.md` S26)
 

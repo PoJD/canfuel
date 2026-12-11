@@ -37,23 +37,12 @@ The laptop session, the MFD out:
    A/C off, the parking brake on, nothing touched.
 5. 032 and 055 for 20 s and the fault memory at the end.
 
-## Next — `ecu1`, the engine ECU read with both cables
+## Next — `ecu2`, the original written back, then Stage Z
 
-Nothing written, the cable plain, no VCDS. The laptop in the car,
-`ecu/README.md`, *At the car*, step 3; engine cold, loads off. The blue
-cable's read is done.
-1. **The black cable**, in the garage, the car on the charger, the
-   laptop on mains: ignition ON, engine off, `flash_m59.py --exe
-   <the source build> read --orig original.bin --out DIR` — equal to
-   the original; ignition OFF.
-2. **OBD 13 at the socket** (`ecu/README.md`, *At the car*, step 2),
-   through the black cable's plug, opened, in the socket: 13 to 4 not a
-   short with the ignition OFF, **0 V** with it ON.
-
-## Later, no date — `ecu2`, the original written back, then Stage Z
-
-After `ecu1`, **with the bridged cable made** (`ecu/README.md`, *The
-bridge*: the black one bridged 13–16 for good, the blue one plain) and
+`ecu1` done (both cables read the original; OBD 13 safe). **With the
+bridged cable made** (`ecu/README.md`, *The bridge*: the black one
+bridged 13–16 for good, the blue one plain; every `flash_m59.py` with
+`--exe` the source build, *The ecuflash that reads*) and
 **the car in the garage on the battery charger, the laptop on mains**
 (*the owner*, 11/12). "The switch ON" below is the bridged cable in
 the socket, "OFF" the plain one, changed with the ignition off. The
@@ -331,11 +320,9 @@ the car, and the way back proven before it is needed. **`ecu0` ran on
 055 were read that morning after the drives, and a read changes
 neither; **the car outside, no charger** (a read is short and the
 ignition alone draws little; *reasoned*), moved to the garage if it
-runs long; **OBD 13 measured in `ecu1`**, not `ecu2`, through the
-black cable's opened plug in the socket rather than the bare socket:
-its contact 13 is wired to nothing inside (the photographs), so the
-meter on its back reads the car's OBD 13 alone, and the plug opened is
-the one about to be bridged. **Read outside on 11/12 evening**: the
+runs long; **OBD 13 measured in `ecu1`**, not `ecu2`, on the bare
+socket before the black cable is opened (*the owner*, 11/12 night:
+the car's pin known before the cable is changed). **Read outside on 11/12 evening**: the
 blue cable read the calibration whole and it equals the original
 (`calcheck`, the two windows the held read does not return skipped —
 `ecu/m59img.py`, `HELD_READ_WINDOWS`), Stage Z's tables and the
@@ -344,7 +331,19 @@ checksum word among it; the black cable reached the ECU every time
 read — on the release it fell at 0x1B00, the first window, on the
 source build it never got past the second wake (`ecu/README.md`,
 *The ecuflash that reads*). Its read moved to the garage with the
-charger, before the bridge is made on it.
+charger, before the bridge is made on it. **`ecu1` done 11/12 night**,
+in the garage on the charger (12.4–12.9 V on the MFD): the black
+cable held the session at its fifth connect (ten allowed) and read
+the calibration whole, 22:23–22:35 — equal to the original, the two
+windows as the blue cable's. The two reads differ in 51 bytes, every
+one in 0x0000–0x01FF, 0x04F2–0x04F7 or 0x1F60–0x1FFF: values that
+change between reads are not flash (*reasoned*), so the second blue
+read was not needed. **OBD 13 on the bare socket**: 13 to 4 **1.413
+kΩ** with the ignition off, **2.3 mV** with it on (16 to 4: 13.36 V
+off, 12.9 V on) — not a short, not driven, and not open: something
+with about 1.4 kΩ to earth is on it, which an ECU input with its own
+pull-down would read as (*reasoned*; the probe in `ecu2` settles that
+it is pin 43); bridged, about 9 mA flows.
 
 **Why the read is worth a session**: it is the owner's route for any
 car (11/12) — the map read out of the car, changed beside it with
