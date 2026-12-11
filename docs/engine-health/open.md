@@ -181,9 +181,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 **S26** the squeal from the engine bay, **reopened 11/12** — the
 belt, the alternator and the pump renewed 8/12; the A/C off and the
 wheel untouched when it came back, the belt looking all right (*owner*),
-**the radiator fan's motor first** — the tone of 1/12 does not follow
-the engine, the fan runs at a warm idle and with the A/C (not the
-idle's).
+**the radiator fan's motor or the compressor's pulley bearing** first
+— switching the A/C on at a squeal tells them apart (not the idle's).
 
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*;
 unchanged by the sixth research; **list B's last two changed places
@@ -1526,7 +1525,7 @@ joint's oil was left on the sump (*owner*, 31/10); **since 29/11 S28**:
 a hose at the sump leaks too, so a falling dipstick level is no longer
 oil burnt alone.
 
-### S26. A loud squeal from the engine bay now and then — reopened 11/12; the radiator fan first
+### S26. A loud squeal from the engine bay now and then — reopened 11/12; the radiator fan or the compressor's pulley
 
 *Added 28/11 at the owner's request; closed 10/12 at his decision
 (`refuted.md` D17); **reopened 11/12 at his decision**: "the sound we
@@ -1549,27 +1548,31 @@ at idle, so it is not loaded; **the ribbed belt** — it looks all right.
 **Where** (*owner*, the one time he heard it in the engine bay): from
 the middle or the right of it.
 
-**The radiator fan first** (*reasoned*, 11/12). The 1/12 tone did not
-follow the engine, which every bearing or belt the crank drives does —
-the steering pump's, the tensioner's, the compressor's pulley's, a belt
-slipping by stick-slip at most excepted — but **an electric motor turns
-at its own speed**, and the fan is one: it runs **at a warm standing
-idle** on the coolant's cycle (92–100.5 °C every 74–90 s, S1, *The
-radiator fan's cycle*; 95 °C at 09:12) and, as on most cars of its day,
-**with the A/C on** (*general*) — which is why the squeal came "often
-after the A/C was switched on, but not only then"; "something with
-dragging bearings starting to turn" is how a dry motor bearing or
-bushing sounds as a fan starts (*general*); the fan sits at the front,
-across the middle; and a short squeal that stops at once fits a dry
-bearing at the fan's start or a change of its speed stage. That it was
-not heard on the four drives after Step 1 fits a fan that ran little on
-cold drives and short stops, and fits a renewed belt as well. **The
-secondary air pump**, also an electric motor, runs only for the first
-minutes after a cold start (`idle-log.md`, 17/11 and 20/11), so it does
-not fit a squeal at a warm idle or with the A/C. **Still in, behind the
-fan**: the tensioner's pulley and the steering pump's bearing (they turn
-whatever the load, but their tone would follow the engine), the
-compressor's pulley bearing (the same), the new belt not yet bedded in.
+**Two candidates lead** (*reasoned*, 11/12; the second *the owner's*).
+**The radiator fan's motor**: it runs **at a warm standing idle** on the
+coolant's cycle (92–100.5 °C every 74–90 s, S1, *The radiator fan's
+cycle*; 95 °C at 09:12) and, as on most cars of its day, **with the A/C
+on** (*general*) — which is why the squeal came "often after the A/C
+was switched on, but not only then"; "something with dragging bearings
+starting to turn" is how a dry motor bearing sounds as a fan starts
+(*general*); the fan sits at the front, across the middle, where the
+owner heard it. **The A/C compressor's pulley bearing** (*the owner*,
+11/12): with the clutch out the pulley freewheels on its own bearing
+under the belt's whole tension, so it turns with the A/C off, as on
+11/12 (*general*); **with the clutch in, pulley and shaft turn as one
+and that bearing stops turning within itself** — so a dry pulley
+bearing squeals with the A/C off and falls quiet with it on, the other
+way to 28/11's "often after the A/C was switched on". **What 1/12's
+pitch does not settle** (*reasoned*, correcting the closing's argument):
+the recording spanned 787–806 rpm, 2.4 %, so a tone tied to the crank
+would have moved only about 14 Hz in 600; and a dry bearing's squeal is
+stick-slip at a resonance of its own, which does not follow the shaft's
+speed either — "not following the engine" keeps the bearings in.
+**The secondary air pump**, also an electric motor, runs only for the
+first minutes after a cold start (`idle-log.md`, 17/11 and 20/11), so it
+does not fit a squeal at a warm idle. **Behind the two**: the
+tensioner's pulley, the steering pump's bearing (unloaded at idle: the
+owner does not touch the wheel), the new belt not yet bedded in.
 *Not known*: whether 11/12's squeal was 1/12's tone, and whether the
 fan was running then.
 
@@ -1577,11 +1580,14 @@ fan was running then.
 28/11–8/12 went with no change in the grade; a fan's load is on the
 fan's own cycle, which does not pick 3), so it stands outside the fit
 tables — no hypothesis here is of the fan, the belt or its pulleys, and
-no column is added. **Tests** (proposed, not planned): **the bonnet up
-at a warm idle until the fan switches on, listening at the fan** — or
-the A/C switched on, which starts it at once; **engine off and cold,
-the fan's blade turned by hand** — rough, noisy or with end play is a
-worn bearing; a phone recording of the next squeal from the engine bay,
+no column is added. **Tests** (proposed, not planned): **when it
+squeals at a warm idle, the A/C switched on** — the squeal stopping
+names the compressor's pulley bearing (the clutch locks it), going on
+or starting with the fan names the fan; **the bonnet up at a warm idle
+until the fan switches on, listening at the fan**; **engine off and
+cold, the fan's blade and the compressor's pulley (the clutch out, it
+spins free) turned by hand** — rough, noisy or with play is a worn
+bearing; a phone recording of the next squeal from the engine bay,
 set against 1/12's 600 Hz; the tensioner's and each pulley's play
 turned by hand. On a captured drive its clock time is set against the
 fan's cycle (the coolant on 0x288 and the load step in 0x280 b7).

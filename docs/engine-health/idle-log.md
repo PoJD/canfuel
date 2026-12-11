@@ -3150,5 +3150,5 @@ warm the oil — a rough start after a gentle drive, one drive, watched
 (`open.md` S1, *The rough start of a warm stop*). The squeal three days
 after the belt, the alternator and the pump were renewed, the A/C off,
 the wheel untouched and the belt looking all right (*owner*), puts the
-radiator fan's motor first: 1/12's tone did not follow the engine, and
-the fan runs at a warm idle and with the A/C (`open.md` S26).
+radiator fan's motor and the A/C compressor's pulley bearing first
+(`open.md` S26).
