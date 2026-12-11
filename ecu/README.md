@@ -136,7 +136,7 @@ extension with a tap from 16 to 13:
    (every other pin straight through)
 ```
 
-A 1 A fuse against a short; the input itself draws next to nothing. No
+A 1 A fuse against a short; the input itself draws next to nothing, so 0.5 A serves as well (the converter's spare, 11/12). What it guards: the added wire shorted to 4, 5 or 7 inside the plug, or a car whose OBD 13 is earthed or wired elsewhere — without it the current is limited only by the car's own fuse on OBD 16, sized for far more than a thin wire carries. **Without a fuse** (the owner's option): wire of 0.5 mm² or more, every joint sleeved, and step 2 on the bare socket first; a short then costs the car's OBD 16 fuse, not the plug. No
 series resistor (decision: the input's load is not known, and a resistor
 could pull the voltage down). A switch with a lamp shows the state.
 **Cheap extensions often wire only 4, 5, 6, 7, 14, 15, 16**: check 13, 16,
@@ -145,7 +145,7 @@ could pull the voltage down). A switch with a lamp shows the state.
 **The owner's choice (11/12): no switch — one KKL cable bridged for good.**
 He has two KKL cables and needs neither for VCDS (the Ross-Tech cable does
 that), so one is given up: inside its OBD plug, a wire from pin 16 through
-an in-line 1 A fuse to a contact in position 13. **The plain cable is
+an in-line 0.5–1 A fuse (or none, below) to a contact in position 13. **The plain cable is
 "switch OFF"** (the read, the read-back), **the bridged one "switch ON"**
 (the probe, the writes, a failed write's retry); everything below that
 says *switch* means which cable is in the socket, and the cable is changed
