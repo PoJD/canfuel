@@ -3134,8 +3134,9 @@ H23 (*Not one night*) and `lambda-adaptation.md`.
   the engine running); no capture, no VCDS.
 - **Changes after:**
   - *measured:* 0x606 **105 / 10.2 a minute / −19.5 %, cylinder 3**
-    over 5.4 warm minutes — the highest `DrvHealth` of the display's
-    16 drives; at 09:12 `IdleHealth` 96–100, `Misfires` 9, 3 −21.0 %
+    over 5.4 warm minutes at 09:12, **110 / 9.0 / −19.5** as it closed
+    (0x607 at 10:18) — the highest `DrvHealth` of the display's drives;
+    at 09:12 `IdleHealth` 96–100, `Misfires` 9, 3 −21.0 %
     (1 +7.0, 2 +16.5, 4 −2.5), oil 90 °C, coolant 95 °C, 13.9 V; 0x607
     72 / 6.8 / −13.0, the drive home of 10/12 as it closed (read 74 /
     7.5 / −13.0 at its end);
@@ -3153,3 +3154,22 @@ the wheel untouched and the belt looking all right (*owner*), puts the
 radiator fan's motor first: its pitch falls for about 10 s at a steady
 idle (*owner*), a part slowing that the crank does not drive (`open.md`
 S26).
+
+## 11 December 2026 morning — the short drive home on the MFD
+
+- **Tests:** the drive home after the morning's idle, read on the MFD
+  and photographed (the display's album 10:18:39–50, the engine
+  running); no capture, no VCDS.
+- **Changes after:**
+  - *measured:* 0x606 **98 / 13.9 a minute / −14.5 %, cylinder 3**
+    over 3.4 warm minutes — **13.9 the highest `DrvMisf` of the
+    display's 17 drives**, 98 its second-highest `DrvHealth` after the
+    morning's 110; at the end `IdleHealth` 107–109, `Misfires` 21, 3
+    −18.5 % (1 +8.5, 2 +16.5, 4 −6.5), oil 91 °C, coolant 97 °C,
+    14.0 V;
+  - *not known:* the blower and seat heater's state; why the day's
+    idles were the roughest on the display.
+
+The morning's high grade repeated on a second drive: both 3's swell,
+nothing changed on the car since Step 2, whose three drives of 10/12
+read normally (`open.md` S1, *The rough start of a warm stop*).

@@ -199,14 +199,15 @@ idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`, 11/12 morning): **a short drive on the
-MFD** — about ten minutes gently, oil 70 °C at its end, then about 15
-minutes of idle, the oil reaching 85 °C during it: 0x606 **105 / 10.2 a
-minute / −19.5 %, cylinder 3** over 5.4 warm minutes, the highest
-`DrvHealth` of the display's 16 drives, all of it the stop's first warm
-minutes (S1, *The rough start of a warm stop*; one drive, watched);
-**the owner felt the idle unsettled**; **S26's squeal heard again during
-that idle, the A/C off — S26 reopened** at his decision.
+**Last done** (`idle-log.md`, 11/12 morning): **two short drives on
+the MFD**; the first — about ten minutes gently, oil 70 °C at its end, then about 15
+minutes of idle, the oil reaching 85 °C during it: 0x606 **110 / 9.0 a
+minute / −19.5 %, cylinder 3** as it closed, all of it the stop's
+first warm minutes (S1, *The rough start of a warm stop*); **the owner felt the
+idle unsettled**; **S26's squeal heard again during that idle, the A/C
+off — S26 reopened** at his decision. **The short drive home** (10:18)
+**98 / 13.9 a minute / −14.5 %** over 3.4 warm minutes: the day's two
+are the display's highest `DrvHealth` of 17, both 3's swell (S1).
 
 **Before it** (`idle-log.md`, 10/12): **the drives after Step 2** —
 032 **−6.3 / +8.6 after the morning's four, −5.5 / +9.4 after the drive
@@ -653,13 +654,21 @@ about three minutes after, then back to −13 to −21 % — the revving
 lifted the swell for minutes, as the sweeps before `55`'s and `62`'s
 calm stops (S3); one try, watched. **The display, 11/12 morning**: after
 ten gentle minutes (oil 70 °C) an idle of about 15 minutes in which the
-oil reached 85 °C — so 0x606's 5.4 warm minutes are the stop's start
-only: **105 / 10.2 a minute / −19.5 %**, the highest `DrvHealth` of the
-display's 16 drives (89 the next), 3 at −21.0 % and `IdleHealth` 96–100
-at 09:12 (1 +7.0, 2 +16.5, 4 −2.5), the owner feeling it unsettled — a
-rough start after a gentle drive, not after high revs; one drive, and
-none before it read a stop that turned warm only while it idled:
-watched until a second repeats it.
+oil reached 85 °C — so 0x606's warm minutes (5.4 at 09:12) are the
+stop's start only: **110 / 9.0 a minute / −19.5 %** as it closed, 3 at
+−21.0 % and `IdleHealth` 96–100 at 09:12 (1 +7.0, 2 +16.5, 4 −2.5), the
+owner feeling it unsettled — a rough start after a gentle drive, not
+after high revs. **The short drive home after it repeated it** (10:18):
+**98 / 13.9 a minute / −14.5 %** over 3.4 warm minutes, at the end 3
+−18.5 %, `IdleHealth` 107–109, `Misfires` 21 (1 +8.5, 2 +16.5, 4 −6.5).
+**The day's two drives are the display's two highest `DrvHealth` of
+17, and 13.9 its highest `DrvMisf`** (11.2 the next) — **3's swell
+both times**, 1 and 2 above the mean; the three drives of 10/12 after
+Step 2 read 72–74 and 55, so not Step 2's (nothing changed since);
+short drives before read 55–88. Repeated on a second drive, so no
+longer one drive's chance — **but nothing measured predicts the time
+in swells** (*From the beginning*), and a display drive does not split
+3's part from the common one; `first3`'s capture would.
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,
 `step2`; *the owner's question*: why is the idle after a calm drive
