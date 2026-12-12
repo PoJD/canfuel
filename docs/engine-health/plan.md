@@ -37,30 +37,6 @@ The laptop session, the MFD out:
    A/C off, the parking brake on, nothing touched.
 5. 032 and 055 for 20 s and the fault memory at the end.
 
-## Next — `ecu2`, the original written back, then Stage Z
-
-`ecu1` done (both cables read the original; OBD 13 safe; the black
-cable bridged 11/12 night, measured). **With the bridged cable**
-(`ecu/README.md`, *The bridge*: the black one bridged 13–16 for good,
-labelled "PIN 43 — FLASH ONLY", the blue one plain; every `flash_m59.py` with
-`--exe` the source build, *The ecuflash that reads*) and
-**the car in the garage on the battery charger, the laptop on mains**
-(*the owner*, 11/12). "The switch ON" below is the bridged cable in
-the socket, "OFF" the plain one, changed with the ignition off. The
-laptop, `ecu/README.md`, *At the car*, steps 1–6:
-1. 032 and 055 for 20 s and the fault memory, cold. USB selective
-   suspend off; nobody opens a door or the boot while the tool runs.
-2. The read with the plain cable, then **the probe** with the bridged
-   one (step 4).
-3. **The original written** (`flash_m59.py write original.bin`) and
-   read back: equal.
-4. **Stage Z, 4 steps, written** (`stagez-4.bin --steps 4`) and read
-   back with `--expect stagez-4.bin`: equal. **The plain cable in, or
-   none, before the start.**
-5. Started; idled; the fault memory.
-6. **A captured drive by the protocol** (below), the same day or the
-   next; 003 at the warm stop.
-
 ## Step 4 — the air mass meter's plug measured from behind
 
 No date; **before Step 3** (*the owner*, 10/12), any day; nothing on
@@ -274,6 +250,10 @@ unread — its first stop was the first warm idle on fresh adaptations
 and 001 was not logged (S1, *After the pulls*); 001 reads the lambda
 controller beside 3's weak strokes (*The lambda controller's swing*).
 
+**On Stage Z's map since 12/12**: `67`'s stop after four pulls had no
+swell at all (`open.md` S1, *On Stage Z*), so `calm1` is read against
+`67` as well as the stops after pulls.
+
 **How it is read** (the whole cloud reading, `changecheck.py check`,
 `cylscan.py --minutes`): **3's state minute by minute through the 25
 minutes**, the time in swells against the long stops after pulls.
@@ -291,154 +271,6 @@ minutes**, the time in swells against the long stops after pulls.
 **Nothing changed, so nothing predicted** (`changecheck.py check`
 without `--expect`). The air mass meter's state is read from its idle
 figures only (003), there being no pulls.
-
-## `ecu0`, `ecu1` and `ecu2` — why, and how they are read
-
-**The owner's decision** (11/12, after `roi-plan.md`'s *Stage Z* and
-the tools in `ecu/`; the bridge a KKL cable bridged for good in place of
-a switch, the same day): Stage Z done at home with NefMoto's ECUFlasher,
-**the read first, as a session of its own** — the black FTDI KKL cable,
-the tool and the ECU's session proven on a step that changes nothing —
-and **the write when the OBD 13–16 bridge is built**. **Then three
-sessions** (*the owner*, 11/12 evening): `ecu0` both cables on the
-laptop alone, so that a driver is never settled at the car; `ecu1` the
-read with each, where the car stands; `ecu2` the write **in the garage
-with the battery on the charger and the laptop on mains**, a write
-lasting minutes with the ignition on and a flat battery during one
-being the one failure the procedure cannot afford. **The cables**
-(the owner's photographs, 11/12): both plugs open with screws and
-**both carry all sixteen contacts** (as many cheap shells do, the
-unused ones not wired), so the bridge is a wire from 16 to 13 at the
-back of the insert, once 13 is seen to be connected to nothing inside.
-`ecu0` cannot prove the K-line itself: the cable's interface takes its
-supply from OBD 16, which only the car gives; it proves the drivers,
-the chip and the tool. **A test write of the same map comes before Stage Z** (the
-original, `ecu2` step 3): the whole path proven on a file known to run
-the car, and the way back proven before it is needed. **`ecu0` ran on
-11/12 evening**: both cables listed by `ecuflash usb` (`ecu/README.md`,
-*The owner's choice*), the images unpacked and verified on the laptop.
-
-**`ecu1` as the owner set it** (11/12 evening): **no VCDS** — 032 and
-055 were read that morning after the drives, and a read changes
-neither; **the car outside, no charger** (a read is short and the
-ignition alone draws little; *reasoned*), moved to the garage if it
-runs long; **OBD 13 measured in `ecu1`**, not `ecu2`, on the bare
-socket before the black cable is opened (*the owner*, 11/12 night:
-the car's pin known before the cable is changed). **Read outside on 11/12 evening**: the
-blue cable read the calibration whole and it equals the original
-(`calcheck`, the two windows the held read does not return skipped —
-`ecu/m59img.py`, `HELD_READ_WINDOWS`), Stage Z's tables and the
-checksum word among it; the black cable reached the ECU every time
-(the ident read about ten times) but never held the session for the
-read — on the release it fell at 0x1B00, the first window, on the
-source build it never got past the second wake (`ecu/README.md`,
-*The ecuflash that reads*). Its read moved to the garage with the
-charger, before the bridge is made on it. **`ecu1` done 11/12 night**,
-in the garage on the charger (12.4–12.9 V on the MFD): the black
-cable held the session at its fifth connect (ten allowed) and read
-the calibration whole, 22:23–22:35 — equal to the original, the two
-windows as the blue cable's. The two reads differ in 51 bytes, every
-one in 0x0000–0x01FF, 0x04F2–0x04F7 or 0x1F60–0x1FFF: values that
-change between reads are not flash (*reasoned*), so the second blue
-read was not needed. **OBD 13 on the bare socket**: 13 to 4 **1.413
-kΩ** with the ignition off, **2.3 mV** with it on (16 to 4: 13.36 V
-off, 12.9 V on) — not a short, not driven, and not open: something
-with about 1.4 kΩ to earth is on it, which an ECU input with its own
-pull-down would read as (*reasoned*; the probe in `ecu2` settles that
-it is pin 43); bridged, about 9 mA flows. **A second blue read**
-(22:52–23:0x, the owner at the car's boot meanwhile) lost the session
-twice (0x6830, 0x8B60; the laptop failing to write to the cable
-first), woke again each time and finished equal to the original: the
-three reads agree byte for byte outside the windows. **Before `ecu2`**:
-Windows' USB selective suspend was found on, on mains and battery
-(`ecu/README.md`, *Before the day*, wants it off), and nobody touches
-the car — doors and boot included — while the tool runs. With
-suspend turned off and the car untouched, **a third blue read**
-(23:24–23:38) held its session from start to end, equal to the
-original.
-
-**`ecu2`, its first half, 12/12 after midnight** (the garage, the
-charger on, the laptop on mains, USB suspend off). 032 −3.9 % / +7.0 %,
-055 −1.04 g/s, the fault memory empty before and after
-(`test/fixtures/vcds/vcds-ecu2-adaptations-*`). **The probe** (the
-bridged black cable in, then the ignition): the coolant on the bus
-went to zero and the throttle body stayed silent — the engine's
-program not running. **Fast init went unanswered** at 0x01, 0x11 and
-0x10, two runs of three rounds, where NefMoto's `docs/M5.9.2.md` has
-the OTP boot answer it; **slow init at 0x01 answered** at once as that
-page describes the OTP boot otherwise: key bytes 6F 0F, `10 81`
-refused 7F 10 12, idents 1A 94, 95 (1037352075), 9B (06A906018EJ) and
-9C, the flash status `00 00 00 00` (no attempt counted). **Decision**:
-the write with `--slow` (`flash_m59.py`), since ecuflash wakes the
-write the way it connected (`KWP2000Interface.WakeForFirstWakeFlash`);
-everything before the erase is harmless if it fails, and the OTP boot
-is not erased by the write. **The original written** 00:25–00:41: slow
-init at 0x11 answered first time, the speed byte 0x50 (38400)
-accepted, the erase refused for security, the key accepted, the
-erase, 256 KB sent, checksum 4F1E matched, "Writing ECU flash memory
-succeeded". Ignition off, a minute, the blue cable in, ignition on:
-the throttle body heard again, the MFD's figures back (its trip
-distance kept). **Read back** 00:48–01:0x with the blue cable: equal
-to the original (one session lost at 0x6720, woken again, nobody at
-the car). Started on the blue cable: it ran; the fault memory empty,
-032 and 055 at zero (`vcds-ecu2-after-original-*`). The flash status
-then read `00 01 01 00` — one attempt, one success: the OTP boot counts
-writes. **Stage Z, 4 steps, written** 01:06–01:23 the same way (the
-same checksum 4F1E, as built: `m59img.py stagez` keeps the byte sum),
-**read back with `--expect stagez-4.bin`**: equal (one session lost at
-0xB940, woken again; a first try had no echo from the blue cable, not
-pushed home). `vcds_log.py --faults --unit NN` reads other units' fault
-memory (*the owner*, 12/12: the ECU silent on the CAN bus while it was
-written), measuring blocks still 01's alone.
-
-**Why the read is worth a session**: it is the owner's route for any
-car (11/12) — the map read out of the car, changed beside it with
-`m59img.py`, written back — and it checks the ECU's calibration
-against the tuner's original before anything is built on it. **Its
-limit** (*reasoned*, from ECUFlasher's README and `ecu/README.md`):
-the held session reads the calibration only, `0x0000`–`0xBFFF` of the
-256 KB, and **no whole read exists for M5.9.2** (NefMoto's source,
-11/12: `kwp read full` is refused in the write session, and the held
-session serves the calibration alone); the full write takes the whole
-image, so the rest has to come from a whole image of the same software
-number — here the tuner's. **A calibration-only write** (`kwp write
-cal --slow`, `0x0000`–`0xBFFF` with the pin 43 bridge off) **entered
-NefMoto's code on 8/12**, after its last release (v1.9.9.3, 7/12): it
-needs the ECU's own program to answer a programming wake, which is not
-known for this one, and it still asks a whole 256 KB image to check the
-sum. Not used here; it would make the route work on another car with
-the read alone once it is released and proven.
-
-**The rows changed** (*the owner*, 11/12: "only up to about 1,500 rpm,
-where the cold idle runs"): the images change `0x0B87B`'s rows up to
-1,000 rpm and `0x0B850`'s up to 1,200 rpm and nothing above; between
-the rows the ECU interpolates, so `0x0B850`'s change is gone by 2,400
-rpm, while `0x0B87B`, with no row between 1,000 and 9,640, keeps most
-of it at a closed throttle above 1,500 (*reasoned*: 3.8 of 4 steps at
-1,500, 3.1 at 3,000). Above idle its rows run only with the throttle
-closed — the first second or two of engine braking before the fuel is
-cut, the fuel's return at 1,400–1,750 rpm, the revs falling with the
-clutch in — so the images are kept as built (*decision*, 11/12: to end
-the change at 1,500 the table's last rpm point would have to move, which
-alters the original's own shape above 1,000 by up to 3 steps).
-
-**How `ecu1` is read**: the read equal to the original (`calcheck`,
-0x0200–0xBFFF but the 0x0400–0x04FF block ECUFlasher fills), with each
-cable — the cable, the tool and the ECU as expected; not equal — the
-difference listed and read before anything is written. **Both cables
-reading** decides the bridge (`ecu/README.md`, *The bridge*): the black
-one bridged, the blue one plain; the blue one failing keeps the black
-one plain and the bridge a switch. **The probe moves to `ecu2`**: it
-answering in the write session — OBD 13 reaches pin 43; silent — the
-wire from OBD 13 to pin 43 (`ecu/README.md`, step 4).
-
-**How `ecu2` is read**: by its prediction (*After a change*, below),
-against the captures since 24/9. **The flash resets 032 and 055**, as
-the tuner's of 3/11 did, so the capture after it reads fresh
-adaptations (`adapt_fresh`), as `66` did. **It is a cover, not a
-repair** (`roi-plan.md`): a repair read after Stage Z is read on Stage
-Z's map, so Step 3 reads either on Stage Z with captures after `ecu2`
-as its baseline, or on the original written back before it.
 
 ## Step 4 — why, and how it is read
 
@@ -497,6 +329,10 @@ reference or the signal puts 12 V into the ECU's input.
   pulsing is a contact.
 
 ## Step 3 — why, and how it is read
+
+**Read on Stage Z's map** (since 12/12, `ecu2`; *decision* of 11/12):
+a repair read after Stage Z is read with the captures after `ecu2` as
+its baseline, or on the original written back before it.
 
 **The owner's decision** (10/12 evening, after the review's
 `roi-plan.md`): Step 3 is **repair A** — the cleaner soaked in the
@@ -651,34 +487,22 @@ ranking is.
   H22's `grade=` met, `a032_idle_after+` not shown — −3.1 from zero, as
   after 4/12's reset; the drives after it, −6.3 and −5.5, back in the
   band, so `a032_idle_after+` not met and C27 stays settled, 10/12).
+  **`ecu2`, Stage Z at 4 steps** (`67`, 12/12, `changecheck.py check 67
+  --record "ecu2 Stage Z 4 steps"`): `advance-` met (0.4° against 3.5),
+  `rpm=` met; `air+ throttle+ inj+ fuel_lh+` not shown — each 2–5 %
+  up, inside the range, 055's learnt air −0.98 against −1.04 g/s: the
+  mechanism ran, a few per cent and not the fifth reckoned; the cover's
+  `weak3- misf014- swell_share- grade-@H1` not shown, inside the range,
+  though the stop had no swell at all (`idle-log.md`, 12/12; `open.md`
+  S1, *On Stage Z*). The prediction and its reasons: `git show
+  ca9ab29:docs/engine-health/plan.md`, *After a change*; the session,
+  *`ecu0`, `ecu1` and `ecu2`*, the same.
   The text as it stood: `git show d8cbf35:docs/engine-health/plan.md`;
   *Step 2's three drives*, `git show 0f4f552:docs/engine-health/plan.md`.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —
   why*, above).
-- **`ecu2`, Stage Z at 4 steps** (11/12): `--expect advance- air+
-  throttle+ inj+ fuel_lh+ rpm= weak3-@H1 misf014-@H1 swell_share-@H1
-  grade-@H1`. The first six are the mechanism, not a
-  hypothesis (`ecu/README.md`, *Why more air follows*): 003's advance
-  at the warm stop lower by about 3° (4 × 0.75°), the air higher by
-  roughly a fifth and the throttle open further with it, the injection
-  and the fuel at idle up with the air (about 0.2 l/h, `roi-plan.md`),
-  the speed held at the 780 target. **The advance
-  and the air both unmoved** say neither table runs the warm idle, and
-  Stage Z is read no further. The last four are the cover: 3's weak
-  strokes live at the lowest load only (b7 21 and under, none above 25)
-  and are gone with the A/C on (`roi-plan.md`, *Stage Z*), so a larger
-  charge thins them, 014's count and 3's swells with them — on H1 or
-  any of list B, the loss a fixed amount and the charge larger. `@H1`
-  stands for list B as a whole; **the common part (`common`) is not
-  predicted** (list A, no reason the charge moves it). b7 is watched,
-  not predicted. **The flash resets the adaptations**: 055 relearns
-  from zero, so it is watched, not predicted, and `66` read 014 at zero
-  after Step 2's reset (the misfire detection's, not the engine's;
-  `open.md` S3) — **`misf014-` counts only on a drive with 014 counting
-  again**, the second capture if the first reads zero.
-
 **Between captures, the display** (*the owner*, 29/11): every drive's
 summary (0x606) is photographed into an album of its own and written into
 `docs/engine-health/display.csv` by `tools/displaylog.py`; `compare` sets

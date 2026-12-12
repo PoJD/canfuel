@@ -204,102 +204,20 @@ burnt or worn seat face, which needs the head off — and the leak-down
 after says which it was. Not worth doing before Stage 1 has named the
 valve.
 
-### Stage Z — the symptom without the cause
+### Stage Z — done 12/12, read on one drive
 
-**The idle's charge raised in the map** — a tuner's hour. *Measured*:
-3's weak strokes exist only at the lowest load (b7 21 and under) and
-are gone above 25; with the A/C on 3 has none and 014 counts nothing
-(`open.md` S1, *The lambda controller's swing*; S3). An idle that holds
-780 rpm on about a fifth more air with the spark later is that state
-made permanent (*reasoned*): about 0.2 l/h more fuel at idle and a
-warmer exhaust, 3's deficit still there under it, 014 most likely
-silent. **A cover, not a repair** — worth its price only once the cause
-is named and judged not worth mending.
-
-**Why the lambda controller does not undo it** (11/12, *the owner's
-question*). The controller holds the **ratio** of air to fuel, not the
-amount: the map lets about a fifth more air in, the controller adds the
-fuel to match, and the mixture stays at λ = 1 — **each stroke gets more
-of the same mixture**, not a richer one. The spark is moved later so
-that the larger charge still holds 780 rpm; that is where the extra
-fuel goes, as heat in the exhaust. What it changes for 3 (*reasoned*,
-on the measured split at b7 21–25 and the A/C's silence above): at the
-lowest load the manifold's vacuum is deepest and the charge smallest,
-so burnt gas held at or drawn back past a valve, or charge lost past a
-valve or the rings, is the largest share of what 3 burns; a larger
-charge makes the same loss a smaller share and the flame surer. Fuel
-was never the lever (*Where the review lands*, item 2), and one probe
-on all four cylinders could not even it on one.
-
-**Doing it at home** (11/12, *the owner's question*; searched the same
-day). **The write path exists and is free**: NefMoto's open-source
-ECUFlasher reads and writes M5.9.2 (an 80C196, no C167 boot mode) over
-KWP2000 on the K-line with a dumb FTDI or CH340 cable — **writing needs
-+12 V on the ECU's pin 43 during start-up** — a pin of the harness
-connector, which VW looms usually wire to the diagnostic socket's pin
-13, so a fused bridge from OBD 13 to 16 sets it with nothing opened
-(NefMoto, `docs/M5.9.2.md`; the tuner opened the ECU, *the owner*, his
-tool's way, not one this needs); a full-flash write works,
-a calibration-only read works, a calibration-only write was not yet
-released (NefMoto's README; it entered the code 8/12, after v1.9.9.3,
-`plan.md`, *`ecu1` and `ecu2`*; GitHub issues #43, closed 9/11/2026, and #175, open
-since 8/12/2026 — new support, little tried). Ross-Tech's HEX-V2 and
-HEX-NET are not supported, a legacy HEX-USB is. **The map definition
-is what is missing**: no free complete XDF for M5.9.2 was found, and
-NefMoto's thread on the 06A906018AB (2024, read from the owner's export
-11/12) says none exists for the 2.0 8v (the AEG, the AQY's American
-twin): the only map pack was pieced together by one tuner from the
-M3.8.1 VR6 damos and the M3.8.3 / M5.9.2 1.8T definitions, "fueling
-calibration is the same as any other m3.8.3 / m5.9.2", and map
-locations are given on the forum only against the original file posted
-(the forum's rule). Commercial WinOLS damos files are locked to a WinOLS
-licence. The bench flash there is the MPPS cable on the ECU's pinout. The
-remap's five tables were at high load only (C33), so the tuner needed
-no idle table. A failed write is a car that does not start; both whole
-images are in the owner's private artifact *Beetle AQY ECU flashes*.
-
-**The idle's tables in the original image** (11/12, read off the
-image by its own structure — every table is its axes, each a type byte,
-a count and increments, then the data; 107 two-dimensional tables and
-about 200 curves walk out cleanly; *reasoned*, no definition behind
-them):
-- **The idle speed target**: four identical curves on axis type 155
-  (most likely coolant) at 0x0A283–0x0A2A1, 117 / 95 / 82 / 78 — at
-  10 rpm a unit, 1,170 rpm cold to **780 warm**, the idle the car holds.
-- **The idle's ignition**: 0x0B87B, rows on the rpm axis (type 164, 40
-  rpm a unit) at 120 / 360 / 680 / **760** / 920 / 1,000 rpm, columns
-  on load (type 166): 39 at and below 760, falling to 35–38 at 920 and
-  21–36 at 1,000 — the spark taken away above the target. **39 is
-  4.25 °BTDC** on the scale fitted to 003 (0.75° a step, −25°;
-  *Beetle AQY remap diff*), and **003 reads a median 3.8° at the warm
-  stop** (`vcds-stepplanC-stop`, 307 samples, 0.8–6.0° between the
-  tenth and ninetieth percentiles): the table, not the main map (T3's
-  idle cells give 7–9.5°). Its twin 0x0B850 holds the same 39 to 1,200
-  rpm and rises above; which of the two runs at a stop is not known.
-- **The checksum**: the remap's 257 bytes at 0x0BD00–0x0BE00 (0xFF
-  written 0x00, the last 0x7B) **keep the 16-bit sum of every byte
-  unchanged** — the remap's sum differs from the original's by exactly
-  −65,536 over the whole image and over 0x08000–0x0C000 — so the
-  checksum is most likely a byte sum, balanced in that block.
-- **Stage Z on these** (*reasoned*): the idle's ignition lowered by the
-  same steps in every cell up to 1,000 rpm (0x0B87B) and 1,200 rpm
-  (0x0B850), its shape kept — a lower row at 760 alone would give more
-  spark above the target and unsettle the governor — the target left at
-  78, the sum rebalanced in the same block. **Read on 003**: the advance
-  at the stop lower by the steps × 0.75°, the air mass higher; neither
-  moving says the other table runs the idle.
-- **The tools and the procedure are in `ecu/`** (11/12, *the owner*:
-  everything prepared, kept apart from the firmware): `m59img.py`
-  builds and verifies Stage Z, `flash_m59.py` drives ECUFlasher step by
-  step, `ecu/README.md` is the procedure; the checksum there is
-  NefMoto's own algorithm, which reproduces this image's stored word.
-  The Stage Z images (4 and 8 steps) are in the owner's private
-  artifact *Beetle AQY Stage Z flash*, never in the repository.
-- **In `plan.md` since 11/12** (*the owner*): `ecu1`, the read with
-  each cable and OBD 13 measured, nothing written; `ecu2`, the probe,
-  the original written back as a test,
-  then Stage Z at 4 steps and a captured drive by the protocol, its
-  prediction in *After a change*.
+**Written 12/12 at 4 steps** (`plan.md`'s `ecu2`; `idle-log.md`,
+12/12): the idle's spark 3° later as planned, **its air up 2–4 %,
+not "about a fifth"** — the figure this section gave had no reckoning
+behind it, and at the idle's 4° before top dead centre three degrees
+cost only a few per cent of the charge's work. b7 and 014's load did
+not move, so the larger charge the cover counted on (3's weak strokes
+gone above b7 25 and with the A/C) was not made; the first drive's
+warm stop had no swell, the stops after it swelled again. The section
+as it stood — the case, the lambda controller's answer, doing it at
+home, the tables found in the image: `git show
+ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay
+in `ecu/README.md`.
 
 ### The repairs beyond it, with no reading first (10/12, *the owner's question*)
 

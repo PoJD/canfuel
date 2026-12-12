@@ -24,3 +24,13 @@ throttle plug,65,2026-12-08,H8,hunt_rpm,-,3.445,4.067,-0.81,not shown
 throttle plug,65,2026-12-08,H8,throttle,=,2.486,2.481,0.02,hit
 Step 2 ECU earth,66,2026-12-10,H22,a032_idle_after,+,-3.10,-2.30,-0.67,not shown
 Step 2 ECU earth,66,2026-12-10,H22,grade,=,60.7,45.7,0.79,hit
+ecu2 Stage Z 4 steps,67,2026-12-12,,advance,-,0.43,3.45,-7.02,hit
+ecu2 Stage Z 4 steps,67,2026-12-12,,air,+,3.181,3.068,0.56,not shown
+ecu2 Stage Z 4 steps,67,2026-12-12,,fuel_lh,+,1.140,1.099,0.52,not shown
+ecu2 Stage Z 4 steps,67,2026-12-12,H1,grade,-,54.3,60.7,-0.34,not shown
+ecu2 Stage Z 4 steps,67,2026-12-12,,inj,+,37.32,35.47,0.59,not shown
+ecu2 Stage Z 4 steps,67,2026-12-12,H1,misf014,-,0.535,0.000,0.12,not shown
+ecu2 Stage Z 4 steps,67,2026-12-12,,rpm,=,796.2,796.7,-0.08,hit
+ecu2 Stage Z 4 steps,67,2026-12-12,H1,swell_share,-,1.8,22.1,-0.46,not shown
+ecu2 Stage Z 4 steps,67,2026-12-12,,throttle,+,2.704,2.683,0.07,not shown
+ecu2 Stage Z 4 steps,67,2026-12-12,H1,weak3,-,3.01,13.59,-1.54,not shown

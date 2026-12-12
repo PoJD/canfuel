@@ -205,7 +205,8 @@ class TestFixtureContent(unittest.TestCase):
                 "60_8ae_drive_z1.txt", "61_8ae_drive2_z1.txt",
                 "62_8ae_work_z1.txt", "63_belt_drive_z1.txt",
                 "64_belt_home_z1.txt", "65_first1_z1.txt",
-                "66_step2_z1.txt"}
+                "66_step2_z1.txt", "67_stagez4_z1.txt",
+                "68_garage_idle_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus
@@ -569,7 +570,12 @@ class TestFixtureContent(unittest.TestCase):
         same. 60_8ae_drive_z1, started before the ignition and keyed off for
         about a minute and a half at a petrol station, has it at the key-on
         after that silence, and 66_step2_z1, keyed off for 11 s after its warm
-        stop: 0x43 for 1.6 s at the key-on of the restart.
+        stop: 0x43 for 1.6 s at the key-on of the restart. 67_stagez4_z1 has
+        it with the engine never started: VCDS read the brake unit's (03)
+        fault memory with the ignition on, b1 alternating 0xC0 / 0xC5 for
+        7.6 s while it did, then 0x43 for 1.8 s and 0x42 as the unit
+        restarted -- the ramp marks the brake unit's own start, whatever
+        starts it.
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -578,7 +584,8 @@ class TestFixtureContent(unittest.TestCase):
                     "50_queue_drive_z1.txt", "51_n80_drive_z1.txt",
                     "54_8z_first_drive_z1.txt",
                     "56_8e_rear_probe_drive_z1.txt",
-                    "60_8ae_drive_z1.txt", "66_step2_z1.txt")
+                    "60_8ae_drive_z1.txt", "66_step2_z1.txt",
+                    "67_stagez4_z1.txt")
         for name, frames in self.frames.items():
             gates = {f.data[1] for f in frames if f.can_id == 0x1A0}
             if name in boundary:
@@ -592,12 +599,23 @@ class TestFixtureContent(unittest.TestCase):
         This is trap 1 from the other side: rather than listing the states seen
         so far, it asserts the property they share, so a new one arriving in a
         future recording is caught rather than silently accepted.
+
+        0xC0 (bit 7 over the base state) is the one state the gate accepts
+        that is not driving: 67_stagez4_z1 holds it, alternating with 0xC5,
+        for the 7.6 s VCDS read the brake unit's (03) fault memory with the
+        engine off. Accepting it is a decision, not a finding: its speed word
+        reads a standstill, which the car was, and a diagnostic session at
+        the brake unit is a standstill's (docs/firmware/can-decoding.md,
+        trap 1). Pinned here: should 0xC0 ever carry a speed, it is caught.
         """
         for name, frames in self.frames.items():
             for f in (f for f in frames if f.can_id == 0x1A0):
                 valid = (f.data[1] & 0x40) != 0 and (f.data[1] & 0x03) == 0
-                self.assertEqual(valid, f.data[1] in (0x40, 0x48, 0x50),
+                self.assertEqual(valid, f.data[1] in (0x40, 0x48, 0x50, 0xC0),
                                  f"{name}: unhandled 0x1A0 state {f.data[1]:#04x}")
+                if f.data[1] == 0xC0:
+                    self.assertLessEqual((f.data[2] | f.data[3] << 8) >> 1, 0,
+                                         f"{name}: 0xC0 with a speed")
 
     def test_valid_speed_is_in_range(self):
         for name, frames in self.frames.items():

@@ -160,6 +160,7 @@ Byte 1 of frame 0x1A0 is a **bit field**, not a single value. Measured states:
 | 0x50 | valid, a pressure-switch status set (bit 4, dbc) | **valid** |
 | 0x43 | post-ignition init ramp | discard |
 | 0x42 | same thing, only 2 frames | discard |
+| 0xC0 / 0xC5 | VCDS in the brake unit (03) with the engine off, alternating; then 0x43, 0x42 as the unit restarts (`67_stagez4_z1`, 12/12/2026) | 0xC0 accepted (its word reads a standstill; a decision), 0xC5 discarded |
 
 The correct rule:
 

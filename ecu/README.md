@@ -86,7 +86,11 @@ opens the throttle until 780 rpm holds again — on more air, with the fuel
 following at λ = 1. **Read on VCDS 003 at the warm stop**: the advance
 lower by about steps × 0.75°, the air mass higher; 055's idle learning
 higher. Neither moving means the other table, or none of them, runs the
-idle.
+idle. **Read 12/12 at 4 steps** (`67`; `docs/engine-health/idle-log.md`):
+the advance 3.5 → 0.4°, as reckoned; the air only 2–4 % higher (3.07 →
+3.18 g/s, 055's learnt air −1.04 → −0.98 g/s), b7 unmoved — at 4°
+before top dead centre three degrees cost few per cent of a charge's
+work, so the charge grows by little (*reasoned*).
 
 **What else it touches**: rows are interpolated, so above the last row
 lowered the change fades out towards the next row (`0x0B87B`: 1,000 to

@@ -3173,3 +3173,77 @@ S26).
 The morning's high grade repeated on a second drive: both 3's swell,
 nothing changed on the car since Step 2, whose three drives of 10/12
 read normally (`open.md` S1, *The rough start of a warm stop*).
+
+## 11 December 2026 evening and night — `ecu1`, the ECU's calibration read with each cable
+
+- **Tests:** the ECU's calibration read over OBD with NefMoto's
+  ECUFlasher (`ecu/README.md`), nothing written: outside with the blue
+  CH340 cable, equal to the original; then in the garage on the charger
+  with the black FTDI cable (22:23–22:35), equal, and twice more with
+  the blue one (USB selective suspend then turned off), all four equal
+  outside the windows the held read does not return; **OBD 13 on the
+  bare socket**, 1.413 kΩ to 4 with the ignition off, 2.3 mV on.
+- **Changes after:**
+  - *measured:* nothing on the car changed; the black cable bridged 13–16
+    for good for the write (`ecu/README.md`, *The bridge*).
+
+The tuner's original and the ECU agree byte for byte, so Stage Z could
+be built on the original image. How the read was done and what it
+cannot read is `ecu/README.md`; the session as planned, `git show
+a87e557:docs/engine-health/plan.md`, *`ecu0`, `ecu1` and `ecu2`*.
+
+## 12 December 2026 night — `ecu2`: the original written back, then Stage Z at 4 steps; its captured drive
+
+- **Repairs:** **the tuner's original written back over OBD**
+  (00:25–00:41, the bridged cable, slow init) and read back equal;
+  **Stage Z at 4 steps written** (01:06–01:23) and read back equal — the
+  idle's spark tables 0x0B87B and 0x0B850 four steps of 0.75° later up
+  to 1,000 and 1,200 rpm, the target 780 kept, the checksum kept; every
+  adaptation reset with it (032 −3.9 / +7.0 %, 055 −1.04 g/s read
+  before). The garage, the battery on the charger.
+- **Tests:** the probe of the write session (fast init unanswered,
+  slow init answered); the fault memory of every unit before the start
+  (17 and 19 01314 sporadic — the ECU silent on the bus while written;
+  46 three sporadic; the owner cleared them); **`67`, the captured drive
+  by the protocol** (01:53–02:56, VCDS 014 001 003 throughout): a cold
+  drive with no pulls to oil 90 °C (02:20), four pulls, **a 26.5-minute
+  warm stop** (02:22–02:48), the drive home; 032 055 at 02:49; **`68`**,
+  a warm idle in the garage ten minutes after (03:06–03:15), VCDS 055
+  032 003 with three blips for 055, then 014 003; the fault memory
+  empty at every read.
+- **Changes after:**
+  - *measured:* **the prediction** (`changecheck.py check 67 --record
+    "ecu2 Stage Z 4 steps"`): **`advance-` met** — 0.4° at the stop
+    against 3.5 on `66`; **`air+ throttle+ inj+ fuel_lh+` not shown** —
+    3.18 g/s, 2.70°, 37.3, 1.14 l/h, each 2–5 % above `66` and inside
+    the range; `rpm=` met; **`weak3- misf014- swell_share- grade-` not
+    shown**, all inside the range — but 3 on its floor for the whole
+    stop, 3.0 weak strokes per 1000, **no swell** (the first long stop
+    without one), 014 0.54 a minute with eight of fourteen rises on 4;
+    the grade 54. **After the stop the swell back**: −14.8 % at the end
+    of the drive home, and on `68` −11 to −16 % from its first minute at
+    3.2–3.5 g/s and 31 % load. 055's learnt air −0.65 → −0.98 g/s on
+    `68`'s first three minutes, near the −1.04 before the flash; 032
+    −1.6 / +4.7 at the end of `67`, −2.3 / +4.7 on `68`; b7 21.2 and
+    014's load 27.6 %, as before; the crank to the first firing 1,120 ms
+    (672 on `66`); 3 less 2 at a light pedal −31.9 %, below every
+    capture for the second drive running; the lamp only before the
+    start.
+  - *felt* (*owner*): at the warm stop "not quite calm, a little jerky"
+    at the start, **"calm" from about 02:40**, "but such idles we had
+    before; really I think the values did not change"; on `68` the air
+    3.4 and the load over 30 %, then 2.98, then up again — "values we
+    have seen before".
+  - *not known:* whether the calm stop was Stage Z's, the gentle drive's
+    or chance's.
+
+**Why the air hardly moved** (*reasoned*): at the idle's 4° before top
+dead centre the spark is already far after its best, and three degrees
+later cost the charge only a few per cent of its work — the governor
+opened the throttle by that much, 055 learnt it, and the fuel followed.
+"About a fifth more air" in `roi-plan.md` had no figure behind it. The
+charge that thins 3's weak strokes (b7 above 25, the A/C's) is a fifth
+and more above the idle's, so Stage Z at 4 steps has not reached it,
+and 8 steps (the spark after top dead centre) would roughly double a
+few per cent. Read in `open.md` *Where it stands*, S1 (*On Stage Z,
+four pulls and a calm stop*), S3 and `plan.md`, *After a change*.

@@ -203,6 +203,11 @@ LOGS = {
     # unplugged, so every adaptation fresh), with first2's groups 014 003
     # 004; after the warm stop a restart, a calm drive and a short stop
     "66": ("step2-",),
+    # ecu2's captured drive, the first on Stage Z at 4 steps (the flash
+    # reset every adaptation); 68, the warm idle in the garage after it,
+    # 055 relearnt with blips, not a reading of the change
+    "67": ("stagez4-014-001-003", "stagez4-end"),
+    "68": ("stagez4-garage-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19

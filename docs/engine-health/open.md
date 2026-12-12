@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 11 December 2026
+## Where it stands — 12 December 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -81,7 +81,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   idle since 24/9, swelling over minutes to −20 to −28 % and falling
   back in under a minute; most weak strokes and **86 % of 014's
   standing rises are 3's** (the last 30 days to 10/12; 4 9 %, 1 3 %,
-  2 1 %; `changecheck.py share014`; `66` none, the reset's); level once for 32 minutes (`58`)
+  2 1 %; `changecheck.py share014`; `66` none, the reset's); **85 %
+  to 12/12** (4 10 %, 1 4 %, 2 1 %; `67` 29 %, four of its fourteen);
+  level once for 32 minutes (`58`)
   and for minutes at a time since (5/12, `65`). **The common part**:
   2.6–3.2 rpm rms on all four at every warm idle since 24/9, moved only
   by a load, the provider's gas and temperature, by no repair.
@@ -110,7 +112,10 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   cleaners, the oil, the hydrogen clean, the canister and N80, the
   gasket, the earth points, the probes and their sockets, the meter's
   plug, the belt, the pump, the alternator, the throttle body's plug;
-  the original map since 3/11.
+  the original map 3/11–12/12. **Stage Z at 4 steps since 12/12**
+  (*Last done*): the idle's spark 3° later, **its air up only 2–4 %**,
+  not the fifth reckoned — b7 and 014's load unmoved, so the larger
+  charge it was to test has not been made.
 - **The air mass meter reads in two states** (H23): eight of seventeen
   drives on the original map read 13–17 % less air at full throttle
   while the car pulls the same: the reading low, not the air; **only
@@ -199,7 +204,43 @@ idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`, 11/12 morning): **two short drives on
+**Last done** (`idle-log.md`, 11–12/12): **`ecu1`** (11/12 night)
+the ECU's calibration read with both cables, equal to the original;
+**`ecu2`** (12/12 just after midnight, in the garage on the charger)
+**the original written back over OBD and read back equal, then Stage Z
+at 4 steps** (the idle's spark tables 0x0B87B and 0x0B850 three
+degrees later), every adaptation reset. **Its captured drive (`67`)
+by the protocol, its prediction read** (`plan.md`, *After a change*):
+**the advance met** (003 at the warm stop 0.4° against 3.5 on `66`,
+3.3 over 25 captures); **the air, the throttle, the injection and the
+fuel not shown** — 3.18 g/s against 3.07 on `66` and 3.06–3.20 on
+December's six, the throttle 2.70°, the fuel 1.14 l/h, each 2–5 % up
+and inside the range; 055's learnt air relearnt to −0.98 g/s against
+−1.04 before the flash (`68`): **the governor needed 2–4 % more air
+for 3° of spark, not the fifth `roi-plan.md` had reckoned** (no
+figure behind it; at 4° before top dead centre the idle is far from
+the spark's best and three degrees cost a few per cent); **b7 21.2,
+014's load 27.6 %, as before** — the charge did not grow. The cover's
+four: inside the range, not shown — but **the stop the calmest of
+3's on record**: 3 on its floor (−6 to −11 %) for all 26.5 minutes,
+its weak strokes 3.0 per 1000 (second lowest of 39), **its first
+swell never**; 014 0.54 a minute, **only four of its fourteen rises
+on 3** (4 eight); 4 down to −11 to −12 % for a minute twice (6–7 and
+13–14). **After it the swell came back** with nothing changed: the
+74-s stop at the end of the gentle drive home −14.8 %, 18 weak per
+1000, and **`68`** (the garage, about ten minutes after, 055 relearnt
+with three blips) **−11 to −16 % from its first minute**, the blips
+moving nothing and **at 3.2–3.5 g/s, more air than the calm stop's**.
+One drive, four pulls before the stop: whether Stage Z, the gentle
+drive or chance gave it is not told (S1, *After the pulls and after a
+calm drive*). 032 −1.6 / +4.7 at the end, −2.3 / +4.7 in the garage;
+the crank to the first firing 1,120 ms (672 on `66`; watched — Stage Z
+lowers the cranking rows too); 3 less 2 at a light pedal −31.9 %,
+below every capture for the second drive running (watched); **the
+air mass meter high** at the one pull read (525 mg a stroke at 3,000–
+4,500 rpm, H23); the fault memory empty, the lamp only before the start.
+
+**Before it** (`idle-log.md`, 11/12 morning): **two short drives on
 the MFD**; the first — about ten minutes gently, oil 70 °C at its end, then about 15
 minutes of idle, the oil reaching 85 °C during it: 0x606 **110 / 9.0 a
 minute / −19.5 %, cylinder 3** as it closed, all of it the stop's
@@ -294,20 +335,15 @@ stem), not one that is fixed (a burnt seat face, worn rings, a weep,
 oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
-**Next** (`plan.md`; *the owner*: only confirmed steps): `first3`
+**Next** (`plan.md`; *the owner*: only confirmed steps): **nothing
+dated since `ecu2`** — the next step is the owner's to choose (12/12);
+`first3`
 (014 003 020, a captured drive) later, no date — 020 in the low state
 still not logged; **`calm1`** (11/12, *the owner*), later, no date — a
 gentle drive under 3,000 rpm with no pulls and a 25-minute warm stop,
 VCDS 014 001 003 and the capture: whether a stop swells without pulls
-before it (S1, *After the pulls and after a calm drive*); **`ecu0`**
-done 11/12 (ECUFlasher installed, both cables listed); **`ecu1`** done 11/12 —
-the calibration read with both cables, equal to the original, OBD 13
-safe to bridge;
-**`ecu2`** next, in the garage with the battery on the charger and
-one cable bridged 13–16 for good — the original written back as a
-test, then **Stage Z** (`roi-plan.md`: the idle's
-spark later, the charge larger — a cover, not a repair) and a captured
-drive by the protocol; **Step 4, the
+before it (S1, *After the pulls and after a calm drive*); both now on
+Stage Z's map; **Step 4, the
 meter's plug measured from behind**, no date, **before Step 3, repair
 A — the cleaner soaked in 3's and 4's chambers and inlet ports through
 the plug holes, the upper intake off, with a BG EPR oil flush, in the
@@ -680,6 +716,21 @@ short drives before read 55–88. Repeated on a second drive, so no
 longer one drive's chance — **but nothing measured predicts the time
 in swells** (*From the beginning*), and a display drive does not split
 3's part from the common one; `first3`'s capture would.
+
+**On Stage Z, four pulls and a calm stop** (`67`, 12/12; *measured*,
+`cylscan.py --minutes`): a cold drive under 3,800 rpm to oil 90 °C,
+**four pulls** (40 s above 4,000 rpm in the 15 minutes before against
+`66`'s 277), then **26.5 minutes with 3 on its floor throughout** —
+−9 to −11 % for the first twelve minutes, −5 to −8 % after, its weak
+strokes 0–4 a minute and none from the twelfth; **no swell, the first
+long stop on record without one** (the first swell had come 0–17
+minutes in). After it a gentle drive home under 3,200 rpm and **3 in a
+swell at once** (−14.8 % at the 74-s stop at its end), and `68` in the
+garage the same (−11 to −16 %, a minute after the start, before 055's
+blips). So the calm was the stop's, not the evening's; with few
+pulls before it, as `66`'s second stop after a calm drive — **for**
+"after high revs a stop starts rough", one drive, and Stage Z
+changed beside it (its air 2–4 % only).
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,
 `step2`; *the owner's question*: why is the idle after a calm drive
@@ -1073,9 +1124,9 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   misfires, with 4's beside them until the leads of 10–21/10, and 1 and
   2 next to never.** Against chance (the same pick 5 s before and after
   each rise) 3's lead is 83 % against 50 %, not 80 against 25; the names
-  stand. **The last 30 days pooled, to 10/12 (`49`–`65`; `66` none,
-  the reset's): 3 86 %, 4 9 %, 1 3 %, 2 1 %** (`changecheck.py
-  share014`).
+  stand. **The last 30 days pooled, to 12/12 (`51`–`67`; `66` none,
+  the reset's): 3 85 %, 4 10 %, 1 4 %, 2 1 %** (`changecheck.py
+  share014`); 10/12's figure was 86 / 9 / 3 / 1.
 
   | captures | rises | 1 | 3 | 4 | 2 |
   |---|---|---|---|---|---|
@@ -1085,6 +1136,8 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   | `63`–`64` (8/12, after the belt), cold idles included | 310 | 8 | **291 (94 %)** | 7 | 4 |
   | `65` (8/12 late evening, `first1`), the cold idle with none | 87 | 6 | **79 (91 %)** | 2 | 0 |
   | `66` (10/12, `step2`), every adaptation reset | 0 | — | — | — | — |
+  | `67` (12/12, the first on Stage Z, every adaptation reset), the warm stop | 14 | 2 | 4 (29 %) | **8** | 0 |
+  | `68` (12/12, the garage after it, 014 for 2.6 minutes) | 1 | 0 | 1 | 0 | 0 |
 
   Exceptions, each one stop: `46` after the clean and its cut on 4 (4
   led); **`58`'s level floor — ten single misfires in 34 minutes, none
@@ -1092,7 +1145,9 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   and floor, not a floor of its own**; `60`'s house stop after a key-off
   (24 of 38 on 4, the bus 4 −9 %, 3 −11 %) and `61`'s cold idle (12 of
   16 on 4) — 4 ahead at short or cold stops, watched; `62`'s cold idle
-  24 of 26 on 3.
+  24 of 26 on 3; **`67`'s calm warm stop on Stage Z, 14 rises, 8 on 4**
+  (the weak strokes 1 40 %, 3 29 %, 4 28 %) — a stop with 3 never in
+  a swell counts others', as `58`'s did.
 - **How deep a stroke is counted**: at 20–28 % load a stroke 20 rpm and
   more under its median about two times in three, 11–14 rpm one in seven;
   at 31–36 % load one in three at best.
