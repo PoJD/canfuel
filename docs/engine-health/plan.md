@@ -310,6 +310,42 @@ about 4 % away, 8 earlier about 9 %.
   only a large effect; **the MFD's drives between flashes** (DrvMisf,
   DrvWeak) give each point several more.
 
+**What is not noise** (12/12, `changecheck.noise()` over the captures
+with nothing changed between them, against the means of `55`–`66`
+less the short ones, eight captures; a move is 2 noises, the rule
+`check` reads by):
+
+| figure | before | one capture moves at | two captures at |
+|---|---|---|---|
+| 3's floor (`floor_d3`) | −6.9 % | ±1.8 | ±1.3 |
+| 3 over the stop (`d3`) | −10.8 % | ±6.9 | ±5.1 |
+| 3's weak strokes /1000 | 12.5 | ±10.3 | ±7.7 |
+| time in swells | 21 % | ±66 | ±49 |
+| 014 /min | 4.0 | ±6.9 | ±5.2 |
+| grade | 53 | ±28 | ±21 |
+| common | 2.86 | ±0.45 | ±0.33 |
+| air (003) | 3.09 g/s | ±0.31 | ±0.24 |
+
+**What a dilution would give** (*reasoned*): a fixed residual weighs in
+inverse proportion to the charge, so 14 % more charge takes 3's deficit
+from −10.8 to about −9.5; the load's own figures say +0.4 (`53`'s A/C)
+to +2 (*Off idle*, A) for that much charge — **one to two points**.
+That is under every figure's single-capture threshold except the
+floor's, and at its edge there. The air (+0.4 g/s at 8 later) and the
+advance show on one capture; 3 does not.
+
+**So the series is read as one curve, not step by step**: 3's floor at
+each point (`67` and `ecu2b` at 4 later, one capture or two at the
+others, the eight before as the original's), a straight line through
+them against the steps. With one capture at 8 later, 4 and 8 earlier,
+two at 4 later and eight at none, the slope's error is about 0.09
+points a degree; a dilution's slope, some 0.2 a degree, then stands at
+about two errors — readable, barely; a second capture at each end
+brings it to three. The swells, the weak strokes and 014 count only
+pooled with the display's drives (`displaylog.py compare` per image),
+never on one capture. **`67`'s floor was −7.6 %**, inside the noise
+and not the better side.
+
 **Safety past top dead centre** (*reasoned*): the fuel still burns in
 the cylinder, late — the exhaust a few tens of kelvin warmer at an
 idle's small flow; ECUs run 5–15° after top dead centre on purpose to
