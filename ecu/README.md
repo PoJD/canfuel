@@ -102,8 +102,8 @@ of the 4 steps and 3,000 rpm 3.1; ending it at 1,500 would mean moving
 the table's last rpm point, which shifts the original's own spark above
 1,000 rpm by up to 3 steps — the images are kept as built (decision). If either table is the cold start's
 catalyst heating instead, a cold start also runs a little later (warmer
-exhaust, the catalyst lit sooner). The 8-step image is only for a 4-step
-result that moves 003 too little.
+exhaust, the catalyst lit sooner). The 8-step image of 11/12 (every
+row) is superseded by the idle-only one of the series below.
 
 ## The opposite direction — `stagez --advance`
 
