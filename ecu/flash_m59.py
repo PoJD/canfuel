@@ -11,7 +11,7 @@ tool's own words are only reported.
     python flash_m59.py check
     python flash_m59.py read  --orig ORIG.bin --out DIR [--expect IMAGE.bin]
     python flash_m59.py probe --out DIR
-    python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR [--steps N]
+    python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR [--steps N] [--advance]
 
 "Switch ON/OFF": the bridge's switch, or with the owner's two cables
 (ecu/README.md, *The bridge*) the bridged cable in the socket / the plain one.
@@ -25,7 +25,8 @@ tool's own words are only reported.
           session (pin 43 reached through OBD 13). Nothing written.
 `write` : switch ON before the ignition, ignition on, engine off.
           `ecuflash kwp write full --layout 29F200`. Only the original image
-          or a Stage Z image that passes `m59img.py verify` (NefMoto's own
+          or a Stage Z image (lowered, or raised with --advance) that passes
+          `m59img.py verify` (NefMoto's own
           preparation included) is written; anything else is refused before
           the cable is opened.
 """
@@ -129,6 +130,8 @@ def main(argv=None):
     s.add_argument("--orig", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--steps", type=int, default=4)
+    s.add_argument("--advance", action="store_true",
+                   help="the image raises the cells by --steps")
     s.add_argument("--usb", help="ecuflash --usb index")
     s.add_argument("--slow", action="store_true", help=SLOW_HELP)
     s.add_argument("--yes", action="store_true",
@@ -189,11 +192,12 @@ def main(argv=None):
             if m59img.nefmoto_prepare(img) != img:
                 sys.exit("REFUSED: NefMoto would change the original")
         else:
-            bad = m59img.verify(orig, img, a.steps)
+            way = "raised" if a.advance else "lowered"
+            bad = m59img.verify(orig, img, -a.steps if a.advance else a.steps)
             if bad:
-                sys.exit("REFUSED, not a Stage Z image at "
-                         f"{a.steps} steps: " + "; ".join(bad))
-            what = f"Stage Z, {a.steps} steps"
+                sys.exit("REFUSED, not a Stage Z image "
+                         f"{way} {a.steps} steps: " + "; ".join(bad))
+            what = f"Stage Z, {way} {a.steps} steps"
         print(f"image   {a.image}\nsha256  {sha}\nwhat    {what}\n"
               "NefMoto sends it unchanged (checked)")
         if not a.yes and not ask(

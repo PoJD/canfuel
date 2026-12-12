@@ -85,6 +85,44 @@ class StageZ(unittest.TestCase):
             self.assertLessEqual(rows[4][j], rows[3][j])
             self.assertLessEqual(rows[5][j], rows[4][j])
 
+    def test_advance_raises_the_same_cells_and_keeps_every_sum(self):
+        img, changes = m59img.stagez(self.orig, -4)
+        self.assertEqual(len(changes), 6 * 4 + 4 * 4)
+        self.assertTrue(all(new - old == 4 for _, old, new in changes))
+        _, _, _, rows = m59img.table(img, 0x0B87B)
+        self.assertEqual(rows[3], [43] * 4)        # 760 rpm: 39 -> 43
+        self.assertEqual(rows[6], [21, 35, 34, 33])  # 9640 rpm untouched
+        _, _, _, rows = m59img.table(img, 0x0B850)
+        self.assertEqual(rows[3], [43] * 4)        # 1200 rpm: 39 -> 43
+        self.assertEqual(rows[4], [43, 45, 46, 47])  # 2400 rpm untouched
+        lo, hi = m59img.BALANCE
+        # the raise is taken out of the 0xFF block exactly, not 65536 less it
+        self.assertEqual(sum(0xFF - b for b in img[lo:hi]), 40 * 4)
+        self.assertEqual(m59img.byte_sum(img) & 0xFFFF,
+                         m59img.byte_sum(self.orig) & 0xFFFF)
+        self.assertEqual(m59img.verify(self.orig, img, -4), [])
+        self.assertTrue(m59img.verify(self.orig, img, 4))
+
+    def test_advance_keeps_less_spark_above_the_target(self):
+        # an overshoot still meets less spark than the target row
+        img, _ = m59img.stagez(self.orig, -4)
+        _, _, _, rows = m59img.table(img, 0x0B87B)
+        for j in range(4):
+            self.assertLessEqual(rows[4][j], rows[3][j])
+
+    def test_cli_writes_a_verified_advance_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "orig.bin")
+            out = os.path.join(d, "a.bin")
+            with open(src, "wb") as f:
+                f.write(self.orig)
+            with mock.patch("sys.stdout"):
+                self.assertEqual(
+                    m59img.main(["stagez", src, out, "--advance"]), 0)
+                self.assertEqual(
+                    m59img.main(["verify", src, out, "--advance"]), 0)
+                self.assertEqual(m59img.main(["verify", src, out]), 1)
+
     def test_refuses_anything_but_the_original(self):
         other = bytearray(self.orig)
         other[0x100] ^= 1
@@ -92,6 +130,8 @@ class StageZ(unittest.TestCase):
             m59img.stagez(bytes(other), 4)
         with self.assertRaises(ValueError):
             m59img.stagez(self.orig, 0)
+        with self.assertRaises(ValueError):
+            m59img.stagez(self.orig, -11)
 
     def test_verify_catches_a_stray_byte_and_a_wrong_step(self):
         img, _ = m59img.stagez(self.orig, 4)

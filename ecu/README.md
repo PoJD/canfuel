@@ -105,6 +105,34 @@ catalyst heating instead, a cold start also runs a little later (warmer
 exhaust, the catalyst lit sooner). The 8-step image is only for a 4-step
 result that moves 003 too little.
 
+## The opposite direction — `stagez --advance`
+
+**Asked by the owner** (12/12, after `67`): the same 40 cells **raised**
+by `--steps` instead, the idle's base spark earlier — 4 steps: 4.25° →
+7.25° BTDC. `m59img.py stagez ORIG OUT --steps 4 --advance` and `verify
+... --steps 4 --advance`; `flash_m59.py write ... --steps 4 --advance`
+refuses a lowered image and the other way round. **The sum**: the cells
+add 160, so the `0xFF` block gives exactly 160 back (one byte, `0x0BD00`
+`0xFF` → `0x5F`) rather than 65,536 less a removal. **The shape**: the
+rows above the target still carry less spark than the target row (the
+1,000-rpm row's cells 28/40/39/38 against 43), so an overshoot still
+meets less spark; the twin's 1,200-rpm row meets its 2,400-rpm row's
+first cell, 43, so that column is flat between them.
+
+**Why it is safe to drive** (*reasoned*; no datasheet settles it): the
+change fades out above the last row raised exactly as Stage Z's did, so
+between 1,000 and 3,000 rpm a closed throttle gets about 3–4 steps
+more. In the twin, between 1,200 and 2,400 rpm, its fourth column (load
+234) gets up to 3 steps more; whether that column runs at a wide-open
+throttle is not known, but at a full-throttle pull 003 read 15.0° at
+2,040 rpm and 15.8° at 2,480 (`67`), where this table holds 10.25° at
+most — the spark at full load is not this table's, so it is read as
+the closed-throttle spark it looks like (decision). The knock control (022/023,
+`docs/engine-health/vcds.md`) stays the backstop, and the drive's pulls
+are where it would show. **What it touches besides the idle** is the
+mirror of Stage Z's: coasting on the fuel cut a little earlier spark,
+the cold start's cranking rows earlier.
+
 ## The procedure
 
 **Where pin 43 is**: a pin of the ECU's **harness connector**, not a point
@@ -257,8 +285,9 @@ battery charged, lights, blower, seat heaters and radio off.
    full --layout 29F200 -f`, and reports the tool's verdict. Then ignition
    OFF, a minute, **switch OFF**, ignition ON, step 3 again: equal. This
    proves the whole path on a file known to run the car.
-6. **Write Stage Z** the same way (`write stagez-4.bin ... --steps 4`),
-   then `read --expect stagez-4.bin`: equal. **Switch OFF before the
+6. **Write Stage Z** the same way (`write stagez-4.bin ... --steps 4`;
+   the advance image: `write advance-4.bin ... --steps 4 --advance`),
+   then `read --expect` the same file: equal. **Switch OFF before the
    engine is started.** Start; idle; VCDS fault memory.
 7. **The drive** by `plan.md`'s protocol (*The protocol after every
    change*), captured, with 003 at the warm stop.

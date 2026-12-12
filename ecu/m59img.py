@@ -11,8 +11,8 @@ ecu/README.md for what everything means and why.
     python m59img.py compare A B          the bytes that differ
     python m59img.py calcheck CAL FULL    a calibration read (0x0000-0xBFFF)
                                           against a whole image
-    python m59img.py stagez ORIG OUT [--steps N]
-    python m59img.py verify ORIG FILE [--steps N]
+    python m59img.py stagez ORIG OUT [--steps N] [--advance]
+    python m59img.py verify ORIG FILE [--steps N] [--advance]
     python m59img.py unpack B64 OUT --sha SHA256   an artifact's base64 file
                                           to an image, its SHA-256 checked
 
@@ -188,13 +188,14 @@ def walk(img, lo=0x8000, hi=0x10000):
 def stagez(orig, steps):
     """The idle's ignition lowered by `steps`, the byte sum kept.
 
-    Returns (image, list of (addr, old, new)). Refuses anything but the
-    original image.
+    A negative `steps` raises it instead (the advance image, ecu/README.md,
+    *The opposite direction*). Returns (image, list of (addr, old, new)).
+    Refuses anything but the original image.
     """
     if hashlib.sha256(orig).hexdigest() != ORIGINAL_SHA256:
         raise ValueError("not the original image (SHA-256 differs)")
-    if not 1 <= steps <= 10:
-        raise ValueError("steps must be 1..10 (0.75 degrees each)")
+    if not 1 <= abs(steps) <= 10:
+        raise ValueError("steps must be 1..10 either way (0.75 degrees each)")
     img = bytearray(orig)
     changes = []
     for ax, data, nr, nc, top in IGN_TABLES:
@@ -206,14 +207,15 @@ def stagez(orig, steps):
                 continue
             for j in range(nc):
                 a = start + i * nc + j
-                new = max(0, img[a] - steps)
+                new = min(0xFF, max(0, img[a] - steps))
                 if new != img[a]:
                     changes.append((a, img[a], new))
                     img[a] = new
     removed = sum(old - new for _, old, new in changes)
-    # Keep the 16-bit sum: take 65536 - removed out of the 0xFF block, as
-    # the 2018 remap did (it took 65536 + its own change out of it).
-    take = 0x10000 - (removed & 0xFFFF)
+    # Keep the 16-bit sum by writing the 0xFF block lower, as the 2018
+    # remap did (it took 65536 + its own change out of it): lowered cells
+    # take 65536 - removed out of it, raised cells exactly what they added.
+    take = (-removed) & 0xFFFF
     lo, hi = BALANCE
     if any(b != 0xFF for b in img[lo:hi]):
         raise ValueError("the balance block is not erased flash")
@@ -260,7 +262,8 @@ def verify(orig, img, steps):
     ref, _ = stagez(orig, steps)
     if img != ref:
         diff = [a for a in range(SIZE) if img[a] != ref[a]]
-        bad.append(f"{len(diff)} bytes differ from Stage Z at {steps} steps")
+        bad.append(f"{len(diff)} bytes differ from Stage Z at {steps} steps"
+                   f" (negative: raised)")
     allowed = set()
     for ax, data, nr, nc, top in IGN_TABLES:
         allowed.update(range(data, data + nr * nc))
@@ -311,6 +314,8 @@ def main(argv=None):
         s.add_argument("orig")
         s.add_argument("out" if name == "stagez" else "file")
         s.add_argument("--steps", type=int, default=4)
+        s.add_argument("--advance", action="store_true",
+                       help="raise the cells by --steps instead")
     a = ap.parse_args(argv)
 
     if a.cmd == "unpack":
@@ -395,14 +400,16 @@ def main(argv=None):
         return 0 if not diff and len(cal) == CAL_END else 1
     if a.cmd == "stagez":
         orig = load(a.orig)
-        img, changes = stagez(orig, a.steps)
-        bad = verify(orig, img, a.steps)
+        steps = -a.steps if a.advance else a.steps
+        img, changes = stagez(orig, steps)
+        bad = verify(orig, img, steps)
         if bad:
             print("REFUSED:", "; ".join(bad))
             return 1
         with open(a.out, "wb") as f:
             f.write(img)
-        print(f"{len(changes)} cells lowered by {a.steps} steps "
+        print(f"{len(changes)} cells "
+              f"{'raised' if a.advance else 'lowered'} by {a.steps} steps "
               f"({a.steps * DEG_PER_STEP:.2f} degrees)")
         for o, *_ in IGN_TABLES:
             print_table(img, o, show_deg=True)
@@ -410,7 +417,7 @@ def main(argv=None):
         return 0
     if a.cmd == "verify":
         orig, img = load(a.orig), load(a.file)
-        bad = verify(orig, img, a.steps)
+        bad = verify(orig, img, -a.steps if a.advance else a.steps)
         print("OK" if not bad else "FAILED: " + "; ".join(bad))
         return 0 if not bad else 1
     return 2

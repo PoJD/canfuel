@@ -119,6 +119,9 @@ class Flash(unittest.TestCase):
         with self.assertRaises(SystemExit):   # 4 steps is not 8 steps
             self.flash("write", self.z4f, "--orig", self.origf, "--out",
                        out, "--steps", "8", "--yes")
+        with self.assertRaises(SystemExit):   # lowered is not raised
+            self.flash("write", self.z4f, "--orig", self.origf, "--out",
+                       out, "--advance", "--yes")
         self.assertEqual(self.called(), [])
 
     def test_write_asks_first(self):

@@ -19,6 +19,28 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
+## Next — `ecu2b`, Stage Z's second captured drive
+
+Nothing changed: the laptop session by *The protocol after every
+change*, the MFD out, VCDS 014 001 003, the USBtin left in the car.
+
+## Then — `ecu3`, the advance image (4 steps earlier)
+
+After `ecu2b` is read. In the garage on the charger, the engine cold,
+the laptop with `advance-4.bin` and `stagez-4.bin` unpacked and
+verified (`ecu/README.md`, *Before the day*):
+1. VCDS: the fault memory, then 032 and 055 for 20 s.
+2. Switch OFF: `flash_m59.py read --orig original.bin --out DIR
+   --expect stagez-4.bin` — equal.
+3. Switch ON, then ignition ON: `flash_m59.py write advance-4.bin
+   --orig original.bin --out DIR --steps 4 --advance`; ignition OFF a
+   minute, **switch OFF**, ignition ON, `read ... --expect
+   advance-4.bin` — equal.
+4. Start; idle; the fault memory.
+5. The captured drive by *The protocol after every change*.
+
+The way back is Stage Z 4 or the original, written the same way.
+
 ## Later, no date — `first3`
 
 A captured drive with nothing changed, VCDS 014 003 020, a few
@@ -229,6 +251,26 @@ nothing is predicted.**
   settled** (`refuted.md` C35).
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
+
+## `ecu2b` and `ecu3` — why, and how they are read
+
+**The owner's decision** (12/12, after `67`): one more captured drive
+on Stage Z 4 with nothing changed, then the opposite direction, the
+idle's base spark 4 steps earlier (`ecu/README.md`, *The opposite
+direction*).
+
+**`ecu2b`**: `67`'s stop was the calmest of 3's on record, but one
+drive, and `68` ten minutes later swelled from its first minute; a
+figure that leaves its range counts only when a second drive repeats
+it (*After a change*). Read with `67`'s `--expect`, recorded as Stage
+Z's second drive.
+
+**`ecu3`**: Stage Z moved the charge by only 2–4 % (`idle-log.md`,
+12/12), so the charge is barely the lever; the spark is. If 3's deficit
+is a slow or late burn, earlier spark helps 3 more than the others; if
+it is a charge 3 does not get, 3 keeps the same share of the others'
+work whatever the spark. Its prediction goes into *After a change*
+before the flash.
 
 ## `calm1` — why, and how it is read
 
