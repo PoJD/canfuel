@@ -1,0 +1,8 @@
+2026-12-12 01:58:42  unit 46, fault memory  (read by vcds_log.py)
+3 závad nalezeno.
+01483 - ridici obvod pro dalkove zamykani zadniho vika 
+            25-10 - nedefinovany stav spinace - Sporadická
+00928 - zamykaci jednotka centralniho zamykani: strana ridice (F220) 
+            27-10 - neverohodny signal - Sporadická
+00912 - spinac spousteni okna vpredu vlevo (E40) 
+            27-10 - neverohodny signal - Sporadická

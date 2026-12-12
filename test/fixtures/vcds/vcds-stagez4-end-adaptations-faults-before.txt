@@ -1,0 +1,4 @@
+2026-12-12 02:49:08  unit 01, fault memory before (read by vcds_log.py)
+V paměti závad řídící jednotky nejsou uloženy žádné chyby.
+  nebo paměť závad není podporována jednotkou
+  nebo nastala chyba komunikace, nebo závadu nelze vymazat.
