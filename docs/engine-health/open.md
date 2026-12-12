@@ -337,10 +337,11 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
 **`ecu2b`, Stage Z's second captured drive** by the protocol, nothing
-changed — whether `67`'s calm stop repeats; **then `ecu3`, the idle's
-base spark 4 steps earlier** (`ecu/README.md`, *The opposite
-direction*) and its captured drive — whether 3's deficit answers the
-spark (a burn) or keeps its share (a charge); `first3`
+changed — whether `67`'s calm stop repeats; **then the spark series,
+two steps each way** (idle rows only): `ecu3` 8 steps later (−1.75°),
+`ecu4` 4 earlier (+7.25°), `ecu5` 8 earlier (+10.25°), each with its
+captured drive and days on the MFD — whether 3 follows the spark (a
+burn, or the edge of stability) or the charge (a dilution) or neither; `first3`
 (014 003 020, a captured drive) later, no date — 020 in the low state
 still not logged; **`calm1`** (11/12, *the owner*), later, no date — a
 gentle drive under 3,000 rpm with no pulls and a 25-minute warm stop,
@@ -531,7 +532,7 @@ the others against 39,104 control moments, VCDS from 41 logs).
   the seconds before a stroke.
 
 **Charge or burn — 3 against the spark** (12/12, at the owner's
-question before `ecu3`; scratch scripts over every capture and log, not
+question before the spark series; scratch scripts over every capture and log, not
 kept as tools). Whether 3's weakness follows a late spark (a slow burn
 that earlier spark would help) or the size of the charge:
 - **014 does not come at less spark.** 1,308 episodes (the counter from
@@ -577,7 +578,7 @@ it*), and its weak strokes sit in the lambda controller's lean half
 there. **Both fit dilution**: a fixed amount of residual or leaked gas
 that weighs less in a larger charge (H1's seat, H13's deposit holding
 the valve off, the exhaust side), more than a burn that is merely slow.
-Not a ranking change; read on `ecu3` (`plan.md`, *After a change*).
+Not a ranking change; read on the spark series, `ecu3`–`ecu5` (`plan.md`, *After a change*).
 
 **The lambda controller's swing and the weak strokes** (1/12;
 `weakcontext.py --phase`; 23 logs of 15 captures). In the swing's lean

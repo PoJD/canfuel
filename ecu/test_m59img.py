@@ -123,6 +123,36 @@ class StageZ(unittest.TestCase):
                     m59img.main(["verify", src, out, "--advance"]), 0)
                 self.assertEqual(m59img.main(["verify", src, out]), 1)
 
+    def test_idle_only_keeps_the_cranking_rows(self):
+        for steps in (8, -4, -8):
+            img, changes = m59img.stagez(self.orig, steps, idle_only=True)
+            # 0x0B87B: 680/760/920/1000 (4 rows), 0x0B850: 680/1200 (2)
+            self.assertEqual(len(changes), 4 * 4 + 2 * 4)
+            for ax in (0x0B87B, 0x0B850):
+                _, _, _, o = m59img.table(self.orig, ax)
+                _, _, _, n = m59img.table(img, ax)
+                self.assertEqual(n[0], o[0])
+                self.assertEqual(n[1], o[1])
+            self.assertEqual(m59img.byte_sum(img) & 0xFFFF,
+                             m59img.byte_sum(self.orig) & 0xFFFF)
+            self.assertEqual(
+                m59img.verify(self.orig, img, steps, idle_only=True), [])
+            self.assertTrue(m59img.verify(self.orig, img, steps))
+
+    def test_cli_idle_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "orig.bin")
+            out = os.path.join(d, "i.bin")
+            with open(src, "wb") as f:
+                f.write(self.orig)
+            with mock.patch("sys.stdout"):
+                self.assertEqual(m59img.main(
+                    ["stagez", src, out, "--steps", "8", "--idle-only"]), 0)
+                self.assertEqual(m59img.main(
+                    ["verify", src, out, "--steps", "8", "--idle-only"]), 0)
+                self.assertEqual(m59img.main(
+                    ["verify", src, out, "--steps", "8"]), 1)
+
     def test_refuses_anything_but_the_original(self):
         other = bytearray(self.orig)
         other[0x100] ^= 1

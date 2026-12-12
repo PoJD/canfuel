@@ -11,7 +11,7 @@ tool's own words are only reported.
     python flash_m59.py check
     python flash_m59.py read  --orig ORIG.bin --out DIR [--expect IMAGE.bin]
     python flash_m59.py probe --out DIR
-    python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR [--steps N] [--advance]
+    python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR [--steps N] [--advance] [--idle-only]
 
 "Switch ON/OFF": the bridge's switch, or with the owner's two cables
 (ecu/README.md, *The bridge*) the bridged cable in the socket / the plain one.
@@ -132,6 +132,8 @@ def main(argv=None):
     s.add_argument("--steps", type=int, default=4)
     s.add_argument("--advance", action="store_true",
                    help="the image raises the cells by --steps")
+    s.add_argument("--idle-only", action="store_true",
+                   help="the image leaves the cranking rows alone")
     s.add_argument("--usb", help="ecuflash --usb index")
     s.add_argument("--slow", action="store_true", help=SLOW_HELP)
     s.add_argument("--yes", action="store_true",
@@ -193,11 +195,15 @@ def main(argv=None):
                 sys.exit("REFUSED: NefMoto would change the original")
         else:
             way = "raised" if a.advance else "lowered"
-            bad = m59img.verify(orig, img, -a.steps if a.advance else a.steps)
+            bad = m59img.verify(orig, img, -a.steps if a.advance else a.steps,
+                                a.idle_only)
             if bad:
                 sys.exit("REFUSED, not a Stage Z image "
-                         f"{way} {a.steps} steps: " + "; ".join(bad))
-            what = f"Stage Z, {way} {a.steps} steps"
+                         f"{way} {a.steps} steps"
+                         + (" (idle rows only)" if a.idle_only else "")
+                         + ": " + "; ".join(bad))
+            what = (f"Stage Z, {way} {a.steps} steps"
+                    + (", idle rows only" if a.idle_only else ""))
         print(f"image   {a.image}\nsha256  {sha}\nwhat    {what}\n"
               "NefMoto sends it unchanged (checked)")
         if not a.yes and not ask(

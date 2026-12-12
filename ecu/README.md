@@ -119,6 +119,13 @@ rows above the target still carry less spark than the target row (the
 meets less spark; the twin's 1,200-rpm row meets its 2,400-rpm row's
 first cell, 43, so that column is flat between them.
 
+**The series of 12/12 is idle rows only** (`--idle-only`, both tools):
+the cranking rows below 400 rpm (120/160 and 360) stay the original's
+— a decision, `67` having cranked 1,120 ms against 672 on `66` — so 24
+cells change, not 40. Built and in the private artifact: 8 steps
+lowered (−1.75°, after top dead centre), 4 and 8 raised (7.25° and
+10.25° BTDC); the order is `docs/engine-health/plan.md`'s.
+
 **Why it is safe to drive** (*reasoned*; no datasheet settles it): the
 change fades out above the last row raised exactly as Stage Z's did, so
 between 1,000 and 3,000 rpm a closed throttle gets about 3–4 steps
@@ -286,7 +293,8 @@ battery charged, lights, blower, seat heaters and radio off.
    OFF, a minute, **switch OFF**, ignition ON, step 3 again: equal. This
    proves the whole path on a file known to run the car.
 6. **Write Stage Z** the same way (`write stagez-4.bin ... --steps 4`;
-   the advance image: `write advance-4.bin ... --steps 4 --advance`),
+   the series' images with their flags, e.g. `write advance-4-idle.bin
+   ... --steps 4 --advance --idle-only`),
    then `read --expect` the same file: equal. **Switch OFF before the
    engine is started.** Start; idle; VCDS fault memory.
 7. **The drive** by `plan.md`'s protocol (*The protocol after every

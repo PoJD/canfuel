@@ -11,8 +11,8 @@ ecu/README.md for what everything means and why.
     python m59img.py compare A B          the bytes that differ
     python m59img.py calcheck CAL FULL    a calibration read (0x0000-0xBFFF)
                                           against a whole image
-    python m59img.py stagez ORIG OUT [--steps N] [--advance]
-    python m59img.py verify ORIG FILE [--steps N] [--advance]
+    python m59img.py stagez ORIG OUT [--steps N] [--advance] [--idle-only]
+    python m59img.py verify ORIG FILE [--steps N] [--advance] [--idle-only]
     python m59img.py unpack B64 OUT --sha SHA256   an artifact's base64 file
                                           to an image, its SHA-256 checked
 
@@ -50,6 +50,11 @@ IGN_TABLES = (
     (0x0B87B, 0x0B88A, 7, 4, 1000),
     (0x0B850, 0x0B85F, 7, 4, 1200),
 )
+#: `--idle-only`: rows below this are the cranking rows (120 and 360 rpm in
+#: 0x0B87B, 160 and 360 in 0x0B850) and are kept as the original's. A
+#: decision (12/12): `67` cranked 1,120 ms against 672 on `66`, so the
+#: series of spark steps leaves the start alone and changes the idle only.
+CRANK_RPM = 400
 IDLE_TARGET = 0x0A283              # the first of four idle-speed curves
 
 # Where the sum is rebalanced: the block the 2018 remap used for the same
@@ -185,9 +190,10 @@ def walk(img, lo=0x8000, hi=0x10000):
 
 # --------------------------------------------------------------- Stage Z
 
-def stagez(orig, steps):
+def stagez(orig, steps, idle_only=False):
     """The idle's ignition lowered by `steps`, the byte sum kept.
 
+    `idle_only` leaves the cranking rows (below `CRANK_RPM`) as they are.
     A negative `steps` raises it instead (the advance image, ecu/README.md,
     *The opposite direction*). Returns (image, list of (addr, old, new)).
     Refuses anything but the original image.
@@ -204,6 +210,8 @@ def stagez(orig, steps):
             raise ValueError(f"table at 0x{ax:05X} is not where expected")
         for i, rpm_units in enumerate(r[2]):
             if rpm_units * RPM_PER_UNIT > top:
+                continue
+            if idle_only and rpm_units * RPM_PER_UNIT < CRANK_RPM:
                 continue
             for j in range(nc):
                 a = start + i * nc + j
@@ -236,7 +244,7 @@ def ident(img):
     return bytes(img[IDENT[0]:IDENT[1]]).decode("latin-1")
 
 
-def verify(orig, img, steps):
+def verify(orig, img, steps, idle_only=False):
     """Every check a Stage Z image must pass. Returns a list of failures."""
     bad = []
     if len(img) != SIZE:
@@ -259,11 +267,12 @@ def verify(orig, img, steps):
         bad.append("a NefMoto calibration marker is set")
     if nefmoto_prepare(img) != img:
         bad.append("NefMoto's write would change the image")
-    ref, _ = stagez(orig, steps)
+    ref, _ = stagez(orig, steps, idle_only)
     if img != ref:
         diff = [a for a in range(SIZE) if img[a] != ref[a]]
         bad.append(f"{len(diff)} bytes differ from Stage Z at {steps} steps"
-                   f" (negative: raised)")
+                   f" (negative: raised)"
+                   + (", idle rows only" if idle_only else ""))
     allowed = set()
     for ax, data, nr, nc, top in IGN_TABLES:
         allowed.update(range(data, data + nr * nc))
@@ -316,6 +325,8 @@ def main(argv=None):
         s.add_argument("--steps", type=int, default=4)
         s.add_argument("--advance", action="store_true",
                        help="raise the cells by --steps instead")
+        s.add_argument("--idle-only", action="store_true",
+                       help="leave the cranking rows (under 400 rpm) alone")
     a = ap.parse_args(argv)
 
     if a.cmd == "unpack":
@@ -401,8 +412,8 @@ def main(argv=None):
     if a.cmd == "stagez":
         orig = load(a.orig)
         steps = -a.steps if a.advance else a.steps
-        img, changes = stagez(orig, steps)
-        bad = verify(orig, img, steps)
+        img, changes = stagez(orig, steps, a.idle_only)
+        bad = verify(orig, img, steps, a.idle_only)
         if bad:
             print("REFUSED:", "; ".join(bad))
             return 1
@@ -417,7 +428,8 @@ def main(argv=None):
         return 0
     if a.cmd == "verify":
         orig, img = load(a.orig), load(a.file)
-        bad = verify(orig, img, -a.steps if a.advance else a.steps)
+        bad = verify(orig, img, -a.steps if a.advance else a.steps,
+                     a.idle_only)
         print("OK" if not bad else "FAILED: " + "; ".join(bad))
         return 0 if not bad else 1
     return 2
