@@ -18,6 +18,11 @@ that ends is a complete file.
 reads the engine's fault memory instead (02), prints it and writes it to
 the file, then goes back. Clearing it stays the owner's, by hand.
 
+    python tools/vcds_log.py --faults FILE --unit 17
+
+reads another unit's fault memory the same way (READ_UNITS lists which);
+the measuring blocks stay the engine's alone.
+
 Every run ends by ending the communication with 01 (06) and closing VCDS,
 and prints DONE, so nothing is left for the owner to click (--keep-open
 leaves both open).
@@ -53,14 +58,19 @@ VCDS_DIR = r"C:\Auto-diagnostika"
 # matched with a dot.
 T_MAIN = r"VCDS:.*Hlavn.*"
 T_SELECT = r".*V.b.r ..d.c. jednotky"
-T_FUNCS = r".*01-Motor.*V.b.r funkc.*"
+T_FUNCS = r".*{u}-.*V.b.r funkc.*"
 T_BLOCKS = r".*01-Motor.*M..en. hodnoty.*"
-T_FAULTS = r".*01-Motor.*Pam.. z.vad.*"
+T_FAULTS = r".*{u}-.*Pam.. z.vad.*"
+
+# The units whose fault memory may be read (*the owner*, 12/12, before the
+# first start after the ECU write): engine, ABS, airbag, cluster, CAN gateway,
+# immobiliser, central electrics, comfort. Measuring blocks: 01 only.
+READ_UNITS = ("01", "03", "15", "17", "19", "25", "09", "46")
 T_INIT = r"VCDS: Inicializace jednotky"   # "the unit does not answer", OK only
 
 # (window, control id) pairs this script may click, and nothing else.
 ALLOWED = {
-    ("select", "01-Motor"),      # the unit button, found by its text
+    ("select", "unit"),          # a READ_UNITS button, found by its text
     ("funcs", 1096),             # Mereni hodnoty - 08
     ("funcs", 1095),             # Pamet zavad - 02: opens the list, reads only
     ("faults", 1),               # Zpet
@@ -94,7 +104,12 @@ def log(msg):
 
 
 class Vcds:
-    def __init__(self):
+    def __init__(self, unit="01"):
+        if unit not in READ_UNITS:
+            raise RuntimeError("unit %s is not on READ_UNITS" % unit)
+        self.unit = unit
+        self.t_funcs = T_FUNCS.replace("{u}", unit)
+        self.t_faults = T_FAULTS.replace("{u}", unit)
         from pywinauto import Application
         self.Application = Application
         try:
@@ -134,14 +149,17 @@ class Vcds:
         return None
 
     def click(self, where, spec, ctrl):
-        if (where, ctrl) in FORBIDDEN or (where, ctrl) not in ALLOWED:
+        key = (where, "unit") if where == "select" and isinstance(ctrl, str) else (where, ctrl)
+        if where == "select" and isinstance(ctrl, str) and ctrl not in READ_UNITS:
+            raise RuntimeError("refused to select unit %s" % ctrl)
+        if key in FORBIDDEN or key not in ALLOWED:
             raise RuntimeError("refused to click %s/%s: not on the read-only allow-list"
                                % (where, ctrl))
         self.dismiss_balloon()
         if isinstance(ctrl, str):
             b = [c for c in spec.wrapper_object().descendants()
                  if c.class_name() == "Button" and c.is_visible()
-                 and c.window_text().strip() == ctrl]
+                 and c.window_text().strip().startswith(ctrl + "-")]
             if not b:
                 raise RuntimeError("no visible button %r" % ctrl)
             b[0].click()
@@ -169,14 +187,14 @@ class Vcds:
         """From wherever VCDS is, to the measuring blocks showing `groups`."""
         self.stop_log()     # a log left open blocks the window's buttons
         if not self.exists(T_BLOCKS):
-            if not self.exists(T_FUNCS):
+            if not self.exists(self.t_funcs):
                 if not self.exists(T_SELECT):
                     self.click("main", self.win(T_MAIN), 1017)
                     time.sleep(2)
-                self.click("select", self.win(T_SELECT), "01-Motor")
-                self.win(T_FUNCS).wait("exists", timeout=40)
-            self.wait_enabled(self.win(T_FUNCS), 1096)
-            self.click("funcs", self.win(T_FUNCS), 1096)
+                self.click("select", self.win(T_SELECT), self.unit)
+                self.win(self.t_funcs).wait("exists", timeout=40)
+            self.wait_enabled(self.win(self.t_funcs), 1096)
+            self.click("funcs", self.win(self.t_funcs), 1096)
             self.win(T_BLOCKS).wait("exists", timeout=20)
             time.sleep(2)
         blocks = self.win(T_BLOCKS)
@@ -195,15 +213,15 @@ class Vcds:
         if self.exists(T_BLOCKS):
             self.click("blocks", self.win(T_BLOCKS), 1)
             time.sleep(2)
-        if not self.exists(T_FUNCS):
+        if not self.exists(self.t_funcs):
             if not self.exists(T_SELECT):
                 self.click("main", self.win(T_MAIN), 1017)
                 time.sleep(2)
-            self.click("select", self.win(T_SELECT), "01-Motor")
-            self.win(T_FUNCS).wait("exists", timeout=40)
-        self.wait_enabled(self.win(T_FUNCS), 1095)
-        self.click("funcs", self.win(T_FUNCS), 1095)
-        fw = self.win(T_FAULTS)
+            self.click("select", self.win(T_SELECT), self.unit)
+            self.win(self.t_funcs).wait("exists", timeout=40)
+        self.wait_enabled(self.win(self.t_funcs), 1095)
+        self.click("funcs", self.win(self.t_funcs), 1095)
+        fw = self.win(self.t_faults)
         fw.wait("exists", timeout=30)
         self.wait_enabled(fw, 1)
         time.sleep(2)
@@ -237,20 +255,20 @@ class Vcds:
         """Back out of 01 and end the communication (06), so that nothing is
         left talking to the ECU. Called at the end of every run."""
         self.stop_log()
-        if self.exists(T_FAULTS):
-            self.click("faults", self.win(T_FAULTS), 1)
+        if self.exists(self.t_faults):
+            self.click("faults", self.win(self.t_faults), 1)
             time.sleep(1.5)
         if self.exists(T_BLOCKS):
             self.click("blocks", self.win(T_BLOCKS), 1)
             time.sleep(2)
-        if self.exists(T_FUNCS):
+        if self.exists(self.t_funcs):
             try:
-                self.wait_enabled(self.win(T_FUNCS), 1301, timeout=10)
+                self.wait_enabled(self.win(self.t_funcs), 1301, timeout=10)
             except RuntimeError:
                 pass
-            self.click("funcs", self.win(T_FUNCS), 1301)
+            self.click("funcs", self.win(self.t_funcs), 1301)
             time.sleep(2)
-        if self.exists(T_FUNCS) or self.exists(T_BLOCKS):
+        if self.exists(self.t_funcs) or self.exists(T_BLOCKS):
             log("WARNING: the communication with 01 is still open")
         else:
             log("communication with 01 ended")
@@ -284,9 +302,9 @@ def part_path(out, n):
     return "%s-%d%s" % (root, n, ext)
 
 
-def write_faults(path, lines, when):
-    text = "%s  01-Motor, fault memory %s (read by vcds_log.py)\n%s\n" % (
-        time.strftime("%Y-%m-%d %H:%M:%S"), when, "\n".join(lines))
+def write_faults(path, lines, when, unit="01"):
+    text = "%s  unit %s, fault memory %s (read by vcds_log.py)\n%s\n" % (
+        time.strftime("%Y-%m-%d %H:%M:%S"), unit, when, "\n".join(lines))
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
     print(text, end="", flush=True)
@@ -314,6 +332,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--faults", metavar="TXT",
                    help="only read the engine's fault memory into TXT and print it; no logging")
+    p.add_argument("--unit", default="01", choices=READ_UNITS,
+                   help="with --faults: the unit whose fault memory is read")
     p.add_argument("--groups", nargs="+", help="up to three, e.g. 014 001 003")
     p.add_argument("--out", help="the CSV VCDS writes; parts get -2, -3 ...; the fault "
                                  "memory before and after goes beside it")
@@ -322,13 +342,15 @@ def main(argv=None):
     p.add_argument("--keep-open", action="store_true",
                    help="leave VCDS and the communication with 01 open at the end")
     a = p.parse_args(argv)
+    if a.unit != "01" and not a.faults:
+        p.error("--unit reads a fault memory only (with --faults); blocks are 01's")
     if not a.faults:
         if not a.groups or not a.out:
             p.error("--groups and --out are needed to log")
         if len(a.groups) > 3:
             p.error("VCDS shows three groups at a time")
 
-    v = Vcds()
+    v = Vcds(a.unit)
     v.dismiss_init()                # a dialog left over from an earlier run
     n = 0
     stop = (a.stop or a.out + ".stop") if a.out else None
@@ -345,9 +367,9 @@ def main(argv=None):
         if a.faults:
             lines = read_faults_retrying(v, 60)
             if lines is None:
-                log("WARNING: the ECU never answered; fault memory NOT read")
+                log("WARNING: unit %s never answered; fault memory NOT read" % a.unit)
             else:
-                write_faults(a.faults, lines, "")
+                write_faults(a.faults, lines, "", a.unit)
             return 0
 
         # 1. the fault memory before, 2. the blocks and the log, without

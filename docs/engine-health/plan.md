@@ -380,7 +380,16 @@ succeeded". Ignition off, a minute, the blue cable in, ignition on:
 the throttle body heard again, the MFD's figures back (its trip
 distance kept). **Read back** 00:48–01:0x with the blue cable: equal
 to the original (one session lost at 0x6720, woken again, nobody at
-the car).
+the car). Started on the blue cable: it ran; the fault memory empty,
+032 and 055 at zero (`vcds-ecu2-after-original-*`). The flash status
+then read `00 01 01 00` — one attempt, one success: the OTP boot counts
+writes. **Stage Z, 4 steps, written** 01:06–01:23 the same way (the
+same checksum 4F1E, as built: `m59img.py stagez` keeps the byte sum),
+**read back with `--expect stagez-4.bin`**: equal (one session lost at
+0xB940, woken again; a first try had no echo from the blue cable, not
+pushed home). `vcds_log.py --faults --unit NN` reads other units' fault
+memory (*the owner*, 12/12: the ECU silent on the CAN bus while it was
+written), measuring blocks still 01's alone.
 
 **Why the read is worth a session**: it is the owner's route for any
 car (11/12) — the map read out of the car, changed beside it with
