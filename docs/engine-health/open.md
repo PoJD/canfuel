@@ -477,7 +477,17 @@ air and the idle calms (loads off about 100, every load on about 50,
 answers to the charge a stroke**, not to air flow, speed or volts: one
 cylinder runs at the edge of stable combustion at the idle's charge
 (*reasoned*). With the A/C on the ECU sets the learnt idle air aside and
-corrects live; the A/C calms most.
+corrects live; the A/C calms most. **Load by load, in figures** (12/12, `53`'s
+loads, each about 45 s, three rounds; *measured*, an ad-hoc script on
+`cylscan` and 0x280 b7, not kept): with nothing on b7 19.7 and 3 at
+−10.5 % (10.3 weak strokes per 1000); the rear window heater b7 22.9,
+3 −15.8 % (12.1); main beam 24.4, −13.7 % (7.0); the blower on 3–4
+21.8, −11.0 % (10.6); **the A/C 40.9 — twice the charge — 3 −7.9 %
+(6.7), 4 −8.0 % beside it**. So the electrical loads raise the charge
+by a tenth to a fifth and 3 does no better (within the stop's swell),
+and only the A/C reaches the charge where 3's weak strokes thin — a
+charge no spark map can make at idle (`roi-plan.md`, *Stage Z*): the
+A/C's calm may be its charge or its mode, not told apart.
 
 **Temperature.** Roughest cold, calmest hot, every session (*general*:
 every engine). **The cold idle has come down since 21/10** (*owner*);
