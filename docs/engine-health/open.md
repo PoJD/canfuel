@@ -335,9 +335,12 @@ stem), not one that is fixed (a burnt seat face, worn rings, a weep,
 oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
-**Next** (`plan.md`; *the owner*: only confirmed steps): **nothing
-dated since `ecu2`** — the next step is the owner's to choose (12/12);
-`first3`
+**Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
+**`ecu2b`, Stage Z's second captured drive** by the protocol, nothing
+changed — whether `67`'s calm stop repeats; **then `ecu3`, the idle's
+base spark 4 steps earlier** (`ecu/README.md`, *The opposite
+direction*) and its captured drive — whether 3's deficit answers the
+spark (a burn) or keeps its share (a charge); `first3`
 (014 003 020, a captured drive) later, no date — 020 in the low state
 still not logged; **`calm1`** (11/12, *the owner*), later, no date — a
 gentle drive under 3,000 rpm with no pulls and a 25-minute warm stop,
