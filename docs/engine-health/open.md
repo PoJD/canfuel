@@ -540,10 +540,19 @@ that earlier spark would help) or the size of the charge:
   above** that log's idle mean (± 0.06), not below. 1 s samples and the
   governor advancing after every dip bias this upward, so it says only
   that no lack of spark precedes them.
-- **014 counts off idle too, at three to six times the idle's spark.**
-  362 of the 1,308 while driving, at 1,000–3,000 rpm and **9–27°**,
-  most as the pedal lifts (014's load 34 → 23 % at the rise); above
-  3,000 rpm almost none (9 in 3.0 hours). Not named by cylinder.
+- **Off idle 014 is not 3's.** 362 of the 1,308 while driving, at
+  1,000–3,000 rpm and 9–27°, most as the pedal lifts (014's load 34 →
+  23 % at the rise); above 3,000 rpm almost none (9 in 3.0 hours).
+  **Named by `drivescan.py --vcds`** (80 logs, 3,078 rises, each against
+  the same pick 5 s before and after): at a standing idle 3 has 66 % of
+  the rises against 47 % of the controls, **moving to 1,200 rpm 60 %
+  against 42 %** — but at 1,200–2,820 rpm 28 % against 27 % (b7 under
+  45) and 35 % against 35 % (b7 45 and over), the weakest stroke no
+  deeper than the controls'. **3's misfires are the idle's and the
+  crawl's, under 1,200 rpm**, where the spark is the idle's; what 014
+  counts above is spread as chance spreads it — the pedal lifting, not
+  a cylinder. Whether it is the low spark or the low speed that keeps
+  them under 1,200 rpm, these data cannot tell: the two rise together.
 - **The bus already said it** (*Off idle*, A, above): at a light pedal
   at 1,150–1,600 rpm (b7 20, the spark far earlier than at idle) 3 is a
   fifth to a quarter of a stroke under 2, as at idle; at the same speed
@@ -560,7 +569,8 @@ that earlier spark would help) or the size of the charge:
 - **Stage Z** (`67`): 3° later and 3 no worse — its calmest stop.
 
 *Reasoned*: a slow or late burn would make 3 lose most at the latest
-spark and recover with earlier; nothing measured does. What lifts 3 is a
+spark and recover with earlier; nothing measured does, though 3's
+outright misfires stay under 1,200 rpm, where the spark is lowest. What lifts 3 is a
 larger, denser charge at the same speed (and the A/C's: *Load smooths
 it*), and its weak strokes sit in the lambda controller's lean half
 (below) — a cylinder simply short of air would run richer and improve

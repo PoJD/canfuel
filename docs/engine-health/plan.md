@@ -270,10 +270,12 @@ Z's second drive.
 is a slow or late burn, earlier spark helps 3 more than the others; if
 it is a charge 3 does not get, 3 keeps the same share of the others'
 work whatever the spark. **Read before it** (`open.md` S1, *Charge or
-burn*): nothing measured makes 3 spark-sensitive — 014 counts at 9–27°
-off idle, 3's deficit follows the load at any spark, Stage Z's −3° left
-3 no worse — so the drive is expected to show the mechanism and little
-else (*After a change*).
+burn*): nothing measured makes 3 spark-sensitive — 3's deficit
+follows the load at any spark and Stage Z's −3° left 3 no worse — so
+the drive is expected to show the mechanism and little else (*After a
+change*); but 3's outright misfires stay under 1,200 rpm, where the
+spark is the idle's, and only a change of spark at the same speed
+tells the two apart: this one.
 
 ## `calm1` — why, and how it is read
 
