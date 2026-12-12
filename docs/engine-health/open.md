@@ -530,6 +530,45 @@ the others against 39,104 control moments, VCDS from 41 logs).
   So 3's cause is read over minutes, in the floor and the swell, not in
   the seconds before a stroke.
 
+**Charge or burn — 3 against the spark** (12/12, at the owner's
+question before `ecu3`; scratch scripts over every capture and log, not
+kept as tools). Whether 3's weakness follows a late spark (a slow burn
+that earlier spark would help) or the size of the charge:
+- **014 does not come at less spark.** 1,308 episodes (the counter from
+  0 to its 12–17) in 62 logs holding 014 and 003. At a standing idle
+  (934 in 41 logs) the advance 2–8 s before a rise stood **+0.5°
+  above** that log's idle mean (± 0.06), not below. 1 s samples and the
+  governor advancing after every dip bias this upward, so it says only
+  that no lack of spark precedes them.
+- **014 counts off idle too, at three to six times the idle's spark.**
+  362 of the 1,308 while driving, at 1,000–3,000 rpm and **9–27°**,
+  most as the pedal lifts (014's load 34 → 23 % at the rise); above
+  3,000 rpm almost none (9 in 3.0 hours). Not named by cylinder.
+- **The bus already said it** (*Off idle*, A, above): at a light pedal
+  at 1,150–1,600 rpm (b7 20, the spark far earlier than at idle) 3 is a
+  fifth to a quarter of a stroke under 2, as at idle; at the same speed
+  at part load (b7 62) 3–5 %. **The deficit follows the load, not the
+  spark.**
+- **Stroke by stroke** (276,000 strokes a cylinder, 41 captures): each
+  stroke's step against engine speed 2–6 strokes before it, where the
+  governor's spark acts (−0.2° per rpm), is about **11–17 % steeper on
+  3** than on 1 and 4 (35–37 of 41 captures). But 1 and 4 differ from
+  each other by as much (a slot sees a quarter of the one after it,
+  `cylscan.OWN_SHARE`), and 3 is steeper still against speed 10–14
+  strokes before, where the spark has long been caught — **3 answers
+  everything more, near its edge; nothing spark-specific shows.**
+- **Stage Z** (`67`): 3° later and 3 no worse — its calmest stop.
+
+*Reasoned*: a slow or late burn would make 3 lose most at the latest
+spark and recover with earlier; nothing measured does. What lifts 3 is a
+larger, denser charge at the same speed (and the A/C's: *Load smooths
+it*), and its weak strokes sit in the lambda controller's lean half
+(below) — a cylinder simply short of air would run richer and improve
+there. **Both fit dilution**: a fixed amount of residual or leaked gas
+that weighs less in a larger charge (H1's seat, H13's deposit holding
+the valve off, the exhaust side), more than a burn that is merely slow.
+Not a ranking change; read on `ecu3` (`plan.md`, *After a change*).
+
 **The lambda controller's swing and the weak strokes** (1/12;
 `weakcontext.py --phase`; 23 logs of 15 captures). In the swing's lean
 half 3 has **18.7 weak strokes per 1000 against 9.7 in the rich half**,

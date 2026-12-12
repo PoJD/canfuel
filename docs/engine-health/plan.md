@@ -269,8 +269,11 @@ Z's second drive.
 12/12), so the charge is barely the lever; the spark is. If 3's deficit
 is a slow or late burn, earlier spark helps 3 more than the others; if
 it is a charge 3 does not get, 3 keeps the same share of the others'
-work whatever the spark. Its prediction goes into *After a change*
-before the flash.
+work whatever the spark. **Read before it** (`open.md` S1, *Charge or
+burn*): nothing measured makes 3 spark-sensitive — 014 counts at 9–27°
+off idle, 3's deficit follows the load at any spark, Stage Z's −3° left
+3 no worse — so the drive is expected to show the mechanism and little
+else (*After a change*).
 
 ## `calm1` — why, and how it is read
 
@@ -541,6 +544,25 @@ ranking is.
   *`ecu0`, `ecu1` and `ecu2`*, the same.
   The text as it stood: `git show d8cbf35:docs/engine-health/plan.md`;
   *Step 2's three drives*, `git show 0f4f552:docs/engine-health/plan.md`.
+- **`ecu2b`, Stage Z's second drive** (12/12): `67`'s `--expect` again
+  (`advance- air+ throttle+ inj+ fuel_lh+ rpm= weak3-@H1 misf014-@H1
+  swell_share-@H1 grade-@H1`), `--record "ecu2 Stage Z 4 steps, second
+  drive"`: whether `67`'s calm stop repeats; `misf014-` counts now,
+  014 counting again on `67`.
+- **`ecu3`, the base spark 4 steps earlier** (12/12): `--expect
+  advance+ air- throttle- inj- fuel_lh- rpm= d3=@H1 weak3=@H1
+  grade=@H1 d3+@H13 weak3-@H13`. The first six are the mechanism, the
+  mirror of `67`'s: 003's advance at the warm stop about 3° above
+  Stage Z's 0.4° and the original's 3.3–3.5, the air 2–4 % under
+  the original's 3.06–3.20 g/s with the throttle and fuel after it,
+  780 held. **The cover splits the forms**: a valve that does not
+  close or a dilution (H1) leaves 3's share and its weak strokes where
+  they are — the charge is 2–4 % smaller, which by the load's rule
+  (`open.md` S1, *Off idle*) would cost 3 a fraction of a per cent;
+  **a slow burn on 3** (H13's deposit form) **recovers with the spark**,
+  3's deficit smaller and its weak strokes fewer. *Charge or burn*
+  (`open.md` S1) expects H1's: little or nothing. Read against the
+  captures before `ecu2`, not `67` alone, and with `ecu2b` beside it.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —
