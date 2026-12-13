@@ -25,20 +25,20 @@ One image at a time, each after the one before is read, every image
 **idle rows only** (`--idle-only`, the cranking rows as the original's).
 Each flash in the garage on the charger, the engine cold, the laptop
 with the images unpacked and verified (`ecu/README.md`, *Before the
-day*):
+day*).
+
 Two KKL cables, no switch: **the blue one reads, the black one
 (bridged, OBD 13) writes**; a cable is changed only with the ignition
-OFF, and **the black one is out of the socket before the engine is
-started**.
+OFF, and **the blue one is out of the socket before the engine is
+started**. No read before the write: each write is read back, so the
+ECU holds the image the last flash verified (*the owner*, 13/12).
 1. VCDS: the fault memory, then 032 and 055 for 20 s.
-2. **Blue cable**, ignition ON: `flash_m59.py read --orig original.bin
-   --out DIR --expect` the image in the ECU — equal.
-3. Ignition OFF, **black cable**, ignition ON: `flash_m59.py write` the
-   new image `--orig original.bin --out DIR` with its flags; ignition
-   OFF a minute, **blue cable**, ignition ON, `read ... --expect` the
-   new image — equal.
-4. Ignition OFF, the blue cable out; start; idle; the fault memory.
-5. **The captured drive by *The protocol after every change***, then
+2. **Black cable**, ignition ON: `flash_m59.py write` the new image
+   `--orig original.bin --out DIR` with its flags; ignition OFF a
+   minute, **blue cable**, ignition ON, `read --orig original.bin
+   --out DIR --expect` the new image — equal.
+3. Ignition OFF, the blue cable out; start; idle; the fault memory.
+4. **The captured drive by *The protocol after every change***, then
    **a few days' drives on the MFD** before the next image.
 
 | step | image | flags | in the ECU before |
@@ -47,6 +47,10 @@ started**.
 | `ecu3b` | `stagez-10-idle.bin` | `--steps 10 --idle-only` | `stagez-8-idle.bin` |
 | `ecu4` | `advance-4-idle.bin` | `--steps 4 --advance --idle-only` | `stagez-8-idle.bin` or `stagez-10-idle.bin` |
 | `ecu5` | `advance-8-idle.bin` | `--steps 8 --advance --idle-only` | `advance-4-idle.bin` |
+
+`stagez-10-idle.bin` is not in the private artifact: built on the
+laptop with `python m59img.py stagez original.bin stagez-10-idle.bin
+--steps 10 --idle-only`, then `verify` with the same flags — OK.
 
 **`ecu3b` only if `ecu3`'s drive and its days on the MFD show all of
 these**; otherwise straight to `ecu4`:
