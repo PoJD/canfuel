@@ -282,6 +282,13 @@ result too. On `69` it rose by 1,008 in the stop's first ten minutes
 the original map's December stops read 128, 31 and 3.0 a minute in
 swell, floor and level (`open.md` S3, *What 014 counts, by cylinder*).
 
+**The curve against the cold starts** (13/12): the warm-up's late
+spark (−8 to 0°) against the minute after (+1 to +5°) on seven starts
+needed +3 to +28 % air a stroke, median +19 %; `67`'s quadratic gives
++14 % on average — the shape holds, a few points under (the warm-up's
+higher speed and friction); the upper half of `ecu3`'s +7 to +11 % is
+the likelier (`open.md` S1, *What Stage Z 4 changed*).
+
 **The cold idle's step** (*the owner*, 13/12): at each point the grade
 of a cold start's settled idle over its raised warm-up idle — 0.86–2.13,
 median 1.45 on the original map, 1.37 and 1.33 on Stage Z 4 (`open.md`

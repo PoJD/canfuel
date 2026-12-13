@@ -915,6 +915,26 @@ switching — so it is not a second reading of the charge.
   Stage Z 4, +33–48 % at 8 later, −14 to −21 % at 4 earlier, −27 to
   −39 % at 8 earlier. The exhaust some 20 K warmer on Stage Z 4,
   some 45 K at 8 later (*reasoned*, from the fuel at the same work).
+- **The curve checked on the cold starts** (13/12, *the owner's
+  idea*: the warm-up's raised idle runs a late spark, so a start
+  against its first minute after is a spark step within one run;
+  *measured*, ad-hoc script, not kept, 15 cold starts standing through
+  the drop, 7 with 003 beside them): **the warm-up's advance −8.0 to
+  −0.1° (after top dead centre), the minute after +1.3 to +5.0°**; the
+  air a stroke **+3 to +28 %, median +19 %**, for 5–12° — 2.3 % a
+  degree (Stage Z 4: 1.3 % a degree nearer the best). **The quadratic
+  fitted on `67` alone predicts +6 to +21 %, mean +14 %, against the
+  measured mean +18 %**, whatever the best spark (20–40°): the shape
+  holds, the cold starts some 4 points above it — the warm-up's 930
+  rpm against 815 and its colder oil (more friction a stroke) are the
+  likely rest (*reasoned*). So at `ecu3` the upper half of +7 to +11 %
+  is the likelier. **`IdleHealth` in the warm-up is lower** — 65–104,
+  mean 82, against 69–141, mean 105, in the minute after; the after
+  over the warm-up median 1.26 (0.83–2.17) — **but not from the spark
+  alone**: at 930 rpm a stroke's torque moves the speed some 12 % less
+  than at 815 (the step goes as 1/rpm, *reasoned*), and the charge is
+  a fifth larger with the cold enrichment; what is left for the late
+  spark is a tenth or less, and of unknown sign.
 - **The slow swing of engine speed (0.5–1.2 Hz) fell with the lever**:
   `67` 3.07 and `68` 3.25 rpm rms, the lowest on record, against a
   swing that follows 3's state (r −0.74 with 3's level over the
