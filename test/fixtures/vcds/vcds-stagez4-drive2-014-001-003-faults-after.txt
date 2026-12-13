@@ -1,0 +1,2 @@
+2026-12-13 15:06:50  unit 01, fault memory after (read by vcds_log.py)
+Nenalezena žádná chyba.
