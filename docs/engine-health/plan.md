@@ -278,7 +278,15 @@ on both, the lever's as reckoned.
 point 014's count is read **for 3's swells and for its floor
 separately** — an image that leaves 014 at zero outside the swells is a
 result too. On `69` it rose by 1,008 in the stop's first ten minutes
-(the swell) against 108 in the 17½ after (3 on its floor or level).
+(the swell) against 108 in the 17½ after (3 on its floor or level);
+the original map's December stops read 128, 31 and 3.0 a minute in
+swell, floor and level (`open.md` S3, *What 014 counts, by cylinder*).
+
+**The cold idle's step** (*the owner*, 13/12): at each point the grade
+of a cold start's settled idle over its raised warm-up idle — 0.86–2.13,
+median 1.45 on the original map, 1.37 and 1.33 on Stage Z 4 (`open.md`
+S1, *On Stage Z*); both parts lie in the images' rows, so it reads a
+difference between them, and only a move of about half on two starts.
 
 **What each image does to the engine** (13/12, fitted to `67`;
 `open.md` S1, *What Stage Z 4 changed, measured*): Stage Z 4 took the

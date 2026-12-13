@@ -846,6 +846,35 @@ it a swell; for the last eight minutes 1 rose to +7 to +10 % and 2 fell
 to −3 to −7 % (new: watched). So Stage Z 4 has a swell like the
 original's, and the calm of `67` was its night's.
 
+**003's throttle at `69`'s stop** (*the owner's observation* at the
+car, 13/12: 3.0 nearly throughout, sometimes 2.6 when the air falls to
+about 3.06 g/s): 2.2, 2.6, 3.0, 3.5 and 3.9 are 003's adjacent steps of
+0.4°, not states; minute by minute the throttle rose from 2.6 to 3.0
+through the swell (the air 3.17 → 3.36 g/s), held 3.0 after it while the
+air fell to 3.08–3.12 with 3 level, and read 3.4–3.5 in the last three
+minutes (3.34–3.42 g/s; the cause not read). The air the governor needs
+follows 3's state (*What Stage Z 4 changed*, 3's swell costs fuel on
+all four); at one throttle step the air reads 3.18 (2.6) against 3.21
+(3.0) — the same.
+
+**The cold idle's step, on Stage Z** (13/12, *the owner's idea*:
+`IdleHealth` is lower in the warm-up's raised idle and rises when it
+ends, so the change can be read on that step where a warm idle is not
+comparable; *measured*, ad-hoc script, not kept: every cold start
+standing — coolant under 45 °C — split by a 3-s mean above or below
+880 rpm, the grade of each part): **on the original map** (19 starts,
+`19`–`66`; the remap's idle rows were the original's) the raised idle
+(912–973 rpm) graded 65–142, the settled (800–833 rpm) 87–154, **the
+settled over the raised 0.86–2.13, median 1.45**, under 1 only on the
+warmer starts (`58`, `60`, `65`, coolant 27–40 °C). **Stage Z 4: `67`
+1.37, `69` 1.33** (raised 99 and 67, settled 136 and 90) — inside the
+range, near its median: **the step did not move**. Two cautions
+(*reasoned*): Stage Z's rows reach 1,000 and 1,200 rpm, so both parts
+got the later spark and the ratio reads only a difference between
+them; and one start's ratio scatters by about a third, so two read
+only a move of about half. The spark series' images (`--idle-only`,
+from 680 rpm) change both parts the same way.
+
 **What Stage Z 4 changed, measured** (13/12, *the owner's question*:
 the engine's own figures again, more closely, and what they mean for
 the idle, 014, 3 and the common part; *measured*, 30-s windows of
@@ -1353,7 +1382,16 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   (*the owner's proposal*, 13/12: 014 read in the swell and out of it):
   the count rose by 1,008 in the stop's first ten minutes, 3 in a
   swell, and by 108 in the 17½ after — **about a sixteenth of the
-  swell's rate** with 3 on its floor or level.
+  swell's rate** with 3 on its floor or level. **By 3's state, 30-s
+  windows of warm standing idle** (13/12; *measured*, an ad-hoc script
+  over `cylscan`'s runs and `misfires_014()`, not kept; 014's count a
+  minute; swell under −15 %, floor −15 to −5, level above −5): **the
+  original map's December stops** (`55`, `56`, `58`, `60`, `62`, `63`,
+  `65`) **swell 128, floor 31, level 3.0** — the floor 12–50 stop by
+  stop, never zero; **Stage Z 4**: `69` swell 131, floor 26, level 1.7,
+  as the original; `67` floor 6.5, under every original stop. So an
+  image that leaves 014 near zero outside the swells would show on one
+  capture only against a floor of 12–50; `67`'s 6.5 is the one so far.
 - **How deep a stroke is counted**: at 20–28 % load a stroke 20 rpm and
   more under its median about two times in three, 11–14 rpm one in seven;
   at 31–36 % load one in three at best.
