@@ -227,6 +227,16 @@ rows above (24/10, 8/11).
 blocked inside, one chamber burned right through (as shown to the
 owner), after nine years and under 28,000 km.
 
+**A coolant temperature sensor fault, some time before 2020** (*the
+owner's recollection*, 13/12/2026; the date a guess, no record): the
+engine ran as if cold all the time — "on the choke", the warm-up's
+enrichment — the exhaust and the converter running very hot; the
+converter that came off blocked (above) likely went early from it.
+Which repair ended it is not recorded; the coolant on 0x288 warms up
+like a healthy engine today (`refuted.md` C6). *Reasoned*: the scan of
+5/2019 (P0172 too rich, P0300, P0304, *Fault memory* below) fits a rich
+engine of that kind; nothing ties the two by date.
+
 **The plugs and leads of 12/2022 came out destroyed at ~1,500 km**:
 eroded electrodes and dry carbon on all four, one visibly worse (*the
 owner's ranking, by hand*). Which cylinder each came from is not known —

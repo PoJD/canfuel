@@ -19,7 +19,7 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — the spark series: `ecu3` (8 steps later), then `ecu4` (4 earlier), `ecu5` (8 earlier)
+## Next — the spark series: `ecu3` (8 steps later), `ecu3b` (10 later) only if `ecu3` passes, then `ecu4` (4 earlier), `ecu5` (8 earlier)
 
 One image at a time, each after the one before is read, every image
 **idle rows only** (`--idle-only`, the cranking rows as the original's).
@@ -40,8 +40,17 @@ day*):
 | step | image | flags | in the ECU before |
 |---|---|---|---|
 | `ecu3` | `stagez-8-idle.bin` | `--steps 8 --idle-only` | `stagez-4.bin` |
-| `ecu4` | `advance-4-idle.bin` | `--steps 4 --advance --idle-only` | `stagez-8-idle.bin` |
+| `ecu3b` | `stagez-10-idle.bin` | `--steps 10 --idle-only` | `stagez-8-idle.bin` |
+| `ecu4` | `advance-4-idle.bin` | `--steps 4 --advance --idle-only` | `stagez-8-idle.bin` or `stagez-10-idle.bin` |
 | `ecu5` | `advance-8-idle.bin` | `--steps 8 --advance --idle-only` | `advance-4-idle.bin` |
+
+**`ecu3b` only if `ecu3`'s drive and its days on the MFD show all of
+these**; otherwise straight to `ecu4`:
+- no engine lamp with the engine running, and no new fault;
+- 014 no higher than on Stage Z 4, on 3's floor and level above all;
+- 003's advance at the warm stop as asked (about −2.7°);
+- the idle fuel as the curve says (about 1.18–1.22 l/h);
+- no dip of engine speed under about 700 rpm, the slow swing no larger.
 
 The way back at any time is the original, written the same way. **The
 engine lamp flashing**: stop, and the image before goes back.
@@ -263,7 +272,10 @@ nothing is predicted.**
 on Stage Z 4 with nothing changed, then **two steps each way**: 8 steps
 later, 4 and 8 earlier — the original left out, its captures before
 `ecu2` standing for it (*the owner*). Five points from −6° to +6° make
-a curve of 3 against the spark. The cranking rows stay the original's
+a curve of 3 against the spark; **a sixth, 10 steps later (`ecu3b`), only
+if `ecu3` passes** Part 1's conditions (*the owner*, 13/12: "only −10",
+asking how far the series could go; *How far later*, below). The
+cranking rows stay the original's
 (*decision*, 12/12: `67` cranked 1,120 ms against 672 on `66`; a start
 is not what is read; `69`, Stage Z's second drive, cranked 1,440 ms,
 so the longer crank is Stage Z's cranking rows, two drives running).
@@ -308,6 +320,7 @@ depend on where the best spark lies, 20° or 35°):
 | original | 3.3° | — | 3.07 g/s | 1.10 l/h | — | −6.9 % | −6.9 % |
 | Stage Z 4 (`67`) | 0.4° | +3.8 % | 3.18 (measured) | 1.14 (measured) | +15–22 % | −6.65 | −7.9 to −8.3 (measured −7.6) |
 | `ecu3`, 8 later | −2.7° | +7 to +11 % | 3.29–3.40 | 1.18–1.22 | +33–48 % | −6.3 | −9.2 to −10.0 |
+| `ecu3b`, 10 later | −4.2° | +8 to +16 % | 3.32–3.56 | 1.19–1.28 | +41–60 % | −6.2 | −9.8 to −10.8 |
 | `ecu4`, 4 earlier | 6.3° | −2.5 to −4 % | 2.95–2.99 | 1.06–1.07 | −14 to −21 % | −7.1 | −5.6 to −6.0 |
 | `ecu5`, 8 earlier | 9.3° | −4.5 to −7 % | 2.86–2.93 | 1.02–1.05 | −27 to −39 % | −7.3 | −4.4 to −5.1 |
 
@@ -373,7 +386,10 @@ dilution and "flat" look alike. `67`'s −7.6 % lies a standard error
 from each. **In `changecheck.py`'s terms** each image is read against
 the one before it, so the steps are 3° (`ecu3`), **9° (`ecu4` against
 `ecu3`: a slow burn +3.2 to +4.4 points, three to five noises on one
-capture)** and 3° (`ecu5`): `ecu4` is the step that reads.
+capture)** and 3° (`ecu5`): `ecu4` is the step that reads. `ecu3b`
+against `ecu3` is 1.5°, under every noise on its own (a slow burn −0.6
+to −0.8 points): it adds the curve's far end, and `ecu4` after it
+steps 10.5°.
 
 **So the series is read as one curve, not step by step**: 3's floor at
 each point (`67` and `69` at 4 later, one capture or two at the
@@ -389,6 +405,26 @@ two together −6.65 %, a dilution's figure, 1.3–1.7 points above a slow
 burn's (−7.9 to −8.3) — at the two-capture threshold, a weak against a
 slow burn, not a verdict (*reasoned*). `67`'s alone was inside the noise
 and not the better side.
+
+**How far later** (*the owner*, 13/12, after the cold starts): 10
+steps is about −4.2° at the warm stop, 12 about −5.7°. **The ECU's own
+warm-up** runs −8 to 0° after a cold start, −6° the median of seven
+starts read with 003 (`19`, `25`, `27`, `31`, `60`, `63`, `69`), for
+about 95 s at about 930 rpm — so up to about 14 steps (−7.2°) stays
+inside what this ECU runs itself, briefly; beyond about 15 steps (the
+deepest read, −8.0°, on `60`) nothing on this car has run. **The
+image tool stops at 10** (`m59img.stagez()` refuses more), so anything
+past `ecu3b` raises that cap first — a decision of its own, taken only
+if `ecu3b` reads better than `ecu3` (*decision*, 13/12). What limits
+it is the edge of stability and the fuel, not the heat: at 12 steps
+the charge comes out 9–21 % over the original's (the quadratic of
+*What each image does*, *reasoned*), and late spark at lambda 1 warms
+the exhaust without feeding the converter fuel. **The coolant sensor
+fault before 2020** (`vehicle-history.md`, *Notes to the table*) ran
+the warm-up's enrichment all the time — about +45 % fuel a stroke on
+the cold starts read — and unburnt fuel burning in a converter is
+what burns one through; it is no measure of how late the spark may
+go (*reasoned*).
 
 **Safety past top dead centre** (*reasoned*): the fuel still burns in
 the cylinder, late — the exhaust a few tens of kelvin warmer at an
@@ -691,9 +727,20 @@ ranking is.
     readable, so no key of its own here. `misf014` watched for the edge
     of stability. *Until 13/12 this read "the air some 13–15 % over",
     with `d3+@H1 weak3-@H1 swell_share-@H1`.*
+  - **`ecu3b`, 10 steps later, idle rows only, only if `ecu3` passes**
+    (*the owner*, 13/12): `--expect advance- air+ throttle+ inj+
+    fuel_lh+ rpm= hunt_rpm- common= floor_d3-@H13 weak3+@H13`, read
+    against the captures before `ecu2` as the rest. 003's advance
+    about −4.2°, the charge 8–16 % over the original's (3.32–3.56 g/s,
+    1.19–1.28 l/h), 1–4 % over `ecu3`'s; the slow swing down further
+    with the lever. Against `ecu3` alone every key is under its noise
+    (1.5°): a slow burn on 3 takes the floor 0.6–0.8 points under
+    `ecu3`'s, read on the curve. `misf014` and the lamp watched for the
+    edge of stability, Part 1's conditions again.
   - **`ecu4`, 4 steps earlier, idle rows only**: `--expect advance+
     air- throttle- inj- fuel_lh- rpm= hunt_rpm+ common= floor_d3=@H1
-    floor_d3+@H13 weak3-@H13`. Against `ecu3`, 9° of spark: the charge
+    floor_d3+@H13 weak3-@H13`. Against `ecu3`, 9° of spark (10.5°
+    against `ecu3b` if it ran, the figures a sixth larger): the charge
     some 11 % less (2.95–2.99 g/s, 2.5–4 % under the original's), the
     lever 35–45 % weaker, the slow swing up. **The step that reads**:
     a slow burn lifts 3's floor 3.2–4.4 points (three to five noises

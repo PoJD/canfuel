@@ -377,6 +377,8 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
 **the spark series, two steps each way** (idle rows only), **`ecu3`
 first, flashed the evening of 13/12** (*the owner*): `ecu3` 8 steps later (−1.75°),
+**`ecu3b` 10 later (−3.25°) only if `ecu3` passes** (*the owner*,
+13/12; `plan.md` Part 1 names the conditions, Part 2 *How far later*),
 `ecu4` 4 earlier (+7.25°), `ecu5` 8 earlier (+10.25°), each with its
 captured drive and days on the MFD — whether 3 follows the spark (a
 burn, or the edge of stability) or the charge (a dilution) or neither:
