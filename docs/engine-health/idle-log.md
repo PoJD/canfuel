@@ -3236,6 +3236,12 @@ a87e557:docs/engine-health/plan.md`, *`ecu0`, `ecu1` and `ecu2`*.
     have seen before".
   - *not known:* whether the calm stop was Stage Z's, the gentle drive's
     or chance's.
+  - *read again 13/12* (analysis, not an entry; `open.md` S1, *What
+    Stage Z 4 changed, measured*): against December's long stops,
+    whose fuel and b7 hold within 1 %, the shifts above are real — the
+    air and the fuel +3.8 %, **b7 2 % down, not "as before"**; the slow
+    swing of engine speed under what 3's state predicts on `67` and
+    `68`; the common part unmoved.
 
 **Why the air hardly moved** (*reasoned*): at the idle's 4° before top
 dead centre the spark is already far after its best, and three degrees

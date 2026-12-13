@@ -279,15 +279,32 @@ owner*); a figure that leaves its range counts only when a second drive
 repeats it (*After a change*). Read with `67`'s `--expect`, recorded as
 Stage Z's second drive.
 
-**Why the second step later is worth more than the first**
-(*reasoned*, from the usual shape of torque against spark, not this
-engine's figures): a charge's work falls roughly with the square of the
-spark's distance from its best, some 25° before top dead centre at
-idle. The original's 4.25° loses about a sixth, Stage Z 4's 1.25°
-about a fifth — the governor needs some 6 % more charge, measured 2–4 %
-— and 8 steps' −1.75° about a quarter: **13–15 % more charge than the
-original's**, two to three times the first step's. 4 earlier takes
-about 4 % away, 8 earlier about 9 %.
+**What each image does to the engine** (13/12, fitted to `67`;
+`open.md` S1, *What Stage Z 4 changed, measured*): Stage Z 4 took the
+advance at the warm stop 2.9° down and the charge **3.8 %** up (the air
+and the fuel alike), b7 2 % down. A charge's work falling with the
+square of the spark's distance from its best, the pumping loss falling
+as the manifold fills, fitted to that (*reasoned*; the figures hardly
+depend on where the best spark lies, 20° or 35°):
+
+| image | advance at the stop | charge | air (003) | fuel | the governor's lever | 3's floor, dilution | 3's floor, slow burn |
+|---|---|---|---|---|---|---|---|
+| original | 3.3° | — | 3.07 g/s | 1.10 l/h | — | −6.9 % | −6.9 % |
+| Stage Z 4 (`67`) | 0.4° | +3.8 % | 3.18 (measured) | 1.14 (measured) | +15–22 % | −6.65 | −7.9 to −8.3 (measured −7.6) |
+| `ecu3`, 8 later | −2.7° | +7 to +11 % | 3.29–3.40 | 1.18–1.22 | +33–48 % | −6.3 | −9.2 to −10.0 |
+| `ecu4`, 4 earlier | 6.3° | −2.5 to −4 % | 2.95–2.99 | 1.06–1.07 | −14 to −21 % | −7.1 | −5.6 to −6.0 |
+| `ecu5`, 8 earlier | 9.3° | −4.5 to −7 % | 2.86–2.93 | 1.02–1.05 | −27 to −39 % | −7.3 | −4.4 to −5.1 |
+
+*This said "13–15 % more charge" at 8 later, 4 % and 9 % less earlier,
+until 13/12*, from a rule of thumb rather than `67`'s figure. **The
+lever** is the torque one degree of spark buys: the slow swing of
+engine speed fell with it on Stage Z 4 (12–14 % under what 3's state
+predicts, on `67` and `68`), so it should fall further at 8 later (by
+up to a quarter to a third) and rise earlier (by up to a quarter at 4
+earlier, up to a half at 8 earlier) — "up to" because the spark loop
+is not all of the damping. **The common part** stayed on Stage Z 4,
+so it is not mostly the burn's timing: at 8 later a few per cent at
+most, likely nothing.
 
 **What the curve can show** (*reasoned*):
 - **A dilution** (H1's seat, H13's deposit holding the valve; `open.md`
@@ -326,22 +343,30 @@ less the short ones, eight captures; a move is 2 noises, the rule
 | common | 2.86 | ±0.45 | ±0.33 |
 | air (003) | 3.09 g/s | ±0.31 | ±0.24 |
 
-**What a dilution would give** (*reasoned*): a fixed residual weighs in
-inverse proportion to the charge, so 14 % more charge takes 3's deficit
-from −10.8 to about −9.5; the load's own figures say +0.4 (`53`'s A/C)
-to +2 (*Off idle*, A) for that much charge — **one to two points**.
-That is under every figure's single-capture threshold except the
-floor's, and at its edge there. The air (+0.4 g/s at 8 later) and the
-advance show on one capture; 3 does not.
+**Dilution or a slow burn, in figures** (*reasoned*, the table above):
+a fixed residual or leak weighs in inverse proportion to the charge, so
+**a dilution moves 3's floor by about 0.08 points a degree** — +0.6 at
+8 later, −0.4 at 8 earlier: under every threshold, flat within the
+series' error, as `53`'s loads (a tenth to a fifth more charge) moved
+nothing. **A slow burn on 3** — its burn some 4.5° behind the others',
+which gives today's −6.9 % at today's lever — moves the floor with the
+lever, **about −0.4 points a degree**: −9 to −10 % at 8 later, −4.4 to
+−5.1 at 8 earlier. *This said "a dilution's slope, some 0.2 a degree"
+until 13/12.* So the series tells a slow burn from no slow burn; a
+dilution and "flat" look alike. `67`'s −7.6 % lies a standard error
+from each. **In `changecheck.py`'s terms** each image is read against
+the one before it, so the steps are 3° (`ecu3`), **9° (`ecu4` against
+`ecu3`: a slow burn +3.2 to +4.4 points, three to five noises on one
+capture)** and 3° (`ecu5`): `ecu4` is the step that reads.
 
 **So the series is read as one curve, not step by step**: 3's floor at
 each point (`67` and `ecu2b` at 4 later, one capture or two at the
 others, the eight before as the original's), a straight line through
 them against the steps. With one capture at 8 later, 4 and 8 earlier,
 two at 4 later and eight at none, the slope's error is about 0.09
-points a degree; a dilution's slope, some 0.2 a degree, then stands at
-about two errors — readable, barely; a second capture at each end
-brings it to three. The swells, the weak strokes and 014 count only
+points a degree; a slow burn's, about −0.4 a degree, stands at four to
+five errors, a dilution's, about +0.08, at one — it reads as flat. The
+swells, the weak strokes and 014 count only
 pooled with the display's drives (`displaylog.py compare` per image),
 never on one capture. **`67`'s floor was −7.6 %**, inside the noise
 and not the better side.
@@ -630,26 +655,39 @@ ranking is.
   (`advance- air+ throttle+ inj+ fuel_lh+ rpm= weak3-@H1 misf014-@H1
   swell_share-@H1 grade-@H1`), `--record "ecu2 Stage Z 4 steps, second
   drive"`: whether `67`'s calm stop repeats; `misf014-` counts now,
-  014 counting again on `67`.
+  014 counting again on `67`; and whether the slow swing stays low for
+  3's state (12–14 % under it on `67` and `68`; `open.md` S1, *What
+  Stage Z 4 changed, measured*), read by hand against the original's
+  long stops, as `check` sets `ecu2b` against `67` and `68`.
 - **The spark series** (12/12), each read against the captures before
   `ecu2` and every point before it (*`ecu2b` and the spark series*):
   - **`ecu3`, 8 steps later, idle rows only**: `--expect advance- air+
-    throttle+ inj+ fuel_lh+ rpm= d3+@H1 weak3-@H1 swell_share-@H1
-    d3-@H13 weak3+@H13`. The mechanism: 003's advance about −2° (6°
-    under the original's 3.3–3.5), the air some 13–15 % over the
-    original's 3.06–3.20 g/s, the throttle and the fuel after it, 780
-    held. The cover splits dilution (H1, 3 better with the larger
-    charge) from a slow burn (H13, 3 worse at the latest spark);
-    `misf014` and `common` watched for the edge of stability.
+    throttle+ inj+ fuel_lh+ rpm= hunt_rpm- common= floor_d3-@H13
+    weak3+@H13`. The mechanism (*`ecu2b` and the spark series*, the
+    table): 003's advance about −2.7° (6° under the original's 3.3),
+    the charge 7–11 % over the original's (3.29–3.40 g/s, 1.18–1.22
+    l/h), about 5 % over Stage Z 4's, 780 held; the slow swing down
+    with the lever, the common part where it is. The cover: a slow burn
+    on 3 (H13) takes the floor 1.3–1.7 points under Stage Z 4's — about
+    one noise, so read on the curve; a dilution (H1) moves nothing
+    readable, so no key of its own here. `misf014` watched for the edge
+    of stability. *Until 13/12 this read "the air some 13–15 % over",
+    with `d3+@H1 weak3-@H1 swell_share-@H1`.*
   - **`ecu4`, 4 steps earlier, idle rows only**: `--expect advance+
-    air- throttle- inj- fuel_lh- rpm= d3=@H1 weak3=@H1 grade=@H1
-    d3+@H13 weak3-@H13`. The advance about 3° over the original's, the
-    air about 4 % under; a charge 4 % smaller costs a dilution a
-    fraction of a per cent (=), a slow burn recovers (+).
+    air- throttle- inj- fuel_lh- rpm= hunt_rpm+ common= floor_d3=@H1
+    floor_d3+@H13 weak3-@H13`. Against `ecu3`, 9° of spark: the charge
+    some 11 % less (2.95–2.99 g/s, 2.5–4 % under the original's), the
+    lever 35–45 % weaker, the slow swing up. **The step that reads**:
+    a slow burn lifts 3's floor 3.2–4.4 points (three to five noises
+    on one capture), a dilution lowers it 0.8 (=).
   - **`ecu5`, 8 steps earlier, idle rows only**: `--expect advance+
-    air- throttle- inj- fuel_lh- rpm= d3-@H1 weak3+@H1 d3+@H13
-    weak3-@H13`. The advance about 6° over, the air about 9 % under:
-    a dilution now costs 3 something (−), a slow burn recovers further.
+    air- throttle- inj- fuel_lh- rpm= hunt_rpm+ common=
+    floor_d3+@H13`. The advance about 6° over the original's, the charge
+    4.5–7 % under (2.86–2.93 g/s); against `ecu4` a slow burn gives
+    +0.9 to +1.2 points (under a noise: the curve's end, not a verdict
+    of its own), a dilution −0.2. *Until 13/12 the two earlier images
+    read "about 4 %" and "about 9 %" less air, with `d3=@H1` /
+    `d3-@H1` and `d3+@H13`.*
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —

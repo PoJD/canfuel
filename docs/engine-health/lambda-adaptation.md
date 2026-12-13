@@ -26,7 +26,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 12 December 2026
+## Where it stands — 13 December 2026
 
 *Condensed 9/12/2026 at the owner's request: the dated paragraphs of
 1/12–8/12 are folded into what they showed; each reading stays in *The
@@ -49,8 +49,9 @@ be a **floor** under the swing: on its best day the idle needed about
 −2.5 % (25/11).
 
 **12/12**: `ecu2` reset the cell again (the original written back,
-then Stage Z at 4 steps, the idle's spark 3° later and its air 2–4 %
-up at λ = 1); **−1.6 / +4.7 after the first drive, −2.3 in the garage
+then Stage Z at 4 steps, the idle's spark 3° later and its charge
+about 4 % up at λ = 1 — the lambda controller's mean unchanged,
+`open.md` S1, *What Stage Z 4 changed, measured*); **−1.6 / +4.7 after the first drive, −2.3 in the garage
 after it** — as the first drives after every reset (−3.1 on `66`).
 One drive on a fresh cell tells no cause apart; the ranking is
 unchanged.

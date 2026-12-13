@@ -87,10 +87,13 @@ following at λ = 1. **Read on VCDS 003 at the warm stop**: the advance
 lower by about steps × 0.75°, the air mass higher; 055's idle learning
 higher. Neither moving means the other table, or none of them, runs the
 idle. **Read 12/12 at 4 steps** (`67`; `docs/engine-health/idle-log.md`):
-the advance 3.5 → 0.4°, as reckoned; the air only 2–4 % higher (3.07 →
-3.18 g/s, 055's learnt air −1.04 → −0.98 g/s), b7 unmoved — at 4°
-before top dead centre three degrees cost few per cent of a charge's
-work, so the charge grows by little (*reasoned*).
+the advance 3.5 → 0.4°, as reckoned; the charge about 4 % higher (the
+air 3.07 → 3.18 g/s and the fuel 1.10 → 1.14 l/h, each 3.8 %; 055's
+learnt air −1.04 → −0.98 g/s), b7 2 % lower — at 4° before top dead
+centre three degrees cost few per cent of a charge's work, so the
+charge grows by little (*reasoned*); 8 steps later, fitted to it, 7–11
+% (`docs/engine-health/open.md` S1, *What Stage Z 4 changed,
+measured*).
 
 **What else it touches**: rows are interpolated, so above the last row
 lowered the change fades out towards the next row (`0x0B87B`: 1,000 to
