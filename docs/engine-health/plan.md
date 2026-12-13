@@ -19,12 +19,7 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `ecu2b`, Stage Z's second captured drive
-
-Nothing changed: the laptop session by *The protocol after every
-change*, the MFD out, VCDS 014 001 003, the USBtin left in the car.
-
-## Then — the spark series: `ecu3` (8 steps later), `ecu4` (4 earlier), `ecu5` (8 earlier)
+## Next — the spark series: `ecu3` (8 steps later), then `ecu4` (4 earlier), `ecu5` (8 earlier)
 
 One image at a time, each after the one before is read, every image
 **idle rows only** (`--idle-only`, the cranking rows as the original's).
@@ -262,7 +257,7 @@ nothing is predicted.**
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
 
-## `ecu2b` and the spark series — why, and how they are read
+## The spark series — why, and how it is read
 
 **The owner's decision** (12/12, after `67`): one more captured drive
 on Stage Z 4 with nothing changed, then **two steps each way**: 8 steps
@@ -270,14 +265,20 @@ later, 4 and 8 earlier — the original left out, its captures before
 `ecu2` standing for it (*the owner*). Five points from −6° to +6° make
 a curve of 3 against the spark. The cranking rows stay the original's
 (*decision*, 12/12: `67` cranked 1,120 ms against 672 on `66`; a start
-is not what is read).
+is not what is read; `69`, Stage Z's second drive, cranked 1,440 ms,
+so the longer crank is Stage Z's cranking rows, two drives running).
 
-**`ecu2b`**: `67`'s stop was the calmest of 3's on record, but one
-drive, and `68` ten minutes later swelled from its first minute (a
-short idle on fresh adaptations, the blips for 055: not counted, *the
-owner*); a figure that leaves its range counts only when a second drive
-repeats it (*After a change*). Read with `67`'s `--expect`, recorded as
-Stage Z's second drive.
+**Stage Z 4 read twice** (`67`, `69`; `idle-log.md`, 13/12): `67`'s
+calm stop did not repeat — `69`'s swelled from its fifth minute to
+−25 % and lay level after it — so Stage Z 4 is one point of the curve,
+not a cure; the slow swing of engine speed the lowest of 40 captures
+on both, the lever's as reckoned.
+
+**014 in the swell and out of it** (*the owner*, 13/12): at every
+point 014's count is read **for 3's swells and for its floor
+separately** — an image that leaves 014 at zero outside the swells is a
+result too. On `69` it rose by 1,008 in the stop's first ten minutes
+(the swell) against 108 in the 17½ after (3 on its floor or level).
 
 **What each image does to the engine** (13/12, fitted to `67`;
 `open.md` S1, *What Stage Z 4 changed, measured*): Stage Z 4 took the
@@ -360,7 +361,7 @@ the one before it, so the steps are 3° (`ecu3`), **9° (`ecu4` against
 capture)** and 3° (`ecu5`): `ecu4` is the step that reads.
 
 **So the series is read as one curve, not step by step**: 3's floor at
-each point (`67` and `ecu2b` at 4 later, one capture or two at the
+each point (`67` and `69` at 4 later, one capture or two at the
 others, the eight before as the original's), a straight line through
 them against the steps. With one capture at 8 later, 4 and 8 earlier,
 two at 4 later and eight at none, the slope's error is about 0.09
@@ -368,7 +369,10 @@ points a degree; a slow burn's, about −0.4 a degree, stands at four to
 five errors, a dilution's, about +0.08, at one — it reads as flat. The
 swells, the weak strokes and 014 count only
 pooled with the display's drives (`displaylog.py compare` per image),
-never on one capture. **`67`'s floor was −7.6 %**, inside the noise
+never on one capture. **`67`'s floor was −7.6 %, `69`'s −5.7**: the
+two together −6.65 %, a dilution's figure, 1.3–1.7 points above a slow
+burn's (−7.9 to −8.3) — at the two-capture threshold, a weak against a
+slow burn, not a verdict (*reasoned*). `67`'s alone was inside the noise
 and not the better side.
 
 **Safety past top dead centre** (*reasoned*): the fuel still burns in
@@ -648,22 +652,21 @@ ranking is.
   though the stop had no swell at all (`idle-log.md`, 12/12; `open.md`
   S1, *On Stage Z*). The prediction and its reasons: `git show
   ca9ab29:docs/engine-health/plan.md`, *After a change*; the session,
-  *`ecu0`, `ecu1` and `ecu2`*, the same.
+  *`ecu0`, `ecu1` and `ecu2`*, the same. **`ecu2b`, Stage Z's second
+  drive** (`69`, 13/12, `67`'s `--expect` again, `--record "ecu2 Stage
+  Z 4 steps, second drive"`): `advance-` and `rpm=` met again (0.3°);
+  `air+ throttle+ inj+ fuel_lh+` not shown again (3.22 g/s, 2.93°, 38.0,
+  1.16 l/h, each up and inside the range); the cover's four not shown —
+  **`67`'s calm stop did not repeat**: a swell from the fifth minute to
+  −25 %, then 17 minutes unbroken on the floor; the slow swing the
+  lowest of 40 (`idle-log.md`, 13/12; `open.md` S1, *On Stage Z*).
   The text as it stood: `git show d8cbf35:docs/engine-health/plan.md`;
   *Step 2's three drives*, `git show 0f4f552:docs/engine-health/plan.md`.
-- **`ecu2b`, Stage Z's second drive** (12/12): `67`'s `--expect` again
-  (`advance- air+ throttle+ inj+ fuel_lh+ rpm= weak3-@H1 misf014-@H1
-  swell_share-@H1 grade-@H1`), `--record "ecu2 Stage Z 4 steps, second
-  drive"`: whether `67`'s calm stop repeats; `misf014-` counts now,
-  014 counting again on `67`; and whether the slow swing stays low for
-  3's state (12–14 % under it on `67` and `68`; `open.md` S1, *What
-  Stage Z 4 changed, measured*), read by hand against the original's
-  long stops, as `check` sets `ecu2b` against `67` and `68`.
 - **The spark series** (12/12), each read against the captures before
-  `ecu2` and every point before it (*`ecu2b` and the spark series*):
+  `ecu2` and every point before it (*The spark series*):
   - **`ecu3`, 8 steps later, idle rows only**: `--expect advance- air+
     throttle+ inj+ fuel_lh+ rpm= hunt_rpm- common= floor_d3-@H13
-    weak3+@H13`. The mechanism (*`ecu2b` and the spark series*, the
+    weak3+@H13`. The mechanism (*The spark series*, the
     table): 003's advance about −2.7° (6° under the original's 3.3),
     the charge 7–11 % over the original's (3.29–3.40 g/s, 1.18–1.22
     l/h), about 5 % over Stage Z 4's, 780 held; the slow swing down

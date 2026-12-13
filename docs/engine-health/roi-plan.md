@@ -215,8 +215,9 @@ and at the idle's 4° before top dead centre three degrees cost only a
 few per cent of the charge's work. b7 fell 2 % and 014's load did not
 move, so the larger charge the cover counted on (3's weak strokes
 gone above b7 25 and with the A/C) was not made; 8 steps later would
-give 7–11 % (`plan.md`, *`ecu2b` and the spark series*); the first drive's
-warm stop had no swell, the stops after it swelled again. The section
+give 7–11 % (`plan.md`, *The spark series*); the first drive's
+warm stop had no swell, the stops after it swelled again, and the
+second drive's (`69`, 13/12) swelled in its first ten minutes. The section
 as it stood — the case, the lambda controller's answer, doing it at
 home, the tables found in the image: `git show
 ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay

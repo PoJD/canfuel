@@ -34,3 +34,13 @@ ecu2 Stage Z 4 steps,67,2026-12-12,,rpm,=,796.2,796.7,-0.08,hit
 ecu2 Stage Z 4 steps,67,2026-12-12,H1,swell_share,-,1.8,22.1,-0.46,not shown
 ecu2 Stage Z 4 steps,67,2026-12-12,,throttle,+,2.704,2.683,0.07,not shown
 ecu2 Stage Z 4 steps,67,2026-12-12,H1,weak3,-,3.01,13.59,-1.54,not shown
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,,advance,-,0.35,3.45,-7.60,hit
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,,air,+,3.222,3.068,1.04,not shown
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,,fuel_lh,+,1.162,1.099,0.87,not shown
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,H1,grade,-,62.5,60.7,0.10,not shown
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,,inj,+,38.03,35.47,0.79,not shown
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,H1,misf014,-,3.563,0.000,0.79,not shown
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,,rpm,=,795.9,796.7,-0.16,hit
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,H1,swell_share,-,21.8,22.1,-0.01,not shown
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,,throttle,+,2.930,2.683,0.80,not shown
+"ecu2 Stage Z 4 steps, second drive",69,2026-12-13,H1,weak3,-,11.60,13.59,-0.29,not shown

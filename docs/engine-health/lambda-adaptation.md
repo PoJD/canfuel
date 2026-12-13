@@ -54,7 +54,12 @@ about 4 % up at λ = 1 — the lambda controller's mean unchanged,
 `open.md` S1, *What Stage Z 4 changed, measured*); **−1.6 / +4.7 after the first drive, −2.3 in the garage
 after it** — as the first drives after every reset (−3.1 on `66`).
 One drive on a fresh cell tells no cause apart; the ranking is
-unchanged.
+unchanged. **13/12, the second drive on it** (`69`, no driving
+between: the odometer 157,410 at both ends): **−2.3 / +4.7 again**
+after ten pulls and a 27.5-minute warm stop — the cell has not moved
+back into its band as after `66`'s reset (−6.3 on the next morning's
+four drives); a cold, gentle drive is what has taken it down before
+(O3), and this one had none.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
@@ -257,6 +262,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 10/12 night | **0.0 / 0.0** (cold, before the start, 02:37, ignition on, engine off: the reset) **→ −3.1 / +7.0** (warm, at the end, the engine at 800 rpm, 04:09) | **Step 2's captured drive** (`step2`, `66`): the earth point by the ECU renewed that night, **the ECU unplugged, so 032 and 055 from zero**; a cold start (oil 21 °C), oil 90 °C 16 minutes after it, **20 full-throttle pulls** and a motorway stretch, **a 26.5-minute warm stop** at oil 98–102 °C, a restart, a calm drive, a six-minute stop, a drive with pulls (about 34 minutes of warm idle in all); the tank about 11 l; the meter low for the first nine pulls, high from the tenth (03:15) and at the last five. 055 0.00 → −0.80 learnt, the regulator −0.43 |
 | 10/12 afternoon | **−3.1 / +7.0 → −6.3 / +8.6** (the ignition on, the engine off, 15:58, after the morning's drives) **→ −5.5 / +9.4** (warm, the engine running at 810–910 rpm, at the end, 17:09) | **the four drives after `step2`** on the MFD, read together (*owner*: to the doctor, to the kindergarten, towards work with 9.6 min of warm idle, on to work with 2.4; `display.csv`), the car parked through the day; then **the drive home**, VCDS 014 003 020 only, no capture (16:00–17:08): a cold start after the day parked (*reasoned*), **thirteen full-throttle pulls, every one in the meter's high state** (003), **a 13-minute warm stop** (16:41–16:54) and a short idle at the end. **The part-load cell +9.4, the highest since 21/10.** 055 −1.33 → −1.20 |
 | 12/12 night | **−3.9 / +7.0** (before `ecu2`, about 00:0x, the ignition on; after the two short drives of 11/12 on the MFD) → 0.0 / 0.0 (the original written back: the reset) → **−1.6 / +4.7** (warm, at the start of the drive home, 1,660 rpm, 02:49) **→ −2.3 / +4.7** (the garage, a warm idle, 03:11) | **`ecu2`: the original written back, then Stage Z at 4 steps** (the idle's spark 3° later; `67`–`68`): a cold drive to oil 90 °C, four pulls, **a 26.5-minute warm stop** at oil 94–98 °C, the drive home; then ten minutes off and a warm idle in the garage with three blips. The idle's air 2–4 % up with Stage Z, the fuel with it at λ = 1. 055 −1.04 before; −0.76 / −0.28 at 02:49; **−0.65 → −0.98 learnt** on `68` |
+| 13/12 afternoon | **−2.3 / +4.7** (warm, the engine at 790 rpm, at the end of the warm stop, 15:07) | **`ecu2b`, Stage Z's second captured drive** (`69`), the car not driven since `68`: a cold start (oil 80 °C 14 minutes in), ten full-throttle pulls, **a 27.5-minute warm stop** at oil 97–99 °C, a swell of 3 in its first ten minutes; the tank about 47 l; the A/C switched on while driving but never on the bus. 055 −0.01 / −1.06 g/s; no reading before the start |
 
 ## What the data say
 

@@ -82,7 +82,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   back in under a minute; most weak strokes and **86 % of 014's
   standing rises are 3's** (the last 30 days to 10/12; 4 9 %, 1 3 %,
   2 1 %; `changecheck.py share014`; `66` none, the reset's); **85 %
-  to 12/12** (4 10 %, 1 4 %, 2 1 %; `67` 29 %, four of its fourteen);
+  to 13/12** (4 10 %, 1 4 %, 2 1 %; `67` 29 %, four of its fourteen;
+  `69` 84 %);
   level once for 32 minutes (`58`)
   and for minutes at a time since (5/12, `65`). **The common part**:
   2.6–3.2 rpm rms on all four at every warm idle since 24/9, moved only
@@ -122,7 +123,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   the ECU's own torque bytes 2–3 % down; the common part unmoved;
   **the slow swing of engine speed 12–14 % under what 3's state
   predicts on both captures** — the spark's lever on the governor
-  stronger, as reckoned.
+  stronger, as reckoned; **`69`** (13/12, the second drive) **the lowest
+  of 40** again, with 3 at −9 % over the stop.
 - **The air mass meter reads in two states** (H23): eight of seventeen
   drives on the original map read 13–17 % less air at full throttle
   while the car pulls the same: the reading low, not the air; **only
@@ -211,7 +213,33 @@ idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`, 11–12/12): **`ecu1`** (11/12 night)
+**Last done** (`idle-log.md`, 13/12): **`ecu2b`, Stage Z's second
+captured drive** (`69`, 14:05–15:08, nothing changed, VCDS 014 001
+003), read on `67`'s prediction (`plan.md`, *After a change*): the
+advance met again (0.3°), the air, throttle, injection and fuel up
+and inside the range again (3.22 g/s, 1.16 l/h), the cover's four not
+shown — **`67`'s calm stop did not repeat**: after ten pulls the
+27.5-minute stop swelled from its fifth minute (3 −9 → −23 % to the
+tenth, 3's weak strokes over minutes 2–10 30 per 1000, above every
+long stop), then **17 minutes unbroken on the floor or level** (−7 to
+−1 %, the third longest unbroken floor of 41); **014's count rose
+by 1,008 in the swell's ten minutes, by 108 in the 17½ after**, 84 %
+of its rises on 3; **the slow swing the lowest of 40** (S1, *What
+Stage Z 4 changed*); **3's floor −5.7 %** (`67` −7.6: together a
+dilution's figure, a weak against a slow burn; `plan.md`, *The spark
+series*); **the crank 1,440 ms**, the longest on record (`67` 1,120,
+672 before): Stage Z's cranking rows, two drives running; **for the
+last eight minutes 2 at −3 to −7 % and 1 at +7 to +10** with 3 about
+level (watched); the air mass meter between its states (178 at full
+throttle, its pulls read b-H-H-b); 032 −2.3 / +4.7, 055 −1.06 g/s;
+the fault memory empty at every read; the lamp only before the start;
+**the A/C never on the bus**, though the owner switched it on against
+the misted windows (*reasoned*: the compressor held off in the cold,
+the button's light no request). *Felt* (*owner*): in the swell the idle
+not as rough as its figures, the rocking smaller — the slow swing's
+measured fall.
+
+**Before it** (`idle-log.md`, 11–12/12): **`ecu1`** (11/12 night)
 the ECU's calibration read with both cables, equal to the original;
 **`ecu2`** (12/12 just after midnight, in the garage on the charger)
 **the original written back over OBD and read back equal, then Stage Z
@@ -347,9 +375,8 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**`ecu2b`, Stage Z's second captured drive** by the protocol, nothing
-changed — whether `67`'s calm stop repeats; **then the spark series,
-two steps each way** (idle rows only): `ecu3` 8 steps later (−1.75°),
+**the spark series, two steps each way** (idle rows only), **`ecu3`
+first, flashed the evening of 13/12** (*the owner*): `ecu3` 8 steps later (−1.75°),
 `ecu4` 4 earlier (+7.25°), `ecu5` 8 earlier (+10.25°), each with its
 captured drive and days on the MFD — whether 3 follows the spark (a
 burn, or the edge of stability) or the charge (a dilution) or neither:
@@ -621,6 +648,7 @@ stroke's work against the four's mean, warm:
 | `63`–`64` (8/12, after the belt) | +4 to +9 | **−15 to −19** | +2 to +4 | +2 to +12 | 20–28 |
 | `65` (8/12 late evening, `first1`) | −3 to 0 | **−9 to −11** | **+7 to +8** | −3 to +1 | 13 |
 | `66` (10/12, `step2`, the ECU reset) | +2 to +7 | **−8.5 to −15** | −2 to +2 | +4 to +10 | 7–16 |
+| `69` (13/12, `ecu2b`, Stage Z 4) | +1 to +10 | **−1 to −23** | −5 to +3 | −7 to +14 | 12 |
 
 - **Cylinder 3 is the weak one in every warm idle on record**, from
   24/9, on three sets of plugs and of leads, two MAFs, both maps and
@@ -807,7 +835,16 @@ garage the same (−11 to −16 %, a minute after the start, before 055's
 blips). So the calm was the stop's, not the evening's; with few
 pulls before it, as `66`'s second stop after a calm drive — **for**
 "after high revs a stop starts rough", one drive, and Stage Z
-changed beside it (its charge about 4 % only).
+changed beside it (its charge about 4 % only). **`69`** (13/12,
+`ecu2b`, Stage Z's second drive; *measured*, `cylscan.py --minutes`):
+**not repeated** — after ten pulls (90 s above 4,000 rpm in the 15
+minutes before) 3 at −9 % in the stop's first minute, **a swell from
+the fifth to −23 % in the tenth** (graded 92 over minutes 2–10, 3's
+weak strokes 30 per 1000 there, above every long stop), back to −7 %
+in the eleventh and **−1 to −7 % for the last 17 minutes**, none of
+it a swell; for the last eight minutes 1 rose to +7 to +10 % and 2 fell
+to −3 to −7 % (new: watched). So Stage Z 4 has a swell like the
+original's, and the calm of `67` was its night's.
 
 **What Stage Z 4 changed, measured** (13/12, *the owner's question*:
 the engine's own figures again, more closely, and what they mean for
@@ -857,7 +894,9 @@ switching — so it is not a second reading of the charge.
   injection's swing low too, not significantly. A stronger spark loop
   damps the air loop's swing; all of the damping from the spark would
   give −13 to −18 %. Two captures, `68` short and on fresh 055:
-  watched on `ecu2b`.
+  watched on `ecu2b` — **`69` 3.02, the lowest of 40, with 3 at −9.2 %
+  over the stop**, deeper than `67`'s: a third capture, the fall holds
+  (13/12; the owner felt the rocking smaller in its swell).
 - **The common part did not move** (`67` +1 % ± 4 % against the
   eight; `68`'s 3.07 on cooler oil and the fan's load, inside the
   range). If it were mostly the burn's timing jittering from stroke
@@ -875,7 +914,7 @@ switching — so it is not a second reading of the charge.
   with it — **3's deficit is work lost and made up by the governor on
   all four**, not a reading of the crank wheel; a swell of −25 % burns
   some 2.5 % more fuel. The same is why the slow swing follows 3.
-- **3 against the spark, sharpened** (`plan.md`, *`ecu2b` and the
+- **3 against the spark, sharpened** (`plan.md`, *The
   spark series*): **a dilution** (a fixed residual or leak in a larger
   charge) moves 3's floor from −6.9 to −6.3 % at 8 later and −7.3 at
   8 earlier — **about 0.08 points a degree, flat within the series'
@@ -1287,7 +1326,8 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   each rise) 3's lead is 83 % against 50 %, not 80 against 25; the names
   stand. **The last 30 days pooled, to 12/12 (`51`–`67`; `66` none,
   the reset's): 3 85 %, 4 10 %, 1 4 %, 2 1 %** (`changecheck.py
-  share014`); 10/12's figure was 86 / 9 / 3 / 1.
+  share014`), **the same to 13/12** (`51`–`69`); 10/12's figure was
+  86 / 9 / 3 / 1.
 
   | captures | rises | 1 | 3 | 4 | 2 |
   |---|---|---|---|---|---|
@@ -1299,6 +1339,7 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   | `66` (10/12, `step2`), every adaptation reset | 0 | — | — | — | — |
   | `67` (12/12, the first on Stage Z, every adaptation reset), the warm stop | 14 | 2 | 4 (29 %) | **8** | 0 |
   | `68` (12/12, the garage after it, 014 for 2.6 minutes) | 1 | 0 | 1 | 0 | 0 |
+| `69` (13/12, `ecu2b`, Stage Z 4), every standing idle | 93 | 6 | **78 (84 %)** | 9 | 0 |
 
   Exceptions, each one stop: `46` after the clean and its cut on 4 (4
   led); **`58`'s level floor — ten single misfires in 34 minutes, none
@@ -1308,7 +1349,11 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   16 on 4) — 4 ahead at short or cold stops, watched; `62`'s cold idle
   24 of 26 on 3; **`67`'s calm warm stop on Stage Z, 14 rises, 8 on 4**
   (the weak strokes 1 40 %, 3 29 %, 4 28 %) — a stop with 3 never in
-  a swell counts others', as `58`'s did.
+  a swell counts others', as `58`'s did. **`69`** split the other way
+  (*the owner's proposal*, 13/12: 014 read in the swell and out of it):
+  the count rose by 1,008 in the stop's first ten minutes, 3 in a
+  swell, and by 108 in the 17½ after — **about a sixteenth of the
+  swell's rate** with 3 on its floor or level.
 - **How deep a stroke is counted**: at 20–28 % load a stroke 20 rpm and
   more under its median about two times in three, 11–14 rpm one in seven;
   at 31–36 % load one in three at best.
@@ -5374,6 +5419,13 @@ rose slightly; put back the same day (`refuted.md` D9).
   about 1 mm under on 26/11, about 2 mm under on 29/11 and 0.2 l added.
 
 ### Kept for later — by opportunity, or when a step asks for it
+
+- **The catalyst's temperature** (*the owner*, 13/12): VCDS's
+  reckoned catalyst temperature logged at a warm stop on one image of
+  the spark series against another — the late spark heats the
+  exhaust. Which group carries it on this ECU is taken from the label
+  file when it is planned. *Reasoned*, given at the car: 8 steps later
+  the catalyst some 30–70 K warmer at idle.
 
 - **9, by what the belt leaves** (H1, H13, H20, list B): a CO₂ test of
   the coolant; a stethoscope on the cam cover above 3 and 4, hot, at

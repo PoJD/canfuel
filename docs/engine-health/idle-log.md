@@ -3253,3 +3253,44 @@ and more above the idle's, so Stage Z at 4 steps has not reached it,
 and 8 steps (the spark after top dead centre) would roughly double a
 few per cent. Read in `open.md` *Where it stands*, S1 (*On Stage Z,
 four pulls and a calm stop*), S3 and `plan.md`, *After a change*.
+
+## 13 December 2026 afternoon — `ecu2b`, Stage Z's second captured drive
+
+- **Tests:** **`69`, the captured drive by the protocol** (14:05–15:08,
+  VCDS 014 001 003 from 14:07 to "konec" at 15:06), nothing changed
+  since `67`–`68` and the car not driven between: a cold start (14:08),
+  oil 90 °C at 14:28, **ten full-throttle pulls** from about 14:30,
+  **a 27.5-minute warm stop** (14:40:51 to the end), the parking brake
+  on, the everyday state; 032 055 at 15:07; the fault memory empty
+  before, after the log and around 032 055. The A/C switched on several
+  times against the misted windows (*owner*) **but never on the bus**
+  (0x288 b2 bit 3 clear throughout).
+- **Changes after:**
+  - *measured:* **the prediction** (`67`'s again, `changecheck.py check
+    69 --record "ecu2 Stage Z 4 steps, second drive"`): `advance-` met
+    (0.3°), `rpm=` met; `air+ throttle+ inj+ fuel_lh+` not shown — 3.22
+    g/s, 2.93°, 38.0, 1.16 l/h, inside the range; **`weak3- misf014-
+    swell_share- grade-` not shown** — 11.6 weak strokes per 1000, 014
+    3.6 a minute, 22 % of the stop in swells, the grade 62. **`67`'s
+    calm stop not repeated**: 3 at −9 % in the first minute, **a swell
+    from 14:45 to −23 % at 14:50**, 3's weak strokes over minutes 2–10
+    30 per 1000 (above every long stop); back to −7 % at 14:52 and **−1
+    to −7 % for the last 17 minutes**, unbroken; **014's count up 1,008
+    in the swell's ten minutes and 108 in the 17½ after**, 78 of its 93
+    rises on 3 (84 %); for the last eight minutes 1 at +7 to +10 % and 2
+    at −3 to −7 %. **The slow swing of engine speed 3.02 rpm rms, the
+    lowest of 40**; 3's floor −5.7 %; the common part 2.94. The crank to
+    the first firing **1,440 ms**, the longest on record (`67` 1,120);
+    the air mass meter between its states (b7 178 at full throttle,
+    pull by pull b-H-H-b); 032 −2.3 / +4.7, 055 −0.01 / −1.06 g/s; the
+    lamp only before the start.
+  - *felt* (*owner*, about 14:50, in the swell): not as rough as the
+    figures said, the rocking of the engine speed smaller.
+  - *not known:* whether 1 up and 2 down at the end of the stop is
+    anything (one drive).
+
+The two drives on Stage Z 4 now read one point of the spark series:
+the swell is there as on the original map, the slow swing is lower on
+both (the felt "smaller rocking"), 3's floor −7.6 and −5.7 %. Read in
+`open.md` *Where it stands*, S1 (*On Stage Z*), S3 and `plan.md`,
+*The spark series*.

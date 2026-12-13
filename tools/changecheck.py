@@ -208,6 +208,8 @@ LOGS = {
     # 055 relearnt with blips, not a reading of the change
     "67": ("stagez4-014-001-003", "stagez4-end"),
     "68": ("stagez4-garage-",),
+    # ecu2b: Stage Z 4's second captured drive, nothing changed since 67
+    "69": ("stagez4-drive2-014-001-003", "stagez4-drive2-end"),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
