@@ -5423,9 +5423,15 @@ rose slightly; put back the same day (`refuted.md` D9).
 - **The catalyst's temperature** (*the owner*, 13/12): VCDS's
   reckoned catalyst temperature logged at a warm stop on one image of
   the spark series against another — the late spark heats the
-  exhaust. Which group carries it on this ECU is taken from the label
-  file when it is planned. *Reasoned*, given at the car: 8 steps later
-  the catalyst some 30–70 K warmer at idle.
+  exhaust. **On this ECU only groups 034 and 046 carry it** (the
+  label file, 13/12), both basic settings — the probe's ageing test at
+  2,200–2,800 rpm and the converter test at 2,800–3,200 — and it is the
+  ECU's modelled figure, not a sensor; there is no idle reading of it.
+  So it is read by the owner, in neutral at the test's speed, the same
+  way on two images (Claude starts no basic setting, *Sessions at the
+  car*); whether the model counts the spark at all is not known.
+  *Reasoned*, given at the car: 8 steps later the catalyst some 30–70 K
+  warmer at idle.
 
 - **9, by what the belt leaves** (H1, H13, H20, list B): a CO₂ test of
   the coolant; a stethoscope on the cam cover above 3 and 4, hot, at
