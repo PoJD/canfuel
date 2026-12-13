@@ -26,14 +26,18 @@ One image at a time, each after the one before is read, every image
 Each flash in the garage on the charger, the engine cold, the laptop
 with the images unpacked and verified (`ecu/README.md`, *Before the
 day*):
+Two KKL cables, no switch: **the blue one reads, the black one
+(bridged, OBD 13) writes**; a cable is changed only with the ignition
+OFF, and **the black one is out of the socket before the engine is
+started**.
 1. VCDS: the fault memory, then 032 and 055 for 20 s.
-2. Switch OFF: `flash_m59.py read --orig original.bin --out DIR
-   --expect` the image in the ECU — equal.
-3. Switch ON, then ignition ON: `flash_m59.py write` the new image
-   `--orig original.bin --out DIR` with its flags; ignition OFF a
-   minute, **switch OFF**, ignition ON, `read ... --expect` the new
-   image — equal.
-4. Start; idle; the fault memory.
+2. **Blue cable**, ignition ON: `flash_m59.py read --orig original.bin
+   --out DIR --expect` the image in the ECU — equal.
+3. Ignition OFF, **black cable**, ignition ON: `flash_m59.py write` the
+   new image `--orig original.bin --out DIR` with its flags; ignition
+   OFF a minute, **blue cable**, ignition ON, `read ... --expect` the
+   new image — equal.
+4. Ignition OFF, the blue cable out; start; idle; the fault memory.
 5. **The captured drive by *The protocol after every change***, then
    **a few days' drives on the MFD** before the next image.
 

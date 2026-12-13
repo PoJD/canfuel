@@ -200,6 +200,8 @@ only with the ignition OFF. Decided here:
   step that matters (the write); the blue one stays plain for the reads —
   **only once `ecu1` has read with both** (`check` lists each, `read` with
   each). If the blue one fails there, the bridge is a switch after all.
+  **Settled at `ecu1`–`ecu2` (11–12/12)**: the blue one read the whole
+  calibration, the black one wrote — two cables, no switch.
 - **Both of the owner's plugs carry all sixteen contacts** (his
   photographs, 11/12; both shells open with screws): no contact is added.
   The plug opened, **13 is checked to be wired to nothing inside** (no
