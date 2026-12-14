@@ -19,25 +19,17 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — a few days on the MFD on `stagez-10.bin`
+## Next — `ecu7`, the steep spark, then `ecu8`, the idle speed
 
-`stagez-10.bin` (10 steps later, every row) is in the ECU since 14/12
-and **stays** (*the owner*, 14/12).
-1. **A few days' drives on the MFD**, as the weather allows, each
-   photographed into the display's album as usual.
-
-`ecu4` (4 earlier) is not run (*the owner*, 14/12: to be seen after
-those days). Another image only if they ask for it, written as the
-series' were (`ecu/README.md`, *At the car*): the black cable writing,
-a read-back with the blue one, the fault memory and 032 055 before and
-after.
-
-## After those days — `ecu7`, the steep spark, then `ecu8`, the idle speed
+**Now, no MFD days on `stagez-10.bin` first** (*the owner*, 14/12: he
+will not drive on it; straight to `steep.bin`). `ecu4` is not run.
 
 The images are built (14/12) and in the private artifact *Beetle AQY
 Stage Z flash*: `steep.bin`, `idle860-steep.bin`, `idle860-z10.bin`,
-`stagez-10.bin`; on the laptop each with `m59img.py unpack ... --sha`
-and `m59img.py verify original.bin FILE --recipe NAME`: OK.
+`stagez-10.bin`; on the laptop, before the car: `steep.bin` (and
+`stagez-10.bin`, the way back) with `m59img.py unpack FILE.b64.txt
+OUT.bin --sha <the artifact's SHA-256>`, then `m59img.py verify
+original.bin steep.bin --recipe steep`: OK.
 
 **`ecu7` at the car** — engine cold, on the charger, as the series' writes:
 1. 032 and 055 for 20 s and the fault memory. VCDS closed.
@@ -288,7 +280,9 @@ and fine steps; earlier spark** — the display's best grade, `72` — **a
 larger slow swing** he felt as unrest. Which matters more is his
 (*decision*, 14/12: not a step of the investigation; the series' text
 as it stood, `git show 8a72062:docs/engine-health/plan.md`): **he kept
-`stagez-10.bin`** (14/12), `ecu4` to be seen after its days.
+`stagez-10.bin`** (14/12), `ecu4` to be seen after its days — and
+the same day decided against driving on it: **`ecu7` straight away**
+(*the owner*, 14/12), `ecu4` not run.
 
 **Every candidate has its captured drive already** (the original's
 December stops, `67`/`69`, `71`, `72`, `73`), so writing one back is
@@ -364,7 +358,14 @@ warm, unloaded standing idle above 800 rpm has been read.
   cloud to the laptop's `87270dba…da77` byte for byte. The whole
   hashes are in the private artifact.
 - `steep.bin`: 0.045° a rpm added from 760 to 960 rpm, 0.042 from 760
-  down to 600 (`70`: 0.03 above, none below). **`0x0B87B` is the
+  down to 600 (`70`: 0.03 above, none below).
+- **Against `70`'s image** (`stagez-8-idle.bin`), cell by cell: above
+  the idle half again as steep (960 and 1,280 rpm at −4.75° against
+  −1.75°); **below it a tilt `70` never had** (600 rpm at 11° against
+  5°: a dip under the target gets more spark at once, where `70`'s
+  table stayed flat); the level at the idle's 797 rpm 1.7° under the
+  original against `70`'s 1.1°; and `0x0B87B` the original's, where
+  `70` lowered its rows from 960 rpm up by 6° too. **`0x0B87B` is the
   original's on purpose**: the warm idle runs on `0x0B850` (`70`), and
   wherever 003 then reads the original's spark where `stagez-10.bin`
   read 7.5° less, `0x0B87B` runs — the minutes after the start, the

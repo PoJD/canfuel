@@ -397,19 +397,15 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**`stagez-10.bin` stays** (*the owner*, 14/12): the spark mends
-nothing on 3; later spark calms the slow swing he feels and costs fuel,
-earlier calms the fine steps the display grades; **a few days' drives
-on the MFD on it**, as the weather allows (DrvHealth, DrvMisf, DrvWeak
-per drive, `displaylog.py compare --at 2026-12-14` against the
-original's). `ecu4` (4 earlier) not run — the curve read without it;
-the owner sees after those days. **After them, `ecu7` and `ecu8`**
-(*the owner*, 14/12; the images built the same day): `ecu7`
-(`steep.bin`), the idle's spark table tilted about the idle speed at
-the original's level — the steep spark `70` ran half of by accident —
-then `ecu8`, the warm idle at 860 rpm (`idle860-steep.bin` if the
-steep spark stays, `idle860-z10.bin` if `stagez-10.bin` does); each
-one captured drive by the protocol.
+**`ecu7` now** (*the owner*, 14/12, later the same day: no drives on
+`stagez-10.bin`, straight to the steep spark): `steep.bin`, the idle's
+spark table tilted about the idle speed at the original's level — the
+steep spark `70` ran half of by accident — one captured drive by the
+protocol; then `ecu8`, the warm idle at 860 rpm (`idle860-steep.bin`
+if the steep spark stays, `idle860-z10.bin` if `stagez-10.bin` comes
+back). The spark mends nothing on 3; the series found later spark
+calming the slow swing he feels at a cost in fuel, earlier calming the
+fine steps the display grades. `ecu4` (4 earlier) not run.
 `first3` (014 003 020, a captured drive) later, no date — 020 in the
 low state still not logged; **`calm1`** (11/12, *the owner*), later,
 no date — a gentle drive under 3,000 rpm with no pulls and a 25-minute
