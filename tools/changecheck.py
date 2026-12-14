@@ -210,6 +210,16 @@ LOGS = {
     "68": ("stagez4-garage-",),
     # ecu2b: Stage Z 4's second captured drive, nothing changed since 67
     "69": ("stagez4-drive2-014-001-003", "stagez4-drive2-end"),
+    # the spark series' night, 13-14/12, one image a drive, each flash
+    # resetting the adaptations: ecu3 (idle rows only, 8 later; its 032
+    # before the write is Stage Z 4's and is left out), then every row 8
+    # later, 8 earlier and 10 later. 71's 032 at zero after the write;
+    # 73's 032 read after the capture had stopped.
+    "70": ("stagez8idle-014-001-003", "stagez8idle-warmstop"),
+    "71": ("stagez8-after-write", "stagez8-014-001-003", "stagez8-relearn",
+           "stagez8-drive2"),
+    "72": ("advance8-",),
+    "73": ("stagez10-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19

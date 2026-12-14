@@ -204,7 +204,7 @@ burnt or worn seat face, which needs the head off — and the leak-down
 after says which it was. Not worth doing before Stage 1 has named the
 valve.
 
-### Stage Z — done 12/12, read on one drive
+### Stage Z — done 12/12, and the spark series after it (13–14/12)
 
 **Written 12/12 at 4 steps** (`plan.md`'s `ecu2`; `idle-log.md`,
 12/12): the idle's spark 3° later as planned, **its charge up about
@@ -214,10 +214,15 @@ measured*) — the figure this section gave had no reckoning behind it,
 and at the idle's 4° before top dead centre three degrees cost only a
 few per cent of the charge's work. b7 fell 2 % and 014's load did not
 move, so the larger charge the cover counted on (3's weak strokes
-gone above b7 25 and with the A/C) was not made; 8 steps later would
-give 7–11 % (`plan.md`, *The spark series*); the first drive's
-warm stop had no swell, the stops after it swelled again, and the
-second drive's (`69`, 13/12) swelled in its first ten minutes. The section
+gone above b7 25 and with the A/C) was not made; 8 steps later was
+reckoned at 7–11 % and gave 12 % (`71`), 10 later 16 % (`73`); the
+first drive's warm stop had no swell, the stops after it swelled
+again, and the second drive's (`69`, 13/12) swelled in its first ten
+minutes. **The spark series** (13–14/12, −4.4° to +9.8° at the warm
+stop; `open.md` S1, *The spark series read*) left 3's floor where it
+was — the slow burn on 3 settled against (`refuted.md` C37) — and
+moved the governor and the others; which image stays is the owner's
+(`plan.md`, *Which image stays*). The section
 as it stood — the case, the lambda controller's answer, doing it at
 home, the tables found in the image: `git show
 ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay

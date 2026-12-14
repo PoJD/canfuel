@@ -140,7 +140,7 @@ class AgainstTheFixtures(unittest.TestCase):
     def test_a_log_without_timestamps_is_skipped_rather_than_guessed_at(self):
         self.assertEqual(samples(os.path.join(FIXTURES, "03_drive.txt")), [])
 
-    def test_the_corpus_holds_1684_overrun_fuel_cuts(self):
+    def test_the_corpus_holds_1821_overrun_fuel_cuts(self):
         """Four in 17_drive_property_z1, 72 in the hour of 19, 33 in 24,
         17 and 15 in the two halves of session A, 25 and 26, and 13 and 26
         in the two halves of its second run, 27 and 28, 22 in session B,
@@ -170,12 +170,13 @@ class AgainstTheFixtures(unittest.TestCase):
         70 in Step 2's captured drive after the earth point by the ECU,
         66, and 31 in the first captured drive on Stage Z at 4 steps, 67
         (68, its warm idle in the garage after it, has none), and 50 in
-        the second, 69.
+        the second, 69; and 28, 39, 47 and 23 in the spark series' night,
+        70 to 73.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(len(self.cuts), 1684)
+        self.assertEqual(len(self.cuts), 1821)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -216,10 +217,14 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "65_first1_z1.txt": 32,
                                         "66_step2_z1.txt": 70,
                                         "67_stagez4_z1.txt": 31,
-                                        "69_stagez4_drive2_z1.txt": 50})
+                                        "69_stagez4_drive2_z1.txt": 50,
+                                        "70_stagez8idle_z1.txt": 28,
+                                        "71_stagez8_z1.txt": 39,
+                                        "72_advance8_z1.txt": 47,
+                                        "73_stagez10_z1.txt": 23})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
-        """0.63-16.66 s after the lift across the corpus, never at once.
+        """0.41-16.66 s after the lift across the corpus, never at once.
 
         17's four sat at 1.2-1.3 s, which once read as a fixed delay; the
         drives show it is not one, and the shortest is still most of a second.
@@ -235,10 +240,15 @@ class AgainstTheFixtures(unittest.TestCase):
         85 km/h with two downshifts in it, the engine fuelled again at each
         clutch (2,620 falling to 1,270, blipped to 2,030 and 2,260 rpm), and
         the cut only after the second. The floor moved the same way: 0.71 s until 30, whose
-        shortest is 0.63 s.
+        shortest is 0.63 s -- and again with 72 (14/12), whose 0.41 s is a
+        lift at 4,010 rpm on the image with the idle's spark 8 steps earlier
+        in every row: its cuts came soonest of the night (median 1.13 s,
+        1.01 above 3,000 rpm), those 8 and 10 steps later latest (1.25,
+        1.30), so the closed-throttle spark those tables carry likely sets
+        part of the delay; not looked into further.
         """
         delays = [c[0][0] - w[0][0] for w, c in self.cuts]
-        self.assertGreater(min(delays), 0.6)
+        self.assertGreater(min(delays), 0.4)
         self.assertLess(max(delays), 17.0)
 
     def test_fuel_comes_back_well_above_idle(self):

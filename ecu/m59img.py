@@ -50,10 +50,13 @@ IGN_TABLES = (
     (0x0B87B, 0x0B88A, 7, 4, 1000),
     (0x0B850, 0x0B85F, 7, 4, 1200),
 )
-#: `--idle-only`: rows below this are the cranking rows (120 and 360 rpm in
-#: 0x0B87B, 160 and 360 in 0x0B850) and are kept as the original's. A
-#: decision (12/12): `67` cranked 1,120 ms against 672 on `66`, so the
-#: series of spark steps leaves the start alone and changes the idle only.
+#: `--idle-only`: rows below this on the axis's labels (120 and 360 in
+#: 0x0B87B, 160 and 360 in 0x0B850) are kept as the original's. A decision
+#: of 12/12 (`67` cranked 1,120 ms against 672 on `66`) took them for the
+#: cranking rows only; **read 13/12 on `70`, the warm idle runs on them
+#: too**: `stagez-8-idle.bin` left 003's advance at the warm stop at the
+#: original's 2.8 deg (ecu/README.md, *Which rows the idle runs on*). So
+#: `--idle-only` changes the spark above the idle, not at it.
 CRANK_RPM = 400
 IDLE_TARGET = 0x0A283              # the first of four idle-speed curves
 
@@ -326,7 +329,10 @@ def main(argv=None):
         s.add_argument("--advance", action="store_true",
                        help="raise the cells by --steps instead")
         s.add_argument("--idle-only", action="store_true",
-                       help="leave the cranking rows (under 400 rpm) alone")
+                       help="leave the rows labelled under 400 rpm alone -- "
+                            "the cranking rows and, read 13/12, the warm "
+                            "idle's own: the idle's spark stays the "
+                            "original's")
     a = ap.parse_args(argv)
 
     if a.cmd == "unpack":
@@ -422,6 +428,10 @@ def main(argv=None):
         print(f"{len(changes)} cells "
               f"{'raised' if a.advance else 'lowered'} by {a.steps} steps "
               f"({a.steps * DEG_PER_STEP:.2f} degrees)")
+        if a.idle_only:
+            print("NOTE: --idle-only keeps the rows the warm idle runs on "
+                  "(ecu/README.md, *Which rows the idle runs on*): the "
+                  "warm idle's spark stays the original's")
         for o, *_ in IGN_TABLES:
             print_table(img, o, show_deg=True)
         print(f"sha256 {hashlib.sha256(img).hexdigest()}")

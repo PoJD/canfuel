@@ -19,49 +19,18 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — the spark series: `ecu3` (8 steps later), `ecu3b` (10 later) only if `ecu3` passes, then `ecu4` (4 earlier), `ecu5` (8 earlier)
+## Next — which image the ECU keeps, and a few days on the MFD
 
-One image at a time, each after the one before is read, every image
-**idle rows only** (`--idle-only`, the cranking rows as the original's).
-Each flash in the garage on the charger, the engine cold, the laptop
-with the images unpacked and verified (`ecu/README.md`, *Before the
-day*).
+`stagez-10.bin` (10 steps later, every row) is in the ECU since 14/12.
+1. **The owner chooses the image to keep**: `stagez-10.bin`, the
+   original, Stage Z 4 (`stagez-4.bin`), `stagez-8.bin` or
+   `advance-8.bin` — written as the series' were (`ecu/README.md`,
+   *At the car*), the black cable writing, a read-back with the blue
+   one, the fault memory and 032 055 before and after.
+2. **A few days' drives on the MFD on it**, each photographed into the
+   display's album as usual.
 
-Two KKL cables, no switch: **the blue one reads, the black one
-(bridged, OBD 13) writes**; a cable is changed only with the ignition
-OFF, and **the blue one is out of the socket before the engine is
-started**. No read before the write: each write is read back, so the
-ECU holds the image the last flash verified (*the owner*, 13/12).
-1. VCDS: the fault memory, then 032 and 055 for 20 s.
-2. **Black cable**, ignition ON: `flash_m59.py write` the new image
-   `--orig original.bin --out DIR` with its flags; ignition OFF a
-   minute, **blue cable**, ignition ON, `read --orig original.bin
-   --out DIR --expect` the new image — equal.
-3. Ignition OFF, the blue cable out; start; idle; the fault memory.
-4. **The captured drive by *The protocol after every change***, then
-   **a few days' drives on the MFD** before the next image.
-
-| step | image | flags | in the ECU before |
-|---|---|---|---|
-| `ecu3` | `stagez-8-idle.bin` | `--steps 8 --idle-only` | `stagez-4.bin` |
-| `ecu3b` | `stagez-10-idle.bin` | `--steps 10 --idle-only` | `stagez-8-idle.bin` |
-| `ecu4` | `advance-4-idle.bin` | `--steps 4 --advance --idle-only` | `stagez-8-idle.bin` or `stagez-10-idle.bin` |
-| `ecu5` | `advance-8-idle.bin` | `--steps 8 --advance --idle-only` | `advance-4-idle.bin` |
-
-`stagez-10-idle.bin` is not in the private artifact: built on the
-laptop with `python m59img.py stagez original.bin stagez-10-idle.bin
---steps 10 --idle-only`, then `verify` with the same flags — OK.
-
-**`ecu3b` only if `ecu3`'s drive and its days on the MFD show all of
-these**; otherwise straight to `ecu4`:
-- no engine lamp with the engine running, and no new fault;
-- 014 no higher than on Stage Z 4, on 3's floor and level above all;
-- 003's advance at the warm stop as asked (about −2.7°);
-- the idle fuel as the curve says (about 1.18–1.22 l/h);
-- no dip of engine speed under about 700 rpm, the slow swing no larger.
-
-The way back at any time is the original, written the same way. **The
-engine lamp flashing**: stop, and the image before goes back.
+`ecu4` (4 earlier) is not run unless the owner wants the point.
 
 ## Later, no date — `first3`
 
@@ -274,176 +243,39 @@ nothing is predicted.**
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
 
-## The spark series — why, and how it is read
+## Which image stays — why, and how it is read
 
-**The owner's decision** (12/12, after `67`): one more captured drive
-on Stage Z 4 with nothing changed, then **two steps each way**: 8 steps
-later, 4 and 8 earlier — the original left out, its captures before
-`ecu2` standing for it (*the owner*). Five points from −6° to +6° make
-a curve of 3 against the spark; **a sixth, 10 steps later (`ecu3b`), only
-if `ecu3` passes** Part 1's conditions (*the owner*, 13/12: "only −10",
-asking how far the series could go; *How far later*, below). The
-cranking rows stay the original's
-(*decision*, 12/12: `67` cranked 1,120 ms against 672 on `66`; a start
-is not what is read; `69`, Stage Z's second drive, cranked 1,440 ms,
-so the longer crank is Stage Z's cranking rows, two drives running).
+**The spark series is read** (14/12; `open.md` S1, *The spark series
+read*; `idle-log.md`, 13/12 and 13–14/12): five spark settings at the
+warm stop from −4.4° to +9.8° left 3's floor where it was — **the spark
+is not 3's cause** and no image mends it (`refuted.md` C37: not a slow
+burn); a dilution and "flat" stay alike. What the image does change is
+the idle around 3 (*measured*, per degree of advance, thirteen
+captures): the charge 1.7 % and the fuel 2 % less, the slow swing of
+engine speed +0.11 rpm rms (the lever weaker), the others' scatter
+−0.046 and the grade −3.6 (finer steps). So **later spark** — what the
+owner felt as calmer on `73`, "no jerking in the seat" — **costs fuel
+and fine steps; earlier spark** — the display's best grade, `72` — **a
+larger slow swing** he felt as unrest. Which matters more is his
+(*decision*, 14/12: not a step of the investigation; the series' text
+as it stood, `git show 8a72062:docs/engine-health/plan.md`).
 
-**Stage Z 4 read twice** (`67`, `69`; `idle-log.md`, 13/12): `67`'s
-calm stop did not repeat — `69`'s swelled from its fifth minute to
-−25 % and lay level after it — so Stage Z 4 is one point of the curve,
-not a cure; the slow swing of engine speed the lowest of 40 captures
-on both, the lever's as reckoned.
-
-**014 in the swell and out of it** (*the owner*, 13/12): at every
-point 014's count is read **for 3's swells and for its floor
-separately** — an image that leaves 014 at zero outside the swells is a
-result too. On `69` it rose by 1,008 in the stop's first ten minutes
-(the swell) against 108 in the 17½ after (3 on its floor or level);
-the original map's December stops read 128, 31 and 3.0 a minute in
-swell, floor and level (`open.md` S3, *What 014 counts, by cylinder*).
-
-**The curve against the cold starts** (13/12): the warm-up's late
-spark (−8 to 0°) against the minute after (+1 to +5°) on seven starts
-needed +3 to +28 % air a stroke, median +19 %; `67`'s quadratic gives
-+14 % on average — the shape holds, a few points under (the warm-up's
-higher speed and friction); the upper half of `ecu3`'s +7 to +11 % is
-the likelier (`open.md` S1, *What Stage Z 4 changed*).
-
-**The cold idle's step** (*the owner*, 13/12): at each point the grade
-of a cold start's settled idle over its raised warm-up idle — 0.86–2.13,
-median 1.45 on the original map, 1.37 and 1.33 on Stage Z 4 (`open.md`
-S1, *On Stage Z*); both parts lie in the images' rows, so it reads a
-difference between them, and only a move of about half on two starts.
-
-**What each image does to the engine** (13/12, fitted to `67`;
-`open.md` S1, *What Stage Z 4 changed, measured*): Stage Z 4 took the
-advance at the warm stop 2.9° down and the charge **3.8 %** up (the air
-and the fuel alike), b7 2 % down. A charge's work falling with the
-square of the spark's distance from its best, the pumping loss falling
-as the manifold fills, fitted to that (*reasoned*; the figures hardly
-depend on where the best spark lies, 20° or 35°):
-
-| image | advance at the stop | charge | air (003) | fuel | the governor's lever | 3's floor, dilution | 3's floor, slow burn |
-|---|---|---|---|---|---|---|---|
-| original | 3.3° | — | 3.07 g/s | 1.10 l/h | — | −6.9 % | −6.9 % |
-| Stage Z 4 (`67`) | 0.4° | +3.8 % | 3.18 (measured) | 1.14 (measured) | +15–22 % | −6.65 | −7.9 to −8.3 (measured −7.6) |
-| `ecu3`, 8 later | −2.7° | +7 to +11 % | 3.29–3.40 | 1.18–1.22 | +33–48 % | −6.3 | −9.2 to −10.0 |
-| `ecu3b`, 10 later | −4.2° | +8 to +16 % | 3.32–3.56 | 1.19–1.28 | +41–60 % | −6.2 | −9.8 to −10.8 |
-| `ecu4`, 4 earlier | 6.3° | −2.5 to −4 % | 2.95–2.99 | 1.06–1.07 | −14 to −21 % | −7.1 | −5.6 to −6.0 |
-| `ecu5`, 8 earlier | 9.3° | −4.5 to −7 % | 2.86–2.93 | 1.02–1.05 | −27 to −39 % | −7.3 | −4.4 to −5.1 |
-
-*This said "13–15 % more charge" at 8 later, 4 % and 9 % less earlier,
-until 13/12*, from a rule of thumb rather than `67`'s figure. **The
-lever** is the torque one degree of spark buys: the slow swing of
-engine speed fell with it on Stage Z 4 (12–14 % under what 3's state
-predicts, on `67` and `68`), so it should fall further at 8 later (by
-up to a quarter to a third) and rise earlier (by up to a quarter at 4
-earlier, up to a half at 8 earlier) — "up to" because the spark loop
-is not all of the damping. **The common part** stayed on Stage Z 4,
-so it is not mostly the burn's timing: at 8 later a few per cent at
-most, likely nothing.
-
-**What the curve can show** (*reasoned*):
-- **A dilution** (H1's seat, H13's deposit holding the valve; `open.md`
-  S1, *Charge or burn*): a fixed amount of residual or leaked gas weighs
-  less in a larger charge — **3 better towards 8 later, a little worse
-  towards 8 earlier**. Against it already: `53`'s main beam lifted b7
-  by a quarter and 3 did not move; only the A/C's doubling did. 15 %
-  may show nothing.
-- **A slow burn** (H13's deposit form): the late spark is the worst for
-  a slow flame — **3 better earlier, worse later**. `67` (4 later, 3
-  no worse) is against it, weakly.
-- **The edge of stability**: 3's outright misfires stay under 1,200
-  rpm, where the spark is the idle's (S1). If the low spark keeps them
-  there, 8 later adds misfires on 3 and on all four (a spark into a
-  falling pressure burns more unevenly — the common part up too), 8
-  earlier takes them away; if the low speed does, the curve is flat.
-- **Flat everywhere**: the spark is neither the lever nor the cause.
-- **The limit is the noise**: 3's floor on a long warm stop ranges −7
-  to −11 % and its swells come by chance, so one capture a point reads
-  only a large effect; **the MFD's drives between flashes** (DrvMisf,
-  DrvWeak) give each point several more.
-
-**What is not noise** (12/12, `changecheck.noise()` over the captures
-with nothing changed between them, against the means of `55`–`66`
-less the short ones, eight captures; a move is 2 noises, the rule
-`check` reads by):
-
-| figure | before | one capture moves at | two captures at |
-|---|---|---|---|
-| 3's floor (`floor_d3`) | −6.9 % | ±1.8 | ±1.3 |
-| 3 over the stop (`d3`) | −10.8 % | ±6.9 | ±5.1 |
-| 3's weak strokes /1000 | 12.5 | ±10.3 | ±7.7 |
-| time in swells | 21 % | ±66 | ±49 |
-| 014 /min | 4.0 | ±6.9 | ±5.2 |
-| grade | 53 | ±28 | ±21 |
-| common | 2.86 | ±0.45 | ±0.33 |
-| air (003) | 3.09 g/s | ±0.31 | ±0.24 |
-
-**Dilution or a slow burn, in figures** (*reasoned*, the table above):
-a fixed residual or leak weighs in inverse proportion to the charge, so
-**a dilution moves 3's floor by about 0.08 points a degree** — +0.6 at
-8 later, −0.4 at 8 earlier: under every threshold, flat within the
-series' error, as `53`'s loads (a tenth to a fifth more charge) moved
-nothing. **A slow burn on 3** — its burn some 4.5° behind the others',
-which gives today's −6.9 % at today's lever — moves the floor with the
-lever, **about −0.4 points a degree**: −9 to −10 % at 8 later, −4.4 to
-−5.1 at 8 earlier. *This said "a dilution's slope, some 0.2 a degree"
-until 13/12.* So the series tells a slow burn from no slow burn; a
-dilution and "flat" look alike. `67`'s −7.6 % lies a standard error
-from each. **In `changecheck.py`'s terms** each image is read against
-the one before it, so the steps are 3° (`ecu3`), **9° (`ecu4` against
-`ecu3`: a slow burn +3.2 to +4.4 points, three to five noises on one
-capture)** and 3° (`ecu5`): `ecu4` is the step that reads. `ecu3b`
-against `ecu3` is 1.5°, under every noise on its own (a slow burn −0.6
-to −0.8 points): it adds the curve's far end, and `ecu4` after it
-steps 10.5°.
-
-**So the series is read as one curve, not step by step**: 3's floor at
-each point (`67` and `69` at 4 later, one capture or two at the
-others, the eight before as the original's), a straight line through
-them against the steps. With one capture at 8 later, 4 and 8 earlier,
-two at 4 later and eight at none, the slope's error is about 0.09
-points a degree; a slow burn's, about −0.4 a degree, stands at four to
-five errors, a dilution's, about +0.08, at one — it reads as flat. The
-swells, the weak strokes and 014 count only
-pooled with the display's drives (`displaylog.py compare` per image),
-never on one capture. **`67`'s floor was −7.6 %, `69`'s −5.7**: the
-two together −6.65 %, a dilution's figure, 1.3–1.7 points above a slow
-burn's (−7.9 to −8.3) — at the two-capture threshold, a weak against a
-slow burn, not a verdict (*reasoned*). `67`'s alone was inside the noise
-and not the better side.
-
-**How far later** (*the owner*, 13/12, after the cold starts): 10
-steps is about −4.2° at the warm stop, 12 about −5.7°. **The ECU's own
-warm-up** runs −8 to 0° after a cold start, −6° the median of seven
-starts read with 003 (`19`, `25`, `27`, `31`, `60`, `63`, `69`), for
-about 95 s at about 930 rpm — so up to about 14 steps (−7.2°) stays
-inside what this ECU runs itself, briefly; beyond about 15 steps (the
-deepest read, −8.0°, on `60`) nothing on this car has run. **The
-image tool stops at 10** (`m59img.stagez()` refuses more), so anything
-past `ecu3b` raises that cap first — a decision of its own, taken only
-if `ecu3b` reads better than `ecu3` (*decision*, 13/12). What limits
-it is the edge of stability and the fuel, not the heat: at 12 steps
-the charge comes out 9–21 % over the original's (the quadratic of
-*What each image does*, *reasoned*), and late spark at lambda 1 warms
-the exhaust without feeding the converter fuel. **The coolant sensor
-fault before 2020** (`vehicle-history.md`, *Notes to the table*) ran
-the warm-up's enrichment all the time — about +45 % fuel a stroke on
-the cold starts read — and unburnt fuel burning in a converter is
-what burns one through; it is no measure of how late the spark may
-go (*reasoned*).
-
-**Safety past top dead centre** (*reasoned*): the fuel still burns in
-the cylinder, late — the exhaust a few tens of kelvin warmer at an
-idle's small flow; ECUs run 5–15° after top dead centre on purpose to
-heat the catalyst after a cold start. A misfire is what harms a
-catalyst (fuel and oxygen burning in it), so **014 and the lamp are
-watched**, the ECU's own misfire monitor behind them; the fuel at idle
-rises about a tenth of a litre an hour. No knock this way. Earlier:
-the full-load spark is not these tables' (`ecu/README.md`, *The
-opposite direction*), the knock control behind it. The ECU may clamp
-the spark: 003 at the warm stop says what ran.
+**Every candidate has its captured drive already** (the original's
+December stops, `67`/`69`, `71`, `72`, `73`), so writing one back is
+read on the MFD's days, not on a new capture (*decision*, 14/12); its
+prediction is its own capture's figures. **How the MFD's days are read**: `displaylog.py compare --at` the
+day the image went in, DrvHealth (the grade's scale) and DrvMisf
+against the original's drives of December; DrvHealth follows the fine
+steps, so on `stagez-10.bin` it should read worse than on the
+original (*reasoned*, the grade's slope), not a fault. **The safety
+past top dead centre** (*reasoned*, 12/12): at −4.4° the fuel still
+burns in the cylinder, the exhaust some tens of kelvin warmer at an
+idle's small flow; a misfire is what harms the converter, so 014 and
+the lamp are watched — both lower or unchanged on −8 and −10 so far.
+**The cranking rows** go with every row: the crank was 768 ms with
+them the original's (`70`), 1,120–1,440 on Stage Z 4's (`67`, `69`);
+the series' three later drives started warm, so the cold crank on
+`stagez-10.bin` is not yet read (watched on the MFD's `Start`).
 
 ## `calm1` — why, and how it is read
 
@@ -721,46 +553,31 @@ ranking is.
   lowest of 40 (`idle-log.md`, 13/12; `open.md` S1, *On Stage Z*).
   The text as it stood: `git show d8cbf35:docs/engine-health/plan.md`;
   *Step 2's three drives*, `git show 0f4f552:docs/engine-health/plan.md`.
-- **The spark series** (12/12), each read against the captures before
-  `ecu2` and every point before it (*The spark series*):
-  - **`ecu3`, 8 steps later, idle rows only**: `--expect advance- air+
-    throttle+ inj+ fuel_lh+ rpm= hunt_rpm- common= floor_d3-@H13
-    weak3+@H13`. The mechanism (*The spark series*, the
-    table): 003's advance about −2.7° (6° under the original's 3.3),
-    the charge 7–11 % over the original's (3.29–3.40 g/s, 1.18–1.22
-    l/h), about 5 % over Stage Z 4's, 780 held; the slow swing down
-    with the lever, the common part where it is. The cover: a slow burn
-    on 3 (H13) takes the floor 1.3–1.7 points under Stage Z 4's — about
-    one noise, so read on the curve; a dilution (H1) moves nothing
-    readable, so no key of its own here. `misf014` watched for the edge
-    of stability. *Until 13/12 this read "the air some 13–15 % over",
-    with `d3+@H1 weak3-@H1 swell_share-@H1`.*
-  - **`ecu3b`, 10 steps later, idle rows only, only if `ecu3` passes**
-    (*the owner*, 13/12): `--expect advance- air+ throttle+ inj+
-    fuel_lh+ rpm= hunt_rpm- common= floor_d3-@H13 weak3+@H13`, read
-    against the captures before `ecu2` as the rest. 003's advance
-    about −4.2°, the charge 8–16 % over the original's (3.32–3.56 g/s,
-    1.19–1.28 l/h), 1–4 % over `ecu3`'s; the slow swing down further
-    with the lever. Against `ecu3` alone every key is under its noise
-    (1.5°): a slow burn on 3 takes the floor 0.6–0.8 points under
-    `ecu3`'s, read on the curve. `misf014` and the lamp watched for the
-    edge of stability, Part 1's conditions again.
-  - **`ecu4`, 4 steps earlier, idle rows only**: `--expect advance+
-    air- throttle- inj- fuel_lh- rpm= hunt_rpm+ common= floor_d3=@H1
-    floor_d3+@H13 weak3-@H13`. Against `ecu3`, 9° of spark (10.5°
-    against `ecu3b` if it ran, the figures a sixth larger): the charge
-    some 11 % less (2.95–2.99 g/s, 2.5–4 % under the original's), the
-    lever 35–45 % weaker, the slow swing up. **The step that reads**:
-    a slow burn lifts 3's floor 3.2–4.4 points (three to five noises
-    on one capture), a dilution lowers it 0.8 (=).
-  - **`ecu5`, 8 steps earlier, idle rows only**: `--expect advance+
-    air- throttle- inj- fuel_lh- rpm= hunt_rpm+ common=
-    floor_d3+@H13`. The advance about 6° over the original's, the charge
-    4.5–7 % under (2.86–2.93 g/s); against `ecu4` a slow burn gives
-    +0.9 to +1.2 points (under a noise: the curve's end, not a verdict
-    of its own), a dilution −0.2. *Until 13/12 the two earlier images
-    read "about 4 %" and "about 9 %" less air, with `d3=@H1` /
-    `d3-@H1` and `d3+@H13`.*
+- **The spark series** (12–14/12), each image read against the one
+  before it (`changecheck.py check NN --record`; the predictions as
+  they stood, `git show 8a72062:docs/engine-health/plan.md`; the three
+  images of every row, not in the plan, predicted 14/12 in the cloud
+  before `changecheck.py` read them, from that file's table *What each
+  image does* and nothing measured since — the laptop's rough figures
+  for their warm stops were in the session's commit message and were
+  seen — their keys and outcomes in `predictions.csv`): **`ecu3`, idle
+  rows only** (`70`, recorded
+  on its mechanism only, *decision*: its H13 keys rested on a spark the
+  image did not give): `advance-` against (2.8°), the air, throttle,
+  injection and fuel not shown (the original's), `rpm=` and `common=`
+  met — **the image did not reach the warm idle**. **`ecu3c`, 8 later,
+  every row** (`71`): `advance- air+ throttle+ fuel_lh+ rpm= common=`
+  met, `inj+` and `hunt_rpm-` not shown, `floor_d3-@H13` not shown,
+  `floor_d3=@H1` met, `weak3+@H13` against. **`ecu5c`, 8 earlier,
+  every row** (`72`): `advance+ air- throttle- inj- fuel_lh- rpm=
+  common=` met, `hunt_rpm+` not shown (+1.9), `floor_d3+@H13` not
+  shown, `floor_d3=@H1` met, `weak3-@H13` not shown. **`ecu6`, 10
+  later, every row** (`73`): `advance- air+ throttle+ inj+ fuel_lh+
+  rpm= hunt_rpm-` met, `common=` against (+2.6), `floor_d3-@H13` not
+  shown, `floor_d3=@H1` met, `weak3+@H13` not shown. **Read as one
+  curve** (`open.md` S1, *The spark series read*): 3's floor −0.13 ±
+  0.09 points a degree, a slow burn's +0.4 six errors away (`refuted.md`
+  C37). `ecu3b`, `ecu4` and `ecu5` as planned (idle rows only) not run.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —

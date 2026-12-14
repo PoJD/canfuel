@@ -3293,4 +3293,101 @@ The two drives on Stage Z 4 now read one point of the spark series:
 the swell is there as on the original map, the slow swing is lower on
 both (the felt "smaller rocking"), 3's floor −7.6 and −5.7 %. Read in
 `open.md` *Where it stands*, S1 (*On Stage Z*), S3 and `plan.md`,
-*The spark series*.
+*The spark series* (as of `8a72062`).
+
+## 13 December 2026 evening — `ecu3`, the idle's spark 8 steps later in the idle rows only
+
+- **Repairs:** **`stagez-8-idle.bin` written over Stage Z 4** (21:44–22:01,
+  the black cable) and read back equal (22:03–22:24, the blue one, which
+  lost the session about 33 times and resumed): the idle's spark tables
+  8 steps later in every row above the cranking rows, those (120/160
+  and 360) the original's; every adaptation reset with it (032 −1.6 /
+  +5.5 %, 055 −1.04 g/s read before).
+- **Tests:** other units' faults after the write (17, 19 01314; 46
+  01483, 00928, sporadic; cleared by the owner); **`70`, the captured
+  drive by the protocol** (22:31–23:22, VCDS 014 001 003): a cold start,
+  oil 90 °C at 22:48, **17 full-throttle pulls**, **the warm stop
+  23:01:51–23:21:53**, broken by the owner's blips for 055 (032 055 003,
+  23:10–23:15) and the driver's door; the fault memory empty at every
+  read; 014's recognition held off for 19.5 minutes after the start.
+- **Changes after:**
+  - *measured:* **the image did not reach the warm idle** —
+    `changecheck.py check 70 --record "ecu3 8 later, idle rows only"`,
+    on its mechanism only (`plan.md`, *After a change*): `advance-`
+    **against** (2.8° at the stop, Stage Z 4 0.4°, the original 3.3°),
+    `air+ throttle+ inj+ fuel_lh+` not shown (3.07 g/s, 2.46°, 35.6,
+    1.11 l/h — the original's), `rpm=` and `common=` met; **the rows the
+    warm idle runs on are among the ones kept** (`ecu/README.md`,
+    *Which rows the idle runs on*); falling through 1,000–1,250 rpm with
+    the throttle shut 003 read 5–7° under the original. **The crank 768
+    ms** (Stage Z 4's 1,120 and 1,440; the original's cranking rows
+    back). **3 in its swell for 58 % of the warm idle**, to −26.7 %, 28
+    weak strokes per 1000 (moved, worse), **014 12.4 a minute** (moved,
+    worse), 87 % of its rises on 3; **the air mass meter low** at all
+    eleven pulls read (b7 159); the slow swing 2.98 rpm rms, the lowest
+    of 41; 032 −3.1 / +4.7 at 23:10; the lamp only before the start.
+  - *not known:* whether the swell came with the lowered overshoot rows,
+    the meter's low state or chance (one capture).
+
+## 13–14 December 2026 night — the spark series in every row: `ecu3c` 8 later, `ecu5c` 8 earlier, `ecu6` 10 later
+
+- **Repairs:** **three images, every row** (`plan.md`'s order left at
+  the car, *the owner*): **`stagez-8.bin`** (`ecu3c`, 23:33–23:49, not
+  read back; 032 and 055 at zero after it); **`advance-8.bin`**
+  (`ecu5c`, built at the car and verified, 01:11–01:27); **`stagez-10.bin`**
+  (`ecu6`, built and verified, 02:31–02:46) — **in the ECU since**; the
+  throttle's basic setting 098 by the owner after the last two; every
+  adaptation reset by each.
+- **Tests:** a captured drive after each, warm starts: **`71`**
+  (23:55–01:06; a 31-minute warm stop at once, then a drive with 12
+  full-throttle pulls and a 17-minute stop); **`72`** (01:31–02:27; 18
+  pulls, a motorway stretch to 156 km/h, a 29.6-minute stop); **`73`**
+  (02:52–03:40; seven pulls, a 33-minute stop); 032 055 (or 055) relearnt
+  in each stop; 032 055 after `73` at 03:46; the fault memory empty at
+  every read; 014's recognition 9.8, 5.3 and 5.5 minutes after the
+  flashes.
+- **Changes after:**
+  - *measured:* **each image's mechanism as predicted** (`plan.md`,
+    *After a change*; `changecheck.py check 71/72/73`): **the advance
+    −2.8°, +9.8° and −4.4° at the warm stop** (6.1, 6.5 and 7.7° from the
+    original's 3.3°, the steps' 6, 6 and 7.5), **the air 3.45, 2.78
+    and 3.57 g/s, the fuel 1.26, 0.99 and 1.31 l/h** — the charge
+    falling 1.7 % a degree of advance over all thirteen points (r
+    −0.98); 780 held. **3 did not follow the spark**: its floor −7.1,
+    −8.5 and −7.0 %, over the series' thirteen captures **−0.13 ± 0.09
+    points a degree of advance, against a slow burn's +0.4** (six
+    standard errors) and beside a dilution's −0.08 (`open.md` S1, *The
+    spark series read*); 3's weak strokes, its swells and 014 flat
+    within their noise. **The others and the governor did**: per degree
+    of advance the common part −0.046 rpm rms, the grade −3.6, the slow
+    swing +0.11 — **`72` (+8) the calmest grade of the night (47, the
+    floor's 42) with the largest slow swing (4.68)**, its first swell
+    only at minute 24.5, 3 on its floor at −8 to −11 %; **`73` (−10) the grade 101**
+    (minutes 2–10 108, above the range), the common part 3.27, `common=`
+    against, one swell to −23 % in minutes 9–12, 2 at +16 % (above the
+    range); `71` (−8) 3 level for four minutes, then at −12 to −15 %,
+    the floor's deep end, swells 7 % of the time. **014: 0.53, 4.4 and 1.0 a
+    minute**, 83–91 % on 3; by 3's state −8 and −10 read 7–9 a minute
+    on the floor (the original's stops 16–67) and **3.5 and 20 in their
+    swells, against 117–200** at the same depth — **with the meter high
+    on `71` and `73`, low on `70` and `72`**, so the floor's figure is
+    not the image's alone (S3). 032 at the ends −1.6, −3.9 and −0.8 /
+    +4.7; 055's learnt air −0.60, −1.44 and −0.71 g/s; the lamp only
+    before each start. The fuel cut after a lift came soonest on `72`
+    (0.41 s once, the corpus's shortest).
+  - *felt* (*owner*): on `72` (+8) **more unrest in the seat than on −8**
+    despite the calm figures — the slow swing, not the fine steps; on
+    `73` (−10) **"no jerking in the seat"**, calmer; on −10 **a slightly
+    deeper exhaust note**, an observation, not a symptom (*his
+    decision*).
+  - *not known:* how much of 014's fall on −8 and −10 is the meter's
+    state, and which image the idle is better on over days — the MFD's
+    drives on `stagez-10.bin`.
+
+**What the night settled** (`open.md` S1, *The spark series read*):
+cylinder 3's deficit is not a slow burn — five spark settings from −4.4°
+to +9.8° left its floor where it was; the spark is a lever on the
+others and on the governor, a trade between the fine steps (earlier
+calmer) and the slow swing and the fuel (later calmer, about 2 % more
+fuel a degree). Read in `open.md` *Where it stands*, S1, S3, H1, H13,
+and `plan.md`, *Which image stays*.

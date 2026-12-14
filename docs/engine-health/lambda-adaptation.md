@@ -26,7 +26,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 13 December 2026
+## Where it stands — 14 December 2026
 
 *Condensed 9/12/2026 at the owner's request: the dated paragraphs of
 1/12–8/12 are folded into what they showed; each reading stays in *The
@@ -59,7 +59,14 @@ between: the odometer 157,410 at both ends): **−2.3 / +4.7 again**
 after ten pulls and a 27.5-minute warm stop — the cell has not moved
 back into its band as after `66`'s reset (−6.3 on the next morning's
 four drives); a cold, gentle drive is what has taken it down before
-(O3), and this one had none.
+(O3), and this one had none. **13–14/12, the spark series** (four
+flashes in a night, each a reset; `70`–`73`): **−3.1, −1.6, −3.9 and
+−0.8** on the idle cell after each image's drive, **+4.7 on the
+part-load cell every time** — the first drives after a reset, as
+before; **the idle's charge moved 25 % between the images** (0.99 to
+1.31 l/h) **with λ = 1 held and the cell's figure no different** —
+a fixed fuel or air error at idle would weigh by the charge, and one
+drive from zero cannot read it. The ranking is unchanged.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
@@ -263,6 +270,8 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 10/12 afternoon | **−3.1 / +7.0 → −6.3 / +8.6** (the ignition on, the engine off, 15:58, after the morning's drives) **→ −5.5 / +9.4** (warm, the engine running at 810–910 rpm, at the end, 17:09) | **the four drives after `step2`** on the MFD, read together (*owner*: to the doctor, to the kindergarten, towards work with 9.6 min of warm idle, on to work with 2.4; `display.csv`), the car parked through the day; then **the drive home**, VCDS 014 003 020 only, no capture (16:00–17:08): a cold start after the day parked (*reasoned*), **thirteen full-throttle pulls, every one in the meter's high state** (003), **a 13-minute warm stop** (16:41–16:54) and a short idle at the end. **The part-load cell +9.4, the highest since 21/10.** 055 −1.33 → −1.20 |
 | 12/12 night | **−3.9 / +7.0** (before `ecu2`, about 00:0x, the ignition on; after the two short drives of 11/12 on the MFD) → 0.0 / 0.0 (the original written back: the reset) → **−1.6 / +4.7** (warm, at the start of the drive home, 1,660 rpm, 02:49) **→ −2.3 / +4.7** (the garage, a warm idle, 03:11) | **`ecu2`: the original written back, then Stage Z at 4 steps** (the idle's spark 3° later; `67`–`68`): a cold drive to oil 90 °C, four pulls, **a 26.5-minute warm stop** at oil 94–98 °C, the drive home; then ten minutes off and a warm idle in the garage with three blips. The idle's air 2–4 % up with Stage Z, the fuel with it at λ = 1. 055 −1.04 before; −0.76 / −0.28 at 02:49; **−0.65 → −0.98 learnt** on `68` |
 | 13/12 afternoon | **−2.3 / +4.7** (warm, the engine at 790 rpm, at the end of the warm stop, 15:07) | **`ecu2b`, Stage Z's second captured drive** (`69`), the car not driven since `68`: a cold start (oil 80 °C 14 minutes in), ten full-throttle pulls, **a 27.5-minute warm stop** at oil 97–99 °C, a swell of 3 in its first ten minutes; the tank about 47 l; the A/C switched on while driving but never on the bus. 055 −0.01 / −1.06 g/s; no reading before the start |
+| 13/12 evening | **−1.6 / +5.5** (Stage Z 4's, before `ecu3`'s write, 21:41, the ignition on) → reset (*reasoned*: every flash resets it) **→ −3.1 / +4.7** (warm, at the stop, the owner blipping, 23:10–23:15) | **`ecu3`** (`70`): the idle's spark 8 steps later in the idle rows only, which **left the warm idle on the original's spark and air** (2.8°, 3.07 g/s); a cold start, 17 pulls, a 20-minute warm stop broken by blips; the meter low. 055 −1.04 before; −1.29 learnt with the blips |
+| 13–14/12 night | **0.0 / 0.0** (after the write, 23:53) **→ −1.6 / +4.7** (warm, at the end of a 31-minute stop, 00:33); reset **→ −3.9 / +4.7** (01:59, at the stop); reset **→ −0.8 / +4.7** (03:46, the engine at 800–810 rpm, after the capture) | **the spark series in every row**, each flash a reset: **8 later** (`71`, the air +12 %, 1.26 l/h), **8 earlier** (`72`, the air −10 %, 0.99 l/h), **10 later** (`73`, +16 %, 1.31 l/h), λ = 1 held at each (the lambda controller's mean −0.44, −0.35, −0.31 %); warm starts, warm stops of 31 + 17, 29.6 and 33 minutes. 055 −0.11 / −0.60, −0.02 / −1.44, +0.22..+0.30 / −0.71 g/s |
 
 ## What the data say
 

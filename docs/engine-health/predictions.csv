@@ -44,3 +44,44 @@ ecu2 Stage Z 4 steps,67,2026-12-12,H1,weak3,-,3.01,13.59,-1.54,not shown
 "ecu2 Stage Z 4 steps, second drive",69,2026-12-13,H1,swell_share,-,21.8,22.1,-0.01,not shown
 "ecu2 Stage Z 4 steps, second drive",69,2026-12-13,,throttle,+,2.930,2.683,0.80,not shown
 "ecu2 Stage Z 4 steps, second drive",69,2026-12-13,H1,weak3,-,11.60,13.59,-0.29,not shown
+"ecu3 8 later, idle rows only",70,2026-12-13,,advance,-,2.76,0.39,6.71,miss
+"ecu3 8 later, idle rows only",70,2026-12-13,,air,+,3.066,3.202,-1.06,not shown
+"ecu3 8 later, idle rows only",70,2026-12-13,,common,=,3.164,2.965,0.87,hit
+"ecu3 8 later, idle rows only",70,2026-12-13,,fuel_lh,+,1.110,1.167,-0.97,not shown
+"ecu3 8 later, idle rows only",70,2026-12-13,,hunt_rpm,-,2.985,3.115,-0.20,not shown
+"ecu3 8 later, idle rows only",70,2026-12-13,,inj,+,35.60,38.52,-1.10,not shown
+"ecu3 8 later, idle rows only",70,2026-12-13,,rpm,=,799.6,796.1,0.85,hit
+"ecu3 8 later, idle rows only",70,2026-12-13,,throttle,+,2.457,2.817,-1.34,not shown
+"ecu3c 8 later, every row",71,2026-12-13,,advance,-,-2.84,2.76,-13.74,hit
+"ecu3c 8 later, every row",71,2026-12-13,,air,+,3.454,3.066,2.63,hit
+"ecu3c 8 later, every row",71,2026-12-13,,common,=,3.091,3.164,-0.26,hit
+"ecu3c 8 later, every row",71,2026-12-13,H13,floor_d3,-,-7.08,-7.84,0.58,not shown
+"ecu3c 8 later, every row",71,2026-12-13,H1,floor_d3,=,-7.08,-7.84,0.58,hit
+"ecu3c 8 later, every row",71,2026-12-13,,fuel_lh,+,1.256,1.110,2.01,hit
+"ecu3c 8 later, every row",71,2026-12-13,,hunt_rpm,-,3.139,2.985,0.20,not shown
+"ecu3c 8 later, every row",71,2026-12-13,,inj,+,41.28,35.60,1.75,not shown
+"ecu3c 8 later, every row",71,2026-12-13,,rpm,=,796.6,799.6,-0.60,hit
+"ecu3c 8 later, every row",71,2026-12-13,,throttle,+,3.252,2.457,2.57,hit
+"ecu3c 8 later, every row",71,2026-12-13,H13,weak3,+,13.51,28.04,-2.14,miss
+"ecu5c 8 earlier, every row",72,2026-12-14,,advance,+,9.81,-2.84,31.03,hit
+"ecu5c 8 earlier, every row",72,2026-12-14,,air,-,2.779,3.454,-4.58,hit
+"ecu5c 8 earlier, every row",72,2026-12-14,,common,=,2.547,3.091,-1.94,hit
+"ecu5c 8 earlier, every row",72,2026-12-14,H13,floor_d3,+,-8.50,-7.08,-1.09,not shown
+"ecu5c 8 earlier, every row",72,2026-12-14,H1,floor_d3,=,-8.50,-7.08,-1.09,hit
+"ecu5c 8 earlier, every row",72,2026-12-14,,fuel_lh,-,0.993,1.256,-3.62,hit
+"ecu5c 8 earlier, every row",72,2026-12-14,,hunt_rpm,+,4.676,3.139,1.95,not shown
+"ecu5c 8 earlier, every row",72,2026-12-14,,inj,-,31.38,41.28,-3.05,hit
+"ecu5c 8 earlier, every row",72,2026-12-14,,rpm,=,798.2,796.6,0.32,hit
+"ecu5c 8 earlier, every row",72,2026-12-14,,throttle,-,1.989,3.252,-4.08,hit
+"ecu5c 8 earlier, every row",72,2026-12-14,H13,weak3,-,20.05,13.51,0.97,not shown
+"ecu6 10 later, every row",73,2026-12-14,,advance,-,-4.42,9.81,-34.90,hit
+"ecu6 10 later, every row",73,2026-12-14,,air,+,3.571,2.779,5.37,hit
+"ecu6 10 later, every row",73,2026-12-14,,common,=,3.275,2.547,2.60,miss
+"ecu6 10 later, every row",73,2026-12-14,H13,floor_d3,-,-6.96,-8.50,1.18,not shown
+"ecu6 10 later, every row",73,2026-12-14,H1,floor_d3,=,-6.96,-8.50,1.18,hit
+"ecu6 10 later, every row",73,2026-12-14,,fuel_lh,+,1.315,0.993,4.43,hit
+"ecu6 10 later, every row",73,2026-12-14,,hunt_rpm,-,3.047,4.676,-2.06,hit
+"ecu6 10 later, every row",73,2026-12-14,,inj,+,43.04,31.38,3.59,hit
+"ecu6 10 later, every row",73,2026-12-14,,rpm,=,796.9,798.2,-0.26,hit
+"ecu6 10 later, every row",73,2026-12-14,,throttle,+,3.531,1.989,4.98,hit
+"ecu6 10 later, every row",73,2026-12-14,H13,weak3,+,16.39,20.05,-0.54,not shown

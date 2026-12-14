@@ -40,7 +40,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 13 December 2026
+## Where it stands — 14 December 2026
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -62,9 +62,10 @@ H9, H10, H11 (C32), H14 (C23, C33), H15, H16 (C30), H17, H19, H21
 (C31), **H24, the timing belt (C34, 8/12)**, and the forms C25 (the
 purge times the swell), C26 (a shared sender earth), C27 (the meter's
 plug or the ECU's earth makes 032's idle cell), C29 (injector 3),
-**C35 (warm air at the meter makes its low state, 10/12)** and **C36
+**C35 (warm air at the meter makes its low state, 10/12)**, **C36
 (the low state a fault on the signal's voltage — the wire, a wet loom,
-a damp ECU board; 10/12 evening, with the owner)**.
+a damp ECU board; 10/12 evening, with the owner)** and **C37 (a slow
+burn on 3, H13's form; the spark series, 14/12)**.
 H12 became a symptom, S30 (*the owner*, 2/12).
 
 **What is known about the idle**:
@@ -80,16 +81,17 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, swelling over minutes to −20 to −28 % and falling
   back in under a minute; most weak strokes and **86 % of 014's
-  standing rises are 3's** (the last 30 days to 10/12; 4 9 %, 1 3 %,
-  2 1 %; `changecheck.py share014`; `66` none, the reset's); **85 %
-  to 13/12** (4 10 %, 1 4 %, 2 1 %; `67` 29 %, four of its fourteen;
-  `69` 84 %);
+  standing rises are 3's** (the last 30 days to 14/12, `52`–`73`; 4
+  10 %, 1 4 %, 2 1 %; `changecheck.py share014`; `66` none, the
+  reset's; `67` 29 %, four of its fourteen; `70`–`73` 83–91 %);
   level once for 32 minutes (`58`)
   and for minutes at a time since (5/12, `65`). **The common part**:
   2.6–3.2 rpm rms on all four at every warm idle since 24/9, moved only
-  by a load, the provider's gas and temperature, by no repair — **nor
-  by Stage Z's 3° of spark** (`67` 2.89 against December's long stops
-  2.86 ± 0.12; S1, *What Stage Z 4 changed, measured*).
+  by a load, the provider's gas and temperature, by no repair — **and
+  by the spark, a little**: Stage Z's 3° moved it nothing (`67`), the
+  series' 14° about a quarter as much as the governor's lever,
+  **later spark rougher on all four** (2.55 at +9.8°, 3.27 at −4.4°;
+  S1, *The spark series read*).
 - **The idle sits close to its lean limit, 3 closest**: the lambda
   loop's lean half holds twice the weak strokes of its rich half, at
   the lowest load only; load helps 3 (a fifth of a stroke short at
@@ -115,7 +117,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   cleaners, the oil, the hydrogen clean, the canister and N80, the
   gasket, the earth points, the probes and their sockets, the meter's
   plug, the belt, the pump, the alternator, the throttle body's plug;
-  the original map 3/11–12/12. **Stage Z at 4 steps since 12/12**
+  the original map 3/11–12/12; **the spark itself** (14/12, below).
+  **Stage Z at 4 steps 12–13/12**
   (*Last done*; S1, *What Stage Z 4 changed, measured*, 13/12): the
   idle's spark 2.9° later, **the charge 3.5–4 % larger** (the air and
   the fuel each about 3.8 %, 116 → 120 mg a stroke), not the fifth
@@ -203,7 +206,9 @@ idle's).
 
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*;
 unchanged by the sixth research; **list B's last two changed places
-10/12**, the review's proposal at the owner's request): **B, cylinder
+10/12**, the review's proposal at the owner's request; **re-read
+14/12 after the spark series, unchanged** — C37 took H13's slow-burn
+form for 3, not its place): **B, cylinder
 3** — H1 a valve of 3 that does not close cleanly (a seat, a stem, last
 a tappet), H13 deposits, H20 coolant into 3, H4 the injector loom at 3
 (last: the mixture does not move with 3's deficit). **A, the common
@@ -213,31 +218,41 @@ idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`, 13/12): **`ecu2b`, Stage Z's second
-captured drive** (`69`, 14:05–15:08, nothing changed, VCDS 014 001
-003), read on `67`'s prediction (`plan.md`, *After a change*): the
-advance met again (0.3°), the air, throttle, injection and fuel up
-and inside the range again (3.22 g/s, 1.16 l/h), the cover's four not
-shown — **`67`'s calm stop did not repeat**: after ten pulls the
-27.5-minute stop swelled from its fifth minute (3 −9 → −23 % to the
-tenth, 3's weak strokes over minutes 2–10 30 per 1000, above every
-long stop), then **17 minutes unbroken on the floor or level** (−7 to
-−1 %, the third longest unbroken floor of 41); **014's count rose
-by 1,008 in the swell's ten minutes, by 108 in the 17½ after**, 84 %
-of its rises on 3; **the slow swing the lowest of 40** (S1, *What
-Stage Z 4 changed*); **3's floor −5.7 %** (`67` −7.6: together a
-dilution's figure, a weak against a slow burn; `plan.md`, *The spark
-series*); **the crank 1,440 ms**, the longest on record (`67` 1,120,
-672 before): Stage Z's cranking rows, two drives running; **for the
-last eight minutes 2 at −3 to −7 % and 1 at +7 to +10** with 3 about
-level (watched); the air mass meter between its states (178 at full
-throttle, its pulls read b-H-H-b); 032 −2.3 / +4.7, 055 −1.06 g/s;
-the fault memory empty at every read; the lamp only before the start;
-**the A/C never on the bus**, though the owner switched it on against
-the misted windows (*reasoned*: the compressor held off in the cold,
-the button's light no request). *Felt* (*owner*): in the swell the idle
-not as rough as its figures, the rocking smaller — the slow swing's
-measured fall.
+**Last done** (`idle-log.md`, 13–14/12): **the spark series in one
+night** (*the owner* changed `plan.md`'s order at the car: "I do not
+want to log the same thing for weeks"), four images each with a captured
+drive by the protocol, the fault memory empty at every read, the lamp
+only before each start. **`ecu3`** (`70`, 8 later in the idle rows only)
+**did not reach the warm idle** — 003 2.8°, the original's, the air
+3.07 g/s: the warm idle runs on rows the image kept (`ecu/README.md`,
+*Which rows the idle runs on*); its crank back to 768 ms; a swelling
+stop under the meter's low state, 014 12.4 a minute. **Then every row**
+(`plan.md`, *After a change*: each mechanism met): **8 later** (`71`,
+−2.8°, the air +12 %, 1.26 l/h), **8 earlier** (`72`, +9.8°, 2.78 g/s,
+0.99 l/h), **10 later** (`73`, −4.4°, 3.57 g/s, 1.31 l/h) — **in the
+ECU since**. **What it settled** (S1, *The spark series read*): **3's
+floor did not follow the spark** — −0.13 ± 0.09 points a degree over
+14°, a slow burn on 3 six errors away (`refuted.md` C37), a dilution
+and "flat" alike inside the error; **the spark is the governor's and
+the others' lever**: later spark, less slow swing (the owner felt
+`73`'s idle calmer, "no jerking in the seat") but rougher strokes on
+all four (the grade 85–101) and about 2 % more fuel a degree; earlier,
+the finest steps (`72` graded 47, its floor 42) under a slow swing half
+as large again (4.68; *felt*: more unrest in the seat). **014** read
+12.4, 0.53, 4.4 and 1.0 a minute, **the meter low, high, low, high** —
+the floor's 7–9 a minute on −8 and −10 not the image's alone; their
+swells' 3.5 and 20 a minute under every stop before (S3). 032's idle
+cell −3.1, −1.6, −3.9 and −0.8 after each flash; the part-load +4.7
+each time. *Felt* (*owner*): on −10 a slightly deeper exhaust note,
+an observation, not a symptom (*his decision*).
+
+**Before it** (`idle-log.md`, 13/12 afternoon): **`ecu2b`, Stage Z
+4's second captured drive** (`69`): the advance met again (0.3°), the
+air and fuel up and inside the range; **`67`'s calm stop did not
+repeat** — a ten-minute swell to −23 %, 014 up 1,008 in it and 108 in
+the 17½ minutes after, 84 % of its rises on 3; the slow swing the
+lowest of 40; 3's floor −5.7 %; the crank 1,440 ms; the meter between
+its states; the A/C never on the bus though switched on.
 
 **Before it** (`idle-log.md`, 11–12/12): **`ecu1`** (11/12 night)
 the ECU's calibration read with both cables, equal to the original;
@@ -375,22 +390,18 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**the spark series, two steps each way** (idle rows only), **`ecu3`
-first, flashed the evening of 13/12** (*the owner*): `ecu3` 8 steps later (−1.75°),
-**`ecu3b` 10 later (−3.25°) only if `ecu3` passes** (*the owner*,
-13/12; `plan.md` Part 1 names the conditions, Part 2 *How far later*),
-`ecu4` 4 earlier (+7.25°), `ecu5` 8 earlier (+10.25°), each with its
-captured drive and days on the MFD — whether 3 follows the spark (a
-burn, or the edge of stability) or the charge (a dilution) or neither:
-at these charges (7–11 % at 8 later) a dilution reads as flat and a
-slow burn as about −0.4 points of 3's floor a degree, `ecu4` against
-`ecu3` the step that reads (S1, *What Stage Z 4 changed, measured*); `first3`
-(014 003 020, a captured drive) later, no date — 020 in the low state
-still not logged; **`calm1`** (11/12, *the owner*), later, no date — a
-gentle drive under 3,000 rpm with no pulls and a 25-minute warm stop,
-VCDS 014 001 003 and the capture: whether a stop swells without pulls
-before it (S1, *After the pulls and after a calm drive*); both now on
-Stage Z's map; **Step 4, the
+**which image the ECU keeps — the owner's choice** (`stagez-10.bin`
+in it now): the spark mends nothing on 3; later spark calms the slow
+swing he feels and costs fuel, earlier calms the fine steps the display
+grades; **a few days' drives on the MFD on whichever stays** (DrvHealth,
+DrvMisf, DrvWeak per drive, `displaylog.py compare` against the
+original's). `ecu4` (4 earlier) not run — the curve read without it.
+`first3` (014 003 020, a captured drive) later, no date — 020 in the
+low state still not logged; **`calm1`** (11/12, *the owner*), later,
+no date — a gentle drive under 3,000 rpm with no pulls and a 25-minute
+warm stop, VCDS 014 001 003 and the capture: whether a stop swells
+without pulls before it (S1, *After the pulls and after a calm
+drive*); **Step 4, the
 meter's plug measured from behind**, no date, **before Step 3, repair
 A — the cleaner soaked in 3's and 4's chambers and inlet ports through
 the plug holes, the upper intake off, with a BG EPR oil flush, in the
@@ -621,7 +632,8 @@ it*), and its weak strokes sit in the lambda controller's lean half
 there. **Both fit dilution**: a fixed amount of residual or leaked gas
 that weighs less in a larger charge (H1's seat, H13's deposit holding
 the valve off, the exhaust side), more than a burn that is merely slow.
-Not a ranking change; read on the spark series, `ecu3`–`ecu5` (`plan.md`, *After a change*).
+Not a ranking change. **Read on the spark series** (14/12, *The spark series read*, below): 3's floor
+flat with the spark — the slow burn settled against (`refuted.md` C37), a dilution not told from nothing.
 
 **The lambda controller's swing and the weak strokes** (1/12;
 `weakcontext.py --phase`; 23 logs of 15 captures). In the swing's lean
@@ -874,8 +886,10 @@ range, near its median: **the step did not move**. Two cautions
 (*reasoned*): Stage Z's rows reach 1,000 and 1,200 rpm, so both parts
 got the later spark and the ratio reads only a difference between
 them; and one start's ratio scatters by about a third, so two read
-only a move of about half. The spark series' images (`--idle-only`,
-from 680 rpm) change both parts the same way.
+only a move of about half. The spark series' images that reached the
+idle (every row, `ecu3c`, `ecu5c`, `ecu6`) changed both parts the same
+way; `ecu3`'s (`--idle-only`) missed the warm idle (`ecu/README.md`,
+*Which rows the idle runs on*).
 
 **What Stage Z 4 changed, measured** (13/12, *the owner's question*:
 the engine's own figures again, more closely, and what they mean for
@@ -930,7 +944,9 @@ switching — so it is not a second reading of the charge.
   holds, the cold starts some 4 points above it — the warm-up's 930
   rpm against 815 and its colder oil (more friction a stroke) are the
   likely rest (*reasoned*). So at `ecu3` the upper half of +7 to +11 %
-  is the likelier. **`IdleHealth` in the warm-up is lower** — 65–104,
+  is the likelier. **Read 14/12**: `ecu3` missed the warm idle; 8
+  later in every row (`71`) gave +12 %, 10 later (`73`) +16 %
+  (*The spark series read*). **`IdleHealth` in the warm-up is lower** — 65–104,
   mean 82, against 69–141, mean 105, in the minute after; the after
   over the warm-up median 1.26 (0.83–2.17) — **but not from the spark
   alone**: at 930 rpm a stroke's torque moves the speed some 12 % less
@@ -965,8 +981,10 @@ switching — so it is not a second reading of the charge.
   with it — **3's deficit is work lost and made up by the governor on
   all four**, not a reading of the crank wheel; a swell of −25 % burns
   some 2.5 % more fuel. The same is why the slow swing follows 3.
-- **3 against the spark, sharpened** (`plan.md`, *The
-  spark series*): **a dilution** (a fixed residual or leak in a larger
+- **3 against the spark, sharpened** (the prediction of 13/12,
+  `plan.md` as of `8a72062`, *The spark series*; **read 14/12 in
+  *The spark series read*, below: −0.13 ± 0.09 a degree, the slow
+  burn settled against**): **a dilution** (a fixed residual or leak in a larger
   charge) moves 3's floor from −6.9 to −6.3 % at 8 later and −7.3 at
   8 earlier — **about 0.08 points a degree, flat within the series'
   error**; **a slow burn on 3** (its burn some 4.5° behind the others',
@@ -982,6 +1000,64 @@ switching — so it is not a second reading of the charge.
   3, window by window), more steeply in the tails: under a slow burn
   more at 8 later, under a dilution nothing readable; one capture
   reads none of them.
+
+**The spark series read** (14/12, `70`–`73`, the night of 13–14/12;
+*measured*, `captures.csv` and a straight line through every long warm
+stop since 26/11 with the advance read beside it, 3's floor from
+`swellscan`, the original's eight as `plan.md` read them; scratch
+scripts, not kept as tools). Five spark settings at the warm stop:
+**−4.4°** (`73`, 10 later in every row), **−2.8°** (`71`, 8 later),
+**0.4°** (`67`, `69`, Stage Z 4), **2.8°** (`70`, `ecu3`: its idle-only
+image left the warm idle on the original's rows, `ecu/README.md`,
+*Which rows the idle runs on*), **3.3°** (the original, seven captures)
+and **+9.8°** (`72`, 8 earlier in every row) — 14° in all.
+
+| per degree of advance (earlier) | slope ± its error | r | read |
+|---|---|---|---|
+| air, 003 | −0.055 g/s (−1.7 %) | −0.98 | the charge, as reckoned (+7 to +11 % at 8 later: +12 % on `71`) |
+| fuel, the counter | −0.023 l/h (−2.0 %) | −0.97 | 0.99 l/h at +9.8°, 1.31 at −4.4° |
+| **3's floor** | **−0.13 ± 0.09 points** | −0.4 | **flat**; a slow burn +0.4 (six errors away), a dilution −0.08 |
+| 3 over the stop, its weak strokes, its swells' share, 014 | within one to 1.2 errors of 0 | | flat |
+| the common part (all four) | −0.046 ± 0.010 rpm rms | −0.80 | **later spark, rougher strokes on all four** |
+| the grade (`IdleHealth`), on 3's floor | −3.6 ± 1.1, −4.7 ± 1.1 | −0.7, −0.8 | the same: earlier calmer |
+| the slow swing of engine speed | +0.11 ± 0.03 rpm rms | +0.79 | earlier, a weaker lever: the swing larger |
+| 2's level | −0.9 ± 0.25 points | −0.74 | 2 above the mean with later spark (watched) |
+
+(Thirteen captures, `58` left out of the floor: a level stop, its floor
+−0.9 %; with it the slope is −0.08 ± 0.18, a slow burn 2.7 errors
+away.)
+- **Not a slow burn on 3.** A burn on 3 some 4.5° behind the others'
+  would have put its floor at about −10 % at −4.4° and −4 % at +9.8°;
+  it read −7.0 and −8.5. The test the series was built for (`plan.md`
+  as of `8a72062`, *The spark series*) answers it: **H13's slow-burn form for 3 settled
+  against** (`refuted.md` C37). **A dilution fits** (its −0.08 a degree
+  inside the error) **but so does nothing** — the series could not tell
+  those two apart, as `plan.md` said before it ran.
+- **The spark is the others' and the governor's lever.** Later spark:
+  more charge and fuel, a stronger lever, a smaller slow swing (the
+  owner felt `73`'s idle calmer, "no jerking in the seat"), but rougher
+  strokes on all four (the grade 47 at +9.8°, 101 at −4.4°);
+  earlier: the finest steps of the night (`72` graded 47, its floor 42,
+  dips 0.1 a minute) under a slow swing half as large again (4.68; the
+  owner felt more unrest in the seat). **A spark into a falling pressure
+  burns less evenly** (*general*; `plan.md`, *the edge of stability*) —
+  on all four alike, not on 3.
+- **3's swells and 014.** `72` stayed on its floor for 24 minutes and
+  `71` 93 % of its time on floor or level; `73` swelled to −23 % in its
+  ninth minute, `70` 58 % of its time — chance as before, no trend with
+  the spark (r −0.04). 014 read 12.4, 0.53, 4.4 and 1.0 a minute on
+  `70`–`73` — **and the air mass meter read low, high, low, high**: 014
+  counts 3's weak strokes about twice as readily in the low state (S3),
+  so the night cannot tell the charge's share in 014 from the meter's.
+  By 3's state (S3, *What 014 counts, by cylinder*), the swells of −8
+  and −10 counted 3.5 and 20 a minute where the original's December
+  stops counted 62–200 and the two read in the high state, `58` and
+  `69`, 117–119, at the same depth (`cylinders-share.csv`:
+  their deepest −20 and −23 %, the original's −22 to −25).
+- **What it costs**: about 2 % more fuel at the idle a degree later
+  (1.31 l/h on `stagez-10.bin`, 1.10 on the original); the exhaust
+  warmer by some tens of kelvin (*reasoned*, `plan.md`, *Safety past
+  top dead centre*); the lamp never lit, 014 no higher.
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,
 `step2`; *the owner's question*: why is the idle after a calm drive
@@ -1377,8 +1453,8 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   each rise) 3's lead is 83 % against 50 %, not 80 against 25; the names
   stand. **The last 30 days pooled, to 12/12 (`51`–`67`; `66` none,
   the reset's): 3 85 %, 4 10 %, 1 4 %, 2 1 %** (`changecheck.py
-  share014`), **the same to 13/12** (`51`–`69`); 10/12's figure was
-  86 / 9 / 3 / 1.
+  share014`), the same to 13/12 (`51`–`69`); **to 14/12 (`52`–`73`):
+  3 86 %, 4 10 %, 1 4 %, 2 1 %**; 10/12's figure was 86 / 9 / 3 / 1.
 
   | captures | rises | 1 | 3 | 4 | 2 |
   |---|---|---|---|---|---|
@@ -1391,6 +1467,10 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   | `67` (12/12, the first on Stage Z, every adaptation reset), the warm stop | 14 | 2 | 4 (29 %) | **8** | 0 |
   | `68` (12/12, the garage after it, 014 for 2.6 minutes) | 1 | 0 | 1 | 0 | 0 |
 | `69` (13/12, `ecu2b`, Stage Z 4), every standing idle | 93 | 6 | **78 (84 %)** | 9 | 0 |
+  | `70` (13/12, `ecu3`, the original's idle spark), the warm standing idle | 151 | 4 | **132 (87 %)** | 14 | 1 |
+  | `71` (13–14/12, −8 every row), the same | 23 | 0 | **21 (91 %)** | 2 | 0 |
+  | `72` (14/12, +8 every row), the same | 29 | 0 | **24 (83 %)** | 5 | 0 |
+  | `73` (14/12, −10 every row), the same | 32 | 1 | **28 (88 %)** | 2 | 1 |
 
   Exceptions, each one stop: `46` after the clean and its cut on 4 (4
   led); **`58`'s level floor — ten single misfires in 34 minutes, none
@@ -1414,6 +1494,19 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   as the original; `67` floor 6.5, under every original stop. So an
   image that leaves 014 near zero outside the swells would show on one
   capture only against a floor of 12–50; `67`'s 6.5 is the one so far.
+  **The spark series, 14/12** (the same split rebuilt, ad-hoc, not
+  kept; it gives `69` 117 / 28 / 2.0 where 13/12 read 131 / 26 / 1.7,
+  `67`'s floor 6.3): **`70`** (`ecu3`, the original's idle spark, the
+  meter low) swell 194, floor 39; **`71`** (−8 every row, high) swell
+  3.5 over 3.4 minutes, **floor 7.4 over 34 minutes**, level 0;
+  **`72`** (+8, low) floor 54 over the 6.5 minutes 014 was on (the
+  flash had it `deaktiv.` for the stop's first 3.4); **`73`** (−10,
+  high) **swell 20 over 8.2 minutes, floor 8.6 over 21**. The rises
+  87, 91, 83 and 88 % on 3. **So the floor near 7–9 on both later
+  images, as on `67`** — but all three in the meter's high state, in
+  which the only original stop with a floor long enough, `62`, read 16
+  (S1, *The spark series read*); **the swells' 3.5 and 20 a minute**
+  are under every stop before, the high ones included.
 - **How deep a stroke is counted**: at 20–28 % load a stroke 20 rpm and
   more under its median about two times in three, 11–14 rpm one in seven;
   at 31–36 % load one in three at best.
@@ -2392,6 +2485,15 @@ improvement would not tell H1 from H13; no tick since; a warm leak-down
 (declined 20/10, *owner's decision*; back in *Kept for later*, 9 since 4/11, 3
 twice since 11/11); VW's tappet check with the cover off (*Kept for later*, 9). 18/10 coming back, cold, would reopen it (`refuted.md` D10).
 
+**14/12, the spark series** (S1, *The spark series read*): five spark
+settings, −4.4° to +9.8° at the warm stop, the charge 25 % apart,
+left 3's floor where it was (−0.13 ± 0.09 points a degree); a fixed
+leak of burnt gas past a seat would move it −0.08 a degree — inside the
+error, and so is no move at all. For H1 by ruling out the slow burn
+beside it (`refuted.md` C37), not by a reading of its own; the larger
+charges the series reached (+12 % at −8, +16 % at −10) are still under
+the A/C's, which does lift 3 (S1, *Load smooths it*).
+
 ### H2. A leak ahead of the converter — ahead of the front probe (manifold, its joint to the head, the probe boss), or between the probes
 
 At idle the exhaust pulses dip below atmospheric and a crack draws air in.
@@ -3177,6 +3279,13 @@ hard use burns them off (*general*).
   450 km on it, hours above 4000 rpm, and `IdleHealth` at the warm stops
   70–80 as before (S1, the table). The owner now expects the cleaner to do
   nothing for the idle (24/10).
+- **14/12, the spark series** (S1, *The spark series read*): **the
+  slow-burn form for 3 settled against** (`refuted.md` C37) — 3's floor
+  flat, −0.13 ± 0.09 points a degree over 14° of spark, against the
+  +0.4 a burn 4.5° late would give; **for A2, weakly**: the common part
+  on all four followed the spark (−0.046 rpm rms a degree), about a
+  quarter of what the lever did. Its dilution form for 3, deposit
+  holding a valve off, is H1's and stands with it.
 
 **Tests:** the cleaner and hard driving (a tank from 15/10, done; two tanks of
 BG 44K, **the second run out 29/10, the idle no calmer at its end** —
@@ -5348,12 +5457,23 @@ to a few tenths a minute, not by itself to the zero of *When S3
 closes* (*reasoned*; whether that residue is 4's own or the common
 part's tail is not known).
 
+**Re-read 14/12, the spark series** (`70`–`73`; S1, *The spark series
+read*) — **the order unchanged** (*Claude's proposal; a change is the
+owner's*): H13's slow-burn form for 3 is settled against (`refuted.md`
+C37), which leaves B2 its dilution form beside H1's and moves neither;
+list A's common part followed the spark on all four, weakly for A2.
+`changecheck.py score`: H0 4 as predicted; H1 3 as predicted, 8 not
+shown; H8 1 and 1 not shown; H11 3, 1 against, 1 not shown; H13 1
+against, 6 not shown, 2 not read (its one "against", `71`'s weak strokes
+falling, a single capture, the curve read whole instead); H22 2 and 1
+not shown; H23 3, 1 not shown, 1 not read; H24 1 against, 2 not shown.
+
 **B. One cylinder — what makes 3 worse than the rest:**
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
-| B1 | **H1** a valve of 3 that does not close cleanly — a seat, a stem, last a tappet | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute **10/12, the review**: 3's deficit comes and goes with the mixture's mean unmoved (S1, *Thirty-two minutes level*) — what a valve that seats better and worse gives, and not a fuel fault; the forms in order: deposit on a seat or a stem dragging in its guide (S18, 18/10: a valve of 3 hung outright, `refuted.md` D10), a tappet last **10/12 evening, the level states** (S1, *What the level states tell apart*): 3 level for minutes after every fall and 32 minutes on `58` — a fixed fault cannot, so the moving forms (deposit at a seat's edge, a stem) up, a burnt or worn seat face down; floor and swell one mechanism | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9); the session and what comes before it by return, `roi-plan.md` |
-| B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 **10/12 evening** (S1, *What the level states tell apart*): the level states weigh against the chamber's hard deposit and a stuck ring as 3's floor (both fixed) and for the deposit that moves at a seat, H1's form | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, repair A — the soak of 3's and 4's chambers and inlet ports (in the spring): 3's floor nearer zero, the swells fewer |
+| B1 | **H1** a valve of 3 that does not close cleanly — a seat, a stem, last a tappet | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute **10/12, the review**: 3's deficit comes and goes with the mixture's mean unmoved (S1, *Thirty-two minutes level*) — what a valve that seats better and worse gives, and not a fuel fault; the forms in order: deposit on a seat or a stem dragging in its guide (S18, 18/10: a valve of 3 hung outright, `refuted.md` D10), a tappet last **10/12 evening, the level states** (S1, *What the level states tell apart*): 3 level for minutes after every fall and 32 minutes on `58` — a fixed fault cannot, so the moving forms (deposit at a seat's edge, a stem) up, a burnt or worn seat face down; floor and swell one mechanism **14/12, the spark series** (S1, *The spark series read*): 3's floor flat over 14° of spark and 25 % of charge — a dilution's slope (−0.08 a degree) inside its error, but flat is too; for, weakly, by ruling out the slow burn beside it | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9); the session and what comes before it by return, `roi-plan.md` |
+| B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 **10/12 evening** (S1, *What the level states tell apart*): the level states weigh against the chamber's hard deposit and a stuck ring as 3's floor (both fixed) and for the deposit that moves at a seat, H1's form **14/12, the spark series**: **its slow-burn form for 3 settled against** — 3's floor flat over 14° of spark where a burn 4.5° late would have moved it 0.4 points a degree (S1, *The spark series read*; `refuted.md` C37); the deposit holding a valve off, H1's dilution, stands | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, repair A — the soak of 3's and 4's chambers and inlet ports (in the spring): 3's floor nearer zero, the swells fewer |
 | B3 | **H20** coolant into 3 | Fits one cylinder at idle, where the cylinder's pressure is lowest, and the fading with load; plug 3 the cleanest of the 10/10 set (*the owner*, 4/11, weak). Against: the level holds (*owner*), no emulsion, no steam-cleaned crown in the photos; nothing in it fills and empties; **17/11**: 3 a little better, not worse, with the warmer coolant of the fan's cycle (weak) **10/12, the review: above H4** — steam is a diluent that leaves the mixture's mean where it is, as 3's deficit does; still weak, nothing in it comes and goes within a minute **10/12 evening**: weaker still — a weep under the coolant's steady warm pressure does not stop for 32 minutes (`58`) | the CO₂ test of the coolant (it can miss a small weep, 17/11); bubbles at the tank in the leak-down (*Kept for later*, 9); the system held at the cap's pressure and the borescope in 3 (a lead, 17/11) |
 | B4 | **H4** the injector loom at 3 | 3's deficit is an amount at a small charge, not a share — what an injector opening late through a raised resistance gives; the wiring is what stays with the cylinder through a change of injectors. Against: the supply steady through a whole stop, no step at a swell (004, 15/11); a wire has no reason to swell and mend, so the floor at most; the spark side against, 3 level at full load. **17/11, the fourth research**: weakly against, the enriched cold idle worse at matched load than the warm **10/12, the review: last of B** — the lambda controller's mean does not step when 3 goes from −14…−19 % to level (`58`: −0.49 → −0.37 %, about 3 % expected of fuel short on 3) nor through `65`'s swell, and the floor itself comes and goes; a wire can do neither (S1, *Thirty-two minutes level*) | **6m, 17/11**: each injector 16.0–16.1 Ω, the supply side 0.2 Ω on every pair, flexing moved nothing — the coil and the supply cleared, cold and at rest. Left: the control wire to the ECU's pin 58 (*Kept for later*, 6n); injector 3's voltage and current against 4's, warm and running (the fourth research, 17/11), closer to the fault, dropped 26/11 night (*the owner*: 3's contact 2 not reached with the upper intake on); **not worth the ECU's plug off for the idle** (the review, 10/12; the owner decides) |
 
@@ -5378,7 +5498,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
 | A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. **17/11, the fourth research**: still no healthy M5.9.2 log found; it gains only as the belt loses | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
-| A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. **13/12, weakly against the slow-burn form**: Stage Z 4's 15–22 % stronger lever left the common part where it was, so it is more how much of a charge burns than when (S1, *What Stage Z 4 changed, measured*) — a deposit that only slows the early burn would have grown with the lever. Its form for 3 is B2 | `plan.md` Step 3, repair A, in the spring — reaches list A only if 1 and 2 are soaked as well as 3 and 4: then `--expect common-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
+| A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. **13/12, weakly against the slow-burn form**: Stage Z 4's 15–22 % stronger lever left the common part where it was, so it is more how much of a charge burns than when (S1, *What Stage Z 4 changed, measured*) — a deposit that only slows the early burn would have grown with the lever. **14/12, the spark series**: **the common part followed the spark** — −0.046 rpm rms a degree of advance, about +25 % from +9.8° to −4.4° while the lever grew some 2½ times: part of it the burn's timing or the edge of stability at a late spark, most of it not (S1, *The spark series read*); a deposit's slow early burn on all four, weakly for. Its form for 3 is B2 | `plan.md` Step 3, repair A, in the spring — reaches list A only if 1 and 2 are soaked as well as 3 and 4: then `--expect common-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dates from this throttle (*owner*). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |

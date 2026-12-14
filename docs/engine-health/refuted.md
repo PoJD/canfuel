@@ -2075,6 +2075,34 @@ with 003 at full throttle and not at part throttle** would.
 
 ---
 
+### C37. "Cylinder 3 burns slowly — its burn some degrees behind the others', so the late idle spark costs it most and earlier spark would mend it" (`open.md` H13, its slow-burn form for 3) — measured
+
+**Believed:** 12–13/12 (`open.md` S1, *Charge or burn* and *What Stage
+Z 4 changed, measured*; `plan.md`, *The spark series*, as of `8a72062`): deposit in 3's
+chamber slowing its early burn, the form of H13 that reads as a burn
+about 4.5° behind the others' — the size that gives 3's floor of −6.9 %
+at the original's lever. It would move 3's floor with the spark's
+lever, **about 0.4 points a degree of advance**: −9 to −10 % at 8 steps
+later, −4.4 to −5.1 % at 8 earlier. The series was built to tell it
+from no slow burn.
+**Measured against:** **the spark series, 12–14/12** (`67`, `69`–`73`
+and the original's long stops of December; `open.md` S1, *The spark
+series read*): five spark settings at the warm stop from −4.4° to
++9.8°, the advance read off 003 at each. **3's floor −7.0 % at −4.4°,
+−7.1 at −2.8°, −7.6 and −5.7 at 0.4°, −7.8 at 2.8°, −6.9 (seven
+captures) at 3.3°, −8.5 at +9.8°**: over thirteen captures **−0.13 ±
+0.09 points a degree** — six standard errors from the slow burn's +0.4,
+and on its wrong side (3 a little worse with earlier spark). 3 over
+the whole stop, its weak strokes and its swells' share flat as well.
+With `58`'s level stop in, −0.08 ± 0.18, still 2.7 errors away. The
+same spark moved the charge 1.7 % a degree, the governor's slow swing
+and the others' scatter as reckoned, so the lever was there to read.
+**What it does not refute:** deposit on 3 in its other forms — at a
+seat holding the valve off (H1's dilution, which the series reads as
+flat and so neither confirms nor refutes), in the port, or as a cause
+of the common part on all four (A2, which the same night read weakly
+for: the common part followed the spark).
+
 ## D. Symptoms closed
 
 Moved out of `open.md` when it was condensed, 20/10/2026. Each was closed at

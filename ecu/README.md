@@ -106,7 +106,8 @@ the table's last rpm point, which shifts the original's own spark above
 1,000 rpm by up to 3 steps — the images are kept as built (decision). If either table is the cold start's
 catalyst heating instead, a cold start also runs a little later (warmer
 exhaust, the catalyst lit sooner). The 8-step image of 11/12 (every
-row) is superseded by the idle-only one of the series below.
+row) is the one written as `ecu3c` on 13/12, after the idle-only one
+had missed the idle (*Which rows the idle runs on*, below).
 
 ## The opposite direction — `stagez --advance`
 
@@ -122,12 +123,18 @@ rows above the target still carry less spark than the target row (the
 meets less spark; the twin's 1,200-rpm row meets its 2,400-rpm row's
 first cell, 43, so that column is flat between them.
 
-**The series of 12/12 is idle rows only** (`--idle-only`, both tools):
-the cranking rows below 400 rpm (120/160 and 360) stay the original's
-— a decision, `67` having cranked 1,120 ms against 672 on `66` — so 24
-cells change, not 40. Built and in the private artifact: 8 steps
-lowered (−1.75°, after top dead centre), 4 and 8 raised (7.25° and
-10.25° BTDC); the order is `docs/engine-health/plan.md`'s.
+**The series was planned on 12/12 as idle rows only** (`--idle-only`,
+both tools): the rows labelled below 400 rpm (120/160 and 360) stay
+the original's — a decision, `67` having cranked 1,120 ms against 672
+on `66` — so 24 cells change, not 40. Built and in the private
+artifact: 8 steps lowered (−1.75°, after top dead centre), 4 and 8
+raised (7.25° and 10.25° BTDC). **Only the first was written** (`ecu3`,
+13/12): it missed the warm idle (below), and the night went on with
+every-row images — `stagez-8.bin` (`ecu3c`), `advance-8.bin` (+8,
+`ecu5c`) and `stagez-10.bin` (−10, `ecu6`), the last two built at the
+car with `stagez ... --steps 8 --advance` and `--steps 10`, `verify`
+passing (their SHA-256 in the laptop's commit of 14/12, `b2cd18e`);
+they are not in the private artifact.
 
 **Why it is safe to drive** (*reasoned*; no datasheet settles it): the
 change fades out above the last row raised exactly as Stage Z's did, so
@@ -142,6 +149,39 @@ the closed-throttle spark it looks like (decision). The knock control (022/023,
 are where it would show. **What it touches besides the idle** is the
 mirror of Stage Z's: coasting on the fuel cut a little earlier spark,
 the cold start's cranking rows earlier.
+
+## Which rows the idle runs on — read 13/12
+
+**Measured** (`70`, `stagez-8-idle.bin`; VCDS 003 at the warm stop,
+`test/fixtures/vcds/`): with the rows labelled 120/160 and 360 kept and
+every row from 680 up lowered 8 steps, the warm idle's advance read
+2.8–3.0° and its air 3.06–3.07 g/s — the original's (3.0–3.8°,
+3.06–3.12 g/s), not the −2.7° (6° below it) the image was built for. The same 8
+steps in every row (`71`) and 8 earlier and 10 later in every row
+(`72`, `73`) moved the warm idle's advance as reckoned: −2.8°, +9.8°,
+−4.4° (`docs/engine-health/open.md` S1, *The spark series read*). **So
+the warm idle runs on the rows `--idle-only` keeps**, and an image
+meant for the idle changes every row (decision, 13/12; `m59img.py`
+says so when `--idle-only` is given).
+
+**What the rows' labels mean is not settled.** The laptop's reading of
+13/12: the axis is engine speed relative to the idle target, offset
+about 380–400 rpm, so "360" sits at the target, "120" some 260 rpm
+below it and 680 and up are overshoot rows — `--idle-only` touched
+mostly the overshoot. For it (*measured*, `70`): at a closed throttle
+with the engine speed falling through 1,000–1,250 rpm (blips, the ends
+of coasting), `ecu3`'s advance sat 5–7° below the original's (22
+samples). Against it, or at least not for it: Stage Z 4 (`67`, every
+row) read *above* the original over 1,100–1,250 rpm in the drives,
+where it should read 3° below, and the blips are too few to fit the
+offset. Another scale (load, or the rpm in other units than
+`RPM_PER_UNIT`'s 40) fits the same few points. It needs no settling
+for anything planned: every image now changes every row, and the
+cranking rows go with them (`71`–`73` started warm and cranked
+800–928 ms; the cold crank on `stagez-10.bin` is watched on the MFD,
+`docs/engine-health/plan.md`, *Which image stays*). Settling it would
+take 003 logged through slow blips on one image and the original (decision: not run unless an
+image limited to the idle is wanted again).
 
 ## The procedure
 
