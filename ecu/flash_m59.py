@@ -133,7 +133,7 @@ def main(argv=None):
     s.add_argument("--advance", action="store_true",
                    help="the image raises the cells by --steps")
     s.add_argument("--idle-only", action="store_true",
-                   help="the image leaves the cranking rows alone")
+                   help="the image leaves the rows under 800 rpm alone")
     s.add_argument("--usb", help="ecuflash --usb index")
     s.add_argument("--slow", action="store_true", help=SLOW_HELP)
     s.add_argument("--yes", action="store_true",

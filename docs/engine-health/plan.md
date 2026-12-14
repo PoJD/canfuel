@@ -273,10 +273,15 @@ past top dead centre** (*reasoned*, 12/12): at −4.4° the fuel still
 burns in the cylinder, the exhaust some tens of kelvin warmer at an
 idle's small flow; a misfire is what harms the converter, so 014 and
 the lamp are watched — both lower or unchanged on −8 and −10 so far.
-**The cranking rows** go with every row: the crank was 768 ms with
-them the original's (`70`), 1,120–1,440 on Stage Z 4's (`67`, `69`);
-the series' three later drives started warm, so the cold crank on
-`stagez-10.bin` is not yet read (watched on the MFD's `Start`).
+**The start**: the crank was 768 ms on `70`, whose image kept the
+first two rows, and 1,120–1,440 on Stage Z 4's (`67`, `69`) — read
+14/12 as inside the original's own cold starts (1,152–1,376 ms on four
+at 13–20 °C; `69` started at 4.5 °C), and those rows are the idle's 600
+and 760 rpm, not cranking rows (`ecu/README.md`, *Which rows the idle
+runs on*): a longer crank from the image is not shown. The series'
+three later drives started warm, so the cold crank on `stagez-10.bin`
+has no reading of its own (watched on the MFD's `Start`, against the
+original's cold starts at the same coolant).
 
 ## `calm1` — why, and how it is read
 

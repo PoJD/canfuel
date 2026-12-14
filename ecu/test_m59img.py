@@ -16,9 +16,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import m59img  # noqa: E402
 
 
-def axis_bytes(t, pts):
-    inc = [pts[0]] + [b - a for a, b in zip(pts, pts[1:])]
-    return bytes([t, len(pts)] + inc)
+def axis_bytes(t, sums):
+    """An axis as the image stores it, from the running sums of its steps
+    (the image's own bytes for the two tables, written that way here)."""
+    inc = [sums[0]] + [b - a for a, b in zip(sums, sums[1:])]
+    return bytes([t, len(sums)] + inc)
 
 
 def synthetic():
@@ -27,7 +29,7 @@ def synthetic():
     img[0x400:0x500] = b"\xff" * 0x100
     lo, hi = m59img.BALANCE
     img[lo:hi] = b"\xff" * (hi - lo)
-    # 0x0B850: rows 160..9640 rpm, columns load; data 7 x 4
+    # 0x0B850: rows 600..4000 rpm, columns load; data 7 x 4
     t1 = (axis_bytes(164, [4, 9, 17, 30, 60, 85, 241])
           + axis_bytes(166, [8, 14, 22, 234]))
     d1 = [40] * 4 + [39] * 12 + [43, 45, 46, 47, 46, 51, 53, 54,
@@ -68,14 +70,14 @@ class StageZ(unittest.TestCase):
 
     def test_lowers_only_the_idle_rows(self):
         img, changes = m59img.stagez(self.orig, 4)
-        # 0x0B87B: rows up to 1000 rpm (6 rows), 0x0B850: up to 1200 (4)
+        # 0x0B87B: rows up to 1520 rpm (6 rows), 0x0B850: up to 1280 (4)
         self.assertEqual(len(changes), 6 * 4 + 4 * 4)
         self.assertTrue(all(old - new == 4 for _, old, new in changes))
         _, _, _, rows = m59img.table(img, 0x0B87B)
-        self.assertEqual(rows[3], [35] * 4)        # 760 rpm: 39 -> 35
-        self.assertEqual(rows[6], [21, 35, 34, 33])  # 9640 rpm untouched
+        self.assertEqual(rows[3], [35] * 4)        # 1280 rpm: 39 -> 35
+        self.assertEqual(rows[6], [21, 35, 34, 33])  # 1600 rpm untouched
         _, _, _, rows = m59img.table(img, 0x0B850)
-        self.assertEqual(rows[4], [43, 45, 46, 47])  # 2400 rpm untouched
+        self.assertEqual(rows[4], [43, 45, 46, 47])  # 1800 rpm untouched
 
     def test_keeps_the_shape_above_the_target(self):
         # the spark above the target never exceeds the spark at it
@@ -90,11 +92,11 @@ class StageZ(unittest.TestCase):
         self.assertEqual(len(changes), 6 * 4 + 4 * 4)
         self.assertTrue(all(new - old == 4 for _, old, new in changes))
         _, _, _, rows = m59img.table(img, 0x0B87B)
-        self.assertEqual(rows[3], [43] * 4)        # 760 rpm: 39 -> 43
-        self.assertEqual(rows[6], [21, 35, 34, 33])  # 9640 rpm untouched
+        self.assertEqual(rows[3], [43] * 4)        # 1280 rpm: 39 -> 43
+        self.assertEqual(rows[6], [21, 35, 34, 33])  # 1600 rpm untouched
         _, _, _, rows = m59img.table(img, 0x0B850)
-        self.assertEqual(rows[3], [43] * 4)        # 1200 rpm: 39 -> 43
-        self.assertEqual(rows[4], [43, 45, 46, 47])  # 2400 rpm untouched
+        self.assertEqual(rows[3], [43] * 4)        # 1280 rpm: 39 -> 43
+        self.assertEqual(rows[4], [43, 45, 46, 47])  # 1800 rpm untouched
         lo, hi = m59img.BALANCE
         # the raise is taken out of the 0xFF block exactly, not 65536 less it
         self.assertEqual(sum(0xFF - b for b in img[lo:hi]), 40 * 4)
@@ -123,10 +125,10 @@ class StageZ(unittest.TestCase):
                     m59img.main(["verify", src, out, "--advance"]), 0)
                 self.assertEqual(m59img.main(["verify", src, out]), 1)
 
-    def test_idle_only_keeps_the_cranking_rows(self):
+    def test_idle_only_keeps_the_rows_under_800_rpm(self):
         for steps in (8, -4, -8):
             img, changes = m59img.stagez(self.orig, steps, idle_only=True)
-            # 0x0B87B: 680/760/920/1000 (4 rows), 0x0B850: 680/1200 (2)
+            # 0x0B87B: 960/1280/1360/1520 (4 rows), 0x0B850: 960/1280 (2)
             self.assertEqual(len(changes), 4 * 4 + 2 * 4)
             for ax in (0x0B87B, 0x0B850):
                 _, _, _, o = m59img.table(self.orig, ax)
@@ -271,6 +273,28 @@ class CalCheck(unittest.TestCase):
                 cal[0xB88A] ^= 1
                 open(a, "wb").write(cal)
                 self.assertEqual(m59img.main(["calcheck", a, b]), 1)
+
+
+class Axis(unittest.TestCase):
+    def test_the_last_step_fills_the_sum_and_is_no_point(self):
+        # ecu/README.md, *How an axis is stored*: the first point is 256
+        # less the sum of the steps, the last step names nothing
+        img = synthetic()
+        r, c, _, _ = m59img.table(img, 0x0B850)
+        self.assertEqual([p * m59img.RPM_PER_UNIT for p in r[2]],
+                         [600, 760, 960, 1280, 1800, 3000, 4000])
+        self.assertEqual(c[2], [22, 30, 36, 44])
+        r, c, _, _ = m59img.table(img, 0x0B87B)
+        self.assertEqual([p * m59img.RPM_PER_UNIT for p in r[2]],
+                         [600, 720, 960, 1280, 1360, 1520, 1600])
+        self.assertEqual(c[2], [40, 58, 74, 90])
+
+    def test_an_axis_summing_past_255_is_none(self):
+        img = bytearray(64)
+        img[0:6] = bytes([164, 4, 100, 100, 50, 10])
+        self.assertIsNone(m59img.axis(img, 0))
+        img[5] = 5
+        self.assertEqual(m59img.axis(img, 0)[2], [1, 101, 201, 251])
 
 
 class Walk(unittest.TestCase):

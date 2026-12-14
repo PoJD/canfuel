@@ -42,22 +42,27 @@ ORIGINAL_SHA256 = (
 
 # The idle's ignition (ecu/README.md, *The tables*): data address, row
 # count, column count, and the highest row in rpm that Stage Z lowers.
+# The rows' rpm are the axes as axis() reads them since 14/12/2026 (README,
+# *How an axis is stored*): 0x0B850 600/760/960/1280/1800/3000/4000 and
+# 0x0B87B 600/720/960/1280/1360/1520/1600. Until then the same rows were
+# labelled 160..9640 and 120..9640 and the limits read 1200 and 1000:
+# the rows changed are the same, and so is every image.
 RPM_PER_UNIT = 40                  # axis type 164, fitted to VCDS 003
 DEG_PER_STEP = 0.75                # ignition, fitted to VCDS 003
 DEG_OFFSET = -25.0
 IGN_TABLES = (
     # (axis start, data start, rows, cols, highest rpm lowered)
-    (0x0B87B, 0x0B88A, 7, 4, 1000),
-    (0x0B850, 0x0B85F, 7, 4, 1200),
+    (0x0B87B, 0x0B88A, 7, 4, 1520),
+    (0x0B850, 0x0B85F, 7, 4, 1280),
 )
-#: `--idle-only`: rows below this on the axis's labels (120 and 360 in
-#: 0x0B87B, 160 and 360 in 0x0B850) are kept as the original's. A decision
-#: of 12/12 (`67` cranked 1,120 ms against 672 on `66`) took them for the
-#: cranking rows only; **read 13/12 on `70`, the warm idle runs on them
-#: too**: `stagez-8-idle.bin` left 003's advance at the warm stop at the
-#: original's 2.8 deg (ecu/README.md, *Which rows the idle runs on*). So
-#: `--idle-only` changes the spark above the idle, not at it.
-CRANK_RPM = 400
+#: `--idle-only` keeps the rows below this as the original's: 600 and 720
+#: in 0x0B87B, 600 and 760 in 0x0B850. A decision of 12/12 (`67` cranked
+#: 1,120 ms against 672 on `66`) took them for cranking rows, on the axes
+#: as they were read then (120/160 and 360, the limit 400). **They are the
+#: warm idle's own rows**: `stagez-8-idle.bin` left 003's advance at the
+#: warm stop at the original's (`70`; ecu/README.md, *Which rows the idle
+#: runs on*). So `--idle-only` changes the spark above the idle, not at it.
+IDLE_ONLY_BELOW_RPM = 800
 IDLE_TARGET = 0x0A283              # the first of four idle-speed curves
 
 # Where the sum is rebalanced: the block the 2018 remap used for the same
@@ -141,7 +146,16 @@ def nefmoto_prepare(img):
 # --------------------------------------------------------------- structure
 
 def axis(img, o):
-    """An axis at o: (type, count, points, end) or None."""
+    """An axis at o: (type, count, points, end) or None.
+
+    The bytes after the count are steps, and **the last one only fills the
+    sum up towards 256**: the first point is 256 less the sum of them all,
+    each next point one step on, and the last step is used for nothing
+    else (ecu/README.md, *How an axis is stored*: measured on `70`, on the
+    idle speed against the coolant, and seen in the round figures every
+    axis then gives). Until 14/12/2026 this returned the running sum of
+    the steps, which names every row one place and a constant off.
+    """
     if o + 2 > len(img):
         return None
     t, n = img[o], img[o + 1]
@@ -150,12 +164,13 @@ def axis(img, o):
     inc = img[o + 2:o + 2 + n]
     if any(x == 0 for x in inc[1:]):
         return None
-    pts, c = [], 0
-    for x in inc:
-        c += x
-        pts.append(c)
-    if c > 255:
+    total = sum(inc)
+    if total > 255:
         return None
+    pts, c = [], 256 - total
+    for x in inc:
+        pts.append(c)
+        c += x
     return t, n, pts, o + 2 + n
 
 
@@ -196,7 +211,7 @@ def walk(img, lo=0x8000, hi=0x10000):
 def stagez(orig, steps, idle_only=False):
     """The idle's ignition lowered by `steps`, the byte sum kept.
 
-    `idle_only` leaves the cranking rows (below `CRANK_RPM`) as they are.
+    `idle_only` leaves the rows below `IDLE_ONLY_BELOW_RPM` as they are.
     A negative `steps` raises it instead (the advance image, ecu/README.md,
     *The opposite direction*). Returns (image, list of (addr, old, new)).
     Refuses anything but the original image.
@@ -214,7 +229,7 @@ def stagez(orig, steps, idle_only=False):
         for i, rpm_units in enumerate(r[2]):
             if rpm_units * RPM_PER_UNIT > top:
                 continue
-            if idle_only and rpm_units * RPM_PER_UNIT < CRANK_RPM:
+            if idle_only and rpm_units * RPM_PER_UNIT < IDLE_ONLY_BELOW_RPM:
                 continue
             for j in range(nc):
                 a = start + i * nc + j
@@ -329,10 +344,9 @@ def main(argv=None):
         s.add_argument("--advance", action="store_true",
                        help="raise the cells by --steps instead")
         s.add_argument("--idle-only", action="store_true",
-                       help="leave the rows labelled under 400 rpm alone -- "
-                            "the cranking rows and, read 13/12, the warm "
-                            "idle's own: the idle's spark stays the "
-                            "original's")
+                       help="leave the rows under 800 rpm alone -- the warm "
+                            "idle's own (read 13/12): the idle's spark "
+                            "stays the original's")
     a = ap.parse_args(argv)
 
     if a.cmd == "unpack":

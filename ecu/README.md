@@ -28,19 +28,63 @@ a type byte, a count, the increments — then its data, so the tables walk
 out of the image by their own structure (`m59img.py tables`). What a table
 *is* is inferred from its shape and from VCDS readings, and marked so.
 
+- **How an axis is stored** (*measured*, 14/12; until then every axis
+  here was read as the running sum of its bytes, which names each row one
+  place and a constant off): the bytes after the count are steps, and
+  **the last one only fills the sum up towards 256** — the first point is
+  256 less the sum of them all, each next point one step on. Three
+  readings that do not lean on each other:
+  - **`70`** (`stagez-8-idle.bin`: every row of both tables lowered 8
+    steps, 6°, but the first two). 003's advance at a closed throttle,
+    against the original's at the same engine speed: **0.0° at 760 rpm,
+    −1.2° at 800, −6° over 1,000–1,300** (748, 599 and about 30 samples;
+    the original 3,800 and 2,100). The first two rows are 600 and 760
+    rpm, the third 960: the idle sits just above the second. Read as
+    running sums they were 160 and 360 rpm, and the warm idle would have
+    moved by the whole 6°.
+  - **The idle speed against the coolant** (every log with 001 and 003,
+    a closed throttle): 805 rpm at 40–50 °C, 806, 798, 795 at 70–80 °C,
+    781 warm. The curve at `0x0A283` gives 805, 798, 792, 786 and 780
+    read this way, 864 to 814 and 801 as running sums.
+  - **The figures it gives are a calibrator's**: the idle speed curve's
+    points fall on −30, 0, 20 and 85 °C (0.75 °C a unit, −48), the three
+    ignition maps share 1,000 … 6,200 and 6,520 rpm where the sums gave
+    280, 680, 1,080 … and a last row at 9,520.
+  The full-throttle fit that gave 40 rpm a unit and 0.75° a step (the
+  owner's artifact *Beetle AQY remap diff*) does not tell the two
+  readings apart (the same error either way), so both scales stand; that
+  artifact's row and column figures are the running sums, one place off.
 - **The idle speed target**: four identical curves from `0x0A283`, on axis
-  type 155 (most likely coolant), 117 / 95 / 82 / 78 — 1,170 rpm cold to
-  **780 warm** at 10 rpm a unit. Not changed.
-- **The idle's ignition, `0x0B87B`** (data at `0x0B88A`, 7 × 4): rows on
-  the rpm axis (type 164, 40 rpm a unit) at 120 / 360 / 680 / 760 / 920 /
-  1,000 / 9,640 rpm, columns on load (type 166). 39 up to 760 rpm, less
-  above — the spark taken away when the engine overshoots. 39 is 4.25°
-  BTDC on the scale fitted to VCDS 003 (0.75° a step, −25°; the owner's
-  artifact *Beetle AQY remap diff*), and **003 reads a median 3.8° at the
-  warm stop** — this table, not the main map, sets the idle.
-- **Its twin, `0x0B850`** (data at `0x0B85F`, 7 × 4): 39 up to 1,200 rpm,
-  more above. Which of the two runs at a stop is not known, so Stage Z
-  lowers both.
+  type 155 (the coolant: −30 / 0 / 20 / 85 °C), 117 / 95 / 82 / 78 —
+  1,170 rpm at −30 °C, 950 at 0 °C, 820 at 20 °C and **780 warm**, at
+  10 rpm a unit; the idle read in the logs follows it (above). Not
+  changed.
+- **The idle's ignition, `0x0B850`** (data at `0x0B85F`, 7 × 4): rows on
+  the rpm axis (type 164, 40 rpm a unit) at 600 / 760 / 960 / 1,280 /
+  1,800 / 3,000 / 4,000 rpm, columns on load (type 166) at 22 / 30 / 36 /
+  44. 39 up to 1,280 rpm, more above (43–58: 7 to 18° at 1,800–4,000
+  rpm). 39 is 4.25° BTDC on the scale fitted to VCDS 003 (0.75° a step,
+  −25°), and 003 reads a median 3.8° at the warm stop. **This is the
+  table the warm standing idle runs on** (`70`, above: the step in the
+  advance falls at 760 rpm, this table's second row; the other's is at
+  720 and would have given −1.1 to −1.4° at 760–780 rpm), **and the
+  closed throttle above it**: the original's advance there holds 4.5° to
+  1,400 rpm and climbs to 6–9° by 1,500–1,700, this table's shape. Its
+  rows reach 4,000 rpm at a low load — the closed throttle from the idle
+  up through the overrun.
+- **Its twin, `0x0B87B`** (data at `0x0B88A`, 7 × 4): rows at 600 / 720 /
+  960 / 1,280 / 1,360 / 1,520 / 1,600 rpm, columns at load 40 / 58 / 74 /
+  90. 39 up to 1,280 rpm, less above — at the lowest load down to 24 and
+  21 (−7 and −9.25°) at 1,520 and 1,600 rpm. **When it runs is not
+  known**: not at the warm standing idle and not at a closed throttle
+  over 1,300–1,700 rpm (above). Its axes are an engine near the idle's
+  speed on about twice the idle's charge, with the spark taken away
+  hard once the speed passes 1,300 rpm — the run-up after a start, a
+  cold fast idle or the idle under a load would each look like that
+  (*reasoned*); on the original the two tables hold the same 39 wherever
+  the recordings reach, so none of them tells. Stage Z changes both;
+  an image that changed one alone would say (`docs/engine-health/roi-plan.md`,
+  *Stage Z*).
 - **The checksum**: a 16-bit byte sum, big-endian at `0xBF00`, over
   `0x200`–`0xBEFF` less `0x400`–`0x4FF`, `0x1B00`–`0x1BFF` and
   `0x1F00`–`0x201F`, plus `0xC000`–`0x3BFFF` — NefMoto's
@@ -63,10 +107,10 @@ out of the image by their own structure (`m59img.py tables`). What a table
 ## Stage Z — what `m59img.py stagez` does
 
 1. Refuses anything but the original (SHA-256).
-2. Lowers **every cell** of `0x0B87B` up to 1,000 rpm and of `0x0B850` up
-   to 1,200 rpm by `--steps` (0.75° each): the shape kept, so the spark
-   above the target never exceeds the spark at it — lowering the 760 row
-   alone would give the governor more spark when it overshoots.
+2. Lowers **every cell** of `0x0B850` up to 1,280 rpm (its first four
+   rows) and of `0x0B87B` up to 1,520 rpm (its first six) by `--steps`
+   (0.75° each): the shape kept, so the spark above the target never
+   exceeds the spark at it.
 3. Takes `65,536 − removed` out of the `0xFF` block, keeping the sum.
 4. Runs `verify`: same size and ident, the whole-image and the
    `0x0000`–`0xBFFF` sums unchanged, `0xBF00` matching and unchanged, no
@@ -96,16 +140,16 @@ charge grows by little (*reasoned*); 8 steps later, fitted to it, 7–11
 measured*).
 
 **What else it touches**: rows are interpolated, so above the last row
-lowered the change fades out towards the next row (`0x0B87B`: 1,000 to
-9,640 rpm; `0x0B850`: 1,200 to 2,400 rpm) — throttle-closed running above
-idle, mostly coasting on fuel cut. **The owner wanted the change only up
-to about 1,500 rpm**, the cold idle's range (11/12): `0x0B87B` has no
-row between 1,000 and 9,640, so at a closed throttle 1,500 rpm keeps 3.8
-of the 4 steps and 3,000 rpm 3.1; ending it at 1,500 would mean moving
-the table's last rpm point, which shifts the original's own spark above
-1,000 rpm by up to 3 steps — the images are kept as built (decision). If either table is the cold start's
-catalyst heating instead, a cold start also runs a little later (warmer
-exhaust, the catalyst lit sooner). The 8-step image of 11/12 (every
+lowered the change fades out towards the next row — `0x0B850` from
+1,280 to 1,800 rpm, `0x0B87B` from 1,520 to 1,600 — and **above 1,800
+rpm nothing is changed**: the overrun keeps the original's spark. **The
+owner wanted the change only up to about 1,500 rpm**, the cold idle's
+range (11/12): at a closed throttle 1,500 rpm keeps 58 % of the steps
+and 1,800 none, so the images as built nearly are that (until 14/12
+this said the change reached 3,000 rpm and beyond, on the axes as they
+were read then). The cold idle's own late spark (003 −5 to −12° at
+880–920 rpm in the seconds after a start at 22–27 °C, the original and
+Stage Z alike) is not these tables' 39: something else takes it there. The 8-step image of 11/12 (every
 row) is the one written as `ecu3c` on 13/12, after the idle-only one
 had missed the idle (*Which rows the idle runs on*, below).
 
@@ -117,16 +161,18 @@ by `--steps` instead, the idle's base spark earlier — 4 steps: 4.25° →
 ... --steps 4 --advance`; `flash_m59.py write ... --steps 4 --advance`
 refuses a lowered image and the other way round. **The sum**: the cells
 add 160, so the `0xFF` block gives exactly 160 back (one byte, `0x0BD00`
-`0xFF` → `0x5F`) rather than 65,536 less a removal. **The shape**: the
-rows above the target still carry less spark than the target row (the
-1,000-rpm row's cells 28/40/39/38 against 43), so an overshoot still
-meets less spark; the twin's 1,200-rpm row meets its 2,400-rpm row's
-first cell, 43, so that column is flat between them.
+`0xFF` → `0x5F`) rather than 65,536 less a removal. **The shape**: in
+`0x0B87B` the row above the last one raised still carries less spark
+(1,600 rpm: 21/35/34/33 against the 1,520-rpm row's 28/40/39/38 at 4
+steps); in `0x0B850` the 1,280-rpm row meets the 1,800-rpm row's first
+cell, 43, so that column is flat between them.
 
 **The series was planned on 12/12 as idle rows only** (`--idle-only`,
-both tools): the rows labelled below 400 rpm (120/160 and 360) stay
-the original's — a decision, `67` having cranked 1,120 ms against 672
-on `66` — so 24 cells change, not 40. Built and in the private
+both tools): the first two rows of each table stay the original's — a
+decision, `67` having cranked 1,120 ms against 672 on `66`, taken on
+the axes as they were read then (120/160 and 360 rpm, "the cranking
+rows"); they are 600 and 720/760 rpm, the warm idle's own — so 24 cells
+change, not 40. Built and in the private
 artifact: 8 steps lowered (−1.75°, after top dead centre), 4 and 8
 raised (7.25° and 10.25° BTDC). **Only the first was written** (`ecu3`,
 13/12): it missed the warm idle (below), and the night went on with
@@ -138,25 +184,23 @@ passing (their SHA-256 in the laptop's commit of 14/12, `b2cd18e`);
 they are not in the private artifact.
 
 **Why it is safe to drive** (*reasoned*; no datasheet settles it): the
-change fades out above the last row raised exactly as Stage Z's did, so
-between 1,000 and 3,000 rpm a closed throttle gets about 3–4 steps
-more. In the twin, between 1,200 and 2,400 rpm, its fourth column (load
-234) gets up to 3 steps more; whether that column runs at a wide-open
-throttle is not known, but at a full-throttle pull 003 read 15.0° at
-2,040 rpm and 15.8° at 2,480 (`67`), where this table holds 10.25° at
-most — the spark at full load is not this table's, so it is read as
-the closed-throttle spark it looks like (decision). The knock control (022/023,
+change fades out above the last row raised exactly as Stage Z's did —
+gone by 1,800 rpm in `0x0B850` and by 1,600 in `0x0B87B`. Neither
+table's load axis reaches a wide-open throttle (44 and 90 at most,
+where the main map's runs to 180), and at a full-throttle pull 003 read
+15.0° at 2,040 rpm and 15.8° at 2,480 (`67`), where `0x0B850` holds
+10.25° at most — the spark at full load is not these tables'. The knock control (022/023,
 `docs/engine-health/vcds.md`) stays the backstop, and the drive's pulls
 are where it would show. **What it touches besides the idle** is the
-mirror of Stage Z's: coasting on the fuel cut a little earlier spark,
-the cold start's cranking rows earlier.
+mirror of Stage Z's: a closed throttle up to 1,800 rpm a little earlier
+spark.
 
-## Which rows the idle runs on — read 13/12
+## Which rows the idle runs on — read 13/12, settled 14/12
 
 **Measured** (`70`, `stagez-8-idle.bin`; VCDS 003 at the warm stop,
-`test/fixtures/vcds/`): with the rows labelled 120/160 and 360 kept and
-every row from 680 up lowered 8 steps, the warm idle's advance read
-2.8–3.0° and its air 3.06–3.07 g/s — the original's (3.0–3.8°,
+`test/fixtures/vcds/`): with the first two rows of each table kept and
+every row from the third up lowered 8 steps, the warm idle's advance
+read 2.8–3.0° and its air 3.06–3.07 g/s — the original's (3.0–3.8°,
 3.06–3.12 g/s), not the −2.7° (6° below it) the image was built for. The same 8
 steps in every row (`71`) and 8 earlier and 10 later in every row
 (`72`, `73`) moved the warm idle's advance as reckoned: −2.8°, +9.8°,
@@ -165,24 +209,36 @@ the warm idle runs on the rows `--idle-only` keeps**, and an image
 meant for the idle changes every row (decision, 13/12; `m59img.py`
 says so when `--idle-only` is given).
 
-**What the rows' labels mean is not settled.** The laptop's reading of
-13/12: the axis is engine speed relative to the idle target, offset
-about 380–400 rpm, so "360" sits at the target, "120" some 260 rpm
-below it and 680 and up are overshoot rows — `--idle-only` touched
-mostly the overshoot. For it (*measured*, `70`): at a closed throttle
-with the engine speed falling through 1,000–1,250 rpm (blips, the ends
-of coasting), `ecu3`'s advance sat 5–7° below the original's (22
-samples). Against it, or at least not for it: Stage Z 4 (`67`, every
-row) read *above* the original over 1,100–1,250 rpm in the drives,
-where it should read 3° below, and the blips are too few to fit the
-offset. Another scale (load, or the rpm in other units than
-`RPM_PER_UNIT`'s 40) fits the same few points. It needs no settling
-for anything planned: every image now changes every row, and the
-cranking rows go with them (`71`–`73` started warm and cranked
-800–928 ms; the cold crank on `stagez-10.bin` is watched on the MFD,
-`docs/engine-health/plan.md`, *Which image stays*). Settling it would
-take 003 logged through slow blips on one image and the original (decision: not run unless an
-image limited to the idle is wanted again).
+**Why** (14/12, *The tables*, *How an axis is stored*): the rows kept
+are 600 and 760 rpm (720 in `0x0B87B`) and the first one lowered is 960
+— the idle's 780 rpm lies a tenth of the way from the second row to the
+third. The laptop's reading of 13/12 (the labels some 380–400 rpm
+under the engine's speed, "360" at the target) was this, seen from the
+side of the data; at a closed throttle over 1,000–1,300 rpm the series
+reads as built on `70` and `71` (−6°), `72` (+6°) and `73` (−5 to −7°,
+three or four samples a step of engine speed); what stood against it,
+Stage Z 4 reading above the original there (`67`: 1.5 to 8° against
+4.5, as few samples, the blips' own spark among them), is left as it
+is — nothing rests on it. **What `70` was, then**: the original's spark at
+and under 760 rpm and 6° less from 960 up — **the idle's spark made
+steeper against engine speed above its target, its level left alone**
+(0.03° a rpm added there; `captures.csv` reads the spark's gain 30 %
+up, −0.28° a rpm against −0.21 to −0.22). What that did to the idle is
+in `docs/engine-health/open.md` S1, *`70` read as what it was*.
+
+**The start** (14/12, *measured*): 003's advance while the starter
+turns (120–240 rpm) read 5.3, 6.8 and 5.3° on Stage Z 4, Stage Z 4 and
+the idle-only image (coolant 25, 4.5 and 22 °C) and 1.5 and 0.0° on 8
+later and 8 earlier (77 and 86 °C) — following the coolant, not the
+image: **the cranking spark is not these tables'**. And the crank to
+the first firing that made the decision of 12/12 (`67` 1,120 ms, `69`
+1,440) is inside the original's own cold starts — 1,152 to 1,376 ms on
+four of them at 13–20 °C (`27`, `30`, `31`, `40`), 672–896 on the
+rest; `69` started at 4.5 °C, the coldest start recorded. The three
+warm starts straight after a write read 800–928 ms, 8 earlier among
+them, against the original's 640–736 warm: after a write, whichever
+way the spark went. **A longer crank from a later idle spark is not
+shown.**
 
 ## The procedure
 

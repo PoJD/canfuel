@@ -228,6 +228,46 @@ home, the tables found in the image: `git show
 ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay
 in `ecu/README.md`.
 
+### Stage Z further — what else the ECU could hide (14/12, *the owner's question*)
+
+*The owner's question* (14/12): which of the two tables is which, and
+what else in the ECU could mask the idle. **A proposal; nothing here is
+built or planned.** What it rests on: the image's axes read anew
+(`ecu/README.md`, *How an axis is stored*) and `70` read as the stop
+with a steeper spark and the original's level (`open.md` S1, *`70` read
+as what it was*).
+
+**Which table is which** (*measured*): the warm standing idle and the
+closed throttle above it run on `0x0B850` (rows 600 / 760 / 960 / 1,280
+/ 1,800 / 3,000 / 4,000 rpm); where `0x0B87B` runs is not known — the
+run-up after a start, the cold fast idle or the idle under a load, by
+its axes (*reasoned*).
+
+| | image | what it changes | what it should show (*reasoned*) | what it costs |
+|---|---|---|---|---|
+| S | **the steep spark**: `0x0B850` alone — its 600-rpm row 8 steps up, 760 as the original, 960 and 1,280 twelve steps down; `0x0B87B` the original's | how hard the spark answers engine speed about the idle (0.045° a rpm added above 760 rpm, 0.04 below; `70` had 0.03 above and none below), the level left at about 3° | the slow swing at `70`'s 3.0 rpm rms or under, the air and the fuel the original's (3.07 g/s, 1.10 l/h against `stagez-10.bin`'s 3.57 and 1.31), the exhaust no warmer; **the strokes somewhat rougher than the original's** (`70`: the common part 3.16); and wherever 003 reads the original's spark off the warm idle — the first minute after a start, the A/C on — is `0x0B87B`'s place | one write, one captured drive by the protocol; a builder for a shaped table in `m59img.py` first (it makes only uniform steps) |
+| N | **the idle speed**: the four curves at `0x0A283`, their warm end 780 → 860 rpm (the last point 78 → 86, the 20 °C point 82 → 86) | the warm idle's speed alone | each shudder shorter and nearer together, the flywheel carrying more through a weak stroke (*general*); about a tenth more fuel at idle; **what it does to cylinder 3 is not known** — no warm, unloaded standing idle above 800 rpm has been read for it | one write, one captured drive; the same builder |
+| S+Z | S's shape about `stagez-10.bin`'s level | both levers | only worth asking once S has been felt | as S |
+
+- **S first** (*the review*): it is the one lever the series found for
+  what the owner feels in the seat — the slow swing — and `70` reached
+  the later images' swing at the original's fuel. It rests on one stop
+  of 8.5 minutes; S is that stop made on purpose, a little stronger,
+  and it names `0x0B87B` on the way. If the seat follows the fine
+  steps instead, S is the wrong way and `72`'s finest strokes (8
+  earlier) were the better idle — his feeling on `72` says not.
+- **Too steep a spark hunts** (*general*: a governor's gain past its
+  limit swings on its own): S adds half again to what `70` added; the
+  way back is `stagez-10.bin` or the original, as always.
+- **Not proposed.** *The lambda loop at idle* — its lean half holds
+  twice the weak strokes of its rich half (`open.md` S1), so a loop
+  held a little rich or swinging less at idle would be the aim; its
+  tables are not identified in this image, and finding them is the work
+  the spark tables took (a change, then 001 and 033 at the warm stop).
+  *The misfire detection's threshold* — it would quiet 014 and nothing
+  else; S3 closes on what 3 does, not on what the ECU counts
+  (`open.md`, *When S3 closes*).
+
 ### The repairs beyond it, with no reading first (10/12, *the owner's question*)
 
 *The owner's question*: the cheapest repairs aimed at 3's valves (or

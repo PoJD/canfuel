@@ -91,7 +91,11 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   by the spark, a little**: Stage Z's 3° moved it nothing (`67`), the
   series' 14° about a quarter as much as the governor's lever,
   **later spark rougher on all four** (2.55 at +9.8°, 3.27 at −4.4°;
-  S1, *The spark series read*).
+  S1, *The spark series read*) — **and by how hard the spark answers
+  engine speed**: `70`, whose image left the idle's spark where it was
+  and made it 6° steeper above the idle, read 3.16 with the lowest
+  slow swing of all 54 captures (2.98 rpm rms), on the original's air
+  and fuel (14/12, S1, *`70` read as what it was*; one short stop).
 - **The idle sits close to its lean limit, 3 closest**: the lambda
   loop's lean half holds twice the weak strokes of its rich half, at
   the lowest load only; load helps 3 (a fifth of a stroke short at
@@ -224,8 +228,10 @@ want to log the same thing for weeks"), four images each with a captured
 drive by the protocol, the fault memory empty at every read, the lamp
 only before each start. **`ecu3`** (`70`, 8 later in the idle rows only)
 **did not reach the warm idle** — 003 2.8°, the original's, the air
-3.07 g/s: the warm idle runs on rows the image kept (`ecu/README.md`,
-*Which rows the idle runs on*); its crank back to 768 ms; a swelling
+3.07 g/s: the warm idle runs on rows the image kept (600 and 760 rpm;
+`ecu/README.md`, *Which rows the idle runs on*) — what it did change
+was the spark's steepness above the idle, read 14/12 (S1, *`70` read
+as what it was*); its crank 768 ms; a swelling
 stop under the meter's low state, 014 12.4 a minute. **Then every row**
 (`plan.md`, *After a change*: each mechanism met): **8 later** (`71`,
 −2.8°, the air +12 %, 1.26 l/h), **8 earlier** (`72`, +9.8°, 2.78 g/s,
@@ -288,8 +294,9 @@ moving nothing and **at 3.2–3.5 g/s, more air than the calm stop's**.
 One drive, four pulls before the stop: whether Stage Z, the gentle
 drive or chance gave it is not told (S1, *After the pulls and after a
 calm drive*). 032 −1.6 / +4.7 at the end, −2.3 / +4.7 in the garage;
-the crank to the first firing 1,120 ms (672 on `66`; watched — Stage Z
-lowers the cranking rows too); 3 less 2 at a light pedal −31.9 %,
+the crank to the first firing 1,120 ms (672 on `66`; inside the
+original's own cold starts and not the image's by what is recorded,
+S1, *`70` read as what it was*); 3 less 2 at a light pedal −31.9 %,
 below every capture for the second drive running (watched); **the
 air mass meter high** at the one pull read (525 mg a stroke at 3,000–
 4,500 rpm, H23); the fault memory empty, the lamp only before the start.
@@ -884,7 +891,8 @@ settled over the raised 0.86–2.13, median 1.45**, under 1 only on the
 warmer starts (`58`, `60`, `65`, coolant 27–40 °C). **Stage Z 4: `67`
 1.37, `69` 1.33** (raised 99 and 67, settled 136 and 90) — inside the
 range, near its median: **the step did not move**. Two cautions
-(*reasoned*): Stage Z's rows reach 1,000 and 1,200 rpm, so both parts
+(*reasoned*): Stage Z's rows reach 1,280 and 1,520 rpm (the axes as
+read since 14/12, `ecu/README.md`), so both parts
 got the later spark and the ratio reads only a difference between
 them; and one start's ratio scatters by about a third, so two read
 only a move of about half. The spark series' images that reached the
@@ -1059,6 +1067,54 @@ away.)
   (1.31 l/h on `stagez-10.bin`, 1.10 on the original); the exhaust
   warmer by some tens of kelvin (*reasoned*, `plan.md`, *Safety past
   top dead centre*); the lamp never lit, 014 no higher.
+
+**`70` read as what it was** (14/12, the cloud's review at *the
+owner's request*; *measured*, `captures.csv`, `changecheck.py`'s minute
+windows, 003 by engine speed; `ecu/README.md`, *How an axis is stored*).
+The image's axes had been read one row off: `ecu3`'s image kept the
+600 and 760-rpm rows and lowered every row from 960 up by 6°. **So `70`
+is no sixth level of spark** — the table above takes it as the
+original's 2.8° — **but the one stop with the spark made steeper
+against engine speed and its level left alone**: 003 the original's at
+760 rpm, 1.2° under it at 800, 6° under it from 1,000; the spark's gain
+−0.28° a rpm against −0.21 to −0.22 on every other capture of December;
+the air 3.07 g/s and the fuel 1.11 l/h, the original's.
+- **Its slow swing is the lowest of the 54 captures**: 2.98 rpm rms
+  (17 minute windows, their middle half 2.65–3.40) — beside the later
+  images' 3.02–3.14 (`67`, `69`, `71`, `73`) and under the original's
+  December stops (3.29, 3.45, 3.51, 3.79, 4.09 on `58`, `65`, `66`,
+  `60`, `63`); the line through the series' levels puts 3.8 at its
+  2.8°. **The later images' calmer slow swing was had here without
+  their later spark, their air or their fuel** — it follows how hard
+  the spark answers engine speed, as *The spark is the others' and the
+  governor's lever* says, and that can be written into the table's
+  rows directly. One stop of 8.5 minutes and 19 minutes of warm idle,
+  under a swell (58 % of it) and the meter's low state.
+- **Its strokes were rougher on all four with the original's burn**:
+  the common part 3.16 rpm rms against 2.70–3.01 on the original's
+  five December stops, a stroke against the one a cycle before −0.40
+  (the original's −0.24 to −0.29, the later images' −0.30 to −0.32,
+  `72`'s −0.22), the others' weak strokes 5.3 per 1000, the most of the
+  twelve captures since `58`. The spark stood where the original's
+  does, so **this is not "a spark into a falling pressure burns less
+  evenly"**: a spark that answers each stroke harder makes the next
+  cycle over-correct (*reasoned*). The series' "later spark, rougher
+  strokes on all four" (−0.046 rpm rms a degree) is then partly the
+  same thing — a later spark is a steeper lever too — and how much of
+  it is the burn the series cannot say. The swell does not make it
+  (`63`, 62 % in swells: 2.96; `60`: 2.70).
+- **What the owner felt on `70` was not recorded**; on `73` he felt the
+  smaller slow swing as "no jerking in the seat" and on `72` the larger
+  one as unrest, with the finest strokes of the night. If the seat
+  follows the slow swing, the steeper spark is the lever for it and the
+  level is not; the images that would tell are in `roi-plan.md`,
+  *Stage Z* (a proposal).
+- **The crank**: not lengthened by the image, by what is recorded
+  (`ecu/README.md`, *Which rows the idle runs on*, *The start*):
+  `crank_ms` 1,120 on `67` and 1,440 on `69` lie inside the original's
+  own cold starts (1,152–1,376 ms on four at 13–20 °C; `69` started at
+  4.5 °C), and the cranking spark in 003 follows the coolant on every
+  image.
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,
 `step2`; *the owner's question*: why is the idle after a calm drive
