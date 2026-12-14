@@ -298,7 +298,9 @@ only with the ignition OFF. Decided here:
   3 to 10 and `TimeBetweenSlowInitForKWP2000MS` from 1500 to 3000, more
   tries rather than a different protocol. The blue cable held the
   session at its second connect and read the whole calibration (13 min,
-  every block answered first time).
+  every block answered first time). Reported to NefMoto with the writes
+  and the held read's two windows: `NefMoto/NefMotoOpenSource#177`
+  (the owner, 14/12).
 
 ### At the car — in this order
 
