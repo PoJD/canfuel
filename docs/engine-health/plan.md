@@ -25,9 +25,8 @@ The plan as it stood before that, every item with its full steps:
 written before it, *`ecu8` — why*): the image to write is
 **`idle860-z10.bin`** (`--recipe idle860-z10`), `stagez-10.bin`'s
 spark with the warm idle at 860 rpm. In the ECU now: `steep.bin`.
-**The owner's word at the car decides** (*the owner*, 14/12: the next
-image only after the reading); the way back to plain `stagez-10.bin`
-(`--steps 10`) is the alternative.
+**Confirmed by the owner** (14/12 evening, after the reading: "we go
+for 860"; not back to plain `stagez-10.bin`).
 
 On the laptop, before the car: `idle860-z10.bin` with `m59img.py
 unpack FILE.b64.txt OUT.bin --sha <the artifact's SHA-256>` (the

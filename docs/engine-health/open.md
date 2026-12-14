@@ -425,9 +425,9 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
 **`ecu8`, the warm idle at 860 rpm on `stagez-10.bin`'s spark**
-(`idle860-z10.bin`; the plan's rule once `steep.bin` did not stay —
-the owner's word at the car decides, *he*: the next image only after
-the reading), one captured drive by the protocol, the A/C's two
+(`idle860-z10.bin`; the plan's rule once `steep.bin` did not stay,
+**confirmed by the owner** 14/12 evening — not back to plain
+`stagez-10.bin`), one captured drive by the protocol, the A/C's two
 minutes at its end; the way back `stagez-10.bin`. The spark mends
 nothing on 3; the series found later spark calming the slow swing he
 feels at a cost in fuel, `74` that a steeper spark trades the slow
