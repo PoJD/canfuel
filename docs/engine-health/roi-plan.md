@@ -169,7 +169,11 @@ In order:
 3. **The leak-down, 3 first and twice** (two turns apart), then 1, 2,
    4: the loss in per cent and **where it hisses** — the throttle (the
    inlet valve), the tailpipe (the exhaust valve), the oil filler (the
-   rings), bubbles in the expansion tank (the gasket).
+   rings), bubbles in the expansion tank (the gasket). **At the lowest
+   pressure the tester holds first** (*reasoned*, 14/12 night;
+   `open.md` S1, *The spark series, cylinder by cylinder*): what the
+   spark series left of 3's floor fits a valve late onto its seat,
+   which several bar press shut and would read tight.
 4. **The borescope in 3 with each valve open** — the crank turned by
    hand until the inlet, then the exhaust valve stands off its seat:
    the seat's face and the valve's, which no frame of 19–20/10 shows
@@ -224,7 +228,12 @@ was — the slow burn on 3 settled against (`refuted.md` C37) — and
 moved the governor and the others; the owner kept `stagez-10.bin`
 (14/12; `plan.md`, *Which image stays*), then tried `steep.bin`
 (`ecu7`, `74`), not kept, and the idle at 860 rpm (`ecu8`, `75`), no
-calmer; `ecu9`, 4 earlier, next (14/12 evening). The section
+calmer; `ecu9`, 4 earlier, next (14/12 evening). **What the series
+says of the charge** (14/12 night; `open.md` S1, *The spark series,
+cylinder by cylinder*): 12–16 % more air left 3 where it was, as
+`53`'s electrical loads had; the charge that helps is the A/C's, twice
+the work a stroke, out of any image's reach — so an image tunes the
+idle around 3 and is no step towards 3's cause. The section
 as it stood — the case, the lambda controller's answer, doing it at
 home, the tables found in the image: `git show
 ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay

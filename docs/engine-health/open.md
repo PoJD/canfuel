@@ -90,8 +90,13 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   by a load, the provider's gas and temperature, by no repair — **and
   by the spark, a little**: Stage Z's 3° moved it nothing (`67`), the
   series' 14° about a quarter as much as the governor's lever,
-  **later spark rougher on all four** (2.55 at +9.8°, 3.27 at −4.4°;
-  S1, *The spark series read*) — **and by how hard the spark answers
+  **later spark rougher** (2.55 at +9.8°, 3.27 at −4.4°; S1, *The
+  spark series read*) — on 1, 4 and 2, not on 3, and with the spark
+  after top dead centre **2 stands 15–18 % of a stroke over the mean
+  and 4 7–12 % under it on 3's floor**, a steady pattern that makes
+  most of those images' higher grade, not explained (14/12 night; S1,
+  *The spark series, cylinder by cylinder*) — **and by how hard the
+  spark answers
   engine speed**: `70`, whose image left the idle's spark where it was
   and made it 6° steeper above the idle, read 3.16 with the lowest
   slow swing of all 54 captures (2.98 rpm rms), on the original's air
@@ -112,6 +117,16 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   the lowest load only; load helps 3 (a fifth of a stroke short at
   idle, 1–3 % at full load); 8ah's unplugged meter made 3 misfire
   first (H23).
+- **3's floor answers nothing done to the mixture or the spark** (14/12
+  night; S1, *The spark series, cylinder by cylinder*): not the fuel
+  (10/12), not 14° of spark, the charge from −9 to +16 %, the idle
+  speed nor an easy-burning gas — the two readings it had on 17/11,
+  fuel short by a fixed amount and a slow burn, are both gone. What is
+  left is a cylinder **short of mixture at the spark, air and fuel
+  together** (*reasoned*). The charge that does help, the A/C's twice
+  the work a stroke, is beyond a spark map: the late images carried
+  12–16 % more and `53`'s electrical loads a tenth to a fifth, with 3
+  where it was.
 - **What 3's swells follow: nothing measured** (the sixth research,
   9/12; S1, *From the beginning*). The fifth research's reading — the
   time in swells following the day's temperature and shortened by high
@@ -226,7 +241,10 @@ idle's).
 unchanged by the sixth research; **list B's last two changed places
 10/12**, the review's proposal at the owner's request; **re-read
 14/12 after the spark series, unchanged**, agreed with the owner — C37
-took H13's slow-burn form for 3, not its place): **B, cylinder
+took H13's slow-burn form for 3, not its place; **re-read 14/12 night,
+the series cylinder by cylinder: unchanged**, the cloud's reading, put
+to the owner — it bears on which of H1's forms, not on a place): **B,
+cylinder
 3** — H1 a valve of 3 that does not close cleanly (a seat, a stem, last
 a tappet), H13 deposits, H20 coolant into 3, H4 the injector loom at 3
 (last: the mixture does not move with 3's deficit). **A, the common
@@ -301,7 +319,9 @@ floor did not follow the spark** — −0.13 ± 0.09 points a degree over
 and "flat" alike inside the error; **the spark is the governor's and
 the others' lever**: later spark, less slow swing (the owner felt
 `73`'s idle calmer, "no jerking in the seat") but rougher strokes on
-all four (the grade 85–101) and about 2 % more fuel a degree; earlier,
+the other three (the grade 85–101, most of its rise 2 standing out
+steadily; S1, *The spark series, cylinder by cylinder*) and about 2 %
+more fuel a degree; earlier,
 the finest steps (`72` graded 47, its floor 42) under a slow swing half
 as large again (4.68; *felt*: more unrest in the seat). **014** read
 12.4, 0.53, 4.4 and 1.0 a minute, **the meter low, high, low, high** —
@@ -1091,10 +1111,10 @@ and **+9.8°** (`72`, 8 earlier in every row) — 14° in all.
 | fuel, the counter | −0.023 l/h (−2.0 %) | −0.97 | 0.99 l/h at +9.8°, 1.31 at −4.4° |
 | **3's floor** | **−0.13 ± 0.09 points** | −0.4 | **flat**; a slow burn +0.4 (six errors away), a dilution −0.08 |
 | 3 over the stop, its weak strokes, its swells' share, 014 | within one to 1.2 errors of 0 | | flat |
-| the common part (all four) | −0.046 ± 0.010 rpm rms | −0.80 | **later spark, rougher strokes on all four** |
-| the grade (`IdleHealth`), on 3's floor | −3.6 ± 1.1, −4.7 ± 1.1 | −0.7, −0.8 | the same: earlier calmer |
+| the common part (all four) | −0.046 ± 0.010 rpm rms | −0.80 | **later spark, rougher strokes** — on 1, 4 and 2, not on 3 (*cylinder by cylinder*, below) |
+| the grade (`IdleHealth`), on 3's floor | −3.6 ± 1.1, −4.7 ± 1.1 | −0.7, −0.8 | the same: earlier calmer — on the images after top dead centre most of it a steady pattern, not scatter (below) |
 | the slow swing of engine speed | +0.11 ± 0.03 rpm rms | +0.79 | earlier, a weaker lever: the swing larger |
-| 2's level | −0.9 ± 0.25 points | −0.74 | 2 above the mean with later spark (watched) |
+| 2's level | −0.9 ± 0.25 points | −0.74 | 2 above the mean with later spark — read 14/12 night: 2 over and 4 under on 3's floor (*cylinder by cylinder*, below) |
 
 (Thirteen captures, `58` left out of the floor: a level stop, its floor
 −0.9 %; with it the slope is −0.08 ± 0.18, a slow burn 2.7 errors
@@ -1109,12 +1129,14 @@ away.)
 - **The spark is the others' and the governor's lever.** Later spark:
   more charge and fuel, a stronger lever, a smaller slow swing (the
   owner felt `73`'s idle calmer, "no jerking in the seat"), but rougher
-  strokes on all four (the grade 47 at +9.8°, 101 at −4.4°);
+  strokes on the other three (the grade 47 at +9.8°, 101 at −4.4° —
+  most of that difference 2 standing out steadily, *cylinder by
+  cylinder* below);
   earlier: the finest steps of the night (`72` graded 47, its floor 42,
   dips 0.1 a minute) under a slow swing half as large again (4.68; the
   owner felt more unrest in the seat). **A spark into a falling pressure
   burns less evenly** (*general*; `plan.md`, *the edge of stability*) —
-  on all four alike, not on 3.
+  on 1, 4 and 2; 3's own scatter did not move (below).
 - **3's swells and 014.** `72` stayed on its floor for 24 minutes and
   `71` 93 % of its time on floor or level; `73` swelled to −23 % in its
   ninth minute, `70` 58 % of its time — chance as before, no trend with
@@ -1356,6 +1378,146 @@ rpm figure is read with the tenth it loses at 860 taken back
   agree the 860 idle calms nothing `73` had not; it costs fuel and
   heat. **The proposal was `stagez-10.bin` back**; the owner chose `ecu9`, 4 earlier
   (`plan.md`, Part 1).
+
+**The spark series, cylinder by cylinder** (14/12 night, the cloud's
+re-read of `67`–`75` at *the owner's question*: the images were to
+show that a larger charge helps and showed the opposite, the slow burn
+is gone as well — what is being missed; *measured*,
+`cylscan.deviation()` minute by minute on every warm standing run of
+eight minutes or more since `40`, the A/C's minutes and each run's
+first left out; "3's floor" here is the minutes with 3 above −11 %;
+scratch scripts, not kept as tools).
+- **On 3's floor, per cent of a stroke against the four's mean**:
+
+  | the advance at the stop | 1 | 3 | 4 | 2 |
+  |---|---|---|---|---|
+  | +9.8° (`72`) | +5.2 | −8.8 | +0.7 | +2.9 |
+  | 3.3–3.5°, the original (`60`, `63`, `65`, `66`) | −1.3 to +6.2 | −6.8 to −8.6 | −0.7 to +8.3 | −0.9 to +7.5 |
+  | 2.0° (`74`, the steep spark) | +5.0 | −9.4 | −1.9 | +6.3 |
+  | 0.3–0.4° (`67`, `69`) | +4.0, +5.1 | −8.1, −5.2 | −2.5, −2.5 | +6.6, +2.7 |
+  | −2.8° (`71`) | +1.7 | −8.1 | **−8.4** | **+14.8** |
+  | −4.4° (`73`) | −0.9 | −8.7 | **−7.0** | **+16.5** |
+  | −6.1° (`75`, 860 rpm) | +3.1 | −9.4 | **−11.9** | **+18.1** |
+
+  **3's floor is where it was on every image; what the late spark
+  moved is 2 and 4.** On the three images whose spark lies after top
+  dead centre 2 stands 15–18 % of a stroke over the mean and 4 7–12 %
+  under it. A degree earlier, over the 23 captures `40`–`74` with 003
+  read: 2 −1.07 ± 0.31, 4 +0.80 ± 0.25, 1 +0.36 ± 0.20, **3 −0.10 ±
+  0.28** — though 2 is less a line than a step, −1 to +7.5 from +9.8°
+  down to 0.3° and +15 to +18 from −2.8° on. Against 1 alone 3 reads
+  −6 to −15 on the original, −14 on `72` and −8 to −12.5 on the three
+  late images: flat by that yardstick too.
+- **The minutes with 4 under −9 %**: sixteen over 28 stops — `71` 6,
+  `75` 4, `67` 3, `73` 2, `53` 1, **none on the other 23** — all but
+  one on an image of 0.4° or later, nearly all with 3 on its floor.
+- **3 and 4 trade places on the late images.** Within a stop, a point
+  down on 3 goes with about a third of a point up on each of the others
+  on the original (only 3 moves; 4 +0.06 to +0.67); on `71`, `73` and
+  `75` with **+0.8, +0.8 and +1.2 on 4** and −0.5 to +0.1 on 2 — 3's
+  swell comes as 4 recovers and 2 gives a little back, 3 and 4 together
+  holding −15 to −21. It is in the slots' own steps as well, before the
+  spread is undone (`71`, minutes 2–5 against 7–13: 3's slot −6.2 →
+  −10.2 %, 4's −4.8 → +1.4). The original's mild form was seen 18/11
+  (*Every cylinder at 3's floor and in its swell*: "2 and 4 change
+  places on 3's long floors").
+- **Not the spread's doing**, checked on each image's own weak strokes
+  (the mean residual around every stroke 14 rpm or more under its
+  slot's median, 83–134 of 3's a capture): the value before the own
+  slot holds 0.30 of the own on `60` and `63` (`OWN_SHARE` 0.77), 0.38
+  on `72` (0.73), 0.24 on `71`, 0.17 on `73` and 0.25 on `75`
+  (0.80–0.85) — **the later the spark, the more of a stroke falls in
+  its own slot**, as a later burn has it. Solved again with each
+  image's own share the table moves by about a point (`72`: 3 −9.4;
+  `71`: 3 −8.4, 4 −7.2, 2 +14.3; `75`: 3 −9.8, 4 −10.7, 2 +17.6).
+  Nor the wheel's: it moves 2 with 3 and 1 with 4.
+- **What the grade is made of on these images** (minutes 2 on of the
+  longest warm stop, the A/C off: the grade as measured; from the
+  stroke-to-stroke scatter alone, each slot's 30-s median taken out;
+  from the steady pattern alone, every stroke at its slot's mean):
+
+  | | measured | scatter alone | pattern alone |
+  |---|---|---|---|
+  | the original (`58`, `60`, `63`, `65`, `66`) and `72` | 39–63 | 28–40 | 0–16 |
+  | `67`, `69` (0.3–0.4°) | 53, 62 | 32, 38 | 8–10 |
+  | `71` (−2.8°) | 81 | 48 | 25 |
+  | `73` (−4.4°) | 97 | 52 | 36 |
+  | `75` (−6.1°, 860 rpm) | 102 | 52 | 42 |
+  | `70`, `74` (the steeper spark) | 80, 99 | 52, 73 | 17, 20 |
+
+  Of the rise from about 50 to 81–102 on the three late images some 15
+  points are scatter; **the rest is the steady pattern lifted over the
+  grade's dead band — 2's surplus, every fourth stroke.** `70` and
+  `74` are the other kind, scatter. The scatter by cylinder (rpm, one
+  standard deviation of the residual): `60`–`66` and `72` 1 3.2–3.5,
+  3 4.0–4.6, 4 2.9–3.5, 2 2.5–3.0; the three late 1 3.9–4.2, 3
+  4.5–4.7, 4 4.0–4.2, 2 3.1–3.2 — **1 rougher by a fifth, 4 by over
+  a quarter, 2 by a seventh, 3 by a twentieth**, inside its own
+  spread.
+- **`71`'s first stop shows the pattern set in**: in its first two
+  minutes (3 level at −1 %, about 100 s after a pull to 6,468 rpm; 003
+  −0.5°, 3.4 g/s, the throttle 2.9–3.0°) 2 read −0.7 and 4 −5.3; from
+  the third (003 −3.2°, 3.60 g/s, 3.4–3.5°) 2 +11.8 and 4 −9.7, 3 at
+  −5 and sinking. The spark and 3's state changed in the same minute,
+  so the stop does not tell them apart; on `58`, 3 level for 32 minutes
+  on the original, 2 read −4.3.
+- **The cranking speed by cylinder, tried and not readable**: 0x280
+  gives a speed for each 180° before the first firing, and the idle
+  after names the slots, but a start holds three to six such values on
+  a starter still gathering speed, the first firings among them — over
+  44 starts 3's slot reads −3 ± 7 rpm against each start's own line.
+  No reading of compression from the bus.
+- **Read** (*reasoned*; the lists' order not touched, the owner's):
+  - **C37 stands, and not by the mean's luck**: 2 and 4 moved opposite
+    ways and cancelled in the mean the series leaned on; against 1
+    alone and with each image's own spread 3's floor is as flat.
+  - **"Later spark, rougher strokes on all four" was half of it** (*The
+    spark series read*): rougher on 1 and 4, a little on 2, not on 3 —
+    3's scatter is not the kind the spark sets — and most of what the
+    grade added is one cylinder standing out steadily. **`IdleHealth`
+    compared across images overstates the late ones**; the seat said as
+    much (`73` felt calmer at 97).
+  - **The series never made the charge that helps.** The late images
+    carried 12–16 % more air (b7 21.7 → 23.0) and `53`'s electrical
+    loads a tenth to a fifth, and 3 stayed; the A/C doubles the work a
+    stroke (b7 41), and that is what thins 3's weak strokes and ends a
+    swell (*Load smooths it*). So the images do not overturn "load
+    smooths it": they show that the charge a spark map can make is not
+    that load, and what it costs — which `roi-plan.md`, *Stage Z*, had
+    reckoned by 13/12.
+  - **3's floor has lost both readings it was given on 17/11** (*The
+    floor and the common part read apart*: fuel short by a fixed
+    amount, or a burn slowed by deposit) — the first to the mixture's
+    mean (10/12), the second to C37. What stands, measured: an amount
+    of the order of a tenth of an idle stroke's work that the fuel, 14°
+    of spark, the charge from −9 to +16 %, the idle speed and an
+    easy-burning gas all leave alone; gone where nothing burns; able to
+    leave for 32 minutes (`58`). A cylinder whose mixture is right and
+    whose burn answers the spark as the others' do, yet gives less, is
+    **short of mixture at the spark, air and fuel together** — the
+    review's "what 3 keeps", with "how it burns" taken out.
+  - **Which of H1's forms that favours.** Burnt gas drawn back takes
+    the air's place but slows the flame as well (*general*), and a
+    slowed flame answers the spark; charge lost before the spark does
+    not. And a valve late onto its seat — a stem dragging in its guide,
+    pushed home once the pressure rises — loses an amount rather than a
+    share, since a larger charge seats it sooner, where a fixed gap at
+    a seat loses a share (*Off idle*). So **the form that loses charge
+    in the compression fits the flat floor better than the one that
+    dilutes**; S18's valve of 3, hung outright on 18/10, is its extreme
+    (`refuted.md` D10). Not measured; how much of a dilution's 8 % would
+    have answered the spark was not reckoned (the series' −0.08 a
+    degree counted only the vacuum).
+  - **For the leak-down, whenever it is made** (`roi-plan.md`): a valve
+    of that kind is pressed shut by the tester's several bar — a
+    cranking test's pressure may do the same (A4's 12 bar on all four)
+    — so 3 is read at the lowest pressure the tester holds first.
+  - **2 over and 4 under at a late spark is not explained.** It comes
+    with the spark after top dead centre, or with the air that goes
+    with it; it is there on 3's floor and fades in 3's swell; the
+    borescope's order of deposit (3 > 4 > 2 > 1) does not give it — 1,
+    the cleanest, gains nothing. An image's, gone with it: on `ecu9`,
+    4 earlier, it should not be there (`72`).
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,
 `step2`; *the owner's question*: why is the idle after a calm drive
@@ -2811,6 +2973,17 @@ beside it (`refuted.md` C37), not by a reading of its own; the larger
 charges the series reached (+12 % at −8, +16 % at −10) are still under
 the A/C's, which does lift 3 (S1, *Load smooths it*).
 
+**14/12 night, cylinder by cylinder** (S1, *The spark series, cylinder
+by cylinder*; *reasoned*): 3's floor flat against 1 alone and with each
+image's own spread; its two readings of 17/11, fuel short and a slow
+burn, both gone — 3 is short of mixture at the spark, air and fuel
+together. **For the form that loses charge in the compression** — a
+valve late onto its seat, a stem dragging in its guide, pressed home
+as the pressure rises: an amount rather than a share, and no slower a
+burn — **over the seat that dilutes**, whose burnt gas would slow the
+flame and so answer the spark. Such a valve reads tight at a tester's
+several bar: the leak-down at its lowest pressure first.
+
 ### H2. A leak ahead of the converter — ahead of the front probe (manifold, its joint to the head, the probe boss), or between the probes
 
 At idle the exhaust pulses dip below atmospheric and a crack draws air in.
@@ -3603,6 +3776,12 @@ hard use burns them off (*general*).
   on all four followed the spark (−0.046 rpm rms a degree), about a
   quarter of what the lever did. Its dilution form for 3, deposit
   holding a valve off, is H1's and stands with it.
+- **14/12 night, cylinder by cylinder** (S1, *The spark series,
+  cylinder by cylinder*): at a late spark 4's scatter rose by over a
+  quarter, 1's by a fifth, 2's by a seventh, 3's by a twentieth, and
+  the cylinders parted as 2 over and 4 under — **not the deposit's
+  order** (3 > 4 > 2 > 1); the "for A2, weakly" above does not hold by
+  cylinder.
 
 **Tests:** the cleaner and hard driving (a tank from 15/10, done; two tanks of
 BG 44K, **the second run out 29/10, the idle no calmer at its end** —
@@ -5802,12 +5981,25 @@ hypothesis; nothing on 3 predicted; 3's floor a little deeper and 4
 lower on one drive, watched. `changecheck.py score` unchanged for the
 hypotheses.
 
+**Re-read 14/12 night, the series cylinder by cylinder** (`67`–`75`;
+S1, *The spark series, cylinder by cylinder*; *the owner's question*:
+what is being missed) — **the order unchanged** (a proposal; nothing
+in it moves a place): 3's floor is flat against every yardstick, so
+C37 stands; the late spark parted the others, 2 over and 4 under —
+no hypothesis's prediction and not the deposit's order, so A2's "weakly
+for" of the same day does not hold by cylinder; 3's floor has now lost
+the fuel, the spark, the charge and the idle speed as levers, which
+reads for a cylinder short of mixture at the spark and so, within B1,
+for the valve late onto its seat over the seat that dilutes
+(*reasoned*; B1's opening wording, agreed 17/11, is the owner's to
+change). `changecheck.py score` not run again: no capture added.
+
 **B. One cylinder — what makes 3 worse than the rest:**
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
-| B1 | **H1** a valve of 3 that does not close cleanly — a seat, a stem, last a tappet | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute **10/12, the review**: 3's deficit comes and goes with the mixture's mean unmoved (S1, *Thirty-two minutes level*) — what a valve that seats better and worse gives, and not a fuel fault; the forms in order: deposit on a seat or a stem dragging in its guide (S18, 18/10: a valve of 3 hung outright, `refuted.md` D10), a tappet last **10/12 evening, the level states** (S1, *What the level states tell apart*): 3 level for minutes after every fall and 32 minutes on `58` — a fixed fault cannot, so the moving forms (deposit at a seat's edge, a stem) up, a burnt or worn seat face down; floor and swell one mechanism **14/12, the spark series** (S1, *The spark series read*): 3's floor flat over 14° of spark and 25 % of charge — a dilution's slope (−0.08 a degree) inside its error, but flat is too; for, weakly, by ruling out the slow burn beside it | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9); the session and what comes before it by return, `roi-plan.md` |
-| B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 **10/12 evening** (S1, *What the level states tell apart*): the level states weigh against the chamber's hard deposit and a stuck ring as 3's floor (both fixed) and for the deposit that moves at a seat, H1's form **14/12, the spark series**: **its slow-burn form for 3 settled against** — 3's floor flat over 14° of spark where a burn 4.5° late would have moved it 0.4 points a degree (S1, *The spark series read*; `refuted.md` C37); the deposit holding a valve off, H1's dilution, stands | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, repair A — the soak of 3's and 4's chambers and inlet ports (in the spring): 3's floor nearer zero, the swells fewer |
+| B1 | **H1** a valve of 3 that does not close cleanly — a seat, a stem, last a tappet | The swell's best fit: **a seat on 3 that fouls at idle and burns itself clean** (with H13; S1, *The swell's shape*), diluting at the idle's vacuum rather than losing compression — 3 is within 1–3 % of 2 at full load (*Off idle*); the port photos show crust broken round 3's inlet seat (*the owner's reading*, 7/11). Against the lifter: no once-per-cycle tick at 3's place on the cam cover (15/11) and S22's tick at its usual size (12/11); a seat that leaks need not tick. **17/11**: with the joint and the injector cleared, the first of B. **17/11, the fourth research**: for the dilution form — 3 gains more from the governor's spark (a later burn), the swell survives a warm engine-off, INA's warm exhaust seat that "sucks in exhaust gas", Mercedes' one leaking seat with no code; against the lifter, whose pump-up runs the swell's course backwards (INA); against in part, the cold fast idle levels 3 within a minute **10/12, the review**: 3's deficit comes and goes with the mixture's mean unmoved (S1, *Thirty-two minutes level*) — what a valve that seats better and worse gives, and not a fuel fault; the forms in order: deposit on a seat or a stem dragging in its guide (S18, 18/10: a valve of 3 hung outright, `refuted.md` D10), a tappet last **10/12 evening, the level states** (S1, *What the level states tell apart*): 3 level for minutes after every fall and 32 minutes on `58` — a fixed fault cannot, so the moving forms (deposit at a seat's edge, a stem) up, a burnt or worn seat face down; floor and swell one mechanism **14/12, the spark series** (S1, *The spark series read*): 3's floor flat over 14° of spark and 25 % of charge — a dilution's slope (−0.08 a degree) inside its error, but flat is too; for, weakly, by ruling out the slow burn beside it **14/12 night, cylinder by cylinder** (S1): flat against 1 alone and with each image's own spread as well; with the fuel (10/12) and the burn's speed both out, 3 is short of mixture at the spark — which reads for the form that loses charge in the compression (a valve late onto its seat, a stem dragging; S18's kind) over the one that dilutes, a diluent slowing the flame as well (*reasoned*, not measured) | item 9: the warm leak-down with 3 twice, the engine switched off in a swell; the stethoscope above 3, hot; VW's tappet check (*Kept for later*, 9); the session and what comes before it by return, `roi-plan.md` |
+| B2 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 **10/12 evening** (S1, *What the level states tell apart*): the level states weigh against the chamber's hard deposit and a stuck ring as 3's floor (both fixed) and for the deposit that moves at a seat, H1's form **14/12, the spark series**: **its slow-burn form for 3 settled against** — 3's floor flat over 14° of spark where a burn 4.5° late would have moved it 0.4 points a degree (S1, *The spark series read*; `refuted.md` C37); the deposit holding a valve off, H1's dilution, stands **14/12 night**: at a late spark the cylinders part as 2 over and 4 under, not in the deposit's order — nothing for the deposit as what sets each cylinder's burn (S1, *The spark series, cylinder by cylinder*) | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, repair A — the soak of 3's and 4's chambers and inlet ports (in the spring): 3's floor nearer zero, the swells fewer |
 | B3 | **H20** coolant into 3 | Fits one cylinder at idle, where the cylinder's pressure is lowest, and the fading with load; plug 3 the cleanest of the 10/10 set (*the owner*, 4/11, weak). Against: the level holds (*owner*), no emulsion, no steam-cleaned crown in the photos; nothing in it fills and empties; **17/11**: 3 a little better, not worse, with the warmer coolant of the fan's cycle (weak) **10/12, the review: above H4** — steam is a diluent that leaves the mixture's mean where it is, as 3's deficit does; still weak, nothing in it comes and goes within a minute **10/12 evening**: weaker still — a weep under the coolant's steady warm pressure does not stop for 32 minutes (`58`) | the CO₂ test of the coolant (it can miss a small weep, 17/11); bubbles at the tank in the leak-down (*Kept for later*, 9); the system held at the cap's pressure and the borescope in 3 (a lead, 17/11) |
 | B4 | **H4** the injector loom at 3 | 3's deficit is an amount at a small charge, not a share — what an injector opening late through a raised resistance gives; the wiring is what stays with the cylinder through a change of injectors. Against: the supply steady through a whole stop, no step at a swell (004, 15/11); a wire has no reason to swell and mend, so the floor at most; the spark side against, 3 level at full load. **17/11, the fourth research**: weakly against, the enriched cold idle worse at matched load than the warm **10/12, the review: last of B** — the lambda controller's mean does not step when 3 goes from −14…−19 % to level (`58`: −0.49 → −0.37 %, about 3 % expected of fuel short on 3) nor through `65`'s swell, and the floor itself comes and goes; a wire can do neither (S1, *Thirty-two minutes level*) | **6m, 17/11**: each injector 16.0–16.1 Ω, the supply side 0.2 Ω on every pair, flexing moved nothing — the coil and the supply cleared, cold and at rest. Left: the control wire to the ECU's pin 58 (*Kept for later*, 6n); injector 3's voltage and current against 4's, warm and running (the fourth research, 17/11), closer to the fault, dropped 26/11 night (*the owner*: 3's contact 2 not reached with the upper intake on); **not worth the ECU's plug off for the idle** (the review, 10/12; the owner decides) |
 
@@ -5832,7 +6024,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
 | A1 | **H0** normal for this engine | A common part that no repair, day or drive has moved, and that answers only to the charge, is what an engine's own scatter looks like; a fixed fault reads the same, and no healthy AQY says which. Against: 014 far above VW's 0–5 — but that is 3's, list B. **17/11, the fourth research**: still no healthy M5.9.2 log found; it gains only as the belt loses | 014 on a healthy AQY, VCDS only (a capture is not obtainable) |
-| A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. **13/12, weakly against the slow-burn form**: Stage Z 4's 15–22 % stronger lever left the common part where it was, so it is more how much of a charge burns than when (S1, *What Stage Z 4 changed, measured*) — a deposit that only slows the early burn would have grown with the lever. **14/12, the spark series**: **the common part followed the spark** — −0.046 rpm rms a degree of advance, about +25 % from +9.8° to −4.4° while the lever grew some 2½ times: part of it the burn's timing or the edge of stability at a late spark, most of it not (S1, *The spark series read*); a deposit's slow early burn on all four, weakly for. Its form for 3 is B2 | `plan.md` Step 3, repair A, in the spring — reaches list A only if 1 and 2 are soaked as well as 3 and 4: then `--expect common-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
+| A2 | **H13** deposits on all four, each in its own measure (the common part's form; *added 8/12 at the owner's question*) | **The borescope** (19–20/10): a thin layer on every crown, a crust on 4's bowl edge, 3's breaking up — ports and chambers **3 > 4 > 2 > 1**; **each cylinder's stroke-to-stroke scatter 3 > 4 ≈ 1 > 2** at every capture (S1, *Every stroke named*; `cylinders-share.csv`), and each its own floor on 3's floor (3 −9.7, 4 −4.4, 1 +1.6, 2 +2.8 %; 18/11) — nearly the deposit's order; nine years seldom above 3,000 rpm (*owner*), where deposit builds (*general*); the common part is the flame kernel's scatter at the lowest load, which the bottled gas's faster burn took nearly all of (9/11), and chamber deposit can slow and unsettle an early burn (*general*, not measured here). **Against**: no cleaner moved it — the DFI can, Liqui Moly, two 44K Platinum tanks, the hydrogen — flat at 2.6–3.2 rpm rms since 24/9 and flat with the date (S1, *From the beginning*); the inlet valves' backs carry only lacquer, so not the mixture's preparation at the valve; H0 reads the same. A cleaner too weak for the chamber's hard layer reads as both. **13/12, weakly against the slow-burn form**: Stage Z 4's 15–22 % stronger lever left the common part where it was, so it is more how much of a charge burns than when (S1, *What Stage Z 4 changed, measured*) — a deposit that only slows the early burn would have grown with the lever. **14/12, the spark series**: **the common part followed the spark** — −0.046 rpm rms a degree of advance, about +25 % from +9.8° to −4.4° while the lever grew some 2½ times: part of it the burn's timing or the edge of stability at a late spark, most of it not (S1, *The spark series read*); a deposit's slow early burn on all four, weakly for. **14/12 night, cylinder by cylinder**: the late spark roughened 4 by over a quarter, 1 by a fifth, 2 by a seventh and 3 by a twentieth — not the deposit's order (3 > 4 > 2 > 1), so the "weakly for" does not hold by cylinder (S1, *The spark series, cylinder by cylinder*). Its form for 3 is B2 | `plan.md` Step 3, repair A, in the spring — reaches list A only if 1 and 2 are soaked as well as 3 and 4: then `--expect common-@H13`, the scatter's order 3 > 4 ≈ 1 > 2 kept |
 | A3 | **H8** throttle and idle control | The air and the idle regulation act on all four alike, and S12's wandering speed (S20 until 25/11) dates from this throttle (*owner*). Against: 055's two fields sum to the same correction at every warm idle (27/10), so a reset or the A/C gives no more air; the advance's scatter does not go with the common part (003, 12/11); 014 does not follow 055's learnt value (`refuted.md` C19); the regulator holds through 3's swells on 18 stops (15/11) | no test left for the idle; S12's wandering speed keeps it |
 | A4 | **H7** the rail's pressure | A hot rail after a hot drive fits the time of the rough start, not its one cylinder; S19 fits it (shared with H16 until 17/11, `refuted.md` C30). Against: the regulator answers its reference (`refuted.md` C20); a high base pressure does not fit 032's positive part load; **17/11**: nor a return restriction, which would pull both cells negative (S19, *re-reckoned*); the common part is the same after high revs as after none; never gauged | a rail gauge (*Kept for later*, 8u): 2.5 bar at idle, 3.0 with the regulator's hose off, 2.0 or more ten minutes after switching off (`vcds.md`) |
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |

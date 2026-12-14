@@ -260,7 +260,13 @@ burn); a dilution and "flat" stay alike. What the image does change is
 the idle around 3 (*measured*, per degree of advance, thirteen
 captures): the charge 1.7 % and the fuel 2 % less, the slow swing of
 engine speed +0.11 rpm rms (the lever weaker), the others' scatter
-−0.046 and the grade −3.6 (finer steps). So **later spark** — what the
+−0.046 and the grade −3.6 (finer steps) — **the grade overstating the
+late images** (14/12 night, `open.md` S1, *The spark series, cylinder
+by cylinder*): with the spark after top dead centre 2 stands 15–18 %
+of a stroke over the mean, a steady pattern and not rougher strokes,
+and makes most of their higher grade; the scatter alone reads 28–40
+on the original and `72` and 48–52 on the three late images. So
+**later spark** — what the
 owner felt as calmer on `73`, "no jerking in the seat" — **costs fuel
 and fine steps; earlier spark** — the display's best grade, `72` — **a
 larger slow swing** he felt as unrest. Which matters more is his
@@ -824,7 +830,11 @@ ranking is.
   above the original's (+0.11 a degree): **likely inside its own
   spread, so `hunt_rpm+` may read "not shown"** and the seat decides;
   the common part and the grade a little finer, inside the range. 3's
-  floor where it was (`refuted.md` C37). **Against it**: the seat
+  floor where it was (`refuted.md` C37). **Cylinder by cylinder**
+  (*reasoned*, 14/12 night; `open.md` S1, *The spark series, cylinder
+  by cylinder*): on 3's floor 2 between −1 and +7.5 % and no minute of
+  4 under −9 % — the pattern of the images after top dead centre not
+  there, as on `72`, and the grade's steady part gone with it. **Against it**: the seat
   calmer than on `72` and no worse than on the original — then this is
   the image that keeps the fuel without the unrest; the seat as on
   `72` — the slow swing is felt from a few degrees early, and the

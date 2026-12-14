@@ -2097,11 +2097,20 @@ the whole stop, its weak strokes and its swells' share flat as well.
 With `58`'s level stop in, −0.08 ± 0.18, still 2.7 errors away. The
 same spark moved the charge 1.7 % a degree, the governor's slow swing
 and the others' scatter as reckoned, so the lever was there to read.
+**Re-read cylinder by cylinder, 14/12 night** (`open.md` S1, *The
+spark series, cylinder by cylinder*): on the images after top dead
+centre 2 stood 15–18 % over the mean and 4 7–12 % under it, opposite
+ways, so the mean the slope leaned on held; **3's floor is as flat
+minute by minute** (a degree earlier −0.10 ± 0.28 over 23 captures),
+**against 1 alone, and with each image's own spread of a stroke over
+its two values**; 3's own scatter did not rise with the late spark
+where 1's and 4's did. It stands.
 **What it does not refute:** deposit on 3 in its other forms — at a
 seat holding the valve off (H1's dilution, which the series reads as
 flat and so neither confirms nor refutes), in the port, or as a cause
 of the common part on all four (A2, which the same night read weakly
-for: the common part followed the spark). **Settled with the owner**,
+for: the common part followed the spark — by cylinder not in the
+deposit's order, 14/12 night). **Settled with the owner**,
 14/12.
 
 ## D. Symptoms closed
