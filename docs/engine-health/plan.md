@@ -33,7 +33,8 @@ order for an ECU write** (*the owner*, 14/12, fixed):
    `flash_m59.py write advance-4.bin --orig original.bin --out DIR
    --steps 4 --advance --slow`,
    its progress followed live. No 032 055 and no fault memory before,
-   **no read-back after**. Ignition OFF, a minute; the cable out.
+   **no read-back after as a step**: one when there is time, agreed at
+   the car each time (*the owner*, 14/12 night). Ignition OFF, a minute; the cable out.
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
 4. **One captured drive by the protocol** (*The protocol after every
@@ -831,7 +832,9 @@ ranking is.
   it follows). In figures: the advance at the warm stop about 6–7°
   (the original's 2.7–3.5, `72`'s 9.8); the air about 2.9–3.0 g/s and
   the fuel 1.03–1.06 l/h (`72` 2.78 and 0.99); the throttle 2.1–2.4°;
-  780 rpm, 797 on the bus. The slow swing about a third of an rpm rms
+  780 rpm, 797 on the bus (an independent review, 14/12 night, before
+  the write, predicts the same on its own: 6–7°, 2.9–3.0 g/s, 1.02–1.06
+  l/h, and 014 not lower). The slow swing about a third of an rpm rms
   above the original's (+0.11 a degree): **likely inside its own
   spread, so `hunt_rpm+` may read "not shown"** and the seat decides;
   the common part and the grade a little finer, inside the range. 3's
