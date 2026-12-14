@@ -1109,9 +1109,13 @@ the air 3.07 g/s and the fuel 1.11 l/h, the original's.
   same thing — a later spark is a steeper lever too — and how much of
   it is the burn the series cannot say. The swell does not make it
   (`63`, 62 % in swells: 2.96; `60`: 2.70).
-- **What the owner felt on `70` was not recorded**; on `73` he felt the
+- **What the owner felt on `70`** (*owner*, 14/12, from memory, not
+  noted on the night): "relatively OK". On `73` he felt the
   smaller slow swing as "no jerking in the seat" and on `72` the larger
-  one as unrest, with the finest strokes of the night. If the seat
+  one as unrest, with the finest strokes of the night — **confirmed
+  14/12: on the +8 image he "certainly felt a rough idle, though
+  IdleHealth was low"**; the seat goes with the slow swing, not the
+  grade. If the seat
   follows the slow swing, the steeper spark is the lever for it and the
   level is not; the image that would tell is `plan.md`'s `ecu7`
   (*the owner*, 14/12: prepared, not yet built).
