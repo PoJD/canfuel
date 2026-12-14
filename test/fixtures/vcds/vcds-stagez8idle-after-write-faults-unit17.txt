@@ -1,0 +1,4 @@
+2026-12-13 22:27:15  unit 17, fault memory  (read by vcds_log.py)
+1 nalezena chyba:
+01314 - ridici jednotka motoru 
+            49-10 - zadna komunikace - Sporadická
