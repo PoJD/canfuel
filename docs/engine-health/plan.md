@@ -32,7 +32,8 @@ OUT.bin --sha <the artifact's SHA-256>`, then `m59img.py verify
 original.bin steep.bin --recipe steep`: OK.
 
 **`ecu7` at the car** — engine cold, on the charger, as the series' writes:
-1. 032 and 055 for 20 s and the fault memory. VCDS closed.
+1. *(Skipped for `ecu7`, the owner, 14/12: no 032 055 and no fault
+   memory before the write; the black cable straight in.)*
 2. **The black cable**: `flash_m59.py write steep.bin --orig
    original.bin --out DIR --recipe steep`. Ignition OFF, a minute.
    **The blue cable**: `read --expect steep.bin`, equal.
