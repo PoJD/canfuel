@@ -3489,5 +3489,6 @@ for it at 2–3.5 Hz, where the seat feels it: not kept. Read in
 The faster idle did what was reckoned to the air and the fuel and
 nothing to the calm, by the bus or the seat: the flywheel was not the
 lever. Read in `open.md` *Where it stands*, S1 (*`75`, the idle at 860
-rpm, read*), S3 and `plan.md`, *`ecu8` read*; next the owner's word on
-`stagez-10.bin` back.
+rpm, read*), S3 and `plan.md`, *`ecu8` read*; next `ecu9`, the spark 4
+earlier (`advance-4.bin`, *the owner's choice*), not `stagez-10.bin`
+back.

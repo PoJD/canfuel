@@ -19,26 +19,25 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — which image stays: the owner's word
+## Next — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
 
-**`ecu8` is read** (`75`, 14/12 evening; Part 2, *`ecu8` read*): the
-860 rpm idle calmed nothing `stagez-10.bin`'s `73` had not, for a
-seventh more fuel at idle and the hottest warm stop on record. In the
-ECU now: `idle860-z10.bin`. **Proposed: `stagez-10.bin` written
-back**; it stays only on the owner's word.
-
-If `stagez-10.bin` goes back — engine cold, **in the owner's order for
-an ECU write** (*the owner*, 14/12, fixed):
-1. On the laptop: `m59img.py verify original.bin stagez-10.bin
-   --steps 10`: OK.
+**The owner's choice** (14/12 evening, after `ecu8` was read): 4 steps
+earlier in every row of the idle's two spark tables, on the original;
+`stagez-10.bin` stays to go back to. Engine cold, **in the owner's
+order for an ECU write** (*the owner*, 14/12, fixed):
+1. On the laptop, in `ecu/`: `python m59img.py stagez original.bin
+   advance-4.bin --steps 4 --advance`, then `python m59img.py verify
+   original.bin advance-4.bin --steps 4 --advance`: OK; its SHA-256
+   into the chat.
 2. **The black cable**, pushed fully home in the OBD socket:
-   `flash_m59.py write stagez-10.bin --orig original.bin --out DIR
-   --steps 10 --slow`,
+   `flash_m59.py write advance-4.bin --orig original.bin --out DIR
+   --steps 4 --advance --slow`,
    its progress followed live. No 032 055 and no fault memory before,
    **no read-back after**. Ignition OFF, a minute; the cable out.
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
-4. **No captured drive**: `73` is its reading; its days on the MFD.
+4. **One captured drive by the protocol** (*The protocol after every
+   change*), VCDS 014 001 003; at the warm stop the seat's word.
 
 ## Later, no date — `first3`
 
@@ -273,7 +272,26 @@ the same day decided against driving on it: **`ecu7` straight away**
 *`ecu8` — why*, *`ecu7` read*): `steep.bin` does not stay by the rule
 written before it; `ecu8` on `stagez-10.bin`'s spark, **read 14/12
 evening** (`75`, *`ecu8` read*): no calmer than `73`; `stagez-10.bin`
-back proposed.
+back proposed. **The owner chose `ecu9` instead** (14/12 evening,
+`advance-4.bin`, 4 earlier in every row): `stagez-10.bin` can always go
+back, but **the exhaust's heat at 10 later sits badly with him**; and
+`72` (+8) showed its larger slow swing, not harm to 3, so the half-way
+image is the untried one. **Rejected with it, the reverse tilt** (less
+spark under the target, more over: the mirror of `steep.bin`;
+*reasoned*, 14/12, *the owner*: "unnecessary"): over 31 captures a
+weaker spark gain goes with a larger slow swing (rank −0.58; `64`
+−0.15° a rpm 4.04, `72` −0.19 4.68, `74` −0.33 2.71), so a gain pushed
+towards zero lands past `72`, where no capture has been, in the swing
+the seat feels; a correlation, not a trial.
+
+**On the exhaust's heat** (*reasoned*; no gas temperature is
+measured): later spark burns later and hands more of the charge's heat
+to the exhaust; at −4.4° (`73`) the fuel still burns in the cylinder
+and an idle's flow is small, so tens of kelvin at the manifold, not a
+hazard (*The safety past top dead centre*, below), and the coolant and
+the oil on `73` sat inside the original's (99.4 and 98 °C at most).
+`advance-4.bin` goes the other way: about 3° earlier than the original
+at the stop, the exhaust a little cooler, less fuel.
 
 **Every candidate has its captured drive already** (the original's
 December stops, `67`/`69`, `71`, `72`, `73`), so writing one back is
@@ -473,7 +491,8 @@ floor −9.0 % (−9.9 back; `73` −7.0), 014 1.2 a minute at the stop
 (−6.4 %, watched). The cost: the fuel a seventh over `73`'s, **the
 coolant 101.9 °C and the oil 106 °C at the stop, both the highest of
 47**. So `idle860-z10.bin` earns nothing its fuel and heat pay for;
-**the proposal is `stagez-10.bin` back** (Part 1), the owner's word.
+**the proposal was `stagez-10.bin` back**; the owner chose `ecu9`
+(*Which image stays*).
 The prediction as it stood: `git show f2665c6:docs/engine-health/plan.md`.
 
 ## `calm1` — why, and how it is read
@@ -791,6 +810,25 @@ ranking is.
   the swings with the tenth back `73`'s — **the flywheel not the
   lever** (*`ecu8` read*; `open.md` S1, *`75`, the idle at 860 rpm,
   read*).
+- **`ecu9`, the spark 4 earlier** (`advance-4.bin`, every row;
+  *reasoned*, 14/12 evening, before it is written, from the spark
+  series read as one curve, *Which image stays*, and `72`, +8, read
+  half way): `changecheck.py check NN --expect advance+ air- inj-
+  fuel_lh- throttle- rpm= common= hunt_rpm+ floor_d3=@H1 --before 58-66
+  --record "ecu9 advance 4"`, against the original's December stops
+  (the image is the original's plus 4, not `idle860-z10.bin`'s, which
+  it follows). In figures: the advance at the warm stop about 6–7°
+  (the original's 2.7–3.5, `72`'s 9.8); the air about 2.9–3.0 g/s and
+  the fuel 1.03–1.06 l/h (`72` 2.78 and 0.99); the throttle 2.1–2.4°;
+  780 rpm, 797 on the bus. The slow swing about a third of an rpm rms
+  above the original's (+0.11 a degree): **likely inside its own
+  spread, so `hunt_rpm+` may read "not shown"** and the seat decides;
+  the common part and the grade a little finer, inside the range. 3's
+  floor where it was (`refuted.md` C37). **Against it**: the seat
+  calmer than on `72` and no worse than on the original — then this is
+  the image that keeps the fuel without the unrest; the seat as on
+  `72` — the slow swing is felt from a few degrees early, and the
+  choice is between the original and `stagez-10.bin`.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —

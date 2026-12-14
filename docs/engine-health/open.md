@@ -456,11 +456,13 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**which image stays, the owner's word** — `idle860-z10.bin` is in the
-ECU; read on its rule, the 860 rpm idle bought no calm the seat or the
-bus shows for a seventh more fuel and a hotter stop, so **the proposal
-is `stagez-10.bin` written back** (no captured drive needed: `73` is
-its reading). The spark mends nothing on 3; the series found later
+**`ecu9`, `advance-4.bin`** (*the owner's choice*, 14/12 evening): the
+idle's spark 4 steps earlier in every row, on the original, one
+captured drive by the protocol, predicted in `plan.md` Part 2, *After a
+change*. `idle860-z10.bin` is in the ECU until then; the 860 rpm idle
+bought no calm for a seventh more fuel and a hotter stop, and
+`stagez-10.bin` (`73`) stays to go back to — the exhaust's heat at 10
+later sits badly with him. The spark mends nothing on 3; the series found later
 spark calming the slow swing he feels at a cost in fuel, `74` that a
 steeper spark trades the slow swing for a faster one he feels worse,
 `75` that a faster idle changes neither. `ecu4` (4 earlier) not run.
@@ -1352,7 +1354,7 @@ rpm figure is read with the tenth it loses at 860 taken back
 - **The crank** 704 ms (part-warm, 42 °C).
 - **Read**: the prediction met but the advance; the seat and the bus
   agree the 860 idle calms nothing `73` had not; it costs fuel and
-  heat. **The proposal: `stagez-10.bin` back** — the owner's word
+  heat. **The proposal was `stagez-10.bin` back**; the owner chose `ecu9`, 4 earlier
   (`plan.md`, Part 1).
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,

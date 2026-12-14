@@ -224,7 +224,7 @@ was — the slow burn on 3 settled against (`refuted.md` C37) — and
 moved the governor and the others; the owner kept `stagez-10.bin`
 (14/12; `plan.md`, *Which image stays*), then tried `steep.bin`
 (`ecu7`, `74`), not kept, and the idle at 860 rpm (`ecu8`, `75`), no
-calmer. The section
+calmer; `ecu9`, 4 earlier, next (14/12 evening). The section
 as it stood — the case, the lambda controller's answer, doing it at
 home, the tables found in the image: `git show
 ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay
