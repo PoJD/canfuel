@@ -257,6 +257,27 @@ class TheVcdsLog(unittest.TestCase):
         self.assertGreater(off, 1500)
         self.assertLess(off, 1900)
 
+    def test_a_reconnected_log_reads_each_section_by_its_own_header(self):
+        # VCDS reconnected 55 s into the drive home of 18/10 and put the
+        # groups in another order: 014 first, then 001 and 003.
+        vc = read_vcds(os.path.join(FIXTURES, "vcds",
+                                    "vcds-s18-home-014-001-003.csv"))
+        t, f = next((t, f) for t, f in vc["014"] if t > 50.0)
+        self.assertAlmostEqual(t, 55.6, places=1)    # 12:41:14 less 12:40:19
+        self.assertEqual(f[0], "760")
+        self.assertTrue(f[3].startswith("aktiv"))
+        for g in ("001", "003", "014"):
+            ts = [t for t, _ in vc[g]]
+            self.assertEqual(ts, sorted(ts), g)
+
+    def test_the_next_sections_date_row_is_not_a_sample(self):
+        vc = read_vcds(os.path.join(FIXTURES, "vcds",
+                                    "vcds-step3-2-gauge-2500-001-003.csv"))
+        ts = [t for t, _ in vc["001"]]
+        self.assertEqual(ts, sorted(ts))
+        self.assertFalse(any(f[0].startswith(("\u0158", "2026"))
+                             for _, f in vc["001"]))
+
 
 if __name__ == "__main__":
     unittest.main()

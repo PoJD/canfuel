@@ -35,6 +35,11 @@ elif args[:3] == ["kwp", "write", "full"]:
     elif mode == "fail":
         sys.stderr.write("FAILURE at erase. no answer\n")
         sys.exit(1)
+    elif mode == "both":
+        sys.stderr.write("Writing ECU flash memory succeeded.\n")
+        sys.stderr.write("FAILURE at verify. no answer\n")
+    elif mode == "silent":
+        sys.stderr.write("connecting...\n")
     else:
         sys.stderr.write("Cancelled. Nothing was erased.\n")
         sys.exit(1)
@@ -123,6 +128,14 @@ class Flash(unittest.TestCase):
         out = os.path.join(self.d, "o")
         self.assertEqual(self.flash("write", self.origf, "--orig",
                                     self.origf, "--out", out, "--yes"), 1)
+
+    def test_write_is_a_success_only_on_a_success_line_alone(self):
+        out = os.path.join(self.d, "o")
+        for mode, rc in (("both", 1), ("cancel", 3), ("silent", 4)):
+            os.environ["FAKE_MODE"] = mode
+            self.assertEqual(self.flash("write", self.origf, "--orig",
+                                        self.origf, "--out", out, "--yes"),
+                             rc, mode)
 
     def test_write_refuses_a_wrong_image_before_the_cable(self):
         bad = bytearray(self.z4)

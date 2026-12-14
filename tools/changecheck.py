@@ -621,10 +621,11 @@ def vcds_part(wcap, logs):
             if m1 > m0:
                 mis += (m1 - m0) / MISF_WEIGHT
         if g14:
-            for t, cyl, _, rise in cylscan.misfires_014(p, wcap.data, wcap.runs,
-                                                         offset=off):
-                if (wcap.oil.at(t) or 0.0) >= IDLE_OIL_C:
-                    rises.append((cyl, rise))
+            for t, cyl, _, rise in cylscan.misfires_014(
+                    p, wcap.data, wcap.runs, offset=off,
+                    keep=lambda a, b: (0.0 < b - a <= 2.5 and warm_idle(a)
+                                       and warm_idle(b))):
+                rises.append((cyl, rise))
     for key, v in vals.items():
         if len(v) >= 10:
             out[key] = _mean(v)

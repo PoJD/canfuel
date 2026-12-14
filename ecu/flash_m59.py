@@ -6,7 +6,9 @@ maintainer's laptop, a dumb FTDI/CH340 K-line cable. Every step logs the
 tool's whole output (ecuflash writes it all to stderr) beside the files.
 Nothing here branches on ecuflash's exit code: what the ECU holds is decided
 by reading the calibration back and comparing it (`m59img.py calcheck`); the
-tool's own words are only reported.
+tool's own words are only reported. This script's own exit code after
+`write`: 0 a success line and no failure line, 1 a failure line (it wins
+over a success line), 3 cancelled, 4 no verdict line.
 
     python flash_m59.py check
     python flash_m59.py read  --orig ORIG.bin --out DIR [--expect IMAGE.bin]
@@ -238,24 +240,35 @@ def main(argv=None):
             return 1
         out = run(exe, ["kwp", "write", "full", "--layout", "29F200", "-f", "-vv"]
                   + slow + usb + [a.image], log)
-        if WRITE_OK in out:
-            verdict = "the tool says the write SUCCEEDED"
-        elif any(w in out for w in WRITE_FAIL):
-            print("\nThe tool says the write FAILED. Next: ignition OFF, "
+        # Decision (14/12/2026, after an independent review): only a success
+        # line with no failure line is a success. A failure line wins over a
+        # success line, and a cancel or no verdict at all is not a success
+        # either: each has its own exit code, so nothing that branches on it
+        # can read an unknown write as a written ECU.
+        ok = WRITE_OK in out
+        failed = any(w in out for w in WRITE_FAIL)
+        if failed:
+            print("\nThe tool says the write FAILED"
+                  + (" (and also printed a success line: trust the failure)"
+                     if ok else "")
+                  + ". Next: ignition OFF, "
                   f"LEAVE THE SWITCH ON, wait {OFF_WAIT_S} s, ignition ON, "
                   "`write` again (NefMoto: a failed write is not cleared "
                   "while the ECU stays powered). Do not start the engine.")
             return 1
-        elif CANCELLED in out:
-            verdict = ("the tool CANCELLED before erasing (a prompt -f did "
-                       "not skip): run the same ecuflash command by hand in "
-                       "a terminal and press Enter at its prompt")
-        else:
-            verdict = "no verdict line found: read the output above"
-        print(f"\n{verdict}.")
-        after_power("switch OFF, ignition ON, then `read --expect "
-                    f"{a.image}` to see what the ECU holds")
-        return 0
+        if ok:
+            print("\nthe tool says the write SUCCEEDED.")
+            after_power("switch OFF, ignition ON, then `read --expect "
+                        f"{a.image}` to see what the ECU holds")
+            return 0
+        if CANCELLED in out:
+            print("\nthe tool CANCELLED before erasing (a prompt -f did not "
+                  "skip): run the same ecuflash command by hand in a "
+                  "terminal and press Enter at its prompt. NOT WRITTEN.")
+            return 3
+        print("\nno verdict line found: read the output above. Do not start "
+              "the engine until a `read --expect` says what the ECU holds.")
+        return 4
     return 2
 
 

@@ -87,7 +87,19 @@ out of the image by their own structure (`m59img.py tables`). What a table
   (*reasoned*); on the original the two tables hold the same 39 wherever
   the recordings reach, so none of them tells. Stage Z changes both;
   an image that changed one alone would say (`docs/engine-health/roi-plan.md`,
-  *Stage Z*).
+  *Stage Z*). **Where the code chooses between them** (an independent
+  review's disassembly, 14/12/2026; the bytes checked in the original
+  image): a pointer list at `0x899C` holds `0xB850` then `0xB87B`
+  (`50 B8 7B B8`), reached as `0x855A` + `0x0442` / `0x0444`. At
+  `0x21042` the code reads `32 FF 11`, a jump on bit 2 of register
+  `0xFF` (Intel MCS-96 `JBC`): with the bit set it loads `#0x0442`
+  (`0x0B850`), with it clear it jumps to `0x21056` and loads `#0x0444`
+  (`0x0B87B`). What sets that bit is *not known*; the review traced it
+  to a state byte at `0xD409` and did not name it.
+- **The processor** is of the Intel MCS-96 (80C196) family: the
+  instructions, their lengths, the jumps and the register names NefMoto
+  uses (`RWF4`, below) are that family's (the same review, checked on
+  the bytes above). The exact part is *not known*.
 - **The checksum**: a 16-bit byte sum, big-endian at `0xBF00`, over
   `0x200`–`0xBEFF` less `0x400`–`0x4FF`, `0x1B00`–`0x1BFF` and
   `0x1F00`–`0x201F`, plus `0xC000`–`0x3BFFF` — NefMoto's

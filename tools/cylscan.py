@@ -431,7 +431,7 @@ def align(vcds_rpm, e):
                key=err)
 
 
-def misfires_014(vcds_path, data, runs, offset=None):
+def misfires_014(vcds_path, data, runs, offset=None, keep=None):
     """[(capture time, cylinder, the stroke's residual rpm, rise)] for every
     rise of 014's count between two samples at a standing idle with
     recognition on, in a named run and outside the cuts.
@@ -441,7 +441,12 @@ def misfires_014(vcds_path, data, runs, offset=None):
     nothing for it to lock on to and is set by its header's clock instead
     (docs/engine-health/vcds.md, *Recording VCDS and the CAN bus
     together*; 55's home stop aligned 2.6 s out and put half its rises
-    on 1 and 4)."""
+    on 1 and 4).
+
+    `keep(t0, t1)`, both ends in capture time, drops a rise it says no to:
+    `changecheck.py` passes the mask its rate uses, so the share and the
+    rate count the same rises (an independent review, 14/12/2026, found two
+    rises at the A/C in `74` counted in the share and not in the rate)."""
     g = cutscan.read_vcds(vcds_path).get("014")
     if not g:
         raise SystemExit(f"{vcds_path}: no group 014")
@@ -457,6 +462,8 @@ def misfires_014(vcds_path, data, runs, offset=None):
     for (t0, r0, m0, a0), (t1, r1, m1, a1) in zip(pts, pts[1:]):
         if not (a0 and a1 and m1 > m0 and t1 - t0 <= VCDS_MAX_GAP_S
                 and 600 <= r0 <= 1000 and 600 <= r1 <= 1000):
+            continue
+        if keep is not None and not keep(t0 + off, t1 + off):
             continue
         a, b = t0 + off - LAG_BEFORE_S, t1 + off - LAG_AFTER_S
         for run in runs:

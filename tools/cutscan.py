@@ -75,6 +75,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import csv
+import re
 import math
 import statistics
 import sys
@@ -370,27 +371,61 @@ def named_verdict(order, named):
 
 # --- VCDS -------------------------------------------------------------------
 
+def _clock_s(row):
+    """Seconds of the day from a VCDS header's date row, or None."""
+    for c in row:
+        m = re.match(r"\s*(\d{1,2}):(\d{2}):(\d{2})", c)
+        if m:
+            h, mi, s = (int(x) for x in m.groups())
+            return 3600 * h + 60 * mi + s
+    return None
+
+
 def read_vcds(path):
-    """{group: [(t, [fields...]), ...]} for every group in a VCDS CSV log."""
+    """{group: [(t, [fields...]), ...]} for every group in a VCDS CSV log.
+
+    A log VCDS reconnected into holds several sections, each with its own
+    header (a date row, then a row naming the groups) and its own time from
+    zero; the group order can change between them (`vcds-s18-home-...`).
+    Each section is read by its own header, and its times are moved by its
+    header's clock against the first section's, so the log keeps one time
+    base. Decision (14/12/2026, an independent review found the first
+    header used for the whole file): a section without a readable clock
+    follows the previous section's last time.
+    """
     with open(path, encoding="cp1250", newline="") as fh:
         rows = list(csv.reader(fh))
-    head = None
-    for i, r in enumerate(rows[:10]):
-        if any(c.strip().startswith("'0") for c in r):
-            head = i
-            break
-    if head is None:
+    heads = [i for i, r in enumerate(rows)
+             if any(c.strip().startswith("'0") for c in r)]
+    if not heads or heads[0] >= 10:
         raise SystemExit(f"{path}: no measuring-block header found")
-    cols = [(j, c.strip()[1:]) for j, c in enumerate(rows[head])
-            if c.strip().startswith("'0")]
-    out = {g: [] for _, g in cols}
-    for r in rows[head + 4:]:
-        for j, g in cols:
-            try:
-                t = float(r[j - 1])
-            except (ValueError, IndexError):
+    out = {}
+    clock0 = last_t = None
+    for n, head in enumerate(heads):
+        end = heads[n + 1] if n + 1 < len(heads) else len(rows)
+        clock = None
+        for r in rows[max(0, head - 4):head]:
+            clock = _clock_s(r) if clock is None else clock
+        if n == 0:
+            clock0, shift = clock, 0.0
+        elif clock is not None and clock0 is not None:
+            shift = float((clock - clock0) % 86400)
+        else:
+            shift = last_t or 0.0
+        cols = [(j, c.strip()[1:]) for j, c in enumerate(rows[head])
+                if c.strip().startswith("'0")]
+        for _, g in cols:
+            out.setdefault(g, [])
+        for r in rows[head + 4:end]:
+            if _clock_s(r) is not None:      # the next section's date row
                 continue
-            out[g].append((t, [x.strip() for x in r[j:j + 4]]))
+            for j, g in cols:
+                try:
+                    t = float(r[j - 1])
+                except (ValueError, IndexError):
+                    continue
+                out[g].append((t + shift, [x.strip() for x in r[j:j + 4]]))
+                last_t = max(last_t or 0.0, t + shift)
     return out
 
 

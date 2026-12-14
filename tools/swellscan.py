@@ -116,7 +116,8 @@ def signals(frames):
         t = (f.ts_ms - t0) / 1000.0
         d = f.data
         if f.can_id == 0x288 and len(d) >= 7:
-            s["cool"].append((t, d[1] * 0.75 - 48.0))
+            if d[1] != 0xFF:            # 0xFF is no reading, not 143 C
+                s["cool"].append((t, d[1] * 0.75 - 48.0))
             s["inj"].append((t, d[6]))
         elif f.can_id == 0x280 and len(d) >= 8:
             s["b6"].append((t, d[6]))
