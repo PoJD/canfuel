@@ -207,8 +207,8 @@ idle's).
 **Ranked** (*The idle's candidates, ranked*; *agreed with the owner*;
 unchanged by the sixth research; **list B's last two changed places
 10/12**, the review's proposal at the owner's request; **re-read
-14/12 after the spark series, unchanged** — C37 took H13's slow-burn
-form for 3, not its place): **B, cylinder
+14/12 after the spark series, unchanged**, agreed with the owner — C37
+took H13's slow-burn form for 3, not its place): **B, cylinder
 3** — H1 a valve of 3 that does not close cleanly (a seat, a stem, last
 a tappet), H13 deposits, H20 coolant into 3, H4 the injector loom at 3
 (last: the mixture does not move with 3's deficit). **A, the common
@@ -390,12 +390,13 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**which image the ECU keeps — the owner's choice** (`stagez-10.bin`
-in it now): the spark mends nothing on 3; later spark calms the slow
-swing he feels and costs fuel, earlier calms the fine steps the display
-grades; **a few days' drives on the MFD on whichever stays** (DrvHealth,
-DrvMisf, DrvWeak per drive, `displaylog.py compare` against the
-original's). `ecu4` (4 earlier) not run — the curve read without it.
+**`stagez-10.bin` stays** (*the owner*, 14/12): the spark mends
+nothing on 3; later spark calms the slow swing he feels and costs fuel,
+earlier calms the fine steps the display grades; **a few days' drives
+on the MFD on it**, as the weather allows (DrvHealth, DrvMisf, DrvWeak
+per drive, `displaylog.py compare --at 2026-12-14` against the
+original's). `ecu4` (4 earlier) not run — the curve read without it;
+the owner sees after those days.
 `first3` (014 003 020, a captured drive) later, no date — 020 in the
 low state still not logged; **`calm1`** (11/12, *the owner*), later,
 no date — a gentle drive under 3,000 rpm with no pulls and a 25-minute
@@ -5458,8 +5459,8 @@ closes* (*reasoned*; whether that residue is 4's own or the common
 part's tail is not known).
 
 **Re-read 14/12, the spark series** (`70`–`73`; S1, *The spark series
-read*) — **the order unchanged** (*Claude's proposal; a change is the
-owner's*): H13's slow-burn form for 3 is settled against (`refuted.md`
+read*) — **the order unchanged** (*agreed with the owner*, 14/12):
+H13's slow-burn form for 3 is settled against (`refuted.md`
 C37), which leaves B2 its dilution form beside H1's and moves neither;
 list A's common part followed the spark on all four, weakly for A2.
 `changecheck.py score`: H0 4 as predicted; H1 3 as predicted, 8 not

@@ -19,18 +19,18 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — which image the ECU keeps, and a few days on the MFD
+## Next — a few days on the MFD on `stagez-10.bin`
 
-`stagez-10.bin` (10 steps later, every row) is in the ECU since 14/12.
-1. **The owner chooses the image to keep**: `stagez-10.bin`, the
-   original, Stage Z 4 (`stagez-4.bin`), `stagez-8.bin` or
-   `advance-8.bin` — written as the series' were (`ecu/README.md`,
-   *At the car*), the black cable writing, a read-back with the blue
-   one, the fault memory and 032 055 before and after.
-2. **A few days' drives on the MFD on it**, each photographed into the
-   display's album as usual.
+`stagez-10.bin` (10 steps later, every row) is in the ECU since 14/12
+and **stays** (*the owner*, 14/12).
+1. **A few days' drives on the MFD**, as the weather allows, each
+   photographed into the display's album as usual.
 
-`ecu4` (4 earlier) is not run unless the owner wants the point.
+`ecu4` (4 earlier) is not run (*the owner*, 14/12: to be seen after
+those days). Another image only if they ask for it, written as the
+series' were (`ecu/README.md`, *At the car*): the black cable writing,
+a read-back with the blue one, the fault memory and 032 055 before and
+after.
 
 ## Later, no date — `first3`
 
@@ -258,7 +258,8 @@ owner felt as calmer on `73`, "no jerking in the seat" — **costs fuel
 and fine steps; earlier spark** — the display's best grade, `72` — **a
 larger slow swing** he felt as unrest. Which matters more is his
 (*decision*, 14/12: not a step of the investigation; the series' text
-as it stood, `git show 8a72062:docs/engine-health/plan.md`).
+as it stood, `git show 8a72062:docs/engine-health/plan.md`): **he kept
+`stagez-10.bin`** (14/12), `ecu4` to be seen after its days.
 
 **Every candidate has its captured drive already** (the original's
 December stops, `67`/`69`, `71`, `72`, `73`), so writing one back is

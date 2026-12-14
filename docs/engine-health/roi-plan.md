@@ -221,8 +221,8 @@ again, and the second drive's (`69`, 13/12) swelled in its first ten
 minutes. **The spark series** (13–14/12, −4.4° to +9.8° at the warm
 stop; `open.md` S1, *The spark series read*) left 3's floor where it
 was — the slow burn on 3 settled against (`refuted.md` C37) — and
-moved the governor and the others; which image stays is the owner's
-(`plan.md`, *Which image stays*). The section
+moved the governor and the others; the owner kept `stagez-10.bin`
+(14/12; `plan.md`, *Which image stays*). The section
 as it stood — the case, the lambda controller's answer, doing it at
 home, the tables found in the image: `git show
 ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay

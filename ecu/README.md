@@ -131,7 +131,8 @@ artifact: 8 steps lowered (−1.75°, after top dead centre), 4 and 8
 raised (7.25° and 10.25° BTDC). **Only the first was written** (`ecu3`,
 13/12): it missed the warm idle (below), and the night went on with
 every-row images — `stagez-8.bin` (`ecu3c`), `advance-8.bin` (+8,
-`ecu5c`) and `stagez-10.bin` (−10, `ecu6`), the last two built at the
+`ecu5c`) and `stagez-10.bin` (−10, `ecu6`; the one kept, *the owner*,
+14/12), the last two built at the
 car with `stagez ... --steps 8 --advance` and `--steps 10`, `verify`
 passing (their SHA-256 in the laptop's commit of 14/12, `b2cd18e`);
 they are not in the private artifact.

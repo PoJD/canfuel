@@ -2101,7 +2101,8 @@ and the others' scatter as reckoned, so the lever was there to read.
 seat holding the valve off (H1's dilution, which the series reads as
 flat and so neither confirms nor refutes), in the port, or as a cause
 of the common part on all four (A2, which the same night read weakly
-for: the common part followed the spark).
+for: the common part followed the spark). **Settled with the owner**,
+14/12.
 
 ## D. Symptoms closed
 
