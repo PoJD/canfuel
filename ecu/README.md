@@ -96,6 +96,26 @@ out of the image by their own structure (`m59img.py tables`). What a table
   (`0x0B850`), with it clear it jumps to `0x21056` and loads `#0x0444`
   (`0x0B87B`). What sets that bit is *not known*; the review traced it
   to a state byte at `0xD409` and did not name it.
+- **The per-cylinder fuel factor** (an independent review found it,
+  14/12/2026; the code read again here in the original, every byte
+  below checked): `0x1F0B1`–`0x1F0CF` loads the mask byte at **`0x06D8C`
+  (`05`)** (`LDB FC, 008C[R24]`, R24 = `0x6D00` from `0x0033F`), shifts
+  it and for i = 3 … 0 stores at `0x048A`+i either the factor or `0x80`
+  (1.0) by bit i. **Bit i is the i-th cylinder in firing order** (1, 3,
+  4, 2): the output selectors at `0x007D6` (`01 04 08 02`) and the
+  injector test's codes E1–E4 at `0x00654` give the same order. So the
+  original's `05` gives the factor to **cylinders 1 and 4**, the
+  ends. The factor comes from the map **`0x092CC`** (rpm axis 800 /
+  1,000 / 1,480 / 2,000 / 3,000 / 4,000, eight load columns 36–130 on
+  axis type 166, data at `0x092DE`; 128 = 1.0: 130 / 129 at 800 rpm,
+  up to 133 at 1,480–2,000) times a coolant curve `0x092C0`, all 128.
+  At `0xEA6C` (and `0xE97E`, `0xEBBE`) each cylinder's value is
+  multiplied by its factor unless it is `0x80`. **It runs only** with
+  bit 6 of register `0x7B` set and bit 2 of `0x88` clear (`0x1F08A`);
+  what they are is *not known*, so whether it runs at the warm idle is
+  not known either. `fuel3` (`m59img.py`, `--recipe fuel3`) is the
+  mask `02` and the 800 and 1,000 rpm rows at 148
+  (`docs/engine-health/plan.md`, *`fuel3`*).
 - **The processor** is of the Intel MCS-96 (80C196) family: the
   instructions, their lengths, the jumps and the register names NefMoto
   uses (`RWF4`, below) are that family's (the same review, checked on

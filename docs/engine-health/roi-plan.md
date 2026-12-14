@@ -83,6 +83,45 @@ face loses to the deposit. Floor and swell are one mechanism.
 
 ---
 
+## The order after the independent review (14/12 night)
+
+*A proposal, not the plan* (Claude's, at the owner's request after an
+independent review of the whole folder; the review's own order is
+quoted where it differs). The stages below keep their text.
+
+1. **`fuel3`** — the ECU's per-cylinder fuel factor given to 3 alone
+   (`ecu/README.md`, *The per-cylinder fuel factor*): 0 Kč, one write
+   and one captured drive, and it parts B1 from B2 on "is 3 short of
+   fuel", which no reading so far could. **Taken into `plan.md` as the
+   next step** (*the owner*, 14/12 night).
+2. **0b**, the pulse pickup on the gauge's tee (200–500 Kč): the one
+   step that reads 3's valve with nothing taken off; it answers what
+   `fuel3` leaves (a 3 unmoved by fuel). The review agrees: "one of the
+   best ideas in the plan".
+3. **0a and 0c** — time only, low yield.
+4. **6n reshaped, the six resistances** (the review's proposal): with
+   the ECU's plug off and the injectors left on, each pair of control
+   pins measures two branches in series; six pairs give the four
+   branches, `R13 − R12` and `R34 − R24` each 3's branch less 2's. 0 Kč,
+   **at the next time the ECU's plug comes off for something else**
+   (the plug off resets the adaptations; the pins, T80 73 / 80 / 58 /
+   65 for 1–4, are from a Golf's diagram, not confirmed on this car).
+   **The injectors' current at the fuse** (the review's other proposal,
+   one clamp round S232's feed for all four): not with the LHT00SU1 —
+   at 78 mV a step a 100 mV/A clamp gives one step for 0.8 A.
+5. **Stage 1, the leak-down with the intake off** — after 1, 2 and 4,
+   on what they show; **Repair A's soak only after a leak-down** (the
+   review: "certainly a leak-down first").
+6. **0d**, the coolant's CO₂, put back while the level holds (the
+   review's view, agreed); **more spark images** for the seat's comfort
+   only — the series has given what it can on 3 (the review).
+
+**Where the review disagrees with this file** (kept as it stands
+above): H4's "below 2 %" rested on the lambda mean not moving with
+3's deficit, which assumes 3's lost work is lost fuel in proportion —
+not measured (`open.md`, *The idle's candidates, ranked*, 14/12 night:
+H4 to B2).
+
 ## The steps, by return
 
 Cheapest and most telling first. **Stage 0** needs no disassembly and

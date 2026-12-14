@@ -19,7 +19,31 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
+## Next — `fuel3`, more fuel on cylinder 3 alone (`fuel3.bin`)
+
+**The owner's choice** (14/12 night): on the original, cylinder 3
+alone takes the per-cylinder fuel factor, +15.6 % at 800–1,000 rpm.
+`ecu9` waits behind it. Engine cold, **in the owner's order for an ECU
+write**:
+1. On the laptop, `git pull`, then in `ecu/`: `python m59img.py shaped
+   original.bin fuel3.bin --recipe fuel3`, then `python m59img.py verify
+   original.bin fuel3.bin --recipe fuel3`: OK; the SHA-256 must be
+   `992fcde1a17ee9e1023d32230608954e49f13276ca9119e9c2a32caf6aa546ee`
+   (also in the private artifact *Beetle AQY Stage Z flash*).
+2. **The black cable**, pushed fully home in the OBD socket:
+   `flash_m59.py write fuel3.bin --orig original.bin --out DIR --recipe
+   fuel3 --slow`, its progress followed live; exit code 0 only on a
+   clean success. No 032 055 and no fault memory before, **no read-back
+   after as a step**: one when there is time, agreed at the car.
+   Ignition OFF, a minute; the cable out.
+3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
+   cleared, basic setting **098**, ignition off and on.
+4. **One captured drive by the protocol** (*The protocol after every
+   change*), **VCDS 014 033 003**; at the warm stop the seat's word.
+   **Back** to the original by the same write with `original.bin`
+   (`flash_m59.py write original.bin --orig original.bin ...`).
+
+## Then — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
 
 **The owner's choice** (14/12 evening, after `ecu8` was read): 4 steps
 earlier in every row of the idle's two spark tables, on the original;
@@ -321,6 +345,56 @@ runs on*): a longer crank from the image is not shown. The series'
 three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
+
+## `fuel3` — why, and how it is read
+
+**Why** (*the owner's question*, 14/12 night: can the ECU give 3 more
+fuel, instead of hours at the intake for an uncertain answer): B2 (H4,
+the injector's drive at 3) and B1 (H1) part on one question — **is 3
+short of fuel?** A 3 that burns better with more fuel is fuel-limited
+(H4, H7's local mixture, or H1's diluting form, which a richer mixture
+partly covers); a 3 that does not move is short of charge, not of fuel
+(B1's form, a valve late onto its seat). The scope on injector 3 asks
+it at the intake; this asks it with one write.
+
+**What the image changes** (`ecu/README.md`, *The per-cylinder fuel
+factor*; found by an independent review, its code read again here):
+the ECU multiplies each cylinder's injection by a factor from the map
+`0x092CC` (rpm × load, 128 = 1.0), **but only for the cylinders whose
+bit is set in the mask `0x06D8C`**; the others get 1.0. The original's
+mask `05` gives the factor to cylinders 1 and 4 (+1.6 % at idle, up to
++3.9 % at 1,480–2,000 rpm: the factory's end-cylinder correction).
+**Both are changed because the map is one value per rpm and load, shared
+by every cylinder the mask names**: the mask `02` gives it to 3 alone,
+and the map's 800 and 1,000 rpm rows at 148 (+15.6 %, every load column,
+since where the idle's load falls on this axis is not read) make it big
+enough to read. Above 1,000 rpm the map is the original's, so 3 there
+takes the factory's +1.5–3.9 % and 1 and 4 lose it (*reasoned*: inside
+the full-throttle enrichment, the knock control covers it; the pulls as
+usual).
+
+**Whether it works at idle at all is not known**: the code uses the
+factor only with bit 6 of register `0x7B` set and bit 2 of `0x88`
+clear, flags not named. **033 tells**: with the factor live, one
+cylinder 15.6 % richer and 1 and 4 1.6 % leaner make the four 3.0 %
+richer on the mean, and the lambda controller takes it back — **033
+about 3 points lower at the warm stop** than the original's stops
+(about −0.3 %, `58`). 033 unmoved: the factor does not run at the idle,
+and nothing is learnt about 3.
+
+**The prediction** (*reasoned*, 14/12 night, before the write):
+`changecheck.py check NN --expect lambda- fuel_lh= rpm= advance=
+floor_d3+@H4 weak3-@H4 floor_d3=@H1 --before 58-66 --record "fuel3"`,
+against the original's December stops. In figures: 033 about −3.3 %
+(−2.5 to −4); the fuel at idle as before (the controller holds the
+mean); **H4 (or any fuel-limited 3)**: 3's floor from about −7 % to −3
+or better and its weak strokes halved or less, the swells shallower;
+**H1's charge-loss form**: 3's floor and swells where they were; 1, 4
+and 2 about 3 % leaner each, a little rougher (their levels, the
+grade's common part), whichever it is. 014 follows 3. **Against
+everything**: 033 down and 3 worse — then more fuel drowns 3, which no
+hypothesis predicts. **Back to the original** after the drive, whatever
+it shows; a 3 that mends is a reading, not a repair.
 
 ## `ecu8` — why, and how it is read (with `ecu7`'s groundwork)
 

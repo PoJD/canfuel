@@ -271,6 +271,13 @@ def stagez(orig, steps, idle_only=False):
 #: idle-speed curves set to absolute values. The builder refuses a cell
 #: whose original value is not the one listed in `ORIG_ROWS`.
 ORIG_ROWS = {600: 40, 760: 39, 960: 39, 1280: 39}
+#: The per-cylinder fuel factor (README, *The per-cylinder fuel factor*):
+#: the mask of the cylinders that take it, bit i the i-th in firing order
+#: (1, 3, 4, 2), and the data of its map 0x092CC, 6 rpm rows (800, 1000,
+#: 1480, 2000, 3000, 4000) x 8 load columns, 128 = 1.0. A recipe's
+#: `cells` sets single bytes, each checked against the original first.
+CYL_MASK = 0x06D8C
+FUEL_MAP_DATA = 0x092DE
 RECIPES = {
     # ecu7: the idle's spark tilted about 760-780 rpm, its level kept.
     "steep": dict(base=None,
@@ -283,6 +290,14 @@ RECIPES = {
                           idle=(117, 95, 86, 86)),
     # ecu8 if stagez-10.bin stays: its spark, flat through 860 rpm.
     "idle860-z10": dict(base=10, rows={}, idle=(117, 95, 86, 86)),
+    # fuel3: on the original, cylinder 3 alone takes the per-cylinder fuel
+    # factor, raised to 148 (+15.6 %) at 800 and 1,000 rpm (README, *The
+    # per-cylinder fuel factor*; plan.md Part 2, *`fuel3`*).
+    "fuel3": dict(base=None, rows={}, idle=None, cells=dict(
+        [(CYL_MASK, (0x05, 0x02))]
+        + [(FUEL_MAP_DATA + a, (o, 148)) for a, o in enumerate(
+            (130, 129, 128, 128, 128, 128, 128, 128,
+             130, 130, 130, 129, 129, 129, 128, 128))])),
 }
 IDLE_TABLE = 0x0B850
 
@@ -343,6 +358,11 @@ def shaped(orig, name):
             if tuple(orig[d:d + 4]) != IDLE_CURVE_ORIG:
                 raise ValueError(f"0x{d:05X}: not the original idle curve")
             img[d:d + 4] = bytes(rec["idle"])
+    for a, (old, new) in rec.get("cells", {}).items():
+        if orig[a] != old:
+            raise ValueError(f"0x{a:05X} holds {orig[a]}, not the "
+                             f"original's {old}")
+        img[a] = new
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
     _balance(img, sum(new - old for _, old, new in changes))
@@ -359,6 +379,7 @@ def shaped_cells(name):
     if rec["idle"]:
         for o in IDLE_CURVES:
             allowed.update(range(o + 6, o + 10))
+    allowed.update(rec.get("cells", {}))
     return allowed
 
 

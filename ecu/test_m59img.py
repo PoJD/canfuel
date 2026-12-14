@@ -46,6 +46,11 @@ def synthetic():
     curve = bytes([155, 4, 40, 27, 86, 79, 117, 95, 82, 78])
     for o in m59img.IDLE_CURVES:
         img[o:o + 10] = curve
+    # the per-cylinder fuel factor: its mask and its map's two lowest rows
+    img[m59img.CYL_MASK] = 0x05
+    img[m59img.FUEL_MAP_DATA:m59img.FUEL_MAP_DATA + 16] = bytes(
+        [130, 129, 128, 128, 128, 128, 128, 128,
+         130, 130, 130, 129, 129, 129, 128, 128])
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
     img[m59img.IDENT[0]:m59img.IDENT[0] + len(ident)] = ident
@@ -242,6 +247,24 @@ class Shaped(unittest.TestCase):
         self.sums_kept(img)
         self.assertEqual(
             m59img.verify(self.orig, img, 0, recipe="idle860-z10"), [])
+
+    def test_fuel3_gives_cylinder_3_alone_the_factor(self):
+        img, changes = m59img.shaped(self.orig, "fuel3")
+        self.assertEqual(len(changes), 17)
+        self.assertEqual(img[m59img.CYL_MASK], 0x02)
+        d = m59img.FUEL_MAP_DATA
+        self.assertEqual(set(img[d:d + 16]), {148})
+        self.assertEqual(img[d + 16:d + 48], self.orig[d + 16:d + 48])
+        self.assertEqual(m59img.verify(self.orig, img, 0, recipe="fuel3"), [])
+        self.assertTrue(m59img.verify(self.orig, img, 0, recipe="steep"))
+
+    def test_fuel3_refuses_a_mask_it_does_not_know(self):
+        other = bytearray(self.orig)
+        other[m59img.CYL_MASK] = 0x07
+        with mock.patch.object(m59img, "ORIGINAL_SHA256",
+                               hashlib.sha256(bytes(other)).hexdigest()):
+            with self.assertRaises(ValueError):
+                m59img.shaped(bytes(other), "fuel3")
 
     def test_verify_tells_the_recipes_apart(self):
         img, _ = m59img.shaped(self.orig, "steep")
