@@ -198,7 +198,7 @@ spark.
 ## Shaped images — `m59img.py shaped`
 
 **Asked by the owner** (14/12): `ecu7` and `ecu8`
-(`docs/engine-health/plan.md`, Part 2, *`ecu7` and `ecu8`*, which has
+(`docs/engine-health/plan.md`, Part 2, *`ecu8` — why*, which has
 every cell and why). Stage Z moves every cell by the same steps; a
 shaped image sets **rows of `0x0B850` to given values** and, if asked,
 **the four idle-speed curves** (`0x0A283`, `0x0A28D`, `0x0A297`,
@@ -385,6 +385,22 @@ only with the ignition OFF. Decided here:
   (the owner, 14/12).
 
 ### At the car — in this order
+
+**Since the bridge is in the black cable** (14/12, *the owner*, fixed
+for every write from `ecu8` on; `docs/engine-health/plan.md` Part 1
+carries it step by step): steps 2–5 below were the first writes'
+proof and are not repeated. A write session is: **the write**, its
+progress followed live (`flash_m59.py` passes ecuflash's output and
+its log on as they arrive); no 032 055 and no fault memory before it,
+**no read-back after** (the write verifies its own checksum; the
+first three read-backs were all equal); the cable out; **the owner,
+by hand**, clears the sporadic "no communication" codes (the cluster,
+sometimes the gateway), runs basic setting 098 and turns the ignition
+off and on; then the captured drive with VCDS 014 001 003, 032 055 at
+its end. No switch (the black cable carries the OBD 13 bridge) and no
+charger.
+
+The steps as the first writes ran them:
 
 **In two sessions** (`docs/engine-health/plan.md`, `ecu1` and `ecu2`;
 *the owner*, 11/12): the first runs *Before the day*, step 3 with each

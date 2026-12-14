@@ -66,7 +66,10 @@ part-load cell every time** — the first drives after a reset, as
 before; **the idle's charge moved 25 % between the images** (0.99 to
 1.31 l/h) **with λ = 1 held and the cell's figure no different** —
 a fixed fuel or air error at idle would weigh by the charge, and one
-drive from zero cannot read it. The ranking is unchanged.
+drive from zero cannot read it. The ranking is unchanged. **14/12, `ecu7`** (`74`, the original's charge on a
+tilted spark): **−1.6 / +6.3** — the first drive after a reset again;
+the part-load cell +6.3, above the series' +4.7 on the same kind of
+drive (one reading). The ranking is unchanged.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
@@ -272,6 +275,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 13/12 afternoon | **−2.3 / +4.7** (warm, the engine at 790 rpm, at the end of the warm stop, 15:07) | **`ecu2b`, Stage Z's second captured drive** (`69`), the car not driven since `68`: a cold start (oil 80 °C 14 minutes in), ten full-throttle pulls, **a 27.5-minute warm stop** at oil 97–99 °C, a swell of 3 in its first ten minutes; the tank about 47 l; the A/C switched on while driving but never on the bus. 055 −0.01 / −1.06 g/s; no reading before the start |
 | 13/12 evening | **−1.6 / +5.5** (Stage Z 4's, before `ecu3`'s write, 21:41, the ignition on) → reset (*reasoned*: every flash resets it) **→ −3.1 / +4.7** (warm, at the stop, the owner blipping, 23:10–23:15) | **`ecu3`** (`70`): the idle's spark 8 steps later in the idle rows only, which **left the warm idle on the original's spark and air** (2.8°, 3.07 g/s); a cold start, 17 pulls, a 20-minute warm stop broken by blips; the meter low. 055 −1.04 before; −1.29 learnt with the blips |
 | 13–14/12 night | **0.0 / 0.0** (after the write, 23:53) **→ −1.6 / +4.7** (warm, at the end of a 31-minute stop, 00:33); reset **→ −3.9 / +4.7** (01:59, at the stop); reset **→ −0.8 / +4.7** (03:46, the engine at 800–810 rpm, after the capture) | **the spark series in every row**, each flash a reset: **8 later** (`71`, the air +12 %, 1.26 l/h), **8 earlier** (`72`, the air −10 %, 0.99 l/h), **10 later** (`73`, +16 %, 1.31 l/h), λ = 1 held at each (the lambda controller's mean −0.44, −0.35, −0.31 %); warm starts, warm stops of 31 + 17, 29.6 and 33 minutes. 055 −0.11 / −0.60, −0.02 / −1.44, +0.22..+0.30 / −0.71 g/s |
+| 14/12 midday | reset (`ecu7`'s write, no reading before it, *the owner*) **→ −1.6 / +6.3** (warm, 13:32:45, read while driving off at 2,130 rpm) | **`ecu7`, `steep.bin`** (`74`): the idle's base spark tilted about the idle at the original's level, the air and fuel the original's (3.16 g/s, 1.13 l/h), λ = 1 held (the lambda controller's mean −0.26 %); a cold start (22 °C), four pulls, **a 28.5-minute warm stop**, the A/C's two minutes at its end; the meter high. 055 −0.76 / −0.86 g/s |
 
 ## What the data say
 

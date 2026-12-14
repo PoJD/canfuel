@@ -33,6 +33,7 @@ tool's own words are only reported.
 """
 
 import argparse
+import codecs
 import datetime
 import hashlib
 import os
@@ -79,6 +80,12 @@ def run(exe, args, log):
 
     stdin is closed: a prompt the tool still shows reads end-of-file and
     cancels ("Cancelled. Nothing was sent / erased."), which is safe.
+
+    The output is passed on as it arrives, not a line at a time, and the
+    log is flushed with it: the write's progress can be followed live on
+    the screen and in the log (`tail -f`, Get-Content -Wait) whether the
+    tool ends its progress lines with a newline or a carriage return (the
+    laptop session of 14/12 asked for it).
     """
     cmd = [exe] + args
     stamp = datetime.datetime.now().strftime("%H:%M:%S")
@@ -86,19 +93,27 @@ def run(exe, args, log):
     print(line, flush=True)
     with open(log, "a", encoding="utf-8") as f:
         f.write(line + "\n")
+        f.flush()
         p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE,
-                             stderr=subprocess.STDOUT, text=True,
-                             errors="replace")
+                             stderr=subprocess.STDOUT)
+        dec = codecs.getincrementaldecoder("utf-8")(errors="replace")
         out = []
-        for chunk in p.stdout:
-            sys.stdout.write(chunk)
-            sys.stdout.flush()
-            f.write(chunk)
-            out.append(chunk)
+        while True:
+            raw = os.read(p.stdout.fileno(), 4096)
+            chunk = dec.decode(raw, final=not raw)
+            if chunk:
+                sys.stdout.write(chunk)
+                sys.stdout.flush()
+                f.write(chunk)
+                f.flush()
+                out.append(chunk)
+            if not raw:
+                break
+        p.stdout.close()
         p.wait()
         f.write(f"[exit {p.returncode}, not used]\n")
-    return "".join(out)
+    return "".join(out).replace("\r\n", "\n").replace("\r", "\n")
 
 
 def ask(text):

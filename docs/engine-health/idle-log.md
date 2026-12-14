@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 86 % of them are 3's over the last 30 days (to 10/12; `66` none, the reset's; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 85 % of them are 3's over the last 30 days (to 14/12, `52`–`74`; `66` none, the reset's; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -3335,7 +3335,7 @@ both (the felt "smaller rocking"), 3's floor −7.6 and −5.7 %. Read in
   the car, *the owner*): **`stagez-8.bin`** (`ecu3c`, 23:33–23:49, not
   read back; 032 and 055 at zero after it); **`advance-8.bin`**
   (`ecu5c`, built at the car and verified, 01:11–01:27); **`stagez-10.bin`**
-  (`ecu6`, built and verified, 02:31–02:46) — **in the ECU since**; the
+  (`ecu6`, built and verified, 02:31–02:46) — in the ECU until `ecu7` (14/12 midday); the
   throttle's basic setting 098 by the owner after the last two; every
   adaptation reset by each.
 - **Tests:** a captured drive after each, warm starts: **`71`**
@@ -3391,3 +3391,52 @@ others and on the governor, a trade between the fine steps (earlier
 calmer) and the slow swing and the fuel (later calmer, about 2 % more
 fuel a degree). Read in `open.md` *Where it stands*, S1, S3, H1, H13,
 and `plan.md`, *Which image stays*.
+
+## 14 December 2026 midday — `ecu7`, the steep spark (`steep.bin`)
+
+- **Repairs:** **`steep.bin` written cold over `stagez-10.bin`**
+  (12:09–about 12:23, the black cable, `--slow`; SUCCEEDED, checksum
+  4F1E matched; two slow inits failed before the third held): the
+  idle's base spark `0x0B850` tilted about the idle — 11.0° at 600 rpm,
+  4.25° at 760 (the original's), −4.75° from 960 — and `0x0B87B` the
+  original's; no 032 055 or fault memory before, no read-back after
+  (*the owner*). Then, by hand (*the owner*): the sporadic "no
+  communication" codes cleared, **098**, the ignition off and on. Every
+  adaptation reset by the flash.
+- **Tests:** **`74`, the captured drive by the protocol** (about
+  12:34–13:33; VCDS 014 001 003 from 12:34:44, the ECU dropped at
+  12:35:14, reconnected 12:35:37–13:31:32): a cold start (coolant 22
+  °C), oil 90 °C at 12:52, **four full-throttle pulls**, **a 28.5-minute
+  warm stop** (13:03:24–13:31:55), the parking brake on, the everyday
+  state, **the A/C on for its two minutes** at 13:28 and a minute
+  untouched after; 032 055 at 13:32:45, read driving off; the fault
+  memory empty before and after.
+- **Changes after:**
+  - *measured:* **the prediction, against the original's December
+    stops** (`changecheck.py check 74 --before 58-66 --record "ecu7
+    steep spark"`): `spark_gain- advance- common+ air= fuel_lh=
+    throttle=` met (−0.33° a rpm, 2.0°, 3.71 rpm rms, 3.16 g/s, 1.13
+    l/h, 2.75°); `hunt_rpm-` not shown — **2.71, the lowest of 45**
+    (−1.6); `floor_d3=@H1` against (−9.4 %). **The swing moved up to 2–3.5
+    Hz** (half again to twice the original's), a stroke against the one
+    a cycle before −0.47 (the lowest of 47), **3's weak strokes 43 and
+    the others' 9.8 per 1000, both the most of 46**; 3 at −14.5 % over
+    the stop, swells to −22 % (minutes 6–7) and −23 % (15–17), 46 % of
+    the stop; **014 9.5 a minute** (82 % on 3), the most of any drive
+    with the meter high; 17 rises while driving at a light pedal, the
+    original's rate. The meter high (`Hb`). The crank 1,152 ms at 22 °C.
+    032 −1.6 / +6.3, 055 −0.76 / −0.86 g/s. The lamp only before the
+    start.
+  - *felt* (*owner*, at the stop): the idle "strange", "arguing",
+    hunting for the right combustion; **"now it rocks really
+    unpleasantly"** in the swell of 13:18–13:21; **more unpleasant than
+    nearly all of the night's images**; not calm with the A/C on either.
+    014 counting almost regularly while cruising at a light throttle — a
+    note on this drive, not a change to S3 (*his decision*).
+  - *not known:* whether a gentler tilt than `70`'s would keep the slow
+    swing's calm without the fast band (not planned).
+
+The steep spark did what it was built to do to the slow swing and paid
+for it at 2–3.5 Hz, where the seat feels it: not kept. Read in
+`open.md` *Where it stands*, S1 (*`74`, the steep spark, read*), S3 and
+`plan.md`, *`ecu7` read*; next `ecu8` on `stagez-10.bin`'s spark.

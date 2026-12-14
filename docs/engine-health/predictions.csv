@@ -85,3 +85,11 @@ ecu2 Stage Z 4 steps,67,2026-12-12,H1,weak3,-,3.01,13.59,-1.54,not shown
 "ecu6 10 later, every row",73,2026-12-14,,rpm,=,796.9,798.2,-0.26,hit
 "ecu6 10 later, every row",73,2026-12-14,,throttle,+,3.531,1.989,4.98,hit
 "ecu6 10 later, every row",73,2026-12-14,H13,weak3,+,16.39,20.05,-0.54,not shown
+ecu7 steep spark,74,2026-12-14,,advance,-,2.03,3.30,-4.11,hit
+ecu7 steep spark,74,2026-12-14,,air,=,3.162,3.098,0.57,hit
+ecu7 steep spark,74,2026-12-14,,common,+,3.707,2.832,4.16,hit
+ecu7 steep spark,74,2026-12-14,H1,floor_d3,=,-9.42,-6.88,-2.57,miss
+ecu7 steep spark,74,2026-12-14,,fuel_lh,=,1.132,1.094,0.70,hit
+ecu7 steep spark,74,2026-12-14,,hunt_rpm,-,2.710,3.655,-1.60,not shown
+ecu7 steep spark,74,2026-12-14,,spark_gain,-,-0.3327,-0.1987,-5.76,hit
+ecu7 steep spark,74,2026-12-14,,throttle,=,2.751,2.491,1.11,hit

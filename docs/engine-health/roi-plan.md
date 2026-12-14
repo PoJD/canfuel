@@ -222,7 +222,8 @@ minutes. **The spark series** (13–14/12, −4.4° to +9.8° at the warm
 stop; `open.md` S1, *The spark series read*) left 3's floor where it
 was — the slow burn on 3 settled against (`refuted.md` C37) — and
 moved the governor and the others; the owner kept `stagez-10.bin`
-(14/12; `plan.md`, *Which image stays*). The section
+(14/12; `plan.md`, *Which image stays*), then tried `steep.bin`
+(`ecu7`, `74`), not kept. The section
 as it stood — the case, the lambda controller's answer, doing it at
 home, the tables found in the image: `git show
 ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay
@@ -233,13 +234,19 @@ in `ecu/README.md`.
 **Moved into `plan.md`** (*the owner*, 14/12): the steep spark (`ecu7`,
 `0x0B850` alone tilted about the idle) and the idle speed at 860 rpm
 (`ecu8`) — the steps in Part 1, the images cell by cell and their
-predictions in Part 2, *`ecu7` and `ecu8`*. What they rest on:
+predictions in Part 2, *`ecu8` — why*. **`ecu7` done and read 14/12**
+(`74`; `plan.md`, *`ecu7` read*): the slow swing calmer, a faster swing
+at 2–3.5 Hz and the seat worse — not kept; `ecu8` on `stagez-10.bin`'s
+spark. What they rest on:
 `ecu/README.md`, *How an axis is stored* (the image's axes read anew;
 the warm idle runs on `0x0B850`, where `0x0B87B` runs is not known) and
 `open.md` S1, *`70` read as what it was*.
 
 **Left here, not proposed.** *The steep spark about `stagez-10.bin`'s
-level* — only worth asking once `ecu7` has been felt. *The lambda loop
+level* — `ecu7` has been felt (`74`): the tilt past `70`'s moved the
+swing to where the seat feels it worse, so a steeper `stagez-10.bin`
+is not worth asking; *a gentler tilt*, no steeper than `70`'s, is the
+only form left, and it rests on one 8.5-minute stop. *The lambda loop
 at idle* — its lean half holds twice the weak strokes of its rich half
 (`open.md` S1), so a loop held a little rich or swinging less at idle
 would be the aim; its tables are not identified in this image, and

@@ -80,10 +80,10 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **It is two things on top of each other.** **Cylinder 3's part**: a
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, swelling over minutes to −20 to −28 % and falling
-  back in under a minute; most weak strokes and **86 % of 014's
-  standing rises are 3's** (the last 30 days to 14/12, `52`–`73`; 4
+  back in under a minute; most weak strokes and **85 % of 014's
+  standing rises are 3's** (the last 30 days to 14/12, `52`–`74`; 4
   10 %, 1 4 %, 2 1 %; `changecheck.py share014`; `66` none, the
-  reset's; `67` 29 %, four of its fourteen; `70`–`73` 83–91 %);
+  reset's; `67` 29 %, four of its fourteen; `70`–`74` 82–91 %);
   level once for 32 minutes (`58`)
   and for minutes at a time since (5/12, `65`). **The common part**:
   2.6–3.2 rpm rms on all four at every warm idle since 24/9, moved only
@@ -95,7 +95,13 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   engine speed**: `70`, whose image left the idle's spark where it was
   and made it 6° steeper above the idle, read 3.16 with the lowest
   slow swing of all 54 captures (2.98 rpm rms), on the original's air
-  and fuel (14/12, S1, *`70` read as what it was*; one short stop).
+  and fuel (14/12, S1, *`70` read as what it was*; one short stop);
+  **`74` made it steeper still, by design** (`steep.bin`, the spark's
+  gain −0.33° a rpm): the slow swing lower again (2.71, the lowest of
+  45) but **moved up to 2–3.5 Hz rather than gone**, the common part
+  3.71 (the highest of 46), 3's weak strokes 43 per 1000 and the
+  others' 9.8 (both the most) — **the seat worse** (*owner*: "rocking
+  really unpleasantly"); not kept (S1, *`74`, the steep spark, read*).
 - **The idle sits close to its lean limit, 3 closest**: the lambda
   loop's lean half holds twice the weak strokes of its rich half, at
   the lowest load only; load helps 3 (a fifth of a stroke short at
@@ -222,7 +228,28 @@ idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`, 13–14/12): **the spark series in one
+**Last done** (`idle-log.md`, 14/12 midday): **`ecu7`, `steep.bin`**
+written cold over `stagez-10.bin` with the black cable (no read-back,
+*the owner*), 098 by hand, **one captured drive by the protocol**
+(`74`), the A/C's two minutes at the end of the stop. **Its prediction
+read against the original's December stops** (`plan.md`, *After a
+change*): the spark's gain (−0.33° a rpm), the advance (2.0°), the
+air, the fuel and the throttle as reckoned, the common part up — **but
+the slow swing's calm, the lowest of 45, was paid for in a faster
+swing**, 2–3.5 Hz up by half to nearly twice, a stroke against the
+one a cycle before −0.47, the weak strokes of all four the most on
+record, and **the owner felt the idle rock "really unpleasantly", more
+than nearly every image of the night before**; 3's floor −9.4 %
+(against `floor_d3=@H1`); 014 9.5 a minute with the meter high (the
+most of any high drive); **`steep.bin` does not stay** by the rule
+written before it (S1, *`74`, the steep spark, read*). The fault
+memory empty, the lamp only before the start; 032 −1.6 / +6.3 at the
+end. *Felt* (*owner*): 014 counting at a light throttle while cruising
+and the rocking in 3's swells — notes on this drive, not changes to S3
+or the slow swing (*his decision*); 014 at a light pedal is the
+original's rate (S3).
+
+**Before it** (`idle-log.md`, 13–14/12): **the spark series in one
 night** (*the owner* changed `plan.md`'s order at the car: "I do not
 want to log the same thing for weeks"), four images each with a captured
 drive by the protocol, the fault memory empty at every read, the lamp
@@ -235,8 +262,8 @@ as what it was*); its crank 768 ms; a swelling
 stop under the meter's low state, 014 12.4 a minute. **Then every row**
 (`plan.md`, *After a change*: each mechanism met): **8 later** (`71`,
 −2.8°, the air +12 %, 1.26 l/h), **8 earlier** (`72`, +9.8°, 2.78 g/s,
-0.99 l/h), **10 later** (`73`, −4.4°, 3.57 g/s, 1.31 l/h) — **in the
-ECU since**. **What it settled** (S1, *The spark series read*): **3's
+0.99 l/h), **10 later** (`73`, −4.4°, 3.57 g/s, 1.31 l/h) — in the ECU
+until `ecu7`. **What it settled** (S1, *The spark series read*): **3's
 floor did not follow the spark** — −0.13 ± 0.09 points a degree over
 14°, a slow burn on 3 six errors away (`refuted.md` C37), a dilution
 and "flat" alike inside the error; **the spark is the governor's and
@@ -397,15 +424,14 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**`ecu7` now** (*the owner*, 14/12, later the same day: no drives on
-`stagez-10.bin`, straight to the steep spark): `steep.bin`, the idle's
-spark table tilted about the idle speed at the original's level — the
-steep spark `70` ran half of by accident — one captured drive by the
-protocol; then `ecu8`, the warm idle at 860 rpm (`idle860-steep.bin`
-if the steep spark stays, `idle860-z10.bin` if `stagez-10.bin` comes
-back). The spark mends nothing on 3; the series found later spark
-calming the slow swing he feels at a cost in fuel, earlier calming the
-fine steps the display grades. `ecu4` (4 earlier) not run.
+**`ecu8`, the warm idle at 860 rpm on `stagez-10.bin`'s spark**
+(`idle860-z10.bin`; the plan's rule once `steep.bin` did not stay —
+the owner's word at the car decides, *he*: the next image only after
+the reading), one captured drive by the protocol, the A/C's two
+minutes at its end; the way back `stagez-10.bin`. The spark mends
+nothing on 3; the series found later spark calming the slow swing he
+feels at a cost in fuel, `74` that a steeper spark trades the slow
+swing for a faster one he feels worse. `ecu4` (4 earlier) not run.
 `first3` (014 003 020, a captured drive) later, no date — 020 in the
 low state still not logged; **`calm1`** (11/12, *the owner*), later,
 no date — a gentle drive under 3,000 rpm with no pulls and a 25-minute
@@ -673,6 +699,7 @@ stroke's work against the four's mean, warm:
 | `65` (8/12 late evening, `first1`) | −3 to 0 | **−9 to −11** | **+7 to +8** | −3 to +1 | 13 |
 | `66` (10/12, `step2`, the ECU reset) | +2 to +7 | **−8.5 to −15** | −2 to +2 | +4 to +10 | 7–16 |
 | `69` (13/12, `ecu2b`, Stage Z 4) | +1 to +10 | **−1 to −23** | −5 to +3 | −7 to +14 | 12 |
+| `74` (14/12, `ecu7`, the steep spark), the warm stop | +4 to +10 | **−6 to −23** | −6 to +5 | +4 to +16 | **40** |
 
 - **Cylinder 3 is the weak one in every warm idle on record**, from
   24/9, on three sets of plugs and of leads, two MAFs, both maps and
@@ -1119,13 +1146,89 @@ the air 3.07 g/s and the fuel 1.11 l/h, the original's.
   grade. If the seat
   follows the slow swing, the steeper spark is the lever for it and the
   level is not; the image that would tell is `plan.md`'s `ecu7`
-  (*the owner*, 14/12; `steep.bin`, built the same day).
+  (*the owner*, 14/12; `steep.bin`, built the same day) — **it told
+  otherwise** (`74`, below): the seat follows more than the slow swing.
 - **The crank**: not lengthened by the image, by what is recorded
   (`ecu/README.md`, *Which rows the idle runs on*, *The start*):
   `crank_ms` 1,120 on `67` and 1,440 on `69` lie inside the original's
   own cold starts (1,152–1,376 ms on four at 13–20 °C; `69` started at
   4.5 °C), and the cranking spark in 003 follows the coolant on every
   image.
+
+**`74`, the steep spark, read** (14/12, `ecu7`, `steep.bin`: the
+idle's base spark 11.0° at 600 rpm, 4.25° at 760, −4.75° from 960, the
+original's level at the idle; *measured*, `changecheck.py check 74
+--before 58-66`, `cylscan.py --minutes`, the spectrum of engine speed
+in the same minute windows as the slow swing by a scratch script, not
+kept; one drive, a 28.5-minute warm stop, the meter high).
+- **What was predicted, met** (against the original's December stops):
+  the spark's gain −0.33° a rpm (−0.20; `70` −0.28), the advance 2.0°
+  (3.3), the air 3.16 g/s, the fuel 1.13 l/h and the throttle 2.75°
+  inside the original's, the common part up. **The slow swing 2.71
+  rpm rms, the lowest of 45** (`70` 2.98, `73` 3.05, the original
+  3.3–4.1) — −1.6 in its noise, one drive.
+- **What it cost, more than reckoned.** The speed's swing did not go
+  away, **it moved up in frequency** (rpm rms in each band, median of
+  the minute windows):
+
+  | | 0.2–0.5 Hz | 0.5–1.2 (the slow swing) | 1.2–2 | 2–3 | 3–4 | 4–5 |
+  |---|---|---|---|---|---|---|
+  | original, `61` / `64` / `66` | 2.0–2.1 | 3.3–4.0 | 2.7 | 2.1–2.2 | 1.1–1.25 | 0.5–0.6 |
+  | `73` (−10, flat) | 1.46 | 3.05 | 2.37 | 2.37 | 1.40 | 0.59 |
+  | `70` (half the tilt, above only) | 1.79 | 2.98 | 2.56 | 2.76 | 1.77 | 0.64 |
+  | **`74` (the steep spark)** | **1.55** | **2.71** | 2.51 | **2.96** | **2.00** | 0.72 |
+
+  A broad hump from 2 to 3.5 Hz (highest at 2.5–2.75 Hz, about every
+  2½ engine cycles), not one line; `70`, half the tilt, half way. With
+  it every figure of cycle-to-cycle over-correction at its extreme: **a
+  stroke against the one a cycle before −0.47** (the lowest of 47; the
+  original −0.24 to −0.31, `70` −0.40), **the common part 3.71** (the
+  highest of 46, more than the 3.1–3.3 reckoned), **3's weak strokes
+  43 per 1000 and the others' 9.8** (both the most of 46), **3 weak
+  after a strong stroke 27 times as often as after a weak** (the
+  original 2–18), engine speed 5.3 rpm up 0.1 s before 3's weak
+  strokes. *Reasoned*: a stroke that runs the engine fast takes spark
+  off the next cycles by the table and the governor together (about
+  0.33° a rpm), and the marginal cylinder fails first on the later
+  spark — the over-correction lands on 3. It is what `plan.md` had
+  written as the sign against it, "the gain past what the governor
+  bears", at a faster beat than the slow swing it was looked for in.
+- **The seat** (*owner*, at the stop): "strange", the advance's fast
+  correction or 1 at its worst; the earlier deeper misfires as if
+  spread into more and smaller ones, the idle "arguing" more, hunting
+  for the right combustion; **"now it rocks really unpleasantly"** in
+  3's swell of minutes 15–18 (13:18–13:21: 3 at −19 to −23 %); **more
+  unpleasant than nearly all of the night's images**; not calm with
+  the A/C on either. **So the seat follows the 0.5–3.5 Hz swing, not
+  the slow swing alone**: `73` (less slow swing, the fast band barely
+  up) calmer, `72` (a large slow swing) unrest, `74` (the least slow
+  swing, the most fast) the worst. 1 at its worst: not on the bus — 1
+  stood at +4 to +10 % over the stop, −9.6 only in its first minute.
+- **3's floor −9.4 %** (the original's −6.9; −2.6, `floor_d3=@H1`
+  against): over the stop 3 at −14.5 % with its weak strokes 59 % of
+  all (1 20 %, 4 16 %, 2 5 %), swells to −20/−22 % in minutes 6–7 and
+  −19 to −23 % in 15–17 (46 % of the stop in swells), the floor −10 to
+  −13 between. *Reasoned*: not a level of spark — the series' 14° left
+  the floor flat (C37) — but the faster swing's weak strokes counted
+  into it; the image's, gone with it.
+- **014** 9.5 a minute at the stop (82 % of its 244 rises on 3) — **the
+  most of any drive with the meter high** (0.5–5.1 before: `58`, `61`,
+  `62`, `67`, `71`, `73`); S3. While driving, 17 rises at 1,760–2,920
+  rpm and 15–37 % load (the owner noticed 014 counting while cruising
+  at a light throttle): 51 an hour off idle, inside the original's
+  33–96 an hour on `58`–`66`; the series' images had 5–20. `drivescan.py
+  --vcds` puts only one of them off idle — its alignment of this log,
+  not looked into (the VCDS log's own engine speed counted here).
+- **The A/C's two minutes** (3,271–3,404 s): 3 at −13 and −10 %, its
+  weak strokes 3 and 0 per 1000; 003 −3° (`0x0B87B`, the original's,
+  runs there), 4.2 g/s; then a minute untouched, 3 −10.5 %.
+- **The crank** 1,152 ms at 22 °C — the original's own cold starts
+  read 1,152–1,376 at 13–20 °C: not lengthened by the 600-rpm row's 11°.
+- **Read**: `steep.bin` does not stay (`plan.md`, *`ecu7` read*);
+  `ecu8` builds on `stagez-10.bin`. What stands from the series: a
+  later level calms the slow swing at a cost in fuel; steepness calms
+  it too, but past `70`'s it moves the swing up where the seat feels
+  it worse and the weak strokes multiply.
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,
 `step2`; *the owner's question*: why is the idle after a calm drive
@@ -1521,8 +1624,9 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   each rise) 3's lead is 83 % against 50 %, not 80 against 25; the names
   stand. **The last 30 days pooled, to 12/12 (`51`–`67`; `66` none,
   the reset's): 3 85 %, 4 10 %, 1 4 %, 2 1 %** (`changecheck.py
-  share014`), the same to 13/12 (`51`–`69`); **to 14/12 (`52`–`73`):
-  3 86 %, 4 10 %, 1 4 %, 2 1 %**; 10/12's figure was 86 / 9 / 3 / 1.
+  share014`), the same to 13/12 (`51`–`69`); to 14/12 night (`52`–`73`)
+  3 86 %, 4 10 %, 1 4 %, 2 1 %; **to 14/12 (`52`–`74`): 3 85 %, 4
+  10 %, 1 4 %, 2 1 %**; 10/12's figure was 86 / 9 / 3 / 1.
 
   | captures | rises | 1 | 3 | 4 | 2 |
   |---|---|---|---|---|---|
@@ -1539,6 +1643,7 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   | `71` (13–14/12, −8 every row), the same | 23 | 0 | **21 (91 %)** | 2 | 0 |
   | `72` (14/12, +8 every row), the same | 29 | 0 | **24 (83 %)** | 5 | 0 |
   | `73` (14/12, −10 every row), the same | 32 | 1 | **28 (88 %)** | 2 | 1 |
+  | `74` (14/12, `ecu7`, the steep spark), the same | 244 | 13 | **199 (82 %)** | 24 | 8 |
 
   Exceptions, each one stop: `46` after the clean and its cut on 4 (4
   led); **`58`'s level floor — ten single misfires in 34 minutes, none
@@ -1609,6 +1714,17 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   night). A count of 12 is a real, nearly
   whole misfire of one cylinder; **S3 closes when cylinder 3 stops
   misfiring**.
+- **On `steep.bin`** (`74`, 14/12, the meter high; S1, *`74`, the
+  steep spark, read*): **9.5 a minute at the warm stop, the most of any
+  high drive** (0.5–5.1 before), 82 % of 244 rises on 3 — counted where
+  the steep table's cycle-to-cycle over-correction multiplied 3's weak
+  strokes (43 per 1000), so the image's, not the meter's. **While
+  cruising at a light throttle** (*the owner* noticed it counting
+  almost regularly): 17 rises at 1,760–2,920 rpm and 15–37 % load, 51
+  an hour off idle — **the original's rate** (33–96 an hour on
+  `58`–`66`, counted the same way from the VCDS log's own engine
+  speed); the series' images had 5–20. **Not a change to S3** (*the
+  owner*, 14/12: a note on this drive).
 - **Against the air mass meter's state** (9/12, *the owner's question*;
   H23, *The idle in the two states*): on the original map **4.5 a
   minute at the warm stop on the eight drives whose meter read low at
@@ -5535,6 +5651,16 @@ shown; H8 1 and 1 not shown; H11 3, 1 against, 1 not shown; H13 1
 against, 6 not shown, 2 not read (its one "against", `71`'s weak strokes
 falling, a single capture, the curve read whole instead); H22 2 and 1
 not shown; H23 3, 1 not shown, 1 not read; H24 1 against, 2 not shown.
+
+**Re-read 14/12 midday, `ecu7`** (`74`; S1, *`74`, the steep spark,
+read*) — **the order unchanged** (a proposal; nothing in it moves a
+place): H1's `floor_d3=` read against (3's floor −9.4 % against the
+original's −6.9), its first "against" — but the image that lowered it
+multiplied every cylinder's weak strokes by over-correcting from cycle
+to cycle, and the floor counts 3's; not a reading of 3's valve. The
+fast band and the seat are the governor's, list A's A3 (H8) at most —
+an image's, gone with it. `changecheck.py score`: H1 now 3 as
+predicted, 1 against, 8 not shown.
 
 **B. One cylinder — what makes 3 worse than the rest:**
 

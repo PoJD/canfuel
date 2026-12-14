@@ -19,7 +19,7 @@ Four commands
     capture's VCDS logs are the files `LOGS` names for it in
     test/fixtures/vcds; a new capture gets its entry there first. The
     event names the change the capture is the first after.
-``check CAPTURE [--expect KEY+ KEY-@HYP KEY= ...] [--hyp H] [--record CHANGE]``
+``check CAPTURE [--expect KEY+ KEY-@HYP KEY= ...] [--hyp H] [--before CAPS] [--record CHANGE]``
     Each figure two ways. **Against every earlier capture since 24/9**
     (the owner's choice): the median, the range, the rank, and whether the
     new one lies below the range, above it or inside. **Against the
@@ -35,7 +35,9 @@ Four commands
     printed first and judged on the shift (`outcome`: as predicted,
     against, not shown). Anything else that shifts by `Z_MOVED` is only to
     be watched -- with some seventy figures one or two do so by chance on
-    any drive. ``--record`` keeps the predictions and their outcome in
+    any drive. ``--before 58-66`` reads the shift against those captures
+    instead, for a prediction written against them (`ecu7`'s, against the
+    original's December stops, not the image before it). ``--record`` keeps the predictions and their outcome in
     `PREDICTIONS` (docs/engine-health/predictions.csv).
 ``score``
     Each hypothesis's record of predictions: as predicted, against, not
@@ -220,6 +222,10 @@ LOGS = {
            "stagez8-drive2"),
     "72": ("advance8-",),
     "73": ("stagez10-",),
+    # ecu7: steep.bin (the idle's base spark tilted about 760 rpm) over
+    # stagez-10.bin, the adaptations reset by the flash; no 032 before the
+    # write, 032 at the end read while driving off
+    "74": ("steep-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
@@ -939,11 +945,12 @@ def recent(rows, cap):
     return [r for r in rows if start <= int(r["cap"]) < last]
 
 
-def compare(rows, cap, key):
+def compare(rows, cap, key, base=None):
     """{new, median, lo, hi, n, rank, verdict} against every earlier
     capture since `FIRST` -- verdict "below", "above", "inside" or None --
-    and {before, n_before, z} against the captures before the last change,
-    z in drive-to-drive noise."""
+    and {before, n_before, z} against the captures before the last change
+    (or `base`, a list of captures, when the prediction was written
+    against others), z in drive-to-drive noise."""
     new_row = next((r for r in rows if r["cap"] == cap), None)
     if new_row is None:
         raise SystemExit(f"capture {cap} is not in {DATA}; add it first")
@@ -960,7 +967,9 @@ def compare(rows, cap, key):
                    rank=1 + sum(1 for v in ref if v < new),
                    verdict="below" if new < min(ref) else
                    "above" if new > max(ref) else "inside")
-    before = [value(r, key) for r in recent(rows, cap)]
+    ref_rows = recent(rows, cap) if base is None else \
+        [r for r in rows if r["cap"] in base]
+    before = [value(r, key) for r in ref_rows]
     before = [v for v in before if v is not None]
     if before:
         m = sum(before) / len(before)
@@ -992,6 +1001,8 @@ WORDS = {
            "head": ("figure", "new", "before", "shift", "all since 24/9", "range",
                     "rank", "verdict"),
            "pred": "Predicted", "rest": "Everything else", "of": "of",
+           "base": "the shift read against those captures (--before), not "
+                   "the last change's",
            "title": "capture {cap} ({date}); before the last change: {before}; "
                     "days since that change: {days}",
            "shift": "shift: in drive-to-drive noise against the captures before "
@@ -1010,6 +1021,8 @@ WORDS = {
            "head": ("ukazatel", "nová", "před", "posun", "vše od 24/9", "rozsah",
                     "pořadí", "verdikt"),
            "pred": "Předpovězené", "rest": "Ostatní", "of": "z",
+           "base": "posun čten proti těmto nahrávkám (--before), ne proti "
+                   "poslední změně",
            "title": "nahrávka {cap} ({date}); před poslední změnou: {before}; "
                     "dní od té změny: {days}",
            "shift": "posun: v šumu mezi jízdami proti nahrávkám před poslední "
@@ -1062,9 +1075,26 @@ def _days(a, b):
     return (d1 - d0).days
 
 
-def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp=""):
+def parse_base(text):
+    """`--before`'s captures: "58-66" or "58,60,61", ranges and lists
+    mixed; a capture with no row is simply not found."""
+    caps = set()
+    for part in text.replace(" ", ",").split(","):
+        if not part:
+            continue
+        if "-" in part:
+            a, b = part.split("-")
+            caps.update(str(i) for i in range(int(a), int(b) + 1))
+        else:
+            caps.add(str(int(part)))
+    return caps
+
+
+def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp="",
+          base=None):
     """Print the capture against the ones before it. `expect`: see
-    `parse_expect`. Returns ({key: compare()}, [(key, expect, hyp,
+    `parse_expect`. `base`: the captures the shift is read against, when
+    not those before the last change (`parse_base`). Returns ({key: compare()}, [(key, expect, hyp,
     outcome)])."""
     tx = WORDS[lang]
     li = 1 if lang == "en" else 2
@@ -1074,14 +1104,16 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp=""):
     row = next((r for r in rows if r["cap"] == cap), None)
     if row is None:
         raise SystemExit(f"capture {cap} is not in {DATA}; add it first")
-    before = [r["cap"] for r in _sorted(recent(rows, cap))]
+    before = [r["cap"] for r in _sorted(
+        recent(rows, cap) if base is None
+        else [r for r in rows if r["cap"] in base])]
     ev = [c for c in events(rows) if int(c) <= int(cap)]
     ev_row = next((r for r in rows if ev and r["cap"] == ev[-1]), None)
     days = _days(ev_row.get("date") if ev_row else None, row.get("date"))
 
     def line(key, exp=None):
         spec = SPEC[key]
-        c = compare(rows, cap, key)
+        c = compare(rows, cap, key, base)
         got[key] = c
         d = spec[5]
         word = tx[c["verdict"]]
@@ -1108,9 +1140,12 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp=""):
               file=out)
 
     h = tx["head"]
-    print(tx["title"].format(cap=cap, date=row.get("date") or "-",
-                             before=", ".join(before) or "-",
-                             days="-" if days is None else days), file=out)
+    title = tx["title"].format(cap=cap, date=row.get("date") or "-",
+                               before=", ".join(before) or "-",
+                               days="-" if days is None else days)
+    if base is not None:
+        title += "; " + tx["base"]
+    print(title, file=out)
     print(tx["shift"].format(z=Z_MOVED), file=out)
     state = maf_state(row.get("wot_b7"))
     print(tx["maf"].format(state=tx[state], b7=_fmtv(float(row["wot_b7"]), 0, lang))
@@ -1337,6 +1372,10 @@ def main(argv=None):
     c.add_argument("--lang", choices=sorted(WORDS), default="en")
     c.add_argument("--hyp", default="",
                    help="the hypothesis an --expect without @HYP belongs to")
+    c.add_argument("--before", metavar="CAPS",
+                   help="read the shift against these captures (58-66, "
+                        "73) instead of those before the last change: "
+                        "for a prediction plan.md wrote against others")
     c.add_argument("--record", metavar="CHANGE",
                    help="keep the predictions and their outcome in "
                         "docs/engine-health/predictions.csv under this change")
@@ -1364,7 +1403,9 @@ def main(argv=None):
     if args.cmd == "check":
         rows = load()
         cap = args.cap.split("_")[0]
-        got, outcomes = check(rows, cap, args.expect, args.lang, hyp=args.hyp)
+        base = parse_base(args.before) if args.before else None
+        got, outcomes = check(rows, cap, args.expect, args.lang, hyp=args.hyp,
+                              base=base)
         if args.record:
             if not outcomes:
                 raise SystemExit("--record wants --expect")

@@ -208,7 +208,8 @@ class TestFixtureContent(unittest.TestCase):
                 "66_step2_z1.txt", "67_stagez4_z1.txt",
                 "68_garage_idle_z1.txt", "69_stagez4_drive2_z1.txt",
                 "70_stagez8idle_z1.txt", "71_stagez8_z1.txt",
-                "72_advance8_z1.txt", "73_stagez10_z1.txt"}
+                "72_advance8_z1.txt", "73_stagez10_z1.txt",
+                "74_steep_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus
