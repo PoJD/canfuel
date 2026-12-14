@@ -83,7 +83,12 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   back in under a minute; most weak strokes and **85 % of 014's
   standing rises are 3's** (the last 30 days to 14/12, `52`–`75`; 4
   10 %, 1 4 %, 2 1 %; `changecheck.py share014`; `66` none, the
-  reset's; `67` 29 %, four of its fourteen; `70`–`75` 82–91 %);
+  reset's; `67` 29 %, four of its fourteen; `70`–`75` 82–91 %) —
+  **against about 50 % for the same pick at moments 3–11 s away in
+  the same stops**, since 3 is the weakest most of the time anyway: the
+  rises lean on 3 by some 35 points, which names it, but 85 % is not
+  the share of the misfires that are 3's (S3, *What 014 counts, by
+  cylinder*);
   level once for 32 minutes (`58`)
   and for minutes at a time since (5/12, `65`). **The common part**:
   2.6–3.2 rpm rms on all four at every warm idle since 24/9, moved only
@@ -1341,10 +1346,12 @@ rpm figure is read with the tenth it loses at 860 taken back
   (`73` 1.0) — not up; the "higher speed, 014 up" sign against it not
   shown.
 - **014 silent for an hour** (*measured*, VCDS): `aktivováno` from the
-  first minutes of the drive, yet **0 for the whole first log**
-  (16:57–18:05: an hour of queue with standing idles whose bus showed
-  3 at −9 % and 25 weak strokes per 1000); its first count at 18:10:52,
-  after the restart of about 18:02. The flashes before read `deaktiv.`
+  first minutes of the drive, yet **0 at every standing idle of the
+  first log** (16:57–18:05: an hour of queue with standing idles whose
+  bus showed 3 at −9 % and 25 weak strokes per 1000; once 16, on a lift
+  at about 2,700 rpm at 17:30, cleared five seconds later — *this said
+  "0 for the whole first log" until 14/12*, an independent review); its
+  first count at an idle at 18:10:52, after the restart of about 18:02. The flashes before read `deaktiv.`
   for 5–10 minutes and then counted. *Not known* what held it; the
   first log's 014 is not a reading of zero, and `75`'s 014 is the
   second log's alone.
@@ -1918,7 +1925,14 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   misfires, with 4's beside them until the leads of 10–21/10, and 1 and
   2 next to never.** Against chance (the same pick 5 s before and after
   each rise) 3's lead is 83 % against 50 %, not 80 against 25; the names
-  stand. **The last 30 days pooled, to 12/12 (`51`–`67`; `66` none,
+  stand. **Repeated 14/12** (an independent review, then `cylscan.py`'s
+  own pick moved ±3, ±5, ±7 and ±11 s inside the same stop, every
+  capture since `42`): `42`–`66` **86 % against 52 %**, `70`–`75` **85
+  against 51 %**; capture by capture the shifted pick gives 3 between 35
+  and 61 %, and 27–29 % on `46` and `67`, the two where the rises
+  themselves sat elsewhere. So the rises' share is a lean on 3 of some 35 points over
+  what the pick gives anyway, not a share of misfires: how many of
+  014's counts are 3's own is *not known* from the bus and 014 alone. **The last 30 days pooled, to 12/12 (`51`–`67`; `66` none,
   the reset's): 3 85 %, 4 10 %, 1 4 %, 2 1 %** (`changecheck.py
   share014`), the same to 13/12 (`51`–`69`); to 14/12 night (`52`–`73`)
   3 86 %, 4 10 %, 1 4 %, 2 1 %; to 14/12 (`52`–`74`) 3 85 %, 4

@@ -1314,7 +1314,9 @@ the new gasket*): the lower manifold's gasket renewed (Elring
 the first warm stop after it (`54`, captured the same morning) **3's
 floor −8.6 % of a stroke and its swell to −21.9 %**, against −6.3 to
 −8.2 and −22.5 to −26.2 on `49`–`53`; 3 −12 and −10 % at the two stops;
-014's rises 88 % on 3. Its test, written beforehand (`plan.md` 8z,
+014's rises 72 % on 3, 18 of 25 (*this said 88 % until 14/12*, when an
+independent review's recount and `cylscan.py`'s agreed; the refutation
+rests on the floor, not on the share). Its test, written beforehand (`plan.md` 8z,
 Part 2): **the floor gone or halved is H3, the floor as before refutes
 it whole**. **The leak on all four, its common-part form**, read on the
 same stop: 2.96 rpm rms against 2.63–3.16 — no step, refuted with it.
