@@ -19,39 +19,26 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `ecu8`, the idle at 860 rpm on `idle860-z10.bin`
+## Next — which image stays: the owner's word
 
-**`steep.bin` does not stay** (`ecu7`, `74`, read 14/12: the rule
-written before it, *`ecu8` — why*): the image to write is
-**`idle860-z10.bin`** (`--recipe idle860-z10`), `stagez-10.bin`'s
-spark with the warm idle at 860 rpm. In the ECU now: `steep.bin`.
-**Confirmed by the owner** (14/12 evening, after the reading: "we go
-for 860"; not back to plain `stagez-10.bin`).
+**`ecu8` is read** (`75`, 14/12 evening; Part 2, *`ecu8` read*): the
+860 rpm idle calmed nothing `stagez-10.bin`'s `73` had not, for a
+seventh more fuel at idle and the hottest warm stop on record. In the
+ECU now: `idle860-z10.bin`. **Proposed: `stagez-10.bin` written
+back**; it stays only on the owner's word.
 
-On the laptop, before the car: `idle860-z10.bin` with `m59img.py
-unpack FILE.b64.txt OUT.bin --sha <the artifact's SHA-256>` (the
-private artifact *Beetle AQY Stage Z flash*), then `m59img.py verify
-original.bin idle860-z10.bin --recipe idle860-z10`: OK.
-
-**At the car** — engine cold, **in the owner's order for an ECU write**
-(*the owner*, 14/12, fixed):
-1. **The black cable** (it carries the OBD 13 bridge; no switch, no
-   charger): `flash_m59.py write idle860-z10.bin --orig original.bin
-   --out DIR --recipe idle860-z10`, its progress followed live. No
-   032 055 and no fault memory before, **no read-back after**.
-   Ignition OFF, a minute; the cable out.
-2. **The owner, by hand**: VCDS, the sporadic "no communication" codes
+If `stagez-10.bin` goes back — engine cold, **in the owner's order for
+an ECU write** (*the owner*, 14/12, fixed):
+1. On the laptop: `m59img.py verify original.bin stagez-10.bin
+   --steps 10`: OK.
+2. **The black cable**, pushed fully home in the OBD socket:
+   `flash_m59.py write stagez-10.bin --orig original.bin --out DIR
+   --steps 10 --slow`,
+   its progress followed live. No 032 055 and no fault memory before,
+   **no read-back after**. Ignition OFF, a minute; the cable out.
+3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
-3. **A captured drive by the protocol**, VCDS 014 001 003 **from before
-   the start**.
-4. At the end of the 25 minutes' warm stop: **the A/C on for two
-   minutes, then off for one**, nothing else touched.
-5. 032 and 055 for 20 s and the fault memory, **before driving off**.
-6. Into the chat: **the idle in the seat** at the stop, against
-   `stagez-10.bin`'s (`73`) and `steep.bin`'s (`74`).
-
-**The way back** at any time: `stagez-10.bin` (`--steps 10`) or the
-original, written the same way.
+4. **No captured drive**: `73` is its reading; its days on the MFD.
 
 ## Later, no date — `first3`
 
@@ -284,7 +271,9 @@ as it stood, `git show 8a72062:docs/engine-health/plan.md`): **he kept
 the same day decided against driving on it: **`ecu7` straight away**
 (*the owner*, 14/12), `ecu4` not run. **`ecu7` read 14/12** (`74`,
 *`ecu8` — why*, *`ecu7` read*): `steep.bin` does not stay by the rule
-written before it; `ecu8` on `stagez-10.bin`'s spark.
+written before it; `ecu8` on `stagez-10.bin`'s spark, **read 14/12
+evening** (`75`, *`ecu8` read*): no calmer than `73`; `stagez-10.bin`
+back proposed.
 
 **Every candidate has its captured drive already** (the original's
 December stops, `67`/`69`, `71`, `72`, `73`), so writing one back is
@@ -371,7 +360,8 @@ warm, unloaded standing idle above 800 rpm has been read.
   original's on purpose**: the warm idle runs on `0x0B850` (`70`), and
   wherever 003 then reads the original's spark where `stagez-10.bin`
   read 7.5° less, `0x0B87B` runs — the minutes after the start, the
-  A/C's two minutes.
+  A/C's two minutes. **The A/C's part read otherwise** (`75`, *`ecu8`
+  read*): it ran on `0x0B850` on both images.
 - **`idle860-steep.bin` moves the tilt with the idle** (decision,
   14/12, at the build): left as `steep.bin`'s, the table at 860 rpm
   would give 33 — 3.6° later than `steep.bin` gives at its idle, a
@@ -464,6 +454,27 @@ minute at the stop, the most of any drive with the meter high (0.5–5.1
 before); its rises while driving at a light pedal (17, 51 an hour)
 inside the original's 33–96 an hour — the series' images had 5–20.
 The prediction as it stood: `git show 76487c5:docs/engine-health/plan.md`.
+
+**`ecu8` read** (14/12 evening, `75`; *measured*, `changecheck.py
+check 75 --before 73 --record "ecu8 idle 860"`, the band spectrum in
+the slow swing's minute windows by a scratch script; `open.md` S1,
+*`75`, the idle at 860 rpm, read*). Against `73`, as predicted: the
+idle 878 rpm on the bus, the air 4.02 g/s and the fuel 1.50 l/h up (a
+little over the 3.8–4.0 and 1.40–1.47 reckoned), the spark's gain
+−0.20° a rpm. **Against it: the advance −6.1°**, 1.7° under
+`stagez-10.bin`'s −4.4 on the same table — the ECU's own, *not known*
+why. With the tenth taken back (*The tools at 860 rpm*), **the slow
+swing 3.07, the 2–3 Hz band 2.38 and the common part 3.44 read as
+`73`'s** (3.05, 2.37, 3.27); **the seat "about the same as `73`",
+better than `74`** (*the owner*) — **the sign against it written
+before: the flywheel was not the lever.** On 3, not predicted: its
+floor −9.0 % (−9.9 back; `73` −7.0), 014 1.2 a minute at the stop
+(`73` 1.0) — the "higher speed, 014 up" sign not shown; 4 low beside 3
+(−6.4 %, watched). The cost: the fuel a seventh over `73`'s, **the
+coolant 101.9 °C and the oil 106 °C at the stop, both the highest of
+47**. So `idle860-z10.bin` earns nothing its fuel and heat pay for;
+**the proposal is `stagez-10.bin` back** (Part 1), the owner's word.
+The prediction as it stood: `git show f2665c6:docs/engine-health/plan.md`.
 
 ## `calm1` — why, and how it is read
 
@@ -773,6 +784,13 @@ ranking is.
   the lowest of 45), `floor_d3=@H1` against (−9.4 %, −2.6); the fast
   band 2–3.5 Hz up, the seat worse — **not kept** (*`ecu8` — why*,
   *`ecu7` read*; `open.md` S1, *`74`, the steep spark, read*).
+- **`ecu8`, the idle at 860 rpm** (`75`, 14/12, `changecheck.py check
+  75 --before 73 --record "ecu8 idle 860"`, against `stagez-10.bin`'s
+  `73` as the prediction was written): `rpm+ air+ fuel_lh+ spark_gain=`
+  met, `advance=` against (−6.1° against −4.4, −4.1); the seat and
+  the swings with the tenth back `73`'s — **the flywheel not the
+  lever** (*`ecu8` read*; `open.md` S1, *`75`, the idle at 860 rpm,
+  read*).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —

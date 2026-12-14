@@ -223,7 +223,8 @@ stop; `open.md` S1, *The spark series read*) left 3's floor where it
 was — the slow burn on 3 settled against (`refuted.md` C37) — and
 moved the governor and the others; the owner kept `stagez-10.bin`
 (14/12; `plan.md`, *Which image stays*), then tried `steep.bin`
-(`ecu7`, `74`), not kept. The section
+(`ecu7`, `74`), not kept, and the idle at 860 rpm (`ecu8`, `75`), no
+calmer. The section
 as it stood — the case, the lambda controller's answer, doing it at
 home, the tables found in the image: `git show
 ca9ab29:docs/engine-health/roi-plan.md`; the tables and the tools stay
@@ -237,9 +238,13 @@ in `ecu/README.md`.
 predictions in Part 2, *`ecu8` — why*. **`ecu7` done and read 14/12**
 (`74`; `plan.md`, *`ecu7` read*): the slow swing calmer, a faster swing
 at 2–3.5 Hz and the seat worse — not kept; `ecu8` on `stagez-10.bin`'s
-spark. What they rest on:
+spark. **`ecu8` done and read 14/12 evening** (`75`; `plan.md`,
+*`ecu8` read*): the 860 rpm idle as calm as `73`, in the seat and on
+the bus, for a seventh more fuel and a hotter stop — `stagez-10.bin`
+back proposed. What they rest on:
 `ecu/README.md`, *How an axis is stored* (the image's axes read anew;
-the warm idle runs on `0x0B850`, where `0x0B87B` runs is not known) and
+the warm idle runs on `0x0B850`, with the A/C on too (`75`); where
+`0x0B87B` runs is not known) and
 `open.md` S1, *`70` read as what it was*.
 
 **Left here, not proposed.** *The steep spark about `stagez-10.bin`'s

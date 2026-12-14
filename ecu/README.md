@@ -76,8 +76,11 @@ out of the image by their own structure (`m59img.py tables`). What a table
   960 / 1,280 / 1,360 / 1,520 / 1,600 rpm, columns at load 40 / 58 / 74 /
   90. 39 up to 1,280 rpm, less above — at the lowest load down to 24 and
   21 (−7 and −9.25°) at 1,520 and 1,600 rpm. **When it runs is not
-  known**: not at the warm standing idle and not at a closed throttle
-  over 1,300–1,700 rpm (above). Its axes are an engine near the idle's
+  known**: not at the warm standing idle, not with the A/C on at it
+  (`docs/engine-health/open.md` S1, *`75`, the idle at 860 rpm, read*:
+  the A/C took 2–3° off on `steep.bin` and on `idle860-z10.bin` alike,
+  where `0x0B87B` stood 7.5° apart) and not at a closed throttle over
+  1,300–1,700 rpm (above). Its axes are an engine near the idle's
   speed on about twice the idle's charge, with the spark taken away
   hard once the speed passes 1,300 rpm — the run-up after a start, a
   cold fast idle or the idle under a load would each look like that

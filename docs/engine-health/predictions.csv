@@ -93,3 +93,8 @@ ecu7 steep spark,74,2026-12-14,,fuel_lh,=,1.132,1.094,0.70,hit
 ecu7 steep spark,74,2026-12-14,,hunt_rpm,-,2.710,3.655,-1.60,not shown
 ecu7 steep spark,74,2026-12-14,,spark_gain,-,-0.3327,-0.1987,-5.76,hit
 ecu7 steep spark,74,2026-12-14,,throttle,=,2.751,2.491,1.11,hit
+ecu8 idle 860,75,2026-12-14,,advance,=,-6.08,-4.42,-4.07,miss
+ecu8 idle 860,75,2026-12-14,,air,+,4.017,3.571,3.02,hit
+ecu8 idle 860,75,2026-12-14,,fuel_lh,+,1.499,1.315,2.53,hit
+ecu8 idle 860,75,2026-12-14,,rpm,+,877.8,796.9,16.05,hit
+ecu8 idle 860,75,2026-12-14,,spark_gain,=,-0.2038,-0.2351,1.02,hit

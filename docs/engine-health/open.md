@@ -81,9 +81,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, swelling over minutes to −20 to −28 % and falling
   back in under a minute; most weak strokes and **85 % of 014's
-  standing rises are 3's** (the last 30 days to 14/12, `52`–`74`; 4
+  standing rises are 3's** (the last 30 days to 14/12, `52`–`75`; 4
   10 %, 1 4 %, 2 1 %; `changecheck.py share014`; `66` none, the
-  reset's; `67` 29 %, four of its fourteen; `70`–`74` 82–91 %);
+  reset's; `67` 29 %, four of its fourteen; `70`–`75` 82–91 %);
   level once for 32 minutes (`58`)
   and for minutes at a time since (5/12, `65`). **The common part**:
   2.6–3.2 rpm rms on all four at every warm idle since 24/9, moved only
@@ -102,6 +102,11 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   3.71 (the highest of 46), 3's weak strokes 43 per 1000 and the
   others' 9.8 (both the most) — **the seat worse** (*owner*: "rocking
   really unpleasantly"); not kept (S1, *`74`, the steep spark, read*).
+  **`75` raised the idle to 860 rpm** on `stagez-10.bin`'s spark: with
+  the tenth an rpm figure loses at 860 taken back, the slow swing, the
+  fast band and the common part read as `73`'s, and the seat felt
+  "about the same as `73`" (*owner*) — the flywheel was not the lever
+  (S1, *`75`, the idle at 860 rpm, read*).
 - **The idle sits close to its lean limit, 3 closest**: the lambda
   loop's lean half holds twice the weak strokes of its rich half, at
   the lowest load only; load helps 3 (a fifth of a stroke short at
@@ -196,8 +201,11 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading before the garage, −0.8 to −2.3 on the five since its
   probable reset, −3.1 on the first drive after Step 2's, then −6.3
-  and −5.5, back in the band (10/12; C27 stays settled); the part-load
-  cell +2 to +9.4 %.
+  and −5.5, back in the band (10/12; C27 stays settled); after each
+  ECU write since 12/12 −3.9 to −0.8 on the first drive, and **+0.8 on
+  `75`** (14/12 evening, the idle at 860 rpm), the first positive
+  reading — one drive from a reset, the ranking unchanged; the
+  part-load cell +2 to +9.4 %.
 - **The drive**: **S30** a jerk at a crawl and on moving off, the
   driveline's play; S12 the speed wandering at a held pedal, a hopping
   at a light pedal.
@@ -228,7 +236,31 @@ idle control, H7 the rail's pressure, H2 a leak ahead of the
 converter, H18 the stem seals, H22 the ECU's supply below the
 injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`, 14/12 midday): **`ecu7`, `steep.bin`**
+**Last done** (`idle-log.md`, 14/12 evening): **`ecu8`,
+`idle860-z10.bin`** (`stagez-10.bin`'s spark, the warm idle at 860
+rpm) written over `steep.bin` with the black cable (the first attempt
+stopped at 50 %, the cable not fully home; the second succeeded; no
+read-back, *the owner*), 098 by hand, **one captured drive by the
+protocol** (`75`: about an hour of queue, a restart, eight pulls, a
+31-minute warm stop, the A/C's two minutes at its end). **Its
+prediction read against `73`** (`plan.md`, *`ecu8` read*): the idle
+878 rpm on the bus, the air 4.02 g/s, the fuel 1.50 l/h up and the
+spark's gain unchanged, as predicted; **the advance −6.1° against the
+−4.4° predicted** — the ECU took 1.7° more off the same table at 860.
+**The slow swing, the 2–3.5 Hz band and the common part, the tenth
+taken back, `73`'s; the seat "about the same as `73`", better than
+`74`** (*owner*) — by the rule written before it, the flywheel was not
+the lever. 3's floor −9.0 % (−9.9 with the tenth back; `73` −7.0), 014
+1.2 a minute at the stop (88 % on 3) — **but none in the hour before
+the restart**, though `aktivováno` (S3). The cost: the fuel at idle a
+seventh over `73`'s and 38 % over the original's, **the coolant to
+101.9 °C and the oil to 106 °C at the stop, both the highest of 47**.
+The fault memory empty, the lamp only before each start; 032 +0.8 /
++5.5 at the end. *Felt* (*owner*): the idle unsettled in the queue,
+"as if one cylinder now and then hardly fires" — 3 at −9 % on the one
+standing minute it gave.
+
+**Before it** (`idle-log.md`, 14/12 midday): **`ecu7`, `steep.bin`**
 written cold over `stagez-10.bin` with the black cable (no read-back,
 *the owner*), 098 by hand, **one captured drive by the protocol**
 (`74`), the A/C's two minutes at the end of the stop. **Its prediction
@@ -424,14 +456,14 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**`ecu8`, the warm idle at 860 rpm on `stagez-10.bin`'s spark**
-(`idle860-z10.bin`; the plan's rule once `steep.bin` did not stay,
-**confirmed by the owner** 14/12 evening — not back to plain
-`stagez-10.bin`), one captured drive by the protocol, the A/C's two
-minutes at its end; the way back `stagez-10.bin`. The spark mends
-nothing on 3; the series found later spark calming the slow swing he
-feels at a cost in fuel, `74` that a steeper spark trades the slow
-swing for a faster one he feels worse. `ecu4` (4 earlier) not run.
+**which image stays, the owner's word** — `idle860-z10.bin` is in the
+ECU; read on its rule, the 860 rpm idle bought no calm the seat or the
+bus shows for a seventh more fuel and a hotter stop, so **the proposal
+is `stagez-10.bin` written back** (no captured drive needed: `73` is
+its reading). The spark mends nothing on 3; the series found later
+spark calming the slow swing he feels at a cost in fuel, `74` that a
+steeper spark trades the slow swing for a faster one he feels worse,
+`75` that a faster idle changes neither. `ecu4` (4 earlier) not run.
 `first3` (014 003 020, a captured drive) later, no date — 020 in the
 low state still not logged; **`calm1`** (11/12, *the owner*), later,
 no date — a gentle drive under 3,000 rpm with no pulls and a 25-minute
@@ -700,6 +732,7 @@ stroke's work against the four's mean, warm:
 | `66` (10/12, `step2`, the ECU reset) | +2 to +7 | **−8.5 to −15** | −2 to +2 | +4 to +10 | 7–16 |
 | `69` (13/12, `ecu2b`, Stage Z 4) | +1 to +10 | **−1 to −23** | −5 to +3 | −7 to +14 | 12 |
 | `74` (14/12, `ecu7`, the steep spark), the warm stop | +4 to +10 | **−6 to −23** | −6 to +5 | +4 to +16 | **40** |
+| `75` (14/12, `ecu8`, the idle at 860), the warm stop | +1.5 to +7 | **−7 to −20** | **−16 to +2** | +11 to +20 | 21 |
 
 - **Cylinder 3 is the weak one in every warm idle on record**, from
   24/9, on three sets of plugs and of leads, two MAFs, both maps and
@@ -1220,8 +1253,11 @@ kept; one drive, a 28.5-minute warm stop, the meter high).
   --vcds` puts only one of them off idle — its alignment of this log,
   not looked into (the VCDS log's own engine speed counted here).
 - **The A/C's two minutes** (3,271–3,404 s): 3 at −13 and −10 %, its
-  weak strokes 3 and 0 per 1000; 003 −3° (`0x0B87B`, the original's,
-  runs there), 4.2 g/s; then a minute untouched, 3 −10.5 %.
+  weak strokes 3 and 0 per 1000; 003 −3° against 1.2° in the five
+  minutes before, 3.9 g/s; then a minute untouched, 3 −10.5 %. *Read
+  here first as `0x0B87B` running under the A/C*; **`75` says
+  otherwise** (S1, *`75`, the idle at 860 rpm, read*): the A/C took
+  1.9° off there, where `0x0B87B` stands 7.5° lower than in `74`.
 - **The crank** 1,152 ms at 22 °C — the original's own cold starts
   read 1,152–1,376 at 13–20 °C: not lengthened by the 600-rpm row's 11°.
 - **Read**: `steep.bin` does not stay (`plan.md`, *`ecu7` read*);
@@ -1229,6 +1265,95 @@ kept; one drive, a 28.5-minute warm stop, the meter high).
   later level calms the slow swing at a cost in fuel; steepness calms
   it too, but past `70`'s it moves the swing up where the seat feels
   it worse and the weak strokes multiply.
+
+**`75`, the idle at 860 rpm, read** (14/12 evening, `ecu8`,
+`idle860-z10.bin`: `stagez-10.bin`'s spark, the idle curve's 20 °C and
+85 °C points at 860 rpm; *measured*, `changecheck.py check 75 --before
+73`, `cylscan.py --minutes` and `--vcds`, the band spectrum in the
+slow swing's minute windows by a scratch script, not kept; one drive,
+about an hour of queue, a 31-minute warm stop, the meter low). Every
+rpm figure is read with the tenth it loses at 860 taken back
+(`plan.md`, *The tools at 860 rpm*; ×1.10, 878 against 797 on the bus).
+- **What was predicted, met** (against `73`): the idle **878 rpm** on
+  the bus (860–870 in 055), the air **4.02 g/s** and the fuel **1.50
+  l/h** up (reckoned 3.8–4.0 and 1.40–1.47; both a little over), the
+  spark's gain −0.20° a rpm (`73` −0.24). **Against it: the advance
+  −6.1°**, not `73`'s −4.4: the table gives −3.25° at both speeds (its
+  760 and 960 rpm rows hold the same 29), so the 1.7° is the ECU's own
+  taken off on top at 860 — *not known* why; the throttle 4.46°, the
+  highest of 32, carries the air for it.
+- **The swing, band by band** (rpm rms, the median of the minute
+  windows; `75` raw, then with the tenth back):
+
+  | | 0.2–0.5 Hz | 0.5–1.2 (the slow swing) | 1.2–2 | 2–3 | 3–4 | 4–5 |
+  |---|---|---|---|---|---|---|
+  | `73` (−10, flat, 797 rpm) | 1.46 | 3.05 | 2.37 | 2.37 | 1.40 | 0.59 |
+  | `74` (the steep spark) | 1.55 | 2.71 | 2.51 | 2.96 | 2.00 | 0.72 |
+  | **`75`** (860), raw | 1.60 | 2.79 | 2.06 | 2.16 | 1.54 | 0.71 |
+  | **`75`**, the tenth back | 1.76 | 3.07 | 2.27 | 2.38 | 1.69 | 0.78 |
+
+  With the tenth back `75` is `73` from 0.5 to 3 Hz, a little more
+  below and above;
+  the common part 3.13 (3.44 back; `73` 3.27), a stroke against the
+  one a cycle before −0.37 (`73` −0.32). **The seat** (*owner*, at the
+  stop): 3 in its swell and felt, "not that bad", the twitch the whole
+  time, small but felt; **better than `74`, about the same as `73`**;
+  in the queue the idle unsettled, "as if one cylinder now and then
+  hardly fires at all". So **by the rule written before it, the
+  flywheel was not the lever** (`plan.md`, *`ecu8` read*).
+- **Cylinder 3** (not predicted): its floor −9.0 % (about −9.9 back;
+  `73` −7.0, the range −9.6 to −0.9), over the stop −12.9 % — −16 to
+  −20 % in its first five minutes, then −10 to −14 with no swell in
+  minutes 10–25 (`73` 39 % of them); its weak strokes 22 per 1000 (`73`
+  16; 61 % of all weak strokes 3's, 4 21 %, 1 16 %). **4 low beside
+  it**: −6.4 % over the stop (the third lowest of 47), down to −13 to
+  −16 % in the minutes 3 rose to −7 to −10 — the two trading places
+  (minutes 11–12 and the A/C's). *Reasoned*: one drive; 4 is watched,
+  not named. 014 at the stop 1.2 a minute, 88 % of 43 rises on 3
+  (`73` 1.0) — not up; the "higher speed, 014 up" sign against it not
+  shown.
+- **014 silent for an hour** (*measured*, VCDS): `aktivováno` from the
+  first minutes of the drive, yet **0 for the whole first log**
+  (16:57–18:05: an hour of queue with standing idles whose bus showed
+  3 at −9 % and 25 weak strokes per 1000); its first count at 18:10:52,
+  after the restart of about 18:02. The flashes before read `deaktiv.`
+  for 5–10 minutes and then counted. *Not known* what held it; the
+  first log's 014 is not a reading of zero, and `75`'s 014 is the
+  second log's alone.
+- **The A/C's two minutes and `0x0B87B`** (*the owner's idea*: the
+  second spark table may be the A/C's; *measured*, 003 in the five
+  minutes before, the two minutes, the minute after): `74` (`0x0B87B`
+  the original's, 4.25° at its idle rows) **1.2° → −1.8°**, the air
+  3.08 → 3.92 g/s; `75` (`0x0B87B` 7.5° lower) **−7.7° → −9.6°**, 4.06
+  → 5.03 g/s. The A/C takes 2–3° off on both; were `0x0B87B` to run
+  under it, the two images would part by about 7.5° there and they
+  part by 1° (*reasoned*). **So the A/C's two minutes run on
+  `0x0B850` too; where `0x0B87B` runs stays not known**
+  (`ecu/README.md`). 055 was not read with the A/C on in `75` (its two
+  reads at 18:06 and 18:43, the A/C off), so its link to the A/C is not
+  read here; *general*: the idle air's adaptation learns with every
+  load off, the A/C's compressor included, which is a cause of its own,
+  not the spark table's.
+- **The warm stop's temperatures** (*the owner's question*, not a
+  symptom): **the coolant to 101.9 °C** (`73` 99.4, `74` 99.6, the
+  original's December stops 98.5–99.6; **the highest of 47**), its
+  lowest 95.1 (unchanged: 92.7–99.3 before); **the oil 104 °C at the
+  idle, 106 at its highest** (`73` 97 / 98, `74` 99 / 100, the
+  original's 92.7–101.9 / 92–105). *Reasoned*: the faster idle on a
+  later spark burns a seventh more than `73` and 38 % more than the
+  original, and a later spark puts more of it into the walls and the
+  exhaust; the cooling still brings the coolant back to 95, so its
+  top is the fan's cycle running higher, not a fault. **Whether warmer
+  oil worsens the idle**: over 47 captures the oil at the stop goes
+  with no worse grade (rank correlation −0.15), slow swing (+0.05) or
+  3's weak strokes (−0.23, if anything the other way), but they span
+  92–102 °C — 104 lies beyond them, so for it *not known*; inside `75`
+  3 was worst in the stop's first minutes and calmer as it went on.
+- **The crank** 704 ms (part-warm, 42 °C).
+- **Read**: the prediction met but the advance; the seat and the bus
+  agree the 860 idle calms nothing `73` had not; it costs fuel and
+  heat. **The proposal: `stagez-10.bin` back** — the owner's word
+  (`plan.md`, Part 1).
 
 **After the pulls and after a calm drive, one night** (`66`, 10/12,
 `step2`; *the owner's question*: why is the idle after a calm drive
@@ -1625,8 +1750,8 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   stand. **The last 30 days pooled, to 12/12 (`51`–`67`; `66` none,
   the reset's): 3 85 %, 4 10 %, 1 4 %, 2 1 %** (`changecheck.py
   share014`), the same to 13/12 (`51`–`69`); to 14/12 night (`52`–`73`)
-  3 86 %, 4 10 %, 1 4 %, 2 1 %; **to 14/12 (`52`–`74`): 3 85 %, 4
-  10 %, 1 4 %, 2 1 %**; 10/12's figure was 86 / 9 / 3 / 1.
+  3 86 %, 4 10 %, 1 4 %, 2 1 %; to 14/12 (`52`–`74`) 3 85 %, 4
+  10 %, 1 4 %, 2 1 %, **the same to 14/12 evening (`52`–`75`)**; 10/12's figure was 86 / 9 / 3 / 1.
 
   | captures | rises | 1 | 3 | 4 | 2 |
   |---|---|---|---|---|---|
@@ -1644,6 +1769,7 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   | `72` (14/12, +8 every row), the same | 29 | 0 | **24 (83 %)** | 5 | 0 |
   | `73` (14/12, −10 every row), the same | 32 | 1 | **28 (88 %)** | 2 | 1 |
   | `74` (14/12, `ecu7`, the steep spark), the same | 244 | 13 | **199 (82 %)** | 24 | 8 |
+  | `75` (14/12, `ecu8`, the idle at 860), the second log only | 43 | 2 | **38 (88 %)** | 3 | 0 |
 
   Exceptions, each one stop: `46` after the clean and its cut on 4 (4
   led); **`58`'s level floor — ten single misfires in 34 minutes, none
@@ -1725,6 +1851,11 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   `58`–`66`, counted the same way from the VCDS log's own engine
   speed); the series' images had 5–20. **Not a change to S3** (*the
   owner*, 14/12: a note on this drive).
+- **On `idle860-z10.bin`** (`75`, 14/12, the meter low; S1, *`75`,
+  the idle at 860 rpm, read*): **1.2 a minute at the warm stop**, 88 %
+  of 43 rises on 3 (`73` 1.0) — not raised by the faster idle. **None
+  in the hour before a restart** though `aktivováno`; counted from the
+  restart on. Not a reading of zero.
 - **Against the air mass meter's state** (9/12, *the owner's question*;
   H23, *The idle in the two states*): on the original map **4.5 a
   minute at the warm stop on the eight drives whose meter read low at
@@ -5661,6 +5792,13 @@ to cycle, and the floor counts 3's; not a reading of 3's valve. The
 fast band and the seat are the governor's, list A's A3 (H8) at most —
 an image's, gone with it. `changecheck.py score`: H1 now 3 as
 predicted, 1 against, 8 not shown.
+
+**Re-read 14/12 evening, `ecu8`** (`75`; S1, *`75`, the idle at 860
+rpm, read*) — **the order unchanged** (a proposal; nothing in it moves
+a place): the prediction met but the advance, listed under no
+hypothesis; nothing on 3 predicted; 3's floor a little deeper and 4
+lower on one drive, watched. `changecheck.py score` unchanged for the
+hypotheses.
 
 **B. One cylinder — what makes 3 worse than the rest:**
 

@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 85 % of them are 3's over the last 30 days (to 14/12, `52`–`74`; `66` none, the reset's; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 85 % of them are 3's over the last 30 days (to 14/12, `52`–`75`; `66` none, the reset's; `changecheck.py share014`). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -3439,4 +3439,55 @@ and `plan.md`, *Which image stays*.
 The steep spark did what it was built to do to the slow swing and paid
 for it at 2–3.5 Hz, where the seat feels it: not kept. Read in
 `open.md` *Where it stands*, S1 (*`74`, the steep spark, read*), S3 and
-`plan.md`, *`ecu7` read*; next `ecu8` on `stagez-10.bin`'s spark.
+`plan.md`, *`ecu7` read*; then `ecu8` on `stagez-10.bin`'s spark (below).
+
+## 14 December 2026 evening — `ecu8`, the idle at 860 rpm (`idle860-z10.bin`)
+
+- **Repairs:** **`idle860-z10.bin` written over `steep.bin`** with the
+  black cable, `--slow`: the first attempt (16:24) stopped at 50 %,
+  "no replies", the cable not fully home in the socket (*the owner*);
+  the second 16:35–16:51 SUCCEEDED, checksum 4F1E matched, no
+  read-back (*the owner*): `stagez-10.bin`'s spark (the idle's two
+  spark tables 10 steps later) with **the idle curve's 20 °C and 85 °C
+  points at 860 rpm**. Then, by hand (*the owner*): the sporadic "no
+  communication" codes cleared, **098**, the ignition off and on.
+  Every adaptation reset by the flash.
+- **Tests:** **`75`, the captured drive by the protocol** (about
+  16:55–18:44; VCDS 014 001 003 from 16:56:24, the ECU dropped at
+  16:57:25, reconnected 16:57:48–18:05:20; 014 032 055 18:06–18:08,
+  055 relearnt; 014 001 003 18:09:21–18:42:21; 032 055 at 18:43): a
+  part-warm start (42 °C), **about an hour of stop-and-go queue**, oil
+  90 °C at 17:12, a restart at about 18:02 (the key off under a
+  minute), **eight full-throttle pulls**, **a 31-minute warm stop**
+  (18:13:05–18:44:15), the parking brake on, the everyday state,
+  **the A/C on for its two minutes** at 18:39:15 and a minute
+  untouched after; the fault memory empty at every read.
+- **Changes after:**
+  - *measured:* **the prediction, against `73`** (`changecheck.py check
+    75 --before 73 --record "ecu8 idle 860"`): `rpm+ air+ fuel_lh+
+    spark_gain=` met (878 rpm on the bus, 4.02 g/s, 1.50 l/h, −0.20° a
+    rpm); **`advance=` against** (−6.1°, `73` −4.4). With the tenth an
+    rpm figure loses at 860 taken back, **the slow swing 3.07, the 2–3
+    Hz band 2.38 and the common part 3.44 — `73`'s** (3.05, 2.37,
+    3.27). 3's floor −9.0 % (`73` −7.0), over the stop −12.9 %, −16 to
+    −20 in its first five minutes and no swell in minutes 10–25; 4 at
+    −6.4 % beside it (the third lowest of 47); **014 1.2 a minute at
+    the stop** (88 % on 3) **and none in the hour before the restart**,
+    though `aktivováno`. 032 **+0.8 / +5.5**, the first positive idle
+    cell; 055 0.00 / −0.35 g/s. **The coolant to 101.9 °C, the oil 104
+    °C at the idle and 106 at its highest — both the highest of 47.**
+    The crank 704 ms at 42 °C. The meter low (`L`). The lamp only
+    before each start.
+  - *felt* (*owner*): in the queue the idle unsettled, "as if one
+    cylinder now and then hardly fires at all"; at the stop 3's swell
+    felt, "not that bad", a small twitch the whole time; **better than
+    `74`, about the same as `73`**; the oil and coolant warmer than he
+    is used to.
+  - *not known:* why the ECU takes 1.7° more spark off the same table
+    at 860; what held 014 at zero for the first hour.
+
+The faster idle did what was reckoned to the air and the fuel and
+nothing to the calm, by the bus or the seat: the flywheel was not the
+lever. Read in `open.md` *Where it stands*, S1 (*`75`, the idle at 860
+rpm, read*), S3 and `plan.md`, *`ecu8` read*; next the owner's word on
+`stagez-10.bin` back.

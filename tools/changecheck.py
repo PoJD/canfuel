@@ -226,6 +226,10 @@ LOGS = {
     # stagez-10.bin, the adaptations reset by the flash; no 032 before the
     # write, 032 at the end read while driving off
     "74": ("steep-",),
+    # ecu8: idle860-z10.bin (stagez-10.bin's spark, the warm idle at 860
+    # rpm) over steep.bin, the adaptations reset by the flash; a restart
+    # at about 18:02 (key off under a minute), 055 relearnt at 18:06
+    "75": ("idle860-", "idle860b-"),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
