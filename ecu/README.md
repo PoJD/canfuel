@@ -385,7 +385,10 @@ only with the ignition OFF. Decided here:
   session at its second connect and read the whole calibration (13 min,
   every block answered first time). Reported to NefMoto with the writes
   and the held read's two windows: `NefMoto/NefMotoOpenSource#177`
-  (the owner, 14/12).
+  (the owner, 14/12). **Upstream's answer** (14/12 evening): the code is
+  being rewritten from scratch, since it does not work well across
+  other M5 ECUs; the owner agreed to test a release candidate on this
+  car when one is ready. Until then the local copy stays as above.
 
 ### At the car — in this order
 
