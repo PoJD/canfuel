@@ -32,6 +32,37 @@ series' were (`ecu/README.md`, *At the car*): the black cable writing,
 a read-back with the blue one, the fault memory and 032 055 before and
 after.
 
+## After those days — `ecu7`, the steep spark, then `ecu8`, the idle speed
+
+**At the desk first**, any session, nothing at the car:
+1. `ecu/m59img.py` gains a builder for a shaped image and its `verify`,
+   `ecu/flash_m59.py write` its flags (Part 2, *`ecu7` and `ecu8`*,
+   *the images cell by cell* and *what the builder must refuse*).
+2. `steep.bin` built from the original, `verify` OK, its SHA-256 noted;
+   into the private artifact *Beetle AQY Stage Z flash*.
+3. `tools/` and the converter checked for an idle at 860 rpm (Part 2,
+   *before `ecu8`*); then `idle860.bin` built on the spark image that
+   stays after `ecu7`.
+
+**`ecu7` at the car** — engine cold, on the charger, as the series' writes:
+1. 032 and 055 for 20 s and the fault memory. VCDS closed.
+2. **The black cable**: `steep.bin` written. Ignition OFF, a minute.
+   **The blue cable**: read back, equal.
+3. The blue cable out. Started; the fault memory.
+4. **A captured drive by the protocol**, VCDS 014 001 003 **from before
+   the start**.
+5. At the end of the 25 minutes' warm stop: **the A/C on for two
+   minutes, then off for one**, nothing else touched.
+6. 032 and 055 for 20 s and the fault memory.
+7. Into the chat: **the idle in the seat** at the stop — jerking or
+   not, against `stagez-10.bin`'s.
+
+**`ecu8`** — only after `ecu7` is read, the same seven steps with
+`idle860.bin`.
+
+**The way back** at any time: `stagez-10.bin` or the original, written
+the same way.
+
 ## Later, no date — `first3`
 
 A captured drive with nothing changed, VCDS 014 003 020, a few
@@ -282,6 +313,99 @@ runs on*): a longer crank from the image is not shown. The series'
 three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
+
+## `ecu7` and `ecu8` — why, and how they are read
+
+**Asked by the owner** (14/12, after the cloud's review of the series:
+"prepare S and N, the groundwork into the plan"; he builds them in a
+later session). The case is `open.md` S1, *`70` read as what it was*;
+the tables and how their axes are
+stored, `ecu/README.md`, *The tables*. **Nothing is built yet.**
+
+**What the steepness is.** `0x0B850` gives the idle's base spark by
+engine speed. In the original its rows from 760 to 1,280 rpm hold the
+same 39 (4.25° BTDC): the table is flat about the idle, and all the
+spark's answering of engine speed is the governor's own, on top (003:
+about 4.5° at 760 rpm, 1.5–2.3° at 800, 15° at 720 — the original, a
+warm stop). `ecu7` tilts the table itself: more spark under the target,
+less over it. When the engine slows, the very next firing gets more
+spark and more torque; when it runs ahead, less. Nothing else is
+changed — not the level at the idle, so not the air or the fuel.
+**Why it should help** (*measured*, one stop): `70`'s image did the
+upper half of this by accident (flat to 760, 6° less from 960) and read
+the lowest slow swing of 54 captures on the original's air and fuel.
+**What it costs** (*measured*, the same stop): the strokes a little
+rougher on all four (the common part 3.16 rpm rms against 2.70–3.01) —
+a spark that answers each stroke harder makes the next cycle
+over-correct.
+
+**The images cell by cell** (decision; values are the image's bytes,
+0.75° a step, 39 = 4.25° BTDC):
+
+| image | address | original | new |
+|---|---|---|---|
+| `steep.bin` | `0x0B85F`–`0x0B862` (`0x0B850`'s 600-rpm row) | 40 40 40 40 | **48** ×4 (11°) |
+| | `0x0B863`–`0x0B866` (760 rpm) | 39 ×4 | 39 ×4, unchanged |
+| | `0x0B867`–`0x0B86A` (960 rpm) | 39 ×4 | **27** ×4 (−4.75°) |
+| | `0x0B86B`–`0x0B86E` (1,280 rpm) | 39 ×4 | **27** ×4 |
+| | `0x0B850`'s rows from 1,800 rpm; all of `0x0B87B` | | the original's |
+| `idle860.bin` | `0x0A289`–`0x0A28C`, `0x0A293`–, `0x0A29D`–, `0x0A2A7`– (the four curves' data: −30 / 0 / 20 / 85 °C) | 117 95 82 78 | 117 95 **86 86** in each of the four |
+| | the spark tables | | those of the image that stays after `ecu7` |
+
+- `steep.bin`: 0.045° a rpm added from 760 to 960 rpm, 0.042 from 760
+  down to 600 (`70`: 0.03 above, none below); at the idle's 780 rpm the
+  table gives 37.8, 3.35° — the original's level within a degree. The
+  sum: +32 − 48 − 48 = −64, balanced in `0x0BD00`–`0x0BE00` as `stagez`
+  balances a lowering (65,536 − 64 taken out of the block).
+- `idle860.bin`: +48 over the four curves (16 cells: eight +4, eight
+  +8), balanced as `stagez --advance` balances a raising (48 off the
+  block's first byte) if the spark part is the original's; on a spark
+  image the two add up, in one pass over the block.
+- **`0x0B87B` is the original's in `steep.bin` on purpose**: the warm
+  idle runs on `0x0B850` (`70`), so the image must reach it; and
+  wherever 003 then reads the original's spark where `stagez-10.bin`
+  read 7.5° less, `0x0B87B` runs — the minutes after the start, the
+  A/C's two minutes.
+
+**What the builder must refuse** (as `verify` does for Stage Z): any
+source but the original (SHA-256); a byte changed outside the cells
+above and the balance block; the whole-image and `0x0000`–`0xBFFF`
+sums, the `0xBF00` word or the ident changed; an image NefMoto's
+preparation would alter; a file not equal to a fresh build with the
+same flags. `flash_m59.py write` sends nothing `verify` has not passed,
+and its tests run on the synthetic image (`ecu/test_m59img.py`).
+
+**Before `ecu8`**: the tools read a warm standing idle in windows made
+for 780 rpm — `tools/idledips.py`'s bands (700–900 rpm the lowest),
+`changecheck.py`'s warm idle, and in the converter the torque rule's
+idle constants and `IdleHealth`'s scale (`src/config.h`). At 860 rpm
+each is checked, and the grade, the slow swing and the common part in
+rpm rms are **not** set against 780-rpm stops without that check
+(*reasoned*: the same unevenness is fewer rpm at a higher speed).
+
+**Predicted** (*reasoned*, 14/12, before either is built; read on the
+shift against the original's December stops `58`–`66` and beside
+`stagez-10.bin`'s `73`):
+- **`ecu7`**: `--expect hunt_rpm- spark_gain- common+ advance= air=
+  fuel_lh= throttle= floor_d3=@H1 --record "ecu7 steep spark"`. In
+  figures: 003's advance at the stop about 3° (the original 3.3, `70`
+  2.8), the air 3.07 g/s and the fuel 1.10 l/h (`73`: 3.57 and 1.31),
+  the slow swing 3.0 rpm rms or under (the original 3.3–4.1), the
+  spark's gain −0.28° a rpm or beyond (−0.21), the common part 3.1–3.3
+  (2.70–3.01), the mean speed 2–3 rpm up. 3's floor, its swells and
+  014 are not predicted to move (the series: flat over 14°). **Against
+  it**: the slow swing at the original's with the gain up — then `70`
+  was chance; **a swing growing at one steady beat** — the gain past
+  what the governor bears: back to `stagez-10.bin`.
+- **`ecu8`**: `--expect rpm+ air+ fuel_lh+ advance= --record "ecu8
+  idle 860"`: 860 rpm at the warm stop, the air and the fuel by the
+  hour about a tenth up. **What it does to cylinder 3 is not
+  predicted** — no warm unloaded standing idle above 800 rpm has been
+  read; its floor, swells and 014 are watched, and the seat is the
+  owner's.
+- **Which reading decides**: the owner's seat at the stop (step 7),
+  with the slow swing beside it — the series' two felt readings (`73`
+  calmer, `72` more unrest) went with the slow swing, not the grade.
 
 ## `calm1` — why, and how it is read
 

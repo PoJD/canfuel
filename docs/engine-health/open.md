@@ -403,7 +403,13 @@ earlier calms the fine steps the display grades; **a few days' drives
 on the MFD on it**, as the weather allows (DrvHealth, DrvMisf, DrvWeak
 per drive, `displaylog.py compare --at 2026-12-14` against the
 original's). `ecu4` (4 earlier) not run — the curve read without it;
-the owner sees after those days.
+the owner sees after those days. **After them, `ecu7` and `ecu8`**
+(*the owner*, 14/12: the groundwork into the plan, built in a later
+session): `ecu7`, the idle's spark table tilted about the idle speed
+at the original's level — the steep spark `70` ran half of by
+accident — then `ecu8`, the warm idle at 860 rpm; a desk step first
+(the builder, the images), each then one captured drive by the
+protocol.
 `first3` (014 003 020, a captured drive) later, no date — 020 in the
 low state still not logged; **`calm1`** (11/12, *the owner*), later,
 no date — a gentle drive under 3,000 rpm with no pulls and a 25-minute
@@ -1107,8 +1113,8 @@ the air 3.07 g/s and the fuel 1.11 l/h, the original's.
   smaller slow swing as "no jerking in the seat" and on `72` the larger
   one as unrest, with the finest strokes of the night. If the seat
   follows the slow swing, the steeper spark is the lever for it and the
-  level is not; the images that would tell are in `roi-plan.md`,
-  *Stage Z* (a proposal).
+  level is not; the image that would tell is `plan.md`'s `ecu7`
+  (*the owner*, 14/12: prepared, not yet built).
 - **The crank**: not lengthened by the image, by what is recorded
   (`ecu/README.md`, *Which rows the idle runs on*, *The start*):
   `crank_ms` 1,120 on `67` and 1,440 on `69` lie inside the original's
