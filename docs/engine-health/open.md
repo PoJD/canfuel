@@ -1110,7 +1110,12 @@ the air 3.07 g/s and the fuel 1.11 l/h, the original's.
   it is the burn the series cannot say. The swell does not make it
   (`63`, 62 % in swells: 2.96; `60`: 2.70).
 - **What the owner felt on `70`** (*owner*, 14/12, from memory, not
-  noted on the night): "relatively OK". On `73` he felt the
+  noted on the night): "relatively OK"; asked again the same day,
+  **certainly not rough and certainly not as bad as the +8 image
+  (`72`)**, but not to be set against −8 or −10 from memory — his
+  attention was on the advance that did not read as expected, the
+  image seeming pointless then. Asked what the slow swing is, he
+  recognises it as what he feels in the seat. On `73` he felt the
   smaller slow swing as "no jerking in the seat" and on `72` the larger
   one as unrest, with the finest strokes of the night — **confirmed
   14/12: on the +8 image he "certainly felt a rough idle, though
