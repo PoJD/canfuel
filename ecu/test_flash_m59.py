@@ -102,6 +102,22 @@ class Flash(unittest.TestCase):
         self.assertIn("-f", call)
         self.assertEqual(call[-1], self.z4f)
 
+    def test_write_sends_a_shaped_image_only_with_its_recipe(self):
+        steep, _ = m59img.shaped(self.orig, "steep")
+        f = self.path("steep.bin", steep)
+        out = os.path.join(self.d, "o")
+        with self.assertRaises(SystemExit):
+            self.flash("write", f, "--orig", self.origf, "--out", out,
+                       "--yes")
+        with self.assertRaises(SystemExit):
+            self.flash("write", f, "--orig", self.origf, "--out", out,
+                       "--recipe", "idle860-steep", "--yes")
+        self.assertEqual(self.called(), [])
+        self.assertEqual(self.flash("write", f, "--orig", self.origf,
+                                    "--out", out, "--recipe", "steep",
+                                    "--yes"), 0)
+        self.assertEqual(self.called()[0].split()[-1], f)
+
     def test_write_reports_a_failure(self):
         os.environ["FAKE_MODE"] = "fail"
         out = os.path.join(self.d, "o")

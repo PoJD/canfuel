@@ -12,6 +12,7 @@ tool's own words are only reported.
     python flash_m59.py read  --orig ORIG.bin --out DIR [--expect IMAGE.bin]
     python flash_m59.py probe --out DIR
     python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR [--steps N] [--advance] [--idle-only]
+    python flash_m59.py write IMAGE.bin --orig ORIG.bin --out DIR --recipe NAME
 
 "Switch ON/OFF": the bridge's switch, or with the owner's two cables
 (ecu/README.md, *The bridge*) the bridged cable in the socket / the plain one.
@@ -134,6 +135,9 @@ def main(argv=None):
                    help="the image raises the cells by --steps")
     s.add_argument("--idle-only", action="store_true",
                    help="the image leaves the rows under 800 rpm alone")
+    s.add_argument("--recipe", choices=sorted(m59img.RECIPES),
+                   help="a shaped image (m59img.py shaped); --steps and the "
+                        "rest are then ignored")
     s.add_argument("--usb", help="ecuflash --usb index")
     s.add_argument("--slow", action="store_true", help=SLOW_HELP)
     s.add_argument("--yes", action="store_true",
@@ -193,6 +197,12 @@ def main(argv=None):
             what = "the ORIGINAL image"
             if m59img.nefmoto_prepare(img) != img:
                 sys.exit("REFUSED: NefMoto would change the original")
+        elif a.recipe:
+            bad = m59img.verify(orig, img, 0, recipe=a.recipe)
+            if bad:
+                sys.exit(f"REFUSED, not the shaped image {a.recipe!r}: "
+                         + "; ".join(bad))
+            what = f"the shaped image {a.recipe!r}"
         else:
             way = "raised" if a.advance else "lowered"
             bad = m59img.verify(orig, img, -a.steps if a.advance else a.steps,

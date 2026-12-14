@@ -13,6 +13,8 @@ ecu/README.md for what everything means and why.
                                           against a whole image
     python m59img.py stagez ORIG OUT [--steps N] [--advance] [--idle-only]
     python m59img.py verify ORIG FILE [--steps N] [--advance] [--idle-only]
+    python m59img.py shaped ORIG OUT --recipe NAME   a shaped image (RECIPES)
+    python m59img.py verify ORIG FILE --recipe NAME
     python m59img.py unpack B64 OUT --sha SHA256   an artifact's base64 file
                                           to an image, its SHA-256 checked
 
@@ -64,6 +66,10 @@ IGN_TABLES = (
 #: runs on*). So `--idle-only` changes the spark above the idle, not at it.
 IDLE_ONLY_BELOW_RPM = 800
 IDLE_TARGET = 0x0A283              # the first of four idle-speed curves
+#: The four idle-speed curves (ecu/README.md, *The tables*): axis type 155
+#: (the coolant, -30 / 0 / 20 / 85 degC), data 10 rpm a unit.
+IDLE_CURVES = (0x0A283, 0x0A28D, 0x0A297, 0x0A2A1)
+IDLE_CURVE_ORIG = (117, 95, 82, 78)
 
 # Where the sum is rebalanced: the block the 2018 remap used for the same
 # purpose (0xFF erased flash after the calibration, inside every summed
@@ -256,14 +262,115 @@ def stagez(orig, steps, idle_only=False):
     return bytes(img), changes
 
 
+# --------------------------------------------------------------- shaped
+
+#: The shaped images (docs/engine-health/plan.md Part 2, *`ecu7` and
+#: `ecu8`*: why each cell). A recipe is a base -- None for the original,
+#: or Stage Z's `steps` -- then rows of 0x0B850 set to absolute values
+#: (rpm -> value, all four load columns alike) and, optionally, the four
+#: idle-speed curves set to absolute values. The builder refuses a cell
+#: whose original value is not the one listed in `ORIG_ROWS`.
+ORIG_ROWS = {600: 40, 760: 39, 960: 39, 1280: 39}
+RECIPES = {
+    # ecu7: the idle's spark tilted about 760-780 rpm, its level kept.
+    "steep": dict(base=None,
+                  rows={600: 48, 760: 39, 960: 27, 1280: 27}, idle=None),
+    # ecu8 if steep.bin stays: the same tilt moved 80 rpm up with the
+    # idle (every row of it +5 steps but 1,280's, which steep.bin already
+    # holds at 27), so 860 rpm gets steep.bin's spark at 780.
+    "idle860-steep": dict(base=None,
+                          rows={600: 53, 760: 44, 960: 32, 1280: 27},
+                          idle=(117, 95, 86, 86)),
+    # ecu8 if stagez-10.bin stays: its spark, flat through 860 rpm.
+    "idle860-z10": dict(base=10, rows={}, idle=(117, 95, 86, 86)),
+}
+IDLE_TABLE = 0x0B850
+
+
+def _balance(img, delta):
+    """Write the 0xFF block lower so the 16-bit byte sum is kept; `delta`
+    is what the changed cells added (negative: removed)."""
+    take = delta & 0xFFFF
+    lo, hi = BALANCE
+    if any(b != 0xFF for b in img[lo:hi]):
+        raise ValueError("the balance block is not erased flash")
+    for a in range(lo, hi):
+        if take == 0:
+            break
+        t = min(0xFF, take)
+        img[a] = 0xFF - t
+        take -= t
+    if take:
+        raise ValueError("the balance block cannot hold the difference")
+
+
+def shaped(orig, name):
+    """A shaped image by RECIPES[name]; returns (image, changes).
+
+    Refuses anything but the original. A Stage Z base is built first
+    (with its own balance); the shaped cells then add to the balance in
+    one pass over the block, from the original's erased state.
+    """
+    if name not in RECIPES:
+        raise ValueError(f"no recipe {name!r} (known: {', '.join(RECIPES)})")
+    if hashlib.sha256(orig).hexdigest() != ORIGINAL_SHA256:
+        raise ValueError("not the original image (SHA-256 differs)")
+    rec = RECIPES[name]
+    if rec["base"]:
+        img = bytearray(stagez(orig, rec["base"])[0])
+        lo, hi = BALANCE
+        img[lo:hi] = orig[lo:hi]        # rebalanced below, all in one
+    else:
+        img = bytearray(orig)
+    r, c, start, rows = table(img, IDLE_TABLE)
+    rpm = [p * RPM_PER_UNIT for p in r[2]]
+    for want, value in rec["rows"].items():
+        if want not in rpm:
+            raise ValueError(f"0x{IDLE_TABLE:05X} has no {want}-rpm row")
+        i = rpm.index(want)
+        for j in range(c[1]):
+            a = start + i * c[1] + j
+            if orig[a] != ORIG_ROWS[want]:
+                raise ValueError(f"0x{a:05X} holds {orig[a]}, not the "
+                                 f"original's {ORIG_ROWS[want]}")
+            img[a] = value
+    if rec["idle"]:
+        for o in IDLE_CURVES:
+            ax = axis(img, o)
+            if not ax or ax[0] != 155 or ax[1] != 4:
+                raise ValueError(f"no idle-speed curve at 0x{o:05X}")
+            d = ax[3]
+            if tuple(orig[d:d + 4]) != IDLE_CURVE_ORIG:
+                raise ValueError(f"0x{d:05X}: not the original idle curve")
+            img[d:d + 4] = bytes(rec["idle"])
+    changes = [(a, orig[a], img[a]) for a in range(len(img))
+               if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
+    _balance(img, sum(new - old for _, old, new in changes))
+    return bytes(img), changes
+
+
+def shaped_cells(name):
+    """Every address a recipe may change, the balance block included."""
+    allowed = set(range(*BALANCE))
+    rec = RECIPES[name]
+    if rec["base"] or rec["rows"]:
+        for ax, data, nr, nc, top in IGN_TABLES:
+            allowed.update(range(data, data + nr * nc))
+    if rec["idle"]:
+        for o in IDLE_CURVES:
+            allowed.update(range(o + 6, o + 10))
+    return allowed
+
+
 # --------------------------------------------------------------- checks
 
 def ident(img):
     return bytes(img[IDENT[0]:IDENT[1]]).decode("latin-1")
 
 
-def verify(orig, img, steps, idle_only=False):
-    """Every check a Stage Z image must pass. Returns a list of failures."""
+def verify(orig, img, steps, idle_only=False, recipe=None):
+    """Every check a Stage Z image -- or, with `recipe`, a shaped image --
+    must pass. Returns a list of failures."""
     bad = []
     if len(img) != SIZE:
         bad.append(f"size {len(img)}, not {SIZE}")
@@ -285,20 +392,25 @@ def verify(orig, img, steps, idle_only=False):
         bad.append("a NefMoto calibration marker is set")
     if nefmoto_prepare(img) != img:
         bad.append("NefMoto's write would change the image")
-    ref, _ = stagez(orig, steps, idle_only)
+    if recipe:
+        ref, _ = shaped(orig, recipe)
+        what = f"the shaped image {recipe!r}"
+        allowed = shaped_cells(recipe)
+    else:
+        ref, _ = stagez(orig, steps, idle_only)
+        what = (f"Stage Z at {steps} steps (negative: raised)"
+                + (", idle rows only" if idle_only else ""))
+        allowed = set()
+        for ax, data, nr, nc, top in IGN_TABLES:
+            allowed.update(range(data, data + nr * nc))
+        allowed.update(range(*BALANCE))
     if img != ref:
         diff = [a for a in range(SIZE) if img[a] != ref[a]]
-        bad.append(f"{len(diff)} bytes differ from Stage Z at {steps} steps"
-                   f" (negative: raised)"
-                   + (", idle rows only" if idle_only else ""))
-    allowed = set()
-    for ax, data, nr, nc, top in IGN_TABLES:
-        allowed.update(range(data, data + nr * nc))
-    allowed.update(range(*BALANCE))
+        bad.append(f"{len(diff)} bytes differ from {what}")
     stray = [a for a in range(SIZE) if img[a] != orig[a] and a not in allowed]
     if stray:
-        bad.append(f"{len(stray)} bytes changed outside the two tables and "
-                   f"the balance block, first 0x{stray[0]:05X}")
+        bad.append(f"{len(stray)} bytes changed outside the cells it may "
+                   f"change, first 0x{stray[0]:05X}")
     return bad
 
 
@@ -336,6 +448,8 @@ def main(argv=None):
     s = sub.add_parser("calcheck"); s.add_argument("cal"); s.add_argument("full")
     s = sub.add_parser("unpack"); s.add_argument("b64"); s.add_argument("out")
     s.add_argument("--sha", required=True, help="the SHA-256 the artifact lists")
+    s = sub.add_parser("shaped"); s.add_argument("orig"); s.add_argument("out")
+    s.add_argument("--recipe", required=True, choices=sorted(RECIPES))
     for name in ("stagez", "verify"):
         s = sub.add_parser(name)
         s.add_argument("orig")
@@ -347,6 +461,10 @@ def main(argv=None):
                        help="leave the rows under 800 rpm alone -- the warm "
                             "idle's own (read 13/12): the idle's spark "
                             "stays the original's")
+        if name == "verify":
+            s.add_argument("--recipe", choices=sorted(RECIPES),
+                           help="a shaped image; --steps and the rest "
+                                "are then ignored")
     a = ap.parse_args(argv)
 
     if a.cmd == "unpack":
@@ -450,10 +568,30 @@ def main(argv=None):
             print_table(img, o, show_deg=True)
         print(f"sha256 {hashlib.sha256(img).hexdigest()}")
         return 0
+    if a.cmd == "shaped":
+        orig = load(a.orig)
+        img, changes = shaped(orig, a.recipe)
+        bad = verify(orig, img, 0, recipe=a.recipe)
+        if bad:
+            print("REFUSED:", "; ".join(bad))
+            return 1
+        with open(a.out, "wb") as f:
+            f.write(img)
+        print(f"{a.recipe}: {len(changes)} cells changed")
+        for addr, old, new in changes:
+            print(f"  0x{addr:05X}: {old:3d} -> {new:3d}")
+        for o, *_ in IGN_TABLES:
+            print_table(img, o, show_deg=True)
+        for o in IDLE_CURVES:
+            d = axis(img, o)[3]
+            print(f"0x{o:05X} idle rpm at -30/0/20/85 degC: "
+                  + " ".join(str(v * 10) for v in img[d:d + 4]))
+        print(f"sha256 {hashlib.sha256(img).hexdigest()}")
+        return 0
     if a.cmd == "verify":
         orig, img = load(a.orig), load(a.file)
         bad = verify(orig, img, -a.steps if a.advance else a.steps,
-                     a.idle_only)
+                     a.idle_only, a.recipe)
         print("OK" if not bad else "FAILED: " + "; ".join(bad))
         return 0 if not bad else 1
     return 2

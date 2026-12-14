@@ -42,6 +42,10 @@ def synthetic():
                                   21, 35, 34, 33])
     img[0x0B87B:0x0B87B + len(t2)] = t2
     img[0x0B88A:0x0B88A + 28] = bytes(d2)
+    # the four idle-speed curves: coolant axis -30/0/20/85 degC, 1170..780
+    curve = bytes([155, 4, 40, 27, 86, 79, 117, 95, 82, 78])
+    for o in m59img.IDLE_CURVES:
+        img[o:o + 10] = curve
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
     img[m59img.IDENT[0]:m59img.IDENT[0] + len(ident)] = ident
@@ -182,6 +186,93 @@ class StageZ(unittest.TestCase):
             with mock.patch("sys.stdout"):
                 self.assertEqual(m59img.main(["stagez", src, out]), 0)
                 self.assertEqual(m59img.main(["verify", src, out]), 0)
+
+
+class Shaped(unittest.TestCase):
+    """The shaped images of plan.md, *`ecu7` and `ecu8`*."""
+
+    def setUp(self):
+        self.orig = synthetic()
+        p = mock.patch.object(m59img, "ORIGINAL_SHA256",
+                              hashlib.sha256(self.orig).hexdigest())
+        p.start()
+        self.addCleanup(p.stop)
+
+    def sums_kept(self, img):
+        self.assertEqual(m59img.byte_sum(img) & 0xFFFF,
+                         m59img.byte_sum(self.orig) & 0xFFFF)
+        self.assertEqual(m59img.m59_sum(img), m59img.stored_sum(self.orig))
+        self.assertEqual(m59img.nefmoto_prepare(img), img)
+
+    def rows(self, img):
+        return m59img.table(img, 0x0B850)[3]
+
+    def test_steep_tilts_0x0B850_alone(self):
+        img, changes = m59img.shaped(self.orig, "steep")
+        rows = self.rows(img)
+        self.assertEqual([r[0] for r in rows[:4]], [48, 39, 27, 27])
+        self.assertEqual(rows[4:], self.rows(self.orig)[4:])
+        self.assertEqual(m59img.table(img, 0x0B87B)[3],
+                         m59img.table(self.orig, 0x0B87B)[3])
+        self.assertEqual(len(changes), 12)
+        self.sums_kept(img)
+        self.assertEqual(m59img.verify(self.orig, img, 0, recipe="steep"),
+                         [])
+
+    def test_idle860_moves_the_curve_and_the_tilt(self):
+        img, _ = m59img.shaped(self.orig, "idle860-steep")
+        self.assertEqual([r[0] for r in self.rows(img)[:4]], [53, 44, 32, 27])
+        for o in m59img.IDLE_CURVES:
+            self.assertEqual(list(img[o + 6:o + 10]), [117, 95, 86, 86])
+        self.sums_kept(img)
+        # steep.bin's spark at 780 rpm is idle860-steep's at 860 (+-0.5)
+        st, _ = m59img.shaped(self.orig, "steep")
+        def at(rows, rpm):
+            return rows[1][0] + (rows[2][0] - rows[1][0]) * (rpm - 760) / 200
+        self.assertAlmostEqual(at(self.rows(st), 780),
+                               at(self.rows(img), 860), delta=0.5)
+
+    def test_idle860_on_stage_z_10(self):
+        img, changes = m59img.shaped(self.orig, "idle860-z10")
+        z10, _ = m59img.stagez(self.orig, 10)
+        for ax, data, nr, nc, top in m59img.IGN_TABLES:
+            self.assertEqual(img[data:data + nr * nc],
+                             z10[data:data + nr * nc])
+        self.assertEqual(len(changes), 48)
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe="idle860-z10"), [])
+
+    def test_verify_tells_the_recipes_apart(self):
+        img, _ = m59img.shaped(self.orig, "steep")
+        self.assertTrue(m59img.verify(self.orig, img, 0,
+                                      recipe="idle860-steep"))
+        self.assertTrue(m59img.verify(self.orig, img, 4))
+        bad = bytearray(img)
+        bad[m59img.IDLE_CURVES[0] + 9] += 1
+        self.assertTrue(m59img.verify(self.orig, bytes(bad), 0,
+                                      recipe="steep"))
+
+    def test_refuses_another_source(self):
+        other = bytearray(self.orig)
+        other[0x100] ^= 1
+        with self.assertRaises(ValueError):
+            m59img.shaped(bytes(other), "steep")
+        with self.assertRaises(ValueError):
+            m59img.shaped(self.orig, "nothing")
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "orig.bin")
+            out = os.path.join(d, "s.bin")
+            with open(src, "wb") as f:
+                f.write(self.orig)
+            with mock.patch("sys.stdout"):
+                self.assertEqual(m59img.main(
+                    ["shaped", src, out, "--recipe", "steep"]), 0)
+                self.assertEqual(m59img.main(
+                    ["verify", src, out, "--recipe", "steep"]), 0)
+                self.assertEqual(m59img.main(["verify", src, out]), 1)
 
 
 class Sums(unittest.TestCase):

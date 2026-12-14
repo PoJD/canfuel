@@ -16,7 +16,7 @@ SHA-256; every image is checked against it before use.
 
 | file | what |
 | --- | --- |
-| `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and verifies it |
+| `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and the shaped images and verifies them |
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `write`, each guarded and logged |
 | `test_m59img.py`, `test_flash_m59.py` | the tests, on a synthetic image and a fake `ecuflash` (CI runs them) |
 
@@ -194,6 +194,32 @@ where the main map's runs to 180), and at a full-throttle pull 003 read
 are where it would show. **What it touches besides the idle** is the
 mirror of Stage Z's: a closed throttle up to 1,800 rpm a little earlier
 spark.
+
+## Shaped images — `m59img.py shaped`
+
+**Asked by the owner** (14/12): `ecu7` and `ecu8`
+(`docs/engine-health/plan.md`, Part 2, *`ecu7` and `ecu8`*, which has
+every cell and why). Stage Z moves every cell by the same steps; a
+shaped image sets **rows of `0x0B850` to given values** and, if asked,
+**the four idle-speed curves** (`0x0A283`, `0x0A28D`, `0x0A297`,
+`0x0A2A1`, data six bytes on), on the original or on a Stage Z base.
+The recipes live in `m59img.RECIPES` — `steep`, `idle860-steep`,
+`idle860-z10` — and nothing else is built:
+
+```
+python m59img.py shaped original.bin steep.bin --recipe steep
+python m59img.py verify original.bin steep.bin --recipe steep
+python flash_m59.py write steep.bin --orig original.bin --out DIR --recipe steep
+```
+
+`shaped` refuses a source that is not the original and a cell whose
+original value is not the one the recipe expects; the balance is one
+pass over `0x0BD00`–`0x0BE00` for the whole change, a Stage Z base
+included. `verify --recipe` runs every check `verify` runs for Stage Z,
+with the recipe's cells as the only ones allowed to differ and a fresh
+build of the same recipe as the reference. Built 14/12; the images
+and their SHA-256 are in the private artifact *Beetle AQY Stage Z
+flash*.
 
 ## Which rows the idle runs on — read 13/12, settled 14/12
 
@@ -398,7 +424,8 @@ battery charged, lights, blower, seat heaters and radio off.
    proves the whole path on a file known to run the car.
 6. **Write Stage Z** the same way (`write stagez-4.bin ... --steps 4`;
    the series' images with their flags, e.g. `write advance-4-idle.bin
-   ... --steps 4 --advance --idle-only`),
+   ... --steps 4 --advance --idle-only`; a shaped image with its
+   recipe, `write steep.bin ... --recipe steep`),
    then `read --expect` the same file: equal. **Switch OFF before the
    engine is started.** Start; idle; VCDS fault memory.
 7. **The drive** by `plan.md`'s protocol (*The protocol after every
