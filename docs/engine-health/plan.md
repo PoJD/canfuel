@@ -703,7 +703,12 @@ brings 3's floor towards zero (H13); a valve of 3 that now closes
 cleanly ends or thins the swells (H1), and the grade falls with them.
 **Nothing moving** reads against the deposit forms the cleaner
 reaches — a burnt seat, a stem, a tappet are left, and the review's
-Stage 2 (the camshaft out) is next by return. **With 1 and 2 soaked as
+Stage 2 (the camshaft out) is next by return. **H1's first form is
+now a valve late onto its seat, a stem dragging in its guide**
+(*agreed with the owner*, 14/12 night; `open.md` B1): the port soak
+wets the inlet valve's stem where it enters the guide and does not
+reach an exhaust valve's, so nothing moving would not read against
+H1 — Stage 2 is what cleans a stem and feels its guide. **With 1 and 2 soaked as
 well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 055 and the full-throttle air are watched, predicted by nothing.
 

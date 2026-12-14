@@ -172,8 +172,9 @@ In order:
    rings), bubbles in the expansion tank (the gasket). **At the lowest
    pressure the tester holds first** (*reasoned*, 14/12 night;
    `open.md` S1, *The spark series, cylinder by cylinder*): what the
-   spark series left of 3's floor fits a valve late onto its seat,
-   which several bar press shut and would read tight.
+   spark series left of 3's floor fits a valve late onto its seat
+   (H1's first form since, *agreed with the owner*), which several bar
+   press shut and would read tight.
 4. **The borescope in 3 with each valve open** — the crank turned by
    hand until the inlet, then the exhaust valve stands off its seat:
    the seat's face and the valve's, which no frame of 19–20/10 shows
