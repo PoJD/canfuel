@@ -359,6 +359,12 @@ python tools/checkdocs.py --check                         # prose vs config.h
 python tools/cycles.py --check                            # needs a build
 ```
 
+- **In a cloud container, never run the Python suite in one process**:
+  `unittest discover` over `tools/` loads every fixture and is killed
+  for memory (exit 137, *the maintainer*, 14/12: it has happened
+  several times). Run it file by file, in the background:
+  `cd tools && for t in test_*.py; do echo "$t: $(python3 -m unittest
+  ${t%.py} 2>&1 | tail -1)"; done`.
 - **Fixtures are real logs; never edit them.** Only the `_z1` logs have
   trustworthy time; `06`/`07` carry host time wrong by about ×2;
   `02_idle_60s` holds its recording twice and is corrected at read time.
