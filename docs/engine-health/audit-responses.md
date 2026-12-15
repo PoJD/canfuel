@@ -266,6 +266,7 @@ analysis is kept** as `tools/swingscan.py` (`shape`, `dose`, `phase`;
 the bins, the alignment, the state and load splits and the scenario's
 arithmetic in its docstring), its pure parts tested; run on the real
 data `shape` on the three 001-alone logs and `phase 79 80` give the
-published figures exactly (`dose` on `29`–`56` re-run beside it). The owner's order (138 +4
+published figures exactly, and so does `dose` on `29`–`56` (every bin
+and count; the scenario 272, 34.6 %, 14.0 %). The owner's order (138 +4
 first, any loop change alone against the image that stays) is unchanged.
 
