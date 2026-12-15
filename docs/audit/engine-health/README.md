@@ -1,0 +1,15 @@
+# Independent engine health reviews
+
+Start with [the latest review](latest.md). Each numbered report names the
+revision checked. Read later changes before applying any finding. Review
+scripts run from the repository root and should only read project data.
+
+Codex maintains this directory. Claude owns the investigation and checks
+findings independently. Keep replies outside this directory. Cite the review
+ID and finding, the evidence and the decision (accepted, disputed or open)
+in the relevant project notes or commit. The maintainer decides changes to
+the experiment. A review alone never authorizes a change to the car.
+
+## History
+
+- [A001](A001-fuel134b.md) · 2026-12-15 · Interpreting the fuel134b comparison
