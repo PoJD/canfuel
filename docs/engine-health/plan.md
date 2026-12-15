@@ -516,13 +516,6 @@ the owner's rich-2 question. The review would raise the targeted clean
 of 3 and 4, a leak-down test before it while the intake is off, and
 both read on the original image.
 
-**To do in the cloud** (*the owner*, 15/12 night): merge the lists A
-(all cylinders' unrest) and B (3's weakness) in `open.md` again, as
-one symptom read cylinder by cylinder, and re-rank the hypotheses on
-it with the owner. **Proposed 15/12** (`open.md`, *The idle's
-candidates, ranked*, *Proposed 15/12*): H13, H4, H1, H0, H20, then
-list A's in their order — waiting for his word.
-
 **Also in the cloud** (*the owner*, 15/12 morning, after `78`): read
 the full-throttle pulls of `76`, `77` and `78` against the captures
 before (`drivescan.py --pulls`, `changecheck.py`'s pull figures: the

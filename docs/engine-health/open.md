@@ -263,19 +263,17 @@ the series cylinder by cylinder: the order unchanged, H1's first form
 now the valve late onto its seat**, *agreed with the owner*; **14/12
 night, after an independent review: H4 from last to second, as the
 injector's drive at 3**, *the owner's decision*; **15/12, after the
-fuel factor series: a single list read cylinder by cylinder proposed —
-H13, H4, H1, H0, H20, then list A's — not agreed yet**, *The idle's
-candidates, ranked*): **B, cylinder
-3** — H1 a valve of 3 that does not close cleanly (first a stem
-dragging in its guide — a valve late onto its seat, losing charge in
-the compression; a seat; last a tappet), H4 the injector's drive at 3
-(the loom, the ECU's output, the mixture at the nozzle: what the
-injector swap did not move), H13 deposits, H20 coolant into 3. **A, the common
-part** — H0 normal for this engine,
-H13 deposits on all four in their own measure, H8 the throttle and
-idle control, H7 the rail's pressure, H2 a leak ahead of the
-converter, H18 the stem seals, H22 the ECU's supply below the
-injectors', H23 the air mass meter's connector or signal.
+fuel factor series: lists B and A merged into one, read cylinder by
+cylinder**, *agreed with the owner*; *The idle's candidates, ranked*):
+the symptom is **each cylinder's margin of stable combustion at the
+factory's idle** — 1 H13 deposits, each cylinder in its own measure;
+2 H4 the injector's drive at 3 (the loom, the ECU's output, the
+mixture at the nozzle); 3 H1 a valve of 3 late onto its seat (a stem
+dragging in its guide; a seat; last a tappet); 4 H0 this engine's own
+margin at the factory's idle; 5 H20 coolant into 3; then, all four
+alike, H8 the throttle and idle control, H7 the rail's pressure, H2 a
+leak ahead of the converter, H18 the stem seals, H22 the ECU's supply
+below the injectors', H23 the air mass meter's connector or signal.
 
 **Last done** (`idle-log.md`, 15/12): **the per-cylinder fuel factor,
 three images in a night, each with a captured drive by the protocol**
@@ -6040,8 +6038,9 @@ it got there — every re-read and every move up or down, 14/10–15/11 — is
 in git (`git show 1780e07:docs/engine-health/open.md`, this section; the
 re-reads before 12/11, `git show 296a5d7:docs/engine-health/open.md`).
 
-**Two lists since 12/11** (*the owner's decision*, the lists proposed by
-Claude): the idle is two things on top of each other, measured apart
+**One list since 15/12** (*agreed with the owner*, below, *One list*);
+**two lists 12/11–15/12** (*the owner's decision*, the lists proposed by
+Claude), kept below as the evidence by hypothesis: the idle is two things on top of each other, measured apart
 (*Where it stands*). **Cylinder 3's part** — its steady deficit, its
 swells and 014's misfires — is about a third of `IdleHealth`; **the
 crank wheel's own alternation** is about an eighth more, not
@@ -6156,10 +6155,9 @@ H1 stays first; its "about 72 %" in `roi-plan.md` has no calibrated
 basis (the review), and is read as an order, not odds.
 
 **Re-read 15/12, the fuel factor series** (`76`–`78`; S1, *The fuel
-factor series, read by pair*) — **the agreed order below is unchanged
-until the owner decides; a merged list is proposed** (*the owner's
-request*, 15/12 night: lists A and B as one symptom read cylinder by
-cylinder). What the series says: **3 is fuel-limited at the factory's
+factor series, read by pair*) — **lists B and A merged into one** (*the owner's
+request*, 15/12 night: one symptom read cylinder by cylinder;
+proposed by the cloud, *agreed with the owner* 15/12). What the series says: **3 is fuel-limited at the factory's
 idle** — three warm stops with 3 fed (+3.8 to +11 % after the loop)
 and no swell, 3's floor −0.8 to +0.7 % against the original's −6.9,
 pair 2/3 at 1.5–3.5 weak strokes per 1000 against 2.5–15 — which is
@@ -6180,9 +6178,9 @@ recipes moved the unrest between the pairs: `fuel3` from 2/3 to 1/4,
 took 1 down", the naming of 15/12 night, until the series was read by
 pair).
 
-**Proposed 15/12 — one list, read cylinder by cylinder** (*a proposal,
-not agreed*; it replaces B and A when the owner agrees, and the
-owner's page shows it as a proposal until then). The symptom: **each
+**One list, read cylinder by cylinder** (since 15/12, *agreed with the
+owner*; it replaces lists B and A, whose rows stay below as each
+hypothesis's evidence). The symptom: **each
 cylinder's margin of stable combustion at the factory's idle**, spent
 first where the mixture is leanest — 3 most (its floor and swells,
 85 % of 014 on the original), the unfed one of 1/4 next (on the
@@ -6195,9 +6193,11 @@ fuel images), 2 least (never the weak one, through every image).
 | 3 | **H1** a valve of 3 late onto its seat | 3's floor and swells as one moving fault | **its charge-loss form predicted 3 unmoved by fuel; 3 mended** (`76`, one drive); a seat's dilution form still fits a fuel response | the warm leak-down with 3 twice (item 9) |
 | 4 | **H0** the margin is this engine's at the factory's idle | the factory's own end-cylinder factor; 2 the strongest on every image; the common part flat since 24/9 | 014 far above VW's 0–5 on the original | 014 on a healthy AQY |
 | 5 | **H20** coolant into 3 | one cylinder, at idle | nothing in it answers fuel | as before |
-| 6–11 | **H8**, **H7**, **H2**, **H18**, **H22**, **H23** | all four alike, the governor, the rail, a leak, oil at the stems, the supply, the meter | none of them parts the cylinders as the fuel did | as in list A |
+| 6–11 | **H8**, **H7**, **H2**, **H18**, **H22**, **H23** | all four alike, the governor, the rail, a leak, oil at the stems, the supply, the meter | none of them parts the cylinders as the fuel did | as in their rows below |
 
-**B. One cylinder — what makes 3 worse than the rest:**
+**The evidence, hypothesis by hypothesis — list B until 15/12** (one
+cylinder, what makes 3 worse than the rest; its B ranks are history,
+the rank is the one list's above):
 
 | rank | hypothesis | why here | what settles it |
 |---|---|---|---|
@@ -6206,7 +6206,9 @@ fuel images), 2 least (never the weak one, through every image).
 | B3 | **H13** deposits | Fits 3 by every measure: the borescope's most deposit on 3 (3 > 4 > 2 > 1), cold 4 weak beside it in that order; the clean of 9/11 took 3's swell for a day and left its floor, which a flake moved fits better than deposit regrown (SAE 2000-01-2858). Against: no cleaner and not the hydrogen moved 3's swell or the grade's mean (S1, *Before and after each repair*); the deposit reads as a consequence as much as a cause. **Where it came from, perhaps** (16/11): the original cover gasket leaked onto the lower joint at 3 and 4 for at least ten years (*owner*), the order of the deposit (`refuted.md` C28, *Oil soaked into the joint*); **17/11**: the joint renewed and the swell as before, as a deposit laid by that oil would stay (*reasoned*). **17/11, the fourth research**: CARB's 2006 case of one cylinder's intake-valve deposit making it rich and the loop leaning all four — the sign of 032's idle cell, a point or two in size here. Read with H1 **10/12 evening** (S1, *What the level states tell apart*): the level states weigh against the chamber's hard deposit and a stuck ring as 3's floor (both fixed) and for the deposit that moves at a seat, H1's form **14/12, the spark series**: **its slow-burn form for 3 settled against** — 3's floor flat over 14° of spark where a burn 4.5° late would have moved it 0.4 points a degree (S1, *The spark series read*; `refuted.md` C37); the deposit holding a valve off, H1's dilution, stands **14/12 night**: at a late spark the cylinders part as 2 over and 4 under, not in the deposit's order — nothing for the deposit as what sets each cylinder's burn (S1, *The spark series, cylinder by cylinder*) | with H1, item 9's warm leak-down with 3 twice (*Kept for later*, 9); `plan.md` Step 3, repair A — the soak of 3's and 4's chambers and inlet ports (in the spring): 3's floor nearer zero, the swells fewer |
 | B4 | **H20** coolant into 3 | Fits one cylinder at idle, where the cylinder's pressure is lowest, and the fading with load; plug 3 the cleanest of the 10/10 set (*the owner*, 4/11, weak). Against: the level holds (*owner*), no emulsion, no steam-cleaned crown in the photos; nothing in it fills and empties; **17/11**: 3 a little better, not worse, with the warmer coolant of the fan's cycle (weak) **10/12, the review: above H4** — steam is a diluent that leaves the mixture's mean where it is, as 3's deficit does; still weak, nothing in it comes and goes within a minute **10/12 evening**: weaker still — a weep under the coolant's steady warm pressure does not stop for 32 minutes (`58`) | the CO₂ test of the coolant (it can miss a small weep, 17/11); bubbles at the tank in the leak-down (*Kept for later*, 9); the system held at the cap's pressure and the borescope in 3 (a lead, 17/11) |
 
-**A. The common part — what makes every cylinder alike rougher** (the
+**The evidence, hypothesis by hypothesis — list A until 15/12** (the
+common part, what makes every cylinder alike rougher; its A ranks are
+history, the rank is the one list's above; the
 small unevenness on all four, most of `IdleHealth`'s floor and nothing
 014 counts):
 
