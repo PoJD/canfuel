@@ -11,22 +11,31 @@ markdown table, transposed (one row per quantity, so it fits a phone):
   slot's share of the last 0x605 block with the weakest; while driving
   these rows are left out and the table says so;
 - the fuel flow over the last minute from the bus (replay.walk);
+- the air mass meter's state now: the last full-throttle pull's, read as
+  changecheck.py reads each pull, and the last ten pulls' letters, at the
+  end of the idle rows at a standstill and after the driving rows;
 - VCDS's last row: load, air mass, throttle, spark advance, the lambda
   loop and probe, and block 014's total, which flips between its count
   and zero, so the minute's non-zero rows, their maximum and the first
   non-zero reading of the log are given too.
 
 The slots are named as livewatch.py names them; on an image that moves the
-fuel factor between cylinders the names are not settled (CLAUDE.md).
+fuel factor between cylinders the names are not settled (CLAUDE.md), and
+--pairs prints only the sums 1+4 and 2+3. A block whose strongest slot did
+not name the cylinders is printed as pairs whatever the flag says. The
+pairs survive a mistake of 360 degrees in the naming (two slots), not one
+of 180 degrees, which swaps them.
 
     python tools/minutetable.py CAPTURE "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs
 
 Run it under a monitor from the capture's start, never plain livewatch.py.
 """
 import argparse
+import bisect
 import glob
 import os
 import re
+import statistics
 import subprocess
 import sys
 import time
@@ -34,6 +43,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import canlog  # noqa: E402
+import changecheck  # noqa: E402
+import drivescan  # noqa: E402
 import replay  # noqa: E402
 
 LIVEWATCH = os.path.join(HERE, "livewatch.py")
@@ -50,7 +61,9 @@ LABELS = {
         "time": "time", "temps": "coolant / oil", "t014d": "014 total, detection",
         "slot": "slot {k}", "weakest": "weakest",
         "weakest_v": "slot {k}{n}, block {b} {s} s ago", "unnamed": " (not named)",
-        "noblock": "no block yet", "slots": "slots", "fuel": "fuel",
+        "noblock": "no block yet", "slots": "slots",
+        "pairs": "pairs (sum of shares)", "block": "block",
+        "block_v": "{b}, {s} s ago", "fuel": "fuel",
         "fuel_v": "{lh} l/h over the minute (now {now} l/h), mean {v} km/h",
         "per100": ", {c} l/100 km", "load": "load", "maf": "air mass",
         "throttle": "throttle", "spark": "spark advance",
@@ -60,6 +73,9 @@ LABELS = {
         "s014_v": "active in {a}/{n} rows; total non-zero in {z} rows, max {mx}",
         "first014": "014 first non-zero", "first014_v": "{v} at {clock}",
         "never": "not yet", "vcds": "VCDS", "norow": "no row yet",
+        "mafst": "air mass meter", "maf_none": "no full-throttle pull yet",
+        "maf_v": "{state} (last pull b7 {b7}); last {n} of {total} pulls: {seq}",
+        "maf_low": "LOW", "maf_high": "HIGH", "maf_between": "between",
     },
     "cs": {
         "stop": "**stání**", "left": "{m} min (do {t} min zbývá {l} min)",
@@ -72,6 +88,8 @@ LABELS = {
         "weakest_v": "slot {k}{n}, blok {b} před {s} s",
         "unnamed": " (nepojmenovaný)", "noblock": "zatím žádný blok",
         "slots": "sloty", "fuel": "spotřeba",
+        "pairs": "páry (součet podílů)", "block": "blok",
+        "block_v": "{b}, před {s} s",
         "fuel_v": "{lh} l/h za minutu (teď {now} l/h), průměr {v} km/h",
         "per100": ", {c} l/100 km", "load": "zátěž", "maf": "MAF",
         "throttle": "škrticí klapka", "spark": "předstih",
@@ -81,6 +99,9 @@ LABELS = {
         "s014_v": "aktivováno v {a}/{n} řádcích; celkový nenulový v {z} řádcích, max {mx}",
         "first014": "014 poprvé", "first014_v": "{v} v {clock}",
         "never": "zatím ne", "vcds": "VCDS", "norow": "zatím žádný řádek",
+        "mafst": "stav MAF", "maf_none": "zatím žádný tah na plný plyn",
+        "maf_v": "{state} (poslední tah b7 {b7}); posledních {n} z {total} tahů: {seq}",
+        "maf_low": "NÍZKÝ", "maf_high": "VYSOKÝ", "maf_between": "mezi",
     },
 }
 
@@ -103,13 +124,39 @@ def num(lang, x):
     return x.replace(".", ",") if lang == "cs" else x
 
 
-def fuel_line(capture, L, lang):
+def read_frames(capture):
     frames = []
     with open(capture, encoding="ascii", errors="replace") as fh:
         for ln in fh:
             f = canlog.parse_line(ln.strip())
             if f is not None:
                 frames.append(f)
+    return frames
+
+
+def maf_line(frames, L, lang, last=10):
+    """The air mass meter's state now: the last full-throttle pull's, read
+    as changecheck.py reads each pull (`wot_pulls`), and the last `last`
+    pulls' letters (the owner, 15/12/2026: current, not the drive's
+    median)."""
+    rows = drivescan.pulls(drivescan.read(None, frames))
+    by = {}
+    for number, rpm, kph, _, _, byte in rows:
+        gear = 1 + bisect.bisect_right(drivescan.GEAR_EDGES, kph)
+        if gear in (3, 4) and changecheck.WOT_B7_RPM[0] <= rpm < changecheck.WOT_B7_RPM[1]:
+            by.setdefault(number, []).append(
+                byte - changecheck.WOT_B7_SLOPE * (rpm - changecheck.WOT_B7_AT) / 1000.0)
+    pulls = [statistics.median(v) for _, v in sorted(by.items())
+             if len(v) >= changecheck.WOT_B7_PULL_S]
+    if not pulls:
+        return L["maf_none"]
+    seq = "".join(changecheck.PULL_LETTERS[changecheck.maf_state(b)] for b in pulls)
+    return L["maf_v"].format(state=L["maf_" + changecheck.maf_state(pulls[-1])],
+                             b7=f"{pulls[-1]:.0f}", seq=seq[-last:],
+                             n=min(last, len(seq)), total=len(seq))
+
+
+def fuel_line(frames, L, lang):
     pts = [(cp.flow_lh, st.speed_kmh if st.speed_valid else 0.0)
            for _t, st, cp in replay.walk(frames)]
     if len(pts) < 2:
@@ -181,7 +228,7 @@ def read_vcds(csv):
     return values, summary
 
 
-def table(lw, fuel, vcds, s014, L, lang, stop_min):
+def table(lw, fuel, vcds, s014, L, lang, stop_min, pairs=False, maf=None):
     """At a standstill the idle's rows first, then temperatures, engine
     speed and fuel; while driving temperatures, engine speed, speed and
     fuel. The rest (VCDS) after, the time always on top."""
@@ -212,22 +259,31 @@ def table(lw, fuel, vcds, s014, L, lang, stop_min):
                L["done"].format(m=num(lang, st.group(1)), t=f"{stop_min:g}"))
         rows.append((L["stop"], "**%s**" % txt))
         cy = CYL_RE.search(rest)
-        if cy:
+        if cy and (pairs or cy.group(3)):
+            sh = {k: float(v.rstrip("%")) for k, v in (p.split(":") for p in cy.group(1).split())}
+            txt = "  ".join("%s %s" % (k, num(lang, f"{sh[a] + sh[b]:+.1f}").replace("-", "−"))
+                            for k, a, b in (("1+4", "1", "4"), ("2+3", "2", "3")))
+            rows.append((L["pairs"], "%s %%" % txt))
+            rows.append((L["block"], L["block_v"].format(b=cy.group(4), s=cy.group(5))))
+        elif cy:
             shares = "  ".join("%s %s" % (k, num(lang, val).replace("%", "").replace("-", "−"))
                                for k, val in (part.split(":") for part in cy.group(1).split()))
             rows.append((L["slots"], "%s %%" % shares))
             rows.append((L["weakest"], L["weakest_v"].format(
-                k=cy.group(2), n=L["unnamed"] if cy.group(3) else "",
-                b=cy.group(4), s=cy.group(5))))
+                k=cy.group(2), n="", b=cy.group(4), s=cy.group(5))))
         else:
             rows.append((L["slots"], L["noblock"]))
         rows.append((L["ih"], L["ih_v"].format(v=st.group(2), e=st.group(4), s=st.group(3))))
         rows.append((L["misf"], L["misf_v"].format(m=st.group(5), s=st.group(6), a=num(lang, st.group(7)))))
         rows += r014()
+        if maf:
+            rows.append((L["mafst"], maf))
         rows += [temps, speed_rpm, (L["fuel"], fuel)]
     else:
         rows += [temps, speed_rpm, (L["speed"], f"{kmh} km/h"), (L["fuel"], fuel),
                  (L["mode"], L["driving"])]
+        if maf:
+            rows.append((L["mafst"], maf))
     if vcds:
         for key in ("load", "maf", "throttle", "spark"):
             if key in vcds:
@@ -251,6 +307,10 @@ def main(argv=None):
                     help="the warm stop's length the stop row counts down to")
     ap.add_argument("--every", type=float, default=60.0, help="seconds between tables")
     ap.add_argument("--once", action="store_true", help="one table and exit")
+    ap.add_argument("--pairs", action="store_true",
+                    help="only the pair sums 1+4 and 2+3, never single slots: for an "
+                         "image that moves the fuel factor between cylinders, where the "
+                         "strongest slot may not be 2 (unnamed blocks get pairs anyway)")
     a = ap.parse_args(argv)
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -261,14 +321,19 @@ def main(argv=None):
         lw = subprocess.run([sys.executable, LIVEWATCH, a.capture, "--once"],
                             capture_output=True, text=True).stdout.strip()
         try:
-            fuel = fuel_line(a.capture, L, a.lang)
+            frames = read_frames(a.capture)
+            fuel = fuel_line(frames, L, a.lang)
         except Exception as e:  # a half-written line must not end the watch
-            fuel = "? (%s)" % e
+            frames, fuel = None, "? (%s)" % e
+        try:
+            maf = maf_line(frames, L, a.lang) if frames else None
+        except Exception as e:
+            maf = "? (%s)" % e
         try:
             vcds, s014 = read_vcds(a.vcds)
         except Exception:
             vcds, s014 = None, None
-        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min), flush=True)
+        print(table(lw, fuel, vcds, s014, L, a.lang, a.stop_min, a.pairs, maf), flush=True)
         if a.once:
             return 0
         time.sleep(a.every)

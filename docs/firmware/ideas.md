@@ -103,6 +103,51 @@ Worth doing only if those questions are still open after the timing belt
   tests. On the original image the convention holds; worth it only if
   an image that moves fuel between cylinders stays.
 
+- **0x605 by pair, always: Cyl14, Cyl23, PairNamed** (*the owner*, 15/12/2026, at the `fuel134b`
+  write: he means to drive on the settled fuel image and keep watching
+  it; not started). **No build switch** (*the owner*): a repair of the
+  real cause would change which slot is strongest again, so any switch
+  set for one image would mislead after it. **The layout changes**
+  (*the owner*, the same day): Cyl1–Cyl4 and `CylNamed` are retired;
+  0x605 carries **Cyl14** and **Cyl23**, each pair's share against the
+  four's mean (the sum of its two, or their mean, a decision with the
+  scale), and **`PairNamed`**, so the display's cylinder screen needs
+  two rows instead of four and has room for more. The pairs survive the
+  slip `78` showed most (the strongest slot within 2/3, a 360° mistake
+  that swaps 2 with 3 and 1 with 4) but not a one-slot slip (180°),
+  which swaps the pairs.
+  - **What `PairNamed` means.** Today's `CylNamed` says only that the
+    strongest slot stood `CYL_NAME_MARGIN` clear of the next; neither
+    `compute.c`'s `cyl_finish()` nor `idledips.py`'s `_cyl_finish()`
+    knows whether even the pair was told. It would say instead whether
+    the pair was: the slot parity whose sum is higher (the crank wheel
+    raises 2/3's slots, `cyl_finish()`'s `w`) standing a margin clear
+    of the other. Set: the pairs are named; clear: even the pairs may
+    be swapped, and on the owner's reading that is good news for the
+    idle, the combustion evening out. CylWeak names the weaker pair
+    (14 or 23; the TRI prints "1/4", "2/3", or "?" with the flag
+    clear). The freed bytes are reserved (255) unless the cloud session
+    finds a use the owner agrees.
+  - **For the cloud session to settle on data first**: whether a
+    block's parity sums tell the pair safely at all — the margin, over
+    every capture's warm blocks and every injector cut that named the
+    cylinders (`cylscan.py`), on the original image and on the fuel
+    series — against the overrun's alternation (`tools/pairscan.py`,
+    the previous entry), which names the pair without the idle's own
+    combustion. If neither is safe, pairs alone with the flag
+    retired.
+  - **0x606/0x607.** The drive record's weakest cylinder and its mean
+    deviation become the weaker pair's; a decision, written in
+    `frames.md`.
+  - **Coupling.** The new layout changes `mfd15`'s TRI in the same
+    commit — a MAJOR version by `changelog.md`'s rule, the layout
+    version in byte 7 raised — (`frames.md`, *the coupling*). Twins: `idledips.py`'s
+    `_cyl_finish()` and `compute.c`'s `cyl_finish()`, with
+    `test_txframes.c` and `replay.py --host-build` holding them.
+  - **Already done on the laptop**: `tools/minutetable.py` prints the
+    pair sums 1+4 and 2+3 for every unnamed block, and for every block
+    with `--pairs` (used from the `fuel134b` drive on).
+
 ## Proposed, needing a new board
 
 - **The crank and cam sensors (G28, G40) read directly.** The way the ECU
