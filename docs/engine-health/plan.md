@@ -470,6 +470,22 @@ original's December stops (13.7 over minutes 2–10); a mask cannot give
 3 more than 1 and 4 without taking it from 2. *The owner's choice*;
 no step is in Part 1 until he makes it.
 
+**Each cylinder against the original** (*reasoned*, 15/12, the owner's
+question: the +7.8 % is the map, not what the cylinder gets). The map
+gives 138/128 = +7.8 % to 1, 3 and 4 and 1.0 to 2; the original gives
+130/128 to 1 and 4 (taking the idle on the 800 rpm row's first load
+column; 129 there runs as 128) — 3 +7.8 %, 1 and 4 +6.2 %, 2 0 against
+it before the loop, the sum 542 against 516, **+5.0 %, which the loop
+takes back** (032 −7.0, about −2 without the image;
+`lambda-adaptation.md`). After it, against the mean of the four,
+`fuel134` gives 1, 3, 4 +1.85 % and 2 −5.54 %, the original 1 and 4
++0.78 % and 2 and 3 −0.78 %; **so against the original: 3 +2.6 %, 1
+and 4 +1.1 %, 2 −4.8 %** with the correction multiplying every
+cylinder, 3 +2.8 %, 1 and 4 +1.2 %, 2 −5.1 % if it adds the same time
+to each (032's idle cell is additive; where the ECU applies the factor
+against it is not known). Were the idle on a column where the original
+holds 128, the original is even and the mean figures are the answer.
+
 ## `fuel34` — why, and how it is read
 
 **Read** (the cloud, 15/12, on the whole of `77` and `78`; `open.md`
