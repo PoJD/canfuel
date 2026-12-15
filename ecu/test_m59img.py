@@ -323,6 +323,24 @@ class Shaped(unittest.TestCase):
         self.assertTrue(m59img.verify(self.orig, fuel, 0,
                                       recipe="fuel134-adv4"))
 
+    def test_fuel134_adv8_is_fuel134_and_advance_8_together(self):
+        # plan.md Part 1, *Next*: fuel134's 17 cells and the 40 spark
+        # cells `stagez --steps 8 --advance` raises (`72`'s), nothing else
+        img, changes = m59img.shaped(self.orig, "fuel134-adv8")
+        self.assertEqual(len(changes), 17 + 40)
+        adv, _ = m59img.stagez(self.orig, -8)
+        for ax, data, nr, nc, top in m59img.IGN_TABLES:
+            self.assertEqual(img[data:data + nr * nc],
+                             adv[data:data + nr * nc])
+        fuel, _ = m59img.shaped(self.orig, "fuel134")
+        d = m59img.FUEL_MAP_DATA
+        self.assertEqual(img[d:d + 48], fuel[d:d + 48])
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe="fuel134-adv8"), [])
+        self.assertTrue(
+            m59img.verify(self.orig, img, 0, recipe="fuel134-adv4"))
+
     def test_fuel3_refuses_a_mask_it_does_not_know(self):
         other = bytearray(self.orig)
         other[m59img.CYL_MASK] = 0x07

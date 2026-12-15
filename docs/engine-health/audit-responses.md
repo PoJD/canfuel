@@ -189,7 +189,12 @@ spark moved the fault; a pair, 2's level or 3's floor that moves is
 attributed to neither change; if +4 fails, `fuel134.bin` alone goes back
 and that drive is the repeat after all.
 
-**+4 before any lambda change in the car: accepted** — and nothing of
+**Later the same night the owner went further** (15/12 night): 138
+stays and the spark goes **8 steps earlier at once** (`fuel134-adv8`),
+dropped if the seat dislikes it whatever the grade; the step at 4 is
+left out too, so a "no" has no point between to say where the seat
+turns (`plan.md` Part 2, *`fuel134-adv8`*). The table above lists
+`fuel134-adv4`, written before it. **The spark before any lambda change in the car: accepted** — and nothing of
 the loop is found in the code yet.
 
 **The comfort criterion: accepted as written** — the seat's word before

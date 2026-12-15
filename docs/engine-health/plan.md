@@ -19,22 +19,23 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `fuel134-adv4`: 138 with the spark 4 steps earlier
+## Next — `fuel134-adv8`: 138 with the spark 8 steps earlier, tonight
 
-**The owner's order** (15/12 night, after the independent audit's
-A003.1): the repeat of `fuel134` alone is left out; 138 goes back with
-the idle's spark 4 steps earlier on it at once (Part 2,
-*`fuel134-adv4`*). `fuel134b.bin` is in the ECU; the fault memory
-holds the cut's codes (P1240, P0300, P0304), cleared by hand whenever
-he likes. Engine cold, **in the owner's order for an ECU write**:
+**The owner's order** (15/12 night): 138 stays as the fuel image; the
+spark **8 steps earlier at once** (6° in the tables), for finer steps
+at the idle — **dropped if the seat dislikes it, whatever IdleHealth
+says** (Part 2, *`fuel134-adv8`*). `fuel134b.bin` is in the ECU; the
+fault memory holds the cut's codes (P1240, P0300, P0304), cleared by
+hand whenever he likes. Engine cold, **in the owner's order for an ECU
+write**:
 1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
-   `python m59img.py shaped original.bin fuel134-adv4.bin --recipe
-   fuel134-adv4`, then `python m59img.py verify original.bin
-   fuel134-adv4.bin --recipe fuel134-adv4`: OK; its SHA-256 into the
-   chat (the one built in the cloud 15/12 night began `89c8f82f`).
+   `python m59img.py shaped original.bin fuel134-adv8.bin --recipe
+   fuel134-adv8`, then `python m59img.py verify original.bin
+   fuel134-adv8.bin --recipe fuel134-adv8`: OK; its SHA-256 into the
+   chat (the one built in the cloud 15/12 night began `a8dbe515`).
 2. **The black cable**, pushed fully home, straight over
-   `fuel134b.bin`: `flash_m59.py write fuel134-adv4.bin --orig
-   original.bin --out DIR --recipe fuel134-adv4 --slow`, its progress
+   `fuel134b.bin`: `flash_m59.py write fuel134-adv8.bin --orig
+   original.bin --out DIR --recipe fuel134-adv8 --slow`, its progress
    followed live. Ignition OFF, a minute; the cable out.
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
@@ -78,15 +79,13 @@ ECU flashes* (fetched into the scratchpad, deleted after):
    2 on the fuel images or for the seat. Its prediction, when a recipe
    exists, is read against 2 and 3 apart.
 
-## Then, only if 4 steps earlier passes — 8 steps earlier
+## Then — the spark kept, or 138 alone back
 
-Only when the drive at 4 earlier kept the seat no worse than `79`'s
-in the queues and at the stop, the lamp off with the engine running and
-no new fault, and 014 not up (Part 2, *`fuel134-adv4`*): the same with
-**8 steps** (6° in the tables), a recipe `fuel134-adv8` built and
-checked in the cloud first, written and driven as *Next*. **If 4
-earlier fails**: `fuel134.bin` back, written as *Next* with its own
-recipe, and that drive is 138's second.
+By the seat's word on `fuel134-adv8` (Part 2): **kept** — the image
+stays, its days read on the display; **dropped** — `fuel134.bin`
+written as *Next* with `--recipe fuel134`, one captured drive by the
+protocol with the cut of 4: 138's second drive, and the spark is not
+tried again on this fuel image.
 
 ## Later, no date — `first3`
 
@@ -370,73 +369,82 @@ three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
-## `fuel134-adv4` — the owner's order, why, and how it is read
+## `fuel134-adv8` — the owner's order, why, and how it is read
 
-**The order** (*the owner*, 15/12 night, after the independent audit's
-A003.1, `audit-responses.md`): the second drive on `fuel134` alone is
-not run; 138 goes back with both idle spark tables 4 steps earlier
-(3° in the tables) on the same image — `m59img.py --recipe
-fuel134-adv4`, `fuel134`'s 17 cells and the 40 cells `stagez --steps 4
---advance` raises, nothing else. The audit proposed the repeat first,
-then +4; the owner takes the spark at once. **Why he may**: the owner
-suspects the unrest felt at +8 (`72`) belonged partly to the original's
-imbalance — on `72` pair 2/3 read 9.88 per 1000, on `79` 5.50 — and
-`72` was +8 against −8, which says nothing of +4 on 138 (the audit's
-evidence, reproduced from `captures.csv`: `72` the grade 46.8, the slow
-swing 4.68 rpm rms; `79` 43.2 and 3.76).
+**The order** (*the owner*, 15/12 night): **138 stays** as the fuel
+image; the spark **8 steps earlier at once** — `m59img.py --recipe
+fuel134-adv8`, `fuel134`'s 17 cells and the 40 cells `stagez --steps 8
+--advance` raises, the series' `advance-8` (`72`) on 138, nothing else.
+The plan of the same evening put 4 first (`fuel134-adv4`, its recipe
+kept; the audit's A003.1 proposed the repeat of 138 before it); **he
+takes 8 for the finer steps it gave on `72`**, knowing the seat may
+still dislike it at a lower IdleHealth — **then the spark is dropped**,
+not stepped back to 4. +8 was driven once, on the original's fuel
+(`72`, 14/12: the seat more unrest than −8); +4 never.
 
-**What leaving out the repeat costs** (*reasoned*, a decision written
-before the drive): **138 has one drive, `79`**; `80` is `fuel134b`,
-another fuel. So the spark's drive has one baseline and no measure of
-138's own drive-to-drive spread — and `80` showed how large that can be
-inside one stop (the weakness moving from 3 to 2 in 40 s, nothing
-changed). **What this drive can read**: the spark's own figures — the
-advance, the air, the fuel, the throttle, the slow swing — which the
-spark series measured per degree with their noise; and the seat. **What
-it cannot**: whether the spark moved the fault. A pair, 2's level or
-3's floor that moves is reported on its limits and by state, and
-attributed to neither the spark nor the fuel; a pair outside both `79`'s
-and `80`'s values is watched until a second drive on whichever image
-stays repeats it. If 4 earlier fails, `fuel134.bin` alone goes back and
-that drive is the repeat after all.
+**What leaving out the repeat and the step costs** (*reasoned*, a
+decision written before the drive): 138 has one drive, `79` (`80` is
+another fuel), so the spark's drive has one baseline and no measure of
+138's own spread — `80` showed how large it can be inside one stop.
+The drive reads the spark's own figures (the advance, the air, the
+fuel, the throttle, the slow swing) and the seat, **not** whether the
+spark moved the fault: a pair, 2's level or 3's floor that moves is
+attributed to neither change. With 8 in one step there is no point
+between to say where the seat turns, so a "no" drops the spark whole.
+
+**The figures per degree** (on the early side: `72`, +6.4° at the
+stop, against the original's December stops `60`–`66` at about 3.3°;
+one drive, so a straight line through one point): the air about
+−1.5 %, the fuel about −1.5 %, the throttle about −0.08°, the slow
+swing about +0.15 rpm rms, the four's scatter about −0.03 — `72`
+2.78 g/s, 0.99 l/h, 1.99°, 4.68 and 3.21 against 3.05–3.20, 1.08–1.10,
+2.3–2.7, 3.3–4.1 and 3.2–3.8. The regulator gave none of the 6° back.
 
 **Predicted** (against `79`, written 15/12 night before the recipe
-reaches the car; *The spark on top*, its per-degree figures):
-`changecheck.py check NN --expect advance+ air- fuel_lh- throttle-
-rpm= hunt_rpm+ common_all= weak14= weak23= floor_d3=@H1 --before 79
---record "fuel134-adv4"` — **the advance at the stop about 3° above
-`79`'s 2.2°** (the regulator may give part back, as `79`'s own stop fell
-to −0.5° under a load); **the air and the fuel 5–6 % down**: about 2.98
-g/s from 3.16, about 1.00–1.03 l/h from 1.07; the throttle down with
-them; **the slow swing about a third of an rpm rms up** (3.76 → about
-4.1), likely inside its noise; **the four's scatter unmoved** (3.41);
-the pairs on their limits only (1/4 under 3, 2/3 about 5–6) and 3's
-floor unmoved (C37). **Against**: the seat worse than on `79` — the slow
-swing is felt from a few degrees early on 138 too; or the advance not
-up — the regulator took it back, and the drive tested nothing.
+reaches the car): `changecheck.py check NN --expect advance+ air-
+fuel_lh- throttle- rpm= hunt_rpm+ common_all- grade- weak14= weak23=
+floor_d3=@H1 --before 79 --record "fuel134-adv8"`:
 
-**The seat decides** (A003.1, accepted): its word is written **before
-any figure is read**, the queues and the warm stop apart, and the stop
-again after minute 20 (the late state of `79` and `80`); set against
-`79`'s word (the calmest idle and drive yet, 3's sinks "felt only
-faintly") at a comparable load. **A worse seat rules out +4 for comfort
-even if the grade improves.** Where the late state or the load is not
-matched (a stop shorter than 20 minutes, the A/C, a load on), that part
-of the comparison stays open. **Reported beside the score**, as for
+| figure | `79` | predicted | why |
+|---|---|---|---|
+| advance at the stop | 2.2° | about 8.6° (8–9.5) | +6.4° as on `72` |
+| air | 3.16 g/s | about 2.86 (2.8–2.95) | −1.5 % a degree |
+| fuel at idle | 1.07 l/h | about 0.97 (0.95–1.00) | −1.5 % a degree |
+| throttle | 2.83° | about 2.3 | −0.08° a degree |
+| slow swing (`hunt_rpm`) | 3.76 | **about 4.7 (4.3–5.1)** | `72`'s 4.68, above every original stop |
+| the four's scatter (`common_all`) | 3.41 | about 3.25 | finer steps on all four |
+| IdleHealth (the grade) | 43 | about 35–42, likely inside one drive's noise | `72` 46.8 against the original's 46–78 |
+| pairs 1/4, 2/3 | 1.45, 5.50 | under 3, about 5–6 | `72` 2.66 / 9.88, the original's |
+| 3's floor, 2's level | −2.3 %, −7.7 % | unmoved | C37; `72` left 2 where the original has it |
+| 014 | 1.9 a minute | not lower, possibly higher | a lower load, a lower threshold |
+
+**Against**: the advance not up (the regulator took it back — the drive
+tested nothing); the slow swing not up (then `72`'s was its fuel's);
+the pairs calmer (the spark helping the margin, never seen on the
+original). **The owner's own question** (*reasoned*): if `72`'s unrest
+was partly the original's imbalance (pair 2/3 9.88 there, about 5 on
+138), the seat will be calmer than `72`'s at the same slow swing — no
+figure tells this; the seat does.
+
+**The seat decides** (A003.1, accepted, kept for 8): its word is
+written **before any figure is read**, the queues and the warm stop
+apart and the stop again after minute 20, against `79`'s (the calmest
+idle and drive yet). **Kept**: the seat no worse than `79`'s in the
+queues and at the stop, the lamp off with the engine running, no new
+fault, 014 not up beyond its noise. **Dropped** — `fuel134.bin` back:
+the seat worse, **whatever the grade** (*the owner*: a lower IdleHealth
+felt as unrest is unrest); or a new fault or the lamp. Where the late
+state or the load is not matched (a stop under 20 minutes, the A/C, a
+load on), that part of the seat's comparison stays open and is asked
+again on the display's days. **Reported beside the score**, as for
 `80` (A002.2): the time in each of the stop's two states, the minute of
 the first sustained crossing (2 five full minutes under −10 %), and
 each cylinder's weak strokes in the same windows on `79`, `80` and this
 drive; the advance minute by minute against 2's level at a comparable
-load (*The spark on top*: on `79` the link was +0.28 with the time
-held); **2 and 3 apart** (A004.1, accepted): each one's weak strokes
-and strokes in the controller's lean, middle and rich phase, by the
-stop's state (the lower of 2 and 3 each minute) and by load (b7 to 21
-and over), on `79`, `80` and this drive (`swingscan.py phase`), beside
-all four's rates; a cell of a few strokes is reported and left open.
-**Passes** (to 8 earlier): the seat no worse than `79`'s in the
-queues and at the stop, the slow swing not above `79`'s and `80`'s by
-more than its noise, the lamp off with the engine running and no new
-fault, 014 not up. **Fails**: `fuel134.bin` back.
+load; **2 and 3 apart** (A004.1): each one's weak strokes and strokes in
+the controller's lean, middle and rich phase, by the stop's state and
+by load (`swingscan.py phase`), beside all four's rates; a cell of a few
+strokes is reported and left open.
 
 ## The choice after `fuel134` — B chosen, why, and how it is read
 
@@ -566,7 +574,7 @@ is +0.28, and 2 is weak whenever 3 is not (r −0.85 between their
 levels). **Not a cause on one stop**; read again minute by minute at a
 comparable load on the next drives. **Predicted at 4 earlier**
 (against the settled fuel image's drives, written before the recipe is
-built; on 138 with `--before 79`, *`fuel134-adv4`*): `changecheck.py check NN --expect advance+ air- fuel_lh-
+built; on 138 with `--before 79`, superseded by 8 at once, *`fuel134-adv8`*): `changecheck.py check NN --expect advance+ air- fuel_lh-
 throttle- rpm= hunt_rpm+ common_all= weak14= weak23= floor_d3=@H1
 --before FUEL --record "fuel + advance 4"` — the advance at the stop
 about 3° up, the air and the fuel about 5–6 % down (about 1.00–1.03
@@ -613,7 +621,7 @@ smaller than "twice as many in the lean half" suggested, unmeasured
 for 2. **He chose the
 spark first** (15/12 night, after A003.1): nothing of the loop is
 found in the code yet, the spark is ready, and the swing goes to the car
-alone afterwards (*`fuel134-adv4`*).
+alone afterwards (*`fuel134-adv8`*: later that night 8 at once in place of 4).
 
 **`fuel134b` read** (`80`, 15/12 evening; `open.md` S1, *`fuel134b`
 read*), in the three columns A001 asked for — the figure, the term,
@@ -663,7 +671,7 @@ on `79`, `80` and the repeat; a drive whose stop ends before the late
 state improves the average with nothing changed inside either state,
 so the averages are not read alone. **Not run** (*the owner*, 15/12
 night): 138 goes back with the spark 4 steps earlier at once
-(*`fuel134-adv4`*); this prediction is kept unscored, and is the one
+(*`fuel134-adv4`*, then 8 at once, *`fuel134-adv8`*); this prediction is kept unscored, and is the one
 read if `fuel134.bin` alone goes back.
 
 **C — back to `fuel34.bin` or `fuel13.bin`**: each leaves one of 1 and
@@ -1573,7 +1581,7 @@ ranking is.
   read*).
 - **`ecu9`, the spark 4 earlier on the original — superseded** (15/12:
   the owner's order after `79` puts 4 earlier on the fuel image, and
-  after `80` on 138 at once, *`fuel134-adv4`*; its prediction as it
+  after `80` on 138 at once, 8 rather than 4, *`fuel134-adv8`*; its prediction as it
   stood, kept for the per-degree figures; `advance-4.bin`, every row;
   *reasoned*, 14/12 evening, before it is written, from the spark
   series read as one curve, *Which image stays*, and `72`, +8, read

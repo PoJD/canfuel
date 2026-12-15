@@ -349,6 +349,15 @@ RECIPES = {
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
+    # fuel134-adv8 (the owner, 15/12 night: 8 at once in place of 4, the
+    # spark for finer steps, dropped if the seat dislikes it): fuel134's
+    # factor and the series' `advance-8` cells (6 degrees in the tables),
+    # as `72` ran them on the original (plan.md Part 2, *`fuel134-adv8`*).
+    "fuel134-adv8": dict(base=-8, rows={}, idle=None, cells=dict(
+        [(CYL_MASK, (0x05, 0x07))]
+        + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
+            (130, 129, 128, 128, 128, 128, 128, 128,
+             130, 130, 130, 129, 129, 129, 128, 128))])),
 }
 IDLE_TABLE = 0x0B850
 

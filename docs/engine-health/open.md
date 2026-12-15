@@ -321,9 +321,9 @@ for the first 72 minutes, then 2.1 a minute at the stop (S3); 032
 **−4.7 / +7.0**, as reckoned. **Its terms** (`plan.md` Part 2, *The
 choice after `fuel134`*): pair 1/4 met, **pair 2/3 not, 2 six minutes
 under −10 % and at −11.5 on `a2`** — **by the rule written before it,
-138 goes back** — **with the spark 4 steps earlier at once, its
-repeat alone left out** (*the owner*, 15/12 night, after the audit's
-A003.1; `plan.md`, *`fuel134-adv4`*). *Felt* (*owner*):
+138 goes back** and **stays** — **with the spark 8 steps earlier
+at once, its repeat and the step at 4 left out** (*the owner*, 15/12
+night, after the audit's A003.1; `plan.md`, *`fuel134-adv8`*). *Felt* (*owner*):
 the queues calmer than on `fuel134`, "better than some earlier maps".
 **Before it** (`idle-log.md`, 15/12 midday): **`fuel134`, the factor
 on 1, 3 and 4 at 138** (`fuel134.bin` over `fuel34.bin`, 098 by the
@@ -593,15 +593,20 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**`fuel134-adv4`: 138 back with the spark 4 steps earlier**
+**`fuel134-adv8`, tonight: 138 back with the spark 8 steps earlier**
 (`plan.md` Part 1, *Next*) — 138 by the rule written before
 `fuel134b` (2 under −10 % at 134, its extra relative fuel not
-preventing it), **the repeat of 138 alone left out and the spark taken
-at once** (*the owner*, 15/12 night, after the audit's A003.1, which
-proposed the repeat first): one baseline, `79`, so the drive reads the
-spark's own figures and the seat — the seat's word before any figure,
-the queues and the stop apart — and not whether the spark moved the
-fault (Part 2, *`fuel134-adv4`*, its prediction written); the cut of 4
+preventing it) and **kept as the fuel image** (*the owner*, 15/12
+night); **the repeat of 138 alone and the step at 4 left out**, the
+spark for finer steps at the idle, **dropped if the seat dislikes it
+whatever IdleHealth says** (the audit's A003.1 proposed the repeat
+first, then 4): one baseline, `79`, so the drive reads the spark's own
+figures and the seat — the seat's word before any figure, the queues
+and the stop apart — and not whether the spark moved the fault
+(Part 2, *`fuel134-adv8`*, its prediction written: the advance about
+8.6°, the fuel about 0.97 l/h, the slow swing about 4.7 as on `72`,
+IdleHealth about 35–42); if dropped, `fuel134.bin` alone, 138's second
+drive; the cut of 4
 at the end of the stop; `fuel134b.bin` is in the ECU until then, the
 cut's codes uncleared. **Meanwhile, in the cloud**: the lambda loop's
 swing — its lean half on `79` and `80` by state and its amplitude from
@@ -937,7 +942,7 @@ unless marked; `weakcontext.py`'s `offsets`, `detrended` and
   for the seat.** 2's ratio against 3's on `79`–`80`: z +1.04 on the
   log scale (Poisson errors, `swingscan.ratio_z`) — not shown to
   differ; 2 and 3 are reported apart on every comparable stop
-  (`plan.md`, *`fuel134-adv4`*). What stays from the dose: the lean
+  (`plan.md`, *`fuel134-adv8`*). What stays from the dose: the lean
   half's doubling, and 3's rate of about 10 a thousand at the cycle's
   richest. Not a ranking change. **Reproduced by `tools/swingscan.py`**
   (`shape`, `dose`, `phase`; the bins, the alignment and `scenario()`
