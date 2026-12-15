@@ -19,36 +19,18 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `fuel134-adv8`: 138 with the spark 8 steps earlier, tonight
+## Next — `fuel134-adv8.bin` stays: its days on the display
 
-**The owner's order** (15/12 night): 138 stays as the fuel image; the
-spark **8 steps earlier at once** (6° in the tables), for finer steps
-at the idle — **dropped if the seat dislikes it, whatever IdleHealth
-says** (Part 2, *`fuel134-adv8`*). `fuel134b.bin` is in the ECU; the
-fault memory holds the cut's codes (P1240, P0300, P0304), cleared by
-hand whenever he likes. Engine cold, **in the owner's order for an ECU
-write**:
-1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
-   `python m59img.py shaped original.bin fuel134-adv8.bin --recipe
-   fuel134-adv8`, then `python m59img.py verify original.bin
-   fuel134-adv8.bin --recipe fuel134-adv8`: OK; its SHA-256 into the
-   chat (the one built in the cloud 15/12 night began `a8dbe515`).
-2. **The black cable**, pushed fully home, straight over
-   `fuel134b.bin`: `flash_m59.py write fuel134-adv8.bin --orig
-   original.bin --out DIR --recipe fuel134-adv8 --slow`, its progress
-   followed live. Ignition OFF, a minute; the cable out.
-3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
-   cleared, basic setting **098**, ignition off and on.
-4. **One captured drive by the protocol** (*The protocol after every
-   change*), **VCDS 014 033 003**. **The seat's word into the chat as
-   it is felt, before any figure is read**: the queues on their own,
-   the warm stop's first twenty minutes on their own, and the stop
-   again after minute 20.
-5. **At the end of the 25-minute warm stop, without moving off:
-   injector 4's plug off for 30 s** at the warm idle, then back; the
-   time of the cut into the chat, then a minute more of idle.
-6. 032 055 for 20 s and the fault memory; the cut's codes cleared by
-   hand after that, whenever he likes.
+`fuel134-adv8.bin` is in the ECU and **stays** (Part 2,
+*`fuel134-adv8`*, *Read*). The fault memory holds the cut's codes
+(P1240, P0300, P0304), cleared by hand whenever he likes.
+1. **The MFD back in**; after each drive its pages photographed into
+   the display's album, as before.
+2. **If the seat turns worse over the days** — the jolts back, whatever
+   IdleHealth says — the owner's word drops the spark: `fuel134.bin`
+   written as before with `--recipe fuel134`, then one captured drive
+   by the protocol with the cut of 4 (138's second drive); the spark
+   is not tried again on this fuel image.
 
 ## Meanwhile, in the cloud, no car — the lambda loop found in the code
 
@@ -78,14 +60,6 @@ ECU flashes* (fetched into the scratchpad, deleted after):
    8–9 % for half the swing, 15 % for a mean 1 % richer; nothing for
    2 on the fuel images or for the seat. Its prediction, when a recipe
    exists, is read against 2 and 3 apart.
-
-## Then — the spark kept, or 138 alone back
-
-By the seat's word on `fuel134-adv8` (Part 2): **kept** — the image
-stays, its days read on the display; **dropped** — `fuel134.bin`
-written as *Next* with `--recipe fuel134`, one captured drive by the
-protocol with the cut of 4: 138's second drive, and the spark is not
-tried again on this fuel image.
 
 ## Later, no date — `first3`
 
@@ -445,6 +419,46 @@ load; **2 and 3 apart** (A004.1): each one's weak strokes and strokes in
 the controller's lean, middle and rich phase, by the stop's state and
 by load (`swingscan.py phase`), beside all four's rates; a cell of a few
 strokes is reported and left open.
+
+**Read** (the cloud, 15/12 night, on `81`; `open.md` S1,
+*`fuel134-adv8` read*). **The cut of 4 named the stop** (`KNOWN_CUTS`,
+about 3,346.5–3,393.5 s); the wheel could not read it, the pairs from
+the cut's names. `changecheck.py check 81 --expect advance+ air-
+fuel_lh- throttle- rpm= hunt_rpm+ common_all- grade- weak14= weak23=
+floor_d3=@H1 --before 79 --record "fuel134-adv8"`: **as predicted**
+the advance (9.3° against 8–9.5), the air (2.84 g/s), the throttle
+(2.11°), the idle speed (798), pair 1/4 (1.13, below every capture)
+and pair 2/3 (7.47, inside 5–6's noise as the tool reads it, above
+the figure written); **not shown** by one drive's noise, each in the
+direction written: the fuel 0.95 l/h (predicted 0.95–1.00), the slow
+swing 4.76 (about 4.7), all four's scatter 3.18 (about 3.25), **the
+grade 33** (35–42; the second lowest of 53, minutes 2–10 and 10–25 the
+calmest on record); **against**: 3's floor −5.5 % (`79` −2.3) — one
+baseline, so by what was written attributed to neither change (`80`,
+on 134, read −6.5). **None of the *against* above**: the advance up
+and held (about 10° for twenty minutes, 7.3–8.4° in the last eight
+as the regulator opened the throttle), the slow swing up as on `72`,
+the pairs not calmer than `79`'s on 2/3. **Reported beside the score**
+(A002.2, A004.1): **no second state** — 3 on its floor the whole stop,
+2 at −1…−4 % for seven minutes, −8…−12 in minutes 7–9, then
+−7.5…−10.3 % from minute 12; **2 never five full minutes under −10 %**
+(minutes 8, 9 and 25 only); weak strokes per 1000 (3 / 2) minutes 0–10
+11.3 / 6.5, 10–20 10.5 / 4.8, 20 to the cut 5.6 / 3.0 — `79` 6.5 /
+5.8, 7.8 / 7.3, 0.6 / 4.0; `80` 7.5 / 3.3, 8.8 / 3.5, 0 / 3.6; the
+advance does not follow 2's level minute by minute; **2 and 3 apart
+by the loop's phase** (`swingscan.py phase 81`): 2 11 lean / 7 middle
+/ 3 rich, 3 12 / 10 / 5 of about 840, 1,920 and 870 strokes; the
+cells by state 0–9 strokes, left open; the cycle itself unchanged
+(detrended sd 1.16 %; `79` 1.30, `80` 1.32 by `swingscan.py shape`). **The seat** (*owner*, written before any figure; `open.md`
+S1): the cold idle "beautifully calm"; at the stop a gentle tapping in
+place of the big dip, no jolt in the seat, one wave at minute 11,
+the same after minute 20 — **no worse than `79`'s; he likes the map**.
+014 4.1 a minute at the stop (1.85 on `79`), inside its range (0–15.8)
+— the meter's low state and the lower load each raise it (`open.md`
+S3); no new fault, the lamp only at the start and the cut. **By the
+rule written before the drive: kept.** The queues were not reported
+apart from the cold idle; that part of the comparison is read on the
+display's days.
 
 ## The choice after `fuel134` — B chosen, why, and how it is read
 

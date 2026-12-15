@@ -248,11 +248,17 @@ LOGS = {
     # fuel34.bin; 014 033 003 throughout in one part; at the end of the
     # warm stop injector 4 cut for about 40 s (the cut's samples are not
     # read); 032 055 at the end with the engine still idling, after the cut
-    "79": ("fuel134-",),
+    # (named in full: "fuel134-" alone would take fuel134-adv8's logs too)
+    "79": ("fuel134-014-", "fuel134-adaptations-"),
     # fuel134b.bin (134 on 1, 3 and 4) over fuel134.bin; 014 033 003
     # throughout in one part (a 14 s gap at the owner's restart); injector 4
     # cut for about 54 s at the end of the warm stop; 032 055 after the cut
     "80": ("fuel134b-",),
+    # fuel134-adv8.bin (138 on 1, 3 and 4, the spark 8 steps earlier) over
+    # fuel134b.bin; 014 033 003 in two parts (the unit dropped at the start);
+    # injector 4 cut for about 47 s at the end of the warm stop; 032 055
+    # after the cut, the engine idling
+    "81": ("fuel134-adv8-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19

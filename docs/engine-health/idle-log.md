@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 73 % of them are 3's over the last 30 days (to 15/12, `54`–`78`; `66` none, the reset's; `changecheck.py share014`; on the fuel factor's `76` and `78`, 3 fed, they went to the weak one of pair 1/4). This is list B
+   misfires group 014 counts** — 73 % of them are 3's over the last 30 days (to 15/12, `54`–`81`: 3 73, 4 13, 1 10, 2 4 %; `66` none, the reset's; `changecheck.py share014`; on the fuel factor's `76` and `78`, 3 fed, they went to the weak one of pair 1/4). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -3673,3 +3673,53 @@ read*, S3, and `plan.md`, *`fuel134`*, *Read*.
 
 Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2,
 *The choice after `fuel134`*.
+
+## 15 December 2026 night — `fuel134-adv8`, 138 with the spark 8 steps earlier (`fuel134-adv8.bin`)
+
+- **Repairs:** **`fuel134-adv8.bin` written over `fuel134b.bin`** (from
+  22:20:08, the black cable, `flash_m59.py write --recipe fuel134-adv8
+  --slow --yes`; the byte sum and the first wake's checksum matched, no
+  read-back): `fuel134`'s fuel (mask `07`, 1, 3 and 4 at 138) with the
+  idle's spark tables 8 steps earlier. The owner cleared the
+  no-communication codes and ran **098**. **In the ECU since**, kept
+  by the seat (`plan.md`).
+- **Tests:** **`81`, the captured drive by the protocol** (about
+  22:42:50–23:42:58; VCDS 014 033 003 in two parts, the unit dropping at
+  the start): started cold (coolant 37 °C), a cold standing idle,
+  oil 90 °C at 22:58, sixteen full-throttle pulls by the bus' count,
+  **the eight read all in the meter's low state** (b7 160); **a
+  26-minute warm stop to the cut** (from about 23:12), the parking
+  brake on, the driver's door open about a minute in its 15th minute;
+  **injector 4's connector off for about 47 s at its end** (about
+  23:38:24–23:39:11 by the bus, 3,346.5–3,393.5 s); the fault memory empty
+  before, P1240 (sporadic), P0300 and P0304 after, from the cut; 032
+  055 at 23:42, the engine idling; the tank on reserve (5 l).
+- **Changes after:**
+  - *measured:* **its prediction met** for the advance (9.3°), the
+    air (2.84 g/s), the throttle, the idle speed and both pairs (1/4
+    1.13, 2/3 7.47), the fuel (0.95 l/h), the slow swing (4.76) and
+    the grade in the direction written; **3's floor against
+    "unmoved"** (−5.5 %, `79` −2.3). Named by the cut of 4: 1 +7.9, 4
+    +4.8, 3 −5.7, 2 −7.0 % over the stop; 3 on its floor throughout,
+    never a swell; 2 at −1…−4 % for seven minutes, then mostly −7.5
+    to −10 %, never five minutes under −10 %; **the grade 33, minutes
+    2–10 38 and 10–25 30, both the calmest on record**; 3's weak
+    strokes 9.7 per 1000 to the cut (`79` 5.2), as deep as `79`'s,
+    half as many deep ones as `72`'s; the lambda loop's cycle as on
+    `79`/`80`, 2's and 3's weak strokes 3.8 × and 2.5 × in its lean
+    part; 014 4.1 a minute at the stop, 30 of 48 rises on 3 and 16 on
+    2, the meter low; **014's rises follow the stroke's depth** (the
+    owner's question). 032 **−4.7 / +3.9**; 055 −0.56 g/s learnt.
+  - *felt* (*owner*, before any figure): the cold idle "completely,
+    beautifully calm"; at the stop a very slight unrest in its first
+    minute, then calm; from 23:18 a slight unrest "heard more than
+    felt", not kicking the seat, while 2 sank; at 23:20 a very gentle
+    tapping where earlier maps gave a big dip every few seconds; at
+    23:23 a wave; unchanged after minute 20; he likes the map, better
+    in the waves than the classic big dips; the lower idle
+    consumption (0.91–0.99 l/h) liked too.
+  - *not known:* whether 014's
+    higher rate is the meter's low state or the lower load.
+
+Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2,
+*`fuel134-adv8`*, *Read*.
