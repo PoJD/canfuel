@@ -962,15 +962,31 @@ stroke's work against the four's mean, warm:
 
   | capture | image | fed (beyond 1.0) | pair 1/4 | pair 2/3 | all four |
   |---|---|---|---|---|---|
-  | `55`, `57`, `58`, `60`, `61`, `65`, `56` | the original | 1, 4 (+1.6 %) | 1.4, 8.4, 2.6, 4.1, 3.4, 1.6, 7.5 | 6.6, 14.9, 2.5, 9.7, 6.7, 6.5, 13.6 | — |
+  | `55`, `57`, `58`, `60`, `61`, `65`, `56` | the original | 1, 4 (+1.6 %) | 1.4, 8.4, 2.6, 4.1, 3.4, 1.6, 3.2 | 6.6, 14.9, 2.5, 9.7, 6.7, 6.5, 7.7 | — |
   | `70`, `72`, `73`, `75` | the spark images | 1, 4 | 6.9, 2.7, 6.1, 6.3 | 12.4, 9.9, 8.3, 10.6 | — |
-  | `76` | `fuel3` | 3 (+15.6 %) | **11.8** | **1.5** | 7.7 |
-  | `77` | `fuel13` | 1, 3 (+7.8 %) | **9.1** | **3.5** | 6.6 |
+  | `76` | `fuel3` | 3 (+15.6 %) | **11.8** | **1.5** | 6.6 |
+  | `77` | `fuel13` | 1, 3 (+7.8 %) | **9.1** | **3.5** | 6.3 |
   | `78` | `fuel34` | 3, 4 (+7.8 %) | **7.0** | **2.1** | 4.6 |
 
   (`56`, `60`, `65`, `70`–`73`, `75`, `77` and `78` read "the phase
   disagrees" at another tracker setting: the default setting's figure,
-  less certain.) **Pair 2/3 calmed on every image that fed 3** — below
+  less certain. `56` to 3,460 s, before 8ah unplugged the meter: until
+  15/12 it read 7.5 / 13.6 with the unplugged minutes in. "All four" is the longest stop's, the mean of the two
+  pairs; until 15/12 it was the whole warm idle's, 7.7 and 6.6, beside
+  the pairs' longest stop — an independent review.) **The same first
+  24 minutes of the longest stop** (`pairscan.py --seconds 1440`; the
+  review's table, matched here to the hundredth): `56` 3.40 / 8.26,
+  `58` 2.82 / 3.66, `60` 4.29 / 9.51, `65` 1.73 / 7.11 against `76`
+  11.92 / 1.52, `77` 9.20 / 3.40, `78` 7.17 / 2.20 — **every fuel
+  image's 2/3 below all four originals and its 1/4 above all four**.
+  **Against every capture since 24/9 whose pairs read** (21, back-filled
+  into `captures.csv` 15/12 — the remap's, the original's, the spark
+  images; 38 others have no clean overrun before the stop or a gap in
+  it): 1/4 1.4–11.6 (`29`, the remap, 11.6), 2/3 2.5–17.1; `78` the
+  16th and the 2nd of 21. `changecheck.py check 78 --before 58-66`:
+  1/4 +0.7 and 2/3 −0.6 of the noise between drives (4.0 and 8.4 per
+  1000) — **one drive passes no rule; the case rests on the three
+  images together**, and a second drive on one image (*reasoned*). **Pair 2/3 calmed on every image that fed 3** — below
   every original stop but `58` — and 3 swelled on none of the three
   warm stops (24.5, 25 and 26 minutes; on the original about 4 swells
   an hour). **Pair 1/4 went from the original's 1.4–8.4 to 11.8, 9.1
