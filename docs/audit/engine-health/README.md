@@ -13,3 +13,4 @@ the experiment. A review alone never authorizes a change to the car.
 ## History
 
 - [A001](A001-fuel134b.md) · 2026-12-15 · Interpreting the fuel134b comparison
+- [A002](A002-drive80.md) · 2026-12-15 · Drive 80 and the repeat at 138
