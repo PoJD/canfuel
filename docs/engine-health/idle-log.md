@@ -3565,3 +3565,17 @@ pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
 Over the three: 3 swells on none with extra fuel; the cylinder of 1/4 left
 without the factory's share goes weak. Read in `open.md` S1, *The fuel
 factor series, read by pair*, S3, and `plan.md`, *`fuel34`*.
+
+## 15 December 2026 — the fluids checked before `fuel134`
+
+- **Repairs:** engine oil **topped up, about 0.15 l**; **coolant topped
+  up, about 0.25 l** — the first loss the owner has seen since the
+  coolant was changed (6/2026 and once more since, `vehicle-history.md`;
+  the water pump renewed 8/12/2026), with much brisk driving lately
+  (*owner*).
+- **Changes after:**
+  - *not known:* whether the coolant goes on falling; only watched,
+    not a symptom (*owner*, 15/12).
+
+The oil's fall is as before (`vehicle-history.md`, 27/10 and 29/11); the
+coolant's is new.
