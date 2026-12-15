@@ -19,7 +19,19 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `fuel13`, the factor on cylinders 1 and 3 (`fuel13.bin`)
+## Next — `fuel34`, the factor on cylinders 3 and 4 (`fuel34.bin`)
+
+**The owner's choice** (15/12 night, at `fuel13`'s warm stop, `77`): on
+the original, mask `06`, the 800 and 1,000 rpm rows at 138 (+7.8 %);
+it differs from `fuel13.bin` in the mask and the balance byte alone.
+SHA-256 `35e59e47a45e8ef0694119965774ebca430df2b755c61a39a9323448f3c8e798`.
+Written straight over `fuel13.bin`, engine warm, in the owner's order
+for an ECU write: `flash_m59.py write fuel34.bin --orig original.bin
+--out DIR --recipe fuel34 --slow`; the owner's VCDS clearing and 098;
+one captured drive by the protocol, VCDS 014 033 003, 032 055 for 20 s
+at the end.
+
+## Done — `fuel13`, the factor on cylinders 1 and 3 (`fuel13.bin`, `77`)
 
 **The owner's choice** (15/12 night, after `fuel3`'s drive, `76`): on
 the original, mask `03`, the 800 and 1,000 rpm rows at 138 (+7.8 %).
@@ -357,6 +369,48 @@ runs on*): a longer crank from the image is not shown. The series'
 three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
+
+## `fuel34` — why, and how it is read
+
+**Why** (`77`, fuel13, read on the laptop at its warm stop, 15/12
+night): `fuel13` gave the real 1 (bit 0) its share of 3's fuel and the
+weak cylinder of pair 1/4 stayed weak — `pairscan.py` 9.6 weak strokes
+per 1000 on 1/4 (`76` 11.8), 2/3 3.5 (`76` 1.5); `cylscan.py` names the
+weak one 4 (−14.5 %, 150 of 221 weak strokes) and the strong one 1
+(+13.7 %). Of the three namings only one has the fuel act as moved: on
+`76` the weak one was 4 too, named 1 (the strongest slot only 2.2 rpm
+clear), and the real 1, fed on `77`, rose from about +2.5 to +13.7
+while 4, unchanged, stayed at about −14. So 4 has not yet had the
+factor; 3 keeps `77`'s share. 014 counted nothing in 18 minutes of the
+warm stop (the longest silence with 014 shown active, 12/11 and 12/12
+12 minutes at most; `76` 182 in 21 minutes) while the bus still showed
+4's weak strokes: shallower ones than 014's threshold. The owner felt
+the seat calmer than on `76`. **The owner's reading**: the deposits were
+worst on 3 and 4 (Step 3, the cleaner soaked in those two).
+
+**Watch**: the same naming slip — `77`'s last block named the weak
+stroke 3 one slot over; the pair figures need no names.
+
+**Also open** (*reasoned*, 15/12 night, the owner's question): 2 has
+been the strongest through every image and 032's idle cell lies
+negative (S19); a 2 running rich (its circuit, the purge or crankcase
+vapour reaching its runner, the probe seeing the cylinders unequally)
+would make the loop lean the other three. Mask `07` is that test —
+1, 3, 4 up by one value is, after the loop, 2 alone down. And 032's
+idle cell at −7.0 on `77` against −4.7 on `76`, the same sum of
+factors: one reading in its scatter (−9.4 to +0.8 since 24/9), or 3
+not taking its whole share (H4); watched.
+
+**The prediction** (*reasoned*, 15/12 night, before the write):
+`changecheck.py check NN --expect d4+ weak_others- grade- fuel_lh= rpm=
+--before 58-66 --record "fuel34"`, and against `77`: pair 1/4's weak
+strokes 2–5 per 1000 (9.6), 2/3's as on `77` (about 3.5); 4's level
+−6 to +3 % (about −14.5), 1 back to about +2 (`76`); the grade 50–70
+(`77` about 80); 014 at a standing idle near zero as on `77`; the fuel
+1.05–1.12 l/h; the loop as on `77`. **Against**: pair 1/4 still above
+7 per 1000 (then 4's fault is not its fuel, or the naming is the other
+way after all and 1 the weak one — then `fuel13` would have helped it,
+and it did not).
 
 ## `fuel13` — why, and how it is read
 

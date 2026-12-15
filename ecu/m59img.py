@@ -310,6 +310,17 @@ RECIPES = {
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
+    # fuel34: on the original, cylinders 3 and 4 take the factor (mask
+    # 06: bit 1 is 3, bit 2 is 4), 138 at 800 and 1,000 rpm, the sum 532
+    # as on `76` and `77`. `77` (fuel13) gave the real 1 its share and the
+    # weak half of pair 1/4 stayed weak (pairscan 9.6 per 1000 against
+    # 11.8 on `76`): the weak one of the pair is 4, which no recipe had
+    # fed yet (plan.md Part 2, *`fuel34`*).
+    "fuel34": dict(base=None, rows={}, idle=None, cells=dict(
+        [(CYL_MASK, (0x05, 0x06))]
+        + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
+            (130, 129, 128, 128, 128, 128, 128, 128,
+             130, 130, 130, 129, 129, 129, 128, 128))])),
 }
 IDLE_TABLE = 0x0B850
 
