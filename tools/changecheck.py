@@ -230,6 +230,11 @@ LOGS = {
     # rpm) over steep.bin, the adaptations reset by the flash; a restart
     # at about 18:02 (key off under a minute), 055 relearnt at 18:06
     "75": ("idle860-", "idle860b-"),
+    # fuel3: fuel3.bin (the original, the per-cylinder fuel factor on 3
+    # alone, +15.6 % at 800-1,000 rpm) over idle860-z10.bin, the
+    # adaptations reset by the flash; the warm stop's 014 003 from 02:24
+    # (the first minutes of the stop read 032 055 033)
+    "76": ("fuel3-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
