@@ -386,10 +386,19 @@ weak one 4 (−14.5 %, 150 of 221 weak strokes) and the strong one 1
 `76` the weak one was 4 too, named 1 (the strongest slot only 2.2 rpm
 clear), and the real 1, fed on `77`, rose from about +2.5 to +13.7
 while 4, unchanged, stayed at about −14. So 4 has not yet had the
-factor; 3 keeps `77`'s share. 014 counted nothing in 18 minutes of the
-warm stop (the longest silence with 014 shown active, 12/11 and 12/12
-12 minutes at most; `76` 182 in 21 minutes) while the bus still showed
-4's weak strokes: shallower ones than 014's threshold. The owner felt
+factor; 3 keeps `77`'s share. 014 counted nothing in 22 minutes of the
+warm stop with its detection shown active (`76`: 183 in 21.5), and
+that is **not** shallower strokes: an independent review (15/12 night)
+counted over the same active minutes 216 weak strokes of 12 rpm and
+over (`76` 225), 7 dips of 20 rpm against their own median (7), 47 raw
+falls of 20 rpm (48) — the detector's state after the flash and the
+reset of the adaptations is suspected (as on `42` and `66`), its
+reason not known; 014's zero is not read in choosing the map. The
+same review set the four cylinders of `76` turned by 360° against
+`77` over 24 minutes of each warm stop: 1 +12.3 points (fed), 3 −14.1
+(its share halved), 2 +1.9, 4 −0.1 (unchanged) — the fuel acting as
+moved, the strongest argument for the naming so far, though the
+naming is chosen by that very response. The owner felt
 the seat calmer than on `76`. **The owner's reading**: the deposits were
 worst on 3 and 4 (Step 3, the cleaner soaked in those two).
 
