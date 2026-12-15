@@ -524,13 +524,13 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**the image after `fuel34`, chosen with the owner** — `fuel34.bin` in
-the ECU until then. **The cloud's proposal, `fuel134`** (`plan.md`
-Part 2, *`fuel134`*, with its prediction): mask `07`, 1, 3 and 4 at
-138 — 3 keeps its fuel, 1 and 4 both get the factory's share back
-above 2; pair 1/4 back to the original's range reads "both need it",
-about 7 per 1000 still reads "4's fault is not its fuel". The owner's
-other two: 3 and 4 higher (148), or `07` higher. **Then `ecu9`, `advance-4.bin`**
+**`fuel134`** (*the owner's choice*, 15/12; the value 138 the cloud's
+decision, `plan.md` Part 2, *`fuel134`*, with its prediction): mask
+`07`, 1, 3 and 4 at 138, written over `fuel34.bin` — 3 keeps its
+fuel against 2 as on `77` and `78`, 1 and 4 both get the factory's
+share back above 2; pair 1/4 back to the original's range reads "both
+need it", about 7 per 1000 still reads "4's fault is not its fuel"; a
+swell of 3 reads 3 short at +1.8 % after the loop. **Then `ecu9`, `advance-4.bin`**
 (*the owner's choice*, 14/12 evening): the
 idle's spark 4 steps earlier in every row, on the original, one
 captured drive by the protocol, predicted in `plan.md` Part 2, *After a
@@ -985,7 +985,7 @@ stroke's work against the four's mean, warm:
   `cylscan.py`'s way, 4 stays weak fed or not and 1 strong fed or not,
   and the fuel moved 1 (`76` → `77`, +10 points) but not 4 — the
   factor acting on one cylinder of the pair and not the other.
-  **`fuel134` tells the two apart** (`plan.md`, *`fuel134`*, proposed):
+  **`fuel134` tells the two apart** (`plan.md`, *`fuel134`*, chosen 15/12):
   1, 3 and 4 fed; pair 1/4 back to the original's range if both need
   it, still about 7 per 1000 if 4's fault is not its fuel.
   **The grade**: 85 → 83 → 61 (the original's December stops 59);

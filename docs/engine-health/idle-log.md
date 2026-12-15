@@ -3559,7 +3559,7 @@ pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
   - *felt* (*owner*): "calm again, certainly no big shakes"; the pulls
     better than on `77` — not borne out by the bus.
   - *not known:* which of 1 and 4 is the weak one; `fuel134` is
-    proposed to tell (`plan.md`).
+    to tell (`plan.md`; chosen 15/12).
 
 Over the three: 3 mends with any extra fuel; the cylinder of 1/4 left
 without the factory's share goes weak. Read in `open.md` S1, *The fuel

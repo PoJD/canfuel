@@ -19,13 +19,26 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — the image after `fuel34`, chosen with the owner
+## Next — `fuel134`, the factor on cylinders 1, 3 and 4 (`fuel134.bin`)
 
-`fuel34.bin` stays in the ECU until he chooses. The cloud's proposal
-is `fuel134` (Part 2, *`fuel134`*); his own two were 3 and 4 higher
-(148) and mask `07` higher. Whichever it is: written in his order for
-an ECU write, his VCDS clearing and 098, one captured drive by the
-protocol, VCDS 014 033 003, 032 055 for 20 s at the end.
+**The owner's choice** (15/12, "asi zkusíme 1/3/4"; the value is the
+cloud's decision, Part 2, *`fuel134`*): on the original, mask `07`,
+the 800 and 1,000 rpm rows at **138**; it differs from `fuel34.bin` in
+the mask and the balance byte alone.
+SHA-256 `d7c98f6be6f8c4a369062a79e9f55dfc4628337f5ab225e4d3bfbe4bbcbd37dd`.
+1. On the laptop, in `ecu/`: `python m59img.py shaped original.bin
+   fuel134.bin --recipe fuel134`, then `python m59img.py verify
+   original.bin fuel134.bin --recipe fuel134`: OK; its SHA-256 into
+   the chat, against the one above.
+2. **The black cable**, pushed fully home: written straight over
+   `fuel34.bin` in the owner's order for an ECU write,
+   `flash_m59.py write fuel134.bin --orig original.bin --out DIR
+   --recipe fuel134 --slow`, its progress followed live; ignition OFF,
+   a minute; the cable out.
+3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
+   cleared, basic setting **098**, ignition off and on.
+4. **One captured drive by the protocol** (*The protocol after every
+   change*), **VCDS 014 033 003**, 032 055 for 20 s at the end.
 
 ## Then — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
 
@@ -330,7 +343,31 @@ three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
-## `fuel134` — proposed (the cloud, 15/12), not chosen
+## `fuel134` — chosen (*the owner*, 15/12), the value the cloud's
+
+**The value, a decision** (the cloud, 15/12): **138**, the map of
+`fuel13.bin` and `fuel34.bin`. With one map for every masked cylinder
+the three fed share one factor, and after the loop (*reasoned*, λ = 1
+on the four's mean) a fed cylinder gets `4v / (3v + 128)` of the mean
+— never more than +3.3 % however high `v` goes, while 2 alone pays:
+| v | sum | 1, 3, 4 after the loop | 2 after the loop | 3 against 2 |
+|---|---|---|---|---|
+| 134 | 530 | +1.1 % | −3.4 % | +4.7 % |
+| **138** | **542** | **+1.8 %** | **−5.5 %** | **+7.8 %** |
+| 143 | 557 | +2.7 % | −8.1 % | +11.7 % |
+| 148 | 572 | +3.5 % | −10.5 % | +15.6 % |
+
+Chosen over 134 because 138 keeps 3 against 2 exactly as on `77` and
+`78`, where 3 did not swell, and changes the mask alone against `78`
+— one change, read straight against it; over 143 and 148 because each
+step above buys the fed cylinders under a point and takes two to three
+from 2, which no image has run leaner than −3.8 % (`77`, `78`). **What
+it costs**: 3's own mixture after the loop +1.8 % against +3.8 % on
+`77` and `78` (+11 % on `76`) — about half the extra that mended it,
+the original's −0.8 % the other side. **If 3 swells again** on
+`fuel134` it is read as 3 needing more than 1.8 % above the mean,
+which a mask shared with 1 and 4 cannot give; the image after it is
+then `fuel34`'s or `fuel13`'s again, not a higher `07`.
 
 **Why** (`open.md` S1, *The fuel factor series, read by pair*): every
 image fed 3 and 3 mended on all three; every image left 1 or 4 or both
@@ -349,10 +386,13 @@ map, only the mask and the balance byte differ. The sum 542 against
 as it was with 1 on `77`, where it did not swell. **2 leaner than on
 any image** — the owner's rich-2 question read at the same time: a 2
 that holds at −5.5 % had the margin. Its recipe is `m59img.py`'s
-`fuel134` (15/12, with its test); the SHA-256 is taken when it is
-built from `original.bin`.
+`fuel134` (15/12, with its test); built from `original.bin` it is
+`d7c98f6b…37dd` (15/12, checked in the cloud).
 
-**The prediction** (*reasoned*, 15/12, before any choice):
+**The prediction** (*reasoned*, 15/12, written before the choice and
+unchanged by it), and **against for 3** besides: a swell of 3 in the
+warm stop, or pair 2/3 above 4 per 1000 with 1/4 calm — 3 short at
++1.8 % (above):
 `changecheck.py check NN --expect weak14- weak23= grade- fuel_lh=
 rpm= --before 58-66 --record "fuel134"`, and against `78`: **pair
 1/4's weak strokes 1.5–4.5 per 1000** (`78` 7.0; the original's own
