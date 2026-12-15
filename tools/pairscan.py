@@ -178,6 +178,25 @@ def rates(data, run=None, skip=0.0, seconds=None, before_cut=False):
     return out
 
 
+def rates_by_cut(data, run=None, skip=0.0):
+    """`rates(before_cut=True)` for a stop the wheel cannot read (no clean
+    overrun before it: `80`, whose last one was an hour of queue earlier)
+    but that the owner's own injector cut names (`cylscan.KNOWN_CUTS`): the
+    pairs taken from the cut's names over the same interval, up to
+    `CUT_CLEAR_S` before the cut. On `79`, where both read, the two agree
+    to the stroke. {"1/4": x, "2/3": y}; no `settled`, there is no tracker
+    to vary. Raises `Unreadable` where the stop holds no named cut."""
+    r = run if run is not None else longest_stop(data)
+    require(r is not None, "no standing idle")
+    require(r.by_cut and any(r.cut), "the stop is not named by a cut")
+    first = r.T[r.cut.index(True)] - CUT_CLEAR_S
+    seconds = (first - (r.T[1] + skip)) // 30 * 30
+    x, y, lo, hi = interval(r, skip, seconds)
+    signs = tuple(r.cyl(q) in (1, 4) for q in range(4))
+    counts = pair_counts(r, signs, lo, hi)
+    return {p: 1000.0 * w / n for p, (w, n) in counts.items() if n}
+
+
 def run_cal(data, cuts):
     x, y = cuts[0][0], cuts[-1][1]
     a, b, e, gap = coast_events(data, x, y)

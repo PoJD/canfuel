@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 15 December 2026
+## Where it stands — 15 December 2026 (evening)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -83,7 +83,7 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   idle since 24/9, swelling over minutes to −20 to −28 % and falling
   back in under a minute; most weak strokes and **73 % of 014's
   standing rises are 3's** (the last 30 days to 15/12, `54`–`79`; 4
-  14 %, 1 10 %, 2 3 % to 15/12 with `79`; `changecheck.py share014`; `66` none, the
+  14 %, 1 10 %, 2 3 % to 15/12 with `80`; `changecheck.py share014`; `66` none, the
   reset's; `67` 29 %, four of its fourteen; `70`–`75` 82–91 %; **on
   `76` and `78`, 3 fed, 6 % and 3 %: the weak one of pair 1/4 took
   them**, S3; to 14/12 it read 85 %) —
@@ -91,8 +91,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   the same stops**, since 3 is the weakest most of the time anyway: the
   rises lean on 3 by some 35 points, which names it, but the share is not
   the share of the misfires that are 3's (S3, *What 014 counts, by
-  cylinder*); **on `79` (`fuel134`) 3 32 and 2 21 of 58**, by the cut's
-  names;
+  cylinder*); **on `79` (`fuel134`) 3 32 and 2 21 of 58, on `80`
+  (`fuel134b`) 3 42 and 2 12 of 60**, by the cut's names;
   level once for 32 minutes (`58`)
   and for minutes at a time since (5/12, `65`). **The common part**:
   2.6–3.2 rpm rms on all four at every warm idle since 24/9, moved only
@@ -149,7 +149,12 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   by the cut of 4: 1 and 4 fed together, pair 1/4 at 1.45; but 2's
   margin is not large — at −5.5 % it was the weak one**, and 3 at
   +1.8 % sank three times short of a swell: **every cylinder's margin
-  is a few per cent of fuel**, 2's included (S1, *`fuel134` read*).
+  is a few per cent of fuel**, 2's included (S1, *`fuel134` read*) —
+  **15/12 evening, `fuel134b` (`80`)**: 2.1 points more on 2 and 0.7
+  less on 3, and **2 no better** (six minutes under −10 %, down to −18 %)
+  while 3 sank lower: 2's weakness on these images is not its fuel;
+  **the weak one moved within pair 2/3 in one step**, nothing measured
+  moving with it (S1, *`fuel134b` read*).
   The A/C's charge still helps 3 beyond any map.
 - **What 3's swells follow: nothing measured** (the sixth research,
   9/12; S1, *From the beginning*). The fifth research's reading — the
@@ -291,7 +296,24 @@ alike, H8 the throttle and idle control, H7 the rail's pressure, H2 a
 leak ahead of the converter, H18 the stem seals, H22 the ECU's supply
 below the injectors', H23 the air mass meter's connector or signal.
 
-**Last done** (`idle-log.md`, 15/12 midday): **`fuel134`, the factor
+**Last done** (`idle-log.md`, 15/12 evening): **`fuel134b`, the
+same three cylinders at 134** (`fuel134b.bin` over `fuel134.bin`,
+098 by the owner), **one captured drive by the protocol** (`80`: an
+hour of queue with the owner's restart, six pulls, **a 26-minute warm
+stop and injector 4 off for about 54 s at its end**). **Named by the
+cut** (the wheel cannot read this stop; the pairs from the cut's
+names, S1, *`fuel134b` read*): **1 +10.2, 4 +5.6, 3 −6.7, 2 −9.1 %;
+pair 1/4 1.82, pair 2/3 4.92**; **3 sinking to −14.5 % over 18
+minutes, then in 40 s 3 to +2 % and 2 to −18 % for the rest** — the
+weakness moving within pair 2/3, nothing on the bus or in VCDS with
+it; **the grade 43, minutes 2–10 40, the calmest of 37**; 014 silent
+for the first 72 minutes, then 2.1 a minute at the stop (S3); 032
+**−4.7 / +7.0**, as reckoned. **Its terms** (`plan.md` Part 2, *The
+choice after `fuel134`*): pair 1/4 met, **pair 2/3 not, 2 six minutes
+under −10 % and at −11.5 on `a2`** — **by the rule written before it,
+138 goes back** for the fuel value's second drive. *Felt* (*owner*):
+the queues calmer than on `fuel134`, "better than some earlier maps".
+**Before it** (`idle-log.md`, 15/12 midday): **`fuel134`, the factor
 on 1, 3 and 4 at 138** (`fuel134.bin` over `fuel34.bin`, 098 by the
 owner), **one captured drive by the protocol** (`79`: a cold idle of
 4½ minutes, much queue, few pulls, **a 29-minute warm stop and
@@ -559,21 +581,14 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**the image after `fuel134`, the owner's to choose** — `fuel134`'s
-second drive is not run (pair 2/3 above 4 per 1000, the rule written
-before it); `fuel134.bin` stays in the ECU until then, the fault
-memory uncleared (the cut's codes). Read on `79`: 1 and 4 need their
-share together, 2 does not hold −5.5 %, 3 at +1.8 % sinks short of a
-swell (`plan.md` Part 2, *`fuel134`*, *Read*). **The owner chose `fuel134b`**
-(15/12, with an independent review's order; `plan.md` Part 1, *Next*,
-and Part 2, *The choice after `fuel134`*): the same three cylinders at
-134 (2 −3.4 %, 1, 3, 4 +1.1 % against the mean; 2 −2.6 %, 3 +1.9 %, 1
-and 4 +0.35 % against the original), one captured drive with the cut
-of 4, predicted — its terms read apart from `check`'s noise verdict,
-2's −6 % on `a2`, a long stretch five minutes (A001, accepted,
-`audit-responses.md`); **then the fuel value settled by a second drive**
-(134, 136 or 138), **then the spark 4 steps earlier on it**, and 8 only
-if 4 passes — `ecu9` (4 earlier on the original, *the owner's choice*
+**`fuel134.bin` back and the fuel value's second drive** (`plan.md`
+Part 1, *Next*) — by the rule written before `fuel134b` (2 under
+−10 % at 134: not its fuel; 138 back), with the cut of 4 and its
+prediction written (Part 2, *`fuel134b` read*); `fuel134b.bin` is in
+the ECU until then, the cut's codes uncleared. The owner chose the
+order on 15/12 with an independent review's: `fuel134b` (read), **the
+fuel value settled by a second drive**, **then the spark 4 steps
+earlier on it**, and 8 only if 4 passes — `ecu9` (4 earlier on the original, *the owner's choice*
 of 14/12 evening) superseded by 4 earlier on the fuel image. The 860 rpm idle (`idle860-z10.bin`, in the ECU until `fuel3`)
 bought no calm for a seventh more fuel and a hotter stop, and
 `stagez-10.bin` (`73`) stays to go back to — the exhaust's heat at 10
@@ -1123,6 +1138,60 @@ stroke's work against the four's mean, warm:
   band; `76`–`78` crept too little to read. Only from 1,600 rpm up is
   `79`'s scatter the lowest.
   *Felt* (*owner*): the calmest drive and idle yet.
+  **`fuel134b` read** (`80`, 15/12 evening, the cloud; `plan.md` Part 2,
+  *The choice after `fuel134`*). The same three at 134 (2 −3.4 %, 1, 3
+  and 4 +1.1 % against the four's mean). **The cut of 4 names the warm
+  stop again** (`KNOWN_CUTS`); **the wheel cannot read it** — no clean
+  overrun before it, the last an hour of queue earlier — so the pairs
+  come from the cut's names over the same interval
+  (`pairscan.rates_by_cut()`, which on `79` gives the wheel's 1.45 and
+  5.50 to the stroke). The stop to the cut (25.5 minutes): **1 +10.2,
+  4 +5.6, 3 −6.7, 2 −9.1 %** (over the whole run, the cut's strokes
+  out); weak strokes per 1000 **1 2.5, 4 1.2, 3 6.4, 2 3.4**; **pair
+  1/4 1.82, pair 2/3 4.92**; `cylinders-share.csv`'s `a2` −11.5 (`79`
+  −9.3). **Minute by minute it is two states, not three sinks**: **3
+  sank steadily from −8 % to −14.5 % over the first 18 minutes** (2 at
+  0…−10 beside it), **then within 40 s, at about 5,855 s (18:08:20),
+  3 rose to +2…+4 % and 2 fell from −11 % to −16…−18 %**, and stayed
+  so to the cut and after it (minutes 28–30: 2 −13…−17, 3 +2…+4) —
+  six full minutes before the cut with 2 under −10 % (−11.8 to −18.1,
+  the unrounded `deviation()`). **Nothing on the bus or in VCDS moved
+  at that moment**: b7 21.0, the injection 37.0, the coolant cycling
+  as before, 003's advance about 0° and the air 3.17 g/s through it,
+  the lambda controller's mean −0.2 to −0.5 %, the A/C off. **The
+  names hold across it**: a count slipped by 360° would swap 1 and 4
+  as well, and 1 stays 5–6 points above 4 before and after (13.7 /
+  8.5 → 10.2 / 3.8); 014's rises follow the weak one (on 3 in minutes
+  0–19, on 2 from 20). **So the weakness lives in pair 2/3 and moves
+  between its two whole** — on `79` "2 weak whenever 3 is not" three
+  times, on `80` once and for good; the fourth state the original
+  never showed, 2 deeper than 3's floor (2's lowest before `79` −2.0).
+  Against `79`: 3 lower (−6.5 against −4.1, minutes 2–10 −10.2 against
+  −5.7) and 2 no better (−7.2 against −7.7) **for 2.1 points more fuel
+  on 2 and 0.7 less on 3** (against the four's mean, −5.5 → −3.4 % and
+  +1.8 → +1.1 %) — 2's weakness did not answer its fuel, 3's
+  did, a little (one drive each). The grade **43, minutes 2–10 40,
+  the calmest of 37 long stops** (`79` 41); all four's scatter 3.35
+  (`79` 3.41), each 1 3.23, 3 3.64, 4 3.22, 2 3.54; dips 5.1 a minute
+  (`79` 0.9); 014 2.1 a minute at the stop once it counted, 42 of 60
+  rises on 3 and 12 on 2 by the cut's names. **The light pedal's
+  scatter 71** (`79` 43, the lowest of 29; `changecheck.py`'s
+  "moved, worse") on a drive of an hour's queue — one drive.
+  **The fuel images side by side** (`captures.csv`, the longest warm
+  stop): pair 1/4 per 1000 — the original's December 1.6–4.1, `fuel3`
+  11.8, `fuel13` 9.1, `fuel34` 7.0, `fuel134` 1.45, `fuel134b` 1.82;
+  pair 2/3 — the original 2.5–9.7, 1.5, 3.5, 2.1, 5.5, 4.9; 3's level
+  −3.4…−15.2, −0.8, —, +0.7, −4.1, −6.5; 2's −2.0…+7.2, +12.6, —,
+  +0.1, −7.7, −7.2; the grade 42–67, 88, 83, 61, 43, 43; the fuel at
+  idle 1.08–1.16, 1.11, 1.09, 1.08, 1.07, 1.15 l/h. **The two 134-
+  family images give the calmest long stops on record (minutes 2–10)
+  and are the only ones with 2 weak**; feeding 3 alone or with one end cylinder moved the
+  weakness to 1/4, feeding 1, 3 and 4 moved it to 2.
+  *Felt* (*owner*): the queues very calm, calmer than `fuel134`'s; at
+  the warm stop a wave at 17:49 and at 17:57 (3 at −12 % then), "one
+  can drive with it, better than some earlier maps"; 3's waves still
+  there, shallower. *Reasoned*: the seat's waves at 17:49 and 17:57
+  fall in 3's state; 2's six minutes from 18:08 were not remarked.
 
 **The idle speed target** is fixed warm at 780 rpm; the engine sits
 15–18 above it; the actual speed does not tell a calm idle from a rough
@@ -2150,6 +2219,43 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   at idle (*reasoned*; whether unplugging the ECU clears the tooth
   adaptation, and which range the idle reads with, not known). After
   4/12's reset 014 counted again by `63` (8/12; none logged between).
+- **When it starts counting** (15/12 evening, *the owner's question*
+  on `80`; every capture with 014 logged, its first count against the
+  start, the overruns, the pulls and the bus's weak strokes before
+  it). On `80` **014 read zero for the first 72 minutes** — 28 after
+  the restart, 24 of them at a warm standing idle — and then counted
+  61 rises in 28 minutes; the bus's weak strokes (≤ −12 rpm) at the
+  standing idle were **3.5 per 1000 before the first count and 3.2
+  after**: the silence was the detector's, not the engine's. Across
+  the captures the first count comes **within about 10 minutes** of
+  the start on `19`, `29`–`32`, `35`, `37`, `39`–`41`, `44`, `46`,
+  `50`–`53`, `55`–`58`, `60`–`63`, `65`, `68`, `69`, `72`, `73`,
+  `76`; **later** on `43` (26 min), `47` (12), `49` (15), `54` (53,
+  13 after a restart), `67` (19), `70` (19), `71` (50), `74`, `78`
+  (11), `75` (33), `79` (13) and `80`; **never at idle** on `42`, `66` and
+  `77` (logged from its 49th minute to its 71st). **Neither a long overrun
+  nor a restart turns it on**: `71` had twelve pulls and overruns of
+  20–36 s, `77` eight pulls and overruns to 27 s, both with 272 and
+  345 weak strokes at a warm idle before, and `71` counted only after
+  50 minutes, `77` never; `80`'s restart was followed by 28 silent
+  minutes. **What the late and silent ones share** (*reasoned*): all
+  but `47`, `49` and `54` were the first drive after a flash or an
+  unplugged ECU (`42`, `43`, `66`, `67`, `70`, `71`, `74`, `75`,
+  `77`–`80`), with 098 run — but `72`, `73` and `76`, flashed the
+  same way, counted within six minutes. So **a reset makes a late
+  start likely, not certain**; what finally turns it on is not on the
+  bus. For *When S3 closes* and for a change read on 014, **only the
+  minutes after the first count are 014's reading**, and a drive that
+  never counts is no zero.
+- **`80` by the meter's state, at the stop and on the road** (the high
+  state, HH, b7 188 at full throttle): after its first count and with
+  the cut of 4 left out, 014 was non-zero in 23 % of its samples at a
+  standing idle (median 12, maximum 36; 2.1 misfires a minute over 28
+  minutes) and 6 % while moving (median 13, maximum 15; 1.1 a minute
+  over 3 minutes); `79` (also high) 21 % and 1.8 a minute standing,
+  13 % and 1.2 a minute moving. Both inside the high state's
+  long-stop range (1.0–1.9, *Against the air mass meter's state*) or
+  just above it.
 - **What 014 counts, by cylinder** (12/11, the third research;
   `tools/cylscan.py --vcds`): each rise put to the cylinder of the
   weakest stroke before it. **014's count at idle is cylinder 3's

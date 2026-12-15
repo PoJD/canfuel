@@ -19,20 +19,22 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `fuel134b`: the same three cylinders at 134
+## Next — `fuel134` back: the fuel value's second drive
 
-**The owner's choice** (15/12, with an independent review's order of
-steps). `fuel134.bin` is in the ECU; the fault memory holds the cut's
-codes (P1240, P0300, P0304), cleared by hand whenever he likes. Engine
-cold, **in the owner's order for an ECU write**:
+**The rule written before `fuel134b`** (Part 2, *The choice after
+`fuel134`*, *The fuel value settled*): 2 stayed under −10 % at 134 for
+six minutes, so **138 goes back**, `fuel134.bin`, for its second
+captured drive. `fuel134b.bin` is in the ECU; the fault memory holds
+the cut's codes (P1240, P0300, P0304), cleared by hand whenever he
+likes. Engine cold, **in the owner's order for an ECU write**:
 1. On the laptop, in `ecu/`: `python m59img.py shaped original.bin
-   fuel134b.bin --recipe fuel134b`, then `python m59img.py verify
-   original.bin fuel134b.bin --recipe fuel134b`: OK; its SHA-256 into
-   the chat.
-2. **The black cable**, pushed fully home, straight over `fuel134.bin`:
-   `flash_m59.py write fuel134b.bin --orig original.bin --out DIR
-   --recipe fuel134b --slow`, its progress followed live. Ignition OFF,
-   a minute; the cable out.
+   fuel134.bin --recipe fuel134`, then `python m59img.py verify
+   original.bin fuel134.bin --recipe fuel134`: OK; its SHA-256 into
+   the chat (the one written 15/12 midday began `d7c98f6b`).
+2. **The black cable**, pushed fully home, straight over
+   `fuel134b.bin`: `flash_m59.py write fuel134.bin --orig original.bin
+   --out DIR --recipe fuel134 --slow`, its progress followed live.
+   Ignition OFF, a minute; the cable out.
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
 4. **One captured drive by the protocol** (*The protocol after every
@@ -42,14 +44,6 @@ cold, **in the owner's order for an ECU write**:
    time of the cut into the chat, then a minute more of idle.
 6. 032 055 for 20 s and the fault memory; the cut's codes cleared by
    hand after that, whenever he likes.
-
-## Then — the fuel value settled by a second drive
-
-After `fuel134b` is read: **the better of 134 and 138** — or **136**
-(`fuel134c`, its recipe built in the cloud then) when 134 gives 2 back
-its margin and brings 3's swells back — **gets a second captured
-drive**: written as in *Next* 1–3 when it is not the image in the ECU,
-then *Next* 4–6 the same, the cut of 4 included.
 
 ## Then — the spark 4 steps earlier on the settled fuel image
 
@@ -492,6 +486,43 @@ the slow swing not above the fuel image's drives by more than its
 noise, the lamp off with the engine running and no new fault, 014 not
 up; predicted then on the same keys, the slow swing about 0.7 rpm rms
 up (`72` 4.68).
+
+**`fuel134b` read** (`80`, 15/12 evening; `open.md` S1, *`fuel134b`
+read*), in the three columns A001 asked for — the figure, the term,
+`check`'s verdict against `79`:
+
+| figure | `80` | the term | met | `check` |
+|---|---|---|---|---|
+| pair 1/4 per 1000 | 1.82 (by the cut's names; the wheel unreadable) | under 3 | **yes** | as predicted (z +0.05) |
+| pair 2/3 per 1000 | 4.92 | under 4 | **no** | not shown (z −0.07) |
+| 2's level, `a2` | −11.5 % (`79` −9.3) | above −6 % | **no** | — |
+| 2's level, `d2` | −7.2 % (`79` −7.7) | (`d2+`) | — | not shown (z +0.09) |
+| 2 under −10 %, five full minutes before the cut | **six** (minutes 19–24, −11.8 to −18.1 unrounded) | none | **no** | — |
+| a swell of 3 (`swellscan.py`) | none (deepest half minute −14.9) | none | yes | — |
+| the grade | 43 (minutes 2–10 40) | about 50 or under | yes | not moved |
+| the seat | "better than some earlier maps", the queues calmer than `79` | as calm as `79` | yes (*owner*) | — |
+| 3's level, deepest (`d3-`, `deepest-`) | −6.5 %, −14.9 % (`79` −4.1, −15.0) | — | 3 lower, no deeper sink | not shown |
+| the fuel at idle | 1.15 l/h | 1.05–1.10 | **above** | as predicted (z +1.0) |
+| 032's idle cell, last | −4.7 % | −4 to −5 | yes | not shown (z +1.9) |
+
+**By the rule written before it, 138 goes back**: 2 stayed under
+−10 % at 134 — 2's weakness was not its fuel (2 had 2.1 points more
+than on `79` and read no better), and 3 sank lower with 0.7 points
+less. Not the undecided case: that case needs 2 recovered. The
+weakness moved within pair 2/3 in one step at about 18:08:20, 3 to
++2 %, 2 to −18 %, nothing on the bus or in VCDS moving with it
+(`open.md` S1). The seat preferred `fuel134b` in the queues (*owner*);
+the stop's figures are `79`'s. **The second drive on `fuel134` is
+predicted** (against `79`, written 15/12 evening before it):
+`changecheck.py check NN --expect weak14= weak23= grade= fuel_lh= rpm=
+a032_idle_after= --before 79 --record "fuel134 second"` — pair 1/4
+under 3, pair 2/3 about 5–6, the grade about 43, the fuel 1.05–1.10
+l/h, 032 −6 to −8; **against**: pair 2/3 under 4 with 2 not under −10 %
+for five minutes (then 138 settles as kept) or a pair moving by more
+than its noise with nothing changed (then every one-drive reading of
+the series is that much weaker, *The fuel value settled*). The cut of
+4 names the stop as before (`KNOWN_CUTS`); where the wheel cannot read
+it, the pairs come from the cut's names (`pairscan.rates_by_cut()`).
 
 **C — back to `fuel34.bin` or `fuel13.bin`**: each leaves one of 1 and
 4 without its share (pair 1/4 7.0 on `78`, 9.1 on `77`, against 1.45),

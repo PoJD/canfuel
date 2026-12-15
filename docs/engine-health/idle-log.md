@@ -3585,7 +3585,8 @@ coolant's is new.
 - **Repairs:** **`fuel134.bin` written over `fuel34.bin`** (about
   11:0x, `--slow`, checksum matched, no read-back): mask `07`, 1, 3
   and 4 at 138, the sum 542. The owner cleared the no-communication
-  codes and ran **098**. The adaptations reset. **In the ECU since.**
+  codes and ran **098**. The adaptations reset. In the ECU until
+  `fuel134b` (15/12 afternoon).
 - **Tests:** **`79`, the captured drive by the protocol** (11:17–12:33;
   VCDS 014 033 003 throughout, one part): a cold idle of 4½ minutes
   (oil 30 °C), much queue, oil 90 °C at about 11:37, six full-throttle
@@ -3615,8 +3616,58 @@ coolant's is new.
     calmer at a light pedal — borne out at 1,600–2,100 rpm (the
     scatter the lowest on record), not shown at 1,150–1,600.
   - *not known:* whether 2's weakness at −5.5 % or 3's sinks at +1.8 %
-    would settle on a second drive; whether the ECU drops the cut's
-    codes by itself.
+    would settle on a second drive — `fuel134b` answered for 2 (15/12
+    evening): not its fuel; whether the ECU drops the cut's codes by
+    itself (the owner cleared them before `fuel134b`).
 
 Read in `open.md` S1, *The fuel factor series, read by pair*, *`fuel134`
 read*, S3, and `plan.md`, *`fuel134`*, *Read*.
+
+## 15 December 2026 evening — `fuel134b`, the same three cylinders at 134 (`fuel134b.bin`)
+
+- **Repairs:** **`fuel134b.bin` written over `fuel134.bin`** (the
+  afternoon, the black cable, `flash_m59.py write --recipe fuel134b
+  --slow`; the slow init failed twice, then connected; the checksum
+  matched, no read-back): mask `07`, 1, 3 and 4 at 134, the sum 530.
+  The owner cleared the no-communication codes (and `79`'s cut's) and
+  ran **098**. The adaptations reset. **In the ECU since.**
+- **Tests:** **`80`, the captured drive by the protocol** (about
+  16:31–18:19; VCDS 014 033 003 throughout, one part): started
+  part-warm (42 °C), an hour of mostly queue, oil 90 °C at about 16:48,
+  six full-throttle pulls by the bus' count, the meter high; **the
+  owner restarted the engine at 17:16:40** (off 7 s) because 014 had
+  not counted; **a 26-minute warm stop to the cut** (from about
+  17:48:30), nothing touched; **injector 4's connector off for about
+  54 s at its end** (about 18:14:12–18:15:06 by the bus); the fault
+  memory empty before, P1240 (sporadic), P0300 and P0304 after, from
+  the cut; 032 055 at 18:18, the engine idling.
+- **Changes after:**
+  - *measured:* **named by the cut of 4**: over the stop 1 +10.2, 4
+    +5.6, 3 −6.7, 2 −9.1 %; **pair 1/4 1.82, pair 2/3 4.92** weak
+    strokes per 1000 to the cut (by the cut's names: the wheel cannot
+    read this stop, and on `79` the two agree to the stroke); **3 sank
+    from −8 to −14.5 % over the first 18 minutes, then within 40 s
+    (about 18:08:20) rose to +2 % while 2 fell from −11 to −18 % and
+    stayed there to the end, after the cut too** — six full minutes
+    before the cut with 2 under −10 %; nothing on the bus or in VCDS
+    moved at that moment; **the grade 43, minutes 2–10 40, the calmest
+    of 37 long stops** (`79` 41); 014 2.1 a minute at the stop once it
+    counted, 42 of 60 rises on 3 and 12 on 2 — on 3 while 3 was the
+    weak one, on 2 after; **014 counted nothing for the first 72
+    minutes**, its first count 28 minutes after the restart (S3); the
+    fuel at idle 1.15 l/h (`79` 1.07, predicted 1.05–1.10); the scatter
+    at a light pedal 71 (`79` 43). 032 **−4.7 / +7.0**; 055 −1.04 g/s
+    learnt. `fuel134b`'s terms (`plan.md` Part 2, *The choice after
+    `fuel134`*): pair 1/4 met, **pair 2/3 not, 2 under −10 % for six
+    minutes, 2 at −11.5 % on `a2`** (the limit −6, `79` −9.3), the grade
+    met, no swell of 3 by `swellscan.py`.
+  - *felt* (*owner*): the idle in the queues very calm, calmer than
+    `fuel134`'s; at the warm stop a wave at 17:49 and at 17:57 (3 at
+    −12 % then), "one can drive with it, better than some earlier
+    maps"; 3's waves still coming, shallower.
+  - *not known:* what moves the weakness between 2 and 3 in one step
+    with nothing else changing; what holds 014 silent for the first
+    hour of a drive (S3).
+
+Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2,
+*The choice after `fuel134`*.

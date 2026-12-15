@@ -102,7 +102,12 @@ first drive after a reset since 12/12 (−0.8 to −3.9). So the most
 negative idle cell of the series is the image's, not a need of the
 day's: **it tells no cause apart, and the ranking is unchanged**. The
 owner's question (15/12) — −7.0 against O10's "more negative goes with
-calmer" — is read in O10.
+calmer" — is read in O10. **15/12 evening, `fuel134b`** (`80`, the same three at 134, the sum
+530, **about 2.7 % more fuel** than the original): **−4.7 / +7.0** at
+the end, inside the −4 to −5 predicted (`plan.md` Part 2, *The choice
+after `fuel134`*) — again about −2 without the image's extra fuel, and
+the sum 12 lower than `fuel134`'s (about 2.3 %) given back as reckoned, the cell 2.3 points nearer zero. The
+image's arithmetic holds; the ranking is unchanged.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
@@ -314,6 +319,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 15/12 night | reset (`fuel13`'s write) **→ −7.0 / +7.0** (04:01–04:05, the stop's start) **→ −5.5 / +7.0** (04:29, its end, 780–790 rpm) | **`fuel13`, `fuel13.bin`** (`77`): the factor on 1 and 3 at 138, the sum 532; warm from the write session, no motorway, pulls, a 30-minute warm stop; the meter high; 033 −0.67 %. 055 −0.04 / −1.02 g/s |
 | 15/12 early morning | reset (`fuel34`'s write) **→ −3.9 / +4.7** (05:53, on the way home, after the capture, 810–820 rpm) | **`fuel34`, `fuel34.bin`** (`78`): the factor on 3 and 4 at 138, the sum 532; pulls, a 26-minute warm stop; the meter high; 033 −0.36 %. 055 −0.58 to −0.68 / −0.26 g/s, fresh after the clearing |
 | 15/12 midday | reset (`fuel134`'s write) **→ −7.0 / +7.0** (12:32:45, the engine idling after the cut of 4, 770–790 rpm) | **`fuel134`, `fuel134.bin`** (`79`): the factor on 1, 3 and 4 at 138, **the sum 542 — about 5 % more fuel at idle** than the original's 516; a cold start (oil 30 °C), a 4½-minute cold idle, much queue, few pulls, **a 29-minute warm stop**, then injector 4 cut for about 40 s; the meter high; 033 −0.35 %, the front probe's mean 0.467 V (the highest of 14). 055 0.03–0.06 / −1.17 g/s |
+| 15/12 evening | reset (`fuel134b`'s write) **→ −4.7 / +7.0** (18:18:23, the engine idling after the cut of 4, 780–790 rpm) | **`fuel134b`, `fuel134b.bin`** (`80`): the factor on 1, 3 and 4 at 134, **the sum 530 — about 2.7 % more fuel at idle** than the original's; a part-warm start (42 °C), an hour of queue with a restart, six pulls, **a 26-minute warm stop**, then injector 4 cut for about 54 s; the meter high; 033 −0.44 %, its swing 2.02 % sd (the fourth highest of 37), the front probe's mean 0.441 V. 055 0.00 / −1.04 g/s |
 
 ## What the data say
 

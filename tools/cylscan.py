@@ -124,9 +124,11 @@ NAME_WINDOW_MARGIN_RPM = 2.0
 #: file name -> ((from, to) in capture seconds inside the cut, the cylinder
 #: pulled). A run that holds the interval is named by its dead slot, for the
 #: whole run (the count is phase-locked); other runs of the capture keep the
-#: rule. `79`: injector 4's connector off at the end of the warm stop, 15/12.
+#: rule. `79`, `80`: injector 4's connector off at the end of the warm stop, 15/12.
 KNOWN_CUTS = {
     "79_fuel134_z1.txt": ((4346.0, 4382.0), 4),
+    # `80`: injector 4 off about 6,229.5-6,283.5 s, the end of the warm stop
+    "80_fuel134b_z1.txt": ((6232.0, 6281.0), 4),
 }
 #: A cylinder is out where a slot's mean step over `CUT_SLOT_STROKES` of its
 #: own strokes is below `CUT_STEP_RPM`; that many cycles each side are left

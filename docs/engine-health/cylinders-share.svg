@@ -12,58 +12,59 @@
 <line x1="60" x2="740" y1="209.3" y2="209.3" stroke="#e3e3e3"/><text x="54" y="213.3" font-size="10" fill="#666" text-anchor="end">-20</text>
 <line x1="60" x2="740" y1="248.4" y2="248.4" stroke="#e3e3e3"/><text x="54" y="252.4" font-size="10" fill="#666" text-anchor="end">-30</text>
 <line x1="75.0" x2="75.0" y1="92" y2="268" stroke="#eee"/>
-<line x1="86.9" x2="86.9" y1="92" y2="268" stroke="#eee"/>
-<line x1="146.2" x2="146.2" y1="92" y2="268" stroke="#eee"/>
-<line x1="181.9" x2="181.9" y1="92" y2="268" stroke="#eee"/>
-<line x1="205.6" x2="205.6" y1="92" y2="268" stroke="#eee"/>
-<line x1="217.5" x2="217.5" y1="92" y2="268" stroke="#eee"/>
-<line x1="229.4" x2="229.4" y1="92" y2="268" stroke="#eee"/>
-<line x1="253.1" x2="253.1" y1="92" y2="268" stroke="#eee"/>
-<line x1="265.0" x2="265.0" y1="92" y2="268" stroke="#eee"/>
-<line x1="276.9" x2="276.9" y1="92" y2="268" stroke="#eee"/>
-<line x1="300.6" x2="300.6" y1="92" y2="268" stroke="#eee"/>
-<line x1="324.4" x2="324.4" y1="92" y2="268" stroke="#eee"/>
-<line x1="360.0" x2="360.0" y1="92" y2="268" stroke="#eee"/>
-<line x1="371.9" x2="371.9" y1="92" y2="268" stroke="#eee"/>
-<line x1="383.8" x2="383.8" y1="92" y2="268" stroke="#eee"/>
-<line x1="419.4" x2="419.4" y1="92" y2="268" stroke="#eee"/>
-<line x1="455.0" x2="455.0" y1="92" y2="268" stroke="#eee"/>
-<line x1="478.8" x2="478.8" y1="92" y2="268" stroke="#eee"/>
-<line x1="490.6" x2="490.6" y1="92" y2="268" stroke="#eee"/>
-<line x1="502.5" x2="502.5" y1="92" y2="268" stroke="#eee"/>
-<line x1="538.1" x2="538.1" y1="92" y2="268" stroke="#eee"/>
-<line x1="550.0" x2="550.0" y1="92" y2="268" stroke="#eee"/>
-<line x1="561.9" x2="561.9" y1="92" y2="268" stroke="#eee"/>
-<line x1="573.8" x2="573.8" y1="92" y2="268" stroke="#eee"/>
-<line x1="585.6" x2="585.6" y1="92" y2="268" stroke="#eee"/>
-<line x1="597.5" x2="597.5" y1="92" y2="268" stroke="#eee"/>
-<line x1="609.4" x2="609.4" y1="92" y2="268" stroke="#eee"/>
-<line x1="621.2" x2="621.2" y1="92" y2="268" stroke="#eee"/>
-<line x1="633.1" x2="633.1" y1="92" y2="268" stroke="#eee"/>
+<line x1="86.6" x2="86.6" y1="92" y2="268" stroke="#eee"/>
+<line x1="144.8" x2="144.8" y1="92" y2="268" stroke="#eee"/>
+<line x1="179.7" x2="179.7" y1="92" y2="268" stroke="#eee"/>
+<line x1="203.0" x2="203.0" y1="92" y2="268" stroke="#eee"/>
+<line x1="214.6" x2="214.6" y1="92" y2="268" stroke="#eee"/>
+<line x1="226.2" x2="226.2" y1="92" y2="268" stroke="#eee"/>
+<line x1="249.5" x2="249.5" y1="92" y2="268" stroke="#eee"/>
+<line x1="261.1" x2="261.1" y1="92" y2="268" stroke="#eee"/>
+<line x1="272.8" x2="272.8" y1="92" y2="268" stroke="#eee"/>
+<line x1="296.0" x2="296.0" y1="92" y2="268" stroke="#eee"/>
+<line x1="319.3" x2="319.3" y1="92" y2="268" stroke="#eee"/>
+<line x1="354.2" x2="354.2" y1="92" y2="268" stroke="#eee"/>
+<line x1="365.8" x2="365.8" y1="92" y2="268" stroke="#eee"/>
+<line x1="377.4" x2="377.4" y1="92" y2="268" stroke="#eee"/>
+<line x1="412.3" x2="412.3" y1="92" y2="268" stroke="#eee"/>
+<line x1="447.2" x2="447.2" y1="92" y2="268" stroke="#eee"/>
+<line x1="470.5" x2="470.5" y1="92" y2="268" stroke="#eee"/>
+<line x1="482.1" x2="482.1" y1="92" y2="268" stroke="#eee"/>
+<line x1="493.8" x2="493.8" y1="92" y2="268" stroke="#eee"/>
+<line x1="528.7" x2="528.7" y1="92" y2="268" stroke="#eee"/>
+<line x1="540.3" x2="540.3" y1="92" y2="268" stroke="#eee"/>
+<line x1="551.9" x2="551.9" y1="92" y2="268" stroke="#eee"/>
+<line x1="563.6" x2="563.6" y1="92" y2="268" stroke="#eee"/>
+<line x1="575.2" x2="575.2" y1="92" y2="268" stroke="#eee"/>
+<line x1="586.8" x2="586.8" y1="92" y2="268" stroke="#eee"/>
+<line x1="598.5" x2="598.5" y1="92" y2="268" stroke="#eee"/>
+<line x1="610.1" x2="610.1" y1="92" y2="268" stroke="#eee"/>
+<line x1="621.7" x2="621.7" y1="92" y2="268" stroke="#eee"/>
+<line x1="633.4" x2="633.4" y1="92" y2="268" stroke="#eee"/>
 <line x1="645.0" x2="645.0" y1="92" y2="268" stroke="#eee"/>
-<polyline points="75.0,126.3 86.9,112.7 98.8,111.0 110.6,121.6 122.5,101.7 134.4,130.0 146.2,122.6 158.1,116.1" fill="none" stroke="#5b7fa6" stroke-width="2"/>
-<polyline points="181.9,113.7 193.8,118.6 205.6,118.5 217.5,128.5 229.4,140.2 241.2,127.0 253.1,129.4 265.0,130.3 276.9,132.6 288.8,124.7 300.6,133.7 312.5,133.7 324.4,125.9 336.2,128.1 348.1,114.8 360.0,134.4 371.9,110.5 383.8,122.0 395.6,155.6 407.5,107.7 419.4,128.4 431.2,125.9 443.1,126.1 455.0,114.9 466.9,134.1 478.8,142.5 490.6,133.2 502.5,124.4 514.4,126.6 526.2,127.7 538.1,141.5 550.0,134.0 561.9,123.1 573.8,145.9 585.6,125.2 597.5,135.7 609.4,188.1" fill="none" stroke="#5b7fa6" stroke-width="2"/>
-<polyline points="633.1,97.7 645.0,101.2" fill="none" stroke="#5b7fa6" stroke-width="2"/>
-<polyline points="75.0,182.7 86.9,162.4 98.8,174.4 110.6,150.1 122.5,173.2 134.4,156.8 146.2,161.0 158.1,154.3" fill="none" stroke="#d08a1a" stroke-width="2"/>
-<polyline points="181.9,157.2 193.8,152.1 205.6,149.5 217.5,142.6 229.4,144.5 241.2,137.8 253.1,150.0 265.0,154.9 276.9,131.7 288.8,126.8 300.6,123.3 312.5,140.2 324.4,150.2 336.2,146.1 348.1,148.8 360.0,137.7 371.9,155.8 383.8,139.7 395.6,139.1 407.5,135.5 419.4,138.5 431.2,162.0 443.1,140.4 455.0,134.0 466.9,148.3 478.8,103.5 490.6,143.9 502.5,147.2 514.4,144.4 526.2,152.0 538.1,141.6 550.0,161.8 561.9,140.5 573.8,158.5 585.6,149.6 597.5,173.3 609.4,121.9" fill="none" stroke="#d08a1a" stroke-width="2"/>
-<polyline points="633.1,168.6 645.0,125.8" fill="none" stroke="#d08a1a" stroke-width="2"/>
-<polyline points="75.0,92.0 86.9,111.5 98.8,101.4 110.6,118.2 122.5,118.5 134.4,105.9 146.2,109.8 158.1,121.2" fill="none" stroke="#2e8b57" stroke-width="2"/>
-<polyline points="181.9,114.3 193.8,119.4 205.6,120.9 217.5,122.9 229.4,109.6 241.2,130.4 253.1,113.3 265.0,110.2 276.9,128.5 288.8,143.7 300.6,137.1 312.5,119.6 324.4,116.7 336.2,119.0 348.1,129.6 360.0,125.0 371.9,128.5 383.8,133.5 395.6,103.5 407.5,152.6 419.4,126.8 431.2,104.6 443.1,126.4 455.0,143.5 466.9,109.3 478.8,143.2 490.6,117.6 502.5,117.4 514.4,123.9 526.2,113.7 538.1,111.9 550.0,93.8 561.9,131.6 573.8,92.0 585.6,117.7 597.5,92.0 609.4,92.0" fill="none" stroke="#2e8b57" stroke-width="2"/>
-<polyline points="633.1,125.6 645.0,167.6" fill="none" stroke="#2e8b57" stroke-width="2"/>
-<circle cx="158.1" cy="175.6" r="2.5" fill="#c0503a"/>
-<polyline points="229.4,175.2 241.2,173.3 253.1,176.1 265.0,173.4 276.9,178.3 288.8,177.7 300.6,166.7 312.5,163.9 324.4,165.6 336.2,173.7 348.1,168.8 360.0,176.0 371.9,169.8 383.8,180.3" fill="none" stroke="#c0503a" stroke-width="2"/>
-<polyline points="407.5,135.7 419.4,165.1 431.2,178.7 443.1,178.3 455.0,176.2" fill="none" stroke="#c0503a" stroke-width="2"/>
-<polyline points="478.8,167.2 490.6,166.4 502.5,170.5" fill="none" stroke="#c0503a" stroke-width="2"/>
-<polyline points="526.2,160.9 538.1,172.0 550.0,168.0 561.9,175.4 573.8,167.4 585.6,180.2 597.5,178.0 609.4,135.1" fill="none" stroke="#c0503a" stroke-width="2"/>
-<polyline points="633.1,127.3 645.0,142.9" fill="none" stroke="#c0503a" stroke-width="2"/>
-<polyline points="86.9,218.0 98.8,234.4 110.6,226.9" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
-<polyline points="134.4,227.3 146.2,224.9 158.1,218.5" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
-<polyline points="181.9,210.5 193.8,216.6 205.6,222.7 217.5,214.1 229.4,232.7 241.2,224.1 253.1,233.9 265.0,218.8 276.9,225.9" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
-<polyline points="300.6,228.0 312.5,229.0 324.4,236.0 336.2,231.1 348.1,234.3 360.0,221.7 371.9,218.3 383.8,216.5" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
-<polyline points="407.5,221.7 419.4,228.4" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
-<polyline points="455.0,228.7 466.9,239.7 478.8,227.1 490.6,217.1" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
-<polyline points="514.4,211.5 526.2,230.3 538.1,231.7 550.0,210.7" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
-<polyline points="573.8,220.6 585.6,228.9 597.5,227.1" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="75.0,126.3 86.6,112.7 98.3,111.0 109.9,121.6 121.5,101.7 133.2,130.0 144.8,122.6 156.4,116.1" fill="none" stroke="#5b7fa6" stroke-width="2"/>
+<polyline points="179.7,113.7 191.3,118.6 203.0,118.5 214.6,128.5 226.2,140.2 237.9,127.0 249.5,129.4 261.1,130.3 272.8,132.6 284.4,124.7 296.0,133.7 307.7,133.7 319.3,125.9 330.9,128.1 342.6,114.8 354.2,134.4 365.8,110.5 377.4,122.0 389.1,155.6 400.7,107.7 412.3,128.4 424.0,125.9 435.6,126.1 447.2,114.9 458.9,134.1 470.5,142.5 482.1,133.2 493.8,124.4 505.4,126.6 517.0,127.7 528.7,141.5 540.3,134.0 551.9,123.1 563.6,145.9 575.2,125.2 586.8,135.7 598.5,188.1" fill="none" stroke="#5b7fa6" stroke-width="2"/>
+<polyline points="621.7,97.7 633.4,101.2 645.0,101.2" fill="none" stroke="#5b7fa6" stroke-width="2"/>
+<polyline points="75.0,182.7 86.6,162.4 98.3,174.4 109.9,150.1 121.5,173.2 133.2,156.8 144.8,161.0 156.4,154.3" fill="none" stroke="#d08a1a" stroke-width="2"/>
+<polyline points="179.7,157.2 191.3,152.1 203.0,149.5 214.6,142.6 226.2,144.5 237.9,137.8 249.5,150.0 261.1,154.9 272.8,131.7 284.4,126.8 296.0,123.3 307.7,140.2 319.3,150.2 330.9,146.1 342.6,148.8 354.2,137.7 365.8,155.8 377.4,139.7 389.1,139.1 400.7,135.5 412.3,138.5 424.0,162.0 435.6,140.4 447.2,134.0 458.9,148.3 470.5,103.5 482.1,143.9 493.8,147.2 505.4,144.4 517.0,152.0 528.7,141.6 540.3,161.8 551.9,140.5 563.6,158.5 575.2,149.6 586.8,173.3 598.5,121.9" fill="none" stroke="#d08a1a" stroke-width="2"/>
+<polyline points="621.7,168.6 633.4,125.8 645.0,118.4" fill="none" stroke="#d08a1a" stroke-width="2"/>
+<polyline points="75.0,92.0 86.6,111.5 98.3,101.4 109.9,118.2 121.5,118.5 133.2,105.9 144.8,109.8 156.4,121.2" fill="none" stroke="#2e8b57" stroke-width="2"/>
+<polyline points="179.7,114.3 191.3,119.4 203.0,120.9 214.6,122.9 226.2,109.6 237.9,130.4 249.5,113.3 261.1,110.2 272.8,128.5 284.4,143.7 296.0,137.1 307.7,119.6 319.3,116.7 330.9,119.0 342.6,129.6 354.2,125.0 365.8,128.5 377.4,133.5 389.1,103.5 400.7,152.6 412.3,126.8 424.0,104.6 435.6,126.4 447.2,143.5 458.9,109.3 470.5,143.2 482.1,117.6 493.8,117.4 505.4,123.9 517.0,113.7 528.7,111.9 540.3,93.8 551.9,131.6 563.6,92.0 575.2,117.7 586.8,92.0 598.5,92.0" fill="none" stroke="#2e8b57" stroke-width="2"/>
+<polyline points="621.7,125.6 633.4,167.6 645.0,175.9" fill="none" stroke="#2e8b57" stroke-width="2"/>
+<circle cx="156.4" cy="175.6" r="2.5" fill="#c0503a"/>
+<polyline points="226.2,175.2 237.9,173.3 249.5,176.1 261.1,173.4 272.8,178.3 284.4,177.7 296.0,166.7 307.7,163.9 319.3,165.6 330.9,173.7 342.6,168.8 354.2,176.0 365.8,169.8 377.4,180.3" fill="none" stroke="#c0503a" stroke-width="2"/>
+<polyline points="400.7,135.7 412.3,165.1 424.0,178.7 435.6,178.3 447.2,176.2" fill="none" stroke="#c0503a" stroke-width="2"/>
+<polyline points="470.5,167.2 482.1,166.4 493.8,170.5" fill="none" stroke="#c0503a" stroke-width="2"/>
+<polyline points="517.0,160.9 528.7,172.0 540.3,168.0 551.9,175.4 563.6,167.4 575.2,180.2 586.8,178.0 598.5,135.1" fill="none" stroke="#c0503a" stroke-width="2"/>
+<polyline points="621.7,127.3 633.4,142.9 645.0,151.5" fill="none" stroke="#c0503a" stroke-width="2"/>
+<polyline points="86.6,218.0 98.3,234.4 109.9,226.9" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="133.2,227.3 144.8,224.9 156.4,218.5" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="179.7,210.5 191.3,216.6 203.0,222.7 214.6,214.1 226.2,232.7 237.9,224.1 249.5,233.9 261.1,218.8 272.8,225.9" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="296.0,228.0 307.7,229.0 319.3,236.0 330.9,231.1 342.6,234.3 354.2,221.7 365.8,218.3 377.4,216.5" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="400.7,221.7 412.3,228.4" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="447.2,228.7 458.9,239.7 470.5,227.1 482.1,217.1" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="505.4,211.5 517.0,230.3 528.7,231.7 540.3,210.7" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="563.6,220.6 575.2,228.9 586.8,227.1" fill="none" stroke="#c0503a" stroke-width="2" stroke-dasharray="5,3"/>
 <circle cx="700" cy="126.0" r="4" fill="#5b7fa6"/>
 <circle cx="700" cy="198.8" r="4" fill="#c0503a"/>
 <circle cx="700" cy="142.1" r="4" fill="#d08a1a"/>
@@ -71,83 +72,85 @@
 <text x="718" y="102.0" font-size="9.5" fill="#444" text-anchor="end">on the provider's gas (9/11)</text>
 <text x="75.0" y="281" font-size="9" fill="#666" text-anchor="middle">19</text>
 <text transform="translate(73.0,290) rotate(40)" font-size="9" fill="#444">24/9 old MAF</text>
-<text x="86.9" y="281" font-size="9" fill="#666" text-anchor="middle">24</text>
-<text transform="translate(84.9,290) rotate(40)" font-size="9" fill="#444">24/9 new MAF</text>
-<text x="98.8" y="281" font-size="9" fill="#666" text-anchor="middle">26</text>
-<text x="110.6" y="281" font-size="9" fill="#666" text-anchor="middle">28</text>
-<text x="122.5" y="281" font-size="9" fill="#666" text-anchor="middle">29</text>
-<text x="134.4" y="281" font-size="9" fill="#666" text-anchor="middle">30</text>
-<text x="146.2" y="281" font-size="9" fill="#666" text-anchor="middle">31</text>
-<text transform="translate(144.2,290) rotate(40)" font-size="9" fill="#444">10/10 plugs, leads</text>
-<text x="158.1" y="281" font-size="9" fill="#666" text-anchor="middle">32</text>
-<text x="170.0" y="281" font-size="9" fill="#666" text-anchor="middle">36</text>
-<text x="181.9" y="281" font-size="9" fill="#666" text-anchor="middle">37</text>
-<text transform="translate(179.9,290) rotate(40)" font-size="9" fill="#444">15/10 LM can</text>
-<text x="193.8" y="281" font-size="9" fill="#666" text-anchor="middle">38</text>
-<text x="205.6" y="281" font-size="9" fill="#666" text-anchor="middle">39</text>
-<text transform="translate(203.6,290) rotate(40)" font-size="9" fill="#444">18/10 flake</text>
-<text x="217.5" y="281" font-size="9" fill="#666" text-anchor="middle">40</text>
-<text transform="translate(215.5,290) rotate(40)" font-size="9" fill="#444">21/10 VW leads</text>
-<text x="229.4" y="281" font-size="9" fill="#666" text-anchor="middle">42</text>
-<text transform="translate(227.4,290) rotate(40)" font-size="9" fill="#444">3/11 map; BG 44K 23/10</text>
-<text x="241.2" y="281" font-size="9" fill="#666" text-anchor="middle">43</text>
-<text x="253.1" y="281" font-size="9" fill="#666" text-anchor="middle">44</text>
-<text transform="translate(251.1,290) rotate(40)" font-size="9" fill="#444">9/11 before H₂</text>
-<text x="265.0" y="281" font-size="9" fill="#666" text-anchor="middle">46</text>
-<text transform="translate(263.0,290) rotate(40)" font-size="9" fill="#444">after H₂</text>
-<text x="276.9" y="281" font-size="9" fill="#666" text-anchor="middle">47</text>
-<text transform="translate(274.9,290) rotate(40)" font-size="9" fill="#444">10/11 probes</text>
-<text x="288.8" y="281" font-size="9" fill="#666" text-anchor="middle">48</text>
-<text x="300.6" y="281" font-size="9" fill="#666" text-anchor="middle">49</text>
-<text transform="translate(298.6,290) rotate(40)" font-size="9" fill="#444">12/11 canister</text>
-<text x="312.5" y="281" font-size="9" fill="#666" text-anchor="middle">50</text>
-<text x="324.4" y="281" font-size="9" fill="#666" text-anchor="middle">51</text>
-<text transform="translate(322.4,290) rotate(40)" font-size="9" fill="#444">14/11 N80</text>
-<text x="336.2" y="281" font-size="9" fill="#666" text-anchor="middle">52</text>
-<text x="348.1" y="281" font-size="9" fill="#666" text-anchor="middle">53</text>
-<text x="360.0" y="281" font-size="9" fill="#666" text-anchor="middle">54</text>
-<text transform="translate(358.0,290) rotate(40)" font-size="9" fill="#444">17/11 gasket</text>
-<text x="371.9" y="281" font-size="9" fill="#666" text-anchor="middle">55</text>
-<text transform="translate(369.9,290) rotate(40)" font-size="9" fill="#444">25/11 earth, sockets</text>
-<text x="383.8" y="281" font-size="9" fill="#666" text-anchor="middle">56</text>
-<text transform="translate(381.8,290) rotate(40)" font-size="9" fill="#444">30/11 rear probe</text>
-<text x="395.6" y="281" font-size="9" fill="#666" text-anchor="middle">57</text>
-<text x="407.5" y="281" font-size="9" fill="#666" text-anchor="middle">58</text>
-<text x="419.4" y="281" font-size="9" fill="#666" text-anchor="middle">60</text>
-<text transform="translate(417.4,290) rotate(40)" font-size="9" fill="#444">2/12 MAF plug renewed</text>
-<text x="431.2" y="281" font-size="9" fill="#666" text-anchor="middle">61</text>
-<text x="443.1" y="281" font-size="9" fill="#666" text-anchor="middle">62</text>
-<text x="455.0" y="281" font-size="9" fill="#666" text-anchor="middle">63</text>
-<text transform="translate(453.0,290) rotate(40)" font-size="9" fill="#444">4-8/12 earth C; belt, pump, alternator</text>
-<text x="466.9" y="281" font-size="9" fill="#666" text-anchor="middle">64</text>
-<text x="478.8" y="281" font-size="9" fill="#666" text-anchor="middle">65</text>
-<text transform="translate(476.8,290) rotate(40)" font-size="9" fill="#444">8/12 throttle body plug</text>
-<text x="490.6" y="281" font-size="9" fill="#666" text-anchor="middle">66</text>
-<text transform="translate(488.6,290) rotate(40)" font-size="9" fill="#444">10/12 earth by the ECU</text>
-<text x="502.5" y="281" font-size="9" fill="#666" text-anchor="middle">67</text>
-<text transform="translate(500.5,290) rotate(40)" font-size="9" fill="#444">12/12 Stage Z 4 steps</text>
-<text x="514.4" y="281" font-size="9" fill="#666" text-anchor="middle">68</text>
-<text x="526.2" y="281" font-size="9" fill="#666" text-anchor="middle">69</text>
-<text x="538.1" y="281" font-size="9" fill="#666" text-anchor="middle">70</text>
-<text transform="translate(536.1,290) rotate(40)" font-size="9" fill="#444">13/12 ecu3: 8 later, idle rows</text>
-<text x="550.0" y="281" font-size="9" fill="#666" text-anchor="middle">71</text>
-<text transform="translate(548.0,290) rotate(40)" font-size="9" fill="#444">13/12 ecu3c: 8 later, every row</text>
-<text x="561.9" y="281" font-size="9" fill="#666" text-anchor="middle">72</text>
-<text transform="translate(559.9,290) rotate(40)" font-size="9" fill="#444">14/12 ecu5c: 8 earlier, every row</text>
-<text x="573.8" y="281" font-size="9" fill="#666" text-anchor="middle">73</text>
-<text transform="translate(571.8,290) rotate(40)" font-size="9" fill="#444">14/12 ecu6: 10 later, every row</text>
-<text x="585.6" y="281" font-size="9" fill="#666" text-anchor="middle">74</text>
-<text transform="translate(583.6,290) rotate(40)" font-size="9" fill="#444">14/12 ecu7: the steep spark</text>
-<text x="597.5" y="281" font-size="9" fill="#666" text-anchor="middle">75</text>
-<text transform="translate(595.5,290) rotate(40)" font-size="9" fill="#444">14/12 ecu8: the idle at 860 rpm</text>
-<text x="609.4" y="281" font-size="9" fill="#666" text-anchor="middle">76</text>
-<text transform="translate(607.4,290) rotate(40)" font-size="9" fill="#444">15/12 fuel3: fuel factor on 3 alone</text>
-<text x="621.2" y="281" font-size="9" fill="#666" text-anchor="middle">77</text>
-<text transform="translate(619.2,290) rotate(40)" font-size="9" fill="#444">15/12 fuel13: fuel factor on 1 and 3</text>
-<text x="633.1" y="281" font-size="9" fill="#666" text-anchor="middle">78</text>
-<text transform="translate(631.1,290) rotate(40)" font-size="9" fill="#444">15/12 fuel34: fuel factor on 3 and 4</text>
-<text x="645.0" y="281" font-size="9" fill="#666" text-anchor="middle">79</text>
-<text transform="translate(643.0,290) rotate(40)" font-size="9" fill="#444">15/12 fuel134: fuel factor on 1, 3 and 4 (names from the cut of 4)</text>
+<text x="86.6" y="281" font-size="9" fill="#666" text-anchor="middle">24</text>
+<text transform="translate(84.6,290) rotate(40)" font-size="9" fill="#444">24/9 new MAF</text>
+<text x="98.3" y="281" font-size="9" fill="#666" text-anchor="middle">26</text>
+<text x="109.9" y="281" font-size="9" fill="#666" text-anchor="middle">28</text>
+<text x="121.5" y="281" font-size="9" fill="#666" text-anchor="middle">29</text>
+<text x="133.2" y="281" font-size="9" fill="#666" text-anchor="middle">30</text>
+<text x="144.8" y="281" font-size="9" fill="#666" text-anchor="middle">31</text>
+<text transform="translate(142.8,290) rotate(40)" font-size="9" fill="#444">10/10 plugs, leads</text>
+<text x="156.4" y="281" font-size="9" fill="#666" text-anchor="middle">32</text>
+<text x="168.1" y="281" font-size="9" fill="#666" text-anchor="middle">36</text>
+<text x="179.7" y="281" font-size="9" fill="#666" text-anchor="middle">37</text>
+<text transform="translate(177.7,290) rotate(40)" font-size="9" fill="#444">15/10 LM can</text>
+<text x="191.3" y="281" font-size="9" fill="#666" text-anchor="middle">38</text>
+<text x="203.0" y="281" font-size="9" fill="#666" text-anchor="middle">39</text>
+<text transform="translate(201.0,290) rotate(40)" font-size="9" fill="#444">18/10 flake</text>
+<text x="214.6" y="281" font-size="9" fill="#666" text-anchor="middle">40</text>
+<text transform="translate(212.6,290) rotate(40)" font-size="9" fill="#444">21/10 VW leads</text>
+<text x="226.2" y="281" font-size="9" fill="#666" text-anchor="middle">42</text>
+<text transform="translate(224.2,290) rotate(40)" font-size="9" fill="#444">3/11 map; BG 44K 23/10</text>
+<text x="237.9" y="281" font-size="9" fill="#666" text-anchor="middle">43</text>
+<text x="249.5" y="281" font-size="9" fill="#666" text-anchor="middle">44</text>
+<text transform="translate(247.5,290) rotate(40)" font-size="9" fill="#444">9/11 before H₂</text>
+<text x="261.1" y="281" font-size="9" fill="#666" text-anchor="middle">46</text>
+<text transform="translate(259.1,290) rotate(40)" font-size="9" fill="#444">after H₂</text>
+<text x="272.8" y="281" font-size="9" fill="#666" text-anchor="middle">47</text>
+<text transform="translate(270.8,290) rotate(40)" font-size="9" fill="#444">10/11 probes</text>
+<text x="284.4" y="281" font-size="9" fill="#666" text-anchor="middle">48</text>
+<text x="296.0" y="281" font-size="9" fill="#666" text-anchor="middle">49</text>
+<text transform="translate(294.0,290) rotate(40)" font-size="9" fill="#444">12/11 canister</text>
+<text x="307.7" y="281" font-size="9" fill="#666" text-anchor="middle">50</text>
+<text x="319.3" y="281" font-size="9" fill="#666" text-anchor="middle">51</text>
+<text transform="translate(317.3,290) rotate(40)" font-size="9" fill="#444">14/11 N80</text>
+<text x="330.9" y="281" font-size="9" fill="#666" text-anchor="middle">52</text>
+<text x="342.6" y="281" font-size="9" fill="#666" text-anchor="middle">53</text>
+<text x="354.2" y="281" font-size="9" fill="#666" text-anchor="middle">54</text>
+<text transform="translate(352.2,290) rotate(40)" font-size="9" fill="#444">17/11 gasket</text>
+<text x="365.8" y="281" font-size="9" fill="#666" text-anchor="middle">55</text>
+<text transform="translate(363.8,290) rotate(40)" font-size="9" fill="#444">25/11 earth, sockets</text>
+<text x="377.4" y="281" font-size="9" fill="#666" text-anchor="middle">56</text>
+<text transform="translate(375.4,290) rotate(40)" font-size="9" fill="#444">30/11 rear probe</text>
+<text x="389.1" y="281" font-size="9" fill="#666" text-anchor="middle">57</text>
+<text x="400.7" y="281" font-size="9" fill="#666" text-anchor="middle">58</text>
+<text x="412.3" y="281" font-size="9" fill="#666" text-anchor="middle">60</text>
+<text transform="translate(410.3,290) rotate(40)" font-size="9" fill="#444">2/12 MAF plug renewed</text>
+<text x="424.0" y="281" font-size="9" fill="#666" text-anchor="middle">61</text>
+<text x="435.6" y="281" font-size="9" fill="#666" text-anchor="middle">62</text>
+<text x="447.2" y="281" font-size="9" fill="#666" text-anchor="middle">63</text>
+<text transform="translate(445.2,290) rotate(40)" font-size="9" fill="#444">4-8/12 earth C; belt, pump, alternator</text>
+<text x="458.9" y="281" font-size="9" fill="#666" text-anchor="middle">64</text>
+<text x="470.5" y="281" font-size="9" fill="#666" text-anchor="middle">65</text>
+<text transform="translate(468.5,290) rotate(40)" font-size="9" fill="#444">8/12 throttle body plug</text>
+<text x="482.1" y="281" font-size="9" fill="#666" text-anchor="middle">66</text>
+<text transform="translate(480.1,290) rotate(40)" font-size="9" fill="#444">10/12 earth by the ECU</text>
+<text x="493.8" y="281" font-size="9" fill="#666" text-anchor="middle">67</text>
+<text transform="translate(491.8,290) rotate(40)" font-size="9" fill="#444">12/12 Stage Z 4 steps</text>
+<text x="505.4" y="281" font-size="9" fill="#666" text-anchor="middle">68</text>
+<text x="517.0" y="281" font-size="9" fill="#666" text-anchor="middle">69</text>
+<text x="528.7" y="281" font-size="9" fill="#666" text-anchor="middle">70</text>
+<text transform="translate(526.7,290) rotate(40)" font-size="9" fill="#444">13/12 ecu3: 8 later, idle rows</text>
+<text x="540.3" y="281" font-size="9" fill="#666" text-anchor="middle">71</text>
+<text transform="translate(538.3,290) rotate(40)" font-size="9" fill="#444">13/12 ecu3c: 8 later, every row</text>
+<text x="551.9" y="281" font-size="9" fill="#666" text-anchor="middle">72</text>
+<text transform="translate(549.9,290) rotate(40)" font-size="9" fill="#444">14/12 ecu5c: 8 earlier, every row</text>
+<text x="563.6" y="281" font-size="9" fill="#666" text-anchor="middle">73</text>
+<text transform="translate(561.6,290) rotate(40)" font-size="9" fill="#444">14/12 ecu6: 10 later, every row</text>
+<text x="575.2" y="281" font-size="9" fill="#666" text-anchor="middle">74</text>
+<text transform="translate(573.2,290) rotate(40)" font-size="9" fill="#444">14/12 ecu7: the steep spark</text>
+<text x="586.8" y="281" font-size="9" fill="#666" text-anchor="middle">75</text>
+<text transform="translate(584.8,290) rotate(40)" font-size="9" fill="#444">14/12 ecu8: the idle at 860 rpm</text>
+<text x="598.5" y="281" font-size="9" fill="#666" text-anchor="middle">76</text>
+<text transform="translate(596.5,290) rotate(40)" font-size="9" fill="#444">15/12 fuel3: fuel factor on 3 alone</text>
+<text x="610.1" y="281" font-size="9" fill="#666" text-anchor="middle">77</text>
+<text transform="translate(608.1,290) rotate(40)" font-size="9" fill="#444">15/12 fuel13: fuel factor on 1 and 3</text>
+<text x="621.7" y="281" font-size="9" fill="#666" text-anchor="middle">78</text>
+<text transform="translate(619.7,290) rotate(40)" font-size="9" fill="#444">15/12 fuel34: fuel factor on 3 and 4</text>
+<text x="633.4" y="281" font-size="9" fill="#666" text-anchor="middle">79</text>
+<text transform="translate(631.4,290) rotate(40)" font-size="9" fill="#444">15/12 fuel134: fuel factor on 1, 3 and 4 (names from the cut of 4)</text>
+<text x="645.0" y="281" font-size="9" fill="#666" text-anchor="middle">80</text>
+<text transform="translate(643.0,290) rotate(40)" font-size="9" fill="#444">15/12 fuel134b: 134 on 1, 3 and 4 (names from the cut of 4)</text>
 <text x="20" y="372" font-size="10.5" fill="#555">1, 2 and 4 over every warm window; 3 solid on its floor, dashed in its swell; the median window.</text>
 <text x="20" y="418" font-size="12.5" font-weight="bold" fill="#111">B · how much each stroke wobbles about the cylinder's own mean (rpm rms, the bus's noise out), capture by capture</text>
 <line x1="60" x2="740" y1="585.0" y2="585.0" stroke="#e3e3e3"/><text x="54" y="589.0" font-size="10" fill="#666" text-anchor="end">0</text>
@@ -155,68 +158,69 @@
 <line x1="60" x2="740" y1="519.8" y2="519.8" stroke="#e3e3e3"/><text x="54" y="523.8" font-size="10" fill="#666" text-anchor="end">2</text>
 <line x1="60" x2="740" y1="487.2" y2="487.2" stroke="#e3e3e3"/><text x="54" y="491.2" font-size="10" fill="#666" text-anchor="end">3</text>
 <line x1="60" x2="740" y1="454.6" y2="454.6" stroke="#e3e3e3"/><text x="54" y="458.6" font-size="10" fill="#666" text-anchor="end">4</text>
-<polyline points="75.0,476.1 86.9,492.7 98.8,495.0 110.6,497.0 122.5,482.6 134.4,489.8 146.2,502.2 158.1,511.0 170.0,485.6 181.9,502.8 193.8,504.8 205.6,497.0 217.5,483.3 229.4,484.3 241.2,491.4 253.1,497.0 265.0,497.0 276.9,487.2 288.8,493.4 300.6,491.8 312.5,492.7 324.4,490.1 336.2,495.4 348.1,497.0 360.0,484.9 371.9,502.8 383.8,491.8 395.6,470.9 407.5,501.2 419.4,489.5 431.2,490.1 443.1,496.7 455.0,498.9 466.9,495.7 478.8,494.0 490.6,490.8 502.5,490.5 514.4,487.2 526.2,485.6 538.1,469.3 550.0,475.1 561.9,502.5 573.8,463.4 585.6,461.4 597.5,471.9 609.4,459.5" fill="none" stroke="#5b7fa6" stroke-width="2"/>
-<polyline points="633.1,509.4 645.0,499.3" fill="none" stroke="#5b7fa6" stroke-width="2"/>
-<polyline points="75.0,450.4 86.9,448.1 98.8,454.9 110.6,458.2 122.5,450.7 134.4,455.6 146.2,465.7 158.1,472.5 170.0,463.7 181.9,472.9 193.8,482.6 205.6,441.6 217.5,461.4 229.4,468.6 241.2,462.4 253.1,478.7 265.0,482.6 276.9,468.0 288.8,476.4 300.6,487.2 312.5,468.0 324.4,471.2 336.2,471.9 348.1,473.5 360.0,466.0 371.9,479.4 383.8,469.6 395.6,455.3 407.5,498.6 419.4,462.1 431.2,468.6 443.1,481.3 455.0,468.9 466.9,459.8 478.8,478.7 490.6,474.8 502.5,491.8 514.4,468.6 526.2,479.4 538.1,446.1 550.0,466.0 561.9,472.5 573.8,463.1 585.6,438.3 597.5,455.3 609.4,496.7" fill="none" stroke="#c0503a" stroke-width="2"/>
-<polyline points="633.1,500.6 645.0,491.1" fill="none" stroke="#c0503a" stroke-width="2"/>
-<polyline points="75.0,450.0 86.9,474.2 98.8,475.8 110.6,485.9 122.5,469.9 134.4,479.1 146.2,482.3 158.1,488.5 170.0,482.3 181.9,498.0 193.8,501.5 205.6,484.3 217.5,493.4 229.4,487.9 241.2,489.2 253.1,490.1 265.0,489.2 276.9,494.4 288.8,495.7 300.6,500.6 312.5,490.1 324.4,480.4 336.2,500.2 348.1,486.5 360.0,496.3 371.9,490.5 383.8,497.3 395.6,482.0 407.5,499.9 419.4,483.9 431.2,477.4 443.1,501.2 455.0,509.0 466.9,495.0 478.8,509.4 490.6,497.6 502.5,496.7 514.4,486.2 526.2,488.2 538.1,476.4 550.0,473.2 561.9,504.8 573.8,467.0 585.6,450.0 597.5,469.9 609.4,480.7" fill="none" stroke="#d08a1a" stroke-width="2"/>
-<polyline points="633.1,468.6 645.0,498.3" fill="none" stroke="#d08a1a" stroke-width="2"/>
-<polyline points="75.0,501.9 86.9,503.8 98.8,498.3 110.6,509.7 122.5,489.2 134.4,512.0 146.2,513.3 158.1,515.9 170.0,507.7 181.9,523.1 193.8,526.3 205.6,514.9 217.5,516.2 229.4,511.0 241.2,504.5 253.1,519.5 265.0,514.9 276.9,506.8 288.8,498.6 300.6,507.7 312.5,510.3 324.4,509.7 336.2,522.7 348.1,501.9 360.0,511.3 371.9,515.2 383.8,509.7 395.6,508.7 407.5,507.1 419.4,520.1 431.2,515.2 443.1,513.0 455.0,511.0 466.9,519.5 478.8,517.8 490.6,518.2 502.5,511.6 514.4,504.8 526.2,510.3 538.1,501.5 550.0,504.8 561.9,527.3 573.8,498.0 585.6,483.6 597.5,502.8 609.4,513.6" fill="none" stroke="#2e8b57" stroke-width="2"/>
-<polyline points="633.1,497.3 645.0,484.3" fill="none" stroke="#2e8b57" stroke-width="2"/>
+<polyline points="75.0,476.1 86.6,492.7 98.3,495.0 109.9,497.0 121.5,482.6 133.2,489.8 144.8,502.2 156.4,511.0 168.1,485.6 179.7,502.8 191.3,504.8 203.0,497.0 214.6,483.3 226.2,484.3 237.9,491.4 249.5,497.0 261.1,497.0 272.8,487.2 284.4,493.4 296.0,491.8 307.7,492.7 319.3,490.1 330.9,495.4 342.6,497.0 354.2,484.9 365.8,502.8 377.4,491.8 389.1,470.9 400.7,501.2 412.3,489.5 424.0,490.1 435.6,496.7 447.2,498.9 458.9,495.7 470.5,494.0 482.1,490.8 493.8,490.5 505.4,487.2 517.0,485.6 528.7,469.3 540.3,475.1 551.9,502.5 563.6,463.4 575.2,461.4 586.8,471.9 598.5,459.5" fill="none" stroke="#5b7fa6" stroke-width="2"/>
+<polyline points="621.7,509.4 633.4,499.3 645.0,499.9" fill="none" stroke="#5b7fa6" stroke-width="2"/>
+<polyline points="75.0,450.4 86.6,448.1 98.3,454.9 109.9,458.2 121.5,450.7 133.2,455.6 144.8,465.7 156.4,472.5 168.1,463.7 179.7,472.9 191.3,482.6 203.0,441.6 214.6,461.4 226.2,468.6 237.9,462.4 249.5,478.7 261.1,482.6 272.8,468.0 284.4,476.4 296.0,487.2 307.7,468.0 319.3,471.2 330.9,471.9 342.6,473.5 354.2,466.0 365.8,479.4 377.4,469.6 389.1,455.3 400.7,498.6 412.3,462.1 424.0,468.6 435.6,481.3 447.2,468.9 458.9,459.8 470.5,478.7 482.1,474.8 493.8,491.8 505.4,468.6 517.0,479.4 528.7,446.1 540.3,466.0 551.9,472.5 563.6,463.1 575.2,438.3 586.8,455.3 598.5,496.7" fill="none" stroke="#c0503a" stroke-width="2"/>
+<polyline points="621.7,500.6 633.4,491.1 645.0,485.9" fill="none" stroke="#c0503a" stroke-width="2"/>
+<polyline points="75.0,450.0 86.6,474.2 98.3,475.8 109.9,485.9 121.5,469.9 133.2,479.1 144.8,482.3 156.4,488.5 168.1,482.3 179.7,498.0 191.3,501.5 203.0,484.3 214.6,493.4 226.2,487.9 237.9,489.2 249.5,490.1 261.1,489.2 272.8,494.4 284.4,495.7 296.0,500.6 307.7,490.1 319.3,480.4 330.9,500.2 342.6,486.5 354.2,496.3 365.8,490.5 377.4,497.3 389.1,482.0 400.7,499.9 412.3,483.9 424.0,477.4 435.6,501.2 447.2,509.0 458.9,495.0 470.5,509.4 482.1,497.6 493.8,496.7 505.4,486.2 517.0,488.2 528.7,476.4 540.3,473.2 551.9,504.8 563.6,467.0 575.2,450.0 586.8,469.9 598.5,480.7" fill="none" stroke="#d08a1a" stroke-width="2"/>
+<polyline points="621.7,468.6 633.4,498.3 645.0,499.3" fill="none" stroke="#d08a1a" stroke-width="2"/>
+<polyline points="75.0,501.9 86.6,503.8 98.3,498.3 109.9,509.7 121.5,489.2 133.2,512.0 144.8,513.3 156.4,515.9 168.1,507.7 179.7,523.1 191.3,526.3 203.0,514.9 214.6,516.2 226.2,511.0 237.9,504.5 249.5,519.5 261.1,514.9 272.8,506.8 284.4,498.6 296.0,507.7 307.7,510.3 319.3,509.7 330.9,522.7 342.6,501.9 354.2,511.3 365.8,515.2 377.4,509.7 389.1,508.7 400.7,507.1 412.3,520.1 424.0,515.2 435.6,513.0 447.2,511.0 458.9,519.5 470.5,517.8 482.1,518.2 493.8,511.6 505.4,504.8 517.0,510.3 528.7,501.5 540.3,504.8 551.9,527.3 563.6,498.0 575.2,483.6 586.8,502.8 598.5,513.6" fill="none" stroke="#2e8b57" stroke-width="2"/>
+<polyline points="621.7,497.3 633.4,484.3 645.0,488.8" fill="none" stroke="#2e8b57" stroke-width="2"/>
 <circle cx="700" cy="545.6" r="4" fill="#5b7fa6"/>
 <circle cx="700" cy="520.5" r="4" fill="#c0503a"/>
 <circle cx="700" cy="537.7" r="4" fill="#d08a1a"/>
 <circle cx="700" cy="567.1" r="4" fill="#2e8b57"/>
 <text x="718" y="448.3" font-size="9.5" fill="#444" text-anchor="end">on the provider's gas (9/11)</text>
 <text x="75.0" y="598" font-size="9" fill="#666" text-anchor="middle">19</text>
-<text x="86.9" y="598" font-size="9" fill="#666" text-anchor="middle">24</text>
-<text x="98.8" y="598" font-size="9" fill="#666" text-anchor="middle">26</text>
-<text x="110.6" y="598" font-size="9" fill="#666" text-anchor="middle">28</text>
-<text x="122.5" y="598" font-size="9" fill="#666" text-anchor="middle">29</text>
-<text x="134.4" y="598" font-size="9" fill="#666" text-anchor="middle">30</text>
-<text x="146.2" y="598" font-size="9" fill="#666" text-anchor="middle">31</text>
-<text x="158.1" y="598" font-size="9" fill="#666" text-anchor="middle">32</text>
-<text x="170.0" y="598" font-size="9" fill="#666" text-anchor="middle">36</text>
-<text x="181.9" y="598" font-size="9" fill="#666" text-anchor="middle">37</text>
-<text x="193.8" y="598" font-size="9" fill="#666" text-anchor="middle">38</text>
-<text x="205.6" y="598" font-size="9" fill="#666" text-anchor="middle">39</text>
-<text x="217.5" y="598" font-size="9" fill="#666" text-anchor="middle">40</text>
-<text x="229.4" y="598" font-size="9" fill="#666" text-anchor="middle">42</text>
-<text x="241.2" y="598" font-size="9" fill="#666" text-anchor="middle">43</text>
-<text x="253.1" y="598" font-size="9" fill="#666" text-anchor="middle">44</text>
-<text x="265.0" y="598" font-size="9" fill="#666" text-anchor="middle">46</text>
-<text x="276.9" y="598" font-size="9" fill="#666" text-anchor="middle">47</text>
-<text x="288.8" y="598" font-size="9" fill="#666" text-anchor="middle">48</text>
-<text x="300.6" y="598" font-size="9" fill="#666" text-anchor="middle">49</text>
-<text x="312.5" y="598" font-size="9" fill="#666" text-anchor="middle">50</text>
-<text x="324.4" y="598" font-size="9" fill="#666" text-anchor="middle">51</text>
-<text x="336.2" y="598" font-size="9" fill="#666" text-anchor="middle">52</text>
-<text x="348.1" y="598" font-size="9" fill="#666" text-anchor="middle">53</text>
-<text x="360.0" y="598" font-size="9" fill="#666" text-anchor="middle">54</text>
-<text x="371.9" y="598" font-size="9" fill="#666" text-anchor="middle">55</text>
-<text x="383.8" y="598" font-size="9" fill="#666" text-anchor="middle">56</text>
-<text x="395.6" y="598" font-size="9" fill="#666" text-anchor="middle">57</text>
-<text x="407.5" y="598" font-size="9" fill="#666" text-anchor="middle">58</text>
-<text x="419.4" y="598" font-size="9" fill="#666" text-anchor="middle">60</text>
-<text x="431.2" y="598" font-size="9" fill="#666" text-anchor="middle">61</text>
-<text x="443.1" y="598" font-size="9" fill="#666" text-anchor="middle">62</text>
-<text x="455.0" y="598" font-size="9" fill="#666" text-anchor="middle">63</text>
-<text x="466.9" y="598" font-size="9" fill="#666" text-anchor="middle">64</text>
-<text x="478.8" y="598" font-size="9" fill="#666" text-anchor="middle">65</text>
-<text x="490.6" y="598" font-size="9" fill="#666" text-anchor="middle">66</text>
-<text x="502.5" y="598" font-size="9" fill="#666" text-anchor="middle">67</text>
-<text x="514.4" y="598" font-size="9" fill="#666" text-anchor="middle">68</text>
-<text x="526.2" y="598" font-size="9" fill="#666" text-anchor="middle">69</text>
-<text x="538.1" y="598" font-size="9" fill="#666" text-anchor="middle">70</text>
-<text x="550.0" y="598" font-size="9" fill="#666" text-anchor="middle">71</text>
-<text x="561.9" y="598" font-size="9" fill="#666" text-anchor="middle">72</text>
-<text x="573.8" y="598" font-size="9" fill="#666" text-anchor="middle">73</text>
-<text x="585.6" y="598" font-size="9" fill="#666" text-anchor="middle">74</text>
-<text x="597.5" y="598" font-size="9" fill="#666" text-anchor="middle">75</text>
-<text x="609.4" y="598" font-size="9" fill="#666" text-anchor="middle">76</text>
-<text x="621.2" y="598" font-size="9" fill="#666" text-anchor="middle">77</text>
-<text x="633.1" y="598" font-size="9" fill="#666" text-anchor="middle">78</text>
-<text x="645.0" y="598" font-size="9" fill="#666" text-anchor="middle">79</text>
+<text x="86.6" y="598" font-size="9" fill="#666" text-anchor="middle">24</text>
+<text x="98.3" y="598" font-size="9" fill="#666" text-anchor="middle">26</text>
+<text x="109.9" y="598" font-size="9" fill="#666" text-anchor="middle">28</text>
+<text x="121.5" y="598" font-size="9" fill="#666" text-anchor="middle">29</text>
+<text x="133.2" y="598" font-size="9" fill="#666" text-anchor="middle">30</text>
+<text x="144.8" y="598" font-size="9" fill="#666" text-anchor="middle">31</text>
+<text x="156.4" y="598" font-size="9" fill="#666" text-anchor="middle">32</text>
+<text x="168.1" y="598" font-size="9" fill="#666" text-anchor="middle">36</text>
+<text x="179.7" y="598" font-size="9" fill="#666" text-anchor="middle">37</text>
+<text x="191.3" y="598" font-size="9" fill="#666" text-anchor="middle">38</text>
+<text x="203.0" y="598" font-size="9" fill="#666" text-anchor="middle">39</text>
+<text x="214.6" y="598" font-size="9" fill="#666" text-anchor="middle">40</text>
+<text x="226.2" y="598" font-size="9" fill="#666" text-anchor="middle">42</text>
+<text x="237.9" y="598" font-size="9" fill="#666" text-anchor="middle">43</text>
+<text x="249.5" y="598" font-size="9" fill="#666" text-anchor="middle">44</text>
+<text x="261.1" y="598" font-size="9" fill="#666" text-anchor="middle">46</text>
+<text x="272.8" y="598" font-size="9" fill="#666" text-anchor="middle">47</text>
+<text x="284.4" y="598" font-size="9" fill="#666" text-anchor="middle">48</text>
+<text x="296.0" y="598" font-size="9" fill="#666" text-anchor="middle">49</text>
+<text x="307.7" y="598" font-size="9" fill="#666" text-anchor="middle">50</text>
+<text x="319.3" y="598" font-size="9" fill="#666" text-anchor="middle">51</text>
+<text x="330.9" y="598" font-size="9" fill="#666" text-anchor="middle">52</text>
+<text x="342.6" y="598" font-size="9" fill="#666" text-anchor="middle">53</text>
+<text x="354.2" y="598" font-size="9" fill="#666" text-anchor="middle">54</text>
+<text x="365.8" y="598" font-size="9" fill="#666" text-anchor="middle">55</text>
+<text x="377.4" y="598" font-size="9" fill="#666" text-anchor="middle">56</text>
+<text x="389.1" y="598" font-size="9" fill="#666" text-anchor="middle">57</text>
+<text x="400.7" y="598" font-size="9" fill="#666" text-anchor="middle">58</text>
+<text x="412.3" y="598" font-size="9" fill="#666" text-anchor="middle">60</text>
+<text x="424.0" y="598" font-size="9" fill="#666" text-anchor="middle">61</text>
+<text x="435.6" y="598" font-size="9" fill="#666" text-anchor="middle">62</text>
+<text x="447.2" y="598" font-size="9" fill="#666" text-anchor="middle">63</text>
+<text x="458.9" y="598" font-size="9" fill="#666" text-anchor="middle">64</text>
+<text x="470.5" y="598" font-size="9" fill="#666" text-anchor="middle">65</text>
+<text x="482.1" y="598" font-size="9" fill="#666" text-anchor="middle">66</text>
+<text x="493.8" y="598" font-size="9" fill="#666" text-anchor="middle">67</text>
+<text x="505.4" y="598" font-size="9" fill="#666" text-anchor="middle">68</text>
+<text x="517.0" y="598" font-size="9" fill="#666" text-anchor="middle">69</text>
+<text x="528.7" y="598" font-size="9" fill="#666" text-anchor="middle">70</text>
+<text x="540.3" y="598" font-size="9" fill="#666" text-anchor="middle">71</text>
+<text x="551.9" y="598" font-size="9" fill="#666" text-anchor="middle">72</text>
+<text x="563.6" y="598" font-size="9" fill="#666" text-anchor="middle">73</text>
+<text x="575.2" y="598" font-size="9" fill="#666" text-anchor="middle">74</text>
+<text x="586.8" y="598" font-size="9" fill="#666" text-anchor="middle">75</text>
+<text x="598.5" y="598" font-size="9" fill="#666" text-anchor="middle">76</text>
+<text x="610.1" y="598" font-size="9" fill="#666" text-anchor="middle">77</text>
+<text x="621.7" y="598" font-size="9" fill="#666" text-anchor="middle">78</text>
+<text x="633.4" y="598" font-size="9" fill="#666" text-anchor="middle">79</text>
+<text x="645.0" y="598" font-size="9" fill="#666" text-anchor="middle">80</text>
 <text x="20" y="625" font-size="10.5" fill="#555">Generated by tools/cylshare.py from cylinders-share.csv. Before 3/11 cylinder 3 was seldom on its floor,</text>
 <text x="20" y="639" font-size="10.5" fill="#555">so only its swell shows there. What a healthy cylinder gives is not known.</text>
 </svg>

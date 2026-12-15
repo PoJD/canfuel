@@ -82,6 +82,40 @@ class Fuel134(unittest.TestCase):
             self.assertEqual(signs[q], run.cyl(q) in (1, 4))
 
 
+    def test_the_cuts_names_give_the_wheels_figures(self):
+        r = pairscan.rates_by_cut(self.data)
+        self.assertAlmostEqual(r["1/4"], 1.45, delta=0.01)
+        self.assertAlmostEqual(r["2/3"], 5.50, delta=0.01)
+
+
+class Fuel134b(unittest.TestCase):
+    """`80`: the warm stop has no clean overrun before it, so the wheel
+    cannot read it; the cut of 4 at its end names it, and the pairs come
+    from the names (pair 1/4 under 3, pair 2/3 over 4)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = cylscan.read(_path("80_fuel134b_z1.txt"))
+
+    def test_the_wheel_cannot_read_the_stop(self):
+        with self.assertRaises(pairscan.Unreadable):
+            pairscan.rates(self.data, before_cut=True)
+
+    def test_the_pairs_by_the_cuts_names(self):
+        self.assertTrue(pairscan.longest_stop(self.data).by_cut)
+        r = pairscan.rates_by_cut(self.data)
+        self.assertAlmostEqual(r["1/4"], 1.82, delta=0.01)
+        self.assertAlmostEqual(r["2/3"], 4.92, delta=0.01)
+        part = changecheck.pair_part(self.data)
+        self.assertNotIn("pairs_settled", part)
+        self.assertAlmostEqual(part["weak23"], r["2/3"])
+
+    def test_a_stop_named_by_no_cut_is_unreadable(self):
+        data = cylscan.read(_path("76_fuel3_z1.txt"))
+        with self.assertRaises(pairscan.Unreadable):
+            pairscan.rates_by_cut(data)
+
+
 class Calibration(unittest.TestCase):
     """The owner's injector cuts in `31` sit on the 1/4 half."""
 

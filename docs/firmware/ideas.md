@@ -136,6 +136,30 @@ Worth doing only if those questions are still open after the timing belt
     the previous entry), which names the pair without the idle's own
     combustion. If neither is safe, pairs alone with the flag
     retired.
+  - **Settled on data, 15/12/2026 evening** (the cloud, on `80`): **the
+    parity sums are not safe on the image this is for.** Over the
+    longest warm stop of every capture whose pairs a name can be put
+    to — the overrun's alternation (`pairscan.py`, 24 captures) or the
+    owner's cut (`80`) — in `CYL_BLOCK_STROKES` blocks, the mean step
+    of 2/3's slots less 1/4's: on the original image and on `fuel3`,
+    `fuel13`, `fuel34` (23 captures, `27`–`78`) above zero in all but 7
+    of 1,170 blocks (`56` 4 of 96, `60` 2 of 79, `65` 1 of 88; medians
+    +1.9 to +5.6 rpm) — there the sum would name the pair; **on
+    `fuel134` (`79`) 1 of 88 below zero and 54 under 1.5 rpm, and on
+    `fuel134b` (`80`) 35 of 79 below zero** (median +0.33 rpm): with 1
+    and 4 fed and 2 leaned, the pairs' combustion cancels the wheel's
+    alternation and the higher parity is often 1/4. A margin cannot
+    save it: the blocks under any margin are most of the stop. **The
+    overrun's alternation is safe where it reads** (it agrees with
+    every cut, `79` included) **but does not always read**: it needs a
+    clean overrun at 1,300–2,500 rpm before the stop and an unbroken
+    count to it; on `80` the last was an hour of queue earlier, and of
+    the captures since 24/9 it read 24. So by the rule above: **pairs
+    alone with the flag retired**, unless the owner wants the firmware
+    to carry the overrun's alternation (a phase taken at the last
+    clean overrun and kept while the count holds) — a larger change,
+    not started. The scratch script is not kept; the figures are
+    re-derived with `pairscan.phase_signs()` and `cylscan.Run.S`.
   - **0x606/0x607.** The drive record's weakest cylinder and its mean
     deviation become the weaker pair's; a decision, written in
     `frames.md`.

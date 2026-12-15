@@ -140,7 +140,7 @@ class AgainstTheFixtures(unittest.TestCase):
     def test_a_log_without_timestamps_is_skipped_rather_than_guessed_at(self):
         self.assertEqual(samples(os.path.join(FIXTURES, "03_drive.txt")), [])
 
-    def test_the_corpus_holds_2126_overrun_fuel_cuts(self):
+    def test_the_corpus_holds_2178_overrun_fuel_cuts(self):
         """Four in 17_drive_property_z1, 72 in the hour of 19, 33 in 24,
         17 and 15 in the two halves of session A, 25 and 26, and 13 and 26
         in the two halves of its second run, 27 and 28, 22 in session B,
@@ -174,12 +174,13 @@ class AgainstTheFixtures(unittest.TestCase):
         70 to 73; and 54 in the steep spark's captured drive, 74, and 76 in the
         idle at 860 rpm's, 75; and 40, 44 and 29 in the per-cylinder fuel
         factor's three captured drives, 76 to 78, and 62 in the first
-        captured drive on its fourth image, fuel134, 79.
+        captured drive on its fourth image, fuel134, 79, and 52 in
+        fuel134b's, 80.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(len(self.cuts), 2126)
+        self.assertEqual(len(self.cuts), 2178)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -230,7 +231,8 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "76_fuel3_z1.txt": 40,
                                         "77_fuel13_z1.txt": 44,
                                         "78_fuel34_z1.txt": 29,
-                                        "79_fuel134_z1.txt": 62})
+                                        "79_fuel134_z1.txt": 62,
+                                        "80_fuel134b_z1.txt": 52})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-16.66 s after the lift across the corpus, never at once.

@@ -249,6 +249,10 @@ LOGS = {
     # warm stop injector 4 cut for about 40 s (the cut's samples are not
     # read); 032 055 at the end with the engine still idling, after the cut
     "79": ("fuel134-",),
+    # fuel134b.bin (134 on 1, 3 and 4) over fuel134.bin; 014 033 003
+    # throughout in one part (a 14 s gap at the owner's restart); injector 4
+    # cut for about 54 s at the end of the warm stop; 032 055 after the cut
+    "80": ("fuel134b-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
@@ -525,11 +529,17 @@ def pair_part(data):
     the crank wheel on the overrun before it (`pairscan.rates`): no names
     needed; a stop that ends in an injector cut is read up to it. Empty
     where the pairs cannot be read (no clean overrun before the stop, a
-    gap)."""
+    gap) -- unless the owner's injector cut names the stop, when the pairs
+    are taken from its names (`pairscan.rates_by_cut`, `80`) and
+    `pairs_settled` is left blank."""
     try:
         r = pairscan.rates(data, before_cut=True)
     except pairscan.Unreadable:
-        return {}
+        try:
+            r = pairscan.rates_by_cut(data)
+        except pairscan.Unreadable:
+            return {}
+        return {"weak14": r.get("1/4"), "weak23": r.get("2/3")}
     return {"weak14": r.get("1/4"), "weak23": r.get("2/3"),
             "pairs_settled": float(r["settled"])}
 
