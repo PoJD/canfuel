@@ -647,7 +647,10 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   reported to him and added to `open.md` S1, *Every stroke named*, and
   S3, *What 014 counts, by cylinder*. **No injector cut is asked for to
   name cylinders**: the strongest slot names them, and a cut ends a
-  swell of cylinder 3's.
+  swell of cylinder 3's — **except on an image that moves the fuel
+  factor between cylinders**, where the strongest slot is not 2
+  (*the maintainer*, 15/12: one cut of 4 at the end of the warm stop,
+  `plan.md`).
 - **Then, every time, the cylinder figure** (*the maintainer*, 18/11):
   `tools/cylshare.py add` on the new capture only (`--event-en` /
   `--event-cs` when something was changed since the last capture),

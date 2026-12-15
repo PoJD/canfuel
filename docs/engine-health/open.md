@@ -5210,7 +5210,9 @@ below; `tools/cylscan.py`). **The cuts, eight in all**: **10/10**
 (`31`) 1, 4, 4, 1; **24/10** (`41`, cold) one on 4; **3/11 evening**
 (`43`) one of 57 s on 4; **9/11** (`44`, `46`) one of 30 s on 4 at each
 stop. No cut is asked for any more to name the cylinders (*the owner*,
-12/11; `CLAUDE.md`). **Off idle** the names are carried through a
+12/11; `CLAUDE.md`) — **except on the fuel factor's images**, where
+the strongest slot is not 2: one cut of 4 at the end of `fuel134`'s
+warm stop (*the owner*, 15/12; `plan.md`). **Off idle** the names are carried through a
 whole drive by one stroke count (*Off idle*, below; `tools/drivescan.py`).
 
 **The leads' order on the coil** (*owner-read off the car, 1/10/2026*):

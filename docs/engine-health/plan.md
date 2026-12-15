@@ -38,7 +38,14 @@ SHA-256 `d7c98f6be6f8c4a369062a79e9f55dfc4628337f5ab225e4d3bfbe4bbcbd37dd`.
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
 4. **One captured drive by the protocol** (*The protocol after every
-   change*), **VCDS 014 033 003**, 032 055 for 20 s at the end.
+   change*), **VCDS 014 033 003**.
+5. **At the end of the 25-minute warm stop, without moving off**:
+   injector 4's connector off for **30 s** at the warm idle, then back
+   on (*the owner*, 15/12: 4 is the one in reach); the time of the cut
+   said into the chat; a minute of idle after it.
+6. 032 055 for 20 s and the fault memory **before** anything is
+   cleared; the injector code the cut leaves is cleared by the owner,
+   by hand, afterwards.
 
 ## Then — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
 
@@ -416,7 +423,20 @@ beside the pairs, never deciding (`77` counted once in a drive). The
 protocol's pulls stay (*The protocol after every change*), though the
 fuel134 reading needs none of them; the mask acts beyond the idle's
 two rows too (the factory's map, 128–130, on 1, 3 and 4), so the image
-is a diagnostic step, not one to keep unread. **Its pair figures are
+is a diagnostic step, not one to keep unread. **The cut of 4** (*the owner's decision*, 15/12): on an image that
+moves the fuel factor `cylscan.py`'s rule (the strongest slot is 2)
+does not name the cylinders, and the wheel names only the pair; one
+injector cut names them for the whole standing run it falls in — the
+dead slot is 4, the stroke after it 2, two after it 1 (its pair), three
+after it 3 (the firing order 1-3-4-2) — all four named by one cut. It
+comes **at the end** of the warm stop and in the same run, because a
+cut ends a swell of 3's and the stop before it is the reading; 30 s as
+on `44` and `46` (9/11). Read with `cutscan.py --scan` on the capture
+(the cut's slot), then the stop's figures under those names and
+against `cylscan.py`'s. A cut cylinder burns no fuel, so the converter
+gets air, not fuel; the loop enriches the other three for those
+seconds and 014 counts the cut — both are left out of the reading.
+**Its pair figures are
 read against the captures before it with `weak14` and `weak23`
 filled** (`captures.csv`, back-filled 15/12 for every capture since
 24/9; `--before 58-66` read nothing for them until then).
