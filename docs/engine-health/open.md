@@ -589,7 +589,9 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 Part 1, *Next*) — by the rule written before `fuel134b` (2 under
 −10 % at 134, its extra relative fuel not preventing it; 138 back), with the cut of 4 and its
 prediction written (Part 2, *`fuel134b` read*); `fuel134b.bin` is in
-the ECU until then, the cut's codes uncleared. The owner chose the
+the ECU until then, the cut's codes uncleared. **Meanwhile, in the cloud**: the
+lambda loop's parameters sought in the ECU's code (`plan.md`, a smaller
+swing or a slight rich shift, *the owner*, 15/12 night). The owner chose the
 order on 15/12 with an independent review's: `fuel134b` (read), **the
 fuel value settled by a second drive**, **then the spark 4 steps
 earlier on it**, and 8 only if 4 passes — `ecu9` (4 earlier on the original, *the owner's choice*

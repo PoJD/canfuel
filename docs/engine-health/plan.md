@@ -45,6 +45,25 @@ likes. Engine cold, **in the owner's order for an ECU write**:
 6. 032 055 for 20 s and the fault memory; the cut's codes cleared by
    hand after that, whenever he likes.
 
+## Meanwhile, in the cloud, no car — the lambda loop found in the code
+
+**Asked by the owner** (15/12 night). Nothing at the car. In a cloud
+session, from the original image in the private artifact *Beetle AQY
+ECU flashes* (fetched into the scratchpad, deleted after):
+1. A small MCS-96 disassembler in `ecu/` (the instruction set as the
+   family's manual gives it), tested on the routines already read by
+   hand (`0x1F0B1`, `0x21042`).
+2. From the injection time's multiplications (`0xEA6C`, `0xE97E`,
+   `0xEBBE`) back to the lambda controller's factor, then to what it
+   reads: the front probe's threshold, the proportional jumps, the
+   integrator ramps, the delays, the conditions that close the loop
+   at idle.
+3. Each found address in `ecu/README.md` with the code that reads it
+   and how sure it is; if found, a recipe for **a smaller swing** and
+   one for **a slight rich shift**, each with its prediction written
+   in Part 2 before it reaches the car, and its place in this list
+   agreed with the owner.
+
 ## Then — the spark 4 steps earlier on the settled fuel image
 
 The idle's two spark tables **4 steps earlier** (3° in the tables) on
@@ -486,6 +505,31 @@ the slow swing not above the fuel image's drives by more than its
 noise, the lamp off with the engine running and no new fault, 014 not
 up; predicted then on the same keys, the slow swing about 0.7 rpm rms
 up (`72` 4.68).
+
+**The spark on top, read again** (15/12 night, *the owner's question*:
+is it worth it on 138 at all; `captures.csv`, the spark series `67`–`75`
+against the original's December `58`–`66`, *reasoned* where not
+measured). **What it would give**: the finer steps (`72` the grade 46.8
+against the original's 42–67, a decrease of about 3.6 a degree), about
+5–6 % less fuel at idle, and the slow swing up (`72` 4.68 rpm rms, the
+highest of the series, felt as unrest). **What it would not**: 3's
+floor is flat with the spark (C37; `72` −8.5 against the original's
+−6.8 to −9.1), and the pairs did not answer it (`72` 1/4 2.66, 2/3
+9.88 — the original's upper end). **2, the weak one on 138**: the late
+spark lifts 2 (about 0.9 points a degree: `71` +12.8, `73` +16.3,
+`75` +15.6), but the one early drive left it where the original has it
+(`72` +3.6 against the December mean +3.8): no sign that 3° earlier
+costs 2 anything, and none that it helps. **Against it, by mechanism**
+(*reasoned*): the same torque on less charge — the series showed the
+charge from the spark map helps no cylinder, the A/C's charge does —
+and a lower load lowers 014's threshold, so 014 may read higher with
+nothing worse. **So**: a comfort and fuel change, not a test of the
+fault; its prediction above stands. **Its place against the lambda
+loop** (*Meanwhile, in the cloud*): the loop's swing is the one lever
+the data tie to every cylinder's weak strokes (twice as many in the
+lean half, `open.md` S1, *The lambda controller's swing and the weak strokes*),
+so if the code gives it, a smaller swing is the stronger candidate and
+the spark waits behind it; the order is the owner's.
 
 **`fuel134b` read** (`80`, 15/12 evening; `open.md` S1, *`fuel134b`
 read*), in the three columns A001 asked for — the figure, the term,
