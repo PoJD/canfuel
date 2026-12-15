@@ -70,10 +70,13 @@ ECU flashes* (fetched into the scratchpad, deleted after):
 4. A recipe for a smaller swing or a richer mean goes to the car
    **alone**, against the image that stays after the spark step, never
    together with a spark change. **What it can take, measured 15/12
-   night** (`open.md` S1, *The swing measured*): at most about a
-   seventh of 3's weak strokes; half the swing about 8–9 %, a mean 1 %
-   richer about 15 % — the code search goes on, its result weighed
-   against that.
+   night** (`open.md` S1, *The swing measured*; A004.1): on the
+   original's maps a third of 3's weak strokes lie in the cycle's lean
+   part; scenarios, conditional on the rate following the controller's
+   value — about 14 % fewer on 3 with that part at the middle's rate,
+   8–9 % for half the swing, 15 % for a mean 1 % richer; nothing for
+   2 on the fuel images or for the seat. Its prediction, when a recipe
+   exists, is read against 2 and 3 apart.
 
 ## Then, only if 4 steps earlier passes — 8 steps earlier
 
@@ -425,7 +428,12 @@ the first sustained crossing (2 five full minutes under −10 %), and
 each cylinder's weak strokes in the same windows on `79`, `80` and this
 drive; the advance minute by minute against 2's level at a comparable
 load (*The spark on top*: on `79` the link was +0.28 with the time
-held). **Passes** (to 8 earlier): the seat no worse than `79`'s in the
+held); **2 and 3 apart** (A004.1, accepted): each one's weak strokes
+and strokes in the controller's lean, middle and rich phase, by the
+stop's state (the lower of 2 and 3 each minute) and by load (b7 to 21
+and over), on `79`, `80` and this drive (`swingscan.py phase`), beside
+all four's rates; a cell of a few strokes is reported and left open.
+**Passes** (to 8 earlier): the seat no worse than `79`'s in the
 queues and at the stop, the slow swing not above `79`'s and `80`'s by
 more than its noise, the lamp off with the engine running and no new
 fault, 014 not up. **Fails**: `fuel134.bin` back.
@@ -598,9 +606,11 @@ lean half, `open.md` S1, *The lambda controller's swing and the weak strokes*),
 so if the code gives it, a smaller swing is the stronger candidate and
 the spark waits behind it; the order is the owner's. **Measured since**
 (15/12 night, `open.md` S1, *The swing measured*): the lean part holds
-at most about a seventh of 3's weak strokes, half the swing would take
-about 8–9 % of them — the loop's lever is small, smaller than "twice
-as many in the lean half" suggested. **He chose the
+a third of 3's weak strokes on the original's maps, and the scenarios
+built on it (about 14 % with that part at the middle's rate, 8–9 % for
+half the swing) are conditional, for 3 alone (A004.1) — the lever looks
+smaller than "twice as many in the lean half" suggested, unmeasured
+for 2. **He chose the
 spark first** (15/12 night, after A003.1): nothing of the loop is
 found in the code yet, the spark is ready, and the swing goes to the car
 alone afterwards (*`fuel134-adv4`*).

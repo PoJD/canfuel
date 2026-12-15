@@ -125,9 +125,12 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **The idle sits close to its lean limit, 3 closest**: the lambda
   loop's lean half holds twice the weak strokes of its rich half, at
   the lowest load only — **on the fuel images too** (`79`–`80` pooled,
-  all four 2.7 ×), but **the swing holds at most about a seventh of
-  3's weak strokes**: 3 keeps about 10 a thousand at the cycle's
-  richest (15/12 night; S1, *The swing measured*); load helps 3 (a fifth of a stroke short at
+  all four 2.7 ×; 2 3.3 ×, 3 1.55 ×, the two not shown to differ) —
+  and on the original's maps **the cycle's lean part holds a third of
+  3's weak strokes**, while 3 keeps about 10 a thousand at its richest;
+  a scenario with those bins at the middle's rate gives about 14 %
+  fewer on 3 — an illustration, not a ceiling nor a prediction for 2
+  or the seat (15/12 night, A004.1; S1, *The swing measured*); load helps 3 (a fifth of a stroke short at
   idle, 1–3 % at full load); 8ah's unplugged meter made 3 misfire
   first (H23).
 - **3's floor answers fuel, and nothing else done to the mixture or
@@ -605,10 +608,13 @@ swing — its lean half on `79` and `80` by state and its amplitude from
 033 first (A003.1), then its parameters in the ECU's code (`plan.md`,
 a smaller swing or a slight rich shift, *the owner*, 15/12 night),
 tested alone on the image that stays — **measured first** (S1, *The
-swing measured*): a period of 1.2–1.5 s, about ±1.5 %, and at most
-about a seventh of 3's weak strokes in its lean part; a swing half as
-large would take about 8–9 % of them, a mean 1 % richer about 15 %, so
-the loop is a small lever. The order before (15/12, with an
+swing measured*): a period of 1.2–1.5 s, about ±1.5 %; on the
+original's maps a third of 3's weak strokes in its lean part, a
+scenario of about 14 % fewer on 3 if only that part ran at the
+middle's rate, and on the same assumption about 8–9 % for half the
+swing and about 15 % for a mean 1 % richer — conditional estimates,
+none for 2 on the fuel images or for the seat (A004.1); 2 and 3 are
+tracked apart on every stop from now on. The order before (15/12, with an
 independent review's): `fuel134b` (read), the fuel value settled by a
 second drive, then the spark 4 steps earlier on it, and 8 only if 4
 passes — `ecu9` (4 earlier on the original, *the owner's choice*
@@ -912,19 +918,30 @@ unless marked; `weakcontext.py`'s `offsets`, `detrended` and
   (purge vapour, a transient) — the controller lean while the mixture
   is not — so the controller's value reads the mixture only inside the
   ordinary cycle.
-- **What a change to the loop could take** (*reasoned*, on the dose
-  above, assuming the rate follows the mixture at the stroke): the
-  cycle's lean part (≤ −1 %) holds **24 % of 3's strokes and 34 % of
-  its weak ones**; brought to the middle's rate it would remove **about
-  a seventh of 3's weak strokes** and a twentieth of the others' — the
-  ceiling of anything the loop can do. **A swing half as large**: about
-  **8–9 % fewer on 3** (the convex lean side), the others' about
-  unchanged (near-linear); **a mean 1 % richer**: about **15 % fewer on
-  3 and on the others** — but extrapolated past the measured rich side,
-  where 3's rate is already flat. **So the swing is a small lever**: it
-  explains the doubling in the lean half, not 3's floor, which stays at
-  about 10 a thousand however rich the cycle swings. Not a ranking
-  change.
+- **What a change to the loop could take — scenarios, not
+  predictions** (*reasoned*; worded so after the audit's A004.1,
+  accepted: until then "the ceiling of anything the loop can do").
+  **Observed**: on the original's maps the cycle's lean part (≤ −1 %)
+  holds **24 % of 3's strokes and 34 % of its weak ones** (94 of 272).
+  **Scenario**: if only those bins ran at the middle bin's rate (11.1
+  per 1000), about 38 fewer — **about 14 % of 3's weak strokes**, a
+  twentieth of the others'. It is not a ceiling: a changed controller
+  may move the other bins' rates too, and a phase association does not
+  show how the engine answers a change of the loop. On the same
+  assumption (the rate follows the controller's value at the stroke),
+  **a swing half as large** about 8–9 % fewer on 3 (the convex lean
+  side) and the others' about unchanged; **a mean 1 % richer** about
+  15 % on 3 and on the others, extrapolated past the measured rich
+  side. **None of these speaks for 2 on the fuel images, where its
+  lean/rich ratio is the largest (3.3 ×, 15 against 5 strokes), nor
+  for the seat.** 2's ratio against 3's on `79`–`80`: z +1.04 on the
+  log scale (Poisson errors, `swingscan.ratio_z`) — not shown to
+  differ; 2 and 3 are reported apart on every comparable stop
+  (`plan.md`, *`fuel134-adv4`*). What stays from the dose: the lean
+  half's doubling, and 3's rate of about 10 a thousand at the cycle's
+  richest. Not a ranking change. **Reproduced by `tools/swingscan.py`**
+  (`shape`, `dose`, `phase`; the bins, the alignment and `scenario()`
+  in its docstring).
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the third
 research; `tools/cylscan.py`; *Naming the cylinder*). Per cent of one

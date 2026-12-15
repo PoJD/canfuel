@@ -17,6 +17,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A002.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1 *`fuel134b` read*; `idle-log.md` 15/12 evening |
 | A002.2 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1; `plan.md` Part 2 *`fuel134b` read*; `idle-log.md` 15/12 evening |
 | A003.1 | accepted in part; the order the owner's | 15/12/2026 | `plan.md` Part 1 *Next*, *Meanwhile*, *Then … 8 steps*; Part 2 *`fuel134-adv4`*; `open.md` *Where it stands*, *Next*; `ecu/m59img.py` recipe `fuel134-adv4` |
+| A004.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, *Next*, S1 *The swing measured*; `plan.md` *Meanwhile* item 4, *The spark on top, read again*, *`fuel134-adv4`*; `tools/swingscan.py` |
 
 ---
 
@@ -215,10 +216,56 @@ all four 4.9 against 1.8 per 1000 (none of 104 shifts as high), 2
 3.3 × (one of 104), 3 1.55 × (15 of 104, not shown). Beside it, the
 swing itself (a period of 1.2–1.5 s, about ±1.5 %; the three-group
 logs sample it every 0.9 s, under its period) and its dose: at most
-about a seventh of 3's weak strokes lie in its lean part. **A smaller swing
+a third of 3's weak strokes (94 of 272) lie in its lean part on the
+original's maps, and a scenario with that part at the middle's rate
+gives about 14 % fewer (written "at most about a seventh … lie in its
+lean part" until A004.1, which mixed the share with the scenario). **A smaller swing
 compared alone: accepted in substance** — one change at a time; its
 baseline is the image that stays after the spark step (`fuel134-adv4`
 if it passes, `fuel134` if not) rather than 138 with the factory's
 spark, since the owner's order puts the spark first. Combining the
 swing with a spark change is not planned.
+
+---
+
+## A004 — What the lambda comparison can predict (review of 15/12/2026 at `f951f8e`)
+
+Read at `main` `6f676e9` (the review's own commit on top of the
+reviewed revision; nothing else changed).
+
+### A004.1 — Qualify the 14 % estimate and track cylinder 2 separately: **accepted**
+
+**Checked**: the review's arithmetic on the published bins — 3's weak
+strokes total **272** (the review estimated 276 from the rounded 34 %),
+94 of them at or under −1 % in 5,036 strokes; at the middle's 11.1 per
+1000 those bins would hold 55.9, so 38.0 fewer, **14.0 %** of 272
+(`swingscan.scenario`, `tools/test_swingscan.py` pins it). 2's
+lean/rich ratio against 3's on `79`–`80` pooled (15/1,896 and 5/2,052
+against 10/1,898 and 7/2,059): **z +1.04** on the log scale with
+Poisson errors (`swingscan.ratio_z`) — the separate shifted controls
+did not test the difference, as the review says, and the difference is
+not shown. **The wording was wrong**: `open.md` called the 14 % "the
+ceiling of anything the loop can do", and *Where it stands*, *Next*,
+`plan.md` and the A003.1 entry said "at most about a seventh … lie in
+its lean part", mixing the observed share (a third) with the scenario.
+A changed controller can move the other bins' rates too, and a phase
+association does not show the engine's answer to a change of the loop.
+
+**Applied**: the 14 %, the 8–9 % (half the swing) and the 15 % (a mean
+1 % richer) are written as scenarios for 3 on the original's maps,
+conditional on the rate following the controller's value, and as saying
+nothing for 2 on the fuel images or for the seat, wherever they stood
+(`open.md` *Where it stands*, *Next*, S1 *The swing measured*;
+`plan.md` *Meanwhile* item 4 and *The spark on top, read again*; the
+A003.1 entry corrected where it stands). The next comparable stop
+(`fuel134-adv4`) reports 2 and 3 apart — weak strokes and strokes in
+each phase, by the stop's state and by load, on `79`, `80` and the new
+drive — beside all four's rates and the seat's word taken before the
+scores; sparse cells are left open (`plan.md`, *`fuel134-adv4`*). **The
+analysis is kept** as `tools/swingscan.py` (`shape`, `dose`, `phase`;
+the bins, the alignment, the state and load splits and the scenario's
+arithmetic in its docstring), its pure parts tested; run on the real
+data `shape` on the three 001-alone logs and `phase 79 80` give the
+published figures exactly (`dose` on `29`–`56` re-run beside it). The owner's order (138 +4
+first, any loop change alone against the image that stays) is unchanged.
 

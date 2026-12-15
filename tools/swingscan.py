@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""The lambda controller's swing at a warm standing idle, and the weak
+strokes it holds (docs/engine-health/open.md S1, *The swing measured*;
+the audit's A003.1 and A004.1).
+
+    python tools/swingscan.py shape LOG...       the swing's shape and spread
+    python tools/swingscan.py dose NN...         weak strokes by the controller's value
+    python tools/swingscan.py phase NN...        lean / middle / rich by cylinder,
+                                                 state and load, counts and denominators
+
+``shape`` reads one VCDS log at a time (001 or 033, the controller field;
+engine speed from any group of the same log, 700-900 rpm within 1.5 s):
+the sample interval, the detrended spread (`weakcontext.detrended`), the
+value grid, the autocorrelation, the median half cycle and its peaks. Only
+a log that samples the controller faster than its period (001 alone, 0.3 s)
+gives the period; three groups sample every 0.9 s.
+
+``dose`` puts every warm, A/C-off, cut-free standing-idle stroke
+(`weakcontext.Capture.moments`) of each capture, on each of its logs that
+aligns (`weakcontext.offsets`, r >= `weakcontext.TRIM_MIN_R`), to the
+nearest controller sample within `weakcontext.PHASE_TOL_S`, by that
+sample's detrended value into `DOSE_EDGES`, and counts weak strokes
+(`cylscan.WEAK_RPM`) per bin: cylinder 3 against the other three, or with
+``--pairs`` 2 and 3 against 1 and 4. Then `scenario()`: the share of the
+weak strokes in the bins at or under -1 %, and what moving only those bins
+to the middle bin's rate would remove -- **a scenario, not a ceiling or a
+prediction of a controller change** (A004.1).
+
+``phase`` the same strokes in `weakcontext.PHASES` (±`PHASE_BAND_PCT`), each
+cylinder's weak strokes and strokes by the stop's state (the lower of 2 and
+3 over each minute, `cylscan.deviation`) and by load (0x280 b7 at the
+stroke, under or over `LOAD_SPLIT_B7`); then lean/rich ratios for 2, 3,
+1 + 4 and all four against `weakcontext.PHASE_NULL_LAGS`, and 2's ratio
+against 3's (`ratio_z`).
+
+A capture listed in `cylscan.KNOWN_CUTS` is read on the run its cut names
+alone; any other on every named run (`cylscan.py`'s rule, sound only on
+the factory's fuel factor). Its logs are `weakcontext.SESSIONS`' and
+`EXTRA_SESSIONS`'. Standard library only.
+"""
+
+import argparse
+import bisect
+import glob
+import math
+import os
+import statistics
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cutscan  # noqa: E402
+import cylscan  # noqa: E402
+import weakcontext as wc  # noqa: E402
+
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "..", "test", "fixtures")
+#: Logs beside the captures weakcontext.SESSIONS does not list.
+EXTRA_SESSIONS = {
+    "79": ("vcds-fuel134-014-033-003.csv",),
+    "80": ("vcds-fuel134b-014-033-003.csv",),
+}
+#: The dose bins, the detrended controller value in per cent.
+DOSE_EDGES = (-2.0, -1.0, -0.3, 0.3, 1.0, 2.0)
+DOSE_LABELS = ("<=-2", "-2..-1", "-1..-0.3", "middle", "0.3..1", "1..2",
+               ">=2")
+#: `scenario`: the bins at or under -1 % and the middle bin.
+LEAN_BINS = (0, 1)
+MIDDLE_BIN = 3
+#: `phase`: the load split, 0x280 b7 (open.md S1: the lean half's effect
+#: is all at b7 21 and under).
+LOAD_SPLIT_B7 = 21
+IDLE_RPM = (700.0, 900.0)
+
+
+# --- pure ------------------------------------------------------------------------
+
+def dose_bin(v, edges=DOSE_EDGES):
+    """The bin of a detrended value: edges are upper bounds, inclusive."""
+    for k, e in enumerate(edges):
+        if v <= e:
+            return k
+    return len(edges)
+
+
+def scenario(weak, n, lean=LEAN_BINS, middle=MIDDLE_BIN):
+    """(total weak, the lean bins' share of them, the fraction removed if
+    only the lean bins ran at the middle bin's rate) from per-bin weak
+    counts and strokes. A scenario on observed rates, not a prediction."""
+    total = sum(weak)
+    lw = sum(weak[k] for k in lean)
+    ln = sum(n[k] for k in lean)
+    rate = weak[middle] / n[middle]
+    return total, lw / total, (lw - ln * rate) / total
+
+
+def ratio_z(a, b):
+    """z of the difference of two lean/rich rate ratios on the log scale,
+    each given as (lean weak, lean n, rich weak, rich n); Poisson errors."""
+    def lr(x):
+        wl, nl, wr, nr = x
+        return math.log((wl / nl) / (wr / nr)), 1 / wl + 1 / wr
+    (la, va), (lb, vb) = lr(a), lr(b)
+    return (la - lb) / math.sqrt(va + vb)
+
+
+def shape(lam):
+    """The swing's figures from [(t, controller %)] at idle: sample
+    interval, detrended sd, autocorrelation [(lag s, r)] to 15 samples,
+    median half cycle (s) and the medians of the rich and lean half
+    cycles' peaks."""
+    det = [d for _, d in wc.detrended(lam)]
+    dt = statistics.median(b[0] - a[0] for a, b in zip(lam, lam[1:]))
+    m, var = statistics.mean(det), statistics.pvariance(det)
+    ac = []
+    for k in range(1, 16):
+        if k >= len(det):
+            break
+        c = sum((det[i] - m) * (det[i + k] - m)
+                for i in range(len(det) - k)) / (len(det) - k)
+        ac.append((k * dt, c / var if var else 0.0))
+    runs, peaks, seg = [], [], [det[0]]
+    for a, b in zip(det, det[1:]):
+        if (a > 0) == (b > 0):
+            seg.append(b)
+        else:
+            runs.append(len(seg))
+            peaks.append(max(seg, key=abs))
+            seg = [b]
+    pos = [p for p in peaks if p > 0] or [0.0]
+    neg = [p for p in peaks if p < 0] or [0.0]
+    return dict(dt=dt, sd=var ** 0.5, ac=ac,
+                half=statistics.median(runs) * dt if runs else None,
+                rich=statistics.median(pos), lean=statistics.median(neg))
+
+
+# --- reading ---------------------------------------------------------------------
+
+def controller(vc):
+    """[(t, controller %)] at idle from a read log, or []."""
+    g = "033" if "033" in vc else "001" if "001" in vc else None
+    if not g:
+        return []
+    k = 0 if g == "033" else 2
+    lam, rpm = [], []
+    for t, f in vc[g]:
+        try:
+            lam.append((t, float(f[k].replace(",", "."))))
+        except (ValueError, IndexError):
+            pass
+    for gg in wc.RPM_GROUPS:
+        for t, f in vc.get(gg, ()):
+            try:
+                rpm.append((t, float(f[0].replace(",", "."))))
+            except (ValueError, IndexError):
+                pass
+    rpm.sort()
+    rt = [t for t, _ in rpm]
+
+    def idle(t):
+        i = bisect.bisect_left(rt, t)
+        near = [rpm[j][1] for j in (i - 1, i)
+                if 0 <= j < len(rpm) and abs(rpm[j][0] - t) < 1.5]
+        return bool(near) and all(IDLE_RPM[0] <= r <= IDLE_RPM[1]
+                                  for r in near)
+    return [(t, v) for t, v in lam if idle(t)]
+
+
+def capture_series(nn):
+    """(capture, the runs read, [detrended controller samples per log])."""
+    fs = glob.glob(os.path.join(FIXTURES, f"{nn}_*.txt"))
+    if not fs:
+        return None
+    cap = wc.Capture(fs[0])
+    cut = os.path.basename(fs[0]) in cylscan.KNOWN_CUTS
+    runs = [r for r in cap.runs if getattr(r, "by_cut", False)] if cut \
+        else cap.runs
+    logs = wc.SESSIONS.get(nn, ()) + EXTRA_SESSIONS.get(nn, ())
+    dets = []
+    if logs:
+        offs, vcs = wc.offsets(cap, [os.path.join(wc.VCDS_DIR, n)
+                                     for n in logs])
+        for p, how, first, off, r in offs:
+            if off is None or r is None or r < wc.TRIM_MIN_R:
+                continue
+            pts = wc.vcds_samples(vcs[p], off).get("lambda controller %")
+            if pts and len(pts) > 10:
+                dets.append(wc.detrended(pts))
+    return cap, runs, dets
+
+
+def minute_states(run):
+    """{minute from the run's start: '3 low' or '2 low'}."""
+    out, t0, m = {}, run.T[0], 0
+    while t0 + 60 * (m + 1) <= run.T[-1]:
+        i0, i1 = run.span(t0 + 60 * m, t0 + 60 * (m + 1))
+        d = cylscan.deviation(run, i0, i1)
+        if d:
+            out[m] = "3 low" if d[3] < d[2] else "2 low"
+        m += 1
+    return out
+
+
+# --- commands --------------------------------------------------------------------
+
+def cmd_shape(paths):
+    for p in paths:
+        lam = controller(cutscan.read_vcds(p))
+        if len(lam) < 60:
+            print(f"{os.path.basename(p)}: too few idle samples")
+            continue
+        s = shape(lam)
+        print(f"{os.path.basename(p)}: {len(lam)} idle samples every "
+              f"{s['dt']:.2f} s; detrended sd {s['sd']:.2f} %; half cycle "
+              f"{s['half']:.2f} s, peaks {s['rich']:+.2f} / {s['lean']:+.2f} %")
+        print("   autocorrelation: " + " ".join(f"{l:.1f}:{r:+.2f}"
+                                               for l, r in s["ac"]))
+
+
+def cmd_dose(nns, pairs):
+    keys = ("2+3", "1+4") if pairs else ("3", "others")
+    tot = {k: ([0] * len(DOSE_LABELS), [0] * len(DOSE_LABELS)) for k in keys}
+    for nn in nns:
+        got = capture_series(nn)
+        if not got:
+            continue
+        cap, runs, dets = got
+        mom = [(t, c, e) for t, c, e, rr, _ in cap.moments() if rr in runs]
+        for det in dets:
+            ts = [x for x, _ in det]
+            for t, c, e in mom:
+                i = bisect.bisect_left(ts, t)
+                near = [j for j in (i - 1, i) if 0 <= j < len(ts)
+                        and abs(ts[j] - t) <= wc.PHASE_TOL_S]
+                if not near:
+                    continue
+                v = det[min(near, key=lambda j: abs(ts[j] - t))][1]
+                k = dose_bin(v)
+                g = keys[0] if (c in (2, 3) if pairs else c == 3) else keys[1]
+                tot[g][0][k] += e <= -cylscan.WEAK_RPM
+                tot[g][1][k] += 1
+        print(f"{nn}: read", flush=True)
+    print("bins: " + " / ".join(DOSE_LABELS))
+    for g, (w, n) in tot.items():
+        print(f"{g:7} " + " ".join(
+            f"{1000 * a / b:5.1f} ({a}/{b})" if b else "-" for a, b in zip(w, n)))
+        if n[MIDDLE_BIN] and sum(w):
+            total, share, removed = scenario(w, n)
+            print(f"        {total} weak; at or under -1 %: {100 * share:.1f} % "
+                  f"of them; those bins at the middle's rate: "
+                  f"{100 * removed:.1f} % fewer (a scenario)")
+
+
+def cmd_phase(nns):
+    groups = {"2": (2,), "3": (3,), "1+4": (1, 4), "all": (1, 2, 3, 4)}
+    series = []
+    for nn in nns:
+        got = capture_series(nn)
+        if not got:
+            continue
+        cap, runs, dets = got
+        for run in runs:
+            states = minute_states(run)
+            mom = []
+            for t, c, e, rr, _ in cap.moments():
+                if rr is not run:
+                    continue
+                s = states.get(int((t - run.T[0]) // 60), "-")
+                b7 = cap.ch["b7"].at(t)
+                load = "-" if b7 is None else (
+                    f"b7<={LOAD_SPLIT_B7}" if b7 <= LOAD_SPLIT_B7
+                    else f"b7>{LOAD_SPLIT_B7}")
+                mom.append((t, c, e, s, load))
+            for det in dets:
+                series.append((nn, mom, det))
+                cells = {}
+                for ph, xs in wc.phase_bins([(t, (c, s, l), e) for t, c, e, s, l in mom],
+                                            det).items():
+                    for (c, s, l), e in xs:
+                        for key in ((s, l), (s, "*"), ("*", l), ("*", "*")):
+                            cell = cells.setdefault(key + (ph, c), [0, 0])
+                            cell[0] += e <= -cylscan.WEAK_RPM
+                            cell[1] += 1
+                print(f"== {nn}, run {run.T[0]:.0f}-{run.T[-1]:.0f} s")
+                for key in sorted({k[:2] for k in cells}):
+                    for ph in wc.PHASES:
+                        row = " ".join(
+                            f"{c}:{cells.get(key + (ph, c), [0, 0])[0]}/"
+                            f"{cells.get(key + (ph, c), [0, 0])[1]}"
+                            for c in (1, 4, 3, 2))
+                        print(f"   {key[0]:6} {key[1]:7} {ph:6} {row}")
+
+    def counts(lag):
+        out = {g: [0, 0, 0, 0] for g in groups}
+        for _, mom, det in series:
+            b = wc.phase_bins([(t, c, e) for t, c, e, _, _ in mom], det, lag)
+            for ph, off in (("lean", 0), ("rich", 2)):
+                for c, e in b[ph]:
+                    for g, cs in groups.items():
+                        if c in cs:
+                            out[g][off] += e <= -cylscan.WEAK_RPM
+                            out[g][off + 1] += 1
+        return out
+
+    obs = counts(0.0)
+    null = [counts(l) for l in wc.PHASE_NULL_LAGS]
+
+    def ratio(x):
+        wl, nl, wr, nr = x
+        return (wl / nl) / (wr / nr) if wr and nl and nr else float("inf")
+    print("pooled, lean against rich:")
+    for g in groups:
+        r = ratio(obs[g])
+        rs = [ratio(o[g]) for o in null]
+        wl, nl, wr, nr = obs[g]
+        print(f"   {g:4} {wl}/{nl} against {wr}/{nr}: ratio {r:.2f}; shifted "
+              f"median {statistics.median(rs):.2f}, {sum(x >= r for x in rs)} "
+              f"of {len(rs)} as high")
+    if all(obs["2"]) and all(obs["3"]):
+        print(f"   2's ratio against 3's: z {ratio_z(obs['2'], obs['3']):+.2f}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("shape")
+    s.add_argument("logs", nargs="+")
+    s = sub.add_parser("dose")
+    s.add_argument("captures", nargs="+")
+    s.add_argument("--pairs", action="store_true",
+                   help="2 and 3 against 1 and 4 (the fuel images)")
+    s = sub.add_parser("phase")
+    s.add_argument("captures", nargs="+")
+    a = ap.parse_args(argv)
+    if a.cmd == "shape":
+        cmd_shape(a.logs)
+    elif a.cmd == "dose":
+        cmd_dose(a.captures, a.pairs)
+    else:
+        cmd_phase(a.captures)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
