@@ -43,9 +43,21 @@ SHA-256 `d7c98f6be6f8c4a369062a79e9f55dfc4628337f5ab225e4d3bfbe4bbcbd37dd`.
    injector 4's connector off for **30 s** at the warm idle, then back
    on (*the owner*, 15/12: 4 is the one in reach); the time of the cut
    said into the chat; a minute of idle after it.
-6. 032 055 for 20 s and the fault memory **before** anything is
-   cleared; the injector code the cut leaves is cleared by the owner,
-   by hand, afterwards.
+6. 032 055 for 20 s and the fault memory. **Nothing is cleared**: the
+   injector code the cut leaves stays until after the second drive
+   below (clearing resets 032, and the second drive is to run on the
+   adaptations the first one learnt).
+
+## Then — `fuel134` again, a second captured drive, nothing changed
+
+**The owner's decision** (15/12, an independent review's proposal), when
+the first drive's pairs both read calm (Part 2, *`fuel134`*); another
+day, **no flash, no 098, no clearing, no reset**: the same session as
+above, steps 4 to 6 — the protocol's drive, VCDS 014 033 003, the cut
+of 4 for 30 s at the end of the 25-minute warm stop, 032 055 and the
+fault memory. **Then** the owner clears the fault memory by hand. If
+the engine lamp is lit at a start between the two drives, its time
+into the chat; nothing is cleared for it.
 
 ## Then — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
 
@@ -436,6 +448,17 @@ on `44` and `46` (9/11). Read with `cutscan.py --scan` on the capture
 against `cylscan.py`'s. A cut cylinder burns no fuel, so the converter
 gets air, not fuel; the loop enriches the other three for those
 seconds and 014 counts the cut — both are left out of the reading.
+**The second drive on it** (*the owner's decision*, 15/12): the fuel
+series has three images and no repeat; one drive passes no rule for
+the pairs (the noise between drives 4.0 and 8.4 per 1000, `open.md`
+S1), so a calm result is read once more on the same image with the
+adaptations learnt, before anything else changes. **Prediction**: the
+first drive's figures within the noise between drives — `check NN
+--expect weak14= weak23= grade= fuel_lh= rpm= --before NN1 --record
+"fuel134 repeat"`, NN1 the first drive's capture; **against**: a pair moving by more than its noise
+with nothing changed, which makes every single-drive reading of the
+series weaker by as much. If the first drive's pairs are not both
+calm, the second drive is not run and the plan is read again.
 **Its pair figures are
 read against the captures before it with `weak14` and `weak23`
 filled** (`captures.csv`, back-filled 15/12 for every capture since

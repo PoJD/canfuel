@@ -271,12 +271,15 @@ now the valve late onto its seat**, *agreed with the owner*; **14/12
 night, after an independent review: H4 from last to second, as the
 injector's drive at 3**, *the owner's decision*; **15/12, after the
 fuel factor series: lists B and A merged into one, read cylinder by
-cylinder**, *agreed with the owner*; *The idle's candidates, ranked*):
+cylinder**, *agreed with the owner*; **the same day H1 above H4**, an
+independent review's proposal, *the owner's decision*: extra fuel
+makes up for a diluted charge as well, so 3's answer to fuel does not
+put a drive fault above a valve; *The idle's candidates, ranked*):
 the symptom is **each cylinder's margin of stable combustion at the
 factory's idle** — 1 H13 deposits, each cylinder in its own measure;
-2 H4 the injector's drive at 3 (the loom, the ECU's output, the
-mixture at the nozzle); 3 H1 a valve of 3 late onto its seat (a stem
-dragging in its guide; a seat; last a tappet); 4 H0 this engine's own
+2 H1 a valve of 3 that does not seat cleanly (a seat that dilutes; a
+stem dragging in its guide; last a tappet); 3 H4 the injector's drive
+at 3 (the loom, the ECU's output, the mixture at the nozzle); 4 H0 this engine's own
 margin at the factory's idle; 5 H20 coolant into 3; then, all four
 alike, H8 the throttle and idle control, H7 the rail's pressure, H2 a
 leak ahead of the converter, H18 the stem seals, H22 the ECU's supply
@@ -6239,8 +6242,8 @@ fuel images), 2 least (never the weak one, through every image).
 | rank | hypothesis | what it explains, cylinder by cylinder | against | the next reading |
 |---|---|---|---|---|
 | 1 | **H13** deposits, each cylinder in its own measure | 3 and 4 the dirtiest (the borescope's 3 > 4 > 2 > 1) and the two most fuel-sensitive; a fuel response on 3 and on 1/4; 032's negative idle cell (CARB's case: one valve's deposit, the probe over-reading, the loop leaning all four); the common part as the kernel's scatter at a lean margin | `58`'s 32 level minutes; the hydrogen clean and the cleaners moved nothing; the valve backs only lacquered; causality perhaps the other way | `fuel134` (the margin, not the cause); Step 3's soak of 3 and 4, a leak-down before it, both read on the original |
-| 2 | **H4** the injector's drive at 3 | 3 answers fuel, its swells gone with +3.8 % | explains 3 alone, not 1/4's need; the supply steady through swells | the scope on injector 3 against 2 through a swell, on the original |
-| 3 | **H1** a valve of 3 late onto its seat | 3's floor and swells as one moving fault | **its charge-loss form predicted 3 unmoved by fuel; 3 mended** (`76`, one drive); a seat's dilution form still fits a fuel response | the warm leak-down with 3 twice (item 9) |
+| 2 | **H1** a valve of 3 that does not seat cleanly — the seat's dilution form first since 15/12 | 3's floor and swells as one moving fault | **its charge-loss form predicted 3 unmoved by fuel; 3 weak on none of `76`–`78`**, whichever naming; a seat's dilution form fits a fuel response (more fuel makes up for a diluted charge) | the warm leak-down with 3 twice (item 9) |
+| 3 | **H4** the injector's drive at 3 | 3 answers fuel, its swells gone with +3.8 % | explains 3 alone, not 1/4's need; the supply steady through swells; fuel answers a dilution as well (down to third 15/12, *the owner*) | the scope on injector 3 against 2 through a swell, on the original |
 | 4 | **H0** the margin is this engine's at the factory's idle | the factory's own end-cylinder factor; 2 the strongest on every image; the common part flat since 24/9 | 014 far above VW's 0–5 on the original | 014 on a healthy AQY |
 | 5 | **H20** coolant into 3 | one cylinder, at idle | nothing in it answers fuel | as before |
 | 6–11 | **H8**, **H7**, **H2**, **H18**, **H22**, **H23** | all four alike, the governor, the rail, a leak, oil at the stems, the supply, the meter | none of them parts the cylinders as the fuel did | as in their rows below |
