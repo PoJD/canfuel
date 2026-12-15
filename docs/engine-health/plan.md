@@ -402,6 +402,35 @@ review's terms, the owner's agreement): pair 1/4 under 3 and pair 2/3
 under 4 per 1000, 2 with no long stretch under −10 %, no swell of 3,
 the grade at about 50 or under, the seat as calm as on `79`.
 
+**How the terms and the command are read** (15/12, the independent
+audit's A001, accepted and checked in the code: `audit-responses.md`).
+The prediction and its `--expect` stay as written; the drive is
+reported in **three columns kept apart** — the figure, the term above
+(met or not) and `check`'s noise verdict — and a term is never read off
+the verdict. **The verdict cannot judge the pairs from one drive**:
+with `79` alone as the baseline the noise needs a move of 17.4 per 1000
+in pair 2/3 and 15.5 in pair 1/4 (2 × 1.4826 × the median of the only
+five unchanged pairs), so `weak23-` is "not shown" even at zero (z
+−0.63 from 5.50), and `weak14=` reads "as predicted" for any value
+under about 17 — no movement detected, never "kept under 3". The
+pairs are read on their limits alone. **2's level has two
+baselines**: the limit "above −6 %" is `cylinders-share.csv`'s `a2`
+(panel A, the median warm window against 1, 2 and 4; `79` −9.32), the
+number the prediction quotes; `d2+@H0` scores `captures.csv`'s `d2`
+(the named windows' mean against all four; `79` −7.69) and is reported
+on that baseline, as its own line. **"A long stretch under −10 %"**
+(a decision, written before the drive, the owner's to overrule): **five
+consecutive minutes or more** of `cylscan.py --minutes` with 2 under
+−10 % in the warm stop before the cut — the measure the "−10…−15 %"
+on `79` was read on, where 2 held it for ten minutes (20–29); before
+minute 20 it dipped to −8…−10 for a minute or three whenever 3 rose
+out of a sink, never under −10. **A case the rule below leaves open**: 2 recovered and 3 with
+no swell, but a term missed (pair 1/4 at 3 or over, the grade over
+50, the seat worse) — **undecided**: neither 134 kept nor a fuel
+value moved on it; a repeat drive is discussed with the owner before
+the result is put down to the fuel. The noise threshold is not retuned
+for this drive.
+
 **The scatter is read on all four** (15/12, the review's finding,
 checked in the code): `common` is the scatter of cylinder 2's strokes
 alone (`swellscan.py`), the right reference while 2 was the steadiest
@@ -420,7 +449,7 @@ driven): **134 stays** when its terms above are met; **136**
 (`fuel134c`, mask `07`, 136 — 1, 3, 4 +1.49 % and 2 −4.48 % against
 the mean) when 2 recovers at 134 and 3 swells again; **138 back** when
 2 stays under −10 % at 134 — 2's weakness was not its fuel, and 3 is
-better fed. The second drive on the value settled is predicted to read
+better fed; **undecided** in the case above. The second drive on the value settled is predicted to read
 like the first within one drive's noise; a pair moving by more than its
 noise without a change makes every one-drive reading of the series that
 much weaker.

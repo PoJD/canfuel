@@ -5,6 +5,11 @@
       "mcp__claude-artifacts__get_artifact",
       "mcp__claude-artifacts__read_artifact",
       "mcp__claude-artifacts__edit_version"
+    ],
+    "deny": [
+      "Edit(**/docs/audit/**)",
+      "Write(**/docs/audit/**)",
+      "NotebookEdit(**/docs/audit/**)"
     ]
   }
 }

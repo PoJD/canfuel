@@ -16,6 +16,7 @@ normal for this engine, the file is deleted.
 | `plan.md` | **the planned fixes, in order**. Emptied as the work is done |
 | `lambda-adaptation.md` | **032's negative idle cell**: every reading, what the data say, its causes ranked (since 28/11) |
 | `roi-plan.md` | **the next steps for S1 and S3 by what they cost against what they settle** — a review at the owner's request (10/12), not the plan |
+| `audit-responses.md` | **the response to every finding of the independent audit** (`docs/audit/engine-health/`, the auditor's; since 15/12), by its ID |
 
 **The full text this file was condensed from** — every alignment,
 every table session by session, every argument and its corrections — is
@@ -568,7 +569,9 @@ swell (`plan.md` Part 2, *`fuel134`*, *Read*). **The owner chose `fuel134b`**
 and Part 2, *The choice after `fuel134`*): the same three cylinders at
 134 (2 −3.4 %, 1, 3, 4 +1.1 % against the mean; 2 −2.6 %, 3 +1.9 %, 1
 and 4 +0.35 % against the original), one captured drive with the cut
-of 4, predicted; **then the fuel value settled by a second drive**
+of 4, predicted — its terms read apart from `check`'s noise verdict,
+2's −6 % on `a2`, a long stretch five minutes (A001, accepted,
+`audit-responses.md`); **then the fuel value settled by a second drive**
 (134, 136 or 138), **then the spark 4 steps earlier on it**, and 8 only
 if 4 passes — `ecu9` (4 earlier on the original, *the owner's choice*
 of 14/12 evening) superseded by 4 earlier on the fuel image. The 860 rpm idle (`idle860-z10.bin`, in the ECU until `fuel3`)

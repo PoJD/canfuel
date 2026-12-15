@@ -115,6 +115,7 @@ ecu/              the car's engine ECU (M5.9.2), not this firmware:
 test/fixtures/    recordings from the car; README.md documents every one
 docs/firmware/    everything the converter needs
 docs/engine-health/  the car's own engine
+docs/audit/       the independent auditor's, read-only to Claude (below)
 ```
 
 **The two `config` headers must not be confused**: `src/config.h` is the pure
@@ -122,7 +123,8 @@ core's and never sees `<xc.h>`; `src/pic_config.h` is the `#pragma config`
 block, included only by `main.c`, `hal_can.c`, `hal_sys.c`. Constants belong in
 `config.h`, not in code.
 
-**`docs/` has two folders and a document belongs to exactly one.**
+**`docs/` has two folders of Claude's and a document belongs to exactly
+one** (the third, `docs/audit/`, is the auditor's — *Independent audit*).
 Firmware documents may point at engine-health for context, never for a fact
 they need; engine-health points at firmware freely.
 
@@ -459,6 +461,49 @@ CI is already red, copy XC8's summary from the job log into
 | `vcds.md` | the VCDS blocks used, their specifications, how to record them | permanent |
 | `lambda-adaptation.md` | 032's negative idle cell: every reading, what the data say, its causes ranked; opens with *Where it stands* | ends |
 | `roi-plan.md` | the next steps for S1 and S3 ordered by cost against what they settle — a review (10/12/2026), **a proposal, never the plan**; a step done or declined leaves it | ends |
+| `audit-responses.md` | the response to every finding of the independent audit (`docs/audit/engine-health/`), by its ID: accepted, disputed or open, the evidence, where it was applied | permanent |
+
+### Independent audit — `docs/audit/engine-health/` (*the maintainer*, 15/12/2026)
+
+An independent auditor (OpenAI Codex, which the maintainer runs in
+parallel through ChatGPT) reviews the engine-health investigation. The
+rules are standing:
+
+1. **`docs/audit/engine-health/` belongs to the auditor alone.** Claude
+   only reads it: never edits, deletes, moves, renames or rewrites
+   anything in it, its scripts included, nor creates the directory or
+   a file in it (`.claude/settings.json` denies the edits). Its scripts
+   are run read-only (from the repository root, `python3 -I`, output
+   to the scratchpad if any).
+2. **At the start of any engine-health work, and before the final
+   reading of a new drive**: `git fetch origin main`, bring the working
+   tree to it, and read `docs/audit/engine-health/latest.md` when it
+   exists, then every review it names that has no response yet.
+3. **Every new review and its scripts are verified independently** —
+   re-derived from the data and the project's own tools (the real
+   `changecheck.py`, `cylscan.py` …, never only the auditor's script),
+   its numbers reproduced, its reading of the code checked against the
+   code at the revision it names and at `main`. The auditor can be
+   wrong; agreement is never automatic.
+4. **Every finding gets a verdict — accepted, disputed or open — with
+   its reasoning on data**: what was run, what it gave, why that
+   settles it or what would.
+5. **An accepted finding is applied by the project's usual rules**: the
+   document, the tool and the test it touches, the currency pass, the
+   owner's page if the ranking or a test changes — in the same commit
+   as its response.
+6. **The responses live outside `docs/audit/`**, in
+   `docs/engine-health/audit-responses.md`, under the review's ID and
+   the finding's (`A001.1`), so the auditor finds them on the next
+   review; the commit message cites the same IDs.
+7. **Disagreement is kept, with its reasons**: Claude keeps its own
+   expert view and says why; the maintainer decides. A review never
+   authorises a change to the car, the experiment or its predictions
+   by itself.
+8. **The auditor changes no main documentation, firmware, ECU images or
+   maps, nor Claude's tools.** Claude stays the project's primary
+   maintainer; a change the auditor wants made reaches the tree only
+   through a finding Claude accepted, or the maintainer's word.
 
 ### Keeping it current — every time, unasked (*the maintainer, 28/10/2026*)
 
