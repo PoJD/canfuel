@@ -563,11 +563,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
 
 - **On the laptop**, propose every time: **you run `usbtin_capture.py`**,
   started before the ignition, to engine off; **you run
-  `tools/livewatch.py`** on the same file as a monitor from the capture's
-  start, and **give him its line every minute** — oil, coolant, and at a
-  stop `IdleHealth` and `Misfires`, which the MFD would have shown (*the
-  maintainer*, 12/11); **he runs `oilwatch.py`** in a
-  second terminal on the same file; **you run `tools/vcds_log.py`**
+  `tools/minutetable.py CAPTURE VCDS_OUT --lang cs`** as a monitor from the
+  capture's start — **never plain `livewatch.py`** — and **send him its
+  table every minute as it prints it**: transposed, every row, the stop's
+  length first at a standstill, the idle rows left out while driving (*the
+  maintainer*, 12/11, 26/11, 15/12: asked for again and again); **you run `tools/vcds_log.py`**
   (`--groups 014 001 003`, or the groups `plan.md` Part 1 names for
   the drive, `--out "C:/Users/Luboš/Downloads/<name> 14-1-3
   YY-MM-DD.CSV"` with the groups in the name, in the background). One run does the session: fault memory
@@ -739,7 +739,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
-python tools/oilwatch.py idle_z1.txt
+python tools/minutetable.py idle_z1.txt "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs   # the minute table sent to him at the car
 python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires at a stop; --maf: 8ah's two minutes, from the bus
 python tools/canlog.py FILE          # per-ID summary; --dump --id 0x480; --states
 python tools/replay.py --every 100 FILE
