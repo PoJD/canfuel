@@ -37,7 +37,11 @@ What comes out
 default     every standing idle run (warm ones, or ``--all``): each
             cylinder's steady deviation in per cent of one stroke's work,
             and its weak strokes per 1000; ``--minutes`` the same minute by
-            minute, which is where cylinder 3's swells show.
+            minute, which is where cylinder 3's swells show; a minute that
+            holds an injector cut is marked "cut in it" (its figures leave
+            the cut strokes out but are not the stop before the cut), and
+            the figures are rounded to 0.1 -- a limit read on a printed
+            -10.0 needs `deviation()` itself (A001, `audit-responses.md`).
 ``--vcds``  group 014's increments at a standing idle, each put to the
             cylinder of the weakest stroke in the sample interval before it:
             the ECU's own misfire count by cylinder, which the ECU does not
@@ -681,7 +685,9 @@ def report(path, data, runs, show_all=False, minutes=False, out=sys.stdout):
                 if dm is not None:
                     print(f"      +{(t - t0) / 60.0:4.1f} min  | {_fmt_dev(dm)}  | "
                           + "  ".join("%d %2d" % (c, wm[c]) for c in FIRING_ORDER)
-                          + ("  A/C" if ac else ""), file=out)
+                          + ("  A/C" if ac else "")
+                          + ("  cut in it" if any(run.cut[i0:i1]) else ""),
+                          file=out)
                 elif any(run.cut[i0:i1]):
                     print(f"      +{(t - t0) / 60.0:4.1f} min  | a cylinder out",
                           file=out)

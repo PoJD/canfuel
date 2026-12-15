@@ -234,6 +234,23 @@ class NamedByAKnownCut(unittest.TestCase):
         # 1 the strongest, as the factor on 1, 3 and 4 against 2 predicts
         self.assertEqual(max(got, key=got.get), 1)
 
+    def test_79s_minutes_mark_the_cut_and_keep_the_limit_unrounded(self):
+        # A001: a minute holding the cut is not the stop before it, and
+        # minute 20's -9.995 prints as -10.0 but is not under -10
+        import io
+        data = cylscan.read(os.path.join(FIXTURES, "79_fuel134_z1.txt"))
+        runs = cylscan.idle_runs(data)
+        out = io.StringIO()
+        cylscan.report("79", data, runs, minutes=True, out=out)
+        marked = [ln.split("min")[0].strip() for ln in out.getvalue().splitlines()
+                  if ln.rstrip().endswith("cut in it")]
+        self.assertEqual(marked, ["+29.0", "+30.0"])
+        run = max(runs, key=lambda r: r.T[-1] - r.T[0])
+        t0 = run.T[1]
+        under = [m for m in range(29)
+                 if deviation(run, *run.span(t0 + 60.0 * m, t0 + 60.0 * m + 60.0))[2] < -10.0]
+        self.assertEqual(under, list(range(21, 29)))
+
 
 class Corpus(unittest.TestCase):
 

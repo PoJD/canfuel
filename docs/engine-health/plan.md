@@ -420,9 +420,13 @@ number the prediction quotes; `d2+@H0` scores `captures.csv`'s `d2`
 (the named windows' mean against all four; `79` −7.69) and is reported
 on that baseline, as its own line. **"A long stretch under −10 %"**
 (a decision, written before the drive, the owner's to overrule): **five
-consecutive minutes or more** of `cylscan.py --minutes` with 2 under
-−10 % in the warm stop before the cut — the measure the "−10…−15 %"
-on `79` was read on, where 2 held it for ten minutes (20–29); before
+consecutive full minutes or more** of `cylscan.py --minutes` with 2
+under −10 % in the warm stop before the cut — the measure the
+"−10…−15 %" on `79` was read on — **on the unrounded value** (the
+listing rounds to 0.1, so a printed −10.0 is read on `deviation()`
+itself) and **no minute marked "cut in it"** (the audit's closing note
+on A001, accepted: `audit-responses.md`). On `79` 2 held it for eight
+(21–28: minute 20 is −9.995, minutes 29 and 30 hold the cut); before
 minute 20 it dipped to −8…−10 for a minute or three whenever 3 rose
 out of a sink, never under −10. **A case the rule below leaves open**: 2 recovered and 3 with
 no swell, but a term missed (pair 1/4 at 3 or over, the grade over

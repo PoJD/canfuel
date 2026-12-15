@@ -13,6 +13,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 |---|---|---|---|
 | A001.1 | accepted | 15/12/2026 | `plan.md` Part 2, *The choice after `fuel134`*, *How the terms and the command are read* |
 | A001.2 | accepted | 15/12/2026 | the same paragraph |
+| A001, the closing note (five-minute rule) | accepted | 15/12/2026 | the same paragraph; `tools/cylscan.py --minutes`, `tools/test_cylscan.py` |
 
 ---
 
@@ -66,14 +67,42 @@ median window, against the mean of 1, 2 and 4); `captures.csv` `79` `d2`
 `d2`, against all four). The prediction's "above −6 % (`79` −9.3
 against 1, 2 and 4)" is `a2`; `d2+@H0` scores `d2`. "A long stretch"
 had no duration. `cylscan.py --minutes` on `79` (against the four's
-mean): 2 under −10 % in minutes 20–29 without a break (−10.0 to
-−15.0), and 31–32 again after −8.3 at 30; before minute 20 never under
-−10 (worst −9.8 at minute 6), its dips coming when 3 rose out of a sink.
+mean): 2 under −10 % in minutes 20–29 as printed (−10.0 to −15.0);
+*corrected after the closing note below*: unrounded and before the cut,
+minutes 21–28 (eight). Before minute 20 never under −10 (worst −9.8 at
+minute 6), its dips coming when 3 rose out of a sink.
 
 **Applied**: the −6 % limit read on `a2`, `d2+` reported on `d2`'s own
 baseline as its own line; **a long stretch = five consecutive minutes or
 more** under −10 % in `cylscan.py --minutes` before the cut — *a
-decision*, since nothing measured fixes it: longer than the two-minute
-run at 31–32 on `79`, half its ten-minute run, on the measure `79`'s
-"−10…−15 %" was read on. Written before any drive on `fuel134b`; the owner's to
+decision*, since nothing measured fixes it: well under `79`'s
+eight-minute run before the cut and longer than any dip of 2's outside
+it, on the measure `79`'s "−10…−15 %" was read on. *As first written
+here*: "longer than the two-minute run at 31–32, half its ten-minute
+run" — 31–32 are after the cut and the ten minutes counted a rounded
+−9.995 and the cut's minute. Written before any drive on `fuel134b`; the owner's to
 overrule.
+
+### A001, the closing note — the five-minute rule on unrounded, uncut minutes: **accepted**
+
+`latest.md` at `e7f82a5` closes A001.1 and A001.2 and adds: compare the
+unrounded deviation with −10 % for five consecutive full minutes before
+the cut; `cylscan.py` prints −10.04 and −9.96 both as −10.0; exclude any
+window crossing the cut.
+
+**Checked**: `_fmt_dev()` formats `%+5.1f`. `deviation()` minute by
+minute on `79`'s warm stop (the run `--minutes` reads): minute 20
+−9.9948, 21–28 −10.13 to −14.67, 29 −14.97 with 1,445 cut strokes in it,
+30 −8.33 with 279, 31–32 −10.38 and −10.20 after the cut (first cut
+stroke at 1,745.5 s, 29.1 min). `--minutes` printed both cut minutes
+like any other, the cut strokes left out but nothing to say so. **The
+note caught an error of this file's**: the "ten minutes (20–29)" above
+and in `plan.md` counted the rounded minute 20 and the cut's minute 29;
+the run is eight minutes, 21–28. The rule's verdict on `79` is the same
+(eight ≥ five).
+
+**Applied**: `plan.md`'s rule reads unrounded values and excludes a
+minute marked "cut in it"; `cylscan.py --minutes` now marks such a
+minute "cut in it" and says in its help that the figures are rounded;
+`test_cylscan.py` pins `79`'s two marked minutes and its eight
+unrounded minutes under −10 %. The owner's page brought to the same.
