@@ -287,6 +287,22 @@ class Shaped(unittest.TestCase):
         self.assertLessEqual(len(diff), 2)
         self.assertTrue(m59img.verify(self.orig, a, 0, recipe="fuel34"))
 
+    def test_fuel134b_is_fuel134_at_134(self):
+        # plan.md Part 2, *The choice after `fuel134`*: the same mask 07,
+        # the 800 and 1,000 rpm rows at 134 (even, so it runs as written);
+        # the sum 3 x 134 + 128 = 530
+        d = m59img.FUEL_MAP_DATA
+        img, changes = m59img.shaped(self.orig, "fuel134b")
+        self.assertEqual(len(changes), 17)
+        self.assertEqual(img[m59img.CYL_MASK], 0x07)
+        self.assertEqual(set(img[d:d + 16]), {134})
+        self.assertEqual(img[d + 16:d + 48], self.orig[d + 16:d + 48])
+        self.sums_kept(img)
+        self.assertEqual(3 * 134 + 128, 530)
+        self.assertEqual(m59img.verify(self.orig, img, 0, recipe="fuel134b"),
+                         [])
+        self.assertTrue(m59img.verify(self.orig, img, 0, recipe="fuel134"))
+
     def test_fuel3_refuses_a_mask_it_does_not_know(self):
         other = bytearray(self.orig)
         other[m59img.CYL_MASK] = 0x07

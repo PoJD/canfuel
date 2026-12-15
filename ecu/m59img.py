@@ -330,6 +330,15 @@ RECIPES = {
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
+    # fuel134b (one of the owner's options after `79`, plan.md Part 1):
+    # the mask of fuel134, the rows at 134 -- 2 about -3.4 % after the
+    # loop, what it held on `77` and `78`, and 1, 3, 4 +1.1 %; the sum 530
+    # (plan.md Part 2, *The choice after `fuel134`*).
+    "fuel134b": dict(base=None, rows={}, idle=None, cells=dict(
+        [(CYL_MASK, (0x05, 0x07))]
+        + [(FUEL_MAP_DATA + a, (o, 134)) for a, o in enumerate(
+            (130, 129, 128, 128, 128, 128, 128, 128,
+             130, 130, 130, 129, 129, 129, 128, 128))])),
 }
 IDLE_TABLE = 0x0B850
 

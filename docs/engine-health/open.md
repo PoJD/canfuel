@@ -563,8 +563,13 @@ second drive is not run (pair 2/3 above 4 per 1000, the rule written
 before it); `fuel134.bin` stays in the ECU until then, the fault
 memory uncleared (the cut's codes). Read on `79`: 1 and 4 need their
 share together, 2 does not hold −5.5 %, 3 at +1.8 % sinks short of a
-swell (`plan.md` Part 2, *`fuel134`*, *Read*, with what each next image
-would ask). **Then `ecu9`, `advance-4.bin`**
+swell (`plan.md` Part 2, *`fuel134`*, *Read*). **The choice is in the plan
+as A, B or C** (`plan.md` Part 1, *Next*; Part 2, *The choice after
+`fuel134`*): **A** keep `fuel134.bin`, days with the MFD (the cloud's
+recommendation); **B** `fuel134b`, the same three cylinders at 134
+(2 −3.4 %, 1, 3, 4 +1.1 % against the mean), one captured drive with
+the cut of 4, predicted; **C** back to `fuel34.bin` or `fuel13.bin`.
+**Then `ecu9`, `advance-4.bin`**
 (*the owner's choice*, 14/12 evening): the
 idle's spark 4 steps earlier in every row, on the original, one
 captured drive by the protocol, predicted in `plan.md` Part 2, *After a

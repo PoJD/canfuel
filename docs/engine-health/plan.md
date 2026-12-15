@@ -19,14 +19,42 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — the owner's choice after `fuel134`
+## Next — the owner's choice after `fuel134`: A, B or C
 
-`fuel134` read 15/12 (Part 2, *`fuel134`*, *Read*); **its second drive
-is not run** (pair 2/3 above 4 per 1000, the rule written before it).
-`fuel134.bin` stays in the ECU until the owner chooses; the fault
-memory holds the cut's codes (P1240, P0300, P0304) — 032 055 were read
-after the cut, so **he may clear it by hand when he likes**, nothing to
-read first. The MFD may go back in for the days on it.
+`fuel134.bin` is in the ECU; its second drive is not run. The fault
+memory holds the cut's codes (P1240, P0300, P0304): **cleared by hand
+whenever he likes**, nothing to read first. **The owner picks one**
+(the cloud's recommendation is A; Part 2, *The choice after
+`fuel134`*):
+
+**A — keep `fuel134.bin`** (recommended). Nothing written. The MFD back
+in; **days of ordinary drives**, the photographs into the display's
+album after each as always.
+
+**B — `fuel134b`: the same three cylinders at 134** (`fuel134b.bin`).
+Engine cold, **in the owner's order for an ECU write**:
+1. On the laptop, in `ecu/`: `python m59img.py shaped original.bin
+   fuel134b.bin --recipe fuel134b`, then `python m59img.py verify
+   original.bin fuel134b.bin --recipe fuel134b`: OK; its SHA-256 into
+   the chat.
+2. **The black cable**, pushed fully home, straight over `fuel134.bin`:
+   `flash_m59.py write fuel134b.bin --orig original.bin --out DIR
+   --recipe fuel134b --slow`, its progress followed live. Ignition OFF,
+   a minute; the cable out.
+3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
+   cleared, basic setting **098**, ignition off and on.
+4. **One captured drive by the protocol** (*The protocol after every
+   change*), **VCDS 014 033 003**.
+5. **At the end of the 25-minute warm stop, without moving off:
+   injector 4's plug off for 30 s** at the warm idle, then back; the
+   time of the cut into the chat, then a minute more of idle.
+6. 032 055 for 20 s and the fault memory; the cut's codes cleared by
+   hand after that, whenever he likes. Then the MFD back in.
+
+**C — back to `fuel34.bin` or `fuel13.bin`.** Written as in B (the
+image's own `--recipe`, `fuel34` or `fuel13`), steps 1–3; no captured
+drive (each has its own, `78` and `77`); the MFD back in and days of
+ordinary drives.
 
 ## Then — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
 
@@ -331,6 +359,56 @@ three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
+## The choice after `fuel134` — why, and how each is read
+
+**Why a choice and not a step** (*reasoned*, 15/12, on `79`; `open.md`
+S1, *`fuel134` read*): the mask gives one value to every cylinder it
+names, so no image gives 3 more than 1 and 4 without taking it from 2
+(*`fuel134`*, *Each cylinder against the original*: on `fuel134` 3
++2.6 %, 1 and 4 +1.1 %, 2 −4.8 % against the original). `79` showed
+where each margin lies: 1 and 4 need their share together (pair 1/4
+1.45), 2 held at −3.8 % (`77`, `78`) and not at −5.5 %, 3 at +1.8 %
+against the mean sinks three times without a swell. What to trade is
+the owner's.
+
+**A — keep `fuel134.bin`** (the cloud's recommendation): the calmest
+idle on record (the grade 43, minutes 2–10 41, the lowest of 36 long
+stops; the light pedal's scatter the lowest of 29 drives), and the
+weak one it leaves — 2, 6.4 weak strokes per 1000 over the stop — is
+under 3's on the original's December stops (13.7 over minutes 2–10).
+Nothing is changed, so nothing is predicted; **the days are read** with
+`displaylog.py compare --at 2026-12-15`, DrvHealth and DrvMisf against
+the original's December drives. 2 at −5.5 % is lean, not starved
+(about λ 1.06 at the idle, *reasoned*): its weak strokes are the cost,
+the catalyst sees no unburnt fuel from it.
+
+**B — `fuel134b`, 134 on the mask `07`** (`m59img.py --recipe
+fuel134b`, the sum 530): after the loop 1, 3, 4 +1.13 % and 2 −3.40 %
+against the four's mean (*reasoned*, one map for all three) — 2 back
+where it held on `77` and `78`, 3 0.7 points below `79`. **The cut of 4
+at the end of the warm stop names the cylinders**, as on `79`; its
+interval goes into `cylscan.py`'s `KNOWN_CUTS` before anything is read.
+**Predicted** (against `79`, written 15/12 before any drive):
+`changecheck.py check NN --expect d2+@H0 weak23-@H0 weak14=@H0
+d3-@H13 deepest-@H13 fuel_lh= rpm= a032_idle_after+ --before 79
+--record fuel134b`: 2's level above −6 % (`79` −9.3 against 1, 2 and 4)
+and pair 2/3 under 4 per 1000 if 2's weakness on `79` was its fuel;
+pair 1/4 kept under 3; **3 lower and its sinks deeper — a swell
+possible — if fuel is what holds it** (the margin; every form that
+answers fuel, H13 first); the fuel 1.05–1.10 l/h; 032's idle cell
+about 2 points nearer zero (−4 to −5, the sum 530 against 542).
+**Against**: 2 still at −10…−15 % through the stop's second half — 2's
+weakness is not its fuel; 3 no deeper — 3 does not need the 0.7
+points. **Read like `79`**: the stop whole and minute by minute on the
+cut's names, the pairs, `swellscan.py`, the light pedal and the creep
+(`drivescan.py --cylinders`), the seat's word.
+
+**C — back to `fuel34.bin` or `fuel13.bin`**: each leaves one of 1 and
+4 without its share (pair 1/4 7.0 on `78`, 9.1 on `77`, against 1.45),
+and 2 at −3.8 %. Only if the owner weighs 2's weak strokes over 1/4's.
+Each has its captured drive (`78`, `77`), so the choice is read on the
+display's days, `displaylog.py compare --at` the day of the write.
+
 ## `fuel134` — chosen (*the owner*, 15/12), the value the cloud's
 
 **The value, a decision** (the cloud, 15/12): **138**, the map of
@@ -467,8 +545,8 @@ at **134** on `07` 2 gets −3.4 %, inside what it held, and 1, 3, 4
 fuel is what holds it; **keeping `fuel134.bin`** keeps the calmest
 idle on record, 2's weak strokes (6.4 per 1000) under 3's on the
 original's December stops (13.7 over minutes 2–10); a mask cannot give
-3 more than 1 and 4 without taking it from 2. *The owner's choice*;
-no step is in Part 1 until he makes it.
+3 more than 1 and 4 without taking it from 2. *The owner's choice*:
+Part 1, *Next* (A, B or C), and *The choice after `fuel134`*.
 
 **Each cylinder against the original** (*reasoned*, 15/12, the owner's
 question: the +7.8 % is the map, not what the cylinder gets). The map
