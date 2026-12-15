@@ -299,12 +299,15 @@ RECIPES = {
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
     # fuel13: on the original, cylinders 1 and 3 take the factor (mask
-    # 03: bit 0 is 1, bit 1 is 3), 141 (+10.2 %) at 800 and 1,000 rpm.
-    # `76` (fuel3) mended 3 and took 1 down once 1 lost the factory's
-    # share and the loop's: both want fuel at the idle (plan.md Part 2).
+    # 03: bit 0 is 1, bit 1 is 3), 138 (+7.8 %) at 800 and 1,000 rpm:
+    # the four factors sum to 532 as on `76` (fuel3: 148 + 3 x 128), so
+    # the loop takes the same back and 2 and 4 run as on `76`; even, as
+    # the code keeps 2 x floor(m / 2) (MULUB, then ADDB F1,F1 at 0x1F0A6,
+    # the coolant curve 128). `76` mended 3 and took 1 down once 1 lost
+    # the factory's share and the loop's (plan.md Part 2, *`fuel13`*).
     "fuel13": dict(base=None, rows={}, idle=None, cells=dict(
         [(CYL_MASK, (0x05, 0x03))]
-        + [(FUEL_MAP_DATA + a, (o, 141)) for a, o in enumerate(
+        + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
 }

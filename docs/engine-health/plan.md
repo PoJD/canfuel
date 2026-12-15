@@ -22,8 +22,8 @@ The plan as it stood before that, every item with its full steps:
 ## Next — `fuel13`, the factor on cylinders 1 and 3 (`fuel13.bin`)
 
 **The owner's choice** (15/12 night, after `fuel3`'s drive, `76`): on
-the original, mask `03`, the 800 and 1,000 rpm rows at 141 (+10.2 %).
-SHA-256 `957303101fb5f7d864f7ffc114269c88e19832bf14834c605ed987de2adb5b74`.
+the original, mask `03`, the 800 and 1,000 rpm rows at 138 (+7.8 %).
+SHA-256 `131d021dd14c3a4528db1f4d9e3576cd598cc255203f8c4effd57bad63fd66cf`.
 Written straight over `fuel3.bin` at the same session, engine warm, in
 the owner's order for an ECU write: `flash_m59.py write fuel13.bin --orig
 original.bin --out DIR --recipe fuel13 --slow`; the owner's VCDS
@@ -364,28 +364,40 @@ original's cold starts at the same coolant).
 −0.8 % against −6.9, no swell in 24.5 minutes, 014's share on 3 6 %
 against 83 %) and took 1 down (−14.3 % against +4.7; 61 % of the weak
 strokes, 014 1: 130 of 174): 1 and 4 lost the factory's +1.6 % and the
-loop's 3.9 %, and 1 shows it, 4 by its weak strokes (28 %). Both 1 and
-3 want fuel at the warm idle; the map is one value for every cylinder
-the mask names, so both take the same.
+loop's share, and 1 shows it, 4 by its weak strokes (28 %). **What is
+known of 1 is that it stands a leaner mixture badly**, not that more
+than the original's helps it (an independent review, 15/12: 1's weak
+strokes three times as many in the loop's leaning phase of 033 as in
+its enriching one). The map is one value for every cylinder the mask
+names, so 1 and 3 take the same.
 
-**What the value does** (*reasoned*): with two cylinders at +X the loop
-takes X/2 back from all four, so 1 and 3 run +X/2 and 2 and 4 −X/2 against
-λ = 1; the original's ran 1 and 4 at +0.8, 2 and 3 at −0.8; `fuel3` 3 at
-+11.7 and the rest at −3.9. **141 (+10.2 %)**: 1 and 3 at about +5, 2
-and 4 at about −5 — 3 half of `fuel3`'s gain, 1 about 4 % richer than
-the original's, **4 about 1 % leaner than on `fuel3`, the risk**. 148
-was not taken for 4's sake; mask `07` (1, 3, 4) not, as the loop would
-take three quarters from all and leave 3 too little.
+**Why 138** (the same review, the owner agreed): the four factors sum
+to 532, as on `76` (148 + 3 × 128), so the loop takes the same back:
+**2 and 4 run exactly as on `76`** (about −3.8 % against λ = 1, the
+exact ratio), 1 and 3 both at about +3.8 % — **part of 3's fuel moved
+to 1, nothing else changed**, `76` the control. And it is even: the
+code keeps 2 × ⌊m / 2⌋ (`0x1F0A6`: `7C 1D F0` MULUB the map by the
+coolant curve's 128, then `74 F1 F1` ADDB F1,F1; the bytes checked in
+the original), so an odd value is one lower — 141 would have been 140,
+and the factory's 130 / 129 cells 130 / 128. 141 (1 and 3 +4.5, 2 and 4
+−4.5) was set aside for 4's sake; mask `07` would leave 3 too little.
 
-**The prediction** (*reasoned*, 15/12 night, before the write):
-`changecheck.py check NN --expect floor_d3+ d1+ fuel_lh= rpm=
---before 58-66 --record "fuel13"`, and against `76`: 3's floor about −4
-to −6 % (better than the original's −7 to −12, worse than `76`'s −0.8),
-swells rarer than the original's; 1 back to about 0 or above; 4's weak
-strokes as on `76` or more (the watch); 014's share on 1 down from `76`;
-the loop (033 + 032's idle cell) about 1 point leaner than `76`. **Against**:
-1 still below −8 % (then 1's fault is not its fuel), or 3 back on its
-swells at +5 % (then `76`'s mend needed more than +5).
+**Watch**: `cylscan.py` names the cylinders by the strongest slot as 2,
+only 2.2 rpm clear on `76`; with fuel moved between cylinders the
+naming may slip, so the figures that need no names (the grade, the
+weak strokes of all four, 014's rate) are read beside the named ones.
+
+**The prediction** (*reasoned*, 15/12 night, before the write; the
+review's figures for 141 taken down to 138): `changecheck.py check NN
+--expect floor_d3+ d1+ fuel_lh= rpm= --before 58-66 --record "fuel13"`,
+and against `76`: 3's floor about −3 to −7 % (worse than `76`'s −0.8,
+better than the original's), its weak strokes 5–13 per 1000 (`76` 2.9);
+1's level about −6 to +3 % (`76` −14.3), its weak strokes 4–10 (16.5);
+4 and 2 as on `76` (4's weak strokes about 7.6); the grade 50–75 (85);
+the fuel 1.05–1.15 l/h; the loop (033 + 032's idle cell) as on `76`.
+**The verdict** is the weak strokes of all four together and the grade,
+and the seat. **Against**: 1 still below −8 % (then 1's fault is not its
+fuel), or 3 back on its swells (then 3 needed more than +3.8).
 
 ## `fuel3` — why, and how it is read
 
