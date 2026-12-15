@@ -89,8 +89,9 @@ class Numbers(unittest.TestCase):
 
 def frow(d3, w3=0, grade=50.0, dips=0, n=400):
     r = {"d3": d3, "oil": 100.0, "ac": 0.0, "n": n, "grade": grade,
-         "dips": dips, "common": 3.0, "w1": 0, "w3": w3, "w4": 0, "w2": 0}
-    r.update(d1=5.0, d4=0.0, d2=5.0)
+         "dips": dips, "common": 3.0, "common_all": 3.5,
+         "w1": 0, "w3": w3, "w4": 0, "w2": 0}
+    r.update(d1=5.0, d4=0.0, d2=5.0, e1=3.2, e3=4.0, e4=3.6, e2=3.0)
     return r
 
 
@@ -138,6 +139,12 @@ class Floors(unittest.TestCase):
         self.assertAlmostEqual(f["swell_dips"], 8.0)      # 4 in half a minute
         self.assertAlmostEqual(f["swell_weak3"], 30.0)
         self.assertAlmostEqual(f["floor_weak3"], 0.0)
+        # all four's scatter beside cylinder 2's (15/12/2026, `79`: on an
+        # image that leans 2, `common` reads 2's own weakness)
+        self.assertAlmostEqual(f["common"], 3.0)
+        self.assertAlmostEqual(f["common_all"], 3.5)
+        self.assertAlmostEqual(f["e3"], 4.0)
+        self.assertAlmostEqual(f["e2"], f["common"])
         self.assertIsNone(swellscan.floors([[None]]))
 
     def test_the_grade_is_on_the_displays_scale(self):
@@ -196,6 +203,27 @@ class TheStopOfTwelveEleven(unittest.TestCase):
         self.assertLess(f["deepest"], -20.0)
         self.assertLess(f["floor_grade"], f["swell_grade"] - 25.0)
         self.assertGreater(f["swell_weak3"], 5 * f["floor_weak3"])
+
+
+class AllFourOnFuel134(unittest.TestCase):
+    """`79` (15/12/2026, `fuel134`, the cylinders named by the cut of 4):
+    2 is the leaned one, so `common` -- 2's scatter -- is the highest of
+    the four and over all four's median (plan.md Part 2, *The choice
+    after `fuel134`*)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cap = swellscan.Capture(os.path.join(FIXTURES, "79_fuel134_z1.txt"),
+                                unnamed=True)
+        cls.f = swellscan.floors(swellscan.floor_rows(swellscan.stops(cap)))
+
+    def test_two_is_the_roughest_and_the_four_are_not_raised(self):
+        f = self.f
+        self.assertAlmostEqual(f["e2"], f["common"], places=6)
+        self.assertEqual(max((1, 3, 4, 2), key=lambda c: f[f"e{c}"]), 2)
+        self.assertLess(f["common_all"], f["common"] - 0.2)
+        # inside the original's December stops (58-66: 3.17-3.76)
+        self.assertTrue(3.17 <= f["common_all"] <= 3.76)
 
 
 if __name__ == "__main__":

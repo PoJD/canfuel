@@ -271,6 +271,11 @@ METRICS = (
     ("health606", "0x606 health", "0x606 health", "", -1, 0),
     ("misf606", "0x606 misfires a minute", "0x606 výpadky za minutu", "/min", -1, 1),
     ("common", "common part", "společná část", "rpm rms", -1, 2),
+    ("common_all", "all four's scatter, median", "rozptyl všech čtyř, medián", "rpm rms", -1, 2),
+    ("e1", "1's scatter", "rozptyl jedničky", "rpm rms", -1, 2),
+    ("e3", "3's scatter", "rozptyl trojky", "rpm rms", -1, 2),
+    ("e4", "4's scatter", "rozptyl čtyřky", "rpm rms", -1, 2),
+    ("e2", "2's scatter (the common part's cylinder)", "rozptyl dvojky (válec společné části)", "rpm rms", -1, 2),
     ("dips", "dips a minute", "propady za minutu", "/min", -1, 1),
     ("--", "The longest stop, minutes 2-10 and 10-25", "Nejdelší stání, minuty 2–10 a 10–25"),
     ("grade_e", "grade, minutes 2-10", "známka, minuty 2–10", "", -1, 0),
@@ -414,7 +419,8 @@ def _num(x):
 BY_NAME = ("floor_grade", "swell_grade", "common", "floor_share",
            "swell_share", "longest_floor", "floor_d3", "deepest", "weak3",
            "weak_others", "d1", "d3", "d4", "d2", "swells_h", "swell_depth",
-           "first_swell", "d3_e", "common_e", "weak3_e", "d3_l", "swell_l")
+           "first_swell", "d3_e", "common_e", "weak3_e", "d3_l", "swell_l",
+           "e1", "e3", "e4", "e2")
 #: A decision (15/12/2026, `77`): where the named windows are less than
 #: this share of the warm idle, the figures by name come from the short
 #: stops around an unnamed long one and would read it wrong (`77`'s
@@ -432,13 +438,15 @@ def idle_part(scap):
         return out
     out.update(idle_min=f["minutes"], grade=f["grade"],
                floor_grade=f["floor_grade"], swell_grade=f["swell_grade"],
-               common=f["common"], dips=f["dips"],
+               common=f["common"], common_all=f["common_all"],
+               dips=f["dips"],
                floor_share=f["floor_share"], swell_share=f["swell_share"],
                longest_floor=f["longest_floor_min"], floor_d3=f["floor_d3"],
                deepest=f["deepest"], weak3=f["weak3"],
                weak_others=f["weak_others"], weak_all=f["weak_all"])
     for c in (1, 3, 4, 2):
         out[f"d{c}"] = f[f"d{c}"]
+        out[f"e{c}"] = f[f"e{c}"]
     by_name = f["named_minutes"] >= NAMED_SHARE * f["minutes"]
     calm, stops, swells, depths = [], [], 0, []
     swell_min = 0.0

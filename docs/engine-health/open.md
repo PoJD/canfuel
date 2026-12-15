@@ -563,17 +563,15 @@ second drive is not run (pair 2/3 above 4 per 1000, the rule written
 before it); `fuel134.bin` stays in the ECU until then, the fault
 memory uncleared (the cut's codes). Read on `79`: 1 and 4 need their
 share together, 2 does not hold −5.5 %, 3 at +1.8 % sinks short of a
-swell (`plan.md` Part 2, *`fuel134`*, *Read*). **The choice is in the plan
-as A, B or C** (`plan.md` Part 1, *Next*; Part 2, *The choice after
-`fuel134`*): **A** keep `fuel134.bin`, days with the MFD (the cloud's
-recommendation); **B** `fuel134b`, the same three cylinders at 134
-(2 −3.4 %, 1, 3, 4 +1.1 % against the mean), one captured drive with
-the cut of 4, predicted; **C** back to `fuel34.bin` or `fuel13.bin`.
-**Then `ecu9`, `advance-4.bin`**
-(*the owner's choice*, 14/12 evening): the
-idle's spark 4 steps earlier in every row, on the original, one
-captured drive by the protocol, predicted in `plan.md` Part 2, *After a
-change*. The 860 rpm idle (`idle860-z10.bin`, in the ECU until `fuel3`)
+swell (`plan.md` Part 2, *`fuel134`*, *Read*). **The owner chose `fuel134b`**
+(15/12, with an independent review's order; `plan.md` Part 1, *Next*,
+and Part 2, *The choice after `fuel134`*): the same three cylinders at
+134 (2 −3.4 %, 1, 3, 4 +1.1 % against the mean; 2 −2.6 %, 3 +1.9 %, 1
+and 4 +0.35 % against the original), one captured drive with the cut
+of 4, predicted; **then the fuel value settled by a second drive**
+(134, 136 or 138), **then the spark 4 steps earlier on it**, and 8 only
+if 4 passes — `ecu9` (4 earlier on the original, *the owner's choice*
+of 14/12 evening) superseded by 4 earlier on the fuel image. The 860 rpm idle (`idle860-z10.bin`, in the ECU until `fuel3`)
 bought no calm for a seventh more fuel and a hotter stop, and
 `stagez-10.bin` (`73`) stays to go back to — the exhaust's heat at 10
 later sits badly with him. The spark mends nothing on 3; the series found later
@@ -1102,8 +1100,13 @@ stroke's work against the four's mean, warm:
   −6.9). **Pair 2/3's 5.5 is 2's as much as 3's** — the reading the
   plan's *against* could not name. The grade **43, minutes 2–10 41
   — the calmest of 36 long stops**; the slow swing 3.76 rpm rms
-  (inside); **the common part 3.71, the highest of 50** (to watch: on
-  the cut's names, with 2 weak through the stop's second half).
+  (inside); the common part 3.71, the highest of 50 — **but `common` is
+  cylinder 2's scatter alone** (`swellscan.py`; an independent review's
+  finding, 15/12), and 2 is the leaned one here: **all four's scatter**
+  (`common_all`, the median of the four, in `captures.csv` since 15/12
+  for every capture) **3.41, inside the original's December 3.17–3.76**;
+  each cylinder's 1 3.23, 3 3.51, 4 3.27, 2 3.71. Not a rise of the
+  common part; 2's own weakness.
   **Creeping** (`drivescan.py --cylinders`' low bands, warm and moving,
   against every capture with windows there; the owner's question):
   at 650–1,150 rpm and b7 10–27, 3 −9.1 % against −13…−20 on the

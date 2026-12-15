@@ -16,7 +16,12 @@ windows of `WINDOW_S`, beside everything else the bus carries:
 * **the common part** (`common`): the scatter, rpm rms, of cylinder 2's
   steps about their own median. Cylinder 2's slot is the one farthest from
   cylinder 3's weak strokes and their spill (one slot before, the recovery
-  one after), so it is what all four share and nothing of 3's;
+  one after), so it is what all four share and nothing of 3's -- **while 2
+  is the steadiest and its fuel the factory's**: on an image that leans 2
+  (`fuel134`, `79`) it reads 2's own weakness;
+* **all four's scatter** (`common_all`): the median of the four slots'
+  scatter, window by window, which needs no names; and each cylinder's
+  (`e1` ... `e4`) on the named windows;
 * the oil, the coolant, 0x280 b6 and b7, the injection time (0x288 b6), the
   fuel counter's rate, the lights (0x420 b5), the brake pedal, the tank's
   level, the A/C, the time into the stop and the seconds above `HIGH_RPM`
@@ -215,6 +220,12 @@ def window(cap, run, t0, t1):
     for i in range(max(i0, 1), i1):
         if run.E[i] is not None:
             E[run.cyl(i)].append(run.E[i])
+    # all four's scatter, the median of the four slots' (15/12/2026, `79`):
+    # `common` is cylinder 2's alone, the right reference while 2 was the
+    # steadiest and none of the fuel moved; with the fuel factor moved
+    # between cylinders 2 can be the leaned, weak one. It needs no names.
+    slots = [rms(v) for v in E.values() if v]
+    common_all = statistics.median(slots) if len(slots) == 4 else math.nan
     if not run.named:
         # a run cylscan cannot name: its slots are no cylinders, so every
         # figure by name is left unread; the weak strokes of all four, the
@@ -226,7 +237,7 @@ def window(cap, run, t0, t1):
            "named": run.named,
            "wall": sum(1 for i in range(max(i0, 1), i1)
                        if run.E[i] is not None and run.E[i] <= -cylscan.WEAK_RPM),
-           "common": rms(E[2]), "n": i1 - i0,
+           "common": rms(E[2]), "common_all": common_all, "n": i1 - i0,
            "grade": grade(run.S[max(i0, 1):i1]),
            "dips": (bisect.bisect_left(dip_times(run), t1)
                     - bisect.bisect_left(dip_times(run), t0)),
@@ -438,9 +449,11 @@ def floors(stops_rows):
            "floor_d3": statistics.median(r["d3"] for r in fl) if fl else math.nan,
            "deepest": min(r["d3"] for r in nm) if nm else math.nan,
            "common": _mean(rows, "common"),
+           "common_all": _mean(rows, "common_all"),
            "weak_all": _weak_all(rows)}
     for c in cylscan.FIRING_ORDER:
         out[f"d{c}"] = _mean(nm, f"d{c}")
+        out[f"e{c}"] = _mean(nm, f"e{c}")
     for name, part in (("", rows), ("floor_", fl), ("swell_", sw)):
         out[name + "grade"] = _mean(part, "grade")
         out[name + "dips"] = (per_min * sum(r["dips"] for r in part) / len(part)

@@ -19,20 +19,12 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — the owner's choice after `fuel134`: A, B or C
+## Next — `fuel134b`: the same three cylinders at 134
 
-`fuel134.bin` is in the ECU; its second drive is not run. The fault
-memory holds the cut's codes (P1240, P0300, P0304): **cleared by hand
-whenever he likes**, nothing to read first. **The owner picks one**
-(the cloud's recommendation is A; Part 2, *The choice after
-`fuel134`*):
-
-**A — keep `fuel134.bin`** (recommended). Nothing written. The MFD back
-in; **days of ordinary drives**, the photographs into the display's
-album after each as always.
-
-**B — `fuel134b`: the same three cylinders at 134** (`fuel134b.bin`).
-Engine cold, **in the owner's order for an ECU write**:
+**The owner's choice** (15/12, with an independent review's order of
+steps). `fuel134.bin` is in the ECU; the fault memory holds the cut's
+codes (P1240, P0300, P0304), cleared by hand whenever he likes. Engine
+cold, **in the owner's order for an ECU write**:
 1. On the laptop, in `ecu/`: `python m59img.py shaped original.bin
    fuel134b.bin --recipe fuel134b`, then `python m59img.py verify
    original.bin fuel134b.bin --recipe fuel134b`: OK; its SHA-256 into
@@ -44,38 +36,37 @@ Engine cold, **in the owner's order for an ECU write**:
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
 4. **One captured drive by the protocol** (*The protocol after every
-   change*), **VCDS 014 033 003**.
+   change*), **VCDS 014 033 003**; at the warm stop the seat's word.
 5. **At the end of the 25-minute warm stop, without moving off:
    injector 4's plug off for 30 s** at the warm idle, then back; the
    time of the cut into the chat, then a minute more of idle.
 6. 032 055 for 20 s and the fault memory; the cut's codes cleared by
-   hand after that, whenever he likes. Then the MFD back in.
+   hand after that, whenever he likes.
 
-**C — back to `fuel34.bin` or `fuel13.bin`.** Written as in B (the
-image's own `--recipe`, `fuel34` or `fuel13`), steps 1–3; no captured
-drive (each has its own, `78` and `77`); the MFD back in and days of
-ordinary drives.
+## Then — the fuel value settled by a second drive
 
-## Then — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
+After `fuel134b` is read: **the better of 134 and 138** — or **136**
+(`fuel134c`, its recipe built in the cloud then) when 134 gives 2 back
+its margin and brings 3's swells back — **gets a second captured
+drive**: written as in *Next* 1–3 when it is not the image in the ECU,
+then *Next* 4–6 the same, the cut of 4 included.
 
-**The owner's choice** (14/12 evening, after `ecu8` was read): 4 steps
-earlier in every row of the idle's two spark tables, on the original;
-`stagez-10.bin` stays to go back to. Engine cold, **in the owner's
-order for an ECU write** (*the owner*, 14/12, fixed):
-1. On the laptop, in `ecu/`: `python m59img.py stagez original.bin
-   advance-4.bin --steps 4 --advance`, then `python m59img.py verify
-   original.bin advance-4.bin --steps 4 --advance`: OK; its SHA-256
-   into the chat.
-2. **The black cable**, pushed fully home in the OBD socket:
-   `flash_m59.py write advance-4.bin --orig original.bin --out DIR
-   --steps 4 --advance --slow`,
-   its progress followed live. No 032 055 and no fault memory before,
-   **no read-back after as a step**: one when there is time, agreed at
-   the car each time (*the owner*, 14/12 night). Ignition OFF, a minute; the cable out.
-3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
-   cleared, basic setting **098**, ignition off and on.
-4. **One captured drive by the protocol** (*The protocol after every
-   change*), VCDS 014 001 003; at the warm stop the seat's word.
+## Then — the spark 4 steps earlier on the settled fuel image
+
+The idle's two spark tables **4 steps earlier** (3° in the tables) on
+the fuel image the second drive settled — one recipe, the spark and the
+fuel together, built and checked in the cloud once the value is
+settled. Written as in *Next* 1–3 with that recipe; then *Next* 4–6,
+**VCDS 014 033 003**, the cut of 4 at the end of the warm stop, the
+seat's word against the fuel image alone.
+
+## Then, only if 4 steps earlier passes — 8 steps earlier
+
+Only when the drive at 4 earlier kept the seat no worse than the fuel
+image alone, the lamp off with the engine running and no new fault, and
+014 not up (Part 2, *The choice after `fuel134`*, *The spark on top*):
+the same with **8 steps** (6° in the tables), written and driven as
+above.
 
 ## Later, no date — `first3`
 
@@ -359,7 +350,7 @@ three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
-## The choice after `fuel134` — why, and how each is read
+## The choice after `fuel134` — B chosen, why, and how it is read
 
 **Why a choice and not a step** (*reasoned*, 15/12, on `79`; `open.md`
 S1, *`fuel134` read*): the mask gives one value to every cylinder it
@@ -369,9 +360,11 @@ names, so no image gives 3 more than 1 and 4 without taking it from 2
 where each margin lies: 1 and 4 need their share together (pair 1/4
 1.45), 2 held at −3.8 % (`77`, `78`) and not at −5.5 %, 3 at +1.8 %
 against the mean sinks three times without a swell. What to trade is
-the owner's.
+the owner's. **He chose B** (15/12), with the order an independent
+review proposed: the fuel value first, settled by a second drive, then
+the spark on top of it, one change at a time.
 
-**A — keep `fuel134.bin`** (the cloud's recommendation): the calmest
+**A — keep `fuel134.bin`** (the cloud's recommendation, not chosen): the calmest
 idle on record (the grade 43, minutes 2–10 41, the lowest of 36 long
 stops; the light pedal's scatter the lowest of 29 drives), and the
 weak one it leaves — 2, 6.4 weak strokes per 1000 over the stop — is
@@ -385,7 +378,10 @@ the catalyst sees no unburnt fuel from it.
 **B — `fuel134b`, 134 on the mask `07`** (`m59img.py --recipe
 fuel134b`, the sum 530): after the loop 1, 3, 4 +1.13 % and 2 −3.40 %
 against the four's mean (*reasoned*, one map for all three) — 2 back
-where it held on `77` and `78`, 3 0.7 points below `79`. **The cut of 4
+where it held on `77` and `78`, 3 0.7 points below `79`; **against the
+original** (*`fuel134`*, *Each cylinder against the original*, the same
+arithmetic) 1 and 4 +0.35 %, 3 +1.92 %, 2 −2.64 %, where `fuel134` gives
++1.06, +2.64 and −4.80 (136 would give +0.71, +2.29 and −3.73). **The cut of 4
 at the end of the warm stop names the cylinders**, as on `79`; its
 interval goes into `cylscan.py`'s `KNOWN_CUTS` before anything is read.
 **Predicted** (against `79`, written 15/12 before any drive):
@@ -401,7 +397,68 @@ about 2 points nearer zero (−4 to −5, the sum 530 against 542).
 weakness is not its fuel; 3 no deeper — 3 does not need the 0.7
 points. **Read like `79`**: the stop whole and minute by minute on the
 cut's names, the pairs, `swellscan.py`, the light pedal and the creep
-(`drivescan.py --cylinders`), the seat's word.
+(`drivescan.py --cylinders`), the seat's word. **Kept if** (the
+review's terms, the owner's agreement): pair 1/4 under 3 and pair 2/3
+under 4 per 1000, 2 with no long stretch under −10 %, no swell of 3,
+the grade at about 50 or under, the seat as calm as on `79`.
+
+**The scatter is read on all four** (15/12, the review's finding,
+checked in the code): `common` is the scatter of cylinder 2's strokes
+alone (`swellscan.py`), the right reference while 2 was the steadiest
+and its fuel the factory's; on `79` 2 is the leaned one, so its 3.71,
+the highest of 50, is 2's own weakness. **`common_all`**, the median of
+the four's scatter (no names needed), and each cylinder's, `e1`…`e4`,
+are in `captures.csv` since 15/12 for every capture (back-filled; `56`
+and `63` were measured with `--until` and keep only `common_all`
+blank): `79` 3.41 against 3.17–3.76 on the original's December stops
+— **all four's scatter not raised**; 3's own 3.51, at the low end of its
+3.29–4.61. Every reading of this series uses `common_all` and the four,
+never `common` alone.
+
+**The fuel value settled** (*reasoned*, written before `fuel134b` is
+driven): **134 stays** when its terms above are met; **136**
+(`fuel134c`, mask `07`, 136 — 1, 3, 4 +1.49 % and 2 −4.48 % against
+the mean) when 2 recovers at 134 and 3 swells again; **138 back** when
+2 stays under −10 % at 134 — 2's weakness was not its fuel, and 3 is
+better fed. The second drive on the value settled is predicted to read
+like the first within one drive's noise; a pair moving by more than its
+noise without a change makes every one-drive reading of the series that
+much weaker.
+
+**The spark on top** (*reasoned*, 15/12; the spark series, *Which image
+stays*, and the per-degree figures there). On the original the series
+found per degree earlier: the air −1.7 %, the fuel about −2 %, the
+others' scatter −0.046 rpm rms, the grade −3.6, the slow swing +0.11
+rpm rms; `72` (+8, 9.8° at the stop) the grade 46.8, 0.99 l/h, the
+slow swing 4.68 felt as unrest. 4 steps are 3° in the tables (0.75° a
+step); at the stop the regulator gives back part of it. **What is new
+is the engine under it**: the series ran on a 3 short of fuel; on the
+settled fuel image the four are evener, and whether earlier spark then
+helps 2 and 3 burn is what the drive asks. **`79`'s own stop** (VCDS
+003, 15/12): the advance fell from +3.3° (its first ten minutes) to
++0.7° (the last ten before the cut) and −0.5° in the last two and a
+half, the air 3.12 → 3.15 → 3.38 g/s and the throttle 2.63 → 2.99 →
+3.50° with them (014's load 26.7 → 29.9 %: a load came on); minute by
+minute 2's level goes with the advance (r +0.79) — but both go with
+the time into the stop (−0.80, −0.88), and with the time held the link
+is +0.28, and 2 is weak whenever 3 is not (r −0.85 between their
+levels). **Not a cause on one stop**; read again minute by minute at a
+comparable load on the next drives. **Predicted at 4 earlier**
+(against the settled fuel image's drives, written before the recipe is
+built): `changecheck.py check NN --expect advance+ air- fuel_lh-
+throttle- rpm= hunt_rpm+ common_all= weak14= weak23= floor_d3=@H1
+--before FUEL --record "fuel + advance 4"` — the advance at the stop
+about 3° up, the air and the fuel about 5–6 % down (about 1.00–1.03
+l/h from 1.07), the slow swing about a third of an rpm rms up, likely
+inside its noise, so **the seat decides**; the pairs and 3's floor
+unmoved (C37). **Against**: the seat as on `72` — the slow swing felt
+from a few degrees early on this engine too; or the pairs calmer — the
+spark helping the margin, which the original never showed. **8
+earlier only if** the seat at 4 is no worse than the fuel image alone,
+the slow swing not above the fuel image's drives by more than its
+noise, the lamp off with the engine running and no new fault, 014 not
+up; predicted then on the same keys, the slow swing about 0.7 rpm rms
+up (`72` 4.68).
 
 **C — back to `fuel34.bin` or `fuel13.bin`**: each leaves one of 1 and
 4 without its share (pair 1/4 7.0 on `78`, 9.1 on `77`, against 1.45),
@@ -1308,7 +1365,10 @@ ranking is.
   the swings with the tenth back `73`'s — **the flywheel not the
   lever** (*`ecu8` read*; `open.md` S1, *`75`, the idle at 860 rpm,
   read*).
-- **`ecu9`, the spark 4 earlier** (`advance-4.bin`, every row;
+- **`ecu9`, the spark 4 earlier on the original — superseded** (15/12:
+  the owner's order after `79` puts 4 earlier on the settled fuel image,
+  *The choice after `fuel134`*, *The spark on top*; its prediction as it
+  stood, kept for the per-degree figures; `advance-4.bin`, every row;
   *reasoned*, 14/12 evening, before it is written, from the spark
   series read as one curve, *Which image stays*, and `72`, +8, read
   half way): `changecheck.py check NN --expect advance+ air- inj-

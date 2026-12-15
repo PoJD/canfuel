@@ -3602,7 +3602,9 @@ coolant's is new.
     36 long stops**; the cold idle 72 over 4½ minutes (its first minute
     106, as others); the scatter at a light pedal the lowest of 29
     drives; 014 1.9 a minute, 3 32 and 2 21 of 58 rises; the common
-    part 3.71, the highest of 50 (watched). 032 **−7.0 / +7.0**; 055
+    part 3.71, the highest of 50 — cylinder 2's scatter alone, the
+    leaned one; all four's 3.41, inside the original's December
+    3.17–3.76 (*this said "watched" until 15/12 afternoon*). 032 **−7.0 / +7.0**; 055
     −1.13 to −1.17 g/s learnt. `fuel134`'s prediction: pair 1/4 met,
     **pair 2/3 against** — the second drive not run (`plan.md`,
     *`fuel134`*, *Read*).
