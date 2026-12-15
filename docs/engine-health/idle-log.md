@@ -3617,7 +3617,8 @@ coolant's is new.
     scatter the lowest on record), not shown at 1,150–1,600.
   - *not known:* whether 2's weakness at −5.5 % or 3's sinks at +1.8 %
     would settle on a second drive — `fuel134b` answered for 2 (15/12
-    evening): not its fuel; whether the ECU drops the cut's codes by
+    evening): the extra relative fuel did not prevent it (one drive,
+    A002.2); whether the ECU drops the cut's codes by
     itself (the owner cleared them before `fuel134b`).
 
 Read in `open.md` S1, *The fuel factor series, read by pair*, *`fuel134`
@@ -3642,9 +3643,10 @@ read*, S3, and `plan.md`, *`fuel134`*, *Read*.
   memory empty before, P1240 (sporadic), P0300 and P0304 after, from
   the cut; 032 055 at 18:18, the engine idling.
 - **Changes after:**
-  - *measured:* **named by the cut of 4**: over the stop 1 +10.2, 4
-    +5.6, 3 −6.7, 2 −9.1 %; **pair 1/4 1.82, pair 2/3 4.92** weak
-    strokes per 1000 to the cut (by the cut's names: the wheel cannot
+  - *measured:* **named by the cut of 4**: over the whole run (the
+    cut's strokes out) 1 +10.2, 4 +5.6, 3 −6.7, 2 −9.1 %; over the 25.5
+    minutes to the cut 1 +10.5, 4 +6.0, 3 −8.2, 2 −8.3 % and **pair 1/4
+    1.82, pair 2/3 4.92** weak strokes per 1000 (by the cut's names: the wheel cannot
     read this stop, and on `79` the two agree to the stroke); **3 sank
     from −8 to −14.5 % over the first 18 minutes, then within 40 s
     (about 18:08:20) rose to +2 % while 2 fell from −11 to −18 % and

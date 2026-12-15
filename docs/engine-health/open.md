@@ -152,7 +152,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   is a few per cent of fuel**, 2's included (S1, *`fuel134` read*) —
   **15/12 evening, `fuel134b` (`80`)**: 2.1 points more on 2 and 0.7
   less on 3, and **2 no better** (six minutes under −10 %, down to −18 %)
-  while 3 sank lower: 2's weakness on these images is not its fuel;
+  while 3 sank lower: the relative fuel 134 gave 2 did not prevent its
+  sustained weakness (one drive each, the states' lengths unequal, so
+  a share of fuel in it is not excluded; A002.2);
   **the weak one moved within pair 2/3 in one step**, nothing measured
   moving with it (S1, *`fuel134b` read*).
   The A/C's charge still helps 3 beyond any map.
@@ -302,8 +304,10 @@ same three cylinders at 134** (`fuel134b.bin` over `fuel134.bin`,
 hour of queue with the owner's restart, six pulls, **a 26-minute warm
 stop and injector 4 off for about 54 s at its end**). **Named by the
 cut** (the wheel cannot read this stop; the pairs from the cut's
-names, S1, *`fuel134b` read*): **1 +10.2, 4 +5.6, 3 −6.7, 2 −9.1 %;
-pair 1/4 1.82, pair 2/3 4.92**; **3 sinking to −14.5 % over 18
+names, S1, *`fuel134b` read*): **1 +10.2, 4 +5.6, 3 −6.7, 2 −9.1 %**
+over the whole run (the cut's strokes out); **pair 1/4 1.82, pair 2/3
+4.92** over the 25.5 minutes to the cut, where the four read 1 +10.5,
+4 +6.0, 3 −8.2, 2 −8.3 % (A002.1); **3 sinking to −14.5 % over 18
 minutes, then in 40 s 3 to +2 % and 2 to −18 % for the rest** — the
 weakness moving within pair 2/3, nothing on the bus or in VCDS with
 it; **the grade 43, minutes 2–10 40, the calmest of 37**; 014 silent
@@ -583,7 +587,7 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
 **`fuel134.bin` back and the fuel value's second drive** (`plan.md`
 Part 1, *Next*) — by the rule written before `fuel134b` (2 under
-−10 % at 134: not its fuel; 138 back), with the cut of 4 and its
+−10 % at 134, its extra relative fuel not preventing it; 138 back), with the cut of 4 and its
 prediction written (Part 2, *`fuel134b` read*); `fuel134b.bin` is in
 the ECU until then, the cut's codes uncleared. The owner chose the
 order on 15/12 with an independent review's: `fuel134b` (read), **the
@@ -1145,17 +1149,31 @@ stroke's work against the four's mean, warm:
   overrun before it, the last an hour of queue earlier — so the pairs
   come from the cut's names over the same interval
   (`pairscan.rates_by_cut()`, which on `79` gives the wheel's 1.45 and
-  5.50 to the stroke). The stop to the cut (25.5 minutes): **1 +10.2,
-  4 +5.6, 3 −6.7, 2 −9.1 %** (over the whole run, the cut's strokes
-  out); weak strokes per 1000 **1 2.5, 4 1.2, 3 6.4, 2 3.4**; **pair
-  1/4 1.82, pair 2/3 4.92**; `cylinders-share.csv`'s `a2` −11.5 (`79`
+  5.50 to the stroke). **Two scopes, kept apart** (A002.1): over the
+  whole run, the cut's strokes out, **1 +10.2, 4 +5.6, 3 −6.7, 2
+  −9.1 %**, weak strokes per 1000 **1 2.5, 4 1.2, 3 6.4, 2 3.4**; over
+  the 25.5 minutes to the cut (4,665.7–6,195.7 s, the pairs' interval)
+  1 +10.5, 4 +6.0, 3 −8.2, 2 −8.3 % — 2 and 3 nearly level — and
+  **pair 1/4 1.82, pair 2/3 4.92** (37 of 20,325 and 100 of 20,326); `cylinders-share.csv`'s `a2` −11.5 (`79`
   −9.3). **Minute by minute it is two states, not three sinks**: **3
   sank steadily from −8 % to −14.5 % over the first 18 minutes** (2 at
   0…−10 beside it), **then within 40 s, at about 5,855 s (18:08:20),
   3 rose to +2…+4 % and 2 fell from −11 % to −16…−18 %**, and stayed
   so to the cut and after it (minutes 28–30: 2 −13…−17, 3 +2…+4) —
   six full minutes before the cut with 2 under −10 % (−11.8 to −18.1,
-  the unrounded `deviation()`). **Nothing on the bus or in VCDS moved
+  the unrounded `deviation()`). **In the late state the pair's weak
+  strokes fell**: minutes 14–18 3 11 and 2 4 (2/3 3.8 per 1000),
+  minutes 20–24 3 0 and 2 6 (1.5) — 2 lower in output, not misfiring
+  more; and 2's fall is partly arithmetic, the four summing to zero:
+  3 gained 15.0 points, 2 lost 8.1, 1 and 4 together 6.9 (A002.2,
+  reproduced with `cylscan.py`). **`79` had the same late state**
+  (`cylscan.py --minutes`, the cut's names, re-read 15/12 night): from
+  its 20th minute to the cut 3 at −1.5…+2.8 % and 2 at −10.0…−14.7 %
+  for nine minutes, before it 3 sinking and recovering three times —
+  so on both 134-family drives the stop ends with 3 level and 2 low,
+  entered at about its 20th minute on each (`79`'s minute 20 at
+  −9.995, so its five-minute run starts at 21); `80`'s deeper (2 to
+  −18 against −14.7) and after a steady sink of 3 rather than three. **Nothing on the bus or in VCDS moved
   at that moment**: b7 21.0, the injection 37.0, the coolant cycling
   as before, 003's advance about 0° and the air 3.17 g/s through it,
   the lambda controller's mean −0.2 to −0.5 %, the A/C off. **The

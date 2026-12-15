@@ -14,6 +14,8 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A001.1 | accepted | 15/12/2026 | `plan.md` Part 2, *The choice after `fuel134`*, *How the terms and the command are read* |
 | A001.2 | accepted | 15/12/2026 | the same paragraph |
 | A001, the closing note (five-minute rule) | accepted | 15/12/2026 | the same paragraph; `tools/cylscan.py --minutes`, `tools/test_cylscan.py` |
+| A002.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1 *`fuel134b` read*; `idle-log.md` 15/12 evening |
+| A002.2 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1; `plan.md` Part 2 *`fuel134b` read*; `idle-log.md` 15/12 evening |
 
 ---
 
@@ -106,3 +108,50 @@ minute marked "cut in it"; `cylscan.py --minutes` now marks such a
 minute "cut in it" and says in its help that the figures are rounded;
 `test_cylscan.py` pins `79`'s two marked minutes and its eight
 unrounded minutes under −10 %. The owner's page brought to the same.
+
+---
+
+## A002 — Drive 80, `fuel134b` (review of 15/12/2026 at `65013956`)
+
+Read at `main` `7e9e8ff` (the review's own commit on top of the
+reviewed revision; nothing else changed). The review's replay
+(`python3 -I docs/audit/engine-health/A002.py`, output to the
+scratchpad) reproduces every figure it quotes; independently, the real
+`cylscan.py` (`read`, `idle_runs`, `deviation`, the cut's names) minute
+by minute on `79` and `80` gives the same six minutes of 2 under −10 %
+on `80` (−11.780 to −18.115) and the same window counts. **The
+decision stands**: the rule picks 138 with or without the transition
+minute.
+
+### A002.1 — Label the two intervals: **accepted**
+
+**Checked**: whole run, the cut's strokes out, 1 +10.17, 4 +5.61, 3
+−6.72, 2 −9.06 %; 4,665.73–6,195.73 s 1 +10.51, 4 +6.05, 3 −8.22, 2
+−8.33 %, pairs 37/20,325 and 100/20,326 — the review's numbers. On the
+pairs' interval 2 and 3 are nearly level; the documents had quoted the
+whole run's four beside the interval's pairs as one scope.
+**Applied**: `open.md` *Where it stands* and S1, *`fuel134b` read*, and
+`idle-log.md`'s 15/12 evening entry now give both scopes, named.
+
+### A002.2 — Limit the fuel claim; report the states on the repeat: **accepted**
+
+**Checked**: minutes 14–18 3 −12.9, 2 −9.1 %, 3 11 and 2 4 weak
+strokes; minutes 20–24 3 +2.1, 2 −17.2 %, 3 0 and 2 6 — the review's
+table; the four sum to zero, so 3's +15.0 points are 2's −8.1 and 1's
+and 4's −6.9 together. `d2` +0.48 (z +0.09) from `captures.csv`. 2's own
+factor is the factory's on both images; its larger relative share at
+134 came from the other three lowered. "Not its fuel" said more than one
+drive each with unequal time in the states can carry. **Found beside
+it**: `79` has the same late state — from about its 20th minute 3 at
+−1.5…+2.8 % and 2 at −10.0…−14.7 % for nine minutes — so both drives
+end their stop with 3 level and 2 low, and the averages of either
+depend on how long that state lasts. **Applied**: `open.md` (*Where it
+stands*, *Next*, S1), `plan.md` Part 2 (*`fuel134b` read*) and
+`idle-log.md` say that the extra relative fuel did not prevent 2's
+sustained weakness, a fuel share not excluded; the repeat's reading in
+`plan.md` adds the time in each state, the first sustained crossing and
+each cylinder's weak strokes in matching windows on `79`, `80` and the
+repeat, beside the unchanged score. The prediction's `--expect` is
+unchanged. Kept as Claude's view, for the owner: the late state's 2 is
+lower in output, not in weak strokes (pair 2/3 3.8 → 1.5 per 1000), so
+the five-minute rule partly reads 3 recovering.

@@ -506,8 +506,11 @@ read*), in the three columns A001 asked for — the figure, the term,
 | 032's idle cell, last | −4.7 % | −4 to −5 | yes | not shown (z +1.9) |
 
 **By the rule written before it, 138 goes back**: 2 stayed under
-−10 % at 134 — 2's weakness was not its fuel (2 had 2.1 points more
-than on `79` and read no better), and 3 sank lower with 0.7 points
+−10 % at 134 — 2's extra relative fuel did not prevent its sustained
+weakness (2.1 points more than on `79`, `d2` +0.48, z +0.09; 2's own
+factor unchanged, the other three lowered; one drive each with unequal
+time in the two states, so a fuel share in 2's weakness is not
+excluded — A002.2), and 3 sank lower with 0.7 points
 less. Not the undecided case: that case needs 2 recovered. The
 weakness moved within pair 2/3 in one step at about 18:08:20, 3 to
 +2 %, 2 to −18 %, nothing on the bus or in VCDS moving with it
@@ -523,6 +526,14 @@ than its noise with nothing changed (then every one-drive reading of
 the series is that much weaker, *The fuel value settled*). The cut of
 4 names the stop as before (`KNOWN_CUTS`); where the wheel cannot read
 it, the pairs come from the cut's names (`pairscan.rates_by_cut()`).
+**Reported beside the score** (A002.2, accepted 15/12 night): the time
+in each of the stop's two states — 3 sinking (2 near the others) and
+the late one (3 level, 2 under −10 %) — the minute of the first
+sustained crossing (five full minutes under −10 %; `79` minute 21,
+`80` minute 19), and each cylinder's weak strokes in the same windows
+on `79`, `80` and the repeat; a drive whose stop ends before the late
+state improves the average with nothing changed inside either state,
+so the averages are not read alone.
 
 **C — back to `fuel34.bin` or `fuel13.bin`**: each leaves one of 1 and
 4 without its share (pair 1/4 7.0 on `78`, 9.1 on `77`, against 1.45),
