@@ -1099,6 +1099,18 @@ stroke's work against the four's mean, warm:
   — the calmest of 36 long stops**; the slow swing 3.76 rpm rms
   (inside); **the common part 3.71, the highest of 50** (to watch: on
   the cut's names, with 2 weak through the stop's second half).
+  **Creeping** (`drivescan.py --cylinders`' low bands, warm and moving,
+  against every capture with windows there; the owner's question):
+  at 650–1,150 rpm and b7 10–27, 3 −9.1 % against −13…−20 on the
+  original and `75`, 2 −1.6 against +9…+16, 3's weak-stroke excess
+  0 against 23–30 per 1000; at b7 27–35 3 −4.9 against −9…−13 and 2
+  −0.4 against +10…+14; at 1,150–1,600 rpm and b7 10–27 3 −9.4
+  against −14…−31 (`77` −2.1), 2 +3.6. **The four are evener — 3's
+  deficit about halved, 2's surplus gone — but the scatter is not
+  lower**: 19.2 against 16.5–23.1, 14.4 against 11.3–16.7, 39.0
+  against 37.7–63.1 (with `71`, `72` the lowest). 77–105 windows a
+  band; `76`–`78` crept too little to read. Only from 1,600 rpm up is
+  `79`'s scatter the lowest.
   *Felt* (*owner*): the calmest drive and idle yet.
 
 **The idle speed target** is fixed warm at 780 rpm; the engine sits
