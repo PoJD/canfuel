@@ -128,18 +128,24 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **3's floor answers fuel, and nothing else done to the mixture or
   the spark** (15/12, the fuel factor series; S1, *The fuel factor
   series, read by pair*): the ECU's per-cylinder fuel factor on 3
-  (`76`–`78`) took its floor from about −7 % to −0.8…+0.7 % and its
-  swells away on three warm stops — **3 is fuel-limited at the
-  factory's idle**, where the mixture's mean (10/12), 14° of spark,
-  the charge from −9 to +16 %, the idle speed and an easy-burning gas
-  moved nothing (14/12 night). That is against H1's charge-loss form
-  (a valve late onto its seat; *agreed with the owner* as H1's first
-  form on 14/12 night) and for a 3 short of fuel at the valve — H4's
-  drive, or H13's deposit holding it (*reasoned*). **And the cylinder
+  (`76`–`78`) took pair 2/3 below every original stop but `58` and
+  3's swells away on three warm stops; **3 was the weak one on none of
+  them, whichever naming** — `cylscan.py`'s floor −0.8…+0.7 % (2 the
+  strongest), or, turned by 360° (which swaps 2 and 3 with 1 and 4),
+  3 the strongest (+12.8 % on `76`). **3 answers fuel at the factory's
+  idle**, where the mixture's mean (10/12), 14° of spark, the charge
+  from −9 to +16 %, the idle speed and an easy-burning gas moved
+  nothing (14/12 night). That is against H1's charge-loss form (a
+  valve late onto its seat; *agreed with the owner* as H1's first form
+  on 14/12 night). **It does not show fuel short at the valve**: extra
+  fuel also makes up for a weak ignition, a local mixture or residual
+  gas — H4's drive, H13's deposit, H1's dilution form read alike
+  (*reasoned*; an independent review, 15/12). **And the cylinder
   of pair 1/4 the factor leaves out goes weak**, so 1 and 4 need the
   factory's end-cylinder share too: the margin is small on 3, 1 and 4,
-  largest on 2 (*reasoned*; the names within 1/4 are the small
-  scatter's, S1). The A/C's charge still helps 3 beyond any map.
+  largest on 2 (*reasoned*; which of 1 and 4 is the weak one is not
+  known — the small scatter's reading assumes the fed one calmest, so
+  it cannot also prove it, S1). The A/C's charge still helps 3 beyond any map.
 - **What 3's swells follow: nothing measured** (the sixth research,
   9/12; S1, *From the beginning*). The fifth research's reading — the
   time in swells following the day's temperature and shortened by high
@@ -156,10 +162,11 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   % to level (`58`) and through a swell and its fall (`65`), where fuel
   short by that much on one cylinder moves it by about 3 % (10/12, the
   review; S1, *Thirty-two minutes level*) — **15/12: no longer so**:
-  the fuel factor's extra fuel mended 3 on all three images (S1, *The
-  fuel factor series, read by pair*), so 3 is short of fuel at the
-  factory's idle; what stays cleared is a fixed fault on one road (the
-  injector, its supply). **Changed and moving neither part**: every part in the fuel
+  extra fuel took 3's swells away on all three images (S1, *The fuel
+  factor series, read by pair*), so 3 answers fuel at the factory's
+  idle — fuel short, or a weak burn that more fuel makes up for; what
+  stays cleared is a fixed fault on one road (the injector, its
+  supply). **Changed and moving neither part**: every part in the fuel
   and ignition path but the meter and the plugs and leads, the
   cleaners, the oil, the hydrogen clean, the canister and N80, the
   gasket, the earth points, the probes and their sockets, the meter's
@@ -282,8 +289,8 @@ three images in a night, each with a captured drive by the protocol**
 fault memory empty at every read, the lamp only before each start:
 **`fuel3`** (`76`, 3 alone +15.6 %), **`fuel13`** (`77`, 1 and 3 at
 138), **`fuel34`** (`78`, 3 and 4 at 138) — **in the ECU since**. Read
-by pair (S1, *The fuel factor series, read by pair*): **3 mended on all
-three** (no swell on 24.5–26-minute stops, pair 2/3 1.5–3.5 weak
+by pair (S1, *The fuel factor series, read by pair*): **pair 2/3 calm
+and 3 swelling on none of the three** (no swell on 24.5–26-minute stops, pair 2/3 1.5–3.5 weak
 strokes per 1000); **pair 1/4 worse than the original on all three**
 (11.8, 9.1, 7.0; the original 1.4–8.4); the grade 88, 83, 61 (the
 original's December 59); 014 8.6, nothing, 3.6 a minute, on the weak
@@ -504,7 +511,8 @@ in the engine bay renewed** (4/12): 004's gap to the battery as before,
 **The review of 10/12** (*the owner's request*: everything read
 again, the next steps by return): **`roi-plan.md`** — cylinder 3's part
 is inside the engine, at one of 3's valves most likely; not fuel short
-on 3, measured (above; *15/12: the fuel series mended 3 — fuel-limited after all*); the best return is **one session with the upper
+on 3, measured (above; *15/12: 3 answers extra fuel after all — not
+proof of fuel short at the valve*); the best return is **one session with the upper
 intake off** (the plugs, a leak-down with 3 first, the borescope with
 3's valves open, a soak of 3's chamber and inlet port, the leak-down
 again), with a vacuum gauge and a pulse pickup through a swell before
@@ -970,8 +978,14 @@ stroke's work against the four's mean, warm:
   from 1 or 4 or both, least on `78`. **Within the pair** the names are
   a choice: `cylscan.py` names `78`'s weak one 4 (−9.7 %, 140 of 189
   weak strokes; 014's rises 1,020 of 1,116 on it) and the strong one 1
-  (+8.9 %); **turned by 360° — as the small scatter reads it — the weak
-  one is 1, unfed, and the strong one 4, fed.** The small scatter
+  (+8.9 %); **turned by 360° the weak one is 1, unfed, and the strong
+  one 4, fed — and 2 and 3 swap with them**: a turn of the names moves
+  both pairs at once, so 3's figures turn too (`76`: 3 −0.8 % on
+  `cylscan.py`'s names, +12.8 % turned; 2 the other way). On `78`
+  the weakest phase by its mean raw step is the same in all 52 half
+  minutes (an independent review, 15/12): nothing changes places
+  during the stop — what fails is `cylscan.py`'s rule that the
+  strongest is 2. The small scatter
   (`scatterscan.py`, large dips out) put the fed cylinder calmest on
   `76` (3) and `77` (1); on `78` the calmest phase (2.93 rpm) is the
   strong one of 1/4 and the noisiest (3.97) its weak one. Read so,
@@ -979,13 +993,27 @@ stroke's work against the four's mean, warm:
   one strong** — 4 −14 % unfed and 1 +3 % on `76`, 1 +13 % fed and 4
   −18 to −25 % on `77` (its short stops), 4 +9 % fed and 1 −10 % on
   `78` — **and the original, feeding both, kept 1/4 calm**: 1 and 4
-  both need the factory's end-cylinder share (*reasoned*). Read
+  both need the factory's end-cylinder share (*reasoned*). **But this
+  reading assumes what it would show**: the turn is chosen because the
+  fed one should be calmest, so its being calmest is no evidence of the
+  turn (an independent review, 15/12; the calm and rough phases of 1/4
+  2.90 / 4.12 on `77`, 2.93 / 3.97 on `78`, alike either way). Read
   `cylscan.py`'s way, 4 stays weak fed or not and 1 strong fed or not,
   and the fuel moved 1 (`76` → `77`, +10 points) but not 4 — the
   factor acting on one cylinder of the pair and not the other.
   **`fuel134` tells the two apart** (`plan.md`, *`fuel134`*, chosen 15/12):
   1, 3 and 4 fed; pair 1/4 back to the original's range if both need
-  it, still about 7 per 1000 if 4's fault is not its fuel.
+  it, still about 7 per 1000 if 4's fault is not its fuel — **read
+  without names**, since 1 and 4 get the same factor. **The independent
+  review's other readings (15/12, not recomputed here)**: the weak
+  phase of 1/4 against 033's instant correction, weak strokes per 1000
+  where the controller takes fuel away / adds it — `76` 27.0 / 9.4,
+  `77` 41.3 / 11.0, `78` 8.9 / 14.8 (`78`'s two outer groups 7 and 12
+  strokes): the weak phase leaned on the controller's lean swing on
+  `76` and `77` and not on `78`, a point against one and the same
+  leaning mechanism on all three; and 014 on `78`, set to the bus,
+  85 of 93 counts on that weak phase (shifted 3–11 s, about 51 %) —
+  the ECU sees the same phase, not its name.
   **The grade**: 85 → 83 → 61 (the original's December stops 59);
   the seat "calm again, certainly no big shakes" on `78` (*owner*).
 
@@ -6157,12 +6185,16 @@ basis (the review), and is read as an order, not odds.
 **Re-read 15/12, the fuel factor series** (`76`–`78`; S1, *The fuel
 factor series, read by pair*) — **lists B and A merged into one** (*the owner's
 request*, 15/12 night: one symptom read cylinder by cylinder;
-proposed by the cloud, *agreed with the owner* 15/12). What the series says: **3 is fuel-limited at the factory's
-idle** — three warm stops with 3 fed (+3.8 to +11 % after the loop)
-and no swell, 3's floor −0.8 to +0.7 % against the original's −6.9,
-pair 2/3 at 1.5–3.5 weak strokes per 1000 against 2.5–15 — which is
-what `fuel3`'s prediction gave **H4 (a fuel-limited 3) and against
-H1's charge-loss form** (`floor_d3=@H1` missed; `predictions.csv`);
+proposed by the cloud, *agreed with the owner* 15/12). What the series says: **3 answers fuel at the factory's idle** —
+three warm stops with 3 fed (+3.8 to +11 % after the loop) and no
+swell, pair 2/3 at 1.5–3.5 weak strokes per 1000 against 2.5–15, and
+3 the weak one on none of them whichever naming (`cylscan.py`'s floor
+−0.8 to +0.7 % against the original's −6.9; turned by 360°, 3 the
+strongest) — which is what `fuel3`'s prediction gave **H4 and against
+H1's charge-loss form** (`floor_d3=@H1` missed, and missed on either
+naming; `predictions.csv`); more fuel also makes up for a weak
+ignition, a local mixture or residual gas, so it is no proof of fuel
+short at the valve (an independent review, 15/12);
 **and the cylinder of 1/4 left without the factory's share goes weak**
 (read by the small scatter; `cylscan.py`'s names read 4 as weak
 whatever it is fed). **A response to fuel says a cylinder burns
@@ -6189,7 +6221,7 @@ fuel images), 2 least (never the weak one, through every image).
 | rank | hypothesis | what it explains, cylinder by cylinder | against | the next reading |
 |---|---|---|---|---|
 | 1 | **H13** deposits, each cylinder in its own measure | 3 and 4 the dirtiest (the borescope's 3 > 4 > 2 > 1) and the two most fuel-sensitive; a fuel response on 3 and on 1/4; 032's negative idle cell (CARB's case: one valve's deposit, the probe over-reading, the loop leaning all four); the common part as the kernel's scatter at a lean margin | `58`'s 32 level minutes; the hydrogen clean and the cleaners moved nothing; the valve backs only lacquered; causality perhaps the other way | `fuel134` (the margin, not the cause); Step 3's soak of 3 and 4, a leak-down before it, both read on the original |
-| 2 | **H4** the injector's drive at 3 | 3 fuel-limited, its floor gone with +3.8 % | explains 3 alone, not 1/4's need; the supply steady through swells | the scope on injector 3 against 2 through a swell, on the original |
+| 2 | **H4** the injector's drive at 3 | 3 answers fuel, its swells gone with +3.8 % | explains 3 alone, not 1/4's need; the supply steady through swells | the scope on injector 3 against 2 through a swell, on the original |
 | 3 | **H1** a valve of 3 late onto its seat | 3's floor and swells as one moving fault | **its charge-loss form predicted 3 unmoved by fuel; 3 mended** (`76`, one drive); a seat's dilution form still fits a fuel response | the warm leak-down with 3 twice (item 9) |
 | 4 | **H0** the margin is this engine's at the factory's idle | the factory's own end-cylinder factor; 2 the strongest on every image; the common part flat since 24/9 | 014 far above VW's 0–5 on the original | 014 on a healthy AQY |
 | 5 | **H20** coolant into 3 | one cylinder, at idle | nothing in it answers fuel | as before |

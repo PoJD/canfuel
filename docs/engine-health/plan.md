@@ -349,7 +349,10 @@ original's cold starts at the same coolant).
 `fuel13.bin` and `fuel34.bin`. With one map for every masked cylinder
 the three fed share one factor, and after the loop (*reasoned*, λ = 1
 on the four's mean) a fed cylinder gets `4v / (3v + 128)` of the mean
-— never more than +3.3 % however high `v` goes, while 2 alone pays:
+— rising towards +33 % only as `v` goes without bound, while 2 alone
+pays about three points for each one the fed gain (an odd value is
+taken down to the even one below: the code keeps 2 × floor(m / 2), so
+143 runs as 142):
 | v | sum | 1, 3, 4 after the loop | 2 after the loop | 3 against 2 |
 |---|---|---|---|---|
 | 134 | 530 | +1.1 % | −3.4 % | +4.7 % |
@@ -363,14 +366,14 @@ Chosen over 134 because 138 keeps 3 against 2 exactly as on `77` and
 step above buys the fed cylinders under a point and takes two to three
 from 2, which no image has run leaner than −3.8 % (`77`, `78`). **What
 it costs**: 3's own mixture after the loop +1.8 % against +3.8 % on
-`77` and `78` (+11 % on `76`) — about half the extra that mended it,
+`77` and `78` (+11 % on `76`) — about half the extra under which it did not swell,
 the original's −0.8 % the other side. **If 3 swells again** on
 `fuel134` it is read as 3 needing more than 1.8 % above the mean,
 which a mask shared with 1 and 4 cannot give; the image after it is
 then `fuel34`'s or `fuel13`'s again, not a higher `07`.
 
 **Why** (`open.md` S1, *The fuel factor series, read by pair*): every
-image fed 3 and 3 mended on all three; every image left 1 or 4 or both
+image fed 3 and 3 swelled on none of the three; every image left 1 or 4 or both
 without the factory's share and pair 1/4 went from the original's
 1.4–8.4 weak strokes per 1000 to 11.8, 9.1 and 7.0. Read by the small
 scatter, the unfed cylinder of 1/4 was the weak one each time (4 on
@@ -390,9 +393,11 @@ that holds at −5.5 % had the margin. Its recipe is `m59img.py`'s
 `d7c98f6b…37dd` (15/12, checked in the cloud).
 
 **The prediction** (*reasoned*, 15/12, written before the choice and
-unchanged by it), and **against for 3** besides: a swell of 3 in the
-warm stop, or pair 2/3 above 4 per 1000 with 1/4 calm — 3 short at
-+1.8 % (above):
+unchanged by it), and **against for pair 2/3** besides: pair 2/3 above
+4 per 1000 — 3 at +1.8 % or 2 at −5.5 % short of margin at this split;
+**which of the two, the wheel does not say** (it names the pair only;
+an independent review, 15/12), so it is read as the pair's, not as 2's
+or 3's:
 `changecheck.py check NN --expect weak14- weak23= grade- fuel_lh=
 rpm= --before 58-66 --record "fuel134"`, and against `78`: **pair
 1/4's weak strokes 1.5–4.5 per 1000** (`78` 7.0; the original's own
@@ -404,9 +409,17 @@ idle cell a point or so leaner than `78`'s −3.9 at the end (the extra
 2 %). **Against** (4's fault is not its fuel, the names `cylscan.py`'s
 way): pair 1/4 still 6–9 per 1000 with one phase of it clearly the
 weaker; then the leak-down and the targeted clean of 3 and 4 come
-before any image (`open.md`, *Proposed 15/12*, H13). **And against
-for 2**: pair 2/3 above 4 per 1000 with 3 calm — 2 short of margin at
-−5.5 %.
+before any image (`open.md`, *One list*, H13). **Both pairs calm and
+the grade still about 60**: a part of the unrest apart from the
+margins between cylinders (the common part, H0). **014** is read
+beside the pairs, never deciding (`77` counted once in a drive). The
+protocol's pulls stay (*The protocol after every change*), though the
+fuel134 reading needs none of them; the mask acts beyond the idle's
+two rows too (the factory's map, 128–130, on 1, 3 and 4), so the image
+is a diagnostic step, not one to keep unread. **Its pair figures are
+read against the captures before it with `weak14` and `weak23`
+filled** (`captures.csv`, back-filled 15/12 for every capture since
+24/9; `--before 58-66` read nothing for them until then).
 
 ## `fuel34` — why, and how it is read
 

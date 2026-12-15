@@ -3508,8 +3508,9 @@ back.
   90 °C at 02:02:38, eight pulls and the motorway, **a 31-minute warm
   stop**; the fault memory empty at every read.
 - **Changes after:**
-  - *measured:* **3 mended** — its floor −0.8 % (the original's
-    December −6.9), no swell in a 24.5-minute floor, its weak strokes
+  - *measured:* **3 not weak** — on `cylscan.py`'s names its floor
+    −0.8 % (the original's December −6.9), turned by 360° the
+    strongest (+12.8 %); no swell in a 24.5-minute floor, its weak strokes
     2.9 per 1000 (15.1); **pair 1/4 worse** — 11.8 weak strokes per
     1000 (the original 1.4–8.4), its weak cylinder −14 %, 014 8.6 a
     minute on it, 6 % on 3; the grade 88. 032 −1.6 → **−4.7 / +5.5**.
@@ -3518,7 +3519,7 @@ back.
   - *not known:* which of 1 and 4 is the weak one (the wheel names the
     pair only; `open.md` S1, *The fuel factor series, read by pair*).
 
-3 is fuel-limited at this idle; the factor taken from 1 and 4 shows in
+3 answers fuel at this idle; the factor taken from 1 and 4 shows in
 pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
 
 ## 15 December 2026 night — `fuel13`, the factor on cylinders 1 and 3 (`fuel13.bin`)
@@ -3561,6 +3562,6 @@ pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
   - *not known:* which of 1 and 4 is the weak one; `fuel134` is
     to tell (`plan.md`; chosen 15/12).
 
-Over the three: 3 mends with any extra fuel; the cylinder of 1/4 left
+Over the three: 3 swells on none with extra fuel; the cylinder of 1/4 left
 without the factory's share goes weak. Read in `open.md` S1, *The fuel
 factor series, read by pair*, S3, and `plan.md`, *`fuel34`*.
