@@ -462,6 +462,15 @@ both read on the original image.
 one symptom read cylinder by cylinder, and re-rank the hypotheses on
 it with the owner.
 
+**Also in the cloud** (*the owner*, 15/12 morning, after `78`): read
+the full-throttle pulls of `76`, `77` and `78` against the captures
+before (`drivescan.py --pulls`, `changecheck.py`'s pull figures: the
+torque the pulls need over b7's, the air a stroke, `wot_b7`) — the
+owner felt the pulls better on `78`, possibly placebo. The factor's map
+rows above 1,000 rpm are the original's on every recipe, so a change at
+full throttle is not expected from the map (*reasoned*): a difference
+would point elsewhere (the meter's state, the adaptations, the day).
+
 ## `fuel13` — why, and how it is read
 
 **Why** (`76`, read on the laptop 15/12 night): `fuel3` mended 3 (floor
