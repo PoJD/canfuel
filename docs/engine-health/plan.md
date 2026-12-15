@@ -19,45 +19,14 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `fuel134`, the factor on cylinders 1, 3 and 4 (`fuel134.bin`)
+## Next — the owner's choice after `fuel134`
 
-**The owner's choice** (15/12, "asi zkusíme 1/3/4"; the value is the
-cloud's decision, Part 2, *`fuel134`*): on the original, mask `07`,
-the 800 and 1,000 rpm rows at **138**; it differs from `fuel34.bin` in
-the mask and the balance byte alone.
-SHA-256 `d7c98f6be6f8c4a369062a79e9f55dfc4628337f5ab225e4d3bfbe4bbcbd37dd`.
-1. On the laptop, in `ecu/`: `python m59img.py shaped original.bin
-   fuel134.bin --recipe fuel134`, then `python m59img.py verify
-   original.bin fuel134.bin --recipe fuel134`: OK; its SHA-256 into
-   the chat, against the one above.
-2. **The black cable**, pushed fully home: written straight over
-   `fuel34.bin` in the owner's order for an ECU write,
-   `flash_m59.py write fuel134.bin --orig original.bin --out DIR
-   --recipe fuel134 --slow`, its progress followed live; ignition OFF,
-   a minute; the cable out.
-3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
-   cleared, basic setting **098**, ignition off and on.
-4. **One captured drive by the protocol** (*The protocol after every
-   change*), **VCDS 014 033 003**.
-5. **At the end of the 25-minute warm stop, without moving off**:
-   injector 4's connector off for **30 s** at the warm idle, then back
-   on (*the owner*, 15/12: 4 is the one in reach); the time of the cut
-   said into the chat; a minute of idle after it.
-6. 032 055 for 20 s and the fault memory. **Nothing is cleared**: the
-   injector code the cut leaves stays until after the second drive
-   below (clearing resets 032, and the second drive is to run on the
-   adaptations the first one learnt).
-
-## Then — `fuel134` again, a second captured drive, nothing changed
-
-**The owner's decision** (15/12, an independent review's proposal), when
-the first drive's pairs both read calm (Part 2, *`fuel134`*); another
-day, **no flash, no 098, no clearing, no reset**: the same session as
-above, steps 4 to 6 — the protocol's drive, VCDS 014 033 003, the cut
-of 4 for 30 s at the end of the 25-minute warm stop, 032 055 and the
-fault memory. **Then** the owner clears the fault memory by hand. If
-the engine lamp is lit at a start between the two drives, its time
-into the chat; nothing is cleared for it.
+`fuel134` read 15/12 (Part 2, *`fuel134`*, *Read*); **its second drive
+is not run** (pair 2/3 above 4 per 1000, the rule written before it).
+`fuel134.bin` stays in the ECU until the owner chooses; the fault
+memory holds the cut's codes (P1240, P0300, P0304) — 032 055 were read
+after the cut, so **he may clear it by hand when he likes**, nothing to
+read first. The MFD may go back in for the days on it.
 
 ## Then — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
 
@@ -463,6 +432,43 @@ calm, the second drive is not run and the plan is read again.
 read against the captures before it with `weak14` and `weak23`
 filled** (`captures.csv`, back-filled 15/12 for every capture since
 24/9; `--before 58-66` read nothing for them until then).
+
+**Read** (the cloud, 15/12, on `79`; `open.md` S1, *The fuel factor
+series, read by pair*, *`fuel134` read*). **The cut of 4 named the
+whole stop** (`cylscan.py`'s `KNOWN_CUTS`), **and the wheel's pairs
+agree with it**. `changecheck.py check 79 --expect weak14- weak23=
+grade- fuel_lh= rpm= --before 58-66 --record fuel134`: `fuel_lh=`
+(1.07 l/h), `rpm=` (798) and `weak23=` (5.5 against 6.4, in the noise)
+as the tool reads them; `weak14-` (1.45 against 2.9) and `grade-` (43
+against 59) **not shown** by one drive's noise, both at the calm end
+(the pair the 2nd lowest of 22, the grade the 3rd of 51, minutes
+2–10 the calmest of 36). **Against the figures written above**: pair
+1/4 1.45 — **met** (1.5–4.5, at its edge): **1 and 4 both need their
+share**, the reading on `cylscan.py`'s names (4's fault not its fuel)
+**not borne out**, 4 +2.6 % fed; **pair 2/3 5.5 — the *against* (above
+4)**, and the cut's names say whose: **2's (−7.8 %, 6.4 per 1000, 21 of
+014's 58 rises) as much as 3's (−3.9 %, 4.7, 32)** — 2 the weak one
+for the stop's last ten minutes at −10 to −15 %, below every capture,
+3 sinking three times to −12…−15 % and back; **no swell of 3** by
+`swellscan.py` (none at −15 % for a half minute) — met, narrowly; the
+grade 43 — better than the 45–65 written; the small scatter
+(`scatterscan.py`, the first 24 minutes, the cut's names) 1 3.19, 4
+3.19, 3 3.47, 2 3.53 rpm — **1/4's two within 0.4, met** (`78` 2.93
+against 3.97), the least-fed 2 the roughest; **2 the weak one —
+against**; the fuel 1.07 — met; **032 −7.0 against "a point or so
+leaner than −3.9"** — three points, the image's extra 5 % taken back
+in full (about −2 without it, a reset's first drive;
+`lambda-adaptation.md`). **So**: 2 held at −3.8 % (`77`, `78`) and not
+at −5.5 %; 3 at +1.8 % sinks short of a swell where at +3.8 % it did
+not sink; 1 and 4 need the factory's share. **What a next image would
+ask** (*reasoned*, the table above; one map for every masked cylinder):
+at **134** on `07` 2 gets −3.4 %, inside what it held, and 1, 3, 4
++1.1 % — 3 nearer the original's −0.8, so its sinks would deepen if
+fuel is what holds it; **keeping `fuel134.bin`** keeps the calmest
+idle on record, 2's weak strokes (6.4 per 1000) under 3's on the
+original's December stops (13.7 over minutes 2–10); a mask cannot give
+3 more than 1 and 4 without taking it from 2. *The owner's choice*;
+no step is in Part 1 until he makes it.
 
 ## `fuel34` — why, and how it is read
 

@@ -94,7 +94,15 @@ leaner, the extra fuel taken back: the factor runs at idle**
 For M4: 3's imbalance mended on all three, but the weak stroke moved
 to pair 1/4 rather than going (S1), so the probe saw an imbalance
 throughout — nothing for or against. One drive from zero each: the
-ranking is unchanged.
+ranking is unchanged. **15/12 midday, `fuel134`** (`79`, the factor on 1, 3 and 4, the
+sum 542, **about 5 % more fuel** than the original): **−7.0 / +7.0** at
+the end — **the extra fuel taken back in full**: without it about
+−2.0, as `76`–`78` read −1.6, −2.4 and −0.8 without theirs and every
+first drive after a reset since 12/12 (−0.8 to −3.9). So the most
+negative idle cell of the series is the image's, not a need of the
+day's: **it tells no cause apart, and the ranking is unchanged**. The
+owner's question (15/12) — −7.0 against O10's "more negative goes with
+calmer" — is read in O10.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
@@ -305,6 +313,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 15/12 night | reset (`fuel3`'s write) **→ −1.6 / +5.5** (02:19 and 02:23, at the stop) **→ −4.7 / +5.5** (02:47, the end of the warm stop, 810 rpm) | **`fuel3`, `fuel3.bin`** (`76`): the original with the per-cylinder fuel factor on 3 alone (+15.6 % at 800–1,000 rpm), the factors' sum 532 against the original's 516 — about 3 % more fuel at idle for the loop to take back; a cold start, eight pulls, a 31-minute warm stop; the meter low; 033 −0.38 % at the stop. 055 −0.08 / −1.18 g/s at the end |
 | 15/12 night | reset (`fuel13`'s write) **→ −7.0 / +7.0** (04:01–04:05, the stop's start) **→ −5.5 / +7.0** (04:29, its end, 780–790 rpm) | **`fuel13`, `fuel13.bin`** (`77`): the factor on 1 and 3 at 138, the sum 532; warm from the write session, no motorway, pulls, a 30-minute warm stop; the meter high; 033 −0.67 %. 055 −0.04 / −1.02 g/s |
 | 15/12 early morning | reset (`fuel34`'s write) **→ −3.9 / +4.7** (05:53, on the way home, after the capture, 810–820 rpm) | **`fuel34`, `fuel34.bin`** (`78`): the factor on 3 and 4 at 138, the sum 532; pulls, a 26-minute warm stop; the meter high; 033 −0.36 %. 055 −0.58 to −0.68 / −0.26 g/s, fresh after the clearing |
+| 15/12 midday | reset (`fuel134`'s write) **→ −7.0 / +7.0** (12:32:45, the engine idling after the cut of 4, 770–790 rpm) | **`fuel134`, `fuel134.bin`** (`79`): the factor on 1, 3 and 4 at 138, **the sum 542 — about 5 % more fuel at idle** than the original's 516; a cold start (oil 30 °C), a 4½-minute cold idle, much queue, few pulls, **a 29-minute warm stop**, then injector 4 cut for about 40 s; the meter high; 033 −0.35 %, the front probe's mean 0.467 V (the highest of 14). 055 0.03–0.06 / −1.17 g/s |
 
 ## What the data say
 
@@ -520,6 +529,25 @@ spare boss — **declined** (*the owner*, 6/12). The captured drive
 after the belt (8/12, `63`): the cell −0.8 on a probable reset, the
 common part 2.96 rpm rms (mid-range) — nothing for O10's sign either
 way.
+**Re-read 15/12 midday on everything since** (*the owner's question*,
+after `79`: its cell −7.0 and its idle the calmest on record): over
+**38 captures** with the cell read at the end (`19`–`79`) the sign
+holds but **weakly — r +0.36 with the common part, +0.39 with the
+grade, +0.48 with the grade over minutes 2–10** (the 16 captures of
+1/12 read +0.72); since `58` (21 captures) +0.32 to +0.46. Taking the
+fuel images' extra fuel out of their cells (`76`–`78` +3.1, `79` +5.0
+points) changes none of it by more than 0.15. **Within the fuel
+series the cell does not order the idle**: `76` −4.7 graded 88, `77`
+−5.5 graded 83, `78` −3.9 graded 61, `79` −7.0 graded 43 — `79`'s
+calm comes with 1 and 4 fed together and 3 fed (`open.md` S1), and
+its cell without the image's 5 % is about −2, where O10's line puts a
+rougher idle than `79`'s. **So O10 is a weak correlation, not a lever:
+how the fuel is shared between the cylinders moved the idle where the
+cell's own figure did not** (*reasoned*: an idle near its lean limit
+on one or two cylinders, H13 and H1, reads both a more negative cell
+and a rougher idle only through what each drive does to both, the
+oil's fuel (M1) for one). The owner's reading of 6/12 is no more and
+no less excluded than before.
 **And a wrong reckoning cannot reach the idle's mean mixture** while the
 loop is closed (*general*, the switching probe): the front probe swings
 fully, 0.06–0.73 V, about λ 1, a narrow-band probe's step lying within

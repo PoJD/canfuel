@@ -83,6 +83,9 @@ def wheel(events, stop):
     return avg, sum(map(len, p))
 
 
+#: `rates(before_cut=True)`: how far before a cut's first stroke the
+#: interval ends.
+CUT_CLEAR_S = 10.0
 SETTINGS = [(lead, gain) for lead in [.75, .3, .5, 1., 1.25]
             for gain in [.05, .02, .1]]
 
@@ -141,14 +144,20 @@ def pair_counts(r, signs, lo, hi):
     return {k: tuple(v) for k, v in out.items()}
 
 
-def rates(data, run=None, skip=0.0, seconds=None):
+def rates(data, run=None, skip=0.0, seconds=None, before_cut=False):
     """Weak strokes per 1000 of each pair's own over a stop (the longest by
     default), for `changecheck.py`: {"1/4": x, "2/3": y, "settled": bool}.
     `settled` is False where another tracker setting loses the phase or
     gives other pairs -- the figure is the default setting's either way.
+    `before_cut`: with no `seconds`, a stop that ends in a cut (the owner's
+    injector cut at the end of a warm stop, `79`) is read in whole half
+    minutes up to `CUT_CLEAR_S` before it, not refused.
     Raises `Unreadable` where the pairs cannot be read at all."""
     r = run if run is not None else longest_stop(data)
     require(r is not None, "no standing idle")
+    if before_cut and seconds is None and any(r.cut):
+        first = r.T[r.cut.index(True)] - CUT_CLEAR_S
+        seconds = (first - (r.T[1] + skip)) // 30 * 30
     x, y, lo, hi = interval(r, skip, seconds)
     a, b, e, _ = coast_events(data, x, y)
     lead, gain = SETTINGS[0]

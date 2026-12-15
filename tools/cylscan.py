@@ -47,7 +47,9 @@ default     every standing idle run (warm ones, or ``--all``): each
             idle, the same steps by cylinder -- which cylinders read high,
             and that nothing else is left where nothing burns.
 
-How a cylinder gets its name: with no cut in the run, **the strongest slot
+How a cylinder gets its name: a run that holds one of the owner's own
+injector cuts listed in `KNOWN_CUTS` is named by it -- the dead slot is the
+cylinder pulled. With no such cut, **the strongest slot
 is cylinder 2** -- true at every injector cut in the corpus (`31`, `41`,
 `43`, `44`, `46`) -- and the firing order 1-3-4-2 names the rest. A run
 whose strongest slot does not stand `NAME_MARGIN_RPM` clear over its whole
@@ -112,6 +114,16 @@ NAME_MARGIN_RPM = 1.5
 #: them would otherwise unname the whole of it.
 NAME_WINDOW_STROKES = 1600
 NAME_WINDOW_MARGIN_RPM = 2.0
+#: The owner's own injector cuts on images that move the fuel factor
+#: between cylinders, where the strongest slot is not 2 (CLAUDE.md, *Sessions
+#: at the car*; `docs/engine-health/plan.md`, *`fuel134`*): the capture's
+#: file name -> ((from, to) in capture seconds inside the cut, the cylinder
+#: pulled). A run that holds the interval is named by its dead slot, for the
+#: whole run (the count is phase-locked); other runs of the capture keep the
+#: rule. `79`: injector 4's connector off at the end of the warm stop, 15/12.
+KNOWN_CUTS = {
+    "79_fuel134_z1.txt": ((4346.0, 4382.0), 4),
+}
 #: A cylinder is out where a slot's mean step over `CUT_SLOT_STROKES` of its
 #: own strokes is below `CUT_STEP_RPM`; that many cycles each side are left
 #: out with it.
@@ -169,7 +181,8 @@ def read(path, frames=None):
             oil.append((t, canlog.oil_c(d[3])))
         elif f.can_id == 0x288 and len(d) >= 3:
             ac.append((t, bool(d[2] & 0x08)))
-    return {"e": e, "fuel": fuel, "oil": oil, "ac": ac}
+    return {"e": e, "fuel": fuel, "oil": oil, "ac": ac,
+            "file": os.path.basename(path) if path else None}
 
 
 def _at(pairs, t, default=None):
@@ -227,6 +240,7 @@ class Run:
         self.cut = _cut_mask(self.S)
         self.slot2, self.margin = _strongest(self.S, self.cut)
         self.by_windows = False
+        self.by_cut = False
         if self.margin < NAME_MARGIN_RPM:
             self._name_by_windows()
         self.E = _residual(self.T, self.S, self.cut)
@@ -244,6 +258,33 @@ class Run:
             self.slot2 = clear[0][0]
             self.margin = min(m for _, m in clear)
             self.by_windows = True
+
+    def name_by_cut(self, t0, t1, cylinder):
+        """Name the run by a known cut: the slot whose steps between t0 and
+        t1 are the lowest is `cylinder`. The margin is the dead slot's
+        distance below the next lowest. False where the run does not hold
+        the interval or no slot is out."""
+        if not (self.T[1] <= t0 < t1 <= self.T[-1]):
+            return False
+        sums, cnt = [0.0] * 4, [0] * 4
+        i0, i1 = self.span(t0, t1)
+        for i in range(max(i0, 1), i1):
+            if self.S[i] is not None:
+                sums[i % 4] += self.S[i]
+                cnt[i % 4] += 1
+        if min(cnt) == 0:
+            return False
+        means = [a / c for a, c in zip(sums, cnt)]
+        order = sorted(range(4), key=lambda q: means[q])
+        dead = order[0]
+        if means[dead] >= CUT_STEP_RPM:
+            return False
+        offset = (2, 1, 3, 4).index(cylinder)
+        self.slot2 = (dead - offset) % 4
+        self.margin = means[order[1]] - means[dead]
+        self.by_windows = False
+        self.by_cut = True
+        return True
 
     def __len__(self):
         return len(self.R)
@@ -338,6 +379,11 @@ def idle_runs(data, min_s=MIN_RUN_S):
             if len(ev) > 100:
                 out.append(Run(ev))
         i = j + 1
+    known = KNOWN_CUTS.get(data.get("file"))
+    if known:
+        (c0, c1), cylinder = known
+        for run in out:
+            run.name_by_cut(c0, c1, cylinder)
     return out
 
 

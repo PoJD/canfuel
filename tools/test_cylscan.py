@@ -180,6 +180,61 @@ class Deviation(unittest.TestCase):
         self.assertEqual(w[1] + w[2] + w[4], 0)
 
 
+class NamedByAKnownCut(unittest.TestCase):
+    """`KNOWN_CUTS`: on an image that moves the fuel factor the strongest
+    slot is not 2 (`79`: 1 the strongest), and the owner's cut of one
+    injector names the run instead."""
+
+    def run_with_cut(self, d, cut_cyl, strokes=6000, cut_from=5000, cut_len=600):
+        steps = Deviation.steps(None, d)
+        order = (2, 1, 3, 4)
+        level, ev = 800.0, []
+        for k in range(strokes):
+            s = steps[k % 4]
+            if cut_from <= k < cut_from + cut_len:
+                # a dead stroke, the three live ones making it up
+                s += -25.0 if order[k % 4] == cut_cyl else 25.0 / 3.0
+            level += s
+            if k % 4 == 3:
+                level = 800.0
+            ev.append((k * 30.0 / 800.0, level, k))
+        return Run(ev), cut_from * 30.0 / 800.0, (cut_from + cut_len) * 30.0 / 800.0
+
+    def test_the_cut_names_a_run_whose_strongest_slot_is_not_two(self):
+        # 1 the strongest, 2 the weakest: the rule would call 1 "2"
+        d = {1: 3.0, 3: -1.0, 4: 1.0, 2: -3.0}
+        run, t0, t1 = self.run_with_cut(d, 4)
+        self.assertTrue(run.name_by_cut(t0 + 2.0, t1 - 2.0, 4))
+        self.assertTrue(run.by_cut and run.named)
+        self.assertEqual(cylscan.cut_cylinder(run), 4)
+        got = deviation(run, 1, int(4900))
+        self.assertEqual(max(got, key=got.get), 1)
+        self.assertEqual(min(got, key=got.get), 2)
+        self.assertAlmostEqual(got[1], 100.0 * 3.0 / STROKE_RPM, delta=0.5)
+
+    def test_an_interval_outside_the_run_names_nothing(self):
+        d = {1: 3.0, 3: -1.0, 4: 1.0, 2: -3.0}
+        run, t0, t1 = self.run_with_cut(d, 4)
+        slot2 = run.slot2
+        self.assertFalse(run.name_by_cut(t1 + 1000.0, t1 + 1010.0, 4))
+        self.assertEqual(run.slot2, slot2)
+        self.assertFalse(run.by_cut)
+
+    def test_no_dead_slot_names_nothing(self):
+        d = {1: 3.0, 3: -1.0, 4: 1.0, 2: -3.0}
+        run, t0, t1 = self.run_with_cut(d, 4)
+        self.assertFalse(run.name_by_cut(10.0, 40.0, 4))
+
+    def test_79s_cut_of_four_names_its_warm_stop(self):
+        data = cylscan.read(os.path.join(FIXTURES, "79_fuel134_z1.txt"))
+        run = max(cylscan.idle_runs(data), key=lambda r: r.T[-1] - r.T[0])
+        self.assertTrue(run.by_cut)
+        self.assertEqual(cylscan.cut_cylinder(run), 4)
+        got = deviation(run)
+        # 1 the strongest, as the factor on 1, 3 and 4 against 2 predicts
+        self.assertEqual(max(got, key=got.get), 1)
+
+
 class Corpus(unittest.TestCase):
 
     @classmethod

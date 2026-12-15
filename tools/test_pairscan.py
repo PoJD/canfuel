@@ -56,6 +56,32 @@ class Fuel3(unittest.TestCase):
             pairscan.rates(data)
 
 
+class Fuel134(unittest.TestCase):
+    """`79`: the warm stop ends in the owner's cut of injector 4, which
+    names it (`cylscan.KNOWN_CUTS`); pair 1/4 calm, pair 2/3 not."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = cylscan.read(_path("79_fuel134_z1.txt"))
+
+    def test_the_stop_is_refused_whole_and_read_up_to_the_cut(self):
+        with self.assertRaises(pairscan.Unreadable):
+            pairscan.rates(self.data)
+        r = pairscan.rates(self.data, before_cut=True)
+        self.assertAlmostEqual(r["1/4"], 1.45, delta=0.01)
+        self.assertAlmostEqual(r["2/3"], 5.50, delta=0.01)
+
+    def test_the_wheels_pairs_agree_with_the_cuts_names(self):
+        run = pairscan.longest_stop(self.data)
+        self.assertTrue(run.by_cut)
+        x, y, lo, hi = pairscan.interval(run, 0.0, 1710.0)
+        a, b, e, _ = pairscan.coast_events(self.data, x, y)
+        signs = pairscan.phase_signs(run, e, b, x, y, lo, hi,
+                                     *pairscan.SETTINGS[0])[0]
+        for q in range(4):
+            self.assertEqual(signs[q], run.cyl(q) in (1, 4))
+
+
 class Calibration(unittest.TestCase):
     """The owner's injector cuts in `31` sit on the 1/4 half."""
 

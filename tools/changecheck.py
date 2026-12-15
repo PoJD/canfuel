@@ -244,6 +244,11 @@ LOGS = {
     # fuel13.bin; 014 033 003 throughout, the warm stop on its second part;
     # 032 055 read at the end after the capture had stopped
     "78": ("fuel34-",),
+    # fuel134.bin (the factor on 1, 3 and 4, 138 at 800-1,000 rpm) over
+    # fuel34.bin; 014 033 003 throughout in one part; at the end of the
+    # warm stop injector 4 cut for about 40 s (the cut's samples are not
+    # read); 032 055 at the end with the engine still idling, after the cut
+    "79": ("fuel134-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
@@ -510,10 +515,11 @@ def idle_part(scap):
 def pair_part(data):
     """Pair 1/4's and 2/3's weak strokes per 1000 over the longest stop, by
     the crank wheel on the overrun before it (`pairscan.rates`): no names
-    needed. Empty where the pairs cannot be read (no clean overrun before
-    the stop, a gap)."""
+    needed; a stop that ends in an injector cut is read up to it. Empty
+    where the pairs cannot be read (no clean overrun before the stop, a
+    gap)."""
     try:
-        r = pairscan.rates(data)
+        r = pairscan.rates(data, before_cut=True)
     except pairscan.Unreadable:
         return {}
     return {"weak14": r.get("1/4"), "weak23": r.get("2/3"),

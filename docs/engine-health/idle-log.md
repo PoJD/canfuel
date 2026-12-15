@@ -3544,8 +3544,8 @@ pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
 
 - **Repairs:** **`fuel34.bin` written over `fuel13.bin`** (04:46–05:0x,
   checksum matched): mask `06`, 3 and 4 at 138, the sum as before.
-  The owner's clearing and **098**. The adaptations reset. **In the
-  ECU since.**
+  The owner's clearing and **098**. The adaptations reset. In the ECU
+  until `fuel134` (15/12 midday).
 - **Tests:** **`78`, the captured drive by the protocol** (05:08–05:49;
   VCDS 014 033 003 throughout): oil 90 °C at about 05:17, pulls,
   **a 26-minute warm stop**, nothing touched; 032 055 at 05:53, after
@@ -3559,8 +3559,8 @@ pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
     032 **−3.9 / +4.7**.
   - *felt* (*owner*): "calm again, certainly no big shakes"; the pulls
     better than on `77` — not borne out by the bus.
-  - *not known:* which of 1 and 4 is the weak one; `fuel134` is
-    to tell (`plan.md`; chosen 15/12).
+  - *not known:* which of 1 and 4 is the weak one — `fuel134`
+    answered (15/12 midday): both need their share.
 
 Over the three: 3 swells on none with extra fuel; the cylinder of 1/4 left
 without the factory's share goes weak. Read in `open.md` S1, *The fuel
@@ -3579,3 +3579,42 @@ factor series, read by pair*, S3, and `plan.md`, *`fuel34`*.
 
 The oil's fall is as before (`vehicle-history.md`, 27/10 and 29/11); the
 coolant's is new.
+
+## 15 December 2026 midday — `fuel134`, the factor on cylinders 1, 3 and 4 (`fuel134.bin`)
+
+- **Repairs:** **`fuel134.bin` written over `fuel34.bin`** (about
+  11:0x, `--slow`, checksum matched, no read-back): mask `07`, 1, 3
+  and 4 at 138, the sum 542. The owner cleared the no-communication
+  codes and ran **098**. The adaptations reset. **In the ECU since.**
+- **Tests:** **`79`, the captured drive by the protocol** (11:17–12:33;
+  VCDS 014 033 003 throughout, one part): a cold idle of 4½ minutes
+  (oil 30 °C), much queue, oil 90 °C at about 11:37, six full-throttle
+  pulls by the bus' count, **a 29-minute warm stop**,
+  nothing touched; **injector 4's connector off for about 40 s at its
+  end** (12:29:49–12:30:30 by the bus); the fault memory empty before,
+  P1240 (N34 open), P0300 and P0304 after, from the cut, **not
+  cleared**; 032 055 at 12:33, the engine idling.
+- **Changes after:**
+  - *measured:* **named by the cut of 4, the wheel agreeing**: 1 +9.1,
+    4 +2.6, 3 −3.9, **2 −7.8 %**; pair 1/4 **1.45**, 2/3 **5.5**; 3
+    sinking three times to −12…−15 %, no swell; 2 the weak one for the
+    last ten minutes; **the grade 43, minutes 2–10 41, the calmest of
+    36 long stops**; the cold idle 72 over 4½ minutes (its first minute
+    106, as others); the scatter at a light pedal the lowest of 29
+    drives; 014 1.9 a minute, 3 32 and 2 21 of 58 rises; the common
+    part 3.71, the highest of 50 (watched). 032 **−7.0 / +7.0**; 055
+    −1.13 to −1.17 g/s learnt. `fuel134`'s prediction: pair 1/4 met,
+    **pair 2/3 against** — the second drive not run (`plan.md`,
+    *`fuel134`*, *Read*).
+  - *felt* (*owner*): the cold idle "never this calm since the
+    secondary-air pump was switched off", "maybe the best yet"; calm in
+    the seat the whole drive and at short stops; 3's sinks "felt only
+    faintly, certainly less than on the other maps"; the drive itself
+    calmer at a light pedal — borne out at 1,600–2,100 rpm (the
+    scatter the lowest on record), not shown at 1,150–1,600.
+  - *not known:* whether 2's weakness at −5.5 % or 3's sinks at +1.8 %
+    would settle on a second drive; whether the ECU drops the cut's
+    codes by itself.
+
+Read in `open.md` S1, *The fuel factor series, read by pair*, *`fuel134`
+read*, S3, and `plan.md`, *`fuel134`*, *Read*.
