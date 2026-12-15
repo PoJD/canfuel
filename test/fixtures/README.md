@@ -4,6 +4,13 @@ Real recordings from the Beetle's powertrain CAN bus. **Do not edit.** The
 tests in `tools/` reference exact numbers from them, so any change shows up
 immediately.
 
+`summary.json` is not a recording: it is `tools/fixturesummary.py`'s facts
+about each one (identifiers, DLCs, the speed gate's states, the fuel
+counter, the overrun cuts …), stored under the file's SHA-256 so that the
+corpus-wide tests need not parse every fixture on every run. A new fixture
+is added to it with `python tools/fixturesummary.py --write`; CI reads every
+fixture again and refuses a summary that no longer matches.
+
 ## ⚠ Read this before using any timestamp
 
 **Only the `_z1` logs have trustworthy time.** They were recorded

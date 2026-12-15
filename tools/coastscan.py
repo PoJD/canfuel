@@ -105,8 +105,13 @@ def samples(path):
     which is a better answer than a cold yes or no, and costs nothing but
     printing a column. None until 0x288 has been seen.
     """
-    frames = canlog.parse_file(
-        path, fix_doubled=os.path.basename(path).startswith("02"))
+    return samples_from_frames(canlog.parse_file(
+        path, fix_doubled=os.path.basename(path).startswith("02")))
+
+
+def samples_from_frames(frames):
+    """samples() on frames already parsed -- for fixturesummary.py, which
+    reads each fixture once for every fact it keeps."""
     t0 = None
     rpm = throttle = speed_mmh = 0
     coolant_c = None

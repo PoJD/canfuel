@@ -17,7 +17,7 @@ re-running this against a new capture a test change.
 from __future__ import annotations
 
 import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
-import glob
+import fixturesummary
 import os
 import unittest
 
@@ -125,17 +125,17 @@ class Ratio(unittest.TestCase):
 
 
 class AgainstTheFixtures(unittest.TestCase):
+    """The corpus's cuts, as fixturesummary.py counts them with windows()
+    and cut() in each fixture -- read afresh wherever a fixture or this
+    code changed, not on every run."""
+
     @classmethod
     def setUpClass(cls):
-        cls.cuts = []
-        cls.per_log = {}
-        for p in sorted(glob.glob(os.path.join(FIXTURES, "*.txt"))):
-            for w in windows(samples(p)):
-                c = cut(w)
-                if c is not None:
-                    cls.cuts.append((w, c))
-                    name = os.path.basename(p)
-                    cls.per_log[name] = cls.per_log.get(name, 0) + 1
+        coast = {n: f["coast"] for n, f in fixturesummary.load().facts.items()}
+        cls.per_log = {n: c["cuts"] for n, c in coast.items() if c["cuts"]}
+        cls.total = sum(cls.per_log.values())
+        cls.delays = [x for c in coast.values() for x in c.get("delay_s", ())]
+        cls.backs = [x for c in coast.values() for x in c.get("back_rpm", ())]
 
     def test_a_log_without_timestamps_is_skipped_rather_than_guessed_at(self):
         self.assertEqual(samples(os.path.join(FIXTURES, "03_drive.txt")), [])
@@ -180,7 +180,7 @@ class AgainstTheFixtures(unittest.TestCase):
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(len(self.cuts), 2214)
+        self.assertEqual(self.total, 2214)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -259,9 +259,8 @@ class AgainstTheFixtures(unittest.TestCase):
         1.30), so the closed-throttle spark those tables carry likely sets
         part of the delay; not looked into further.
         """
-        delays = [c[0][0] - w[0][0] for w, c in self.cuts]
-        self.assertGreater(min(delays), 0.4)
-        self.assertLess(max(delays), 17.0)
+        self.assertGreater(min(self.delays), 0.4)
+        self.assertLess(max(self.delays), 17.0)
 
     def test_fuel_comes_back_well_above_idle(self):
         """1,380-5,310 rpm across the corpus, and never near idle.
@@ -279,9 +278,8 @@ class AgainstTheFixtures(unittest.TestCase):
         5,305 the same way: a 5.2 s lift at 161 km/h whose 3.95 s cut ended
         when the pedal went down again; it moved once more.
         """
-        back = [c[-1][1] for _, c in self.cuts]
-        self.assertGreater(min(back), 1300)
-        self.assertLess(max(back), 5400)
+        self.assertGreater(min(self.backs), 1300)
+        self.assertLess(max(self.backs), 5400)
 
     def test_a_log_where_the_car_never_moves_has_no_coasts_at_all(self):
         cold = samples(os.path.join(FIXTURES, "18_coldstart_z1.txt"))

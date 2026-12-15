@@ -21,6 +21,14 @@ Three rules keep it honest:
 * each call builds a fresh list of frames from a packed copy, so a test
   that reorders or trims its list cannot disturb another's.
 
+It holds at most BUDGET_BYTES of fixtures (by their size on disk), dropping
+the least recently used: unbounded, it kept every file any module had read
+until the process ended, which is how one-process runs of the suite came to
+be killed for memory. The corpus-wide tests no longer parse the corpus
+(fixturesummary.py), so what is left is each module's handful of named
+fixtures, and a module re-reads one only if it alternates between more than
+the budget holds.
+
 It is never imported by a tool. A command-line run parses what it is given
 once, and holding the whole corpus in memory would only cost it.
 """
@@ -30,6 +38,7 @@ from __future__ import annotations
 import array
 import os
 import sys
+from collections import OrderedDict
 
 import canlog
 
@@ -37,7 +46,10 @@ FIXTURES = os.path.normcase(os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "test", "fixtures")))
 
 _original = getattr(canlog.parse_file, "__wrapped__", canlog.parse_file)
-_cache: dict[tuple, tuple] = {}
+_cache: OrderedDict[tuple, tuple] = OrderedDict()   # key -> (size, packed)
+
+#: About 600 MB of fixtures on disk is about as much again packed.
+BUDGET_BYTES = 600 * 1024 * 1024
 
 
 def parse_file(path, *, strict: bool = False, fix_doubled: bool = False):
@@ -45,12 +57,15 @@ def parse_file(path, *, strict: bool = False, fix_doubled: bool = False):
     if os.path.dirname(full) != FIXTURES:
         return _original(path, strict=strict, fix_doubled=fix_doubled)
     key = (full, strict, fix_doubled, os.path.getmtime(full))
-    packed = _cache.get(key)
-    if packed is None:
+    hit = _cache.get(key)
+    if hit is None:
         frames = _original(path, strict=strict, fix_doubled=fix_doubled)
-        _cache[key] = _pack(frames)
+        _cache[key] = (os.path.getsize(full), _pack(frames))
+        while len(_cache) > 1 and sum(v[0] for v in _cache.values()) > BUDGET_BYTES:
+            _cache.popitem(last=False)
         return frames
-    return _unpack(packed)
+    _cache.move_to_end(key)
+    return _unpack(hit[1])
 
 
 # The corpus is held packed, not as Frame objects: tens of millions of them

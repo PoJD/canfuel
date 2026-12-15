@@ -365,11 +365,21 @@ python tools/cycles.py --check                            # needs a build
 ```
 
 - **In a cloud container, never run the Python suite in one process**:
-  `unittest discover` over `tools/` loads every fixture and is killed
-  for memory (exit 137, *the maintainer*, 14/12: it has happened
-  several times). Run it file by file, in the background:
+  `unittest discover` over `tools/` was killed for memory (exit 137,
+  *the maintainer*, 14/12: it has happened several times). Run it file
+  by file, in the background:
   `cd tools && for t in test_*.py; do echo "$t: $(python3 -m unittest
   ${t%.py} 2>&1 | tail -1)"; done`.
+- **The corpus-wide tests read `test/fixtures/summary.json`, not the
+  corpus** (*the maintainer*, 15/12: the suite had outgrown the time and
+  the memory). `tools/fixturesummary.py` keeps each fixture's facts under
+  its size and SHA-256 and a fingerprint of the code that read them; a
+  test reads afresh only a fixture that is new or changed, one file at a
+  time, or all of them when that code changed. **A new capture is
+  registered with `python tools/fixturesummary.py --write`**, and the
+  summary committed with it — `test_fixturesummary.py` fails until it is.
+  CI sets `CANFUEL_FULL_CORPUS=1` and reads every fixture again against
+  the summary; `fixturesummary.py --check` does the same by hand.
 - **Fixtures are real logs; never edit them.** Only the `_z1` logs have
   trustworthy time; `06`/`07` carry host time wrong by about ×2;
   `02_idle_60s` holds its recording twice and is corrected at read time.
@@ -644,8 +654,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
 - **In the cloud**: hand him the commands and read what he uploads. **A
   cloud session that finds a capture pushed and unread does the rest
   unasked**: `FILTERED` in `tools/test_canlog.py`, the row in
-  `test/fixtures/README.md`, the count in `tools/test_coastscan.py`, any
-  test the capture breaks, then the lamp, the cylinders, the cylinder
+  `test/fixtures/README.md`, the count in `tools/test_coastscan.py`,
+  `fixturesummary.py --write`, any test the capture breaks, then the lamp, the cylinders, the cylinder
   figure, **the capture against every capture since 24/9
   (`changecheck.py`)**, the reading and the currency pass (below) — all
   of it **in the cloud, never on the laptop unless he says so**
@@ -670,8 +680,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   until it matches**, delete the `.gz`; then filter the fixture to
   `grep -E '^t(1A0|280|288|320|420|480|520)'` (0x520, the odometer, kept
   since 10/11), add it to `FILTERED` in
-  `tools/test_canlog.py`, a row in `test/fixtures/README.md` and its count in
-  `tools/test_coastscan.py`. VCDS logs go to
+  `tools/test_canlog.py`, a row in `test/fixtures/README.md`, its count in
+  `tools/test_coastscan.py` and its entry in `test/fixtures/summary.json`
+  (`tools/fixturesummary.py --write`). VCDS logs go to
   `test/fixtures/vcds/vcds-<step>-<groups>.csv`. A capture stopped early leaves
   the adapter open: send `C\r`. **Never commit an unfiltered capture** (size:
   git keeps it for good); fetch one on demand into a temp dir (the scratchpad

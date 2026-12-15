@@ -16,8 +16,13 @@ jobs:
         with:
           python-version: '3.11'
 
+      # CANFUEL_FULL_CORPUS=1: every fixture is read again and must give the
+      # facts test/fixtures/summary.json stores (tools/fixturesummary.py).
+      # Locally the corpus-wide tests read only new or changed fixtures.
       - name: tests for canlog.py and replay.py
         working-directory: tools
+        env:
+          CANFUEL_FULL_CORPUS: '1'
         run: python -m unittest discover -p 'test_*.py' -v
 
       - name: tests for the engine ECU's image tools (ecu/)

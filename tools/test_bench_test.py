@@ -19,6 +19,7 @@ assertion downstream is meaningless and nothing else here would notice.
 """
 
 import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
+import fixturesummary
 import unittest
 from pathlib import Path
 
@@ -234,10 +235,19 @@ class TestReplaySelection(unittest.TestCase):
         self.assertGreater(len(many), len(few))
 
     def test_offsets_start_at_zero_and_never_go_back(self):
-        for path in sorted(FIXTURES.glob("*.txt")):
-            _frames, offsets, _timed = bt.replay_frames(path, every_id=True)
-            self.assertEqual(offsets[0], 0, f"{path.name}")
-            self.assertEqual(offsets, sorted(offsets), f"{path.name}")
+        """replay_frames() on one fixture, and every fixture by its facts.
+
+        The offsets are each frame's timestamp less the first's, or a
+        fixed step where a log carries none; so they start at zero by
+        construction and never go back exactly where the timestamps do not
+        (fixturesummary.py's ts_sorted; no fixture but 02 is doubled, so
+        fix_doubled changes nothing elsewhere).
+        """
+        _frames, offsets, _timed = bt.replay_frames(LOG, every_id=True)
+        self.assertEqual(offsets[0], 0)
+        self.assertEqual(offsets, sorted(offsets))
+        for name, facts in fixturesummary.load().facts.items():
+            self.assertTrue(facts["ts_sorted"], name)
 
     def test_the_flooded_identifier_is_one_we_do_not_accept(self):
         self.assertNotIn(bt.UNACCEPTED_ID, bt.ACCEPTED_IDS)

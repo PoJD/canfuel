@@ -18,6 +18,7 @@ at the test and in docs/firmware/can-decoding.md.
 from __future__ import annotations
 
 import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
+import fixturesummary
 import statistics
 import unittest
 from pathlib import Path
@@ -161,11 +162,47 @@ class TestFixturesExist(unittest.TestCase):
 
 
 class TestFixtureContent(unittest.TestCase):
-    """Anchors against the real logs. Every value measured from these files."""
+    """Anchors against the real logs. Every value measured from these files.
+
+    A test about every fixture reads fixturesummary.py's facts, not the
+    frames: parsing the whole corpus on every run had grown to most of an
+    hour and past the memory of a cloud container. The facts are the same
+    ones, read from each file by fixturesummary.summarise() and checked
+    afresh wherever a file or that code changed. A test about one named
+    fixture parses it, as before.
+    """
 
     @classmethod
     def setUpClass(cls):
-        cls.frames = {p.name: parse_file(p) for p in FIXTURES.glob("*.txt")}
+        cls.facts = fixturesummary.load().facts
+
+    def frames(self, name):
+        return parse_file(FIXTURES / name)
+
+    def ids(self, name, without_switch_off=False):
+        seen = {int(k, 16) for k in self.facts[name]["ids"]}
+        if without_switch_off and name == self.SWITCH_OFF_LOG:
+            seen -= self.SWITCH_OFF_IDS
+        return seen
+
+    def count(self, name, can_id):
+        return self.facts[name]["ids"].get(f"{can_id:X}", [0])[0]
+
+    def rare(self, can_id):
+        """(log, Frame) for every frame of a rare identifier in the corpus.
+
+        fixturesummary keeps every frame of an identifier that appears at
+        most RARE_MAX times in its file; the assertion makes sure none of the
+        identifiers asked about has outgrown that anywhere.
+        """
+        out = []
+        for name, facts in self.facts.items():
+            n = self.count(name, can_id)
+            self.assertLessEqual(n, fixturesummary.RARE_MAX,
+                                 f"{name}: 0x{can_id:X} is no longer rare")
+            out += [(name, Frame(t, i, bytes.fromhex(d)))
+                    for t, i, d in facts["rare"] if i == can_id]
+        return out
 
     # -- IDs on the bus -----------------------------------------------------
 
@@ -229,11 +266,6 @@ class TestFixtureContent(unittest.TestCase):
     SWITCH_OFF_LOG = "20_postfix_final_z1.txt"
     SWITCH_OFF_IDS = {0x000, 0x058, 0x078, 0x143B7BA}
 
-    def _without_switch_off(self, name, frames):
-        if name != self.SWITCH_OFF_LOG:
-            return frames
-        return [f for f in frames if f.can_id not in self.SWITCH_OFF_IDS]
-
     def test_regular_id_set(self):
         """Exactly 14 IDs are broadcast periodically -- see docs/firmware/can-decoding.md.
 
@@ -242,8 +274,8 @@ class TestFixtureContent(unittest.TestCase):
         only what the filter let through (the six, and 0x520 from 10/11), and the switch-off burst in 20 is
         excluded for the reason given beside SWITCH_OFF_IDS.
         """
-        for name, frames in self.frames.items():
-            seen = {f.can_id for f in self._without_switch_off(name, frames)}
+        for name in self.facts:
+            seen = self.ids(name, without_switch_off=True)
             if name in self.FILTERED:
                 self.assertIn(seen, (self.ACCEPTED_IDS,
                                      self.ACCEPTED_IDS | self.KEPT_FROM_10_11), name)
@@ -260,16 +292,13 @@ class TestFixtureContent(unittest.TestCase):
         if any of these identifiers ever turns up anywhere else, or away from
         the end of the log, or with another payload, this fails.
         """
-        for name, frames in self.frames.items():
-            odd = [f for f in frames if f.can_id in self.SWITCH_OFF_IDS]
-            if name != self.SWITCH_OFF_LOG:
-                self.assertEqual(odd, [], name)
-                continue
-            last = frames[-1].ts_ms
-            self.assertEqual({f.can_id for f in odd}, self.SWITCH_OFF_IDS)
-            for f in odd:
-                self.assertLessEqual(last - f.ts_ms, 10)
-                self.assertEqual(f.data, bytes.fromhex("0050c090"))
+        odd = [(n, f) for i in self.SWITCH_OFF_IDS for n, f in self.rare(i)]
+        self.assertEqual({n for n, _ in odd}, {self.SWITCH_OFF_LOG})
+        last = self.facts[self.SWITCH_OFF_LOG]["last_ts"]
+        self.assertEqual({f.can_id for _, f in odd}, self.SWITCH_OFF_IDS)
+        for _, f in odd:
+            self.assertLessEqual(last - f.ts_ms, 10)
+            self.assertEqual(f.data, bytes.fromhex("0050c090"))
 
     def test_0x200_is_a_one_off_too(self):
         """0x200 is VCDS opening a session, and appears only where one was.
@@ -282,8 +311,7 @@ class TestFixtureContent(unittest.TestCase):
         is the reconnection and not the attachment. docs/firmware/can-decoding.md has
         the test and the reasoning.
         """
-        hits = [(n, f) for n, fr in self.frames.items() for f in fr
-                if f.can_id == 0x200]
+        hits = self.rare(0x200)
         by_log = {}
         for n, f in hits:
             by_log.setdefault(n, []).append(f)
@@ -305,18 +333,18 @@ class TestFixtureContent(unittest.TestCase):
         recording -- which is exactly the kind of statement a new fixture can
         quietly falsify.
         """
-        odd = [(n, f) for n, fr in self.frames.items() for f in fr
-               if f.can_id == 0x5D0 and f.data[0] != 0x00]
+        odd = [(n, t, b0) for n, facts in self.facts.items()
+               for t, b0 in facts["b0_5d0"]]
         self.assertEqual(len(odd), 2)
-        self.assertEqual({n for n, _ in odd}, {"18_coldstart_z1.txt"})
-        self.assertEqual({f.data[0] for _, f in odd}, {0x02})
+        self.assertEqual({n for n, _, _ in odd}, {"18_coldstart_z1.txt"})
+        self.assertEqual({b0 for _, _, b0 in odd}, {0x02})
 
-        cold = self.frames["18_coldstart_z1.txt"]
+        cold = self.frames("18_coldstart_z1.txt")
         marks = [f.ts_ms for f in cold if f.can_id == 0x200]
-        for _, frame in odd:
+        for _, ts, _ in odd:
             self.assertTrue(
-                any(0 < frame.ts_ms - m <= 90 for m in marks),
-                f"0x5D0 b0=02 at {frame.ts_ms} ms has no 0x200 before it")
+                any(0 < ts - m <= 90 for m in marks),
+                f"0x5D0 b0=02 at {ts} ms has no 0x200 before it")
 
     def test_0x767_is_a_one_off(self):
         """0x767 appears exactly once, in 06, on the first timestamp, DLC 2.
@@ -325,7 +353,7 @@ class TestFixtureContent(unittest.TestCase):
         captured as the USBtin connected. Firmware should ignore it, but the
         0x7xx range can no longer be called completely quiet because of it.
         """
-        hits = [(n, f) for n, fr in self.frames.items() for f in fr if f.can_id == 0x767]
+        hits = self.rare(0x767)
         self.assertEqual(len(hits), 1)
         name, frame = hits[0]
         self.assertEqual(name, "06_trip_reset.txt")
@@ -342,8 +370,8 @@ class TestFixtureContent(unittest.TestCase):
         not fail, it corrupts. Only the whole-bus logs can say so; the
         filtered ones pass trivially.
         """
-        for name, frames in self.frames.items():
-            collisions = {f.can_id for f in frames if 0x600 <= f.can_id <= 0x607}
+        for name in self.facts:
+            collisions = {i for i in self.ids(name) if 0x600 <= i <= 0x607}
             self.assertEqual(collisions, set(), f"{name}: IDs already taken")
 
     def test_dlc_is_stable_per_id(self):
@@ -352,10 +380,11 @@ class TestFixtureContent(unittest.TestCase):
         The filtered logs carry neither 0x050 nor 0x5D0, so only 0x480 is
         pinned there; the switch-off burst in 20 is excluded as above.
         """
-        for name, frames in self.frames.items():
-            per_id: dict[int, set[int]] = {}
-            for f in self._without_switch_off(name, frames):
-                per_id.setdefault(f.can_id, set()).add(f.dlc)
+        for name, facts in self.facts.items():
+            per_id = {int(k, 16): set(v[1]) for k, v in facts["ids"].items()}
+            if name == self.SWITCH_OFF_LOG:
+                for can_id in self.SWITCH_OFF_IDS:
+                    per_id.pop(can_id)
             for can_id, dlcs in per_id.items():
                 self.assertEqual(len(dlcs), 1, f"{name}: 0x{can_id:03X} has DLC {dlcs}")
             self.assertEqual(per_id[0x480], {8})
@@ -369,16 +398,16 @@ class TestFixtureContent(unittest.TestCase):
     def test_slcan_fixtures_have_no_timestamps(self):
         for name in ("01_ign_only.txt", "02_idle_60s.txt", "03_drive.txt",
                      "05_rev3000.txt", "idle.txt"):
-            self.assertTrue(all(f.ts_ms is None for f in self.frames[name]), name)
+            self.assertEqual(self.facts[name]["stamped"], 0, name)
 
     def test_viewer_fixtures_have_monotonic_timestamps(self):
         for name in ("06_trip_reset.txt", "07_accel.txt"):
-            ts = [f.ts_ms for f in self.frames[name]]
-            self.assertTrue(all(t is not None for t in ts), name)
-            self.assertEqual(ts, sorted(ts), f"{name}: timestamps are not monotonic")
+            facts = self.facts[name]
+            self.assertEqual(facts["stamped"], facts["frames"], name)
+            self.assertTrue(facts["ts_sorted"], f"{name}: timestamps are not monotonic")
 
     def test_frame_counts(self):
-        counts = {name: len(fr) for name, fr in self.frames.items()}
+        counts = {name: facts["frames"] for name, facts in self.facts.items()}
         self.assertEqual(counts["01_ign_only.txt"], 3402)
         self.assertEqual(counts["02_idle_60s.txt"], 89882)
         self.assertEqual(counts["03_drive.txt"], 18018)
@@ -390,10 +419,10 @@ class TestFixtureContent(unittest.TestCase):
     # -- decoded signals ----------------------------------------------------
 
     def rpm(self, name):
-        return [u16le(f.data, 2) * 0.25 for f in self.frames[name] if f.can_id == 0x280]
+        return [u16le(f.data, 2) * 0.25 for f in self.frames(name) if f.can_id == 0x280]
 
     def counter(self, name):
-        return [u16le(f.data, 2) & 0x7FFF for f in self.frames[name] if f.can_id == 0x480]
+        return [u16le(f.data, 2) & 0x7FFF for f in self.frames(name) if f.can_id == 0x480]
 
     def test_ign_only_engine_is_off(self):
         """01_ign_only: the engine is not running, so rpm and counter are hard zeros."""
@@ -411,7 +440,7 @@ class TestFixtureContent(unittest.TestCase):
     def test_clt_warmup_curve(self):
         """Coolant temperature rises across the session: idle 68 -> 05 90 -> 03 99 -> 01 100.5."""
         def clt(name):
-            vals = [f.data[1] * 0.75 - 48 for f in self.frames[name] if f.can_id == 0x288]
+            vals = [f.data[1] * 0.75 - 48 for f in self.frames(name) if f.can_id == 0x288]
             return statistics.median(vals)
         self.assertAlmostEqual(clt("idle.txt"), 68.25, places=2)
         self.assertAlmostEqual(clt("05_rev3000.txt"), 90.00, places=2)
@@ -438,52 +467,24 @@ class TestFixtureContent(unittest.TestCase):
         trap 2) and the flag starts again. 26_sessionA_warm_z1 is the one log
         that holds that, its last 35 s, so each run is checked on its own.
         """
-        for name, frames in self.frames.items():
+        for name, facts in self.facts.items():
             if name == "02_idle_60s.txt":
                 continue
-            for run in self.engine_runs(frames):
-                b15 = [(w >> 15) & 1 for w in run]
-                if 1 in b15:
-                    first = b15.index(1)
-                    self.assertTrue(all(b == 1 for b in b15[first:]), f"{name}: bit 15 is not sticky")
+            self.assertTrue(facts["counter_bit15_sticky"], f"{name}: bit 15 is not sticky")
 
     def test_counter_masked_to_15_bits(self):
-        for name, frames in self.frames.items():
-            masked = [u16le(f.data, 2) & 0x7FFF for f in frames if f.can_id == 0x480]
-            self.assertTrue(all(0 <= v < 32768 for v in masked), name)
+        for name, facts in self.facts.items():
+            self.assertLess(facts["counter_masked_max"] or 0, 32768, name)
 
     def test_counter_only_moves_forward(self):
         """The delta is (new - old) mod 32768 and must never come out negative."""
-        for name, frames in self.frames.items():
-            for run in self.engine_runs(frames):
-                vals = [w & 0x7FFF for w in run]
-                deltas = [(b - a) % 32768 for a, b in zip(vals, vals[1:])]
-                # A jump past half the range would mean we missed a wrap, or a
-                # reset that is not the engine stopping.
-                big = [d for d in deltas if d > 16384]
-                self.assertEqual(big, [], f"{name}: suspicious deltas {big[:5]}")
-
-    @staticmethod
-    def engine_runs(frames):
-        """0x480's raw word, split where it drops to exactly zero.
-
-        That is the reset of trap 2 -- the engine stopping, with or without
-        the ignition -- and the one place a backward step is the car rather
-        than a missed wrap. Only a drop to zero splits; any other backward
-        jump stays inside a run and fails the tests that use this.
-        """
-        runs, cur = [], []
-        for f in frames:
-            if f.can_id != 0x480:
-                continue
-            w = u16le(f.data, 2)
-            if w == 0 and cur and cur[-1] != 0:
-                runs.append(cur)
-                cur = []
-            cur.append(w)
-        if cur:
-            runs.append(cur)
-        return runs
+        # A jump past half the range would mean we missed a wrap, or a reset
+        # that is not the engine stopping. Each engine run -- 0x480's raw word
+        # split where it drops to exactly zero, the reset of trap 2 -- is
+        # checked on its own (fixturesummary.engine_runs).
+        for name, facts in self.facts.items():
+            big = facts["counter_big_deltas"]
+            self.assertEqual(big, [], f"{name}: suspicious deltas {big[:5]}")
 
     def test_accel_counter_span(self):
         """07_accel is timestamped, so it is the only fixture from which an
@@ -498,7 +499,7 @@ class TestFixtureContent(unittest.TestCase):
         self.assertEqual(vals[0], 12870)
         self.assertEqual(vals[-1], 22622)
 
-        stamped = [f.ts_ms for f in self.frames["07_accel.txt"] if f.can_id == 0x480]
+        stamped = [f.ts_ms for f in self.frames("07_accel.txt") if f.can_id == 0x480]
         span_s = (stamped[-1] - stamped[0]) / 1000.0
         self.assertAlmostEqual(span_s, 15.915, places=3)
 
@@ -523,7 +524,7 @@ class TestFixtureContent(unittest.TestCase):
         That would directly corrupt FuelAvg and Range. The correct rule is
         (b1 & 0x40) && !(b1 & 0x03).
         """
-        frames = [f for f in self.frames["07_accel.txt"] if f.can_id == 0x1A0]
+        frames = [f for f in self.frames("07_accel.txt") if f.can_id == 0x1A0]
         gates = {f.data[1] for f in frames}
         self.assertEqual(gates, {0x40, 0x48, 0x50})
 
@@ -592,8 +593,8 @@ class TestFixtureContent(unittest.TestCase):
                     "56_8e_rear_probe_drive_z1.txt",
                     "60_8ae_drive_z1.txt", "66_step2_z1.txt",
                     "67_stagez4_z1.txt")
-        for name, frames in self.frames.items():
-            gates = {f.data[1] for f in frames if f.can_id == 0x1A0}
+        for name, facts in self.facts.items():
+            gates = set(facts["b1_1a0"])
             if name in boundary:
                 self.assertEqual(gates & {0x42, 0x43}, {0x42, 0x43}, name)
             else:
@@ -614,26 +615,25 @@ class TestFixtureContent(unittest.TestCase):
         the brake unit is a standstill's (docs/firmware/can-decoding.md,
         trap 1). Pinned here: should 0xC0 ever carry a speed, it is caught.
         """
-        for name, frames in self.frames.items():
-            for f in (f for f in frames if f.can_id == 0x1A0):
-                valid = (f.data[1] & 0x40) != 0 and (f.data[1] & 0x03) == 0
-                self.assertEqual(valid, f.data[1] in (0x40, 0x48, 0x50, 0xC0),
-                                 f"{name}: unhandled 0x1A0 state {f.data[1]:#04x}")
-                if f.data[1] == 0xC0:
-                    self.assertLessEqual((f.data[2] | f.data[3] << 8) >> 1, 0,
-                                         f"{name}: 0xC0 with a speed")
+        for name, facts in self.facts.items():
+            for b1 in facts["b1_1a0"]:
+                valid = (b1 & 0x40) != 0 and (b1 & 0x03) == 0
+                self.assertEqual(valid, b1 in (0x40, 0x48, 0x50, 0xC0),
+                                 f"{name}: unhandled 0x1A0 state {b1:#04x}")
+            if facts["c0_speed_max"] is not None:
+                self.assertLessEqual(facts["c0_speed_max"], 0,
+                                     f"{name}: 0xC0 with a speed")
 
     def test_valid_speed_is_in_range(self):
-        for name, frames in self.frames.items():
-            valid = [u16le(f.data, 2) * 0.005 for f in frames
-                     if f.can_id == 0x1A0 and (f.data[1] & 0x40) and not (f.data[1] & 0x03)]
-            self.assertTrue(valid, name)
-            self.assertLess(max(valid), 200.0, name)
+        for name, facts in self.facts.items():
+            top = facts["valid_speed_max_raw"]
+            self.assertIsNotNone(top, name)
+            self.assertLess(top * 0.005, 200.0, name)
 
     def test_tank_reserve_bit(self):
         """The tank reads 0 l with the reserve lamp on -- byte 2 of 0x320 is exactly 0x80."""
         for name in ("01_ign_only.txt", "03_drive.txt", "05_rev3000.txt"):
-            vals = {f.data[2] for f in self.frames[name] if f.can_id == 0x320}
+            vals = {f.data[2] for f in self.frames(name) if f.can_id == 0x320}
             self.assertEqual(vals, {0x80}, name)
 
     def test_no_lambda_on_0x488(self):
@@ -645,11 +645,10 @@ class TestFixtureContent(unittest.TestCase):
         is the filter and not the car, so they are skipped rather than read as
         a 0x488 that went away.
         """
-        for name, frames in self.frames.items():
+        for name, facts in self.facts.items():
             if name in self.FILTERED:
                 continue
-            payloads = {f.data for f in frames if f.can_id == 0x488}
-            self.assertEqual(payloads, {bytes.fromhex("ffffff8dffffffff")}, name)
+            self.assertEqual(facts["p488"], ["ffffff8dffffffff"], name)
 
 
 class TestDoubledFixture(unittest.TestCase):
@@ -671,11 +670,9 @@ class TestDoubledFixture(unittest.TestCase):
         self.assertEqual(lines[:half], lines[half:])
 
     def test_no_other_fixture_is_doubled(self):
-        for path in FIXTURES.glob("*.txt"):
-            if path.name == "02_idle_60s.txt":
-                continue
-            lines = self.lines(path.name)
-            self.assertEqual(undouble(lines), lines, f"{path.name} is doubled as well")
+        """undouble() over every fixture's lines, by fixturesummary.summarise()."""
+        for name, facts in fixturesummary.load().facts.items():
+            self.assertEqual(facts["doubled"], name == "02_idle_60s.txt", name)
 
     def test_undouble_is_idempotent(self):
         once = undouble(self.lines("02_idle_60s.txt"))
