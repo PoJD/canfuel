@@ -108,7 +108,10 @@ mplab/            Makefile (the authoritative device build, what CI runs),
                   canfuel.X (IDE), README.md (toolchain traps, JP2)
 tools/            Python, standard library unless noted below
 ecu/              the car's engine ECU (M5.9.2), not this firmware:
-                  Stage Z's image tools; no image ever committed
+                  Stage Z's image tools; no image ever committed.
+                  **`flash_m59.py` is run without `--exe`, and its default
+                  ecuflash is never changed** (*the maintainer*, 15/12:
+                  the release locks this ECU out; `ecu/README.md`)
 test/fixtures/    recordings from the car; README.md documents every one
 docs/firmware/    everything the converter needs
 docs/engine-health/  the car's own engine

@@ -39,7 +39,6 @@ import codecs
 import datetime
 import hashlib
 import os
-import shutil
 import subprocess
 import sys
 
@@ -47,7 +46,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import m59img  # noqa: E402
 
-DEFAULT_EXE = r"C:\Program Files\NefMotoECUFlasher\ecuflash.exe"
+# The local build of NefMoto's source (README, *The ecuflash that reads*),
+# the only ecuflash that writes this ECU: the release v1.9.9.3 asks for
+# security up-front with a key the M5.9.2 refuses (InvalidKey), and each
+# refused key starts a lockout (the car, 15/12: four writes refused, half an
+# hour waited). No fallback to the release or to PATH.
+DEFAULT_EXE = r"C:\Cars\VW\ecuflash-master\ecuflash.exe"
 
 # ecuflash's own words (ecuflash/Program.cs, FirstWakeFlash.cs, read 11/12)
 READ_OK = "Calibration read succeeded"
@@ -70,11 +74,11 @@ SLOW_HELP = "ecuflash --slow: slow init for the connect and the write's wake"
 
 
 def find_exe(given):
-    for p in (given, shutil.which("ecuflash"), DEFAULT_EXE):
-        if p and os.path.exists(p):
-            return p
-    sys.exit("ecuflash.exe not found: install NefMoto ECUFlasher (MSI) or "
-             "pass --exe")
+    p = given or DEFAULT_EXE
+    if os.path.exists(p):
+        return p
+    sys.exit(f"ecuflash.exe not found at {p}: build NefMoto's source there "
+             "(README, *The ecuflash that reads*)")
 
 
 def run(exe, args, log):

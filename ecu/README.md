@@ -407,8 +407,13 @@ only with the ignition OFF. Decided here:
   which this ECU does not answer. NefMoto's source after it (`git clone`
   of `NefMoto/NefMotoOpenSource`, `dotnet publish ecuflash/ecuflash.csproj
   -c Release -r win-x64 --self-contained false -o DIR`, the .NET 10
-  SDK) continues the held greeting instead, and is what `flash_m59.py
-  --exe DIR\ecuflash.exe` runs. Its connect still wakes twice — once for
+  SDK) continues the held greeting instead, and is what `flash_m59.py`
+  runs: its only default, `C:\Cars\VW\ecuflash-master\ecuflash.exe`,
+  with no fallback (the car, 15/12: the release, run by mistake, asked
+  for security up-front with a key the M5.9.2 refuses — InvalidKey — and
+  each refused key started a lockout, `7F 27 37`, that switching off did
+  not clear; half an hour waited). It also writes: it asks for the key
+  only when the erase answers 0x33, by `FirstWakeFlash.Key`. Its connect still wakes twice — once for
   the ident, once to hold the session — and the ECU leaves the second
   wake unanswered more often than not, either cable; **decision**: the
   local copy raises `KWP2000SettingsDefaults.NumConnectionAttempts` from
