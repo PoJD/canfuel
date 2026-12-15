@@ -372,6 +372,11 @@ original's cold starts at the same coolant).
 
 ## `fuel34` — why, and how it is read
 
+**Provisional** (*the owner*, 15/12 night): read off the live capture
+before the warm stop ended, for the decision only; **redone on the
+whole of `77`** (its fixture, `changecheck.py check`, `pairscan.py`, 014
+by cylinder) and this section corrected to it.
+
 **Why** (`77`, fuel13, read on the laptop at its warm stop, 15/12
 night): `fuel13` gave the real 1 (bit 0) its share of 3's fuel and the
 weak cylinder of pair 1/4 stayed weak — `pairscan.py` 9.6 weak strokes
