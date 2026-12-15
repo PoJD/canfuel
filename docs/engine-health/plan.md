@@ -426,6 +426,37 @@ strokes 2–5 per 1000 (9.6), 2/3's as on `77` (about 3.5); 4's level
 way after all and 1 the weak one — then `fuel13` would have helped it,
 and it did not).
 
+**The small scatter** (the review's, 15/12 night, during the write;
+`scatterscan.py`, the first 24 minutes of the stop, large dips and two
+strokes either side removed, rpm RMS; `76` and `77` on the naming
+above): 1 / 2 / 3 / 4 / all — the series `54`–`66` 3.29 / 2.82 / 3.79 /
+3.23 / 3.31, `76` 3.66 / 3.25 / 2.82 / 4.22 / 3.53, `77` 2.90 / 3.26 /
+3.40 / 4.12 / 3.46: the fed cylinder becomes the calmest (3 on
+`fuel3`, 1 on `fuel13`), so the fuel moves the small scatter too, not
+the large dips alone; on the series 3's scatter rises in its swell in
+11 of 12 stops (+0.66 rpm; the others +0.09, −0.03, +0.18). **Its
+prediction for `fuel34`**: 1 3.4–3.9, 2 3.1–3.5, 3 3.1–3.6, 4 3.0–3.6;
+the review's level ranges besides ours: 1 0 to +5 %, 2 −3 to +5, 3 −5
+to +3, 4 −6 to +2, pair 2/3 2–5 per 1000, IdleHealth 45–70.
+
+**What it bears on** (*reasoned*, for the cloud's ranking with the
+owner): the large dips and A's scatter of all cylinders look like
+degrees of one thing — each cylinder's margin of stable combustion at
+the factory idle, spent first by a leaner mixture — which raises H13
+(deposits: at the valve seats and the residual gas they keep, the
+local mixture, the chamber) in both lists, the review ranking H1 + H13
+first for 3 and H13 next to H0 for A. A response to fuel says a
+cylinder is sensitive to its mixture, not why (H13 and H4 alike);
+`fuel34` settles 4's sensitivity, not the cause. Against H13: `58`
+(3 level within a minute, for 32 minutes), the hydrogen clean (3 stayed
+weak), the endoscope (thin layers on the valve backs), and causality
+the other way round (3 and 4 dirtiest because they burn worst). The
+CARB case (one valve's deposits acting as EGR, the probe over-reading
+that cylinder, the loop leaning all) fits 032's negative idle cell and
+the owner's rich-2 question. The review would raise the targeted clean
+of 3 and 4, a leak-down test before it while the intake is off, and
+both read on the original image.
+
 ## `fuel13` — why, and how it is read
 
 **Why** (`76`, read on the laptop 15/12 night): `fuel3` mended 3 (floor
