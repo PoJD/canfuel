@@ -235,6 +235,10 @@ LOGS = {
     # adaptations reset by the flash; the warm stop's 014 003 from 02:24
     # (the first minutes of the stop read 032 055 033)
     "76": ("fuel3-",),
+    # fuel13.bin (the factor on 1 and 3, 138 at 800-1,000 rpm) over
+    # fuel3.bin; no motorway, two pulls; the warm stop's 014 033 003 from
+    # 04:06 (its first minutes read 032 055 033)
+    "77": ("fuel13-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
