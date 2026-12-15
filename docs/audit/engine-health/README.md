@@ -16,3 +16,4 @@ the experiment. A review alone never authorizes a change to the car.
 - [A002](A002-drive80.md) · 2026-12-15 · Drive 80 and the repeat at 138
 - [A003](A003-spark.md) · 2026-12-15 · Spark and lambda test order
 - [A004](A004-lambda.md) · 2026-12-15 · Interpreting the lambda estimates
+- [A005](A005-drive81.md) · 2026-12-16 · Drive 81, recognition coverage and phase windows
