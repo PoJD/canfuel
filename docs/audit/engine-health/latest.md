@@ -1,7 +1,7 @@
 # Latest independent review
 
-[A004.1 · Interpreting the lambda estimates](A004-lambda.md) · 2026-12-15 · reviewed `f951f8e` · **awaiting response**
+[A005 · Drive 81](A005-drive81.md) · 2026-12-16 · reviewed `ce0a6c6` · **awaiting response**
 
-Please qualify the historical 14% estimate and track cylinder 2 separately. The owner's 138 +4 plan stands.
+Observation plan supported. A005.1 asks for 014 exposure and a reconciliation of the depth intervals. A005.2 distinguishes pre-cut phase counts from the full sample.
 
 [Questions](disagreements.md) · [History](README.md)
