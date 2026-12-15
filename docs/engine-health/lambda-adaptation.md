@@ -523,7 +523,7 @@ argues against it is *reasoned* and unmeasured: at a warm idle the loop
 aims the mean at the narrow-band probe's switching point, so a cell
 nearer zero should not by itself mean a leaner burn — but the probe
 sees the four cylinders mixed, so 3 can be lean while the mean is
-right, the loop swings ±2–3 % about it, and where the switching point
+right, the loop swings about ±1.5 % about it (a period of 1.2–1.5 s; ±2–3 % only at its extremes — written ±2–3 % until 15/12, `open.md` S1, *The swing measured*), and where the switching point
 lies against true λ 1 is nowhere measured here; and in the cold open
 loop the learnt cell should be applied as learnt, so a reset cell would
 make a cold idle richer, not leaner — unverified on this ECU. For it:

@@ -67,13 +67,13 @@ ECU flashes* (fetched into the scratchpad, deleted after):
    one for **a slight rich shift**, each with its prediction written
    in Part 2 before it reaches the car, and its place in this list
    agreed with the owner.
-4. **The swing's own figures from the data first** (A003.1, accepted):
-   `weakcontext.py --phase` extended to `79` and `80`, the lean half
-   against the rich read for 2 and for 3 apart, by the stop's two
-   states, with counts and denominators; and the swing's amplitude and
-   period from 033 on every log that has it. A recipe for a smaller
-   swing goes to the car **alone**, against the image that stays after
-   the spark step, never together with a spark change.
+4. A recipe for a smaller swing or a richer mean goes to the car
+   **alone**, against the image that stays after the spark step, never
+   together with a spark change. **What it can take, measured 15/12
+   night** (`open.md` S1, *The swing measured*): at most about a
+   seventh of 3's weak strokes; half the swing about 8–9 %, a mean 1 %
+   richer about 15 % — the code search goes on, its result weighed
+   against that.
 
 ## Then, only if 4 steps earlier passes — 8 steps earlier
 
@@ -596,7 +596,11 @@ loop** (*Meanwhile, in the cloud*): the loop's swing is the one lever
 the data tie to every cylinder's weak strokes (twice as many in the
 lean half, `open.md` S1, *The lambda controller's swing and the weak strokes*),
 so if the code gives it, a smaller swing is the stronger candidate and
-the spark waits behind it; the order is the owner's. **He chose the
+the spark waits behind it; the order is the owner's. **Measured since**
+(15/12 night, `open.md` S1, *The swing measured*): the lean part holds
+at most about a seventh of 3's weak strokes, half the swing would take
+about 8–9 % of them — the loop's lever is small, smaller than "twice
+as many in the lean half" suggested. **He chose the
 spark first** (15/12 night, after A003.1): nothing of the loop is
 found in the code yet, the spark is ready, and the swing goes to the car
 alone afterwards (*`fuel134-adv4`*).

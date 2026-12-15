@@ -203,7 +203,19 @@ pairs.
 **The lambda follow-up: accepted** — the lean half on `79` and `80` by
 state, 2 and 3 apart with counts and denominators, the log mapping,
 the alignment and the cut's names checked first, sparse cells left
-inconclusive (`plan.md` Part 1, *Meanwhile*, item 4). **A smaller swing
+inconclusive (`plan.md` Part 1, *Meanwhile*, item 4). **Run 15/12
+night** (`open.md` S1, *The swing measured*): the log mapping checked
+(each fuel image's one 014 033 003 log aligned on engine speed, `79` r
+0.88, `80` r 0.69, the offsets 50.6 and 57.0 s), only the run the cut
+names used (`cylscan.KNOWN_CUTS`; `79` 33.0 min, `80` 30.8), the state
+minute by minute as the lower of 2 and 3. Each stop alone and every
+state cell holds 0–11 weak strokes a cylinder and phase:
+**inconclusive, as the review expected**. Pooled over `79` and `80`:
+all four 4.9 against 1.8 per 1000 (none of 104 shifts as high), 2
+3.3 × (one of 104), 3 1.55 × (15 of 104, not shown). Beside it, the
+swing itself (a period of 1.2–1.5 s, about ±1.5 %; the three-group
+logs sample it every 0.9 s, under its period) and its dose: at most
+about a seventh of 3's weak strokes lie in its lean part. **A smaller swing
 compared alone: accepted in substance** — one change at a time; its
 baseline is the image that stays after the spark step (`fuel134-adv4`
 if it passes, `fuel134` if not) rather than 138 with the factory's
