@@ -298,6 +298,15 @@ RECIPES = {
         + [(FUEL_MAP_DATA + a, (o, 148)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
+    # fuel13: on the original, cylinders 1 and 3 take the factor (mask
+    # 03: bit 0 is 1, bit 1 is 3), 141 (+10.2 %) at 800 and 1,000 rpm.
+    # `76` (fuel3) mended 3 and took 1 down once 1 lost the factory's
+    # share and the loop's: both want fuel at the idle (plan.md Part 2).
+    "fuel13": dict(base=None, rows={}, idle=None, cells=dict(
+        [(CYL_MASK, (0x05, 0x03))]
+        + [(FUEL_MAP_DATA + a, (o, 141)) for a, o in enumerate(
+            (130, 129, 128, 128, 128, 128, 128, 128,
+             130, 130, 130, 129, 129, 129, 128, 128))])),
 }
 IDLE_TABLE = 0x0B850
 
