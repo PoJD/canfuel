@@ -146,7 +146,9 @@ def rms(v):
 class Capture:
     """One `_z1` capture: cylscan's data, the other signals, the idle runs."""
 
-    def __init__(self, path, frames=None):
+    def __init__(self, path, frames=None, unnamed=False):
+        """`unnamed`: keep the idle runs cylscan cannot name as well; their
+        windows carry only what needs no names (`window`)."""
         if frames is None:
             frames = canlog.parse_file(path)
         if not frames or frames[0].ts_ms is None:
@@ -158,7 +160,8 @@ class Capture:
         self.sig["oil"] = self.data["oil"]
         self.sig["rpm"] = [(x[0], x[1]) for x in self.data["e"]]
         self.sig["ac"] = [(t, 1.0 if on else 0.0) for t, on in self.data["ac"]]
-        self.runs = [r for r in cylscan.idle_runs(self.data) if r.named]
+        self.runs = [r for r in cylscan.idle_runs(self.data)
+                     if r.named or unnamed]
         e = self.data["e"]
         self._et = [x[0] for x in e]
         self._high = [0.0]
@@ -212,7 +215,17 @@ def window(cap, run, t0, t1):
     for i in range(max(i0, 1), i1):
         if run.E[i] is not None:
             E[run.cyl(i)].append(run.E[i])
+    if not run.named:
+        # a run cylscan cannot name: its slots are no cylinders, so every
+        # figure by name is left unread; the weak strokes of all four, the
+        # grade, the dips and the governor need no names
+        dev = {c: math.nan for c in dev}
+        w = {c: math.nan for c in w}
+        E = {c: [] for c in E}
     row = {"cap": cap.name, "t": t0, "into": t0 - run.T[1],
+           "named": run.named,
+           "wall": sum(1 for i in range(max(i0, 1), i1)
+                       if run.E[i] is not None and run.E[i] <= -cylscan.WEAK_RPM),
            "common": rms(E[2]), "n": i1 - i0,
            "grade": grade(run.S[max(i0, 1):i1]),
            "dips": (bisect.bisect_left(dip_times(run), t1)
@@ -389,11 +402,20 @@ def longest_floor(stops_rows):
 
 
 def weak_per_1000(rows, cyls=(3,)):
-    """Weak strokes per 1000 of a cylinder's own, the mean over `cyls`."""
+    """Weak strokes per 1000 of a cylinder's own, the mean over `cyls`;
+    windows of an unnamed run are left out."""
+    rows = [r for r in rows if r.get("named", True)]
     strokes = sum(r["n"] for r in rows) / 4.0
     if not strokes:
         return math.nan
     return 1000.0 * sum(r[f"w{c}"] for r in rows for c in cyls) / strokes / len(cyls)
+
+
+def _weak_all(rows):
+    """Weak strokes per 1000 over all four slots, named or not."""
+    part = [r for r in rows if "wall" in r]
+    n = sum(r["n"] for r in part)
+    return 1000.0 * sum(r["wall"] for r in part) / n if n else math.nan
 
 
 def floors(stops_rows):
@@ -402,18 +424,23 @@ def floors(stops_rows):
     rows = [r for rs in stops_rows for r in rs if r is not None]
     if not rows:
         return None
-    fl = [r for r in rows if is_floor(r)]
-    sw = [r for r in rows if is_swell(r)]
+    # the figures by name read the named windows alone (`Capture`'s
+    # `unnamed`); with none, they are NaN
+    nm = [r for r in rows if r.get("named", True)]
+    fl = [r for r in nm if is_floor(r)]
+    sw = [r for r in nm if is_swell(r)]
     per_min = 60.0 / WINDOW_S
     out = {"windows": len(rows), "minutes": len(rows) / per_min,
-           "floor_share": 100.0 * len(fl) / len(rows),
-           "swell_share": 100.0 * len(sw) / len(rows),
+           "named_minutes": len(nm) / per_min,
+           "floor_share": 100.0 * len(fl) / len(nm) if nm else math.nan,
+           "swell_share": 100.0 * len(sw) / len(nm) if nm else math.nan,
            "longest_floor_min": longest_floor(stops_rows) / per_min,
            "floor_d3": statistics.median(r["d3"] for r in fl) if fl else math.nan,
-           "deepest": min(r["d3"] for r in rows),
-           "common": _mean(rows, "common")}
+           "deepest": min(r["d3"] for r in nm) if nm else math.nan,
+           "common": _mean(rows, "common"),
+           "weak_all": _weak_all(rows)}
     for c in cylscan.FIRING_ORDER:
-        out[f"d{c}"] = _mean(rows, f"d{c}")
+        out[f"d{c}"] = _mean(nm, f"d{c}")
     for name, part in (("", rows), ("floor_", fl), ("swell_", sw)):
         out[name + "grade"] = _mean(part, "grade")
         out[name + "dips"] = (per_min * sum(r["dips"] for r in part) / len(part)
@@ -422,7 +449,7 @@ def floors(stops_rows):
     out["weak_others"] = weak_per_1000(rows, (1, 4, 2))
     out["bands"] = []
     for lo, hi in DEFICIT_BANDS:
-        b = [r for r in rows if lo <= r["d3"] < hi]
+        b = [r for r in nm if lo <= r["d3"] < hi]
         out["bands"].append((len(b), weak_per_1000(b), _mean(b, "grade")))
     return out
 

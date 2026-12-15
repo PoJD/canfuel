@@ -1,0 +1,119 @@
+"""pairscan.py, scatterscan.py and the reading of a stop cylscan cannot name.
+
+The pairs 1/4 and 2/3 come from the crank wheel's halves on the overrun
+before a stop (`pairscan.py`); the figures pinned here are the ones
+`docs/engine-health/plan.md`, *`fuel34`*, and `changecheck.py`'s rows quote.
+"""
+import contextlib
+import io
+import math
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import changecheck  # noqa: E402
+import cylscan  # noqa: E402
+import pairscan  # noqa: E402
+import scatterscan  # noqa: E402
+import swellscan  # noqa: E402
+
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                        "test", "fixtures")
+
+
+def _path(name):
+    return os.path.join(FIXTURES, name)
+
+
+class Fuel3(unittest.TestCase):
+    """`76`: the weak cylinder in pair 1/4, pair 2/3 calm (3 fed)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = cylscan.read(_path("76_fuel3_z1.txt"))
+
+    def test_rates(self):
+        r = pairscan.rates(self.data)
+        self.assertAlmostEqual(r["1/4"], 1000.0 * 230 / 19530)
+        self.assertAlmostEqual(r["2/3"], 1000.0 * 29 / 19529)
+        self.assertTrue(r["settled"])
+
+    def test_the_pairs_hold_cylscans_names_here(self):
+        # 76's stop is named (the strongest slot 2.2 rpm clear): cylscan's 1
+        # and 4 fall on the wheel's 1/4 half, whichever of the pair is which
+        run = pairscan.longest_stop(self.data)
+        x, y, lo, hi = pairscan.interval(run)
+        a, b, e, _ = pairscan.coast_events(self.data, x, y)
+        signs = pairscan.phase_signs(run, e, b, x, y, lo, hi,
+                                     *pairscan.SETTINGS[0])[0]
+        for q in range(4):
+            self.assertEqual(signs[q], run.cyl(q) in (1, 4))
+
+    def test_no_overrun_is_unreadable_not_an_exit(self):
+        data = dict(self.data, fuel=self.data["fuel"][:1])
+        with self.assertRaises(pairscan.Unreadable):
+            pairscan.rates(data)
+
+
+class Calibration(unittest.TestCase):
+    """The owner's injector cuts in `31` sit on the 1/4 half."""
+
+    def test_the_cuts_agree(self):
+        data = cylscan.read(_path("31_step4_drive_z1.txt"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            results = pairscan.run_cal(data, pairscan.CAL["31"])
+        self.assertEqual(len(set(results)), 1)
+        self.assertEqual(len(results), len(pairscan.SETTINGS))
+
+
+class Scatter(unittest.TestCase):
+
+    def test_76_as_the_review_read_it(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            scatterscan.single(scatterscan.FIXTURES / "76_fuel3_z1.txt")
+        self.assertIn("half minutes used 48/48", out.getvalue())
+        self.assertIn("named 1, 2, 3, 4 and all   3.66   3.25   2.82   4.22"
+                      "   3.53", out.getvalue())
+
+
+class Unnamed(unittest.TestCase):
+    """`77`: the 25-minute warm stop cylscan cannot name (the strongest
+    slot 1.0 rpm clear) is read for what needs no names."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.named = swellscan.Capture(_path("77_fuel13_z1.txt"))
+        cls.all = swellscan.Capture(_path("77_fuel13_z1.txt"), unnamed=True)
+
+    def test_the_long_stop_is_kept_only_when_asked(self):
+        longest = max(r.T[-1] - r.T[0] for r in self.all.runs)
+        self.assertGreater(longest, 1400.0)
+        self.assertTrue(all(r.named for r in self.named.runs))
+        self.assertTrue(all(r.T[-1] - r.T[0] < 1400.0
+                            for r in self.named.runs))
+
+    def test_figures_by_name_read_the_named_windows_alone(self):
+        f = swellscan.floors(swellscan.floor_rows(swellscan.stops(self.all)))
+        g = swellscan.floors(swellscan.floor_rows(swellscan.stops(self.named)))
+        self.assertGreater(f["minutes"], 20.0)
+        self.assertLess(f["named_minutes"], 0.5 * f["minutes"])
+        self.assertEqual(f["named_minutes"], g["minutes"])
+        for k in ("d1", "d3", "d4", "d2", "floor_share", "weak3"):
+            self.assertAlmostEqual(f[k], g[k], msg=k)
+        self.assertFalse(math.isnan(f["weak_all"]))
+        self.assertFalse(math.isnan(f["grade"]))
+
+    def test_changecheck_writes_no_figure_by_name(self):
+        # changecheck.NAMED_SHARE: 3.5 named minutes of 28 would read the
+        # short stops around the long one as the drive's
+        out = changecheck.idle_part(self.all)
+        self.assertGreater(out["idle_min"], 20.0)
+        self.assertIn("weak_all", out)
+        for k in changecheck.BY_NAME:
+            self.assertNotIn(k, out)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -86,6 +86,23 @@ Worth doing only if those questions are still open after the timing belt
   `mfd15` (`frames.md`). Worth it only if the photographs prove too
   laborious.
 
+- **0x605's names held to the pair the wheel gives** (proposed 15/12/2026
+  by Claude; not started). 0x605 names the cylinders by the convention
+  that the strongest slot is 2. On the owner's fuel-factor images
+  (`docs/engine-health/open.md` S1, *The fuel factor series, read by
+  pair*) that stopped holding: on `78` the strongest slot jumped between
+  the two slots of pair 2/3 in a quarter of the half minutes (1 and 4
+  shown the other way round) and once fell on a slot of 1/4 (every name
+  one slot over). The crank wheel's own alternation names the pair
+  (1/4 or 2/3) on the overrun fuel cut before a stop (`tools/pairscan.py`),
+  so the firmware could keep the name's pair fixed from it and choose
+  only within the pair — a 90° slip no longer possible, the 360° one
+  still a convention. What it would take: the alternation measured on
+  the overrun (about 0.22 % of engine speed, `tools/cylscan.py`
+  `WHEEL_ALT`), held into the stop, a twin in `idledips.py`, and the
+  tests. On the original image the convention holds; worth it only if
+  an image that moves fuel between cylinders stays.
+
 ## Proposed, needing a new board
 
 - **The crank and cam sensors (G28, G40) read directly.** The way the ECU

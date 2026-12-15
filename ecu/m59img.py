@@ -321,6 +321,15 @@ RECIPES = {
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
+    # fuel134 (proposed 15/12, not chosen): cylinders 1, 3 and 4 take the
+    # factor (mask 07), 138 at 800 and 1,000 rpm -- 3 kept fed and both
+    # of pair 1/4 given their share back, 2 alone without; the sum 542
+    # (plan.md Part 2, *`fuel134`*).
+    "fuel134": dict(base=None, rows={}, idle=None, cells=dict(
+        [(CYL_MASK, (0x05, 0x07))]
+        + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
+            (130, 129, 128, 128, 128, 128, 128, 128,
+             130, 130, 130, 129, 129, 129, 128, 128))])),
 }
 IDLE_TABLE = 0x0B850
 

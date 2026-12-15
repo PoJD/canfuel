@@ -41,6 +41,7 @@ BUS_NOISE_RPM = 1.8      # the coast-down with no fuel: 1.7-1.8 rpm rms (open.md
 MIN_WINDOWS = 3          # fewer warm windows than this and a value is left out
 MIN_STROKES = 5          # a cylinder's strokes in a window before it counts
 WEAK_NEIGHBOURS = 2      # strokes either side of a weak one left out of panel B
+NAMED_SHARE = 0.5        # changecheck.NAMED_SHARE: less of the warm idle named, no row
 
 FIELDS = ["cap", "kind", "n_warm", "n_floor", "n_swell",
           "a1", "a3", "a3_floor", "a3_swell", "a4", "a2",
@@ -64,13 +65,17 @@ def measure(path):
     sys.path.insert(0, HERE)
     import cylscan
     import swellscan
-    cap = swellscan.Capture(path)
+    cap = swellscan.Capture(path, unnamed=True)
     warm, dev = [], {c: [] for c in cylscan.FIRING_ORDER}
+    unnamed = 0
     for run, rows in swellscan.stops(cap):
         t = run.T[1]
         for row in rows:
             t0, t = t, t + swellscan.WINDOW_S
             if not swellscan.warm_off(row):
+                continue
+            if not run.named:
+                unnamed += 1
                 continue
             warm.append(row)
             i0, i1 = run.span(t0, t0 + swellscan.WINDOW_S)
@@ -88,6 +93,10 @@ def measure(path):
                 if len(v) >= MIN_STROKES:
                     m = statistics.median(v)
                     dev[c].extend(x - m for x in v)
+    if len(warm) < NAMED_SHARE * (len(warm) + unnamed):
+        # the long stop unnamed (`77`): the short stops around it would
+        # stand for the drive, so nothing by name is written
+        warm, dev = [], {c: [] for c in cylscan.FIRING_ORDER}
     floor = [r for r in warm if swellscan.is_floor(r)]
     swell = [r for r in warm if swellscan.is_swell(r)]
     rec = {"cap": cap.name, "kind": "capture", "n_warm": len(warm),

@@ -45,4 +45,6 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 74,capture,52,7,24,1.50,-19.45,-12.56,-25.01,-4.74,3.42,3.79,4.66,4.14,3.11,14/12 ecu7: the steep spark,14/12 ecu7: strmý předstih
 75,capture,76,12,16,-1.18,-16.60,-11.98,-24.53,-10.78,11.83,3.47,3.98,3.53,2.52,14/12 ecu8: the idle at 860 rpm,14/12 ecu8: volnoběh 860 ot/min
 76,capture,50,50,0,-14.56,-1.03,-1.03,,2.35,12.25,3.85,2.71,3.20,2.19,15/12 fuel3: fuel factor on 3 alone,15/12 fuel3: palivo navíc jen válci 3
+77,capture,0,0,0,,,,,,,,,,,15/12 fuel13: fuel factor on 1 and 3,15/12 fuel13: faktor paliva na 1 a 3
+78,capture,52,52,0,8.53,0.98,0.98,,-9.59,1.40,2.32,2.59,3.57,2.69,15/12 fuel34: fuel factor on 3 and 4,15/12 fuel34: faktor paliva na 3 a 4
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,

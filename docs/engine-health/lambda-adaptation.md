@@ -26,7 +26,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 14 December 2026
+## Where it stands — 15 December 2026
 
 *Condensed 9/12/2026 at the owner's request: the dated paragraphs of
 1/12–8/12 are folded into what they showed; each reading stays in *The
@@ -82,6 +82,18 @@ long hot running, which M1 says empties the oil; a fixed error of
 `73`'s −0.8 would read about −0.7 on this charge, not +0.8, so the
 charge alone does not make the step. One drive from zero after a
 reset, as every reading since 12/12: it tells no cause apart. The
+ranking is unchanged. **15/12, the per-cylinder fuel factor** (`76`–`78`,
+three writes in a night, each a reset; `open.md` S1, *The fuel factor
+series, read by pair*): **−4.7, −5.5 and −3.9 / +5.5, +7.0, +4.7** at
+the ends. Each image gave the four about 3 % more fuel at idle than
+the original (the factors' sum 532 against 516), and with 033 the
+loop's total reads −5.1, −6.2 and −4.3 % against about −2 on the
+series' first drives after a reset (`70`–`75`) — **2 to 4 points
+leaner, the extra fuel taken back: the factor runs at idle**
+(`plan.md`, *`fuel3`*'s question, answered on 033 + 032 together).
+For M4: 3's imbalance mended on all three, but the weak stroke moved
+to pair 1/4 rather than going (S1), so the probe saw an imbalance
+throughout — nothing for or against. One drive from zero each: the
 ranking is unchanged.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
@@ -290,6 +302,9 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 13–14/12 night | **0.0 / 0.0** (after the write, 23:53) **→ −1.6 / +4.7** (warm, at the end of a 31-minute stop, 00:33); reset **→ −3.9 / +4.7** (01:59, at the stop); reset **→ −0.8 / +4.7** (03:46, the engine at 800–810 rpm, after the capture) | **the spark series in every row**, each flash a reset: **8 later** (`71`, the air +12 %, 1.26 l/h), **8 earlier** (`72`, the air −10 %, 0.99 l/h), **10 later** (`73`, +16 %, 1.31 l/h), λ = 1 held at each (the lambda controller's mean −0.44, −0.35, −0.31 %); warm starts, warm stops of 31 + 17, 29.6 and 33 minutes. 055 −0.11 / −0.60, −0.02 / −1.44, +0.22..+0.30 / −0.71 g/s |
 | 14/12 midday | reset (`ecu7`'s write, no reading before it, *the owner*) **→ −1.6 / +6.3** (warm, 13:32:45, read while driving off at 2,130 rpm) | **`ecu7`, `steep.bin`** (`74`): the idle's base spark tilted about the idle at the original's level, the air and fuel the original's (3.16 g/s, 1.13 l/h), λ = 1 held (the lambda controller's mean −0.26 %); a cold start (22 °C), four pulls, **a 28.5-minute warm stop**, the A/C's two minutes at its end; the meter high. 055 −0.76 / −0.86 g/s |
 | 14/12 evening | reset (`ecu8`'s write) **→ +0.8 / +3.9** (warm, 18:07, at the stop, 055 relearnt) **→ +0.8 / +5.5** (18:43, the end of the warm stop, 860–870 rpm) — **the first positive idle cell** | **`ecu8`, `idle860-z10.bin`** (`75`): `stagez-10.bin`'s spark, the warm idle at 860 rpm, the air 4.02 g/s and the fuel 1.50 l/h (a seventh over `73`), λ = 1 held (the lambda controller's mean −0.42 %); a part-warm start (42 °C), **about an hour of stop-and-go queue**, a restart, eight pulls, **a 31-minute warm stop**, the A/C's two minutes at its end; the meter low; the oil 104 °C at the stop. 055 −0.09 / −0.58 g/s at the stop, 0.00 / −0.35 at the end |
+| 15/12 night | reset (`fuel3`'s write) **→ −1.6 / +5.5** (02:19 and 02:23, at the stop) **→ −4.7 / +5.5** (02:47, the end of the warm stop, 810 rpm) | **`fuel3`, `fuel3.bin`** (`76`): the original with the per-cylinder fuel factor on 3 alone (+15.6 % at 800–1,000 rpm), the factors' sum 532 against the original's 516 — about 3 % more fuel at idle for the loop to take back; a cold start, eight pulls, a 31-minute warm stop; the meter low; 033 −0.38 % at the stop. 055 −0.08 / −1.18 g/s at the end |
+| 15/12 night | reset (`fuel13`'s write) **→ −7.0 / +7.0** (04:01–04:05, the stop's start) **→ −5.5 / +7.0** (04:29, its end, 780–790 rpm) | **`fuel13`, `fuel13.bin`** (`77`): the factor on 1 and 3 at 138, the sum 532; warm from the write session, no motorway, pulls, a 30-minute warm stop; the meter high; 033 −0.67 %. 055 −0.04 / −1.02 g/s |
+| 15/12 early morning | reset (`fuel34`'s write) **→ −3.9 / +4.7** (05:53, on the way home, after the capture, 810–820 rpm) | **`fuel34`, `fuel34.bin`** (`78`): the factor on 3 and 4 at 138, the sum 532; pulls, a 26-minute warm stop; the meter high; 033 −0.36 %. 055 −0.58 to −0.68 / −0.26 g/s, fresh after the clearing |
 
 ## What the data say
 

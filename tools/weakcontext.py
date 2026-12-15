@@ -315,7 +315,10 @@ class Capture:
         self.rpm = Series([(x[0], x[1]) for x in self.data["e"]])
         self.oil = Series(self.data["oil"])
         self.ac_on = _intervals(self.data["ac"])
-        self.runs = [r for r in cylscan.idle_runs(self.data) if r.named]
+        #: every standing idle run, named or not (`changecheck.py` reads
+        #: VCDS and the governor on an unnamed stop too)
+        self.all_runs = cylscan.idle_runs(self.data)
+        self.runs = [r for r in self.all_runs if r.named]
         self._moments = None
         self._grid = None
 

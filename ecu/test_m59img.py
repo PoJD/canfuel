@@ -258,6 +258,35 @@ class Shaped(unittest.TestCase):
         self.assertEqual(m59img.verify(self.orig, img, 0, recipe="fuel3"), [])
         self.assertTrue(m59img.verify(self.orig, img, 0, recipe="steep"))
 
+    def test_fuel13_and_fuel34_move_the_factor_and_keep_its_sum(self):
+        # plan.md Part 2, *`fuel13`*, *`fuel34`*, *`fuel134`*: the masks
+        # 03 (1 and 3), 06 (3 and 4) and 07 (1, 3 and 4), 138 at 800 and
+        # 1,000 rpm; the two-cylinder ones sum to 532 as fuel3 (148 + 3 x
+        # 128), fuel134 to 542
+        d = m59img.FUEL_MAP_DATA
+        for recipe, mask in (("fuel13", 0x03), ("fuel34", 0x06),
+                             ("fuel134", 0x07)):
+            img, changes = m59img.shaped(self.orig, recipe)
+            self.assertEqual(len(changes), 17, recipe)
+            self.assertEqual(img[m59img.CYL_MASK], mask)
+            self.assertEqual(set(img[d:d + 16]), {138})
+            self.assertEqual(img[d + 16:d + 48], self.orig[d + 16:d + 48])
+            self.sums_kept(img)
+            fed = bin(mask).count("1")
+            self.assertEqual(fed * 138 + (4 - fed) * 128,
+                             {2: 148 + 3 * 128, 3: 542}[fed])
+            self.assertEqual(m59img.verify(self.orig, img, 0, recipe=recipe),
+                             [])
+            # an even value: the code keeps 2 x floor(m / 2)
+            self.assertEqual(138 % 2, 0)
+        a, _ = m59img.shaped(self.orig, "fuel13")
+        b, _ = m59img.shaped(self.orig, "fuel34")
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        # the mask and the byte the sum is balanced in, nothing else
+        self.assertIn(m59img.CYL_MASK, diff)
+        self.assertLessEqual(len(diff), 2)
+        self.assertTrue(m59img.verify(self.orig, a, 0, recipe="fuel34"))
+
     def test_fuel3_refuses_a_mask_it_does_not_know(self):
         other = bytearray(self.orig)
         other[m59img.CYL_MASK] = 0x07

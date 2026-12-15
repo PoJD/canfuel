@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 85 % of them are 3's over the last 30 days (to 14/12, `52`–`75`; `66` none, the reset's; `changecheck.py share014`). This is list B
+   misfires group 014 counts** — 73 % of them are 3's over the last 30 days (to 15/12, `54`–`78`; `66` none, the reset's; `changecheck.py share014`; on the fuel factor's `76` and `78`, 3 fed, they went to the weak one of pair 1/4). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four
@@ -3492,3 +3492,75 @@ lever. Read in `open.md` *Where it stands*, S1 (*`75`, the idle at 860
 rpm, read*), S3 and `plan.md`, *`ecu8` read*; next `ecu9`, the spark 4
 earlier (`advance-4.bin`, *the owner's choice*), not `stagez-10.bin`
 back.
+
+## 15 December 2026 night — `fuel3`, the fuel factor on cylinder 3 alone (`fuel3.bin`)
+
+- **Repairs:** **`fuel3.bin` written over `idle860-z10.bin`** (01:20–01:3x,
+  ecuflash-master, checksum matched; four earlier attempts ran the
+  release by mistake and were refused, the ECU unchanged): the
+  original with the per-cylinder fuel factor's mask `05` → `02` and
+  its 800 and 1,000 rpm rows at 148, **3 alone +15.6 %**, 1 and 4
+  without the factory's +1.6 %. Then, by hand (*the owner*): the
+  no-communication code cleared, **098**. Every adaptation reset.
+- **Tests:** **`76`, the captured drive by the protocol** (01:45–02:47;
+  VCDS 014 033 003, at the stop 032 055 033 twice to let 055 settle,
+  then 014 033 003 02:24–02:46, 032 055 at 02:47): a cold start, oil
+  90 °C at 02:02:38, eight pulls and the motorway, **a 31-minute warm
+  stop**; the fault memory empty at every read.
+- **Changes after:**
+  - *measured:* **3 mended** — its floor −0.8 % (the original's
+    December −6.9), no swell in a 24.5-minute floor, its weak strokes
+    2.9 per 1000 (15.1); **pair 1/4 worse** — 11.8 weak strokes per
+    1000 (the original 1.4–8.4), its weak cylinder −14 %, 014 8.6 a
+    minute on it, 6 % on 3; the grade 88. 032 −1.6 → **−4.7 / +5.5**.
+    The meter low.
+  - *felt* (*owner*): nothing reported for the stop.
+  - *not known:* which of 1 and 4 is the weak one (the wheel names the
+    pair only; `open.md` S1, *The fuel factor series, read by pair*).
+
+3 is fuel-limited at this idle; the factor taken from 1 and 4 shows in
+pair 1/4. Read in `open.md` S1, S3 and `plan.md`, *`fuel13`*.
+
+## 15 December 2026 night — `fuel13`, the factor on cylinders 1 and 3 (`fuel13.bin`)
+
+- **Repairs:** **`fuel13.bin` written over `fuel3.bin`** (03:13:42,
+  checksum matched): mask `03`, 1 and 3 at 138 (+7.8 %), the sum as
+  `fuel3`'s. The owner's clearing and **098**. The adaptations reset.
+- **Tests:** **`77`, the captured drive by the protocol** (03:40–04:30;
+  VCDS 014 033 003, at the stop 032 055 033, then 014 033 003
+  04:06–04:28, 032 055 at 04:29): no motorway, oil 90 °C at 03:52:29,
+  pulls, **a 30-minute warm stop**; the fault memory empty at every
+  read.
+- **Changes after:**
+  - *measured:* pair 1/4 **9.1** weak strokes per 1000, 2/3 **3.5**; no
+    swell of 3; the grade 83; **014 nothing at the stop and once in
+    the session**, recognition on; 032 −7.0 → **−5.5 / +7.0**. The
+    25-minute stop not named by `cylscan.py`. The meter high.
+  - *felt* (*owner*): "calm, now and then something, but better".
+  - *not known:* why 014 counted nothing.
+
+## 15 December 2026 early morning — `fuel34`, the factor on cylinders 3 and 4 (`fuel34.bin`)
+
+- **Repairs:** **`fuel34.bin` written over `fuel13.bin`** (04:46–05:0x,
+  checksum matched): mask `06`, 3 and 4 at 138, the sum as before.
+  The owner's clearing and **098**. The adaptations reset. **In the
+  ECU since.**
+- **Tests:** **`78`, the captured drive by the protocol** (05:08–05:49;
+  VCDS 014 033 003 throughout): oil 90 °C at about 05:17, pulls,
+  **a 26-minute warm stop**, nothing touched; 032 055 at 05:53, after
+  the capture; the fault memory empty at every read.
+- **Changes after:**
+  - *measured:* pair 1/4 **7.0**, 2/3 **2.1**; no swell of 3; **the
+    grade 61**, the calmest of the three (the original's December 59);
+    014 3.6 a minute, on the weak one of 1/4; `fuel34`'s prediction
+    met on the turned names, against on `cylscan.py`'s (`plan.md`,
+    *`fuel34`*, *Read*); the pulls as `77`'s, the meter high on both.
+    032 **−3.9 / +4.7**.
+  - *felt* (*owner*): "calm again, certainly no big shakes"; the pulls
+    better than on `77` — not borne out by the bus.
+  - *not known:* which of 1 and 4 is the weak one; `fuel134` is
+    proposed to tell (`plan.md`).
+
+Over the three: 3 mends with any extra fuel; the cylinder of 1/4 left
+without the factory's share goes weak. Read in `open.md` S1, *The fuel
+factor series, read by pair*, S3, and `plan.md`, *`fuel34`*.

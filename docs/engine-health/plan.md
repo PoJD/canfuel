@@ -19,53 +19,13 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `fuel34`, the factor on cylinders 3 and 4 (`fuel34.bin`)
+## Next — the image after `fuel34`, chosen with the owner
 
-**The owner's choice** (15/12 night, at `fuel13`'s warm stop, `77`): on
-the original, mask `06`, the 800 and 1,000 rpm rows at 138 (+7.8 %);
-it differs from `fuel13.bin` in the mask and the balance byte alone.
-SHA-256 `35e59e47a45e8ef0694119965774ebca430df2b755c61a39a9323448f3c8e798`.
-Written straight over `fuel13.bin`, engine warm, in the owner's order
-for an ECU write: `flash_m59.py write fuel34.bin --orig original.bin
---out DIR --recipe fuel34 --slow`; the owner's VCDS clearing and 098;
-one captured drive by the protocol, VCDS 014 033 003, 032 055 for 20 s
-at the end.
-
-## Done — `fuel13`, the factor on cylinders 1 and 3 (`fuel13.bin`, `77`)
-
-**The owner's choice** (15/12 night, after `fuel3`'s drive, `76`): on
-the original, mask `03`, the 800 and 1,000 rpm rows at 138 (+7.8 %).
-SHA-256 `131d021dd14c3a4528db1f4d9e3576cd598cc255203f8c4effd57bad63fd66cf`.
-Written straight over `fuel3.bin` at the same session, engine warm, in
-the owner's order for an ECU write: `flash_m59.py write fuel13.bin --orig
-original.bin --out DIR --recipe fuel13 --slow`; the owner's VCDS
-clearing and 098; one captured drive by the protocol, VCDS 014 033 003,
-032 055 for 20 s at the end.
-
-## Done — `fuel3`, more fuel on cylinder 3 alone (`fuel3.bin`, `76`)
-
-**The owner's choice** (14/12 night): on the original, cylinder 3
-alone takes the per-cylinder fuel factor, +15.6 % at 800–1,000 rpm.
-`ecu9` waits behind it. Engine cold, **in the owner's order for an ECU
-write**:
-1. On the laptop, `git pull`, then in `ecu/`: `python m59img.py shaped
-   original.bin fuel3.bin --recipe fuel3`, then `python m59img.py verify
-   original.bin fuel3.bin --recipe fuel3`: OK; the SHA-256 must be
-   `992fcde1a17ee9e1023d32230608954e49f13276ca9119e9c2a32caf6aa546ee`
-   (also in the private artifact *Beetle AQY Stage Z flash*).
-2. **The black cable**, pushed fully home in the OBD socket:
-   `flash_m59.py write fuel3.bin --orig original.bin --out DIR --recipe
-   fuel3 --slow`, its progress followed live; exit code 0 only on a
-   clean success. No 032 055 and no fault memory before, **no read-back
-   after as a step**: one when there is time, agreed at the car.
-   Ignition OFF, a minute; the cable out.
-3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
-   cleared, basic setting **098**, ignition off and on.
-4. **One captured drive by the protocol** (*The protocol after every
-   change*), **VCDS 014 033 003**; at the warm stop the seat's word;
-   **032 055 for 20 s at the end** of the session.
-   **Back** to the original by the same write with `original.bin`
-   (`flash_m59.py write original.bin --orig original.bin ...`).
+`fuel34.bin` stays in the ECU until he chooses. The cloud's proposal
+is `fuel134` (Part 2, *`fuel134`*); his own two were 3 and 4 higher
+(148) and mask `07` higher. Whichever it is: written in his order for
+an ECU write, his VCDS clearing and 098, one captured drive by the
+protocol, VCDS 014 033 003, 032 055 for 20 s at the end.
 
 ## Then — `ecu9`, the spark 4 steps earlier (`advance-4.bin`)
 
@@ -370,12 +330,71 @@ three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
+## `fuel134` — proposed (the cloud, 15/12), not chosen
+
+**Why** (`open.md` S1, *The fuel factor series, read by pair*): every
+image fed 3 and 3 mended on all three; every image left 1 or 4 or both
+without the factory's share and pair 1/4 went from the original's
+1.4–8.4 weak strokes per 1000 to 11.8, 9.1 and 7.0. Read by the small
+scatter, the unfed cylinder of 1/4 was the weak one each time (4 on
+`77`, 1 on `78`): **1 and 4 both need their share and 3 its fuel** —
+mask `07`. Read by `cylscan.py`'s names, 4 is weak fed or not and its
+fault is not its fuel. **One image tells the two apart**, with 3 kept
+fed. **What it changes**: on the original, mask `05` → `07` (1, 3, 4),
+the 800 and 1,000 rpm rows at 138 — `fuel13.bin` and `fuel34.bin`'s
+map, only the mask and the balance byte differ. The sum 542 against
+532: after the loop (*reasoned*, λ = 1 on the mean) 1, 3 and 4 about
++1.8 % and 2 about −5.5 %, against the original's 1 and 4 +0.8, 2 and
+3 −0.8, and `fuel34`'s fed +3.8, unfed −3.8. **3 equal with 1 and 4**,
+as it was with 1 on `77`, where it did not swell. **2 leaner than on
+any image** — the owner's rich-2 question read at the same time: a 2
+that holds at −5.5 % had the margin. Its recipe is `m59img.py`'s
+`fuel134` (15/12, with its test); the SHA-256 is taken when it is
+built from `original.bin`.
+
+**The prediction** (*reasoned*, 15/12, before any choice):
+`changecheck.py check NN --expect weak14- weak23= grade- fuel_lh=
+rpm= --before 58-66 --record "fuel134"`, and against `78`: **pair
+1/4's weak strokes 1.5–4.5 per 1000** (`78` 7.0; the original's own
+1.4–8.4, median 3.4) if both need their share; pair 2/3's 1.5–3.5
+(`78` 2.1), no swell of 3 in the warm stop; the grade 45–65; the
+small scatter's two phases of 1/4 within 0.4 rpm of each other (`78`
+2.93 against 3.97); 2 not the weak one; the fuel 1.05–1.12 l/h; 032's
+idle cell a point or so leaner than `78`'s −3.9 at the end (the extra
+2 %). **Against** (4's fault is not its fuel, the names `cylscan.py`'s
+way): pair 1/4 still 6–9 per 1000 with one phase of it clearly the
+weaker; then the leak-down and the targeted clean of 3 and 4 come
+before any image (`open.md`, *Proposed 15/12*, H13). **And against
+for 2**: pair 2/3 above 4 per 1000 with 3 calm — 2 short of margin at
+−5.5 %.
+
 ## `fuel34` — why, and how it is read
 
-**Provisional** (*the owner*, 15/12 night): read off the live capture
-before the warm stop ended, for the decision only; **redone on the
-whole of `77`** (its fixture, `changecheck.py check`, `pairscan.py`, 014
-by cylinder) and this section corrected to it.
+**Read** (the cloud, 15/12, on the whole of `77` and `78`; `open.md`
+S1, *The fuel factor series, read by pair*): **`changecheck.py check
+78 --expect d4+ weak_others- grade- fuel_lh= rpm= --before 58-66
+--record fuel34`**: `fuel_lh=` and `rpm=` as predicted; `grade-` not
+shown (61 against 59; against `77`'s 83 it is the calmest of the
+three images); **`d4+` and `weak_others-` against — on `cylscan.py`'s
+names**, which put the weak one of 1/4 on 4 (−9.7 %) and the strong
+one on 1 (+8.9 %). The wheel names the pair and not the cylinder in
+it; turned by 360°, as the small scatter reads it (the fed cylinder
+calmest, as on `76` and `77`: 2.93 rpm against 3.97), 4 is +8.9 %,
+fed, and 1 −9.7 %, unfed — the prediction's 4 −6 to +3 % overshot,
+its 1 "back to about +2" missed. **The pairs**: 1/4 **7.0** weak
+strokes per 1000 (predicted 2–5; "against" from 7), 2/3 **2.1**
+(about 3.5); **the small scatter** 1 / 2 / 3 / 4 by `cylscan.py`'s
+names 2.93 / 3.25 / 3.13 / 3.97 (predicted 1 3.4–3.9, 2 3.1–3.5, 3
+3.1–3.6, 4 3.0–3.6), turned 3.97 / 3.13 / 3.25 / 2.93; IdleHealth 61
+(predicted 45–70); the fuel 1.08 l/h (1.05–1.12); 014 3.6 a minute,
+on the weak one of 1/4; 032 −3.9 / +4.7. **`77` read again on the
+whole capture** (`check 77 --expect floor_d3+ d1+ fuel_lh= rpm=
+--before 58-66 --record fuel13`): its 25-minute stop unnamed, so
+`floor_d3+` and `d1+` not read (`changecheck.py` `NAMED_SHARE`: the
+3.5 named minutes around it would stand for the drive); `fuel_lh=`,
+`rpm=` as predicted; the pairs 1/4 9.1, 2/3 3.5; the grade 83; 014
+nothing at the stop. The section below is the reading of 15/12 night
+on the live capture, kept as it was written.
 
 **Why** (`77`, fuel13, read on the laptop at its warm stop, 15/12
 night): `fuel13` gave the real 1 (bit 0) its share of 3's fuel and the
@@ -460,7 +479,9 @@ both read on the original image.
 **To do in the cloud** (*the owner*, 15/12 night): merge the lists A
 (all cylinders' unrest) and B (3's weakness) in `open.md` again, as
 one symptom read cylinder by cylinder, and re-rank the hypotheses on
-it with the owner.
+it with the owner. **Proposed 15/12** (`open.md`, *The idle's
+candidates, ranked*, *Proposed 15/12*): H13, H4, H1, H0, H20, then
+list A's in their order — waiting for his word.
 
 **Also in the cloud** (*the owner*, 15/12 morning, after `78`): read
 the full-throttle pulls of `76`, `77` and `78` against the captures
@@ -470,10 +491,21 @@ owner felt the pulls better on `78`, possibly placebo. The factor's map
 rows above 1,000 rpm are the original's on every recipe, so a change at
 full throttle is not expected from the map (*reasoned*): a difference
 would point elsewhere (the meter's state, the adaptations, the day).
+**Read 15/12**: the torque the pulls need over b7's **1.05** (`76`, six
+pulls), **0.96** (`77`, seven), **1.03** (`78`, three; the range since
+24/9 0.81–1.28); the air a stroke at full throttle 433, 503 and 511 mg;
+**the meter low on `76` (b7 163 at 4,500 rpm) and high on `77` and
+`78` (191, 190)**. `78` is not stronger than `77` on any figure; what
+differs from `76` is the meter's state, which reads 13–17 % more air
+in the high state at the same pull (`open.md` H23) — nothing from the
+map. The feel is not borne out by the bus (one drive each, few pulls).
 
 ## `fuel13` — why, and how it is read
 
-**Why** (`76`, read on the laptop 15/12 night): `fuel3` mended 3 (floor
+**Why** (`76`, read on the laptop 15/12 night; *read by pair since,
+15/12*: `fuel3` moved the unrest from pair 2/3 to pair 1/4 — `open.md`
+S1, *The fuel factor series, read by pair*; the naming below is the
+night's): `fuel3` mended 3 (floor
 −0.8 % against −6.9, no swell in 24.5 minutes, 014's share on 3 6 %
 against 83 %) and took 1 down (−14.3 % against +4.7; 61 % of the weak
 strokes, 014 1: 130 of 174): 1 and 4 lost the factory's +1.6 % and the

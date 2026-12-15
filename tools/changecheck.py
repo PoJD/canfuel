@@ -126,6 +126,7 @@ import cutscan  # noqa: E402
 import cylscan  # noqa: E402
 import drivescan  # noqa: E402
 import idledips  # noqa: E402
+import pairscan  # noqa: E402
 import swellscan  # noqa: E402
 import weakcontext  # noqa: E402
 
@@ -239,6 +240,10 @@ LOGS = {
     # fuel3.bin; no motorway, two pulls; the warm stop's 014 033 003 from
     # 04:06 (its first minutes read 032 055 033)
     "77": ("fuel13-",),
+    # fuel34.bin (the factor on 3 and 4, 138 at 800-1,000 rpm) over
+    # fuel13.bin; 014 033 003 throughout, the warm stop on its second part;
+    # 032 055 read at the end after the capture had stopped
+    "78": ("fuel34-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
@@ -285,6 +290,11 @@ METRICS = (
     ("d2", "2's level", "úroveň dvojky", "%", 0, 1),
     ("weak3", "3's weak strokes per 1000", "slabé takty trojky na 1000", "", -1, 1),
     ("weak_others", "the others' weak strokes per 1000", "slabé takty ostatních na 1000", "", -1, 1),
+    ("weak_all", "all four's weak strokes per 1000", "slabé takty všech čtyř na 1000", "", -1, 1),
+    ("--", "The pairs, by the crank wheel (no names)", "Páry podle kola (bez jmen)"),
+    ("weak14", "pair 1/4's weak strokes per 1000", "slabé takty páru 1/4 na 1000", "", -1, 1),
+    ("weak23", "pair 2/3's weak strokes per 1000", "slabé takty páru 2/3 na 1000", "", -1, 1),
+    ("pairs_settled", "the pairs the same at every tracker setting", "páry stejné při každém nastavení", "", 0, 0),
     ("--", "The governor, on the bus", "Regulace, ze sběrnice"),
     ("rpm", "idle speed", "otáčky volnoběhu", "rpm", 0, 0),
     ("b7", "b7, the torque asked", "b7, žádaný moment", "", 0, 1),
@@ -336,7 +346,7 @@ METRICS = (
 KEYS = tuple(m[0] for m in METRICS if m[0] != "--")
 #: The circumstances: read beside the rest, never flagged as a move.
 CIRCUMSTANCES = ("idle_min", "stop_min", "high_s", "oil_idle", "tank",
-                 "adapt_fresh", "pulls", "wot_b7")
+                 "adapt_fresh", "pulls", "wot_b7", "pairs_settled")
 #: The air mass meter's state (`open.md` H23, *Not one night*; the owner,
 #: 9/12/2026: written beside every drive). b7 at full throttle in 3rd and
 #: 4th at `WOT_B7_RPM`, each second of a pull brought to `WOT_B7_AT` at
@@ -395,6 +405,18 @@ def _num(x):
     return None if x is None or x != x else x
 
 
+#: The figures that need cylinder names (cylscan's strongest slot).
+BY_NAME = ("floor_grade", "swell_grade", "common", "floor_share",
+           "swell_share", "longest_floor", "floor_d3", "deepest", "weak3",
+           "weak_others", "d1", "d3", "d4", "d2", "swells_h", "swell_depth",
+           "first_swell", "d3_e", "common_e", "weak3_e", "d3_l", "swell_l")
+#: A decision (15/12/2026, `77`): where the named windows are less than
+#: this share of the warm idle, the figures by name come from the short
+#: stops around an unnamed long one and would read it wrong (`77`'s
+#: 3.5 named minutes of 28), so none is written.
+NAMED_SHARE = 0.5
+
+
 def idle_part(scap):
     """The idle's figures from swellscan's windows."""
     st = swellscan.stops(scap)
@@ -409,9 +431,10 @@ def idle_part(scap):
                floor_share=f["floor_share"], swell_share=f["swell_share"],
                longest_floor=f["longest_floor_min"], floor_d3=f["floor_d3"],
                deepest=f["deepest"], weak3=f["weak3"],
-               weak_others=f["weak_others"])
+               weak_others=f["weak_others"], weak_all=f["weak_all"])
     for c in (1, 3, 4, 2):
         out[f"d{c}"] = f[f"d{c}"]
+    by_name = f["named_minutes"] >= NAMED_SHARE * f["minutes"]
     calm, stops, swells, depths = [], [], 0, []
     swell_min = 0.0
     for (run, rows), warm in zip(st, fr):
@@ -421,8 +444,11 @@ def idle_part(scap):
         read = [r for r in warm if r is not None]
         if not read:
             continue
-        stops.append((len(read), read, warm))
-        if len(read) * swellscan.WINDOW_S / 60.0 < SWELL_STOP_MIN:
+        stops.append((len(read), read, warm, run.named))
+        # 3's swells need names: an unnamed stop counts neither a swell
+        # nor the minutes it was looked for in
+        if (len(read) * swellscan.WINDOW_S / 60.0 < SWELL_STOP_MIN
+                or not run.named):
             continue
         swell_min += len(read) * swellscan.WINDOW_S / 60.0
         inside, deepest = False, 0.0
@@ -448,7 +474,7 @@ def idle_part(scap):
     if oils:
         out["oil_idle"] = _mean(oils)
     if stops:
-        n, read, warm = max(stops, key=lambda s: s[0])
+        n, read, warm, named = max(stops, key=lambda s: s[0])
         out["stop_min"] = n * swellscan.WINDOW_S / 60.0
         out["high_s"] = read[0]["high"]
         out.update(phases(read))
@@ -456,7 +482,7 @@ def idle_part(scap):
                 if read[0]["t"] <= t <= read[-1]["t"] + swellscan.WINDOW_S]
         if tank:
             out["tank"] = statistics.median(tank)
-        if n * swellscan.WINDOW_S / 60.0 >= SWELL_STOP_MIN:
+        if named and n * swellscan.WINDOW_S / 60.0 >= SWELL_STOP_MIN:
             first = next((r for r in read if swellscan.is_swell(r)), None)
             # no swell in the stop: the stop's length, a floor at least that long
             out["first_swell"] = ((first["into"] if first else read[-1]["into"])
@@ -475,7 +501,23 @@ def idle_part(scap):
                 and r["fuel"] == r["fuel"]]
         if fuel:
             out["fuel_lh"] = _mean(fuel) * UL_S_TO_LH
+    if not by_name:
+        for k in BY_NAME:
+            out.pop(k, None)
     return out
+
+
+def pair_part(data):
+    """Pair 1/4's and 2/3's weak strokes per 1000 over the longest stop, by
+    the crank wheel on the overrun before it (`pairscan.rates`): no names
+    needed. Empty where the pairs cannot be read (no clean overrun before
+    the stop, a gap)."""
+    try:
+        r = pairscan.rates(data)
+    except pairscan.Unreadable:
+        return {}
+    return {"weak14": r.get("1/4"), "weak23": r.get("2/3"),
+            "pairs_settled": float(r["settled"])}
 
 
 def phases(read):
@@ -520,7 +562,7 @@ def hunt(wcap):
     level): medians over minute windows of warm, A/C-off standing idle."""
     sp, ij = [], []
     n = int(round(HUNT_WINDOW_S / HUNT_STEP_S))
-    for run in wcap.runs:
+    for run in wcap.all_runs:
         t = run.T[1]
         while t + HUNT_WINDOW_S <= run.T[-1]:
             t0, t = t, t + HUNT_WINDOW_S
@@ -583,9 +625,10 @@ def vcds_part(wcap, logs):
             out["spark_gain"] = at0[0]
 
     def warm_idle(tc):
-        """Inside a named standing run, warm, the A/C off, and no injector
+        """Inside a standing run, warm, the A/C off, and no injector
         cut within `CUT_CLEAR_S` (a dead cylinder is what 014 counts then)."""
-        run = next((r for r in wcap.runs if r.T[0] <= tc <= r.T[-1]), None)
+        run = next((r for r in wcap.all_runs if r.T[0] <= tc <= r.T[-1]),
+                   None)
         if run is None:
             return False
         i0, i1 = run.span(tc - CUT_CLEAR_S, tc + CUT_CLEAR_S)
@@ -794,8 +837,11 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None):
         t0 = frames[0].ts_ms
         frames = [f for f in frames if f.ts_ms - t0 <= until * 1000.0]
     row = {"cap": name}
-    scap = swellscan.Capture(path, frames)
+    # unnamed runs too: a stop cylscan cannot name (77, the fuel moved
+    # between cylinders) still gives every figure that needs no names
+    scap = swellscan.Capture(path, frames, unnamed=True)
     row.update(idle_part(scap))
+    row.update(pair_part(scap.data))
     s = idledips.drive_summary(frames)
     if s[1] != 255:
         row["health606"] = s[1]
@@ -803,6 +849,11 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None):
         row["misf606"] = s[2] / 10.0
     wcap = weakcontext.Capture(path, frames)
     row.update(governor_part(wcap))
+    if "idle_min" in row and "d3" not in row:
+        # 3's figures on the governor's side come from the named short
+        # stops alone (`NAMED_SHARE`)
+        for k in ("after_strong", "pre_speed"):
+            row.pop(k, None)
     logs = logs_of(name, vcds_dir) if logs is None else logs
     row["date"] = session_date(logs)
     row.update(vcds_part(wcap, logs))
