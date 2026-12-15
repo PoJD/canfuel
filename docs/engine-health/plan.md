@@ -457,6 +457,11 @@ the owner's rich-2 question. The review would raise the targeted clean
 of 3 and 4, a leak-down test before it while the intake is off, and
 both read on the original image.
 
+**To do in the cloud** (*the owner*, 15/12 night): merge the lists A
+(all cylinders' unrest) and B (3's weakness) in `open.md` again, as
+one symptom read cylinder by cylinder, and re-rank the hypotheses on
+it with the owner.
+
 ## `fuel13` — why, and how it is read
 
 **Why** (`76`, read on the laptop 15/12 night): `fuel3` mended 3 (floor
