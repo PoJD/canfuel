@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 15 December 2026 (evening)
+## Where it stands — 15 December 2026 (night)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -315,7 +315,9 @@ for the first 72 minutes, then 2.1 a minute at the stop (S3); 032
 **−4.7 / +7.0**, as reckoned. **Its terms** (`plan.md` Part 2, *The
 choice after `fuel134`*): pair 1/4 met, **pair 2/3 not, 2 six minutes
 under −10 % and at −11.5 on `a2`** — **by the rule written before it,
-138 goes back** for the fuel value's second drive. *Felt* (*owner*):
+138 goes back** — **with the spark 4 steps earlier at once, its
+repeat alone left out** (*the owner*, 15/12 night, after the audit's
+A003.1; `plan.md`, *`fuel134-adv4`*). *Felt* (*owner*):
 the queues calmer than on `fuel134`, "better than some earlier maps".
 **Before it** (`idle-log.md`, 15/12 midday): **`fuel134`, the factor
 on 1, 3 and 4 at 138** (`fuel134.bin` over `fuel34.bin`, 098 by the
@@ -585,16 +587,24 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**`fuel134.bin` back and the fuel value's second drive** (`plan.md`
-Part 1, *Next*) — by the rule written before `fuel134b` (2 under
-−10 % at 134, its extra relative fuel not preventing it; 138 back), with the cut of 4 and its
-prediction written (Part 2, *`fuel134b` read*); `fuel134b.bin` is in
-the ECU until then, the cut's codes uncleared. **Meanwhile, in the cloud**: the
-lambda loop's parameters sought in the ECU's code (`plan.md`, a smaller
-swing or a slight rich shift, *the owner*, 15/12 night). The owner chose the
-order on 15/12 with an independent review's: `fuel134b` (read), **the
-fuel value settled by a second drive**, **then the spark 4 steps
-earlier on it**, and 8 only if 4 passes — `ecu9` (4 earlier on the original, *the owner's choice*
+**`fuel134-adv4`: 138 back with the spark 4 steps earlier**
+(`plan.md` Part 1, *Next*) — 138 by the rule written before
+`fuel134b` (2 under −10 % at 134, its extra relative fuel not
+preventing it), **the repeat of 138 alone left out and the spark taken
+at once** (*the owner*, 15/12 night, after the audit's A003.1, which
+proposed the repeat first): one baseline, `79`, so the drive reads the
+spark's own figures and the seat — the seat's word before any figure,
+the queues and the stop apart — and not whether the spark moved the
+fault (Part 2, *`fuel134-adv4`*, its prediction written); the cut of 4
+at the end of the stop; `fuel134b.bin` is in the ECU until then, the
+cut's codes uncleared. **Meanwhile, in the cloud**: the lambda loop's
+swing — its lean half on `79` and `80` by state and its amplitude from
+033 first (A003.1), then its parameters in the ECU's code (`plan.md`,
+a smaller swing or a slight rich shift, *the owner*, 15/12 night),
+tested alone on the image that stays. The order before (15/12, with an
+independent review's): `fuel134b` (read), the fuel value settled by a
+second drive, then the spark 4 steps earlier on it, and 8 only if 4
+passes — `ecu9` (4 earlier on the original, *the owner's choice*
 of 14/12 evening) superseded by 4 earlier on the fuel image. The 860 rpm idle (`idle860-z10.bin`, in the ECU until `fuel3`)
 bought no calm for a seventh more fuel and a hotter stop, and
 `stagez-10.bin` (`73`) stays to go back to — the exhaust's heat at 10

@@ -16,6 +16,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A001, the closing note (five-minute rule) | accepted | 15/12/2026 | the same paragraph; `tools/cylscan.py --minutes`, `tools/test_cylscan.py` |
 | A002.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1 *`fuel134b` read*; `idle-log.md` 15/12 evening |
 | A002.2 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1; `plan.md` Part 2 *`fuel134b` read*; `idle-log.md` 15/12 evening |
+| A003.1 | accepted in part; the order the owner's | 15/12/2026 | `plan.md` Part 1 *Next*, *Meanwhile*, *Then … 8 steps*; Part 2 *`fuel134-adv4`*; `open.md` *Where it stands*, *Next*; `ecu/m59img.py` recipe `fuel134-adv4` |
 
 ---
 
@@ -155,3 +156,57 @@ repeat, beside the unchanged score. The prediction's `--expect` is
 unchanged. Kept as Claude's view, for the owner: the late state's 2 is
 lower in output, not in weak strokes (pair 2/3 3.8 → 1.5 per 1000), so
 the five-minute rule partly reads 3 recovering.
+
+---
+
+## A003 — Spark and lambda test order (review of 15/12/2026 at `56cfc5b`)
+
+Read at `main` `ff808a8` (the review's own commit on top of the
+reviewed revision; nothing else changed).
+
+### A003.1 — Isolate the comfort effect of four earlier steps on 138: **accepted in part; the order is the owner's**
+
+**Checked**: `captures.csv` gives the review's figures — `72` the grade
+46.8, the slow swing (`hunt_rpm`) 4.676 rpm rms, pair 2/3 9.88; `79`
+43.2, 3.756, 5.50. `idle-log.md` records the seat on `72` (+8) as more
+unrest than on −8, and no seat at +4 on any image: the comparison does
+not settle +4 on 138, as the review says. `tools/weakcontext.py`'s
+`SESSIONS` ends at `56`, and `--phase` pools 3 against the other three:
+the lean-half figure in `open.md` S1 predates every fuel image.
+
+**The order — not as proposed, by the owner's decision** (15/12 night):
+the repeat of `fuel134` alone is left out and 138 goes back with the
+spark 4 steps earlier at once (`fuel134-adv4`). Claude's view, kept for
+the owner: the review's order is the cleaner experiment — with `79` the
+only drive on 138 and `80` showing the weakness move from 3 to 2 inside
+one stop, the spark's drive has one baseline and no measure of 138's
+own spread. What follows from it is written before the drive
+(`plan.md` Part 2, *`fuel134-adv4`*): the drive reads the spark's own
+figures (the advance, the air, the fuel, the throttle, the slow swing,
+which the series measured per degree) and the seat, **not** whether the
+spark moved the fault; a pair, 2's level or 3's floor that moves is
+attributed to neither change; if +4 fails, `fuel134.bin` alone goes back
+and that drive is the repeat after all.
+
+**+4 before any lambda change in the car: accepted** — and nothing of
+the loop is found in the code yet.
+
+**The comfort criterion: accepted as written** — the seat's word before
+any figure, the queues and the stop apart and the stop again after
+minute 20, against `79` at a comparable load; a worse seat rules out +4
+even with a better grade; an unmatched late state or load leaves that
+part open; the states' durations, the first sustained crossing and
+each cylinder's weak strokes in matching windows reported as for `80`
+(A002.2), with the advance, the slow swing, the grade, the fuel and both
+pairs.
+
+**The lambda follow-up: accepted** — the lean half on `79` and `80` by
+state, 2 and 3 apart with counts and denominators, the log mapping,
+the alignment and the cut's names checked first, sparse cells left
+inconclusive (`plan.md` Part 1, *Meanwhile*, item 4). **A smaller swing
+compared alone: accepted in substance** — one change at a time; its
+baseline is the image that stays after the spark step (`fuel134-adv4`
+if it passes, `fuel134` if not) rather than 138 with the factory's
+spark, since the owner's order puts the spark first. Combining the
+swing with a spark change is not planned.
+

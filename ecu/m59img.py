@@ -339,6 +339,16 @@ RECIPES = {
         + [(FUEL_MAP_DATA + a, (o, 134)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
+    # fuel134-adv4 (the owner, 15/12 night: the repeat of fuel134 left
+    # out, the spark on top at once; plan.md Part 2, *The spark on top*):
+    # fuel134's factor and, on the same image, both idle spark tables 4
+    # steps earlier (3 degrees in the tables) on every row `stagez
+    # --steps 4 --advance` raises -- the series' `advance-4` cells.
+    "fuel134-adv4": dict(base=-4, rows={}, idle=None, cells=dict(
+        [(CYL_MASK, (0x05, 0x07))]
+        + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
+            (130, 129, 128, 128, 128, 128, 128, 128,
+             130, 130, 130, 129, 129, 129, 128, 128))])),
 }
 IDLE_TABLE = 0x0B850
 
