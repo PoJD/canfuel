@@ -39,7 +39,8 @@ write**:
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
 4. **One captured drive by the protocol** (*The protocol after every
-   change*), **VCDS 014 033 003**; at the warm stop the seat's word.
+   change*), **VCDS 014 033 003**; at the warm stop the seat's word;
+   **032 055 for 20 s at the end** of the session.
    **Back** to the original by the same write with `original.bin`
    (`flash_m59.py write original.bin --orig original.bin ...`).
 
@@ -375,19 +376,44 @@ usual).
 
 **Whether it works at idle at all is not known**: the code uses the
 factor only with bit 6 of register `0x7B` set and bit 2 of `0x88`
-clear, flags not named. **033 tells**: with the factor live, one
-cylinder 15.6 % richer and 1 and 4 1.6 % leaner make the four 3.0 %
-richer on the mean, and the lambda controller takes it back — **033
-about 3 points lower at the warm stop** than the original's stops
-(about −0.3 %, `58`). 033 unmoved: the factor does not run at the idle,
-and nothing is learnt about 3.
+clear, flags not named. **The lambda loop tells**: with the factor
+live, one cylinder 15.6 % richer and 1 and 4 1.6 % leaner make the four
+3.0 % richer on the mean, and the controller takes it back **whatever
+3 was short of** (*reasoned*, 15/12, on the owner's question whether a
+3 starved by its wiring would only be made up and leave 033 at zero):
+the probe sees the four together, so 3.0 % more fuel at the same air
+is 3.0 % to take back; a 3 that stops misfiring lean also stops
+sending its unburnt oxygen, so the probe sees richer still and the
+shift is larger, not smaller. **But the shift may sit in 032, not in
+033**: the write zeroes the adaptation and it relearns on the drive, so
+by the warm stop part or all of it can be learnt and 033 back near
+zero. Read therefore **033 + 032's idle cell together**: 033 at the
+warm stop, 032 from the 20 s at the end, the sum against the
+original's stops (033 about −0.3 %, `58`; 032's idle cell,
+`lambda-adaptation.md`) — about **3 points leaner** with the factor
+live. Sum unmoved: the factor does not run at the idle.
+
+**What 3 does is read apart from the loop**, on the bus (its floor,
+its weak strokes, the swells), four ways:
+- **factor live, 3 better**: 3 was short of fuel — **H4**, the drive
+  at 3 (its wiring or the ECU's driver; H7 is no longer a 3-alone
+  cause: its one-injector form is refuted, `refuted.md` C29, and the
+  rail's pressure is shared). More fuel only makes up for the fault;
+  the fault stays, and the original goes back.
+- **factor live, 3 unchanged**: 3 is short of charge, not of fuel —
+  **H1**'s form (B1).
+- **factor not live, 3 unchanged**: nothing is learnt about 3.
+- **factor not live, 3 better**: no hypothesis predicts it; watched,
+  not read, until a second drive repeats it.
 
 **The prediction** (*reasoned*, 14/12 night, before the write):
 `changecheck.py check NN --expect lambda- fuel_lh= rpm= advance=
 floor_d3+@H4 weak3-@H4 floor_d3=@H1 --before 58-66 --record "fuel3"`,
-against the original's December stops. In figures: 033 about −3.3 %
-(−2.5 to −4); the fuel at idle as before (the controller holds the
-mean); **H4 (or any fuel-limited 3)**: 3's floor from about −7 % to −3
+against the original's December stops. In figures: **033 + 032's idle
+cell** about −3.3 % (−2.5 to −4; refined 15/12 before the drive: 033
+alone may read less, the rest learnt into 032, so `lambda-` on 033
+alone is not the verdict); the fuel at idle as before (the controller
+holds the mean); with the factor live, **H4 (or any fuel-limited 3)**: 3's floor from about −7 % to −3
 or better and its weak strokes halved or less, the swells shallower;
 **H1's charge-loss form**: 3's floor and swells where they were; 1, 4
 and 2 about 3 % leaner each, a little rougher (their levels, the
