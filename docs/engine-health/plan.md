@@ -374,9 +374,11 @@ the air at the sensor warmed. `A6` follows 003's air a revolution (`A6`
 ≈ 8.1 × g/s ÷ rpm × 1000, intercept ≈ 0, r 0.92 over 15-sample means):
 on `81`'s stop that reads **`A6` 29–32 by window, D about 115–120**
 (*reasoned*: the same `A6` from the same air; `C00D` was then about 98,
-006.4 about −23 %, so it moved between the two days — the owner's
-fault clear of 15/12 evening came between, whether it reset `C00D` is
-*not known*). **So the 25 % on `81` was not `A6` 35–39**, as this
+006.4 about −23 %, so it moved between the two days — it is learnt
+inside a throttle window and falls within minutes of driving at 20–35°
+of throttle, so the morning's drives account for it whether or not the
+owner's fault clear of 15/12 evening reset it; `open.md` H23, *The low
+state is the load's cap*, traced the same day). **So the 25 % on `81` was not `A6` 35–39**, as this
 section read it before `loop1`: both stops ran in the first column.
 
 **What it settles for a recipe**: at 720–800 rpm and `A6` 27–33 both
@@ -1442,7 +1444,12 @@ software*) **is declined** (*the owner*, 10/12: the plug too cramped
 to drive with the probes on it); `first2`'s 004, read
 on `step2` (`66`, 10/12, in both states), found neither a sag at the
 pulls nor warm air at the meter (`refuted.md` C35). **No change, so no
-`--expect`.**
+`--expect`.** **16/12**: the low reading at full throttle is the ECU's
+cap on the load, not the meter's signal (`open.md` H23, *The low state
+is the load's cap*; `refuted.md` C38), so the step no longer bears on
+the two states; what it still reads is M2's contact at the idle — the
+earth's drop and the signal against 003. Whether it stays is the
+owner's (`roi-plan.md`, *The review of 16/12*).
 
 **Which pin** (Bosch's sheet for the HFM 5, pp. 56–57 of its sensor
 catalogue, `open.md` H23, *What the literature says*; *until 9/12

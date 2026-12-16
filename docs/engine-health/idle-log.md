@@ -3758,8 +3758,11 @@ Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2,
   - *felt* (*owner*): nothing on the drive; IdleHealth higher than on
     15/12 (30–40 then), about 60 in the queues, mostly 40–50 at the
     stop.
-  - *not known:* whether the fault clear reset `C00D` (about 98 on
-    `81`'s stop, *reasoned*); which drive stored P0302.
+  - *not known:* which drive stored P0302. *(Until the same day's
+    trace this also asked whether the fault clear had reset `C00D`,
+    about 98 on `81`'s stop: the factor falls within minutes of any
+    drive at 20–35° of throttle, so the morning's drives account for
+    83 either way — `open.md` H23, *The low state is the load's cap*.)*
 
 Read in `plan.md` Part 2, *Where the idle sits on the gain maps*,
 `open.md` S1 and S3, and `lambda-adaptation.md`.

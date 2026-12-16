@@ -2115,6 +2115,41 @@ for: the common part followed the spark — by cylinder not in the
 deposit's order, 14/12 night). **Settled with the owner**,
 14/12.
 
+### C38. "The air mass meter itself reads low in its low state — a film slowed by a deposit or water, a pull's pulsation read low, or unmetered air opening at full torque" (`open.md` H23, the two states' last forms) — measured
+
+**Believed:** 9–16/12 (`open.md` H23, *What the maxima follow*, *The
+ECU's own software?*): with the signal's voltage settled against
+(C36) and warm air (C35), what was left for a reading 13–17 % low only
+with the throttle open was the air the sensor sees at a wide-open flow,
+a gap between the meter and the throttle that opens as the engine rolls
+on its mounts, or the ECU's handling of full throttle.
+**Refuted by:** **`open.md` H23, *The low state is the load's cap***
+(16/12; the code *read* in `ecu/README.md`, *The altitude factor, the
+throttle model and the cap*; *measured* with `tools/altfactor.py`).
+The ECU cuts the meter's load off at a cap — a map on engine speed and
+throttle × its altitude factor × the intake air's factor — and VCDS's
+load field is the load over that same cap: **the field stands at its
+top, 99.5 %, in 142 of 145 full-throttle samples on `60`, 48 of 48 on
+`65`, 52 of 56 on `66`, 129 of 129 on `81`**, and in none of 207 on
+24/9. The factor rebuilt from the logs starts each drive after a reset
+at the code's reset value (0.90) and falls to 0.60–0.65 within minutes
+of part-throttle driving, the pulls on the cap from then; `loop1`'s
+006.4 read 0.648 directly. With the cap clear the meter reads the
+throttle model's air to 3 % at full throttle (24/9, 4/10, 9/10). It is
+the last of the three the section named: the ECU's handling of full
+throttle.
+**What it does not refute:** H23 as ranked (a contact or the signal
+otherwise off, through the governor's model to the idle) and the old
+meter's high reading of September; **that the factor is low for a
+cause**: the engine takes about 0.6–0.7 of the throttle model's air at
+20–35° of throttle since the throttle body was renewed on 2/10
+(`open.md` H8, H23) — the model against the body, not the meter.
+**What would revive it:** a low pull with the load field under its top
+— 003's air down by a tenth or more against a high pull at the same
+speed while 014.2 reads below 99 %.
+
+---
+
 ## D. Symptoms closed
 
 Moved out of `open.md` when it was condensed, 20/10/2026. Each was closed at

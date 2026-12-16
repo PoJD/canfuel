@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (`loop1` read: the gain maps' load at 27–33; P0302 the map's)
+## Where it stands — 16 December 2026 (the meter's "low state" is the ECU's cap on the load; the altitude factor follows the throttle body of 2/10)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -65,8 +65,10 @@ purge times the swell), C26 (a shared sender earth), C27 (the meter's
 plug or the ECU's earth makes 032's idle cell), C29 (injector 3),
 **C35 (warm air at the meter makes its low state, 10/12)**, **C36
 (the low state a fault on the signal's voltage — the wire, a wet loom,
-a damp ECU board; 10/12 evening, with the owner)** and **C37 (a slow
-burn on 3, H13's form; the spark series, 14/12)**.
+a damp ECU board; 10/12 evening, with the owner)**, **C37 (a slow
+burn on 3, H13's form; the spark series, 14/12)** and **C38 (the low
+state the meter's own reading; it is the ECU's cap on the load,
+16/12)**.
 H12 became a symptom, S30 (*the owner*, 2/12).
 
 **What is known about the idle**:
@@ -215,7 +217,29 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   predicts on both captures** — the spark's lever on the governor
   stronger, as reckoned; **`69`** (13/12, the second drive) **the lowest
   of 40** again, with 3 at −9 % over the stop.
-- **The air mass meter reads in two states** (H23): eight of seventeen
+- **The meter's "low state" is not the meter: it is the ECU's cap on
+  the load, set by its altitude factor** (16/12; H23, *The low state is
+  the load's cap*; `ecu/README.md`, *The altitude factor, the throttle
+  model and the cap*; `tools/altfactor.py`). **Read in the code**: the
+  meter's load is cut off at a cap, about 1.3 × a throttle model × the
+  altitude factor, and the factor is learnt as the measured load over
+  that model at 25–80° of throttle and 1,900–4,500 rpm. **Measured**:
+  VCDS's load field stands at its top, 99.5 %, through the low pulls
+  (`60` 142 of 145 full-throttle samples, `65` 48 of 48, `66` 52 of 56,
+  `81` 129 of 129) and at 76–87 % on 24/9 (0 of 207); the factor
+  rebuilt from the logs starts every drive after a reset at its reset
+  value (0.90) and falls to 0.60–0.65 within minutes of driving at
+  20–35° of throttle, where **the engine takes about 0.6–0.7 of the
+  model's air on every log since 3/10 and took 0.97–0.99 of it on 24/9** — the
+  one log before **the new throttle body of 2/10**, the only part
+  between the two that sets air against plate angle (*reasoned*; the
+  old body is kept). The meter itself reads the model's air within 3 %
+  at full throttle whenever the cap is clear. **The idle does not go
+  with the factor** over 17–20 captures (the grade, 3's swells and weak
+  strokes, 014: ρ within ±0.3; 032's idle cell −0.4, not shown). What
+  it costs at a pull stands as written below; **what the factor's
+  other twenty readers do — the idle's among them — is not traced**.
+- **What was measured of the two states before that** (H23): eight of seventeen
   drives on the original map read 13–17 % less air at full throttle
   while the car pulls the same: the reading low, not the air; **only
   with the throttle open** — part throttle reads alike in both states,
@@ -241,7 +265,7 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   the ECU reads (*Not the pedal*). It switches
   within a day and drifts within a drive; not the weather, the hour, the oil,
   the plus's level, 8ae, the ECU's earth, a reset of the adaptations
-  nor (the sixth research) the ECU's altitude factor on the bus. **On the low drives 014 counts 4.5
+  nor (the sixth research) the ECU's altitude factor on the bus (0x488's byte, which stands at 0x8D whatever the factor in the ECU, `C00D`, does — 16/12). **On the low drives 014 counts 4.5
   misfires a minute at the warm stop against 1.4** — a lead, which the
   sixth research found holds with `42`'s reset zero left out and on the
   long stops alone (S3); `66`'s zero after Step 2's reset is left out
@@ -314,7 +338,10 @@ makes up for a diluted charge as well, so 3's answer to fuel does not
 put a drive fault above a valve; **15/12 night, after `81`
 (`fuel134-adv8`): unchanged** — its one *against*, 3's floor at
 −5.5 % on `floor_d3=@H1`, has one baseline and is attributed to
-neither change (`plan.md` Part 2); *The idle's candidates, ranked*):
+neither change (`plan.md` Part 2); **16/12, the cap found: unchanged**
+— H23 keeps its place and its name until the owner rewords it, its
+low state now the throttle model's, not the meter's; *The idle's
+candidates, ranked*):
 the symptom is **each cylinder's margin of stable combustion at the
 factory's idle** — 1 H13 deposits, each cylinder in its own measure;
 2 H1 a valve of 3 that does not seat cleanly (a seat that dilutes; a
@@ -678,15 +705,16 @@ maps' load `A6` at **27–33** through the whole stop, D rebuilt from
 2,728 samples refused — so the idle runs on the maps' first two cells,
 10 / 34 effective, and **a recipe for a smaller swing is those cells
 of each map, 11 → 8 and 35 → 28**, waiting for its `--expect` and **the
-owner's word on its place**; **the altitude factor itself is open** (*the owner*, 16/12: to be
-investigated in a session of its own): 006.4's −35.2 % (`C00D` 83, a
-factor of 0.65) is far from 1.0 for a car not driven in mountains
-(reasoned), and *not known* is what sets it — a constant, a sensor the
-ECU reads, or a value it learns (on Motronics commonly from measured air
-against a throttle-angle model, general; if so, a meter reading low, H23,
-would pull it down — reasoned, unread); the next step is the writes to
-`C00C`/`C00D` in `m96dis.py`'s listing (`ecu/README.md`, *The load
-field*), and 006.4 on any earlier log that carries it; it goes alone on the image that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
+owner's word on its place**; **the altitude factor, traced the same day** (*the owner's* session of
+its own; *What is known*, above; H23): it is learnt from the meter's
+load against a throttle model inside a throttle window, 0.90 at every
+reset and 0.60–0.65 after minutes of part-throttle driving since the
+throttle body of 2/10, and it sets the cap that makes the meter's "low
+state" — **the next steps for it are a proposal, not the plan**
+(`roi-plan.md`, *The review of 16/12*): the factor's other readers
+traced at the desk; 006 logged with 003 and 014 on one ordinary drive;
+the two throttle bodies compared on the bench, then the kept original
+refitted for one captured drive; **the recipe for the swing**: it goes alone on the image that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
 +12 declined, `plan.md` *`fuel134-adv8`*); a
 richer mean and a three-level fuel factor behind it (Part 2, *The
 lambda loop in the code*) — **measured before** (S1, *The
@@ -2940,6 +2968,11 @@ retard):
   3,000–4,700 rpm 4 in 5 % of 62; 2 once, 3.0 °CA at 5,400 rpm off
   full load; the low state still not logged with 020. On 26/11 4 reached 15.0 °CA, VW's limit, on
   tip-ins on the motorway right after the pulls.
+  **16/12**: the low reading is the ECU's cap on the load, moved by
+  its altitude factor (H23, *The low state is the load's cap*) — the
+  same lower load and the same extra advance, with the fuel reckoned
+  on the cut load besides; whether 020's retard follows the cap pull
+  by pull is not read.
 - **2 is the strongest cylinder at a warm idle**, which makes its retard
   at the limiter odd (*the owner*) — but **not odd for knock** (*general*):
   the cylinder that fills and burns best makes the highest peak
@@ -4256,6 +4289,19 @@ plate 2.49° (003) against 2.48, met; the slow swing of engine speed
 `hunt_rpm-` not shown**; H0's `common=` and `grade=` met (2.76 rpm rms,
 46). No effect, as the owner expected; S12 on the drive not reported.
 
+**The new throttle body against the ECU's throttle model** (16/12;
+H23, *The low state is the load's cap*; *measured*, `tools/altfactor.py`):
+since the body was renewed on 2/10 the engine takes about 0.6–0.7 of
+the air the ECU's model expects at 20–35° of throttle, where on 24/9 —
+the original body, the one log before — it took 0.97–0.99; both ends
+of the travel agree. The ECU learns its altitude factor from that
+ratio, so the factor stands at 0.60–0.78 where about 0.96 belongs, and
+with it the cap on the load (H23) and the model's own load wherever
+the code uses it. **For the idle: not shown** — the plate stands at
+1.7–2.6° there, under the model's first point, and the idle's figures
+do not follow the factor (H23). S12 ~ stands as it was: whether the
+model's load reaches the light pedal is not read.
+
 **Against, the swell** (15/11, S1, *8h's plain idle and its loads*):
 the idle regulator (055 field 2) holds through cylinder 3's swells and
 falls on 18 warm stops, r 0.02 within a stop.
@@ -5110,6 +5156,77 @@ the second drive (`61`) back at 508–525 mg. **Not the cold**: colder
 air is denser and fills more a stroke (*general*), and `58`'s night at
 −3 °C had the highest b7 and fuel at full throttle of all.
 
+**The low state is the load's cap — read 16/12** (*the owner's
+session on the altitude factor*; *measured* with `tools/altfactor.py`
+on every VCDS log that holds a load field and 003, the code *read* in
+`ecu/README.md`, *The altitude factor, the throttle model and the cap*).
+- **The code**: the meter's load is filtered and then **cut off at
+  `CA92`** — a map on engine speed and throttle (`0x8D26`) × the
+  altitude factor × the intake air's factor — before it becomes `A6`,
+  the load every map reads; VCDS's load field is 256 × `A6` over that
+  same cap, so **a field at its top, 99.5 %, is the load standing on
+  the cap**. The factor `C00C` is learnt: inside a throttle window (25°
+  to 50–80° at about 1,900–4,500 rpm; full throttle is outside it) it
+  moves by the meter's load less a throttle model's (`0x8E08` × the
+  same two factors), so it settles at **the measured air over the
+  model's in that window**. Its reset value is 0.898; the cap's map
+  stands about 1.3 × the model's at full throttle.
+- **The load field at full throttle** (2,500–5,300 rpm, the throttle
+  at 80° or more): on the cap in **142 of 145** samples on `60`, **48
+  of 48** on `65`, **52 of 56** on `66`'s log, **129 of 129** on `81` —
+  the low drives, 415–442 mg a stroke — and in **none of 207** on 24/9
+  (the field 75.7–87.0 %, 517 mg); `61`, a high drive, 7 of 20 at
+  520 mg, the cap just above the air. The low state's marks all follow
+  (*reasoned*): only with the throttle open (the cap's map starts at
+  40° and the model has headroom below), the same shape over speed
+  (the map's), **three times the smoother** (a product of two tables,
+  not a flow), the lambda loop closed and adding 6–22 % (the fuel
+  reckoned on the cut load), more advance, the car pulling the same.
+- **The factor rebuilt, minute by minute** (the load field, 003's air
+  and the cap's map give the factor × the air's factor): **0.99 on
+  24/9**; **0.85–0.90 at the start of every drive after a reset** (`66`
+  0.897, `81` 0.868, `63` 0.852 — the reset value); falling to **0.60–
+  0.65 within 6–12 minutes** once the drive reaches the window (`66`
+  0.88 → 0.595 over minutes 3–12, 435 window samples, 385 under the
+  model), its pulls then on the cap; and **rising again when the
+  throttle is held wide inside the window** (`66` 0.60 → 0.73 over
+  minutes 21–27, the pulls turning high; `81` 0.65 → 0.77). `loop1`'s
+  006.4, 0.648, is the same figure read directly. So the state switches
+  both ways within a drive, with nothing on the bus going with it: the
+  cap clears the engine's air at about 0.75 and cuts it below.
+- **Why the factor is low: the air against the plate's angle** (steady
+  samples, 1,800–4,500 rpm, `A6` from 003's air over the model at 003's
+  angle): **on 24/9 1.02 at 12–20°, 0.99 at 20–25°, 0.97 at 25–35° and
+  1.01 at full throttle** (273, 128, 103 and 164 samples); **on every
+  log since 3/10 0.82–0.88, 0.67–0.72 and 0.56–0.67** (0.73 once, 19
+  samples), 0.79–0.94 at 35–50° and 0.97 at full throttle with the cap
+  clear (4/10, 9/10). The model
+  fitted the engine to 3 % on 24/9 and has been a third over it in the
+  middle of the plate's travel since. **Between the two logs the
+  throttle body was renewed** (2/10, Pierburg `7.03703.13.0` for the
+  VDO original, which is kept; `vehicle-history.md`) — with the valve
+  cover, the breather and the plenum gasket, none of which sets air
+  against plate angle (*reasoned*). **Not a leak and not the meter**:
+  either would put a third into 032's part-load cell, which reads +2
+  to +9.4 %. *Not known*: whether the new body's bore or its
+  potentiometer's curve differs from the original's; both ends agree
+  after 098's adaptation, only the middle does not. One log stands
+  before the change.
+- **The idle against the factor** (`captures.csv`: the factor from each
+  stop's `air`, `rpm` and `load014`, 0.60–0.86 on 38 captures;
+  Spearman, the 17–20 captures from 12/10 to `66`): the grade +0.04 to
+  +0.22, the time in swells −0.27 to +0.04, 3's deficit and weak
+  strokes within ±0.21, 014's rate −0.20 to +0.06 — **nothing shown**;
+  032's idle cell −0.39 to −0.42 (n 16–17, under what counts). The lead
+  of 4.5 misfires a minute on the low drives against 1.4 (S3) does not
+  hold on the factor itself.
+- **What is not read**: the factor's other readers — an
+  altitude-normalised load for three maps, six curves, nine thresholds
+  (`ecu/README.md`) — and when the throttle model's load stands in for
+  the meter's (`D0CC` bit 1, `0x0DF99`); so whether a factor of 0.65
+  where about 0.96 belongs reaches the idle, 032 or the drive (S12,
+  S30) is *not known*.
+
 **Not one night: the meter's two states** (3/12 and 9/12, *the owner's
 questions*: "the ECU sometimes shows a lower b7 — does it go with a
 worse idle?", and whether the lower reading must be the wrong one;
@@ -5352,7 +5469,9 @@ fuel follows half-way, so full throttle in the low state runs about
 lean as the remap ran its top for eight years (*reasoned* from the
 above); no loss of pull, as the owner feels; above 5,300 rpm the low
 drives' 020 retarded more, the weather mixed in (S4, *Against the
-meter's two states*). **What switches it is not known.** Not the
+meter's two states*). **What switches it: the altitude factor, moving the cap** (16/12, *The
+low state is the load's cap*, above; *until then this said it was not
+known*). Not the
 meter's earth as this hypothesis has it: a drop on contact 3 in the
 heater's current lifts the signal, so it would read *high*, more at
 more flow (8ae's prediction, above). **A reading low only with the
@@ -5684,7 +5803,7 @@ ECU after all; *reasoned* from the figures above, nothing new measured):
   above); no fault code and no reset goes with it (above). The patent's
   range ends at about 3,000 rpm and the low state runs to 6,500 at one
   share, 0.83–0.91 (*Only with the throttle open*); the altitude factor
-  on the bus (0x488) holds through the switch (*Nothing on the bus or in VCDS switches with it*); and the
+  on the bus (0x488) holds through the switch (*Nothing on the bus or in VCDS switches with it*; 16/12: the byte on the bus is not the factor the ECU works with, `C00D`, which does move — *The low state is the load's cap*); and the
   low pulls' level wanders more than the high's (b7 at 4,500 rpm
   149–173, a spread of 8–22 within a drive, against 181–197 and 3–9),
   where a map of throttle and speed with a held factor would repeat
@@ -6877,7 +6996,7 @@ list C for 3's floor apart from its swell — the floor reads as A's in
 | A5 | **H2** a leak ahead of the converter | Widened 10/11 to the zone between the probes (the joint, the flex, the plugged boss), which gives a lean rear probe at idle but not 032 or the dips; S2, S11 and S14's air; **27/11** S17's knock on the exhaust, the flex behind the manifold suspected (*owner*; weak, a rattle is not a leak). Against: the cold tailpipe and smoke tests found nothing; the visible manifold has no soot and no holes (31/10); 032's idle cell takes fuel away, where air ahead of the front probe would add it; the front loop holds through 3's swell; the rear probe's sinking was the old probe's; cannot pick a cylinder. Untested: a crack open only hot, the part under the heat shield | none planned (the warm tailpipe test dropped 15/11, *the owner*) |
 | A6 | **H18** oil past the stem seals | All four alike: worse after idling, calm after a working drive; for one valve it is the swell's second reading (list B's matter, S1, *The swell's shape*). **For, 17/11**: a brown liquid stood round the backs of inlet valves 2, 3 and 4 with the manifold off, there before the wash (*owner*) — the first direct sight of oil at the valves, though the old joint left the same and it does not pick 3; **17/11 (`54`)**: the joint new and the swell as before, so the joint's oil was not it (`refuted.md` C28). Against: it does not grow with the time into a stop; **no blue smoke ever**, the plugs dry; **17/11**: 3 no worse in the first seconds after a coast-down, the deepest vacuum **10/12 evening**: the one-valve form on 3 weaker — the vacuum and the oil's supply are steady through `58`'s 32 level minutes | the oil level on the fresh oil (*Routine*, the oil level); the plugs at `plan.md` Step 3 (8v) |
 | A7 | **H22** the ECU's supply below the injectors' | **Measured 27/11**: 004 about 0.5 V under fuse 32 with every consumer on, 0.1 V with a seat heater only; **5/12, after the earth point C and the battery's clamps: the same, about 0.5 V under the battery** — not that earth's, and 032 back at −4.7 on its third drive (7/12); the mechanism's size about 1–3 % of an idle pulse (*reasoned*), 15/11's logs not able to show it either way; the common part only through a fast flicker, against it the idle calmest with the loads on. Not the common part: S19's idle cell and S25 — a fixed over-allowed opening delay where the ECU sees less voltage than the injectors get (*reasoned*; the dead-time mechanism, HP Academy, SAE 2025-36-0174); 004 0.4–0.5 V under the battery with no load, 0.54–0.63 V more with main beam. Against: all four alike, not 3; whether M5.9.2 corrects from its supply pins not known; **Step 2's earth by the ECU (10/12): 004 holds at the pulls, 032 −3.1 from zero on the first drive** (as after 4/12's reset). Added last, *agreed with the owner*, 27/11 | 032's idle cell over the three drives after Step 2 (`plan.md`); the shared branch found and mended (*Kept for later*, 8af) another day |
-| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle while the car pulls the same — the reading low, not the air, by the outside air's density; **only with the throttle open**: part throttle reads alike, full throttle low at the same reading, the low state three times the smoother — not the wire, a wet loom or a damp ECU board (`refuted.md` C36), and not a learning still settling (1,960 km, the low state on the reflash's own day) (10/12 evening); not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35); **not the warm-up**: the first pull high on nine drives and low on ten, and it turns both ways with no key-off (10/12); **nothing on the bus or in VCDS switches with it** but what the ECU reckons from the air, and at full throttle the low state's lambda loop stays closed and adds 6–22 % — the ECU's own probe finding more air than read (10/12); the throttle on its stop in both states, the loop opening on the load read, not the pedal (10/12). **A wet loom** (10/12): the meter's wires sound end to end at 8y; a leak between two wires, not measured, falls with every form on the voltage (10/12 evening), and the remap's nine high drives on the same loom stand against it; the wet loom stays H22's. Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (before Step 3, *the owner*, 10/12; the signal on the scope through a drive declined, 10/12); 032 at the end of drives |
+| A8 | **H23** the air mass meter's connector or signal | **The new meter of 24/9**: the engine is sensitive to the meter at idle through the governor's model (the old meter: b7 twice, the 0.8 Hz hunt 60 % larger, the dips doubled, the common part and 3 unmoved). Against: no flicker or drift on the bus, the same injection for all four; it cannot make 3 or the common part's scatter; 8ah (1/12) drowned its governor form in a lean misfire on all four; 8ae's renewed plug (2/12) moved neither the idle nor the idle's air or 032. **Two states since 3/11** (*Not one night*, *What the maxima follow*): eight of sixteen drives on the original map, all three since the garage, read 13–17 % low at full throttle while the car pulls the same — the reading low, not the air, by the outside air's density; **only with the throttle open**: part throttle reads alike, full throttle low at the same reading, the low state three times the smoother — not the wire, a wet loom or a damp ECU board (`refuted.md` C36), and not a learning still settling (1,960 km, the low state on the reflash's own day) (10/12 evening); not the weather, the plus, 8ae, the ECU's earth or its altitude factor; **Bosch's curves (the meter's research, 9/12): no plain loss on the signal's wire, earth or reference gives 4–6 % at idle with 13–17 % at a pull — the meter's own flow does** (the air at the sensor, a pull's pulsation, a layer on the film); **on the low drives 014 counts 4.5 a minute at the warm stop against 1.4**, 3 and the common part alike — a lead, holding its checks of 9/12 (S3); **G42 at the pulls the outside air's, in both states** (`step2`, 10/12: low for nine pulls, then high, on the same 7.5–10.5 °C; warm air at the meter settled, `refuted.md` C35); **not the warm-up**: the first pull high on nine drives and low on ten, and it turns both ways with no key-off (10/12); **nothing on the bus or in VCDS switches with it** but what the ECU reckons from the air, and at full throttle the low state's lambda loop stays closed and adds 6–22 % — the ECU's own probe finding more air than read (10/12); the throttle on its stop in both states, the loop opening on the load read, not the pedal (10/12). **A wet loom** (10/12): the meter's wires sound end to end at 8y; a leak between two wires, not measured, falls with every form on the voltage (10/12 evening), and the remap's nine high drives on the same loom stand against it; the wet loom stays H22's. **16/12 — the two states are the ECU's cap on the load, not the meter** (*The low state is the load's cap*; `refuted.md` C38): the load field at 99.5 % through the low pulls, the altitude factor that moves the cap learnt from the meter against a throttle model and standing at 0.60–0.78 since the throttle body of 2/10 (0.99 on 24/9); the meter sound at full throttle with the cap clear; **the idle's figures not following the factor** (17–20 captures), the 4.5 against 1.4 not holding on it. Added last, *at the owner's request*, 28/11 | the meter's inlet screen, the air box's putty and the filter's fit — a look, costs nothing, **not planned** (*the owner*, 9/12: no real effect, only 014 reads differently); **Step 4**, the plug measured from behind (before Step 3, *the owner*, 10/12; the signal on the scope through a drive declined, 10/12) — for the idle's contact only since 16/12; 032 at the end of drives; **proposed 16/12** (`roi-plan.md`): the factor's readers traced, 006 with 003 and 014 on a drive, the two throttle bodies on the bench, the original back for one drive |
 
 **More than one at once** (*the owner's point*, 12/10): each repair may help
 only in part; a partial improvement is read as a share, not a miss.

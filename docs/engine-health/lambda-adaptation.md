@@ -135,6 +135,20 @@ is also shifted by a wait from a bias map and by the rear loop's
 `C874`, neither read by any 032 field (*What 032 is*). No reading, no
 cause moved: the ranking is unchanged.
 
+**16/12, the meter's two states are the ECU's cap on the load**
+(`open.md` H23, *The low state is the load's cap*; `refuted.md` C38):
+the "low state" is the ECU cutting the meter's load off at a cap its
+altitude factor sets, not anything on the meter's signal — so it says
+nothing for M2, as before, and **the meter reads the throttle model's
+air to 3 % at full throttle whenever the cap is clear**. The factor
+itself (0.60–0.86 at the warm stops of 38 captures, from the throttle
+body of 2/10 against the ECU's throttle model) is new here: **the idle
+cell against it, ρ −0.39 to −0.42 over 16–17 captures** — the lower
+the factor, the less negative the cell — under what counts at that
+number, and *not known* is whether any of the factor's readers in the
+code touches the fuel at idle (`ecu/README.md`, *Who else reads it*).
+No cause moved: the ranking is unchanged.
+
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
 1. **M1 fuel from the oil through the crankcase ventilation** — fuel
@@ -156,7 +170,8 @@ unchanged since):
    it is no electrical offset** (10/12 evening, `open.md` *Only with the
    throttle open*): part throttle reads alike in both states and full
    throttle low at the same reading (`refuted.md` C36), so it bears on
-   M2 neither way;
+   M2 neither way — **and it is not the meter at all** (16/12: the
+   ECU's cap on the load, `refuted.md` C38);
    at full throttle the low state keeps the loop closed and adds 6–22 %
    where the high state enriches open-loop (10/12; the throttle on its
    stop in both, the loop opening on the load read), and the cells stay
@@ -790,7 +805,15 @@ throttle. **A wet loom** (10/12, `open.md` H23, *A wet loom*): the
 meter's wires measured sound end to end at 8y; only a leak between
 two wires, not measured, could read low by more at more flow, and the
 low state's absence on the remap's nine drives, on the same loom,
-stands against the loom (*reasoned*).
+stands against the loom (*reasoned*). **16/12 — what the two states
+are** (`open.md` H23, *The low state is the load's cap*; `refuted.md`
+C38): the ECU's cap on the load, moved by an altitude factor it learns
+from the meter against a throttle model; the remap's nine drives were
+high because the factor, reset to 0.90 by each of October's battery
+disconnections, had not yet fallen under about 0.75 where the cap
+meets the engine's air (*reasoned* from the factor rebuilt log by
+log). The cells alike in both states is then no surprise: the cap cuts
+only at full throttle.
 
 ### M3. The ECU's supply below the injectors' (`open.md` H22)
 

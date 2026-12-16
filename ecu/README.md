@@ -405,17 +405,74 @@ taken as 0** — *a decision*: no write to it was found, and offset
 `0x12` would point the blend at `0x9298`, a curve. **What `loop1`
 confirmed** (`tools/loadaxis.py`, its docstring): the interpolation
 floors, and with `C00D` as 006.4 shows it the log is read with 5 of
-2,728 samples refused; nothing else tried reads it. **What writes `C00C` is
-not known** (16/12, open for a session of its own,
-`docs/engine-health/open.md`, *Where it stands*): only its store at
-`0x1E586` is read; whether it is a constant, a sensor or a learned
-altitude adaptation, and why it reads 83 (−35.2 %) on `loop1`, is the
-next thing to trace.
+2,728 samples refused; nothing else tried reads it. **What writes `C00C`:
+the next section.**
+
+### The altitude factor, the throttle model and the cap — read 16/12/2026
+
+*The session the owner asked for* (`docs/engine-health/open.md`, H23,
+*The low state is the load's cap*). Every address below is read in
+`m96dis.py`'s listing of the original; the 2018 remap changes none of
+these tables or constants.
+
+- **The load itself** (`0x0DF10`–`0x0DFC6`): the air mass meter's load
+  `CD70` through a first-order filter (`CA96`, gains `D0C9` / `D0CA`),
+  then **`CMP FA,CA92` / `LD FA,CA92` at `0x0DF85`: the load is cut off
+  at `CA92`**, stored as `CA90` and, divided by 100, as `A6`. So `CA92`
+  is not only the display's divisor (*The load field*, above): **it is
+  the cap on the load every map reads**, and a load field at its top
+  code, 255 (99.5 %), is the load standing on it.
+- **The throttle model** (`0x185F7`–`0x1869C`): the maps of slots
+  `0x0076` and `0x0078` (**`0x8E08` and `0x9050`**, byte for byte the
+  same; rows the engine speed, 760 … 6,400 rpm, columns the throttle
+  `B9`, 7 … 185: 3° to 80°) × `D0D5` / 128 × `C00C` / 32768, × 100,
+  stored as `CA98` — the load the throttle angle predicts at this air
+  and altitude; `CA9A` is `CA98` through a filter of its own
+  (`0x0DEB6`–`0x0DF0F`). At full throttle the cap's map `0x8D26` stands
+  1.27–1.32 times the model's (185 against 140 at 4,000 rpm; 1.14 at
+  2,000): the cap is the model with about 30 % of headroom, both moving
+  with the same factor.
+- **The adaptation** (`0x1E49D`–`0x1E586`): with the switch `0x6D80` at
+  0, as here (otherwise `C00C` is copied from `C010`, a pressure
+  sensor's path this car does not have), and **inside a throttle
+  window** — `B9` above the curve of slot `0x0058` (`0x8C98`) and below
+  that of slot `0x0056` (`0x8C80`), both on engine speed: nothing below
+  about 1,870 rpm, **25° to 50° at 2,120 rpm, 25° to 80° from 2,600 to
+  4,000 rpm**, nothing from 4,520; full throttle (88–90°) is outside it
+  — `C00C` moves by a step proportional to **`CA90` − `CA9A`**, the load
+  less the model: down when the meter's load is under the model, up
+  when over (`0x1E574`, `0x1E57F`). Further conditions (`C0EC`, `C0F4`,
+  `D2BE`, a threshold on `CA69` from the curve of slot `0x005A` on the
+  coolant) are *not read*. **So `C00C` settles where model × factor
+  equals the measured load inside the window**: it is the ratio of the
+  two there, whatever its cause, not a pressure.
+- **Its limits and its reset**: `C00F`, the copy the cap uses, is
+  clamped to 64–154 (`0x6D7B`, `0x6D7A`); a fault is raised outside
+  58–154 (`0x6D79`, `0x6D78`). **The reset value is `0x7300`**
+  (`0x6D7E`, stored at `0x0C2D8`): `C00D` 115, 0.898, −10.2 % on 006.4.
+  A second writer (`0x1ABEF`) adds the curve of slot `0x0054` on `D233`
+  every hundred passes while `D233` is above 4 (`0x6D7C`); what `D233`
+  is (it is copied from `D279`) is *not known*.
+- **Who else reads it** (`--xref C00C C00D`, not traced further): an
+  altitude-normalised load `D090` = `A6` × 128 / `C00D` and `D091` =
+  `A6` × `C00D` / 128 for the maps of slots `0x0006`–`0x000A`
+  (`0x1961C`, `0x19669`); curves on `C00D` at `0x105A4` (slot `0x0160`),
+  `0x1D2A7` (`0x0002`, `0x0004`), `0x1D68B` (`0x024A`, `0x024C`),
+  `0x1D7BA` (`0x0254`–`0x0260`), `0x1D935` (`0x0292`), `0x1F681`
+  (`0x0144`); thresholds on it at `0x11F4F`, `0x12E34`, `0x18AA2`,
+  `0x19D79`, `0x1DC78`, `0x1E96F`, `0x1F4D3`, `0x1F790`, `0x1FC78`.
+  **What each of them does — the idle among them — is the next trace.**
+- **What the logs confirm** (`tools/altfactor.py`): rebuilt from the
+  load field, 003's air and the cap's map, the factor × `D0D5` / 128
+  reads **0.85–0.90 at the start of every drive after a reset** (the
+  reset value) and falls within minutes of driving inside the window;
+  `loop1`'s 006.4 (0.648) and the rebuild at its idle (0.626 with the
+  intake air's part) agree.
 
 **No recipe changes any of it yet** (`docs/engine-health/plan.md`,
 *Meanwhile*): at the warm idle `A6` sits at 27–33 (`loop1`), between
-the gain maps' first two load points, whose cells are equal — 10 / 34
-effective.
+the lambda gain maps' first two load points, whose cells are equal —
+10 / 34 effective.
 
 ## The procedure
 
