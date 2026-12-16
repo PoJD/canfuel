@@ -405,7 +405,12 @@ taken as 0** — *a decision*: no write to it was found, and offset
 `0x12` would point the blend at `0x9298`, a curve. **What `loop1`
 confirmed** (`tools/loadaxis.py`, its docstring): the interpolation
 floors, and with `C00D` as 006.4 shows it the log is read with 5 of
-2,728 samples refused; nothing else tried reads it.
+2,728 samples refused; nothing else tried reads it. **What writes `C00C` is
+not known** (16/12, open for a session of its own,
+`docs/engine-health/open.md`, *Where it stands*): only its store at
+`0x1E586` is read; whether it is a constant, a sensor or a learned
+altitude adaptation, and why it reads 83 (−35.2 %) on `loop1`, is the
+next thing to trace.
 
 **No recipe changes any of it yet** (`docs/engine-health/plan.md`,
 *Meanwhile*): at the warm idle `A6` sits at 27–33 (`loop1`), between

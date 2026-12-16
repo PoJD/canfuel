@@ -678,7 +678,15 @@ maps' load `A6` at **27–33** through the whole stop, D rebuilt from
 2,728 samples refused — so the idle runs on the maps' first two cells,
 10 / 34 effective, and **a recipe for a smaller swing is those cells
 of each map, 11 → 8 and 35 → 28**, waiting for its `--expect` and **the
-owner's word on its place**; it goes alone on the image that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
+owner's word on its place**; **the altitude factor itself is open** (*the owner*, 16/12: to be
+investigated in a session of its own): 006.4's −35.2 % (`C00D` 83, a
+factor of 0.65) is far from 1.0 for a car not driven in mountains
+(reasoned), and *not known* is what sets it — a constant, a sensor the
+ECU reads, or a value it learns (on Motronics commonly from measured air
+against a throttle-angle model, general; if so, a meter reading low, H23,
+would pull it down — reasoned, unread); the next step is the writes to
+`C00C`/`C00D` in `m96dis.py`'s listing (`ecu/README.md`, *The load
+field*), and 006.4 on any earlier log that carries it; it goes alone on the image that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
 +12 declined, `plan.md` *`fuel134-adv8`*); a
 richer mean and a three-level fuel factor behind it (Part 2, *The
 lambda loop in the code*) — **measured before** (S1, *The
