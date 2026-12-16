@@ -112,7 +112,14 @@ finding:**
   above**, so a 16 or an 18 on the road is one misfire; why 12,
   no public source says (a factor the ECU sends the tester is the likeliest
   reading). While detection reads `deaktiv.` the count and the window's
-  revolutions freeze. *This said "holds about 3 s here" until 5/11.* **Measured with one cylinder
+  revolutions freeze. **At a warm idle it reads `aktivováno` 83–100 %
+  of the time on every capture but two** — `72` (31 %) and `81`
+  (43 %), the two images with the idle's spark 8 steps earlier, where
+  it went off in stretches of 1–3 minutes, the advance the same either
+  way and the load only loosely lower; the cause is *not known*
+  (`open.md` S3, *`81` in the low state*; A005.1). 014's rate is a
+  rate over the time it was on: `changecheck.py` prints that share as
+  `cover014` beside it. *This said "holds about 3 s here" until 5/11.* **Measured with one cylinder
   dead** (injector cuts at a warm idle of about 800 rpm,
   `vcds-step5-014-055-003.csv` 10/10 and
   `vcds-step5b-warm-014-055-003.csv` 3/11): the field climbs by **72 at

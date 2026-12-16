@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 15 December 2026 (night)
+## Where it stands — 16 December 2026 (A005 answered)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -337,10 +337,13 @@ throughout, 2 low from minute 12, never five minutes under −10 %;
 the calmest on record**; all four's scatter 3.18; **3's weak strokes
 9.7 per 1000 against 5.2 on `79`**, not shallower, but half `72`'s
 deep ones; the lambda loop's cycle as before (detrended 1.16 %),
-2's and 3's weak strokes 3.8 × and 2.5 × in its lean part;
-014 4.1 a minute at the stop (62 % on 3, 2 a third), the meter low
-and the load lower — and **014 counts by depth** (S3, *the owner's
-question*). The fault memory empty before; after, only the cut's
+2's and 3's weak strokes 3.5 × and 2.5 × in its lean part to the cut
+(3.8 × and 2.5 × with the 213 s after it, A005.2);
+014 4.1 a minute at the stop (62 % on 3, 2 a third) **over the 43 %
+of it recognition was on** — on every capture but `72` and `81`, the
+two images with the idle's spark 8 steps earlier, it is on 83–100 %
+(A005.1, `cover014`) — the meter low and the load lower; **014 counts
+by depth** on `79`, `80` and `81` alike (S3, *the owner's question*). The fault memory empty before; after, only the cut's
 P1240, P0300, P0304; the lamp only at the start and the cut. 032
 **−4.7 / +3.9**, 055 −0.56 g/s learnt. *Felt* (*owner*, before any
 figure): the cold idle "completely, beautifully calm"; at the stop
@@ -1396,9 +1399,13 @@ stroke's work against the four's mean, warm:
   log's idle samples; `79` 1.30, `80` 1.32 read the same way); `changecheck.py`'s plain sd of 033, 2.22 % (`79` 1.44,
   `80` 2.02; "moved — to watch"), is the controller's mean wandering
   over minutes, not the cycle. **2 and 3 apart by its
-  phase** (`swingscan.py phase 81`, A004.1): **2 11/844 lean against
-  3/870 rich (3.8 ×, 5 of 104 shifted controls as high), 3 12/840
-  against 5/868 (2.5 ×, 3 of 104)**, 1 and 4 1 against 2; 2's ratio
+  phase** (`swingscan.py phase 81`, A004.1; the whole idle run,
+  1,770–3,616 s, the 213 s after the cut of 4 included): **2 11/844
+  lean against 3/870 rich (3.8 ×, 5 of 104 shifted controls as high),
+  3 12/840 against 5/868 (2.5 ×, 3 of 104)**, 1 and 4 1 against 2; to
+  the padded cut mask alone (3,337 s; A005.2) 2 10/794 against 3/831
+  (3.5 ×), 3 12/792 against 5/829 (2.5 ×) — the direction the same, on
+  three and five rich strokes, descriptive; 2's ratio
   against 3's z +0.50, not shown to differ; split by the stop's state
   (2 lower or 3 lower) the cells hold 0–9 strokes and are left open.
   *Reasoned*: both of the pair sit at the lean limit on this image,
@@ -2490,7 +2497,21 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   just above it.
 - **`81` in the low state** (`LLLLLLLL`, b7 160 at full throttle,
   the first low drive since `76`): **4.07 misfires a minute at the
-  warm stop** against 1.85 on `79` and 2.1 on `80` — the low state's
+  warm stop over the time recognition was on** (48 events in 707 s,
+  the 51 s after the reconnection included; 4.12 to the cut alone) —
+  **and it was on for only 43 % of the warm idle** (`changecheck.py`'s
+  `cover014`; A005.1), against 1.85 on `79` and 2.1 on `80` with it
+  on throughout. **Recognition off for most of the stop is the two
+  images with the idle's spark 8 steps earlier, `72` (31 %) and `81`,
+  and no other capture** (83–100 % on all the rest with 014 at a warm
+  idle; `45`, the hydrogen clean, 5 %): on `81` it went `deaktiv.`
+  for stretches of 1–3 minutes through the stop, often just after a
+  count; the advance does not tell on from off (003's median 9°
+  either way), the load only loosely (014's 24.6 % off, 26.1 % on; at
+  24 % off in 455 of 459 samples on `81`, on in 64 of 74 on `80`);
+  what switches it is *not known*. So the rate is the ECU's own
+  sample of 43 % of the stop — neither extrapolated nor read as zero
+  for the rest. Against `79`/`80` it is the low state's
   long-stop figure (4.5 against the high state's 1.4), and **the
   load lower** (014's 25.4 % against 27.3, the spark's: a lower
   threshold, *What it counts*), as `plan.md` Part 2 reckoned for the
@@ -2498,21 +2519,32 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   not told by one drive.
 - **The depth of a weak stroke and whether 014 counts it** (*the
   owner's question*, 15/12 night at the stop of `81`: does the dip's
-  depth go with 014's figure?). Every pair of 014 samples at the warm
-  standing idle (recognition on, the cut left out; `81` 1,004
-  intervals, `80` 2,613, `79` 2,373), the deepest stroke on the bus in
-  each, `cylscan.misfires_014()`'s window: **the chance of a rise
-  climbs steeply with depth** — on `81` 1 % with the deepest stroke
-  above −8 rpm, 4 % at −8…−12, **30 % at −12…−18, 50 % at −18…−25**;
-  on `79` 0, 2, 13, 46 %, on `80` 0, 2, 15, 28 %. The intervals with a
-  rise had their deepest stroke at a median −13.6 rpm (`79` −12.9,
-  `80` −12.6), those without at −7.2 (−7.8, −7.8). Minute by minute
-  014's count against the bus's weak strokes r 0.64 on `81` (18
-  minutes), 0.26 and 0.36 on `79` and `80`. **So yes, and it is
-  depth that 014 counts** — but not depth alone: most strokes of
-  −12…−18 rpm go uncounted, and at the same depth `81` counted about
+  depth go with 014's figure?). Every pair of 014 samples on the long
+  warm stop to 5 s before the padded cut mask (recognition on at both,
+  at most 2.5 s apart, 600–1,000 rpm, the count not falling, five
+  strokes or more), the deepest stroke on the bus in
+  `cylscan.misfires_014()`'s window (A005.1; *this read 1,004 / 2,613
+  / 2,373 intervals and 30 / 50 % until 16/12: those counted every
+  idle run of the capture, the drive's short idles included, which
+  held no rise*):
+
+  | | intervals | above −8 rpm | −8…−12 | −12…−18 | −18…−25 |
+  |---|---|---|---|---|---|
+  | `79` | 1,890 | 2/977 (0.2 %) | 21/740 (2.8 %) | 28/166 (17 %) | 5/7 |
+  | `80` | 1,681 | 2/864 (0.2 %) | 20/667 (3.0 %) | 32/138 (23 %) | 5/12 |
+  | `81` | 705 | 3/394 (0.8 %) | 13/238 (5.5 %) | 25/68 (37 %) | 4/5 |
+
+  **The chance of a rise climbs steeply with depth on all three.** The
+  intervals with a rise had their deepest stroke at a median −12.8,
+  −12.5, −13.5 rpm, those without at −7.8, −7.8, −7.4. Minute by
+  minute 014's count against the bus's weak strokes r 0.64, 0.48,
+  0.70 (29, 26, 12 minutes with 20 intervals or more). **So yes, and
+  it is depth that 014 counts** — but not depth alone: most strokes of
+  −12…−18 rpm go uncounted, and at that depth `81` counted about
   twice as often as `79`/`80` (its lower load and the low state, the
-  bullet above). *Reasoned*: 014's figure tracks how many strokes cross
+  bullet above) — on 68 intervals in the 42 % of its stop recognition
+  was on; the last bin holds 5–12. The deepest stroke of a window does
+  not say which cylinder 014 counted. *Reasoned*: 014's figure tracks how many strokes cross
   its threshold, and the seat's "strong jolts" are those strokes — so
   014, `IdleHealth` and the seat read one thing from three sides; the
   slow swing is none of them (*owner*: it does not matter in the seat).
@@ -2545,7 +2577,8 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   at −5.5 % of fuel, after them. **To 15/12 with `80` and `81`
   (`54`–`81`): 3 73 %, 4 13 %, 1 10 %, 2 4 %**; `81`
   (`fuel134-adv8`, named by the cut of 4) **3 30, 2 16, 1 1, 4 1** of
-  48 rises at the stop (62 % on 3), 4.1 a minute; of those the stroke
+  48 rises at the stop (62 % on 3), 4.1 a minute over the 43 % of the
+  stop recognition was on; of those the stroke
   at least 12 rpm down 3 20, 2 9, 1 1, 4 1.
 
   | captures | rises | 1 | 3 | 4 | 2 |

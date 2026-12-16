@@ -18,6 +18,8 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A002.2 | accepted | 15/12/2026 | `open.md` *Where it stands*, S1; `plan.md` Part 2 *`fuel134b` read*; `idle-log.md` 15/12 evening |
 | A003.1 | accepted in part; the order the owner's | 15/12/2026 | `plan.md` Part 1 *Next*, *Meanwhile*, *Then … 8 steps*; Part 2 *`fuel134-adv4`*; `open.md` *Where it stands*, *Next*; `ecu/m59img.py` recipe `fuel134-adv4` |
 | A004.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, *Next*, S1 *The swing measured*; `plan.md` *Meanwhile* item 4, *The spark on top, read again*, *`fuel134-adv4`*; `tools/swingscan.py` |
+| A005.1 | accepted | 16/12/2026 | `open.md` *Where it stands*, S3 *`81` in the low state*, *The depth of a weak stroke and whether 014 counts it*, *What 014 counts, by cylinder*; `plan.md` Part 2 *Read*; `idle-log.md` 15/12 night; `vcds.md` (014's recognition); `tools/changecheck.py` `cover014`, `tools/test_changecheck.py`, `captures.csv` |
+| A005.2 | accepted | 16/12/2026 | `open.md` *Where it stands*, S1 *`fuel134-adv8` read*; `plan.md` Part 2 *Read*; `idle-log.md` 15/12 night |
 
 ---
 
@@ -274,4 +276,99 @@ data `shape` on the three 001-alone logs and `phase 79 80` give the
 published figures exactly, and so does `dose` on `29`–`56` (every bin
 and count; the scenario 272, 34.6 %, 14.0 %). The owner's order (138 +4
 first, any loop change alone against the image that stays) is unchanged.
+
+---
+
+## A005 — Drive 81 on `fuel134-adv8` (review of 16/12/2026 at `ce0a6c6`)
+
+Read at `main` `34c76c3` (the review's own commit on top of `ce0a6c6`
+and the test restructuring `97c6c8d`, which touched no engine-health
+tool but `coastscan.py`'s reading of a file). The review's script was
+run read-only (`python3 -I docs/audit/engine-health/A005.py`) and
+reproduces every figure it quotes; each was then re-derived with the
+project's own tools as below. Its opening paragraph (the observation
+plan kept; one comparison cannot isolate the spark from the load, the
+meter's state or the drive's history; the comfort not shown to be
+better combustion) agrees with what `open.md` and `plan.md` say and
+needed nothing.
+
+### A005.1 — Report 014's exposure and reconcile the depth sample: **accepted**
+
+**Checked, exposure**: with `changecheck.py`'s own filter (warm standing
+idle, the A/C off, `CUT_CLEAR_S` from the cut), 014's recognition was on
+for **11.8 of the 27.6 minutes** of `81`'s warm idle it sampled
+(43 %); on the long stop alone to 5 s before the padded cut mask,
+**656 of 1,561 s (42 %), 45 events, 4.12 a minute on** — the review's
+655.96 s, 45 and 4.116 exactly; the published 4.07 is 48 events over
+707 s, the 51 s after the reconnection included, as the review says.
+`79` and `80` had it on for 1,739 of 1,740 s and 1,549 of 1,549 s of
+the same window (1.97 and 2.29 a minute on). **The finding goes
+further than the review's table**: run over every capture with 014 at a
+warm idle, the coverage is 83–100 % on all but three — `45` (5 %, the
+hydrogen clean), **`72` (31 %) and `81` (43 %), the only two images
+with the idle's spark 8 steps earlier**. Within `81` the advance does
+not tell the two apart (003's median 9° whether recognition is on or
+off) and the load only loosely does (014's 24.6 % off against 26.1 %
+on; at 24 % it is off in 455 of 459 samples on `81` and on in 64 of 74
+on `80`; on `72`'s warm stop off up to 27.5 %); what switches it is
+*not known* from these logs. So `81`'s 4.1 a minute is a rate over the
+43 % of the stop the ECU judged, conditional on that selection, and
+says nothing of the rest — neither extrapolated nor read as zero.
+
+**Checked, the depth sample**: `open.md`'s 1,004 intervals were every
+pair of 014 samples in **any** named idle run of the capture (600–1000
+rpm in both, recognition on, at least five strokes, no cut within 3 s),
+not the warm stop alone as the text said: on `81` 705 in the long stop
+before the padded mask, 54 after it, 2 within 5 s of it, and **243 in
+the short idles of the drive, none with a rise**; `79`'s 2,373 and
+`80`'s 2,613 were built the same way. The engine-speed offset used
+(`cylscan.align`) is the header's, 144.53 s, so the alignment was not
+at fault. The review's 787 is the long stop before and after the mask
+without the engine-speed, stroke-count and count-not-falling filters.
+**With one eligibility on all three** — the long stop to 5 s before
+the padded mask, the filters above, `cylscan.misfires_014()`'s lag
+window, the deepest stroke — a rise:
+
+| | intervals | above −8 rpm | −8…−12 | −12…−18 | −18…−25 |
+|---|---|---|---|---|---|
+| `79` | 1,890 | 2/977 (0.2 %) | 21/740 (2.8 %) | 28/166 (17 %) | 5/7 |
+| `80` | 1,681 | 2/864 (0.2 %) | 20/667 (3.0 %) | 32/138 (23 %) | 5/12 |
+| `81` | 705 | 3/394 (0.8 %) | 13/238 (5.5 %) | 25/68 (37 %) | 4/5 |
+
+The deepest stroke of an interval with a rise at a median −12.8,
+−12.5, −13.5 rpm, of one without at −7.8, −7.8, −7.4; minute by minute
+014's count against the bus's weak strokes r **0.64, 0.48, 0.70** (29,
+26, 12 minutes with 20 intervals or more) — **not** the 0.26 / 0.36
+against 0.64 published, which came from the mixed windows. The depth
+association holds on all three; `81`'s higher rate at −12…−18 rests on
+68 intervals in the 42 % of the stop recognition was on, and the last
+bin on 5–12. And, as the review says, the deepest stroke of a window
+does not identify the cylinder 014 counted.
+
+**Applied**: `open.md` S3's two bullets rewritten on the table above
+with the window and the filter named, the coverage beside `81`'s rate
+there, in *Where it stands* and in *What 014 counts, by cylinder*;
+`plan.md` Part 2's *Read* and `idle-log.md`'s 15/12 night entry
+corrected where they stand; `vcds.md` gains the coverage finding beside
+`deaktiv.`. **`changecheck.py` gains `cover014`** — recognition's share
+of 014's warm-idle time, a circumstance printed beside `misf014` and
+never flagged as a move — backfilled into every row of `captures.csv`
+by the same `vcds_part()` (no other cell changed), pinned in
+`test_changecheck.py`. From now on a drive's 014 rate is quoted with it.
+
+### A005.2 — Distinguish the pre-cut phase sample: **accepted**
+
+**Checked**: `swingscan.py phase 81` reads the whole idle run,
+1,770–3,616 s, the 213 s after the cut of 4 and the reconnection
+included — the published **2 11/844 lean against 3/870 rich, 3 12/840
+against 5/868**. Through the same `capture_series()` and
+`weakcontext.phase_bins()`, stopped at the padded mask (3,337.2 s):
+**2 10/794 lean, 6/1,809 middle, 3/831 rich (3.49 ×); 3 12/792,
+10/1,822, 5/829 (2.51 ×)** — the review's figures. The direction holds
+on three and five rich strokes.
+
+**Applied**: the scope is named where the figures stand (`open.md`
+*Where it stands* and S1, `plan.md` Part 2, `idle-log.md`), the
+pre-cut figures beside the whole run's, both descriptive. Nothing
+follows for the lambda loop or the plan.
 

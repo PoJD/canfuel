@@ -340,6 +340,7 @@ METRICS = (
     ("load014", "load (014)", "zátěž (014)", "%", 0, 1),
     ("misf014", "014's misfires a minute", "výpadky 014 za minutu", "/min", -1, 2),
     ("misf014_3", "their share on 3", "z toho na trojce", "%", 0, 0),
+    ("cover014", "014's recognition on, share of its warm-idle time", "rozpoznávání 014 zapnuto, podíl času na stání", "%", 0, 0),
     ("--", "032, the session's first and last reading", "032, první a poslední čtení"),
     ("a032_idle_before", "idle cell, first", "buňka volnoběhu, první", "%", 0, 1),
     ("a032_idle_after", "idle cell, last", "buňka volnoběhu, poslední", "%", 0, 1),
@@ -366,7 +367,8 @@ METRICS = (
 KEYS = tuple(m[0] for m in METRICS if m[0] != "--")
 #: The circumstances: read beside the rest, never flagged as a move.
 CIRCUMSTANCES = ("idle_min", "stop_min", "high_s", "oil_idle", "tank",
-                 "adapt_fresh", "pulls", "wot_b7", "pairs_settled")
+                 "adapt_fresh", "pulls", "wot_b7", "pairs_settled",
+                 "cover014")
 #: The air mass meter's state (`open.md` H23, *Not one night*; the owner,
 #: 9/12/2026: written beside every drive). b7 at full throttle in 3rd and
 #: 4th at `WOT_B7_RPM`, each second of a pull brought to `WOT_B7_AT` at
@@ -674,7 +676,7 @@ def vcds_part(wcap, logs):
              "036": ((0, "rear_v"),),
              "055": ((1, "idle_reg"), (2, "learnt_air")),
              "004": ((1, "supply"),), "014": ((1, "load014"),)}
-    mis = idle = 0.0
+    mis = idle = sampled = 0.0
     rises = []
     for p, _, _, off, r in offs:
         if off is None or r is None or r < weakcontext.TRIM_MIN_R:
@@ -693,6 +695,8 @@ def vcds_part(wcap, logs):
             if not (0.0 < t1 - t0 <= 2.5 and warm_idle(t0 + off)
                     and warm_idle(t1 + off)):
                 continue
+            if len(f0) > 3 and len(f1) > 3:
+                sampled += t1 - t0
             if not (len(f0) > 3 and len(f1) > 3 and f0[3].startswith("aktiv")
                     and f1[3].startswith("aktiv")):
                 continue
@@ -715,6 +719,11 @@ def vcds_part(wcap, logs):
         out["lambda_sd"] = statistics.pstdev(vals["lambda"])
     if idle >= 60.0:
         out["misf014"] = 60.0 * mis / idle
+    # misf014 is a rate over the time recognition was on; how much of the
+    # warm idle that was (A005.1): 98-100 % on every capture but the two
+    # images with the idle spark 8 steps earlier, 72 and 81 (31, 43 %).
+    if sampled >= 60.0:
+        out["cover014"] = 100.0 * idle / sampled
     total = sum(r for _, r in rises)
     if rises:
         for c in (1, 3, 4, 2):

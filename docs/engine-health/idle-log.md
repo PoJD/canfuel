@@ -3707,8 +3707,9 @@ Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2,
     strokes 9.7 per 1000 to the cut (`79` 5.2), as deep as `79`'s,
     half as many deep ones as `72`'s; the lambda loop's cycle as on
     `79`/`80`, 2's and 3's weak strokes 3.8 × and 2.5 × in its lean
-    part; 014 4.1 a minute at the stop, 30 of 48 rises on 3 and 16 on
-    2, the meter low; **014's rises follow the stroke's depth** (the
+    part (the whole run; 3.5 × and 2.5 × to the cut, A005.2); 014 4.1
+    a minute at the stop over the 43 % of it recognition was on
+    (A005.1), 30 of 48 rises on 3 and 16 on 2, the meter low; **014's rises follow the stroke's depth** (the
     owner's question). 032 **−4.7 / +3.9**; 055 −0.56 g/s learnt.
   - *felt* (*owner*, before any figure): the cold idle "completely,
     beautifully calm"; at the stop a very slight unrest in its first

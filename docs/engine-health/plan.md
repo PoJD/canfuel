@@ -446,16 +446,22 @@ the pairs not calmer than `79`'s on 2/3. **Reported beside the score**
 11.3 / 6.5, 10–20 10.5 / 4.8, 20 to the cut 5.6 / 3.0 — `79` 6.5 /
 5.8, 7.8 / 7.3, 0.6 / 4.0; `80` 7.5 / 3.3, 8.8 / 3.5, 0 / 3.6; the
 advance does not follow 2's level minute by minute; **2 and 3 apart
-by the loop's phase** (`swingscan.py phase 81`): 2 11 lean / 7 middle
-/ 3 rich, 3 12 / 10 / 5 of about 840, 1,920 and 870 strokes; the
-cells by state 0–9 strokes, left open; the cycle itself unchanged
+by the loop's phase** (`swingscan.py phase 81`, the whole idle run,
+the 213 s after the cut included): 2 11 lean / 7 middle / 3 rich, 3
+12 / 10 / 5 of about 840, 1,920 and 870 strokes; to the cut alone 2
+10 / 6 / 3, 3 12 / 10 / 5 (A005.2), descriptive; the cells by state
+0–9 strokes, left open; the cycle itself unchanged
 (detrended sd 1.16 %; `79` 1.30, `80` 1.32 by `swingscan.py shape`). **The seat** (*owner*, written before any figure; `open.md`
 S1): the cold idle "beautifully calm"; at the stop a gentle tapping in
 place of the big dip, no jolt in the seat, one wave at minute 11,
 the same after minute 20 — **no worse than `79`'s; he likes the map**.
-014 4.1 a minute at the stop (1.85 on `79`), inside its range (0–15.8)
+014 4.1 a minute at the stop (1.85 on `79`) over the 43 % of it
+recognition was on (`79` all of it; `cover014`, A005.1 — on both
+images with the idle's spark 8 steps earlier, and no other, the ECU
+switched it off for most of the stop), inside its range (0–15.8)
 — the meter's low state and the lower load each raise it (`open.md`
-S3); no new fault, the lamp only at the start and the cut. **By the
+S3); **while `fuel134-adv8` stays, 014's rate is quoted with its
+coverage and read as the ECU's own sample**; no new fault, the lamp only at the start and the cut. **By the
 rule written before the drive: kept.** The queues were not reported
 apart from the cold idle; that part of the comparison is read on the
 display's days.
