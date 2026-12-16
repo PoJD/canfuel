@@ -36,6 +36,11 @@ photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
    rather write the next image than stand long on this one again; the
    stop was his to leave out — Part 2, *`alt2`*).
 4. At the end: 032 055 006 for 20 s and the fault memory.
+5. **The way back the same, as `alt3`** (*the owner*, 16/12 night:
+   about 30 minutes each way, both before the write): its own capture
+   and its own log (`alt3 14-33-3 26-12-16.CSV`). **`alt2` pushed on
+   arriving, if the laptop has a connection there** — the fit is then
+   read against it before he is back, and `alt3` after the write.
 
 ## Next — one image: the lambda controller's smaller swing and the throttle model's fit
 
@@ -508,6 +513,12 @@ baseline for "2 worse" in the swing's rule (**`81` stands in**, as
 written there: under −20.4 %) and 033 at a long stop on learnt
 adaptations (the swing's spread is read against `81` and `79`, as
 before).
+
+**Two half-hour drives, there and back** (*the owner*, 16/12 night:
+`alt2` and `alt3`, both captured with VCDS, both before the write).
+A drive of half an hour as it comes is what the fit's check needs —
+steady samples from 1,800 rpm with the throttle at 15–40° — and two
+give it twice; either alone is enough.
 
 **How it is read**: 2's and 3's levels and weak strokes under the
 cut's names, if a stop and a cut are made after all (without the cut the
