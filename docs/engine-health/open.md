@@ -2914,6 +2914,51 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   the counter runs off idle too, at a light load, at about a third
   of the stop's rate.
 
+  **The four fuel drives whole, by cylinder** (16/12 night, *the
+  owner's question*: which cylinders 014's rises sat on through
+  `79`–`82`, the driving too; `drivescan.py --vcds`, each run named
+  by its cut of 4 from the first stroke to the last, the cut's own
+  rises out, each rise against the same pick 5 s before and after —
+  the most uneven cylinder wins that pick by chance, so the last
+  column is what chance gives). **The names hold through each
+  drive**: at every standing idle of 25 s or more in the cut's run,
+  20 in the four drives, 1 is the strongest cylinder by those names,
+  the long stop reads as `cylscan.py` reads it, and the wheel's
+  parity agrees with the cut in all four.
+
+  | | rises | 1 | 3 | 4 | 2 | by chance: 1 / 3 / 4 / 2, % |
+  |---|---|---|---|---|---|---|
+  | every standing idle of `79` | 69 | 3 | **34** | 5 | 27 | 23 / 33 / 20 / 24 |
+  | of `80` | 61 | 6 | **40** | 2 | 13 | 21 / 39 / 16 / 24 |
+  | of `81` | 48 | 1 | **28** | 3 | 16 | 12 / 32 / 14 / 42 |
+  | of `82` | 118 | 3 | 28 | 15 | **72** | 18 / 26 / 19 / 36 |
+  | moving, to 1,200 rpm, the four drives | 15 | 1 | 3 | 6 | 5 | 26 / 21 / 21 / 32 (of 38) |
+  | 1,200–2,820 rpm, b7 under 45 | 16 | 6 | 7 | 2 | 1 | 4 / 39 / 14 / 43 (of 28) |
+  | 1,200–2,820 rpm, b7 45 and over | 3 | 1 | 0 | 1 | 1 | 9 / 36 / 9 / 45 (of 11) |
+  | over 2,820 rpm | 0 | | | | | |
+
+  **At a standing idle 014 follows the weak one of the pair** — 3 on
+  `79`, `80` and `81`, 2 on `82` — and 1, the strongest, is counted
+  far under chance (13 of 296, chance a fifth). **Off the standing
+  idle it counts little, and nobody's**: 34 rises in the four drives
+  (`79` 11, `80` 2, `81` 1, `82` 20); over 1,200 rpm 19 in the 46.6
+  minutes recognition was on there, and none over 2,820 rpm in 14.6
+  minutes. **Moving at up to 1,200 rpm 3 no longer leads** (3 of 15;
+  on the original two thirds, *Off idle*, C): `82` has five on 4,
+  all in the warm-up (618–1,294 s), and five on 2, rolling at idle
+  speed. **At 1,200–2,820 rpm with a light pedal 2 has 1 of 16
+  where chance gives it 43 %** — 2's weakness is the standing
+  idle's, and the bus reads the same: at a light pedal 3 is still
+  7.3 % of a stroke under 2 on `82` (`80` 7.7, `79` 11.6;
+  `changecheck.py`'s `light_32`), on the drive whose stop had 2 14 %
+  under 3. **1 has 6 of those 16** (chance 1 of 28), strokes 29–89 %
+  of a stroke down, four of them on `79` at 836–1,703 s; on the
+  original the rises under load were 8 on 1 and 7 on 3 of 20 (*Off
+  idle*, C) — the same split, on small numbers; *watched*, not a
+  finding. *Reasoned*: the fuel factor moved what 014 counts at the
+  idle and at the crawl, and left what it counts above 1,200 rpm
+  where it was.
+
   | captures | rises | 1 | 3 | 4 | 2 |
   |---|---|---|---|---|---|
   | `24`–`39` (24/9–18/10) | 840 | 26 | **544 (65 %)** | 252 (30 %) | 18 |
@@ -6573,6 +6618,11 @@ drives, `19`–`50`; warm (oil 80 °C and over).*
   onto 1 above 1,200 rpm" was 82 rises on a cruder measure; with the
   scale and the count above it is 4 of 9 since the leads — too few to
   name.*)
+  **On the fuel factor's images** (`79`–`82`, 16/12 night, each run
+  named by its cut of 4; S3, *The four fuel drives whole, by
+  cylinder*): moving at up to 1,200 rpm 3 has 3 of 15 rises (4 six,
+  2 five) — the crawl's count left 3 as the idle's did; above 1,200
+  rpm 19 rises, 13 of them on 1 and 3, as here.
 - **D. Whether b7's maxima are a healthy engine's** (`--pulls`). b7
   cannot say: it is the ECU's model from air and spark, and its scale
   here was *set* so that the full-throttle plateau reads the rated

@@ -385,7 +385,9 @@ it, each over the time recognition was on** — that much says whether
 the counter runs only at an idle. **Which cylinder a rise belongs to
 stays open on this image without a cut**: `cylscan.py` and
 `drivescan.py` take the strongest slot for 2, which this fuel factor
-undoes (*The cut of 4*, below), the wheel names only the pair
+undoes (*The cut of 4*, below; **with a cut `drivescan.py` names the
+whole engine run by it since 16/12 night**, the driving too —
+`open.md` S3, *The four fuel drives whole, by cylinder*), the wheel names only the pair
 (`pairscan.py`), and without a cut no run is named (*as written before `alt1`, which
 was to have none; its stop was made and cut*); the swing's drive has
 one, which names its warm stop's run. **Back to 134 with this

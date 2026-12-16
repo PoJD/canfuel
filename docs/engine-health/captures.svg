@@ -1496,7 +1496,8 @@
 <circle cx="769.5" cy="897.9" r="3" fill="#257de0" stroke="#fcfcfb" stroke-width="1.5"/>
 <circle cx="791.1" cy="927.7" r="3" fill="#257de0" stroke="#fcfcfb" stroke-width="1.5"/>
 <circle cx="796.5" cy="885.6" r="3" fill="#257de0" stroke="#fcfcfb" stroke-width="1.5"/>
-<text x="802.5" y="889.1" font-size="9.5" fill="#111">71</text>
+<circle cx="807.3" cy="918.5" r="3" fill="#257de0" stroke="#fcfcfb" stroke-width="1.5"/>
+<text x="813.3" y="922.0" font-size="9.5" fill="#111">49</text>
 <text x="472.7" y="946" font-size="8.5" fill="#777" text-anchor="middle">19</text>
 <text x="510.5" y="946" font-size="8.5" fill="#777" text-anchor="middle">26</text>
 <text x="548.3" y="946" font-size="8.5" fill="#777" text-anchor="middle">33</text>

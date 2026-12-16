@@ -19,7 +19,16 @@ reason cylscan.py gives for itself.
    `TIMING_MAX_RPM` and that parity above it. The integral carries the
    count; the parity only has to keep it from drifting by one. Every named
    standing idle of a capture then finds cylinder 2 on the same slot
-   (`--count`).
+   (`--count`). **An engine run that holds one of the owner's injector
+   cuts (`cylscan.KNOWN_CUTS`) is named by the cut instead**, from its
+   first stroke to its last: the dead slot is the cut cylinder's. On an
+   image that moves the fuel factor between cylinders 2 is not the
+   strongest cylinder (`79`-`82`: 1 is). The rule here takes the largest
+   raw step, the wheel's alternation in it, and that was still 2's on
+   `79`, `80` and `81` -- the cut's names and the rule's are the same
+   there -- but on `82`, with 2 at -14 %, no slot stood
+   `cylscan.NAME_MARGIN_RPM` clear and the drive had no names at all
+   until the cut gave them (16/12/2026).
 
 2. **Only two differences are free of the wheel.** On the overrun, where
    nothing burns, the alternation is `cylscan.WHEEL_ALT` up to about
@@ -144,6 +153,9 @@ LEVEL_MAX_RPM = 2400.0
 MOVING_KMH = 3.0
 #: `--vcds`: cylscan's lags, and where the control windows sit.
 CONTROL_S = 5.0
+#: `--vcds`: an injector cut's own misfires reach this far past the interval
+#: `cylscan.KNOWN_CUTS` lists for it.
+CUT_PAD_S = 3.0
 #: `--pulls`: the pedal on the floor is the throttle byte at this and b7 at
 #: this; a pull is read in windows of `PULL_WINDOW_S` after `PULL_SKIP_S`.
 PULL_THROTTLE = 205
@@ -344,7 +356,8 @@ class Drive:
     """One capture, every stroke on its index: K, T, R (rpm), and for each
     the bus beside it -- B7, THR, V (km/h), CUT (the fuel counter standing),
     OIL -- and SLOT2, the slot (index mod 4) of cylinder 2 where the
-    stretch is named, else None."""
+    stretch is named, else None; `cut`, (segment, the slot of 2) where
+    an injector cut named a run, else None."""
 
     def __init__(self, data, parity=True):
         e = data["e"]
@@ -381,6 +394,36 @@ class Drive:
             self.CUT.append(bool(fuel) and fuel[hi][1] == fuel[lo][1])
             self.OIL.append(cylscan._at(data["oil"], t))
         self.idles = self._name()
+        self.cut = self._name_by_cut(data)
+
+    def _name_by_cut(self, data):
+        """The owner's injector cut names the engine run that holds it
+        (`cylscan.KNOWN_CUTS`), whatever its idles' strongest slot says:
+        the slot whose strokes do nothing through the cut is the cut
+        cylinder's. (segment, the slot of 2), or None."""
+        known = cylscan.KNOWN_CUTS.get(data.get("file"))
+        if not known:
+            return None
+        (t0, t1), cyl = known
+        a, b = bisect.bisect_left(self.T, t0), bisect.bisect_left(self.T, t1)
+        if b - a < 4 * cylscan.CUT_SLOT_STROKES or self.SEG[a] != self.SEG[b - 1]:
+            return None
+        sums, cnt = [0.0] * 4, [0] * 4
+        for i in range(a + 1, b):
+            if self.K[i] - self.K[i - 1] == 1:
+                sums[self.K[i] % 4] += self.R[i] - self.R[i - 1]
+                cnt[self.K[i] % 4] += 1
+        if min(cnt) < cylscan.CUT_SLOT_STROKES // 2:
+            return None
+        means = [x / c for x, c in zip(sums, cnt)]
+        dead = min(range(4), key=lambda q: means[q])
+        if means[dead] > cylscan.CUT_STEP_RPM:
+            return None
+        slot2 = (dead - (2, 1, 3, 4).index(cyl)) % 4
+        seg = self.SEG[a]
+        self.SLOT2 = [slot2 if s == seg else x
+                      for s, x in zip(self.SEG, self.SLOT2)]
+        return seg, slot2
 
     def _idle_slot(self, t0, t1, K, T, R):
         """(slot of the strongest cylinder, its margin) over one idle."""
@@ -762,7 +805,16 @@ def report_cylinders(d_ws, out=sys.stdout):
 def rises_014(vcds_path, data, d, ws):
     """([rise], [control]): (t, cylinder, the weakest step as a share of a
     stroke, rpm, b7, km/h) for every rise of 014 between two samples with
-    recognition on, and for the windows `CONTROL_S` before and after it."""
+    recognition on, and for the windows `CONTROL_S` before and after it.
+    A pick inside one of the owner's injector cuts is left out: those
+    misfires are the cut's (`cylscan.KNOWN_CUTS` lists an interval inside
+    the cut, so `CUT_PAD_S` each side goes with it)."""
+    known = cylscan.KNOWN_CUTS.get(data.get("file"))
+
+    def in_cut(t):
+        return (known is not None
+                and known[0][0] - CUT_PAD_S <= t <= known[0][1] + CUT_PAD_S)
+
     g = cutscan.read_vcds(vcds_path).get("014")
     if not g:
         raise SystemExit(f"{vcds_path}: no group 014")
@@ -795,12 +847,12 @@ def rises_014(vcds_path, data, d, ws):
         a = t0 + off - cylscan.LAG_BEFORE_S
         b = t1 + off - cylscan.LAG_AFTER_S
         p = pick(a, b)
-        if p is None:
+        if p is None or in_cut(p[0]):
             continue
         rises.append(p)
         for sh in (-CONTROL_S, CONTROL_S):
             q = pick(a + sh, b + sh)
-            if q is not None:
+            if q is not None and not in_cut(q[0]):
                 control.append(q)
     return rises, control
 
