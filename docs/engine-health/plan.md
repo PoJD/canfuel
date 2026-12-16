@@ -44,14 +44,14 @@ photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
 `fuel134-adv8.bin`'s fuel (138, for now) and spark. **The image is
 built** (16/12 night, at the desk; Part 2, *The throttle model's
 fit*, *What was fitted*): the throttle model's five columns read at
-the body's own angles, with the swing's four cells — **`fuel134-adv8-swing6-throttle`**
-(the swing at 6 / 20, the cloud's view) **or
-`fuel134-adv8-swing-throttle`** (8 / 28), 197 cells either way, **the
-swing's size the owner's open word** (Part 2, *A larger step,
+the body's own angles, with the swing's four cells at 6 / 20 —
+**`fuel134-adv8-swing6-throttle`**, 197 cells (**the swing's size the
+owner's word**, 16/12 night: "6 / 20, yes"; Part 2, *A larger step,
 asked*). **Not written before `alt2` is read against the fit, if
-`alt2` was recorded** (the item below). **The write is tonight after
-his return, if that is done by then** (his word), otherwise the next
-day. **Engine cold, in the owner's order for an ECU write**
+`alt2` was recorded** (the item below; **`alt2` comes about three
+hours later, on his return** — his word the same night). **The write
+is tonight after that, if the check and a cold engine allow**,
+otherwise the next day. **Engine cold, in the owner's order for an ECU write**
 (`ecu/README.md`: cold, so that no fan runs on after the ignition,
 with the minute it waits before each power-up) — after the drive home
 the engine is warm: the write waits until no fan runs on, his to
@@ -66,11 +66,10 @@ more beyond it; a hesitation there goes into the chat with its time;
 **four checks of the ECU's run again at a warm idle** and one may
 store a fault of its own, read as that; 006.4 starts at −10.2 %.
 1. On the laptop, in `ecu/` (`git pull` first: the recipes are new),
-   with NAME the image he chose: `python m59img.py shaped original.bin
-   NAME.bin --recipe NAME`, then `python m59img.py verify original.bin
-   NAME.bin --recipe NAME`: OK, 197 cells; its SHA-256 into the chat
-   (built in the cloud: `fuel134-adv8-swing6-throttle` begins
-   `34aa1829`, `fuel134-adv8-swing-throttle` `688ef9f1`).
+   with NAME `fuel134-adv8-swing6-throttle`: `python m59img.py shaped
+   original.bin NAME.bin --recipe NAME`, then `python m59img.py verify
+   original.bin NAME.bin --recipe NAME`: OK, 197 cells; its SHA-256
+   into the chat (built in the cloud it begins `34aa1829`).
 2. **The black cable**, pushed fully home, straight over
    `fuel134-adv8.bin`: `flash_m59.py write NAME.bin --orig
    original.bin --out DIR --recipe NAME --slow`, its progress followed
@@ -96,10 +95,15 @@ store a fault of its own, read as that; 006.4 starts at −10.2 %.
 
 ## Before the write — `alt2` against the fit (the cloud)
 
-When the laptop has pushed `alt2`: the whole reading of a capture
-(`CLAUDE.md`, *Sessions at the car*), and **`python tools/altfactor.py
+When the laptop has pushed `alt2`: **first, so that the write does
+not wait on the rest, `python tools/altfactor.py
 test/fixtures/vcds/*.csv --image original.bin --fit --hold alt2`** —
-the drive the fit has never seen. **The fit stands** if `alt2`'s
+the drive the fit has never seen (the fit was made before `alt2`, the
+cloud having read his "then" as "meanwhile"; nothing is lost by it:
+`alt2` is the cleaner check for never having been in the fit, and a
+fit it does not bear out is made again with it) — and its answer to
+him at once; then the whole reading of a capture (`CLAUDE.md`,
+*Sessions at the car*). **The fit stands** if `alt2`'s
 covered cells from 1,800 rpm at 10° to 45° read 0.93–1.07 over the
 fitted model and the factor inside the window reads 0.90–1.05 in
 every throttle bin with 20 samples or more (a decision, the width of
@@ -944,9 +948,9 @@ larger step does not change**: the ceiling above — a tenth of the
 pair's weak strokes at the most, nothing for 2's level; it buys a
 clear answer to whether the swing does anything. **Built**:
 `fuel134-adv8-swing6`, the same four cells at 6 and 20, verified
-against the original (61 cells); the image of both takes whichever
-he says. **His word is open**; its `--expect` is written with the
-image of both.
+against the original (61 cells). **His word, the same night: 6 / 20**
+— the image of both is `fuel134-adv8-swing6-throttle`; its `--expect`
+is written with the image of both (*After a change*).
 
 **The three, and their order** (*reasoned*; the owner decides):
 1. **The smaller swing** — two map cells, the only one
@@ -2199,9 +2203,9 @@ ranking is.
   the image that keeps the fuel without the unrest; the seat as on
   `72` — the slow swing is felt from a few degrees early, and the
   choice is between the original and `stagez-10.bin`.
-- **The image of both — `fuel134-adv8-swing6-throttle` or
-  `fuel134-adv8-swing-throttle`** (*reasoned*, 16/12 night, before the
-  image is built on the laptop; *The throttle model's fit* and *A
+- **The image of both — `fuel134-adv8-swing6-throttle`** (the swing
+  at 6 / 20, *the owner*, 16/12 night; *reasoned*, the same night,
+  before the image is built on the laptop; *The throttle model's fit* and *A
   larger step, asked*, above): `changecheck.py check NN --expect
   lambda_sd- weak23- weak3- weak14= fuel_lh= rpm= advance= air=
   wot_b7+ --before 81 --record NAME`. **Each half on its own gauge**
@@ -2226,14 +2230,14 @@ ranking is.
   pedal moves to 15–45°, against `81`'s and `alt1`'s (the fit's own
   risk is a lean tip-in; *the owner's* hope the jerk at a light
   pedal, S30 — the crawl's flicks are predicted unmoved).
-  **The swing's**: the item below, word for word, with two changes if
-  the image is the 6 / 20 one — **the detrended spread predicted at
+  **The swing's**: the item below, word for word, with two changes
+  for 6 / 20 — **the detrended spread predicted at
   0.70–0.91 %** where 8 / 28 has 0.94–1.03, **met at 0.97 % or under**
   (half-way from the prediction's middle to the lowest stop on
   record), not met at 1.14 % or over as before; and for the three
   minutes of 033 alone **the jump about 1.0 %** (one step of the
   display, seldom two), the ramp two fifths lower, the period as it
-  was. **A third thing read on a 6 / 20 image, not judged**: the
+  was. **A third thing read, not judged**: the
   plain spread and the share of samples at −1 % or under of the
   plain value — the slower loop's cost, if it has one, shows there.
   3's floor, the weak strokes and 014 at a standing idle are

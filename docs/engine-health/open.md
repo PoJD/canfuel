@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are; he waits for the image of both, written after his return if the desk step has ended; what sets the loop's cycle read in the code and the fast logs, a larger step of the swing built beside the first, its size his open word; **the throttle model fitted at the desk**: its misfit is one angle curve at every engine speed, five columns of the model read at the body's own angles, the image of both built, `alt2` to be read against it before the write)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are; he waits for the image of both, written after his return if the desk step has ended; what sets the loop's cycle read in the code and the fast logs, a larger step of the swing built beside the first, **6 / 20 his word**; **the throttle model fitted at the desk**: its misfit is one angle curve at every engine speed, five columns of the model read at the body's own angles, the image of both built, `alt2` to be read against it before the write)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -772,11 +772,10 @@ of 4 at the stop's end (`plan.md` Part 1, *Next*; the swing's
 either state of the pair). **He waits for the image of both** (*the
 owner*, 16/12 night; the swing alone is not written): `alt2` on the
 way out, the desk step meanwhile, the write after his return if the
-image is ready (`plan.md` Part 1, *Next*). **Open, the owner's: the
-swing's size in it** — 8 / 28 as built or 6 / 20
-(`fuel134-adv8-swing6`, built 16/12 night; the cloud's view, since
-the first recipe's prediction lies between its own "met" line and the
-lowest stop on record; S1, *What sets the cycle*: the ramp sets the
+image is ready (`plan.md` Part 1, *Next*). **The swing's size in it:
+6 / 20** (*the owner*, 16/12 night — `fuel134-adv8-swing6-throttle`;
+the first recipe's prediction, 8 / 28, lies between its own "met"
+line and the lowest stop on record; S1, *What sets the cycle*: the ramp sets the
 swing's height, the gas's time to the probe its period, and no map
 raises the frequency; `plan.md` Part 2, *A larger step, asked*).
 **What the swing is expected to do, and not** (his question the same
@@ -7575,7 +7574,8 @@ confirmed steps (*the owner*): `alt2`, `alt1`'s repeat with VCDS 014
 033 003 (16/12 night, if he takes the laptop, no stop asked for), then
 the next image and its drive by the protocol — the swing with the
 throttle model's fit (*the owner*, 16/12 night: he waits for it; the
-swing's size, 8 / 28 or 6 / 20, his open word); at the desk, the throttle model's fit to the body of
+swing at 6 / 20, his word; `alt2` about three hours later, on his
+return, read against the fit before the write); at the desk, the throttle model's fit to the body of
 2/10 (a recipe, 16/12); `first3`, a captured drive with nothing changed, no
 date; `calm1`, no date; **Step 3, repair A —
 the cleaner soaked in 3's and 4's chambers and inlet ports, the upper
