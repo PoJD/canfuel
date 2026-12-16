@@ -38,12 +38,8 @@ The plan as it stood before that, every item with its full steps:
 lambda loop in the code*): the disassembler (`ecu/m96dis.py`) and the
 controller's addresses, read off the original (`ecu/README.md`, *The
 lambda controller*; the audit's A006.2). No recipe is written yet.
-1. **One VCDS window at a warm idle: 006 with 003**, read-only, about
-   five minutes standing in the everyday state after the oil reaches
-   85 °C, 032 055 before and after; the MFD can stay in (VCDS alone, no
-   capture needed). Saved as
-   `test/fixtures/vcds/vcds-<step>-006-003.csv`. **Its place is the
-   owner's** — on any drive he likes, or on the next captured one.
+1. **One VCDS window at a warm idle: 006 with 003** — `loop1`, below,
+   **no date** (*the owner*, 16/12).
 2. From it, the gain maps' load at the idle (Part 2); then **a recipe
    for a smaller swing** — the ramp and jump maps' cells the idle uses,
    about a fifth lower — with its `--expect` in Part 2 before it is
@@ -52,6 +48,17 @@ lambda controller*; the audit's A006.2). No recipe is written yet.
    by the protocol, never together with any other change. A richer
    mean and a three-level fuel factor stay behind it (Part 2, *The
    lambda loop in the code*, *The three, and their order*).
+
+## Later, no date — `loop1`: VCDS 006 with 003 at a warm idle
+
+**No date** (*the owner*, 16/12). Read-only, VCDS alone; the MFD
+stays in, no capture.
+1. Cold, before the start: 032 055 for 20 s.
+2. A drive until the oil reaches 85 °C.
+3. **A warm stop of about five minutes** in the everyday state, no
+   A/C; **VCDS 006 with 003** logged through it, saved as
+   `test/fixtures/vcds/vcds-loop1-006-003.csv`.
+4. 032 055 for 20 s at the end, and the fault memory.
 
 ## Later, no date — `first3`
 

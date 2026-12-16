@@ -671,8 +671,8 @@ in our own disassembler; `ecu/README.md`, *The lambda controller*): a
 switching controller, a jump and a ramp from two small maps, a wait
 from a bias map the rear loop also moves; **a recipe for a smaller
 swing waits for one VCDS window of 006 with 003 at a warm idle**
-(the maps' load axis is not what 014 shows; `plan.md` *Meanwhile*,
-its place the owner's), then goes alone on the image that stays; a
+(the maps' load axis is not what 014 shows; `plan.md` *`loop1`*,
+no date, the owner 16/12), then goes alone on the image that stays; a
 richer mean and a three-level fuel factor behind it (Part 2, *The
 lambda loop in the code*) — **measured before** (S1, *The
 swing measured*): a period of 1.2–1.5 s, about ±1.5 %; on the
