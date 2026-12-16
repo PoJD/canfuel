@@ -67,8 +67,9 @@ the body's own angles, with the swing's four cells at 6 / 20 —
 **`fuel134-adv8-swing6-throttle`**, 197 cells (**the swing's size the
 owner's word**, 16/12 night: "6 / 20, yes"; Part 2, *A larger step,
 asked*). **Not written before `alt2` is read against the fit, if
-`alt2` was recorded** (the item below; **`alt2` comes about three
-hours later, on his return** — his word the same night). **The write
+`alt2` was recorded** (the item below; `alt2` and `alt3` come on his
+return, and **he calls each step himself** — *the owner*, 16/12
+night: no times are set and the cloud schedules no check). **The write
 is tonight straight after that check, the engine as the drive home
 left it, and the image's drive by the protocol follows at once; a
 second drive the next morning, from a cold start** (*the owner*,

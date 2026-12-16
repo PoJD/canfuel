@@ -7574,8 +7574,8 @@ confirmed steps (*the owner*): `alt2`, `alt1`'s repeat with VCDS 014
 033 003 (16/12 night, if he takes the laptop, no stop asked for), then
 the next image and its drive by the protocol — the swing with the
 throttle model's fit (*the owner*, 16/12 night: he waits for it; the
-swing at 6 / 20, his word; `alt2` about three hours later, on his
-return, read against the fit before the write; the write that night
+swing at 6 / 20, his word; `alt2` and `alt3` on his return, read
+against the fit before the write, each step at his call; the write that night
 as the engine arrives, the image's drive by the protocol straight
 after it and a second, from a cold start with VCDS 014 006 003, the
 next morning — his word); at the desk, the throttle model's fit to the body of
