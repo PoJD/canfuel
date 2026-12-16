@@ -373,6 +373,27 @@ class Shaped(unittest.TestCase):
         self.assertTrue(
             m59img.verify(self.orig, adv8, 0, recipe="fuel134-adv8-swing"))
 
+    def test_the_larger_swing_step_is_the_same_four_cells(self):
+        # plan.md Part 2, *A larger step, asked*: 6 / 20 where the first
+        # recipe has 8 / 28, the jump over the ramp kept near the hold
+        img, changes = m59img.shaped(self.orig, "fuel134-adv8-swing6")
+        self.assertEqual(len(changes), 17 + 40 + 4)
+        swing, _ = m59img.shaped(self.orig, "fuel134-adv8-swing")
+        r, j = m59img.LAMBDA_RAMP_DATA, m59img.LAMBDA_JUMP_DATA
+        self.assertEqual(list(img[r:r + 3]), [6, 6, 18])
+        self.assertEqual(list(img[j:j + 3]), [20, 20, 51])
+        differ = [a for a in range(len(img)) if img[a] != swing[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        self.assertEqual(differ, [r, r + 1, j, j + 1])
+        # updates of ramp that one jump equals: the factory's, each recipe's
+        self.assertEqual([16 * p // i for i, p in ((10, 34), (8, 28), (6, 20))],
+                         [54, 56, 53])
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe="fuel134-adv8-swing6"), [])
+        self.assertTrue(
+            m59img.verify(self.orig, img, 0, recipe="fuel134-adv8-swing"))
+
     def test_the_swing_image_refuses_other_gain_cells(self):
         other = bytearray(self.orig)
         other[m59img.LAMBDA_RAMP_DATA] = 12

@@ -259,8 +259,8 @@ it the image's own extra fuel at idle), the part-load cell at the
 top of its range; nothing in it tells a cause apart, the ranking
 unchanged. **Next**: `alt2` tonight if the owner takes the laptop
 (the same image, 032 a second drive from the reset), then one image
-(*the owner*, 16/12 evening; `plan.md` Part 1, *Next* — or the swing
-alone first, his open choice of the same night): the lambda
+(*the owner*, 16/12 evening, kept the same night; `plan.md` Part 1,
+*Next*): the lambda
 controller's smaller swing — not predicted to move the idle cell —
 together with the ECU's throttle model fitted to the throttle body of
 2/10 (a recipe built at the desk first), which brings the idle air's gain from

@@ -51,29 +51,25 @@ image of both is not written before that step ends.** **The fuel in
 it is 138, for now** (*the owner*, 16/12 night, after 134 against 138 was read
 state for state; Part 2, *Which image stays*, *136, asked again*).
 
-**Open, the owner's (16/12 night): he would rather write tonight,
-after the drive, than wait.** What can be written tonight is **the
-swing alone** (form a below) — the fit then follows as an image of
-its own, the order of 16/12 morning; the image of both (form b) waits
-for the desk step. Until his word neither is written. **Engine cold,
-in the owner's order for an ECU write** (`ecu/README.md`: cold, so
-that no fan runs on after the ignition, with the minute it waits
-before each power-up) — so after the evening's drive the engine is
-left to cool first, or the write is the next morning's:
-1. On the laptop, in `ecu/` (`git pull` first: the recipe is new).
-   **a, the swing alone**: `python m59img.py shaped original.bin
-   fuel134-adv8-swing.bin --recipe fuel134-adv8-swing`, then `python
-   m59img.py verify original.bin fuel134-adv8-swing.bin --recipe
-   fuel134-adv8-swing`: OK, 61 cells; its SHA-256 into the chat (the
-   one built in the cloud 16/12 began `009782e4`). **b, the image of
-   both**: the same two commands with the recipe the desk step names
-   here.
+**He waits for the image of both** (*the owner*, 16/12 night: "I
+will wait for the model"; the swing alone is not written). **The
+write is tonight after his return, if the desk step has ended by
+then** (his word), otherwise the next day. **Open, the owner's: the
+swing's size in it** — 8 / 28 as built, or **6 / 20**
+(`fuel134-adv8-swing6`, the cloud's view; Part 2, *A larger step,
+asked*). **Engine cold, in the owner's order for an ECU write**
+(`ecu/README.md`: cold, so that no fan runs on after the ignition,
+with the minute it waits before each power-up) — after the drive home
+the engine is warm: the write waits until no fan runs on, his to
+judge:
+1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
+   the image built with `m59img.py shaped original.bin NAME.bin
+   --recipe NAME` and checked with `m59img.py verify`, as the desk
+   step writes them here; its SHA-256 into the chat.
 2. **The black cable**, pushed fully home, straight over
-   `fuel134-adv8.bin`. **a**: `flash_m59.py write
-   fuel134-adv8-swing.bin --orig original.bin --out DIR --recipe
-   fuel134-adv8-swing --slow`; **b**: the same with the image and the
-   recipe of both. Its progress followed live. Ignition OFF, a minute;
-   the cable out.
+   `fuel134-adv8.bin`: `flash_m59.py write NAME.bin --orig
+   original.bin --out DIR --recipe NAME --slow`, its progress followed
+   live. Ignition OFF, a minute; the cable out.
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on. **Then 032 055
    006 for 20 s before the start** (`--groups 032 055 006 --seconds
@@ -549,17 +545,13 @@ image** (*the owner*, 16/12 evening: "agreed", to the cloud's view
 and its four conditions below, and to the measure for 2 in the
 swing's rule, *After a change*).
 
-**Open again the same night** (*the owner*: he would rather write
-after tonight's drive than stand long on this image once more). The
-image of both cannot be written tonight: the fit's recipe is not
-built, one reader of the model — the path from its change into the
-injection time — is not read through, and the drive that checks the
-fit is the one he is about to make. **What can be written tonight is
-the swing alone**, and then the fit is an image of its own after it,
-the morning's order: one more write, one more drive, and each change
-read by itself. **His to choose**: the swing alone now, or the image
-of both when the desk step ends (Part 1, *Next*, forms a and b).
-**The cloud's view**: if he writes tonight, the swing alone.
+**Asked again the same night, and kept** (*the owner*: he would
+rather write after tonight's drive than stand long on this image once
+more; told that only the swing alone could be written at once — the
+fit's recipe not built, one reader of the model not read through, the
+drive that checks the fit the one he was about to make — **he waits
+for the image of both**: `alt2` on the way out, the desk step
+meanwhile, the write after his return if the image is ready).
 
 **For one image** (*reasoned*): each change has a gauge of its own
 that the other does not touch — the swing's is the detrended spread of
@@ -906,6 +898,61 @@ swells away (`open.md` S1). **What the bands point at more than at
 the swing is the mean** — the pair's weak strokes with the command
 high are under half of those with it low — which stays behind the
 swing for want of an instrument (below).
+
+**A larger step, asked** (*the owner*, 16/12 night: "we go very
+conservatively, a ramp about a fifth shorter — can we not try a
+larger change, a shorter ramp and a higher frequency?"). **What the
+recipe does**: two numbers in the two cells of each gain map that the
+warm idle runs between — the ramp 10 → 8 effective and the jump 34 →
+28 (1.66 → 1.37 % of the controller's unity); the period, the mean
+and the probe's threshold are not touched. **What sets the cycle**
+(`ecu/README.md`, *The lambda controller*, *The hold after a
+crossing* and *The cycle at the idle*; `open.md` S1, *What sets the
+cycle*): the gas takes about 0.6 s from the injection to the probe at
+the idle, the code's own hold after a crossing is about as long, and
+the half cycles measure 0.68–0.76 s, uneven — the cycle runs on the
+gas's time. **So a higher frequency is not to be had from a map**
+(the half cycle is within a tenth of that time already; a larger jump
+against the ramp buys that tenth and no more), **and the swing's
+height is the ramp × the gas's time**: both gains lower in one ratio
+make it smaller by that ratio with the period kept. **The steps the
+maps allow** (they act as 2 × floor(raw / 2); the jump over the ramp
+kept at the factory's 54 updates):
+
+| ramp / jump | the swing | the detrended spread, `81` 1.17 % | an error taken back at |
+|---|---|---|---|
+| 10 / 34, the factory's | — | 1.17 % | 2.6 %/s, measured |
+| 8 / 28, `fuel134-adv8-swing` | −20 % | 0.94–1.03 % | 2.1 %/s |
+| **6 / 20, `fuel134-adv8-swing6`** | **−40 %** | **0.70–0.91 %** | 1.6 %/s |
+| 4 / 14 | −60 % | 0.5–0.8 % | 1.0 %/s |
+
+(*Reasoned*: the spread's lower end is the whole of it scaling with
+the gains; the upper end the cycle alone scaling — a saw of ±1.6 %
+has a spread of 0.92 % — with the rest of `81`'s 1.17 %, 0.72 %,
+left as it is: the display's steps of 0.78 % and what the five-second
+detrending leaves of the wander. By the same reckoning the first
+recipe's "0.94–0.98 %" reaches 1.03, a hair under its own "met" line
+of 1.05.) **The cloud's view: 6 / 20.** The first recipe's prediction
+lies between its "met" line and the lowest stop on record (1.14 %):
+a drive could leave it not shown; 6 / 20's lies under every stop on
+record by a margin no drive-to-drive spread closes. **What a larger
+step costs**: the loop takes a disturbance back more slowly — the
+purge valve, the A/C, a load switched — 5 % in 3.2 s where it took
+1.9, read on the plain spread and the time under −1 %; the same reach
+off the idle as the first recipe (the creep and queues to 1,300 rpm
+and `A6` 46), larger there too; and the diagnoses that watch the loop
+are not read in the code — the period is kept, which is what a probe
+diagnosis would time (*general*), and one write takes it back.
+**4 / 14 is not proposed for a first step**: its jump, 0.68 %, is
+under one step of the display, so the three minutes of 033 alone
+could not read the shape, and the loop is 2½ times slower. **What a
+larger step does not change**: the ceiling above — a tenth of the
+pair's weak strokes at the most, nothing for 2's level; it buys a
+clear answer to whether the swing does anything. **Built**:
+`fuel134-adv8-swing6`, the same four cells at 6 and 20, verified
+against the original (61 cells); the image of both takes whichever
+he says. **His word is open**; its `--expect` is written with the
+image of both.
 
 **The three, and their order** (*reasoned*; the owner decides):
 1. **The smaller swing** — two map cells, the only one

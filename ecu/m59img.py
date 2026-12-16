@@ -387,6 +387,18 @@ RECIPES = {
         + [(LAMBDA_RAMP_DATA + a, (11, 8)) for a in range(2)]
         + [(LAMBDA_JUMP_DATA + a, (35, 28)) for a in range(2)])),
 }
+# fuel134-adv8-swing6 (the owner's question, 16/12 night: a larger step;
+# plan.md Part 2, *A larger step, asked*): the same four cells, the ramp
+# 11 -> 6 and the jump 35 -> 20 -- 6 / 20 act where 10 / 34 did, their
+# ratio kept (34 x 16 / 10 = 54 updates, 20 x 16 / 6 = 53), since the
+# ramp sets the swing's height and the ratio its period (README, *The
+# lambda controller*, *The cycle at the idle*). Not on the car without
+# the owner's word.
+RECIPES["fuel134-adv8-swing6"] = dict(
+    RECIPES["fuel134-adv8-swing"],
+    cells={**RECIPES["fuel134-adv8-swing"]["cells"],
+           **{LAMBDA_RAMP_DATA + a: (11, 6) for a in range(2)},
+           **{LAMBDA_JUMP_DATA + a: (35, 20) for a in range(2)}})
 # The altitude factor held (16/12, at the desk; plan.md Part 2, *The
 # throttle model's fit*): the same nine cells on either image the swing's
 # drive may keep. Not on the car without the owner's word.

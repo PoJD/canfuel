@@ -346,6 +346,31 @@ routine below resolves consistently under it.
   by `C81C` (**the ramp**); the high side subtracts, the low side adds;
   limited by `CEC0` (low) and `C808` (high, `0x71AA`, 160, as the high
   byte on the ordinary path). **The update's period is not known.**
+- **The hold after a crossing, read instruction by instruction**
+  (16/12 night; `0x4C4C`–`0x4C67`): while `C81B` is not zero it is
+  counted down one an update, **the probe is not read**, the side is
+  the old one (`FC` bit 5 copied to `F4` bit 2) and the crossing flag
+  (`F4` bit 1) is cleared — no crossing is accepted for `D337` updates
+  after one (reloaded at `0x4C97`; about 53 at the idle, 25 at 2,200
+  rpm). The step routine then ramps through the hold.
+- **The cycle at the idle** (*reasoned* from the above and the three
+  logs of 001 alone, `docs/engine-health/open.md` S1, *What sets the
+  cycle*; the update's period is inferred, not read): the ramp at the
+  idle is 10 counts of `C802` an update (0.0305 %) and measures about
+  2.6 %/s, so **an update is about every 10–12 ms and the hold about
+  0.55–0.65 s**. With the gas reaching the probe a time *Td* after the
+  injection, a crossing is accepted *Td* after the command passes the
+  middle, or when the hold ends, whichever is later. **Jump over ramp
+  is 54 updates at the idle (16 × 34 / 10), the hold's own length**:
+  the jump takes the command back to about the middle and the ramp
+  runs on from there. If *Td* is under the hold the half cycle is the
+  hold and the peak (jump + ramp × hold) / 2; if over, **the peak is
+  ramp × *Td*, whatever the jump, and the half cycle 2 *Td* − jump /
+  ramp**. The logs read a mean half cycle of 0.68–0.76 s, uneven from
+  one to the next: the second case, *Td* about 0.6 s. **So the ramp
+  sets the swing's height and the jump over the ramp its period**; a
+  period shorter than 2 *Td* is not to be had from any map, and the
+  hold's curve `0xA7FD` is not what limits it.
 - **The gains** (`0x13BF3`–`0x13D0B`): the ramp from slot `0x02D8`
   (map **`0xA57F`**: engine speed 800 / 1,400 … rpm, load `A6` 30 / 35 /
   46 …, data at `0xA593`, first row 11 11 18 18 …), the jump from slot
@@ -599,7 +624,10 @@ idle `A6` sits at 27–33 (`loop1`), between the gain maps' first two
 load points, whose cells are equal — 10 / 34 effective — and the recipe
 is `fuel134-adv8` with those two cells of each map's first row lower:
 the ramp (`0xA593`, `0xA594`) 11 → 8, the jump (`0xA5E7`, `0xA5E8`)
-35 → 28, so 8 / 28 act; 61 cells in all.
+35 → 28, so 8 / 28 act; 61 cells in all. **A larger step of the same
+four cells** (`fuel134-adv8-swing6`, 16/12 night, the owner's
+question): 6 / 20, the jump over the ramp kept at 53 updates (*The
+cycle at the idle*, above); not on the car without the owner's word.
 
 ## The procedure
 
