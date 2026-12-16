@@ -31,14 +31,11 @@ photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
 2. The USBtin capture from before the ignition, **VCDS 014 033 003
    throughout** (`--groups 014 033 003`, the file named `alt2 14-33-3
    26-12-16.CSV`).
-3. **The drive as it comes**; no pulls are asked for.
-4. **If it can be had, a warm standing idle of five minutes or more**
-   (ten is better; at the end or wherever the evening gives one), the
-   parking brake on, nothing touched — **and at its end injector 4's
-   plug off for 30 s**, without moving off, then back and a minute
-   more of idle; the time of the cut into the chat. His to leave out.
-5. At the end: 032 055 006 for 20 s and the fault memory; the cut's
-   codes cleared by hand whenever he likes.
+3. **The drive as it comes**; no pulls are asked for, **and no stop
+   and no cut** (*the owner*, 16/12 night: no time for it, and he would
+   rather write the next image than stand long on this one again; the
+   stop was his to leave out — Part 2, *`alt2`*).
+4. At the end: 032 055 006 for 20 s and the fault memory.
 
 ## Next — one image: the lambda controller's smaller swing and the throttle model's fit
 
@@ -49,20 +46,34 @@ does not exist yet**: the swing's cells are built (`fuel134-adv8-swing`,
 16/12 at *the owner's* word, 61 cells, `009782e4…`; Part 2, *The lambda
 loop in the code*, *The recipe*), the fit's are the desk step's (*At
 the desk*, below), which ends with the recipe of both, its name, its
-`--expect` and the commands of items 1 and 2 here. **Nothing is
-written to the ECU before that step ends.** **The fuel in it is 138,
-as now, unless he says 136** (his question, 16/12 evening; Part 2,
-*Which image stays*, *136, asked again* — the cloud's view is against,
-the word his). On a day of his choosing, engine cold, **in the owner's
-order for an ECU write**:
-1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
-   the image built with `m59img.py shaped original.bin NAME.bin
-   --recipe NAME` and checked with `m59img.py verify`, as the desk
-   step writes them here; its SHA-256 into the chat.
+`--expect` and the commands of items 1 and 2 here. **The
+image of both is not written before that step ends.** **The fuel in
+it is 138, for now** (*the owner*, 16/12 night, after 134 against 138 was read
+state for state; Part 2, *Which image stays*, *136, asked again*).
+
+**Open, the owner's (16/12 night): he would rather write tonight,
+after the drive, than wait.** What can be written tonight is **the
+swing alone** (form a below) — the fit then follows as an image of
+its own, the order of 16/12 morning; the image of both (form b) waits
+for the desk step. Until his word neither is written. **Engine cold,
+in the owner's order for an ECU write** (`ecu/README.md`: cold, so
+that no fan runs on after the ignition, with the minute it waits
+before each power-up) — so after the evening's drive the engine is
+left to cool first, or the write is the next morning's:
+1. On the laptop, in `ecu/` (`git pull` first: the recipe is new).
+   **a, the swing alone**: `python m59img.py shaped original.bin
+   fuel134-adv8-swing.bin --recipe fuel134-adv8-swing`, then `python
+   m59img.py verify original.bin fuel134-adv8-swing.bin --recipe
+   fuel134-adv8-swing`: OK, 61 cells; its SHA-256 into the chat (the
+   one built in the cloud 16/12 began `009782e4`). **b, the image of
+   both**: the same two commands with the recipe the desk step names
+   here.
 2. **The black cable**, pushed fully home, straight over
-   `fuel134-adv8.bin`: `flash_m59.py write NAME.bin --orig
-   original.bin --out DIR --recipe NAME --slow`, its progress followed
-   live. Ignition OFF, a minute; the cable out.
+   `fuel134-adv8.bin`. **a**: `flash_m59.py write
+   fuel134-adv8-swing.bin --orig original.bin --out DIR --recipe
+   fuel134-adv8-swing --slow`; **b**: the same with the image and the
+   recipe of both. Its progress followed live. Ignition OFF, a minute;
+   the cable out.
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on. **Then 032 055
    006 for 20 s before the start** (`--groups 032 055 006 --seconds
@@ -105,9 +116,9 @@ what the drives store after that is read at every session.
    **If P0302 comes back with the engine lamp lit**: 138 gives way to
    134 on the same three cylinders with this spark (a recipe built
    then), one captured drive by the protocol. No change of the fuel
-   before the next image otherwise; **136 in that image is his
-   question of 16/12 evening, open** (*Next*, above). **If the seat
-   turns worse**, his word then chooses between that and item 2.
+   before the next image otherwise: **138 stays for now** (*the
+   owner*, 16/12 night; 136 not built). **If the seat turns worse**, his word then
+   chooses between that and item 2.
 4. **After the next image's drive**, what its reading keeps stays
    (Part 2, *One image or two*, *How one image is read*, and *After a
    change*, the swing's rule); a richer mean and a three-level fuel
@@ -415,8 +426,9 @@ weakness is the pair's and its sum did not follow the split of the
 fuel (−10 to −14 % at 138, −14 to −18 at 134) — the lever that gives
 both more is the richer mean, already next behind the swing (*The
 three, and their order*). **If 2 is to be looked for with the fuel**,
-it is an image of its own after this one, with two drives. **His to
-decide**; until his word the image is built at 138.
+it is an image of its own after this one, with two drives.
+**Decided: 138 stays for now** (*the owner*, 16/12 night: "agreed,
+we stay at 138 for now").
 
 **The spark series is read** (14/12; `open.md` S1, *The spark series
 read*; `idle-log.md`, 13/12 and 13–14/12): five spark settings at the
@@ -509,8 +521,18 @@ needed through the drive**: the rebuild from the load field and 003
 stood within 0.02 of 006.4 in all 100 stable minutes of `alt1`; 20 s
 of 006 before and after read its ends.
 
+**No stop and no cut** (*the owner*, 16/12 night: "do the stop and
+the cut have to be? I will not have the time, and the states are not
+quite predictable"). **They did not have to** — the stop was a third
+sample of which state the pair stands in, and three stops on 138
+already span 2 at −7 to −14 %; what goes without it: a second
+baseline for "2 worse" in the swing's rule (**`81` stands in**, as
+written there: under −20.4 %) and 033 at a long stop on learnt
+adaptations (the swing's spread is read against `81` and `79`, as
+before).
+
 **How it is read**: 2's and 3's levels and weak strokes under the
-cut's names, if the stop and the cut are made (without the cut the
+cut's names, if a stop and a cut are made after all (without the cut the
 wheel names the pair only, `pairscan.py`); 014 at the standing idle
 and off it; P0302, stored or not; `swingscan.py shape` and `phase`
 on the stop's 033; the factor rebuilt, a held-out drive for the
@@ -526,6 +548,18 @@ own image after it (*decisions* of 16/12 morning). **Decided: one
 image** (*the owner*, 16/12 evening: "agreed", to the cloud's view
 and its four conditions below, and to the measure for 2 in the
 swing's rule, *After a change*).
+
+**Open again the same night** (*the owner*: he would rather write
+after tonight's drive than stand long on this image once more). The
+image of both cannot be written tonight: the fit's recipe is not
+built, one reader of the model — the path from its change into the
+injection time — is not read through, and the drive that checks the
+fit is the one he is about to make. **What can be written tonight is
+the swing alone**, and then the fit is an image of its own after it,
+the morning's order: one more write, one more drive, and each change
+read by itself. **His to choose**: the swing alone now, or the image
+of both when the desk step ends (Part 1, *Next*, forms a and b).
+**The cloud's view**: if he writes tonight, the swing alone.
 
 **For one image** (*reasoned*): each change has a gauge of its own
 that the other does not touch — the swing's is the detrended spread of
@@ -558,7 +592,7 @@ the factor through the drive); the swing's rule read on its own gauge
 and its measure for 2 written again before the drive (*After a
 change*); and agreed beforehand that an idle that moves is "the
 image's". **The fit's recipe does not exist yet** (Part 1, *At the
-desk*, items 3–5): nothing is written to the ECU before that step
+desk*, items 3–5): the image of both is not written before that step
 ends.
 
 **How one image is read** (*a decision*, the cloud's, 16/12 evening,
@@ -847,6 +881,31 @@ be told apart on this log), the low tail stays, or 2 worsens. A step 20 %
 smaller is not an amplitude 20 % smaller, and the scenarios (95 → 63
 on 3 with the low band at the middle's rate) are an association within
 one stop, not a prediction (A006.1).
+
+**What the swing can take, said plainly** (16/12 night, *the owner's
+question*: what is expected of it if 2 does not answer fuel;
+`open.md` S1, *2 and 3 by the fuel command*). **2's level is not
+expected to move** — it is a steady deficit that followed neither 134
+nor the loop's phase, and which state the pair stands in is not the
+swing's. **The weak strokes are another matter, and 2's follow the
+command as 3's do**: over the four fuel drives 5.7 a thousand with
+the command low, 4.7 in the middle, 2.9 high (3: 8.6, 5.1, 3.4; 1 and
+4 1.2, 1.2, 1.0). Were the whole low band at the middle's rate — more
+than a jump a fifth smaller can do — the pair's 521 weak strokes
+would be 457, an eighth fewer, most of that 3's on `81`: **a tenth of
+the pair's weak strokes at the most, inside one drive's spread; the
+image is judged on 033.1's detrended spread, as written.** **Not on
+the original's fuel** (his second question, the same night: the fuel
+factor out, the swing alone over the original). There 3's weak
+strokes fall evenly from band to band (22.2 / 18.0 / 13.3 over nine
+long stops, × 1.7), so a smaller swing takes from the low band about
+what it gives the high one; 2 is not the weak one there; 3's swells
+fill 6 to 62 % of a stop from one day to the next, which no change
+of a tenth reads through; and the extra fuel is what took those
+swells away (`open.md` S1). **What the bands point at more than at
+the swing is the mean** — the pair's weak strokes with the command
+high are under half of those with it low — which stays behind the
+swing for want of an instrument (below).
 
 **The three, and their order** (*reasoned*; the owner decides):
 1. **The smaller swing** — two map cells, the only one

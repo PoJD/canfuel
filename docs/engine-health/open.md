@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; 136 in it his open question)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are, and his open choice — the swing alone written after tonight's drive, or the image of both when the desk step ends)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -740,10 +740,11 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
 **tonight, 16/12, `alt2`, if the owner takes the laptop** (his offer:
 he drives anyway before anything is changed) — `alt1`'s repeat on the
-same image, **VCDS 014 033 003**, a standing idle of five minutes or
-more with the cut of 4 at its end: whether 2 at −14 % and 3 level
-are the image's settled state, and 033 on learnt adaptations for the
-swing's baseline (`plan.md` Part 1, *Tonight*);
+same image, **VCDS 014 033 003**, the drive as it comes, **no stop
+and no cut** (*the owner*, 16/12 night: no time, and the pair's
+states are not predictable; `81` then stands in as the second
+baseline for "2 worse") — P0302, 014 off idle, and a drive held out
+of the throttle model's fit (`plan.md` Part 1, *Tonight*);
 **at the desk, the next cloud session, after `alt2` is read: the
 ECU's throttle model fitted to the throttle body of 2/10** (*the
 owner*, 16/12: the new body stays, the map is brought to it — a
@@ -762,11 +763,19 @@ stored P0302 — one captured drive by the protocol, 014 033 003, with
 032 055 006 before and after, three minutes of 033 alone and the cut
 of 4 at the stop's end (`plan.md` Part 1, *Next*; the swing's
 `--expect` in Part 2, *After a change*); the day of the write his.
-**Open, the owner's: 136 in place of 138 in that image** (his
-question, 16/12 evening; S1, *134 against 138, state for state*:
-134 read no better for 2 in either state of the pair — the cloud's
-view is 138; `plan.md` Part 2, *Which image stays*, *136, asked
-again*). **Step 4,
+**138 stays in it for now** (*the owner*, 16/12 night, after S1,
+*134 against 138, state for state*: 134 read no better for 2 in
+either state of the pair). **Open, the owner's (16/12 night): to
+write after tonight's drive rather than wait** — only the swing alone
+can be written then (`fuel134-adv8-swing`, built), the fit an image
+of its own after it; the image of both waits for the desk step
+(`plan.md` Part 1, *Next*, forms a and b; Part 2, *One image or two*).
+**What the swing is expected to do, and not** (his question the same
+night; S1, *2 and 3 by the fuel command*): 2's weak strokes sit in
+the loop's lean band as 3's do, 2's level does not follow fuel — a
+tenth of the pair's weak strokes at the most, nothing for the level;
+the swing over the original's fuel was weighed and is not proposed
+(`plan.md` Part 2, *What the swing can take, said plainly*). **Step 4,
 the meter's plug measured from behind, dropped** (*the owner*, 16/12:
 the low state is the ECU's cap, `refuted.md` C38). **Before that**:
 **`fuel134-adv8.bin` stays** (read 15/12 night, *Last done*; kept by
@@ -1731,7 +1740,37 @@ stroke's work against the four's mean, warm:
   three at 138, whose whole-stop levels span −7 to −14 % with nothing
   changed. *Reasoned*: 2's level does not follow its own share of the
   fuel between −3.4 and −5.5 %; what sets it is which state the pair
-  is in, and that is *not known*. 136 has no drive.
+  is in, and that is *not known*. 136 has no drive; **138 stays**
+  (*the owner*, 16/12 night).
+- **2 and 3 by the fuel command, the four fuel drives** (16/12 night,
+  the cloud, for *the owner's* question whether 2 is weak in the
+  loop's lean phase too or only 3 — and, if only 3, whether the swing
+  should go onto the original's fuel instead; `swingscan.py command
+  79 80 81 82`, each warm stop to its cut, weak strokes per 1000 with
+  the ECU's fuel command low / middle / high, the ratio low over
+  high):
+
+  | | 2 | 3 | 1 and 4 |
+  |---|---|---|---|
+  | `79` (138) | 9.2 / 5.0 / 4.0 (× 2.3) | 6.1 / 4.7 / 4.3 (× 1.4) | 1.4 / 1.4 / 1.5 |
+  | `80` (134) | 5.0 / 3.4 / 2.3 (× 2.2) | 8.9 / 6.4 / 3.0 (× 3.0) | 2.3 / 1.9 / 1.3 |
+  | `81` (138, +8) | 6.5 / 5.9 / 2.5 (× 2.6) | 18.3 / 7.0 / 4.6 (× 4.0) | 0.7 / 1.1 / 1.1 |
+  | `82` (138, +8) | 3.9 / 4.6 / 2.9 (× 1.35) | 5.1 / 3.7 / 2.4 (× 2.1) | 0.8 / 0.7 / 0.7 |
+  | the four | **5.7 / 4.7 / 2.9 (× 1.9)** | **8.6 / 5.1 / 3.4 (× 2.5)** | 1.2 / 1.2 / 1.0 |
+
+  (`79`–`81`'s ratios are *The swing measured*'s; `82` and the pool
+  are new.) **2 is weak in the lean phase too, on each of the four
+  drives** — least on `82`, the one where it stood lowest — and 1 and
+  4 not at all; on the original it is 3 × 1.7 and 1 and 4 × 1.5 over
+  nine long stops (*The swing measured*). **Level and weak strokes are two things** (*reasoned*): 2's
+  level did not follow its fuel (*134 against 138*, above), its weak
+  strokes do — fewest of the four drives at 134 (3.5 a thousand
+  against 5.8, 5.1 and 3.9) and with the command high about half of
+  those with it low. **The scenario** (`scenario()`, the low band at
+  the middle's rate — an association within a stop, not a
+  prediction): 2 232 → 218 weak strokes, 3 289 → 239, the pair an
+  eighth fewer; what the smaller swing is and is not expected to do
+  is in `plan.md` Part 2, *After a change*.
 
 **The idle speed target** is fixed warm at 780 rpm; the engine sits
 15–18 above it; the actual speed does not tell a calm idle from a rough
@@ -7480,8 +7519,10 @@ the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
 confirmed steps (*the owner*): `alt2`, `alt1`'s repeat with VCDS 014
-033 003 (16/12 night, if he takes the laptop), then
-`fuel134-adv8-swing.bin` and its drive by the protocol; at the desk, the throttle model's fit to the body of
+033 003 (16/12 night, if he takes the laptop, no stop asked for), then
+the next image and its drive by the protocol — the swing alone
+(`fuel134-adv8-swing.bin`) or the swing with the throttle model's fit,
+his open choice of 16/12 night; at the desk, the throttle model's fit to the body of
 2/10 (a recipe, 16/12); `first3`, a captured drive with nothing changed, no
 date; `calm1`, no date; **Step 3, repair A —
 the cleaner soaked in 3's and 4's chambers and inlet ports, the upper
