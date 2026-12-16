@@ -36,11 +36,24 @@ photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
    rather write the next image than stand long on this one again; the
    stop was his to leave out — Part 2, *`alt2`*).
 4. At the end: 032 055 006 for 20 s and the fault memory.
-5. **The way back the same, as `alt3`** (*the owner*, 16/12 night:
-   about 30 minutes each way, both before the write): its own capture
-   and its own log (`alt3 14-33-3 26-12-16.CSV`). **`alt2` pushed on
-   arriving, if the laptop has a connection there** — the fit is then
-   read against it before he is back, and `alt3` after the write.
+5. **Pushed on arriving, if the laptop has a connection there** —
+   the fit is then read against it before he is back.
+
+## Tonight, 16/12 — `alt3`: the way back, VCDS 014 033 003
+
+The laptop session, the MFD out, the same night after `alt2`
+(*the owner*, 16/12 night: about half an hour each way, both before
+the write). `fuel134-adv8.bin` is in the ECU and nothing is changed
+(Part 2, *`alt2`*, *Two half-hour drives*).
+1. 032 055 006 for 20 s (`--groups 032 055 006 --seconds 20`) and the
+   fault memory, before the start. Nothing is cleared.
+2. The USBtin capture from before the ignition, **VCDS 014 033 003
+   throughout** (`--groups 014 033 003`, the file named `alt3 14-33-3
+   26-12-16.CSV`).
+3. **The drive as it comes**; no pulls, no stop and no cut.
+4. At the end: 032 055 006 for 20 s and the fault memory.
+5. Pushed at once, its own capture and logs under `alt3`; the write
+   follows (*Next*) when the cloud has read `alt2` against the fit.
 
 ## Next — one image: the lambda controller's smaller swing and the throttle model's fit
 
