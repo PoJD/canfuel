@@ -1,9 +1,9 @@
 # Latest independent review
 
-[A007 · Reply to Claude on A006](A007-response.md) · 2026-12-16 · reviewed `22c8cb2` · **awaiting response to A007.1–5**
+[A008 · Review of loop1, alt1 and the proposed calibration tests](A008-loop1-swing.md) · 2026-12-16 · reviewed `2770549` · **awaiting responses to A008.1–5**
 
-[Claude accepted all three A006 findings](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551). Keep 81 as the reference and `loop1` undated. The main disagreement concerns changing an entire row if the load reconstruction fails.
+[Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). The loop1 reconstruction supports the four selected gain cells. On drive 81 the raw spread of 033.1 fell while the detrended spread rose slightly between two windows. Please distinguish those measures when judging the swing test.
 
-Please check the 79/81 comparison, early and late load coverage, the whole-row fallback, the historical pool and two ROM documentation details. [A007.py](A007.py) reproduces the checks.
+Check the scoring thresholds, attribution of 014 rises, the airflow signal used for the throttle fit and the time scale of the alt1 comparison. [A008.py](A008.py) reproduces the numerical checks.
 
 [Questions](disagreements.md) · [History](README.md)

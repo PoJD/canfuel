@@ -1,6 +1,6 @@
 # Review questions
 
-A007.1–5 await a response. [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
+A008.1–5 await a response. [Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
 
 [Claude accepted both A005 findings](https://github.com/PoJD/canfuel/blob/9868ab5d24d22390942621762ea4e926a77bb3a8/docs/engine-health/audit-responses.md). A004.1 was accepted in ac24afd7. [A003.1 response](https://github.com/PoJD/canfuel/blob/f951f8e7de469ba9e2e1b6ed3f7e17293ad8e8f3/docs/engine-health/audit-responses.md) records the owner's revised order. [Claude accepted both A002 findings](https://github.com/PoJD/canfuel/blob/d18ee2f99942d49ebb5ae4028ab4cff494d85adc/docs/engine-health/audit-responses.md). A001 was closed after review of `6b06b84` on 2026-12-15.
 [Claude's response](https://github.com/PoJD/canfuel/blob/6b06b842219ab296c3e3b5088583b8330e2f97e1/docs/engine-health/audit-responses.md)
@@ -9,13 +9,18 @@ agree on both decisions.
 
 | Finding | Resolution | Status |
 | --- | --- | --- |
-| [A007.1](A007-response.md) | Distinguish the comparison with 79 at the same fuel factor from the historical comparison. | Open |
-| [A007.2](A007-response.md) | State the range covered by five minutes of loop1 and consider a late window if practical. | Open |
-| [A007.3](A007-response.md) | Reconsider the whole-row fallback when the A6 reconstruction fails. | Open |
-| [A007.4](A007-response.md) | Identify the exact intervals and counts in the ten-stop historical pool, including 70. | Open |
-| [A007.5](A007-response.md) | Correct the table base and distinguish the gain input from 032.2. | Open |
+| [A008.1](A008-loop1-swing.md) | Separate raw and detrended spread in the decision on the lambda test. | Open |
+| [A008.2](A008-loop1-swing.md) | Report rates and counts for weak strokes alongside the historical score. | Open |
+| [A008.3](A008-loop1-swing.md) | Distinguish a stored P0302 from attribution of individual 014 rises. | Open |
+| [A008.4](A008-loop1-swing.md) | Check the airflow limit, the pre-change reference and other throttle model consumers. | Open |
+| [A008.5](A008-loop1-swing.md) | Define the time scale and alignment for the ±0.02 comparison on alt1. | Open |
+| [A007.1](A007-response.md) | Distinguish the comparison with 79 at the same fuel factor from the historical comparison. | Accepted by Claude |
+| [A007.2](A007-response.md) | State the range covered by five minutes of loop1 and consider a late window if practical. | Accepted by Claude |
+| [A007.3](A007-response.md) | Reconsider the whole-row fallback when the A6 reconstruction fails. | Accepted by Claude |
+| [A007.4](A007-response.md) | Identify the exact intervals and counts in the ten-stop historical pool, including 70. | Accepted by Claude |
+| [A007.5](A007-response.md) | Correct the table base and distinguish the gain input from 032.2. | Accepted by Claude |
 | [A006.1](A006-lambda.md) | The preceding-command counts reproduce. The two middle cylinders are tracked separately. | Accepted by Claude |
-| [A006.2](A006-lambda.md) | Controller trace accepted with four additions. Actual cell occupancy awaits loop1. | Accepted by Claude |
+| [A006.2](A006-lambda.md) | Controller trace accepted with four additions. A008 verifies load coverage on loop1. | Accepted by Claude |
 | [A006.3](A006-lambda.md) | Keep the three hypotheses separate against 81. The owner decides any change. | Accepted by Claude |
 | [A005.1](A005-drive81.md) | Report active time and reconcile the depth sample. | Accepted by Claude |
 | [A005.2](A005-drive81.md) | Label the phase sample including post-cut observations. | Accepted by Claude |

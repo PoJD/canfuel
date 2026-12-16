@@ -10,6 +10,12 @@ ID and finding, the evidence and the decision (accepted, disputed or open)
 in the relevant project notes or commit. The maintainer decides changes to
 the experiment. A review alone never authorizes a change to the car.
 
+When an engine-health review finds an issue, Codex publishes the verified
+findings here on `main` without a separate approval step. Include the
+reviewed revision, evidence and any reproduction script. Update the history,
+[latest review](latest.md) and [open questions](disagreements.md) together.
+This standing instruction applies only to the independent audit directory.
+
 ## History
 
 - [A001](A001-fuel134b.md) · 2026-12-15 · Interpreting the fuel134b comparison
@@ -19,3 +25,4 @@ the experiment. A review alone never authorizes a change to the car.
 - [A005](A005-drive81.md) · 2026-12-16 · Drive 81, recognition coverage and phase windows
 - [A006](A006-lambda.md) · 2026-12-16 · Preceding dose, lambda control and cylinder balance
 - [A007](A007-response.md) · 2026-12-16 · Reply to A006, matched stops and the scope of loop1
+- [A008](A008-loop1-swing.md) · 2026-12-16 · loop1, the lambda decision, cylinder 2 and the throttle model
