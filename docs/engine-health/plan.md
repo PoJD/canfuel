@@ -39,7 +39,7 @@ lambda loop in the code*): the disassembler (`ecu/m96dis.py`) and the
 controller's addresses, read off the original (`ecu/README.md`, *The
 lambda controller*; the audit's A006.2). No recipe is written yet.
 1. **One VCDS window at a warm idle: 006 with 003** — `loop1`, below,
-   **no date** (*the owner*, 16/12).
+   **today, 16/12** (*the owner*).
 2. From it, the gain maps' load at the idle (Part 2); then **a recipe
    for a smaller swing** — the ramp and jump maps' cells the idle uses,
    about a fifth lower — with its `--expect` in Part 2 before it is
@@ -49,15 +49,20 @@ lambda controller*; the audit's A006.2). No recipe is written yet.
    mean and a three-level fuel factor stay behind it (Part 2, *The
    lambda loop in the code*, *The three, and their order*).
 
-## Later, no date — `loop1`: VCDS 006 with 003 at a warm idle
+## Now — `loop1`: VCDS 006 with 003 at a warm idle
 
-**No date** (*the owner*, 16/12). Read-only, VCDS alone; the MFD
+**Today, 16/12** (*the owner*: on the way, VCDS at the stop; the
+spark stays at +8, *`fuel134-adv8`*). Read-only, VCDS alone; the MFD
 stays in, no capture.
-1. Cold, before the start: 032 055 for 20 s.
+1. 032 055 for 20 s before the start — **missed today** (the drive
+   had begun); the fault memory before the log stands in for it.
 2. A drive until the oil reaches 85 °C.
-3. **A warm stop of about five minutes** in the everyday state, no
-   A/C; **VCDS 006 with 003** logged through it, saved as
-   `test/fixtures/vcds/vcds-loop1-006-003.csv`.
+3. **A warm stop of about 25 minutes** in the everyday state, no
+   A/C; **VCDS 006 with 003** logged through all of it
+   (`vcds_log.py --groups 006 003`), saved as
+   `test/fixtures/vcds/vcds-loop1-006-003.csv`. If 25 minutes cannot
+   be had: the first five and minutes 20–25, in two logs (A007.2:
+   the first five minutes do not reach the later, higher load).
 4. 032 055 for 20 s at the end, and the fault memory.
 
 ## Later, no date — `first3`
@@ -520,6 +525,16 @@ coverage and read as the ECU's own sample**; no new fault, the lamp only at the 
 rule written before the drive: kept.** The queues were not reported
 apart from the cold idle; that part of the comparison is read on the
 display's days.
+
+**No further advance** (*the owner*, 16/12): +10 or +12 steps
+considered and declined. Per degree they would give about 1.5 % less
+air and fuel and finer steps, and cost the governor's fast lever (the
+slow swing, +0.11–0.15 rpm rms a degree and likely faster than that
+nearer the best spark; `81` already the largest at 4.76, and the
+advance falling to 7.3–8.4° late in the stop as the throttle opened)
+and possibly more of 014's coverage (43 % on the +8 images); nothing
+for 3 (`refuted.md` C37); `stagez` stops at 10 steps. The spark stays
+at +8 and `loop1` is read on it (*reasoned*, a decision).
 
 ## The choice after `fuel134` — B chosen, why, and how it is read
 
