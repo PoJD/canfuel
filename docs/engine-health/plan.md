@@ -41,7 +41,7 @@ nothing is changed (*the owner*, 16/12; Part 2, *`alt1`*).
 
 **The recipe was built at the owner's word** (16/12; Part 2, *The
 lambda loop in the code*, *The recipe*); **its place, straight after
-`alt1`, and its day are his to set**. On a day of his choosing, engine
+`alt1`, confirmed by him the same day; the day is his**. On a day of his choosing, engine
 cold, **in the owner's order for an ECU write**; the swing goes
 **alone**, on `fuel134-adv8.bin`, never together with any other change:
 1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
@@ -1761,7 +1761,7 @@ ranking is.
   counted. **Against it**: 033.1's spread unmoved or the cycle only
   slower (the image did not reach the idle's cells, or the wait and not
   the gains set the swing); the low band's tail as on `81`; 2 worse.
-  **The rule, proposed before the drive** (the owner's to confirm): the seat no worse
+  **The rule, confirmed by the owner 16/12, before the drive**: the seat no worse
   and `lambda_sd-` met — the image stays and the days read it on the
   display; the seat worse — `fuel134-adv8.bin` back.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet

@@ -691,7 +691,8 @@ one ordinary captured drive on `fuel134-adv8.bin`, **VCDS 014 006 003**,
 a motorway stretch and three or four pulls: 006.4, the altitude
 factor, read directly through a drive (`plan.md` Part 1, *Today*);
 **then `fuel134-adv8-swing.bin`** (the recipe built 16/12 at *the
-owner's* word; the day of its write his) — the
+owner's* word, its place and its rule confirmed by him; the day of its
+write his) — the
 lambda controller's smaller swing on the same image, one captured
 drive by the protocol with the cut of 4, read against `81` (`plan.md`
 Part 1, *Next*; its `--expect` in Part 2, *After a change*). **Step 4,
@@ -736,7 +737,8 @@ reaches*), and **`alt1`**, above, reads it through a drive; the two
 throttle bodies compared on the bench and the kept original refitted
 for one captured drive **stay a proposal** (`roi-plan.md`, *The review
 of 16/12*) unless the factor is shown to reach the idle (*the owner*,
-16/12); **the recipe for the swing**: it goes alone on the image that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
+16/12 — by the trace, he said: it found a path in the code and no
+effect in the data, so they stay there); **the recipe for the swing**: it goes alone on the image that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
 +12 declined, `plan.md` *`fuel134-adv8`*); a
 richer mean and a three-level fuel factor behind it (Part 2, *The
 lambda loop in the code*) — **measured before** (S1, *The
@@ -5275,6 +5277,27 @@ on every VCDS log that holds a load field and 003, the code *read* in
   032's idle cell −0.39 to −0.42 (n 16–17, under what counts). The lead
   of 4.5 misfires a minute on the low drives against 1.4 (S3) does not
   hold on the factor itself.
+- **What measures the factor — nothing does** (*the owner's question*,
+  16/12: a sensor somewhere, the barometric pressure's?; *read in the
+  code*, `ecu/README.md`, *The adaptation*): the code has a pressure
+  sensor's path (`C010` copied into `C00C`) behind a switch (`0x6D80`)
+  this calibration leaves at 0 — **the car has no barometric sensor,
+  and the factor is reckoned**: the meter's load against the throttle
+  model, a map on the engine speed and **the throttle's angle from the
+  potentiometer in the throttle body**, times the intake air's term.
+  Three sensors feed it. **The meter** (G70): a third low at 20–35°
+  would stand in 032's part-load cell, which reads +2 to +9.4 %, and it
+  reads the model's air to 3 % at full throttle. **The intake air's
+  sensor** (G42): it reads the outside air (`refuted.md` C35), and its
+  whole term spans 0.95–1.08. **The throttle's potentiometer — new with
+  the body of 2/10**: an angle read 3–5° larger than the plate's in the
+  middle of its travel would give the 0.6–0.7 (*reasoned*, a plain
+  plate's geometry: the air through a part-open plate goes with its
+  open area, which at 30° is a third less about 5° lower); so would a
+  bore or a plate of another shape. Either is the body, and the logs
+  cannot tell the two apart (`roi-plan.md`, step 4, does). Read as a
+  pressure, 0.60–0.65 would be an altitude of about 3,500–4,200 m
+  (*general*, the standard atmosphere), where about 300 m is true.
 - **What the factor reaches — every reader traced 16/12**
   (`ecu/README.md`, *Who else reads it*; *read in the code* unless
   marked otherwise):

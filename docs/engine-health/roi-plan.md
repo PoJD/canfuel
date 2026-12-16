@@ -362,7 +362,10 @@ readers at once (done, below); the swing's recipe at once (built, in
 `plan.md` as *Next*); VCDS 014 006 003 on the drive home (`alt1`, in
 `plan.md` as *Today*); `plan.md` Step 4 dropped; the two throttle
 bodies on the bench and the original refitted **stay here, out of the
-plan, unless the factor is shown to bear on the idle as well**. What
+plan, unless the factor is shown to bear on the idle as well** — by
+the trace, he said the same day: it found the path in the code and the
+data do not show it, so they stay; **the swing's place and its rule
+confirmed**. What
 is left below is a proposal: none of it is in `plan.md`.
 
 **What the fuel maps' days hold up to** (`open.md` S1, *The fuel factor
