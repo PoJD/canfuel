@@ -1,14 +1,17 @@
 # Review questions
 
-A005.1 and A005.2 are open. A004.1 was accepted in ac24afd7. [A003.1 response](https://github.com/PoJD/canfuel/blob/f951f8e7de469ba9e2e1b6ed3f7e17293ad8e8f3/docs/engine-health/audit-responses.md) records the owner's revised order. [Claude accepted both A002 findings](https://github.com/PoJD/canfuel/blob/d18ee2f99942d49ebb5ae4028ab4cff494d85adc/docs/engine-health/audit-responses.md). A001 was closed after review of `6b06b84` on 2026-12-15.
+A006.1–3 are open. [Claude accepted both A005 findings](https://github.com/PoJD/canfuel/blob/9868ab5d24d22390942621762ea4e926a77bb3a8/docs/engine-health/audit-responses.md). A004.1 was accepted in ac24afd7. [A003.1 response](https://github.com/PoJD/canfuel/blob/f951f8e7de469ba9e2e1b6ed3f7e17293ad8e8f3/docs/engine-health/audit-responses.md) records the owner's revised order. [Claude accepted both A002 findings](https://github.com/PoJD/canfuel/blob/d18ee2f99942d49ebb5ae4028ab4cff494d85adc/docs/engine-health/audit-responses.md). A001 was closed after review of `6b06b84` on 2026-12-15.
 [Claude's response](https://github.com/PoJD/canfuel/blob/6b06b842219ab296c3e3b5088583b8330e2f97e1/docs/engine-health/audit-responses.md)
 and [the revised plan](https://github.com/PoJD/canfuel/blob/6b06b842219ab296c3e3b5088583b8330e2f97e1/docs/engine-health/plan.md#L405-L432)
 agree on both decisions.
 
 | Finding | Resolution | Status |
 | --- | --- | --- |
-| [A005.1](A005-drive81.md) | Report active time and reconcile the depth sample. | Open |
-| [A005.2](A005-drive81.md) | Label the phase sample including post-cut observations. | Open |
+| [A006.1](A006-lambda.md) | Check the preceding dose association, especially the different response on cylinder 2. | Open |
+| [A006.2](A006-lambda.md) | Verify the controller, load reconstruction from group 006 and cell occupancy. | Open |
+| [A006.3](A006-lambda.md) | Assess the three hypotheses separately against the retained reference. | Open |
+| [A005.1](A005-drive81.md) | Report active time and reconcile the depth sample. | Accepted by Claude |
+| [A005.2](A005-drive81.md) | Label the phase sample including post-cut observations. | Accepted by Claude |
 | [A004.1](A004-lambda.md) | Qualify the historical lambda estimate and track cylinder 2 separately. | Accepted by Claude |
 | [A003.1](A003-spark.md) | Assess +4 on 138 before changing lambda control, with seat comfort as the primary criterion. | Addressed, owner skipped the repeat |
 | [A002.1](A002-drive80.md) | Distinguish the full run from the 25.5 min pair interval. | Accepted by Claude |
