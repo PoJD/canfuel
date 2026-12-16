@@ -53,8 +53,8 @@ the write). `fuel134-adv8.bin` is in the ECU and nothing is changed
 3. **The drive as it comes**; no pulls, no stop and no cut.
 4. At the end: 032 055 006 for 20 s and the fault memory.
 5. Pushed at once with `alt2`, each its own capture and logs; the
-   write follows (*Next*) when the cloud has read the two against the
-   fit (`--hold alt2 alt3`).
+   write follows (*Next*) when the two have been read against the
+   recipe (`altfactor.py --check`, *Before the write*).
 
 ## Next — one image: the lambda controller's smaller swing and the throttle model's fit
 
@@ -114,29 +114,33 @@ store a fault of its own, read as that; 006.4 starts at −10.2 %.
    by hand after that, whenever he likes.
 8. **The next morning, from a cold start: a second captured drive**,
    the capture from the ignition, **VCDS 014 006 003**, as the day
-   gives — no pulls and no stop asked for. (If the night's drive
+   gives — no pulls and no stop asked for; **this drive judges the
+   factor standing still**, on 006.4 itself. (If the night's drive
    leaves the swing "not shown", the cloud says so before the morning:
-   then 014 033 003 and the warm stop instead.)
+   then 014 033 003 and the warm stop instead, and the 006 drive is
+   still owed after it.)
 
-## Before the write — `alt2` and `alt3` against the fit (the cloud)
+## Before the write — `alt2` and `alt3` against the recipe
 
-When the laptop has pushed `alt2` and `alt3` (together, on his
-return): **first, so that the write does not wait on the rest,
-`python tools/altfactor.py test/fixtures/vcds/*.csv --image
-original.bin --fit --hold alt2 alt3`** — the drives the fit has never
-seen (the fit was made before them, the cloud having read his "then"
-as "meanwhile"; nothing is lost by it: they are the cleaner check for
-never having been in the fit, and a fit they do not bear out is made
-again with them) — and its answer to him at once; then the whole
-reading of each capture (`CLAUDE.md`, *Sessions at the car*). **The
-fit stands** if the two drives' covered cells from 1,800 rpm at 10° to 45° read 0.93–1.07 over the
-fitted model and the factor inside the window reads 0.90–1.05 in
-every throttle bin with 20 samples or more (a decision, the width of
-the two drives already held out: 0.95–1.05 and 0.95–1.02). **If it
-does not**, nothing is written and the owner is told which cells.
-**If only one was recorded**, that one is the check; **if neither**,
-the two drives already held out are, and that is said to him before
-the write.
+**First, so that the write does not wait on the rest:
+`python tools/altfactor.py ALT2-LOGS ALT3-LOGS --image original.bin
+--check`** — the recipe's own curve, nothing fitted, on the drives it
+has never seen — and its answer to him at once; then the whole
+reading of each capture (`CLAUDE.md`, *Sessions at the car*). Each
+drive gets a verdict of its own, never pooled (Part 2, *How the check
+is read*):
+1. **Either drive "does not fit"**: nothing is written; the owner is
+   told which cells or bins.
+2. **At least one "fits" and the other does not contradict it**: the
+   fit stands, the write follows.
+3. **Both "insufficient evidence"**: said to him as that, with the two
+   drives already held out, before he decides on the write.
+
+**Both read 16/12 at 23:34, the two drives fit and the write follows**:
+`alt2` 10 cells 0.96–1.02 and 0.966 in the window at 25–35° (93
+samples); `alt3` 11 cells 1.00–1.05 and 0.987 (56). **The 40° column is
+covered by neither.** The image is built on the laptop and verified,
+SHA-256 `34aa1829…`.
 
 ## Until then, and after — the image in the ECU: its days on the display
 
@@ -596,6 +600,30 @@ image's". **The fit's recipe is built** (16/12 night; *The throttle
 model's fit*, *What was fitted*): the image of both is not written
 before `alt2` is read against it (Part 1, *Before the write*).
 
+**The order of the rules** (A009.7; the decisions below put in one
+place, none changed). **On the one image this list comes first; a
+sentence in *After a change* that says `fuel134-adv8.bin` back for the
+swing's own figure was written for the swing alone and means here the
+swing's cells back, the fit's kept.**
+1. **Both halves back, `fuel134-adv8.bin`**: his outright word; 2
+   worse by its rule (its level over the whole run to the cut, or
+   P0302 in the memory read **before** the cut — what the cut itself
+   stores does not count); a fault stored by a diagnosis.
+2. **Otherwise the swing on its own gauge**, the first 1,500 s of the
+   stop, unrounded: 0.97 % or under met, 1.14 % or over not met (its
+   cells back: `fuel134-adv8-throttle`), between them one more stop
+   with 033.
+3. **And the fit on its own** (*After a change*): not met, its cells
+   back and the swing's kept.
+4. **Not enough evidence is said as that** — a range no sample
+   covers, a pull without a paired sample, a dip of the rebuilt
+   product alone — and takes nothing back. If the second drive logs
+   033 again, the factor through a drive on 006.4 stays owed.
+
+What moves with neither gauge — the grade, the weak strokes, the
+levels, 014 — is the package's: one image cannot say which half did
+it, nor that the factor reaches the misfires.
+
 **How one image is read** (*a decision*, the cloud's, 16/12 evening,
 before the image exists; the owner's to overrule): **each half on its
 own gauge**. The swing's rule (*After a change*) is read as written,
@@ -689,6 +717,25 @@ what is covered" — changed for the reason below*):
   Fitted on the samples from 1,500 rpm and 8° to 52° that lie on the
   model's rise, each inverted along its own speed to the `B9` that
   gives its air; a column's value the weighted median around it.
+- **How the check is read** (16/12 night, A009.1; `altfactor.py
+  --check`). The limits — from 1,800 rpm, 10.0 to 45.0° — are put to
+  **the measured speed and angle, unrounded, before a sample is given
+  its cell**; what they leave out is printed apart. The column printed
+  as 10° stands at 9.98° and its cell reaches below 10°, where the map
+  stands on its floor: read by the printed labels `81` fails on three
+  such cells (0.73 / 0.64 / 0.51) of whose 24 / 48 / 22 samples 0 / 6
+  / 4 are at 10° or over. A cell needs 8 samples and 0.93–1.07, a bin
+  of the window 20 and 0.90–1.05. **Fits**: at least one of each, all
+  inside; **does not fit**: any outside; otherwise **insufficient
+  evidence**, as `alt1` is (its one bin holds 19). A fitted column a
+  drive does not cover is named. **Chosen after `alt2` had been read
+  both ways, with the same verdict either way, and before `alt3`'s
+  log was opened.** A drive used to fit again is no longer a check.
+  **The reader corrected the same night** (A009.2): 006.3 is taken
+  wherever a log has 006, and a reconnected log is read by each
+  section's own header — `s18-home` gives 720 steady samples where it
+  gave ten, the input 103,726 where it was 103,016, **and the same
+  five whole counts come back**.
 - **Checked** (*measured*). **After the fit every covered cell from
   1,840 to 4,000 rpm at 10° to 45° reads 0.97–1.04**, 1.06 in one of
   57 samples, 0.93 in one of 51 (5,040 rpm 1.04, 1.05; 3,040 and
@@ -734,9 +781,15 @@ At 2,000 rpm the model reads, at 10 / 20 / 30 / 40°: **35 / 84 / 118
 30° was dosed for 83 counts of load where the air rose by 52 — **the
 acceleration's fuel there falls by about a third to its calibrated
 measure**; and from 30° to 40° it was dosed for 8 where the air rises
-by 38 — **there it grows nearly fivefold, to its calibrated
-measure**. Today's tip-in is rich to 30° and lean beyond it; the fit
-ends both (*reasoned*).
+by 38 — **there it grows to its calibrated measure, by how much is
+not known**. *As first written: "nearly fivefold"; that is the ratio
+of the two map steps, not of fuel* (A009.4): the term takes off a dead
+band of 6, adds what it carried from the pass before (`CFD6`) and
+subtracts what it last gave (`CFEC`), so a step spread over several
+passes and the same step in one are dosed differently. **Reasoned,
+not measured**: that today's tip-in is rich to 30° and lean beyond,
+and that the fit ends both — a reason to read the tip-ins second by
+second, no more.
 
 **What will change with it** (*reasoned* from the trace; its
 `--expect` and its own gauges are in *After a change*, the image of
@@ -928,9 +981,14 @@ command as 3's do**: over the four fuel drives 5.7 a thousand with
 the command low, 4.7 in the middle, 2.9 high (3: 8.6, 5.1, 3.4; 1 and
 4 1.2, 1.2, 1.0). Were the whole low band at the middle's rate — more
 than a jump a fifth smaller can do — the pair's 521 weak strokes
-would be 457, an eighth fewer, most of that 3's on `81`: **a tenth of
-the pair's weak strokes at the most, inside one drive's spread; the
-image is judged on 033.1's detrended spread, as written.** **Not on
+would be 457, an eighth fewer, most of that 3's on `81`; **with the
+high band brought to the middle's rate too, as a smaller swing would
+bring it, 508, 2.5 % fewer** (A009.6). **Both are scenarios, not a
+ceiling** (*as first written: "a tenth of the pair's weak strokes at
+the most"*): what 6 / 20 does to the bands is not known, and on `82`
+2's low band is no worse than its middle (4.0 against 4.6 a
+thousand). Either way inside one drive's spread; **the image is
+judged on 033.1's detrended spread, as written.** **Not on
 the original's fuel** (his second question, the same night: the fuel
 factor out, the swing alone over the original). There 3's weak
 strokes fall evenly from band to band (22.2 / 18.0 / 13.3 over nine
@@ -990,8 +1048,8 @@ diagnosis would time (*general*), and one write takes it back.
 **4 / 14 is not proposed for a first step**: its jump, 0.68 %, is
 under one step of the display, so the three minutes of 033 alone
 could not read the shape, and the loop is 2½ times slower. **What a
-larger step does not change**: the ceiling above — a tenth of the
-pair's weak strokes at the most, nothing for 2's level; it buys a
+larger step does not change**: what it is worth above — a few per cent of the
+pair's weak strokes by either scenario, nothing for 2's level; it buys a
 clear answer to whether the swing does anything. **Built**:
 `fuel134-adv8-swing6`, the same four cells at 6 and 20, verified
 against the original (61 cells). **His word, the same night: 6 / 20**
@@ -2259,16 +2317,25 @@ ranking is.
   **The fit's**: (1) **006.4 at the drive's end between −10 and
   +5 %** (predicted −6 to +3: the two drives held out settle at
   0.95–1.02 inside the window; it starts at −10.2, the reset value);
-  (2) **the factor rebuilt through the drive** (`altfactor.py`, from
-  the load field and 003) **standing still**: from the tenth minute
-  of driving its stable minutes within a band of 0.08, where `alt1`'s
-  moved from 0.63 to 0.90 within one drive; (3) **every pull high**
-  (`wot_pulls` all H, `wot_b7+` against `81`'s 160) and no sample of
-  a pull with the load field at 99.5 %. **Met** with all three; **not
-  met** if 006.4 ends under −15 % or the rebuilt factor falls under
-  0.85 after its tenth minute — the model still misfits and the half
+  (2) **the factor standing still, read on 006.4 itself on the
+  morning's drive** (014 006 003): from the tenth minute of driving
+  its stable minutes within a band of 0.08, where `alt1`'s moved from
+  0.63 to 0.90 within one drive; (3) **every pull high** (`wot_pulls`
+  all H; `wot_b7+` against `81`'s 160 needs 180.2) and no paired
+  sample of a pull with the load field at 99.5 %, **pull by pull with
+  its samples counted** (`altfactor.py` prints 003's own and the
+  unpaired: `alt1` 54, 27 of them unpaired) — a pull with no paired
+  sample is not read, never clear. **Met** with all three; **not
+  met** if 006.4 ends under −15 % or falls under it on the morning's
+  drive after its tenth minute — the model still misfits and the half
   goes back; anything between is said as it reads, and a second drive
-  settles it. **Read beside them, not judged**: 055's learnt air
+  settles it. **The night's trace, rebuilt from 014 and 003, is the
+  factor times the intake air's term** (*corrected 16/12 night,
+  A009.3: the band and an "under 0.85" were first put to it*): at
+  `alt1`'s stop 006.4 stood at −24.2 % while the product went 0.705 to
+  0.752 with the air, and against 006.4 alone 59 of its 100 stable
+  minutes miss by over 0.02; a factor of 0.906 at 66 °C reads 0.843.
+  It is shown and judges nothing. **Read beside them, not judged**: 055's learnt air
   after its relearn (predicted up by 0.5–0.9 g/s, the idle air's gain
   back at about 1.05 from 1.45), the cranking time, the phase after a
   cold start running, any fault a check stores, and **the tip-ins**
@@ -2288,8 +2355,13 @@ ranking is.
   plain value — the slower loop's cost, if it has one, shows there.
   3's floor, the weak strokes and 014 at a standing idle are
   predicted unmoved by the fit; **if they move with the swing's
-  gauge unmoved, the factor reaches the misfires** (`roi-plan.md`,
-  step A) — on one image that is read as the image's, and said so.
+  gauge unmoved, that is the image's, and no proof that the factor
+  reaches the misfires** (`roi-plan.md`, step A; *reworded 16/12
+  night, A009.7*). **The three minutes of 033 alone** carry no engine
+  speed: that all of them is the standing idle is checked on the bus,
+  then `swingscan.py shape LOG --standing` (A009.5); they never enter
+  the 25 minutes' figure, which is `shape LOG --from S --to S+1500`
+  (`81`: 1.17 %, 1,150 crossings).
 - **`fuel134-adv8-swing`, the lambda controller's smaller swing**
   (*reasoned*, 16/12, before the image is built on the laptop; *The
   lambda loop in the code*, above): `changecheck.py check NN --expect
@@ -2379,7 +2451,11 @@ ranking is.
   names, `81`'s −7.0 % stands in for it** (*a decision*: then under
   −20.4 %) — **or P0302 stored on this drive** where `alt1` stored
   none (read before the cut); 2's weak strokes, one drive of counts,
-  do not decide it. **On the one image** the rule keeps or drops the
+  do not decide it. **Beside it, read and not judged** (A009.6): 2's
+  and 3's level and weak strokes over the stop's first 25 minutes,
+  the same length in every drive (2: `79` −6.7, `80` −8.1, `81` −6.6,
+  `82` −10.8 %). A 2 that is not worse by this rule is not a 2 shown
+  better. **On the one image** the rule keeps or drops the
   swing's cells (*One image or two*, *How one image is read*). **The seat overrides only on his outright word** — he
   dislikes it or it is much worse: then `fuel134-adv8.bin` back,
   whatever the figures; with no such word it is not weighed. The

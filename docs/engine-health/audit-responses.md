@@ -34,6 +34,14 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A008.4 | accepted | 16/12/2026 | `ecu/README.md` *The altitude factor, the throttle model and the cap*; `plan.md` Part 1 *At the desk*, Part 2 *The throttle model's fit*; `open.md` *Where it stands*, H23 *The low state is the load's cap*; `refuted.md` C38; `roi-plan.md`; `vcds.md` (003); `tools/altfactor.py`, `tools/test_altfactor.py` |
 | A008.5 | accepted | 16/12/2026 | `plan.md` Part 2 *`alt1`*; `tools/altfactor.py --direct`, `tools/test_altfactor.py` |
 | A008, *Verified scope* ("half the samples") | accepted | 16/12/2026 | `plan.md` Part 2 *Where the idle sits on the gain maps* |
+| A009.1 | accepted | 16/12/2026 | `plan.md` Part 1 *Before the write*, Part 2 *How the check is read*; `tools/altfactor.py --check`, `tools/test_altfactor.py` |
+| A009.2 | accepted | 16/12/2026 | `tools/altfactor.py` `read()`, `steady()`, `tools/test_altfactor.py`; `plan.md` Part 2 *How the check is read* |
+| A009.3 | accepted | 16/12/2026 | `plan.md` Part 1 *Next* item 8, Part 2 *After a change* (the image of both); `open.md` H23 *The rebuild holds*; `tools/altfactor.py` |
+| A009.4 | accepted | 16/12/2026 | `plan.md` Part 2 *The transient fuel, before and after*; `ecu/README.md` |
+| A009.5 | accepted | 16/12/2026 | `tools/swingscan.py shape --standing`, `--from`, `--to`, `tools/test_swingscan.py`; `plan.md` Part 2 *After a change* |
+| A009.6 | accepted | 16/12/2026 | `plan.md` Part 2 *What the swing can take*, *After a change* (the swing's rule); `open.md` S1 *`alt1` read* |
+| A009.7 | accepted | 16/12/2026 | `plan.md` Part 2 *The order of the rules*, *After a change* |
+| A009.8 | accepted | 16/12/2026 | `open.md` S3 *The four fuel drives whole*; `tools/drivescan.py` |
 
 ---
 
@@ -937,3 +945,101 @@ above; `plan.md` said one cell alone would fade towards 35 "which
 half the samples pass". Corrected where it stood; the two cells a
 map stay, for `81`'s stop a count or two higher (*reasoned*). The
 image's hash and the 61 cells were not touched.
+
+## A009 — `alt1`, the throttle fit and the combined decision (review of 16/12/2026 at `7d3fadd`)
+
+Read at `main` `0ce0105` during `alt3`, on the laptop, at the
+maintainer's word; the image of both not written, `alt3`'s log not
+opened. The findings were re-derived with the project's own tools and
+scripts of my own; what was not run here is said in its entry.
+
+### A009.1 — Define the limits, the coverage and the held-out sample: **accepted**
+
+**Checked**: on the recipe's own curve `81` reads 19 cells by the
+printed labels, three out (0.727 / 0.644 / 0.508 on 24 / 48 / 22
+samples), and 15 with the limits put to the measured points first, all
+0.977–1.051; `alt1` 16 and 16, all in, its one bin of the window on 19
+samples — the review's figures. The rule as written did not say which.
+
+**Applied**: `altfactor.py --check` reads each drive (a log's parts
+together) against the recipe's frozen curve, fitting nothing, with the
+limits on unrounded measured values before the cells, the rest printed
+apart, the uncovered columns named, and one of three verdicts — fits,
+does not fit, insufficient evidence; no pooling. `--fit --hold` lists
+what it could not read, refuses a name no log has and sets its curve
+against the recipe's. `plan.md` Part 1 *Before the write*, Part 2 *How
+the check is read*. **Said plainly**: I had read `alt2` both ways
+before choosing (10 and 11 cells, 0.96–1.03; the window 0.966 on 93);
+the verdict is the same either way. `alt2` fits, 40° uncovered.
+
+### A009.2 — Read 006.3 on its own, each section by its header: **accepted**
+
+**Checked**: `alt1`'s 6,655 samples carried no term; `s18-home`'s
+second header reorders 001 003 014 to 014 001 003. **Applied**: both
+corrected in `altfactor.read`, steadiness no longer reaches across a
+reconnect, both files are regression tests. The fit's input goes
+103,016 → 103,726 and **the five whole counts come back unchanged**:
+the recipe and its image stand.
+
+### A009.3 — Separate the factor from its product with the intake term: **accepted**
+
+**Checked** on 014 paired with 003 over `alt1`: against the product
+0 of 100 stable minutes outside 0.02 (−0.0165 to +0.0162), against
+006.4 alone **59 of 100** (−0.0574 to +0.0005); the stop's product
+0.7045–0.7519 at one value of 006.4. My band of 0.08 and "under 0.85"
+were put to the product and could have failed a factor that stood
+still. **Applied**: the factor standing still is judged on 006.4 on
+the morning's 014 006 003 drive, the night's trace shown and judging
+nothing; if the morning repeats 033 the direct reading stays owed;
+the pulls read one by one with 003's unpaired samples printed (`alt1`
+54 of which 27, `81` 148 of which 19); `wot_b7+` needs 180.16.
+
+### A009.4 — A map step is not the fuel delivered: **accepted**
+
+**Checked** in the listing, `0x1669F`–`0x1679C`: the change is added to
+the carried `CFD6` before the dead band, and `CFEC` is subtracted
+after. **Applied**: "nearly fivefold" taken out of `plan.md` and kept
+as what was first written; the tip-in's signs marked reasoned;
+`ecu/README.md`'s "takes about as much off" corrected.
+
+### A009.5 — 033 alone needs its own reading: **accepted**
+
+**Checked**: `controller()` takes no sample without an engine speed.
+**Applied**: `swingscan.py shape --standing` (the caller's word, checked
+on the bus; a gap refused) and `--from` / `--to`, cut before the
+detrending; `81`'s first 1,500 s read 1.17 % and 1,150 crossings with
+it. The three minutes never enter the 25 minutes' figure.
+
+### A009.6 — Like durations, and the estimate of fewer weak strokes: **accepted**
+
+**Checked** (the review's script, which calls the project's
+`cylscan` and `swingscan`, its selection read against ours): over the
+first 25 minutes 2 −6.58 % on `81` and −10.79 % on `82`, 3 −5.76 and
++0.42; whole, −6.95 and −13.71. The scenario with both outer bands at
+the middle's rate gives 508 of 521 weak strokes where ours, the low
+band alone, gave 457. **Applied**: the equal length beside the whole
+run, which stays the owner's rule; "a tenth at the most" withdrawn
+as a ceiling; a guard that does not trigger named as no improvement.
+138 is not touched.
+
+### A009.7 — One place for the combined rules: **accepted**
+
+**Checked**: the swing's item says `fuel134-adv8.bin` back for its own
+miss, *One image or two* says its cells alone; both stand in
+`plan.md`. **Applied**: *The order of the rules* at the head of *How
+one image is read* — the overrides first (his word, 2 worse or P0302
+before the cut, a diagnosis' fault), then each half on its gauge, then
+insufficient evidence, which takes nothing back. No decision of the
+owner's is changed. "The factor reaches the misfires" if the weak
+strokes move is withdrawn: one image cannot show it.
+
+### A009.8 — The shifted controls at a light pedal: **accepted**
+
+**Checked**: `drivescan.py` binned a control by its own speed and load,
+whatever its rise was doing. The review's script first reproduces our
+selection pick by pick, then gives 20 controls in the band at ±5 s
+where we had 28, 2 with 7 of them, and at ±2 s 4 of 29; cylinder 1
+goes from 1 of 20 to 8 of 29. **Applied**: a control counts only where
+its rise is in the same band; `open.md`'s light-pedal sentence is
+provisional, 1's "chance 1 of 28" with it. The standing idle's rows
+(34, 40, 28 on 3; 72 on 2) stand.

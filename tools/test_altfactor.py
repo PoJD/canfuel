@@ -208,7 +208,60 @@ class Direct(unittest.TestCase):
                          [(0.0, 30, 0.01)])
 
 
+class Check(unittest.TestCase):
+    """Each drive against the recipe's curve (the audit's A009.1)."""
+    NEW = altfactor.remapped(FIT, TRUE)
+
+    def test_a_drive_the_curve_holds_fits(self):
+        self.assertEqual(altfactor.check_drive([_fit_samples()], self.NEW)[0], "fits")
+
+    def test_air_the_curve_does_not_hold_does_not_fit(self):
+        self.assertEqual(altfactor.check_drive([_fit_samples(scale=0.85)],
+                                               self.NEW)[0], "does not fit")
+
+    def test_a_drive_without_the_window_is_insufficient(self):
+        ss = [s for s in _fit_samples() if s.throttle < 18]
+        verdict, cells, bins, _ = altfactor.check_drive([ss], self.NEW)
+        self.assertEqual((verdict, bins), ("insufficient evidence", {}))
+        self.assertTrue(cells)
+        self.assertEqual(altfactor.check_drive([], self.NEW)[0],
+                         "insufficient evidence")
+
+    def test_samples_under_ten_degrees_do_not_reach_the_10_degree_cell(self):
+        # column 23 is 9.98 degrees: samples at 9.5 fall in its cell
+        low = [Sample(t, 3000.0, 4.0, 9.5, 20.0) for t in range(12)]
+        _, cells, _, everything = altfactor.check_drive([low], self.NEW)
+        self.assertEqual(cells, {})
+        self.assertEqual(len(everything), 1)
+
+    def test_the_parts_of_a_log_are_one_drive(self):
+        self.assertEqual(
+            {k: len(v) for k, v in altfactor.drives(
+                ["a/x-014-033-003.csv", "a/x-014-033-003-2.csv", "a/y.csv"]).items()},
+            {"x-014-033-003": 2, "y": 1})
+
+    def test_a_held_out_name_no_log_has_is_refused(self):
+        with self.assertRaises(SystemExit):
+            altfactor.report_fit([LOW], FIT, hold=["nosuchdrive"], out=io.StringIO())
+
+
 class Logs(unittest.TestCase):
+    def test_a_reconnected_log_is_read_by_each_sections_own_header(self):
+        # 001/003/014, then 014/001/003 (the audit's A009.2)
+        ss = read(os.path.join(VCDS, "vcds-s18-home-014-001-003.csv"))
+        self.assertEqual({s.section for s in ss if s.section}, {1})
+        self.assertEqual(sum(a6_of(s.air, s.rpm) > altfactor.A6_MAX for s in ss), 0)
+        self.assertGreater(len(altfactor.fit_points(ss)), 700)
+
+    def test_steadiness_does_not_reach_across_a_reconnect(self):
+        ss = [Sample(i, 3000, 30.0, 20.0, 50.0, None, i // 3) for i in range(6)]
+        self.assertEqual([s.t for s in steady(ss)], [1, 4])
+
+    def test_the_intake_term_is_read_beside_014s_load(self):
+        ss = read(os.path.join(VCDS, "vcds-alt1-014-006-003.csv"))
+        self.assertTrue(all(s.term is not None for s in ss))
+        self.assertGreater(len({s.term for s in ss}), 2)
+
     def test_a_low_drive_sits_on_the_cap_at_full_throttle(self):
         wot = [s for s in read(LOW) if s.throttle >= 80 and 2500 <= s.rpm <= 5300]
         self.assertGreater(len(wot), 40)

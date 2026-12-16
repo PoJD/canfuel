@@ -6,6 +6,28 @@ import unittest
 import swingscan as sw
 
 
+class Standing(unittest.TestCase):
+    """033 alone: no engine speed, so the idle is the caller's word (A009.5)."""
+    LOG = {"033": [(0.3 * i, ["1.5" if i % 8 < 4 else "-1.5",
+                              "0.7" if i % 8 < 4 else "0.1"])
+                   for i in range(200)]}
+
+    def test_without_engine_speed_nothing_is_taken_for_an_idle(self):
+        self.assertEqual(sw.controller(self.LOG), [])
+
+    def test_a_log_vouched_for_is_read_whole(self):
+        self.assertEqual(len(sw.controller(self.LOG, standing=True)), 200)
+
+    def test_a_gap_is_refused(self):
+        holed = {"033": self.LOG["033"][:80] + self.LOG["033"][90:]}
+        with self.assertRaises(ValueError):
+            sw.controller(holed, standing=True)
+
+    def test_the_probes_crossings_are_counted_in_the_window(self):
+        self.assertEqual(sw.crossings(self.LOG), 49)
+        self.assertEqual(sw.crossings(self.LOG, 0, 2.5), 2)
+
+
 class Pure(unittest.TestCase):
     def test_dose_bin_edges_are_inclusive_upper_bounds(self):
         self.assertEqual(sw.dose_bin(-2.5), 0)

@@ -805,7 +805,8 @@ def report_cylinders(d_ws, out=sys.stdout):
 def rises_014(vcds_path, data, d, ws):
     """([rise], [control]): (t, cylinder, the weakest step as a share of a
     stroke, rpm, b7, km/h) for every rise of 014 between two samples with
-    recognition on, and for the windows `CONTROL_S` before and after it.
+    recognition on, and for the windows `CONTROL_S` before and after it,
+    each control with its rise as a seventh field.
     A pick inside one of the owner's injector cuts is left out: those
     misfires are the cut's (`cylscan.KNOWN_CUTS` lists an interval inside
     the cut, so `CUT_PAD_S` each side goes with it)."""
@@ -853,11 +854,14 @@ def rises_014(vcds_path, data, d, ws):
         for sh in (-CONTROL_S, CONTROL_S):
             q = pick(a + sh, b + sh)
             if q is not None and not in_cut(q[0]):
-                control.append(q)
+                control.append(q + (p,))
     return rises, control
 
 
 def report_014(rises, control, out=sys.stdout):
+    """By band of engine speed and load. A control counts only where its own
+    rise is in the band too: five seconds away the car may be doing something
+    else (the audit's A009.8: 8 of 28 controls at a light pedal were)."""
     bands = (("standing idle", lambda x: x[5] * 1e3 <= cylscan.GATE_SPEED_MMH
               and x[3] < cylscan.IDLE_RPM[1]),
              ("moving, to 1200 rpm", lambda x: x[5] * 1e3 > cylscan.GATE_SPEED_MMH
@@ -866,11 +870,13 @@ def report_014(rises, control, out=sys.stdout):
              ("1200-2820, b7 45 and over", lambda x: 1200 < x[3] <= 2820 and x[4] >= 45),
              ("over 2820 rpm", lambda x: x[3] > 2820))
     print("014's rises by the cylinder of the weakest stroke before each, "
-          f"and the same pick {CONTROL_S:.0f} s before and after", file=out)
+          f"and the same pick {CONTROL_S:.0f} s before and after, in the same band",
+          file=out)
     got = {}
     for label, f in bands:
         for name, rows in ((label, [x for x in rises if f(x)]),
-                           ("  control", [x for x in control if f(x)])):
+                           ("  control", [x for x in control
+                                          if f(x) and f(x[6])])):
             n = len(rows)
             cnt = {c: sum(1 for x in rows if x[1] == c) for c in (1, 3, 4, 2)}
             if name == label:

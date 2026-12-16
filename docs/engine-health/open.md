@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are; he waits for the image of both, written after his return if the desk step has ended; what sets the loop's cycle read in the code and the fast logs, a larger step of the swing built beside the first, **6 / 20 his word**; **the throttle model fitted at the desk**: its misfit is one angle curve at every engine speed, five columns of the model read at the body's own angles, the image of both built, `alt2` to be read against it before the write)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are; he waits for the image of both, written after his return if the desk step has ended; what sets the loop's cycle read in the code and the fast logs, a larger step of the swing built beside the first, **6 / 20 his word**; **the throttle model fitted at the desk**: its misfit is one angle curve at every engine speed, five columns of the model read at the body's own angles, the image of both built, `alt2` to be read against it before the write; **the audit's A009 answered during `alt3`**: how the recipe is checked, the product told from the factor, the one image's rules put in order; `alt2` fits the recipe)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -1730,7 +1730,11 @@ stroke's work against the four's mean, warm:
   spark, 2 higher) — so the advance is not what sinks it (*reasoned*).
   **The pair's sum did not move**: 2 and 3 together −13.5 % (`79`
   −11.8, `80` −13.7, `81` −12.7), 1 and 4 +13.5 — **the weakness moved
-  inside the pair once more, all of it to 2**. **What differs from
+  inside the pair once more, all of it to 2**. **Over the same length
+  of stop** (A009.6; the first 25 minutes of each): 2 −10.8 % against
+  `81`'s −6.6, 3 +0.4 against −5.8, the pair −10.4 against −12.3 —
+  the gap on 2 is 4.2 points where the whole stops give 6.8, part of
+  it the longer stop; the move stands. **What differs from
   `81`, the same image** (*measured*; which of them moved 2 and 3 is
   *not known*): the adaptations two drives old instead of an hour (032
   0.0 / 0.0 at midday, −7.0 / +8.6 at the end; `81`'s were reset by
@@ -3016,12 +3020,18 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   minutes. **Moving at up to 1,200 rpm 3 no longer leads** (3 of 15;
   on the original two thirds, *Off idle*, C): `82` has five on 4,
   all in the warm-up (618–1,294 s), and five on 2, rolling at idle
-  speed. **At 1,200–2,820 rpm with a light pedal 2 has 1 of 16
-  where chance gives it 43 %** — 2's weakness is the standing
-  idle's, and the bus reads the same: at a light pedal 3 is still
+  speed. **At 1,200–2,820 rpm with a light pedal 2 has 1 of 16**
+  — *provisional* (the audit's A009.8): the table's chance, 43 % on 2,
+  took 8 of its 28 picks from rises outside the band, and it turns
+  with the shift. With the rise and its pick both in the band 2 has 7
+  of 20 at ±5 s and 4 of 29 at ±2 s, 1 has 1 of 20 and 8 of 29 (the
+  tool now asks for both; the table's last column is the older
+  rule's). So 014 does not show by itself that 2's weakness ends at
+  the standing idle; the bus has its own reading: at a light pedal 3 is still
   7.3 % of a stroke under 2 on `82` (`80` 7.7, `79` 11.6;
   `changecheck.py`'s `light_32`), on the drive whose stop had 2 14 %
-  under 3. **1 has 6 of those 16** (chance 1 of 28), strokes 29–89 %
+  under 3. **1 has 6 of those 16** (chance between 1 of 20 and 8 of 29, by
+  the shift), strokes 29–89 %
   of a stroke down, four of them on `79` at 836–1,703 s; on the
   original the rises under load were 8 on 1 and 7 on 3 of 20 (*Off
   idle*, C) — the same split, on small numbers; *watched*, not a
@@ -5628,9 +5638,12 @@ on every VCDS log that holds a load field and 003, the code *read* in
     row's 003 less 006.4 × the intake air's term from 006.3 — **all
     100 stable minutes within 0.02** (medians −0.019 to +0.020); of
     the 6,879 single samples off the cap 2,790 outside it, median
-    +0.002 (reported, not judged). So a drive without 006 reads the
-    factor to 0.02 from the load field and 003, the intake air's term
-    apart.
+    +0.002 (reported, not judged). So a drive without 006 reads **the
+    factor times the intake air's term** to 0.02 from the load field
+    and 003 — **not the factor alone** (the audit's A009.3): paired
+    from 014 and 003 the product holds in all 100 stable minutes, the
+    factor by itself misses by over 0.02 in 59, up to −0.057; at the
+    stop the product went 0.705 to 0.752 with 006.4 still at −24.2 %.
   - **The idle beside it**: the factor at −24.2 % through the stop
     (`loop1` −35.2 %; its product with the air's term at idle 0.72,
     `81` 0.76, `79` 0.79), and 2, not 3, the weak one (S1) — one more capture in which the idle's picture and the

@@ -591,8 +591,12 @@ these tables or constants.
   coolant's curve. It runs while the throttle is under slot `0x0402`'s
   curve and the engine speed condition at `0x16667` holds. *Computed
   from the code, not measured.* **So the model's cells are the
-  acceleration's fuel**, and a fit that takes 20–40 % off them at
-  15–35° takes about as much off this term there.
+  acceleration's fuel**, and a fit that lowers them at 15–35° lowers
+  this term there — by how much is not their ratio: the pass adds
+  what it carried (`CFD6`, `0x166C1`–`0x166EF`) before the dead band
+  and subtracts what it last gave (`CFEC`, `0x16759`), so the same
+  step in one pass or in five is dosed differently (the audit's
+  A009.4).
 - **`D0D2`'s other readers, by what they do**: `0x1E64C` the model
   filter's two gains (slots `0x007C`, `0x007E`, both flat: no effect);
   `0x194B0` `D0D6` over a threshold sets `8C` bit 1 and `D395` / `D396`

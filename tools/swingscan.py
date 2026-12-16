@@ -213,8 +213,29 @@ def shape(lam):
 
 # --- reading ---------------------------------------------------------------------
 
-def controller(vc):
-    """[(t, controller %)] at idle from a read log, or []."""
+#: A gap over this many sample intervals breaks a log vouched for as one idle.
+STANDING_GAP = 2.0
+#: 033.2 crosses this voltage when the probe switches.
+PROBE_V = 0.45
+
+
+def crossings(vc, lo=None, hi=None):
+    """Strict crossings of `PROBE_V` by 033.2 in [lo, hi) of the log's time."""
+    v = []
+    for t, f in vc.get("033", ()):
+        if (lo is None or t >= lo) and (hi is None or t < hi):
+            try:
+                v.append(float(f[1].replace(",", ".")))
+            except (ValueError, IndexError):
+                pass
+    return sum((a - PROBE_V) * (b - PROBE_V) < 0 for a, b in zip(v, v[1:]))
+
+
+def controller(vc, standing=False):
+    """[(t, controller %)] at idle from a read log, or []. 033 alone carries
+    no engine speed, so nothing in such a log says it is an idle: `standing`
+    is the caller's word, checked on the bus, that all of it is one (the
+    audit's A009.5); a gap in it is then refused."""
     g = "033" if "033" in vc else "001" if "001" in vc else None
     if not g:
         return []
@@ -231,6 +252,11 @@ def controller(vc):
                 rpm.append((t, float(f[0].replace(",", "."))))
             except (ValueError, IndexError):
                 pass
+    if standing:
+        dt = [b[0] - a[0] for a, b in zip(lam, lam[1:])]
+        if not dt or min(dt) <= 0 or max(dt) > STANDING_GAP * statistics.median(dt):
+            raise ValueError("a gap or a step back in time: not one standing log")
+        return lam
     rpm.sort()
     rt = [t for t, _ in rpm]
 
@@ -280,16 +306,25 @@ def minute_states(run):
 
 # --- commands --------------------------------------------------------------------
 
-def cmd_shape(paths):
+def cmd_shape(paths, lo=None, hi=None, standing=False):
+    """The window is cut before the detrending, in the log's own time."""
     for p in paths:
-        lam = controller(cutscan.read_vcds(p))
+        vc = cutscan.read_vcds(p)
+        if not standing and "033" in vc and not any(g in vc for g in wc.RPM_GROUPS):
+            print(f"{os.path.basename(p)}: no engine speed in the log; check on "
+                  "the bus that all of it is a standing idle, then --standing")
+            continue
+        lam = [(t, v) for t, v in controller(vc, standing)
+               if (lo is None or t >= lo) and (hi is None or t < hi)]
         if len(lam) < 60:
             print(f"{os.path.basename(p)}: too few idle samples")
             continue
         s = shape(lam)
         print(f"{os.path.basename(p)}: {len(lam)} idle samples every "
               f"{s['dt']:.2f} s; detrended sd {s['sd']:.2f} %; half cycle "
-              f"{s['half']:.2f} s, peaks {s['rich']:+.2f} / {s['lean']:+.2f} %")
+              f"{s['half']:.2f} s, peaks {s['rich']:+.2f} / {s['lean']:+.2f} %"
+              + (f"; {crossings(vc, lo, hi)} crossings of {PROBE_V} V"
+                 if "033" in vc else ""))
         print("   autocorrelation: " + " ".join(f"{l:.1f}:{r:+.2f}"
                                                for l, r in s["ac"]))
 
@@ -497,6 +532,11 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("shape")
     s.add_argument("logs", nargs="+")
+    s.add_argument("--from", dest="lo", type=float, help="seconds, the log's own time")
+    s.add_argument("--to", dest="hi", type=float, help="seconds, the log's own time")
+    s.add_argument("--standing", action="store_true",
+                   help="all of the log is a standing idle, checked on the bus "
+                        "(033 alone has no engine speed)")
     s = sub.add_parser("dose")
     s.add_argument("captures", nargs="+")
     s.add_argument("--pairs", action="store_true",
@@ -510,7 +550,7 @@ def main(argv=None):
                         "mask); more than one run read adds a pooled line")
     a = ap.parse_args(argv)
     if a.cmd == "shape":
-        cmd_shape(a.logs)
+        cmd_shape(a.logs, a.lo, a.hi, a.standing)
     elif a.cmd == "dose":
         cmd_dose(a.captures, a.pairs)
     elif a.cmd == "command":

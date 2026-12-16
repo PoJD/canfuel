@@ -58,7 +58,19 @@ much air the cap took away.
   over the model by the map's cells before and after, with the samples
   behind each; and, for the logs held out with `--hold`, the same table
   and the factor the adaptation would settle at inside its window, by
-  throttle -- its proof is that this stands still across the bins.
+  throttle -- its proof is that this stands still across the bins. A
+  `--hold` name no log answers to is an error, and the curve is set
+  against the recipe's (`THROTTLE_REMAP`).
+
+- **the recipe checked on drives it has not seen** (`--check`, the
+  audit's A009.1): nothing is fitted; each drive (the parts of one log
+  together) is read on its own against the model as `ecu/m59img.py`'s
+  `THROTTLE_REMAP` writes it. **The limits are applied to the measured
+  speed and throttle, unrounded, before a sample is given its cell**
+  (the 10-degree column stands at 9.98 and its cell reaches down to
+  where the map stands on its floor); what that leaves out is printed
+  apart. Fits: every covered cell and bin inside its limits, at least one
+  of each. Does not fit: any outside. Otherwise insufficient evidence.
 
 The maps are read from the image at run time and never kept here (no image
 enters the repository, `ecu/README.md`). Without `--image` only the cap's
@@ -66,6 +78,7 @@ share is printed.
 
     python altfactor.py LOG... [--image original.bin] [--direct]
     python altfactor.py LOG... --image original.bin --fit [--hold NAME...]
+    python altfactor.py LOG... --image original.bin --check
 """
 from __future__ import annotations
 
@@ -74,6 +87,7 @@ import collections
 import csv
 import datetime
 import os
+import re
 import statistics
 import sys
 
@@ -113,13 +127,19 @@ A6_MAX = 255.0
 BODY_SINCE = datetime.date(2026, 10, 3)
 NEAR_CAP_PCT = 97.0
 FIT_MIN_RPM, FIT_B9, FIT_MIN_SLOPE, FIT_MIN_N, FIT_PASSES = 1500, (18, 120), 0.6, 30, 6
+#: `--check`: the speeds and angles judged, the fewest samples of a cell and
+#: of a bin of the window, and the limits of their medians (decisions of
+#: 16/12, `docs/engine-health/plan.md` Part 1, *Before the write*).
+CHECK_MIN_RPM, CHECK_DEG = 1800, (10.0, 45.0)
+CHECK_CELL_N, CHECK_CELL = 8, (0.93, 1.07)
+CHECK_BIN_N, CHECK_BIN = 20, (0.90, 1.05)
 #: The months of a Czech VCDS header.
 MONTHS = {"září": 9, "říjen": 10, "listopad": 11, "prosinec": 12, "leden": 1,
           "únor": 2, "březen": 3, "duben": 4, "květen": 5, "červen": 6,
           "červenec": 7, "srpen": 8}
 
-Sample = collections.namedtuple("Sample", "t rpm air throttle load term",
-                                defaults=(None,))
+Sample = collections.namedtuple("Sample", "t rpm air throttle load term section",
+                                defaults=(None, 0))
 
 
 def clipped(load_pct: float) -> bool:
@@ -209,44 +229,76 @@ def log_date(path: str):
         return None
 
 
+def _sections(rows):
+    """[({group: its first column}, the section's rows)]: a log VCDS
+    reconnected into holds several, each with its own header, and the order
+    of the groups can change between them (`vcds-s18-home-014-001-003.csv`,
+    the audit's A009.2)."""
+    heads = [i for i, r in enumerate(rows) if any("Skupina" in c for c in r)]
+    for i, end in zip(heads, heads[1:] + [len(rows)]):
+        r = rows[i]
+        yield ({r[k + 1].strip().lstrip("'"): k for k, c in enumerate(r)
+                if "Skupina" in c and k + 1 < len(r)}, rows[i + 1:end])
+
+
 def read(path: str) -> list[Sample]:
     """A log's samples: 003 with the load field of the group beside it, and
-    the intake air's term (`D0D5` / 128) where that group is 006."""
+    the intake air's term (`D0D5` / 128) wherever the log has 006, whichever
+    group the load came from. Each section is read by its own header; its
+    times are its own, so a sample carries its section's number."""
+    import loadaxis as la
     with open(path, encoding="cp1250", errors="replace") as fh:
         rows = list(csv.reader(fh))
-    head = next((r for r in rows if any("Skupina" in c for c in r)), None)
-    if head is None:
-        raise ValueError(f"{path}: no group header")
-    groups = {head[i + 1].strip().lstrip("'"): i
-              for i, c in enumerate(head) if "Skupina" in c and i + 1 < len(head)}
-    lg = next((g for g in LOAD_GROUPS if g in groups), None)
-    if lg is None or "003" not in groups:
-        raise ValueError(f"{path}: needs 003 and a group with the load field")
-    a, g3 = groups[lg], groups["003"]
-    out = []
-    for r in rows:
-        try:
-            rpm, load = float(r[a + 1]), float(r[a + 2])
-            t, rpm3, air, thr = (float(r[g3 + k]) for k in range(4))
-        except (ValueError, IndexError):
+    out, usable = [], False
+    for n, (groups, body) in enumerate(_sections(rows)):
+        lg = next((g for g in LOAD_GROUPS if g in groups), None)
+        if lg is None or "003" not in groups:
             continue
-        if rpm3 < 600 or abs(rpm - rpm3) > 80 or load <= 0:
-            continue
-        term = None
-        if lg == "006":
+        usable = True
+        a, g3, g6 = groups[lg], groups["003"], groups.get("006")
+        for r in body:
             try:
-                import loadaxis as la
-                term = la.d0d5(la.t9a_of(float(r[a + 3]))[0]) / 128.0
+                rpm, load = float(r[a + 1]), float(r[a + 2])
+                t, rpm3, air, thr = (float(r[g3 + k]) for k in range(4))
             except (ValueError, IndexError):
-                pass
-        out.append(Sample(t, rpm3, air, thr, load, term))
+                continue
+            if rpm3 < 600 or abs(rpm - rpm3) > 80 or load <= 0:
+                continue
+            term = None
+            if g6 is not None:
+                try:
+                    term = la.d0d5(la.t9a_of(float(r[g6 + 3]))[0]) / 128.0
+                except (ValueError, IndexError):
+                    pass
+            out.append(Sample(t, rpm3, air, thr, load, term, n))
+    if not usable:
+        raise ValueError(f"{path}: needs 003 and a group with the load field")
     return out
 
 
+def pull_samples(path: str) -> int:
+    """003's own samples at a full-throttle pull, before any is paired with a
+    load field: `read()` drops those whose two speeds differ by over 80."""
+    with open(path, encoding="cp1250", errors="replace") as fh:
+        rows = list(csv.reader(fh))
+    n = 0
+    for groups, body in _sections(rows):
+        g3 = groups.get("003")
+        for r in body if g3 is not None else ():
+            try:
+                n += 2500 <= float(r[g3 + 1]) <= 5300 and float(r[g3 + 3]) >= 80
+            except (ValueError, IndexError):
+                pass
+    return n
+
+
 def steady(samples):
-    """Samples whose throttle and speed hold from the one before to the one after."""
+    """Samples whose throttle and speed hold from the one before to the one
+    after, all three in one section of the log."""
     for p, s, n in zip(samples, samples[1:], samples[2:]):
-        if (abs(s.throttle - p.throttle) <= 1.5 and abs(n.throttle - s.throttle) <= 1.5
+        if (p.section == s.section == n.section
+                and abs(s.throttle - p.throttle) <= 1.5
+                and abs(n.throttle - s.throttle) <= 1.5
                 and abs(s.rpm - p.rpm) <= 120):
             yield s
 
@@ -365,13 +417,90 @@ def _print_cells(title, table, maps, out):
                 if (i, j) in table else "     .     " for j in cols), file=out)
 
 
+def recipe_remap():
+    """The curve as the recipe holds it."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    "..", "ecu"))
+    import m59img
+    return dict(m59img.THROTTLE_REMAP)
+
+
+def drives(paths):
+    """{drive: [its logs]}: `-2`, `-3` ... are parts of one log."""
+    out = collections.OrderedDict()
+    for p in paths:
+        stem = os.path.splitext(os.path.basename(p))[0]
+        out.setdefault(re.sub(r"-\d{1,2}$", "", stem), []).append(p)
+    return out
+
+
+def check_drive(logs, maps):
+    """One drive against the model in `maps`, `logs` its parts' samples:
+    (verdict, {cell: (median, n)}, {bin: (median, n)}, the cells with the
+    samples outside the limits kept in). The limits are put to the measured
+    speed and throttle before the cells (the audit's A009.1)."""
+    everything = [p for ss in logs for p in fit_points(ss)]
+    points = [p for p in everything if p[0] >= CHECK_MIN_RPM
+              and CHECK_DEG[0] <= p[1] * THROTTLE_DEG <= CHECK_DEG[1]]
+    cells = cell_table(points, maps, least=CHECK_CELL_N)
+    joined = [s._replace(section=(k, s.section))
+              for k, ss in enumerate(logs) for s in ss]
+    bins = {k: v for k, v in settled(joined, maps).items() if v[1] >= CHECK_BIN_N}
+    bad = (any(not CHECK_CELL[0] <= m <= CHECK_CELL[1] for m, _ in cells.values())
+           or any(not CHECK_BIN[0] <= m <= CHECK_BIN[1] for m, _ in bins.values()))
+    verdict = ("does not fit" if bad else
+               "fits" if cells and bins else "insufficient evidence")
+    return verdict, cells, bins, cell_table(everything, maps, least=CHECK_CELL_N)
+
+
+def report_check(paths, maps, out=sys.stdout):
+    remap = recipe_remap()
+    new = remapped(maps, remap)
+    ra, ca, _ = new.model_t
+    print(f"against the recipe's curve {remap}; nothing is fitted", file=out)
+    for name, parts in drives(paths).items():
+        logs = []
+        for p in parts:
+            try:
+                logs.append(read(p))
+                print(f"{os.path.basename(p)}: {len(logs[-1])} samples", file=out)
+            except ValueError as e:
+                print(f"NOT READ: {e}", file=out)
+        verdict, cells, bins, everything = check_drive(logs, new)
+        print(f"{name}: {verdict.upper()}", file=out)
+        _print_cells(f"  over the recipe's model, from {CHECK_MIN_RPM:,} rpm, "
+                     f"{CHECK_DEG[0]:.0f}-{CHECK_DEG[1]:.0f} deg as measured "
+                     f"(judged, {CHECK_CELL[0]}-{CHECK_CELL[1]}):", cells, new, out)
+        print("  the factor inside the window: " + (", ".join(
+            f"{lo}-{hi} deg {m:.3f} (n {n})" for (lo, hi), (m, n) in bins.items())
+            or f"no bin with {CHECK_BIN_N} samples")
+            + f" (judged, {CHECK_BIN[0]}-{CHECK_BIN[1]})", file=out)
+        low = {k: v for k, v in everything.items()
+               if ra[k[0]] * RPM_UNIT >= CHECK_MIN_RPM and k not in cells
+               and 9.5 <= ca[k[1]] * THROTTLE_DEG <= CHECK_DEG[1]}
+        if low:
+            print("  left out by the limits, not judged: " + ", ".join(
+                f"{ra[i] * RPM_UNIT:.0f} rpm {ca[j] * THROTTLE_DEG:.0f} deg "
+                f"{m:.2f} (n {n})" for (i, j), (m, n) in sorted(low.items())),
+                file=out)
+        none = [c for c in sorted(remap) if not any(ca[j] == c for _, j in cells)]
+        if none:
+            print("  fitted columns this drive does not cover: " + ", ".join(
+                f"{c * THROTTLE_DEG:.0f} deg" for c in none), file=out)
+
+
 def report_fit(paths, maps, hold=(), out=sys.stdout):
+    missing = [h for h in hold if not any(h in os.path.basename(p) for p in paths)]
+    if missing:
+        raise SystemExit(f"--hold: no log is named {', '.join(missing)}")
     fit, held, used, skipped = [], {}, 0, 0
     for path in paths:
         day = log_date(path)
         try:
             ss = read(path)
-        except ValueError:
+        except ValueError as e:
+            if any(h in os.path.basename(path) for h in hold):
+                print(f"held out and NOT READ: {e}", file=out)
             continue
         if day is None or day < BODY_SINCE:
             skipped += 1
@@ -394,7 +523,9 @@ def report_fit(paths, maps, hold=(), out=sys.stdout):
         print(f"  {c * THROTTLE_DEG:5.1f} -> {v * THROTTLE_DEG:5.1f}   "
               f"{c:3d} -> {v:6.1f}   n {count[c]}"
               + ("" if c in whole else "   (left: under half a count)"), file=out)
-    print(f"THROTTLE_REMAP = {whole}", file=out)
+    print(f"THROTTLE_REMAP = {whole}"
+          + ("   (the recipe's)" if whole == recipe_remap()
+             else f"   (NOT the recipe's {recipe_remap()})"), file=out)
     _print_cells("the asked value over the original model, median/n by cell "
                  "(throttle in degrees):", cell_table(fit, maps), maps, out)
     _print_cells("over the fitted model:", cell_table(fit, new), new, out)
@@ -476,12 +607,17 @@ def report(path, maps, out=sys.stdout):
         mg = statistics.median(s.air * 30000 / s.rpm for s in wot)
         line += (f"; full throttle {len(wot)}, on the cap {on} "
                  f"({100 * on // len(wot)} %), {mg:.0f} mg a stroke")
+    raw = pull_samples(path)
+    if raw:
+        line += f"; 003 alone {raw}, unpaired {raw - len(wot)}"
     print(line, file=out)
     if maps is None:
         return
     idle = [factor(s, maps) for s in ss
             if s.rpm < 1000 and s.throttle < 6 and not clipped(s.load)]
     cap = [factor(s, maps) for s in wot if clipped(s.load)]
+    # the product with the intake air's term: 006.4 is the factor alone
+    # (the audit's A009.3)
     for label, v in (("at idle", idle), ("on the cap", cap)):
         if len(v) >= 5:
             print(f"  factor x air factor {label}: {statistics.median(v):.3f} "
@@ -519,10 +655,15 @@ def main(argv=None):
     p.add_argument("--hold", nargs="*", default=(), metavar="NAME",
                    help="with --fit: logs whose names hold NAME are kept out "
                         "of the fit and read against it")
+    p.add_argument("--check", action="store_true",
+                   help="each drive against the recipe's curve, nothing fitted")
     args = p.parse_args(argv)
     maps = Maps.from_image(args.image) if args.image else None
-    if (args.direct or args.fit) and maps is None:
-        p.error("--direct and --fit need --image")
+    if (args.direct or args.fit or args.check) and maps is None:
+        p.error("--direct, --fit and --check need --image")
+    if args.check:
+        report_check(args.logs, maps)
+        return
     if args.fit:
         report_fit(args.logs, maps, args.hold)
         return
