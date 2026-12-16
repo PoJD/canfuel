@@ -88,6 +88,9 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 15 Dec 2026, midday | **157,635 → 157,651 km**, `fuel134`'s captured drive, to the end of its warm stop and the cut of 4 (the bus, 0x520, capture `79`) |
 | At 15 Dec 2026, evening | **157,652 → 157,668 km**, `fuel134b`'s captured drive, to the end of its warm stop and the cut of 4 (the bus, 0x520, capture `80`) |
 | At 15 Dec 2026, night | **157,669 → 157,702 km**, `fuel134-adv8`'s captured drive, to the end of its warm stop and the cut of 4 (the bus, 0x520, capture `81`) |
+| At 16 Dec 2026, evening | **157,738 → 157,759 km**, `alt1`'s captured drive home, its 57-minute warm stop and the cut of 4 (the bus, 0x520, capture `82`) |
+| At 16 Dec 2026, night | **157,759 → 157,782 km**, `alt2`'s captured drive out (the bus, 0x520, capture `83`) |
+| At 16 Dec 2026, night | **157,782 → 157,802 km**, `alt3`'s captured drive back, to a few minutes before home (the bus, 0x520, capture `84`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet

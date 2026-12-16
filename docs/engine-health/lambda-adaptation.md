@@ -257,8 +257,14 @@ VCDS 014 006 003): **0.0 / 0.0 → −7.0 / +8.6** over one drive with a
 image's first drives have left it (−4.7 to −8.6; about 5 points of
 it the image's own extra fuel at idle), the part-load cell at the
 top of its range; nothing in it tells a cause apart, the ranking
-unchanged. **Next**: `alt2` tonight if the owner takes the laptop
-(the same image, 032 a second drive from the reset), then one image
+unchanged. **16/12 night**: `alt2` and `alt3`, there and back on the
+same image, nothing cleared between: **0.0 / 0.0 → −4.7 / +7.0**
+(`alt2`, half an hour, no stop) and **−7.0 / +7.0 → −7.8 / +7.0**
+(`alt3`: the cell moved on to −7.0 in the minutes after `alt2`'s last
+reading, then −7.8 after a 10-minute part-warm idle and the drive) —
+the idle cell where `alt1` left it, the part-load cell on its top
+step; 055's learnt air −1.26 → −1.49 g/s; nothing in it tells a cause
+apart, the ranking unchanged. **Next**: one image
 (*the owner*, 16/12 evening, kept the same night; `plan.md` Part 1,
 *Next*): the lambda
 controller's smaller swing — not predicted to move the idle cell —
@@ -397,6 +403,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 15/12 night | reset (`fuel134-adv8`'s write) **→ −4.7 / +3.9** (23:42:04, the engine idling after the cut of 4) | **`fuel134-adv8`, `fuel134-adv8.bin`** (`81`): `fuel134`'s factor (1, 3 and 4 at 138, the sum 542) with the idle's spark 8 steps earlier; a cold start (coolant 37 °C), sixteen pulls by the bus' count, **the meter low** (b7 160), **a 26-minute warm stop**, then injector 4 cut for about 47 s; 033 −0.10 %, its plain sd 2.22 % (detrended 1.16), the front probe's mean 0.406 V. 055 −0.70 / −0.56 g/s |
 | 16/12 | reset (the owner's clear of the fault memory after `81`, 15/12 night) **→ −8.6 / +7.0** (about 10:57:40, the engine idling after `loop1`'s stop) | **`fuel134-adv8.bin`, nothing changed**: the morning's drives from cold with queues, **about 49 minutes of idle in the drive** (DrvIdleMin 48.6), the last 27 a warm stop with VCDS 006 003, oil 100–103 °C; refuelled (*owner*). 055 −0.10 / −1.51 g/s learnt |
 | 16/12 midday → evening | reset (the owner's clear of the fault memory on arriving, after `loop1`'s reading; reported in the afternoon) **→ 0.0 / 0.0** (16:30:08, before `alt1`'s start, the engine off: the reset read) **→ −7.0 / +8.6** (18:18:10, driving home after the stop and the cut of 4, 2,550 rpm) | **`alt1`, `fuel134-adv8.bin`, nothing changed** (`82`): a part-warm start (coolant 34.5 °C), queues and town, fifteen pulls by the bus' count, **the meter high** (b7 182, at the cap's edge), **a 57-minute warm stop** (oil 101 °C, the intake air to 67 °C), then injector 4 cut for about 48 s; no 033; the tank full. 055 −1.53 g/s learnt before the start (kept through the clear), −0.76 / −1.32 g/s at the end. **006.4 −34.4 % before the start and −22.7 % at the end** — the altitude factor moved 12 points through the drive and the idle cell learnt its usual figure beside it |
+| 16/12 night | **0.0 / 0.0** (21:03, before `alt2`'s start, the engine off; the owner's clear after `alt1`) **→ −4.7 / +7.0** (21:27, at the end of `alt2`, 2,160–2,360 rpm) **→ −7.0 / +7.0** (23:03, before `alt3`'s start, the engine off) **→ −7.8 / +7.0** (23:34:51, driving, 2,550 rpm) | **`alt2` and `alt3`, `fuel134-adv8.bin`, nothing changed** (`83`, `84`): there and back, about half an hour each, no warm stop and no cut; `alt3` opened with a 10-minute standing idle on part-warm oil (to 69 °C, coolant 92 °C); seven pulls by the bus' count in each, **the meter high** (b7 186). 055's learnt air −1.26 g/s through `alt2`, −1.26 → −1.49 g/s through `alt3`. **006.4 −23.4 → −26.6 % (`alt2`), −26.6 → −18.8 % (`alt3`)**. The cell's step between the two drives came after `alt2`'s last reading, in its last minutes of driving |
 
 ## What the data say
 

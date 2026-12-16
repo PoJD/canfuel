@@ -3822,3 +3822,42 @@ Read in `plan.md` Part 2, *Where the idle sits on the gain maps*,
 
 Read in `open.md` S1, *`alt1` read*, S3, H23, *`alt1` read*, and
 `lambda-adaptation.md`.
+
+## 16 December 2026, night — `alt2` and `alt3`, there and back with VCDS 014 033 003
+
+- **Tests:** **`alt2`** and **`alt3`**, the laptop session, the MFD
+  out, nothing changed (`fuel134-adv8.bin`; the fault memory and 032
+  cleared by the owner after `alt1`, nothing cleared between the two).
+  **`alt2`** (`83`): 032 055 006 and the fault memory before the start,
+  the engine off (21:03); the capture from 21:04:34, **VCDS 014 033 003**
+  in two parts (the first to the start, the second 21:06:33–21:26:20);
+  about 22 minutes of town and road, seven full-throttle pulls by the
+  bus' count, **no stop and no cut** (*the owner*: no time); 032 055
+  006 and the fault memory at the end (21:27). **`alt3`** (`84`): 032
+  055 006 and the fault memory before the start, the engine off
+  (23:03); the capture from 23:04:24, **VCDS 014 033 003
+  23:05:06–23:33:52** in one part; **9½ minutes at a standing idle
+  after the start** (the owner waiting for the audit; oil to 69 °C,
+  coolant 92 °C), then town and road, seven pulls by the bus' count;
+  "konec" at about 23:33, 032 055 006 at 23:34:51 while driving; the
+  capture closed still driving. Both read against the throttle
+  model's recipe before the write (`altfactor.py --check`, 23:34).
+- **Changes after:**
+  - *measured:* **both drives fit the recipe's curve, held out** —
+    `alt2` 10 cells 0.96–1.02, the factor in the window at 25–35°
+    0.966; `alt3` 11 cells 1.00–1.05, 0.987; **the 40° column covered
+    by neither**. **No cylinder named** (no cut; `alt3`'s idle unnamed,
+    the strongest slot 0.8 rpm clear, no overrun before it). **The
+    fault memory empty at all eight reads — no P0302**; the lamp only
+    at the bulb check. 014 off the standing idle 0.25 and 0.26 a
+    minute (`alt1` 1.7 counted alike), 3.5 a minute over `alt3`'s
+    part-warm idle. 033.1 over that idle detrended 1.25 %, as `81`'s
+    warm stop. 032 **0.0 / 0.0 → −4.7 / +7.0** (`alt2`), **−7.0 / +7.0
+    → −7.8 / +7.0** (`alt3`); 055's learnt air −1.26 → −1.49 g/s;
+    **006.4 −23.4 → −26.6 → −18.8 %**. The pulls high (b7 186).
+  - *felt:* nothing reported.
+  - *not known:* the pair's state on this image — without a stop and
+    a cut these two drives cannot say whether 2 or 3 is the weak one.
+
+Read in `open.md` S1, *`alt2` and `alt3` read*, S3, H23, *`alt2` and
+`alt3` read*, and `lambda-adaptation.md`.

@@ -265,6 +265,15 @@ LOGS = {
     # injector 4 cut for about 48 s at its minute 53; 032 055 006 before
     # the start (engine off) and at the end while driving
     "82": ("alt1-",),
+    # alt2: nothing changed, fuel134-adv8.bin's third captured drive, about
+    # 23 minutes with no stop and no cut; 014 033 003 in two parts (the
+    # first only to the start); 032 055 006 before the start and at the end
+    "83": ("alt2-",),
+    # alt3: the way back the same night, nothing changed; a 10-minute
+    # standing idle from cold first, 014 033 003 in one part; 032 055 006
+    # before (engine off) and at the end while driving; the capture closed
+    # still driving
+    "84": ("alt3-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19

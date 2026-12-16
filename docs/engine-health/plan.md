@@ -19,43 +19,6 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Tonight, 16/12 — `alt2`: `alt1`'s repeat, VCDS 014 033 003
-
-The laptop session, the MFD out, **if the owner takes the laptop**
-(his offer, 16/12 evening: he drives tonight before anything is
-changed; without it the drive goes with the MFD and its pages are
-photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
-(Part 2, *`alt2`*).
-1. 032 055 006 for 20 s (`--groups 032 055 006 --seconds 20`) and the
-   fault memory, before the start. Nothing is cleared.
-2. The USBtin capture from before the ignition, **VCDS 014 033 003
-   throughout** (`--groups 014 033 003`, the file named `alt2 14-33-3
-   26-12-16.CSV`).
-3. **The drive as it comes**; no pulls are asked for, **and no stop
-   and no cut** (*the owner*, 16/12 night: no time for it, and he would
-   rather write the next image than stand long on this one again; the
-   stop was his to leave out — Part 2, *`alt2`*).
-4. At the end: 032 055 006 for 20 s and the fault memory.
-5. **Pushed with `alt3`, on his return** (*the owner*, 16/12 night:
-   no time before the football).
-
-## Tonight, 16/12 — `alt3`: the way back, VCDS 014 033 003
-
-The laptop session, the MFD out, the same night after `alt2`
-(*the owner*, 16/12 night: about half an hour each way, both before
-the write). `fuel134-adv8.bin` is in the ECU and nothing is changed
-(Part 2, *`alt2`*, *Two half-hour drives*).
-1. 032 055 006 for 20 s (`--groups 032 055 006 --seconds 20`) and the
-   fault memory, before the start. Nothing is cleared.
-2. The USBtin capture from before the ignition, **VCDS 014 033 003
-   throughout** (`--groups 014 033 003`, the file named `alt3 14-33-3
-   26-12-16.CSV`).
-3. **The drive as it comes**; no pulls, no stop and no cut.
-4. At the end: 032 055 006 for 20 s and the fault memory.
-5. Pushed at once with `alt2`, each its own capture and logs; the
-   write follows (*Next*) when the two have been read against the
-   recipe (`altfactor.py --check`, *Before the write*).
-
 ## Next — one image: the lambda controller's smaller swing and the throttle model's fit
 
 **One image, the owner's decision** (16/12 evening, kept that night:
@@ -66,9 +29,10 @@ fit*, *What was fitted*): the throttle model's five columns read at
 the body's own angles, with the swing's four cells at 6 / 20 —
 **`fuel134-adv8-swing6-throttle`**, 197 cells (**the swing's size the
 owner's word**, 16/12 night: "6 / 20, yes"; Part 2, *A larger step,
-asked*). **Not written before `alt2` is read against the fit, if
-`alt2` was recorded** (the item below; `alt2` and `alt3` come on his
-return, and **he calls each step himself** — *the owner*, 16/12
+asked*). **`alt2` and `alt3` were read against the fit first, held
+out: both fit** (16/12 at 23:34, `altfactor.py --check`, reproduced in
+the cloud; the 40° column covered by neither; `open.md` H23, *`alt2`
+and `alt3` read*); **he calls each step himself** (*the owner*, 16/12
 night: no times are set and the cloud schedules no check). **The write
 is tonight straight after that check, the engine as the drive home
 left it, and the image's drive by the protocol follows at once; a
@@ -120,28 +84,6 @@ store a fault of its own, read as that; 006.4 starts at −10.2 %.
    then 014 033 003 and the warm stop instead, and the 006 drive is
    still owed after it.)
 
-## Before the write — `alt2` and `alt3` against the recipe
-
-**First, so that the write does not wait on the rest:
-`python tools/altfactor.py ALT2-LOGS ALT3-LOGS --image original.bin
---check`** — the recipe's own curve, nothing fitted, on the drives it
-has never seen — and its answer to him at once; then the whole
-reading of each capture (`CLAUDE.md`, *Sessions at the car*). Each
-drive gets a verdict of its own, never pooled (Part 2, *How the check
-is read*):
-1. **Either drive "does not fit"**: nothing is written; the owner is
-   told which cells or bins.
-2. **At least one "fits" and the other does not contradict it**: the
-   fit stands, the write follows.
-3. **Both "insufficient evidence"**: said to him as that, with the two
-   drives already held out, before he decides on the write.
-
-**Both read 16/12 at 23:34, the two drives fit and the write follows**:
-`alt2` 10 cells 0.96–1.02 and 0.966 in the window at 25–35° (93
-samples); `alt3` 11 cells 1.00–1.05 and 0.987 (56). **The 40° column is
-covered by neither.** The image is built on the laptop and verified,
-SHA-256 `34aa1829…`.
-
 ## Until then, and after — the image in the ECU: its days on the display
 
 `fuel134-adv8.bin` is in the ECU and **stays until the next image is
@@ -157,8 +99,8 @@ what the drives store after that is read at every session.
    is not tried again on this fuel image.
 3. **Cylinder 2 is watched, the image as it is** (*the owner*, 16/12;
    Part 2, *Which image stays*, *Cylinder 2*): **`alt1` stored no
-   P0302, with 2 the weak one of its stop**; through `alt2` and the
-   next image's drive, the fault memory read at each — **any return of
+   P0302, with 2 the weak one of its stop**, nor did `alt2` and
+   `alt3` (no stop, no names); through the next image's drive, the fault memory read at each — **any return of
    P0302 said to him at once, the lamp lit or not** — and 014's rises
    counted at a standing idle and off it; a cylinder is named only in
    a run that a cut names (A008.3).
@@ -502,52 +444,6 @@ three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
-## `alt2` — why, and how it is read
-
-**The owner's offer** (16/12 evening, after `alt1`: he drives tonight
-before anything is changed and can record it). **Nothing on the car is
-changed, so no `--expect`**; read by `changecheck.py check NN` like
-every capture — `fuel134-adv8`'s third captured drive.
-
-**Why**: `alt1` (`82`) read the same image as `81` a day on and found
-the pair's weakness on the other cylinder — **2 at −13.7 % over a
-57-minute stop (−7.0 on `81`), 3 level (−5.7)**, 014's rises 2 69 of
-91 (`open.md` S1, *`alt1` read*). Between the two: the adaptations
-learnt, a full tank, a gentler quarter-hour before the stop, the stop
-twice as long. **One more drive says whether that is the image's
-settled state** — and the next image is built on it: the swing's rule
-judges 2 against "where `81` had none", which `alt1` has overtaken
-(*After a change*, the swing). **And 033**: `alt1` logged 006 in its
-place, so the loop's spread on learnt adaptations has no reading yet;
-014 033 003 is `81`'s set and the swing's drive's. **006 is not
-needed through the drive**: the rebuild from the load field and 003
-stood within 0.02 of 006.4 in all 100 stable minutes of `alt1`; 20 s
-of 006 before and after read its ends.
-
-**No stop and no cut** (*the owner*, 16/12 night: "do the stop and
-the cut have to be? I will not have the time, and the states are not
-quite predictable"). **They did not have to** — the stop was a third
-sample of which state the pair stands in, and three stops on 138
-already span 2 at −7 to −14 %; what goes without it: a second
-baseline for "2 worse" in the swing's rule (**`81` stands in**, as
-written there: under −20.4 %) and 033 at a long stop on learnt
-adaptations (the swing's spread is read against `81` and `79`, as
-before).
-
-**Two half-hour drives, there and back** (*the owner*, 16/12 night:
-`alt2` and `alt3`, both captured with VCDS, both before the write).
-A drive of half an hour as it comes is what the fit's check needs —
-steady samples from 1,800 rpm with the throttle at 15–40° — and two
-give it twice; either alone is enough.
-
-**How it is read**: 2's and 3's levels and weak strokes under the
-cut's names, if a stop and a cut are made after all (without the cut the
-wheel names the pair only, `pairscan.py`); 014 at the standing idle
-and off it; P0302, stored or not; `swingscan.py shape` and `phase`
-on the stop's 033; the factor rebuilt, a held-out drive for the
-throttle model's fit. **Not predicted** — the two drives on this
-image disagree, so either state is one of two seen.
-
 ## One image or two — the swing and the throttle model's fit
 
 **The owner's leaning** (16/12 evening): "I would almost not be afraid
@@ -597,8 +493,12 @@ the factor through the drive); the swing's rule read on its own gauge
 and its measure for 2 written again before the drive (*After a
 change*); and agreed beforehand that an idle that moves is "the
 image's". **The fit's recipe is built** (16/12 night; *The throttle
-model's fit*, *What was fitted*): the image of both is not written
-before `alt2` is read against it (Part 1, *Before the write*).
+model's fit*, *What was fitted*): the image of both was not written
+before `alt2` had been read against it — **`alt2` and `alt3` both fit**
+(16/12 at 23:34; `open.md` H23, *`alt2` and `alt3` read*). **`alt2`
+gave no second baseline with 033 at a stop** (no stop, *the owner's*
+choice): `81` stands in for 2, and `alt3`'s part-warm idle read the
+swing's spread as `81`'s (detrended 1.25 % against 1.16).
 
 **The order of the rules** (A009.7; the decisions below put in one
 place, none changed). **On the one image this list comes first; a
@@ -2446,10 +2346,10 @@ ranking is.
   under −10 % for 48 minutes on end*): **2's level over the warm stop**
   (`cylscan.py --minutes`, the cut's names, the whole run with the
   cut's strokes out) **lower than the lower of `alt1`'s and `alt2`'s
-  by more than those two differ** — `alt1`'s is −13.7 %; the figure is
-  reckoned when `alt2` is read, and **if `alt2` has no stop a cut
-  names, `81`'s −7.0 % stands in for it** (*a decision*: then under
-  −20.4 %) — **or P0302 stored on this drive** where `alt1` stored
+  by more than those two differ** — `alt1`'s is −13.7 %; **`alt2`
+  had no stop a cut names (nor `alt3`), so `81`'s −7.0 % stands in
+  for it** (*a decision*, written before; reckoned 17/12): **worse is
+  under −20.4 %** — **or P0302 stored on this drive** where `alt1` stored
   none (read before the cut); 2's weak strokes, one drive of counts,
   do not decide it. **Beside it, read and not judged** (A009.6): 2's
   and 3's level and weak strokes over the stop's first 25 minutes,

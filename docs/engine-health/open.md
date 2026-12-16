@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are; he waits for the image of both, written after his return if the desk step has ended; what sets the loop's cycle read in the code and the fast logs, a larger step of the swing built beside the first, **6 / 20 his word**; **the throttle model fitted at the desk**: its misfit is one angle curve at every engine speed, five columns of the model read at the body's own angles, the image of both built, `alt2` to be read against it before the write; **the audit's A009 answered during `alt3`**: how the recipe is checked, the product told from the factor, the one image's rules put in order; `alt2` fits the recipe)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are; he waits for the image of both, written after his return if the desk step has ended; what sets the loop's cycle read in the code and the fast logs, a larger step of the swing built beside the first, **6 / 20 his word**; **the throttle model fitted at the desk**: its misfit is one angle curve at every engine speed, five columns of the model read at the body's own angles, the image of both built, `alt2` to be read against it before the write; **the audit's A009 answered during `alt3`**: how the recipe is checked, the product told from the factor, the one image's rules put in order; **`alt2` and `alt3` read**: both fit the recipe held out, the 40° column covered by neither; no P0302, no cylinder named — no stop, no cut)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -385,7 +385,26 @@ leak ahead of the converter, H18 the stem seals, H22 the ECU's supply
 below the injectors', H23 the ECU's throttle model against the new
 throttle body.
 
-**Last done** (`idle-log.md`, 16/12 evening): **`alt1`, the drive
+**Last done** (`idle-log.md`, 16/12 night): **`alt2` and `alt3`,
+there and back on `fuel134-adv8.bin`, nothing changed** (`83`, `84`;
+VCDS 014 033 003, about half an hour each, seven full-throttle pulls
+by the bus' count in each, the meter high; **no warm stop and no
+cut**, *the owner's* choice; `alt3` opened with 9½ minutes at a
+standing idle on part-warm oil). **No prediction on the car**
+(nothing changed). **Both held out of the throttle model's fit and
+both fit the recipe's curve** (H23, *`alt2` and `alt3` read*:
+`alt2` 10 cells 0.96–1.02, the window 0.966; `alt3` 11 cells
+1.00–1.05, 0.987; **the 40° column covered by neither**) — the write
+followed. **No cylinder named** (no cut, no overrun before a standing
+idle), so "2 worse" has no reading from them; **no P0302**, the fault
+memory empty at all eight reads, the lamp only at the bulb check;
+014 off the standing idle 0.25 a minute on each against `alt1`'s 1.7
+counted alike, 3.5 a minute over `alt3`'s part-warm idle (S3); the
+loop's swing over that idle as `81`'s (detrended 1.25 % against
+1.16). 032 **0.0 / 0.0 → −4.7 / +7.0** (`alt2`), **−7.0 / +7.0 →
+−7.8 / +7.0** (`alt3`); 006.4 −23.4 → −26.6 → −18.8 %. *Felt*: nothing
+reported. **The ranking unchanged.** **The drive before them**
+(`idle-log.md`, 16/12 evening): **`alt1`, the drive
 home on `fuel134-adv8.bin`, nothing changed** (`82`; VCDS 014 006 003,
 fifteen full-throttle pulls by the bus' count, **a 57-minute warm stop
 and injector 4 off for about 48 s at its minute 53**; the fault memory
@@ -738,13 +757,6 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**tonight, 16/12, `alt2`, if the owner takes the laptop** (his offer:
-he drives anyway before anything is changed) — `alt1`'s repeat on the
-same image, **VCDS 014 033 003**, the drive as it comes, **no stop
-and no cut** (*the owner*, 16/12 night: no time, and the pair's
-states are not predictable; `81` then stands in as the second
-baseline for "2 worse") — P0302, 014 off idle, and a drive held out
-of the throttle model's fit (`plan.md` Part 1, *Tonight*);
 **the ECU's throttle model fitted to the throttle body of 2/10,
 built at the desk 16/12 night** (*the owner*, 16/12: the new body
 stays, the map is brought to it): **the misfit reads as an angle,
@@ -752,27 +764,27 @@ the same at every engine speed** — where the throttle reads 30° the
 engine takes the air the model holds at 21° — so five columns of the
 model are read at the body's own angles, checked on two drives held
 out and on two halves of the logs (H23, *The model fitted*;
-`plan.md` Part 2, *The throttle model's fit*); **`alt2` is read
-against it before anything is written** (`plan.md` Part 1, *Before
-the write*); **then one image — the lambda controller's smaller
+`plan.md` Part 2, *The throttle model's fit*); **`alt2` and `alt3`,
+held out, both fit it** (16/12 night; H23, *`alt2` and `alt3`
+read*); **then one image — the lambda controller's smaller
 swing and that fit together** (*the owner's decision*, 16/12 evening;
 `plan.md` Part 2, *One image or two*: each half read on its own
 gauge, dropping one is the image with the other alone) — the swing's
 cells built 16/12 at *the owner's* word, **its rule his of 16/12
 evening: the data first** — the detrended spread of 033.1 and 2 no
 worse decide, the seat only on his outright word; **"2 worse"
-written again the same evening**: 2's level over the stop under the
-lower of `alt1`'s and `alt2`'s by more than those two differ, or a
-stored P0302 — one captured drive by the protocol, 014 033 003, with
+written again the same evening**: 2's level over the stop under
+−20.4 % (`alt1`'s −13.7 less its gap to `81`'s −7.0, which stands in
+for `alt2`'s: `alt2` had no stop), or a stored P0302 — one captured drive by the protocol, 014 033 003, with
 032 055 006 before and after, three minutes of 033 alone and the cut
 of 4 at the stop's end (`plan.md` Part 1, *Next*; the swing's
 `--expect` in Part 2, *After a change*); the day of the write his.
 **138 stays in it for now** (*the owner*, 16/12 night, after S1,
 *134 against 138, state for state*: 134 read no better for 2 in
 either state of the pair). **He waits for the image of both** (*the
-owner*, 16/12 night; the swing alone is not written): `alt2` on the
-way out, the desk step meanwhile, the write after his return if the
-image is ready (`plan.md` Part 1, *Next*). **The swing's size in it:
+owner*, 16/12 night; the swing alone is not written): the write
+after his return, `alt2` and `alt3` read against the fit first
+(`plan.md` Part 1, *Next*). **The swing's size in it:
 6 / 20** (*the owner*, 16/12 night — `fuel134-adv8-swing6-throttle`;
 the first recipe's prediction, 8 / 28, lies between its own "met"
 line and the lowest stop on record; S1, *What sets the cycle*: the ramp sets the
@@ -1747,8 +1759,33 @@ stroke's work against the four's mean, warm:
   7.8 % richer than 2, was the weaker through `81`'s first twelve
   minutes and is level here for an hour. **3 level for 53 minutes on
   end is the second such stop** (`58`, 32 minutes, on the factory's
-  fuel): the fault moves. One drive; **`alt2` repeats it** (`plan.md`
-  Part 1). *Felt*: nothing reported.
+  fuel): the fault moves. One drive; **`alt2` and `alt3` could not repeat it** (no stop;
+  below). *Felt*: nothing reported.
+- **`alt2` and `alt3` read** (`83`, `84`, 16/12 night, read in the
+  cloud the next session; **nothing changed**: `fuel134-adv8.bin`'s
+  third and fourth captured drives, there and back, about half an hour
+  each, VCDS 014 033 003; the fault memory and 032 cleared by the owner
+  after `alt1`, not between the two). **No warm stop and no cut** (*the
+  owner*: no time), so **no cylinder is named on either**: `alt2`'s one
+  standing idle of 30 s or more is the half minute after its start;
+  `alt3` opened with **9½ minutes at a standing idle on part-warm oil**
+  (75–651 s; oil to 69 °C, coolant 92 °C), which `cylscan.py --all`
+  leaves unnamed — the strongest slot only 0.8 rpm clear, where the
+  rule wants 2's, and this image's 138 on 1, 3 and 4 makes the
+  strongest slot not 2 anyway — and the wheel cannot read it (no
+  overrun before it). So **"2 worse" has no reading from these two**,
+  and the pair's state on this image stays the two seen (`81`, 3 the
+  weak one; `82`, 2). **What they give**: no P0302, the fault memory
+  empty at all eight reads, the lamp only at the bulb check;
+  **014's rate** (S3); **the lambda loop's swing on learnt
+  adaptations**: over `alt3`'s part-warm idle 033.1 detrended sd
+  **1.25 %**, half cycle 0.90 s, peaks +1.20 / −1.25 % (`swingscan.py
+  shape --from 90 --to 600`) — as `81`'s warm stop (1.16 %, 0.90 s,
+  +1.24 / −1.25), so the next image's swing is read against the same
+  spread with the adaptations learnt or fresh (*measured*; one
+  part-warm idle); and **both drives held out of the throttle model's
+  fit** (H23, *`alt2` and `alt3` read*). The pulls high in both (b7
+  186, seven by the bus' count in each). *Felt*: nothing reported.
 - **134 against 138, state for state** (16/12 evening, the cloud, for
   *the owner's* question whether 136 is worth a try for 2;
   `cylscan.py --minutes` on the four stops a cut names, the long stop
@@ -2987,6 +3024,17 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   short for a run, and 8 at 1,240–2,280 rpm at a load of 25–30 %; so
   the counter runs off idle too, at a light load, at about a third
   of the stop's rate.
+  **`alt2` and `alt3`** (`83`, `84`, 16/12 night, the same image, no
+  stop and no cut — so no names): counted alike on all three drives
+  (every rise with recognition on, in standing runs of 30 s and more
+  and outside them; `alt1`'s cut left out), **`alt3`'s 9½-minute
+  part-warm idle 35 rises over 10.1 minutes, 3.5 a minute** (`alt1`'s
+  stop 3.0 the same way, warm); **off the standing idle 0.25 and 0.26
+  a minute** (3 over 12.1 and 11.7 minutes of recognition on) against
+  `alt1`'s 1.7 — the counter's rises at 1,700–2,900 rpm and a light
+  load came with recognition off on all three. No P0302 on either.
+  `share014` unchanged by them (to 16/12: 3 70, 4 13, 1 10, 2 7 %; no
+  named standing rise in either).
 
   **The four fuel drives whole, by cylinder** (16/12 night, *the
   owner's question*: which cylinders 014's rises sat on through
@@ -5508,6 +5556,8 @@ the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
 
 - **Tests:** **`alt1` done** (16/12; *`alt1` read*, above): 006.4
   read directly through a drive, the reading of the code held.
+  **`alt2` and `alt3` done** (16/12 night; *`alt2` and `alt3` read*,
+  above): both fit the recipe's curve, held out.
   **Step 4**, the
   plug measured from behind with the engine running (*the owner*,
   3/12), **dropped 16/12** (*the owner*): the two states are the ECU's
@@ -5648,6 +5698,21 @@ on every VCDS log that holds a load field and 003, the code *read* in
     (`loop1` −35.2 %; its product with the air's term at idle 0.72,
     `81` 0.76, `79` 0.79), and 2, not 3, the weak one (S1) — one more capture in which the idle's picture and the
     factor do not go together.
+- **`alt2` and `alt3` read** (`83`, `84`, 16/12 night; 006 before and
+  after each, 014 033 003 between): **006.4 −23.4 → −26.6 % through
+  `alt2`, −26.6 → −18.8 % through `alt3`** — the factor kept across the
+  1½ hours between, as the code reads (no reset without the memory's
+  whole clearing); the pulls high in both (b7 186, `HHHHH` and
+  `bHHHH`), the pulls' torque over b7's 1.09 and 0.98. **Held out of
+  the throttle model's fit and read against the recipe's own curve
+  before the write** (`altfactor.py --check`, nothing fitted; run on
+  the laptop at 23:34 and **reproduced in the cloud to the digit**):
+  **`alt2` fits** — 10 cells 0.96–1.02 from 2,000 to 3,040 rpm at
+  10–35°, the factor in the window at 25–35° 0.966 (93 samples);
+  **`alt3` fits** — 11 cells 1.00–1.05, the window 0.987 (56); **the
+  40° column covered by neither**. So the curve stands on two drives
+  it never saw, from 10° to 35°; at 40° and wider it rests on the
+  fit's own logs.
 - **Why the factor is low: the air against the plate's angle** (steady
   samples, 1,800–4,500 rpm, `A6` from 003's air over the model at 003's
   angle): **on 24/9 1.02 at 12–20°, 0.99 at 20–25°, 0.97 at 25–35° and
@@ -7583,16 +7648,15 @@ request*): `roi-plan.md` — a proposal beside this section, not part of
 the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): `alt2`, `alt1`'s repeat with VCDS 014
-033 003 (16/12 night, if he takes the laptop, no stop asked for), then
-the next image and its drive by the protocol — the swing with the
-throttle model's fit (*the owner*, 16/12 night: he waits for it; the
-swing at 6 / 20, his word; `alt2` and `alt3` on his return, read
-against the fit before the write, each step at his call; the write that night
+confirmed steps (*the owner*): the next image and its drive by the
+protocol — the swing with the throttle model's fit (*the owner*, 16/12
+night: he waits for it; the swing at 6 / 20, his word; `alt2` and
+`alt3` read against the fit before the write and both fit, each step
+at his call; the write that night
 as the engine arrives, the image's drive by the protocol straight
 after it and a second, from a cold start with VCDS 014 006 003, the
-next morning — his word); at the desk, the throttle model's fit to the body of
-2/10 (a recipe, 16/12); `first3`, a captured drive with nothing changed, no
+next morning — his word; the throttle model's fit to the body of
+2/10 built 16/12 night); `first3`, a captured drive with nothing changed, no
 date; `calm1`, no date; **Step 3, repair A —
 the cleaner soaked in 3's and 4's chambers and inlet ports, the upper
 intake off — with a BG EPR oil flush, in the spring** (*the owner*,
