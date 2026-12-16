@@ -19,36 +19,35 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Today, 16/12 — `alt1`: the drive home, VCDS 014 006 003
+## Tonight, 16/12 — `alt2`: `alt1`'s repeat, VCDS 014 033 003
 
-The laptop session, the MFD out. `fuel134-adv8.bin` is in the ECU and
-nothing is changed (*the owner*, 16/12; Part 2, *`alt1`*).
-1. **The fault memory was cleared by the owner on arriving, 16/12**
-   (after `loop1`'s readings); the car has not been driven since, and
-   **nothing more is cleared before the drive**. 032 055 006 for 20 s
-   (`--groups 032 055 006 --seconds 20`) and the fault memory, before
-   the start — **this 006 is the factor after a clear**.
-2. The USBtin capture from before the ignition, **VCDS 014 006 003
-   throughout** (`--groups 014 006 003`, the file named `alt1 14-6-3
+The laptop session, the MFD out, **if the owner takes the laptop**
+(his offer, 16/12 evening: he drives tonight before anything is
+changed; without it the drive goes with the MFD and its pages are
+photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
+(Part 2, *`alt2`*).
+1. 032 055 006 for 20 s (`--groups 032 055 006 --seconds 20`) and the
+   fault memory, before the start. Nothing is cleared.
+2. The USBtin capture from before the ignition, **VCDS 014 033 003
+   throughout** (`--groups 014 033 003`, the file named `alt2 14-33-3
    26-12-16.CSV`).
-3. **The ordinary drive home**, with a motorway stretch and **three or
-   four full-throttle pulls in 3rd or 4th** to about 5,500 rpm, where
-   it is safe. No warm stop is asked for; **a stop of 25 minutes at the
-   end, if he has the time**, makes the drive `81`'s repeat as well —
-   on fresh adaptations, and read as that. **If the stop is made:
-   injector 4's plug off for 30 s at its end**, without moving off,
-   then back and a minute more of idle; the time of the cut into the
-   chat (his rule of 15/12 for an image that moves the fuel factor;
-   his to leave out).
-4. At the end, engine running: 032 055 006 for 20 s and the fault
-   memory. **If he clears the fault memory, 006 for 20 s again after
-   the clear**, the engine still running.
+3. **The drive as it comes**; no pulls are asked for.
+4. **If it can be had, a warm standing idle of five minutes or more**
+   (ten is better; at the end or wherever the evening gives one), the
+   parking brake on, nothing touched — **and at its end injector 4's
+   plug off for 30 s**, without moving off, then back and a minute
+   more of idle; the time of the cut into the chat. His to leave out.
+5. At the end: 032 055 006 for 20 s and the fault memory; the cut's
+   codes cleared by hand whenever he likes.
 
 ## Next — `fuel134-adv8-swing.bin`: the lambda controller's smaller swing
 
 **The recipe was built at the owner's word** (16/12; Part 2, *The
 lambda loop in the code*, *The recipe*); **its place, straight after
-`alt1`, confirmed by him the same day; the day is his**. On a day of his choosing, engine
+`alt1`, confirmed by him the same day; the day is his**. **Open, the
+owner's (16/12 evening): the swing and the throttle model's fit
+written as one image** (Part 2, *One image or two*); until his word
+this step stands as written. On a day of his choosing, engine
 cold, **in the owner's order for an ECU write**; the swing goes
 **alone**, on `fuel134-adv8.bin`, never together with any other change:
 1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
@@ -92,7 +91,8 @@ what the drives store after that is read at every session.
    by the protocol with the cut of 4 (138's second drive); the spark
    is not tried again on this fuel image.
 3. **Cylinder 2 is watched, the image as it is** (*the owner*, 16/12;
-   Part 2, *Which image stays*, *Cylinder 2*): through `alt1` and the
+   Part 2, *Which image stays*, *Cylinder 2*): **`alt1` stored no
+   P0302, with 2 the weak one of its stop**; through `alt2` and the
    swing's drive, the fault memory read at each — **any return of
    P0302 said to him at once, the lamp lit or not** — and 014's rises
    counted at a standing idle and off it; a cylinder is named only in
@@ -112,16 +112,16 @@ what the drives store after that is read at every session.
 **The owner's order** (16/12; Part 2, *The throttle model's fit*).
 **The map is fitted, the adaptation left working** (*the owner*, 16/12
 evening, the factor held still offered beside it: "keep the ECU's
-original behaviour, change only the map"). Item 3 is read in the main
-and item 4 looked at by a scratch script (Part 2, *What the desk
-found*); **items 4 to 6 are the cloud's**. **Nothing goes to the car in
+original behaviour, change only the map"). Item 2 is read in the main
+and item 3 looked at by a scratch script (Part 2, *What the desk
+found*); **items 3 to 5 are the cloud's**. **Nothing goes to the car in
 this step**: it ends with a recipe, its
-`--expect` and a step here for the car.
-1. `alt1`, if it is pushed, read first by the usual chain; its 006.4
-   and 006.3 beside 003 are the fit's best data.
-2. The original image from the private artifact into the scratchpad,
+`--expect` and a step here for the car. (`alt1` is read, 16/12: its
+006.4 and 006.3 beside 003 are the fit's best data, and the rebuild
+holds to 0.02 — `open.md` H23, *`alt1` read*.)
+1. The original image from the private artifact into the scratchpad,
    its SHA-256 checked; deleted after.
-3. **Who reads the model, before a cell is moved**: `m96dis.py --xref`
+2. **Who reads the model, before a cell is moved**: `m96dis.py --xref`
    on `CA98` and `CA9A`, **on `D0D2`, `D0D3` and `D0D6`** (the model's
    own bytes and its change a pass; A008.4), and every lookup of slots
    `0x0076` and `0x0078` — each consumer named in `ecu/README.md`,
@@ -129,7 +129,7 @@ this step**: it ends with a recipe, its
    path from `D0D2`'s change to the injection time its enabling
    conditions. *Read 16/12 but for what `0x1C8FC`, `0x1CB83`,
    `0x2A080` and `0x29031` gate* (`ecu/README.md`).
-4. **The air against the model, cell by cell**: `tools/altfactor.py`
+3. **The air against the model, cell by cell**: `tools/altfactor.py`
    extended (`--fit`) — on the steady samples of every log with 003
    since 3/10, `A6` from 003's air over the model's cell × the intake
    air's term × 0.96 (an assumed reference), by the map's own rows and
@@ -138,14 +138,14 @@ this step**: it ends with a recipe, its
    sample with the load field at its top code or within 3 % of it,
    and every log without a load field (Part 2, *What is fitted*).
    **Checked on whole drives held out of the fit.** Its test.
-5. **The recipe** in `ecu/m59img.py`: both twins scaled in the cells
+4. **The recipe** in `ecu/m59img.py`: both twins scaled in the cells
    the logs cover — **written as factors on the image's own cells**,
    blended to 1 at the edge of what is covered, the columns from 80°
    left as they are — on the image the swing's drive kept. The cap's
    map (`0x8D26`) set against the engine's air at a factor of 0.96 in
    every covered cell, and left alone unless it cuts. Its tests;
    `ecu/README.md`.
-6. **Its `--expect` and its step for the car** into Part 2 and Part 1,
+5. **Its `--expect` and its step for the car** into Part 2 and Part 1,
    in the same commit; the owner's page with them.
 
 ## Later, no date — `first3`
@@ -354,7 +354,15 @@ loop's lean half), a richer mean behind it, the three-level factor
 last. And the swing is read against `81`: a change of the fuel before
 it would leave it no baseline. **So**: 2 is watched through `alt1`
 (the fault memory cleared 16/12, so one drive says whether P0302
-returns) and the swing's drive. **What those drives can and cannot
+returns) and the swing's drive. **`alt1` read** (16/12 evening;
+`open.md` S1, *`alt1` read*): **no P0302**, the lamp only with the
+cut — **and 2 the weak one of the stop by the cut's names: −13.7 %
+over 57 minutes, under −10 % from its minute 5, 69 of 014's 91
+rises**, 3 level; a steady deficit, 4 weak strokes a thousand, not
+concentrated in the loop's lean band (24 / 40 / 17 low, middle and
+high of 81; low over high 1.35, 3's 2.11) — **so on this drive the
+smaller swing has less to take from 2 than `81` promised** (3.8 ×
+there, on 14 strokes). `alt2` repeats it. **What those drives can and cannot
 say of 2** (A008.3, accepted; *as first written: "014 by cylinder
 through the drive says whether 2 misfires only at an idle"*): a
 stored P0302 names the cylinder and nothing else — not when in the
@@ -367,8 +375,9 @@ the counter runs only at an idle. **Which cylinder a rise belongs to
 stays open on this image without a cut**: `cylscan.py` and
 `drivescan.py` take the strongest slot for 2, which this fuel factor
 undoes (*The cut of 4*, below), the wheel names only the pair
-(`pairscan.py`), and `alt1` has no cut; the swing's drive has one,
-which names its warm stop's run. **Back to 134 with this
+(`pairscan.py`), and without a cut no run is named (*as written before `alt1`, which
+was to have none; its stop was made and cut*); the swing's drive has
+one, which names its warm stop's run. **Back to 134 with this
 spark only if P0302 returns with the lamp lit**; the seat's turn for
 the worse is his to weigh then against the spark's own rule (Part 1).
 
@@ -441,81 +450,77 @@ three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
-## `alt1` — why, and how it is read
+## `alt2` — why, and how it is read
 
-**The owner's order** (16/12, after the altitude factor was traced in
-the code: "on the way home from work today"). **Nothing on the car is
-changed, so no `--expect`**; the drive is read by `changecheck.py
-check NN` like every capture, and it is `fuel134-adv8`'s second
-captured drive — with a 25-minute stop at its end, `81`'s repeat and a
-second baseline for the swing's weak strokes (not for the loop's
-spread: no 033 here; A008.1), **on a reset's first drive** (below;
-014 reads low on fresh adaptations, `open.md` S3, so a stop's 014 is
-read with that).
+**The owner's offer** (16/12 evening, after `alt1`: he drives tonight
+before anything is changed and can record it). **Nothing on the car is
+changed, so no `--expect`**; read by `changecheck.py check NN` like
+every capture — `fuel134-adv8`'s third captured drive.
 
-**Why**: the altitude factor has been rebuilt from the load field, the
-air and the cap's map on every log since 24/9 (`tools/altfactor.py`),
-and read directly only once, standing (`loop1`, 006.4 −35.2 %). 006
-with 003 and 014 on a drive shows the ECU's own value moving, beside
-the throttle and the engine speed that move it and the load field it
-caps. **Why nothing is cleared before it**: the factor is kept over a
-key-off and set back to its reset value (−10.2 %) somewhere — the code
-shows the store (`0x0C2D8`), not what calls it; the 20 s of 006 before
-the start reads what the morning left, and **006 before and after a
-fault-memory clear at the end** reads whether the clear is what resets
-it.
+**Why**: `alt1` (`82`) read the same image as `81` a day on and found
+the pair's weakness on the other cylinder — **2 at −13.7 % over a
+57-minute stop (−7.0 on `81`), 3 level (−5.7)**, 014's rises 2 69 of
+91 (`open.md` S1, *`alt1` read*). Between the two: the adaptations
+learnt, a full tank, a gentler quarter-hour before the stop, the stop
+twice as long. **One more drive says whether that is the image's
+settled state** — and the next image is built on it: the swing's rule
+judges 2 against "where `81` had none", which `alt1` has overtaken
+(*After a change*, the swing). **And 033**: `alt1` logged 006 in its
+place, so the loop's spread on learnt adaptations has no reading yet;
+014 033 003 is `81`'s set and the swing's drive's. **006 is not
+needed through the drive**: the rebuild from the load field and 003
+stood within 0.02 of 006.4 in all 100 stable minutes of `alt1`; 20 s
+of 006 before and after read its ends.
 
-**Predicted, before the drive** (*read in the code*, `ecu/README.md`,
-*The altitude factor, the throttle model and the cap*; the figures from
-the rebuilds):
-- **Before the start** (*rewritten 16/12 afternoon, before the
-  reading, on the owner's report that he cleared the fault memory on
-  arriving; as first written: "between −40 and −22 %, where the
-  morning's driving left it — not −10.2 %, nothing having been
-  reset"*): **−10.2 % if a clear of the fault memory resets the
-  factor** — the car not driven since — and between −40 and −22 % if
-  it does not. Either answers what the clear at the end was to answer.
-- **From a reset, it falls once the drive reaches the window**: under
-  −28 % within about ten minutes of driving at 20–35° of throttle
-  (`66`: 0.88 → 0.595 over minutes 3–12); a pull before that high, a
-  pull after it on the cap.
-- **It moves only inside the window** — the throttle between 25° and
-  50° at about 2,100 rpm, 25° and 80° from 2,600 to 4,000 rpm: **down
-  at 20–35°** towards −35 to −40 %, **up with the throttle wider
-  open**, towards −20 %. **Still** at an idle, under about 1,900 rpm,
-  above 4,500 and at full throttle (88–90°).
-- **At the pulls**: 014.2 and 006.2 at 99.5 % through a pull begun
-  with 006.4 under about −28 %, and under 99.5 % through one begun
-  above it (the cap's map at 4,000 rpm × the factor × the intake air's
-  term against the 140 `A6` the engine fills to).
-- **The rebuild** (*its time scale and pairing set 16/12 evening,
-  before the reading; A008.5, accepted. As first written: "within 0.02
-  of 006.4's own value × the same term from 006.3, wherever the load
-  field is under its top"*): `altfactor.py --direct` — the factor
-  rebuilt from **006.2 and the same row's 003** (003 is read 0.3 s
-  after 006; 014.2, the field the tool takes otherwise, a row apart)
-  less 006.4's own value × the intake air's term from 006.3 —
-  **within 0.02 as the median of every stable minute**: 20 or more
-  steady samples off the top code. **The single samples and the
-  coverage are reported, not judged**: `A6` is a whole number and one
-  count of it at an idle is 3–4 % of the factor, so on `loop1` 819 of
-  2,728 samples lie outside 0.02 while all 28 minutes' medians lie
-  within 0.011. **A miss is read by where it falls**: only in minutes
-  where the throttle or the speed moves, or only in single samples —
-  the pairing of the groups, a mismatch of measurement; in steady
-  minutes at one place of the cap's map — the reading of the code (the
-  map, the air's term, or `A6` from 003's air) is wrong there.
-- **After a clear** (if he clears): −10.2 % at once if the clear
-  resets it; unmoved if it does not.
+**How it is read**: 2's and 3's levels and weak strokes under the
+cut's names, if the stop and the cut are made (without the cut the
+wheel names the pair only, `pairscan.py`); 014 at the standing idle
+and off it; P0302, stored or not; `swingscan.py shape` and `phase`
+on the stop's 033; the factor rebuilt, a held-out drive for the
+throttle model's fit. **Not predicted** — the two drives on this
+image disagree, so either state is one of two seen.
 
-**Against the reading of the code**: 006.4 moving at a standing idle
-or through a full-throttle pull; falling with the throttle wide open
-inside the window; or a pull on the cap with 006.4 above −20 %. A slow
-drift outside the window while the car moves would be the second
-writer (`0x1ABEF`), whose input is not identified.
+## One image or two — the swing and the throttle model's fit
 
-**What it does not read**: the lambda controller (no 001 or 033 on
-this drive) and 020. The idle's figures come from the bus as always.
+**The owner's leaning** (16/12 evening): "I would almost not be afraid
+of several changes in the map at once — the throttle's map and the
+lambda's swing." Until now the swing goes alone and the fit has its
+own image after it (*decisions* of 16/12, Part 1). **Open until his
+word.**
+
+**For one image** (*reasoned*): each change has a gauge of its own
+that the other does not touch — the swing's is the detrended spread of
+033.1 at the stop and the strokes by the loop's phase; the fit's is
+006.4 settling near −4 % and standing still, the load field under its
+top code at every pull, the pulls high. One ECU write and one drive
+by the protocol fewer.
+
+**What it costs** (*reasoned*): both reach the warm idle — the swing
+through the mixture's cycle, the fit through the idle air's gain (1.45
+→ about 1.05; `open.md` H23, *What the factor reaches*) — so a move
+of the grade, the weak strokes, 2's or 3's level or 014 on that one
+drive is the image's, not either change's: whether the factor reaches
+the idle (`roi-plan.md`, step A) gets no answer of its own, and the
+swing's rule keeps or drops both together. An image that misbehaves
+by the fit's own risks — a lean tip-in, the phase after a cold start
+back, a diagnosis that stores a fault — takes the swing back with it
+until the two are split; the split is the one more write and drive
+that the separate order costs anyway.
+
+**`alt1` moved the ground under both orders**: with nothing changed
+2 went from −7 to −14 % and 3 from −5.7 % to level between two drives,
+so the levels and the weak strokes of one drive after a change decide
+nothing either way; the two gauges above do.
+
+**The cloud's view**: one image is sound on four conditions — `alt2`
+for a second baseline with 033; the drive after the write logged 014
+033 003 with 032 055 006 for 20 s before and after (the rebuild reads
+the factor through the drive); the swing's rule read on its own gauge
+and its measure for 2 written again before the drive (*After a
+change*); and agreed beforehand that an idle that moves is "the
+image's". **The fit's recipe does not exist yet** (Part 1, *At the
+desk*, items 3–5): nothing is written to the ECU before that step
+ends, whichever way he decides.
 
 ## The throttle model's fit — why, and how it is built
 
@@ -575,13 +580,13 @@ or to change with its reasons):
 - **Factors on the image's own cells, never a table of bytes**: no
   part of the image enters the repository (`ecu/README.md`), and a
   recipe of old and new bytes for a map of this size would be one.
-- **Both twins** (`0x8E08`, `0x9050`), unless step 3 shows one of them
+- **Both twins** (`0x8E08`, `0x9050`), unless step 2 shows one of them
   serves something the body did not change.
 - **The cap's map is left**: it stands 1.14–1.32 times the model at
   full throttle and the model there fits; with the factor near 0.96 it
   clears the engine's air. Checked cell by cell before it is left.
 
-**What is not known until step 3**: who else reads the model. Known
+**What is not known until step 2**: who else reads the model. Known
 so far of `CA98` and `CA9A`: the adaptation, and the model's load in
 the meter's place on a meter fault or a collapsing reading at a wide
 throttle (`ecu/README.md`). **And the model has other outputs**
@@ -594,7 +599,7 @@ the injection time (`0x0E49D`, towards `0404`, 002.3's field) —
 (*reasoned* from its shape; its enabling conditions and its size not
 read). **So scaling the model's cells scales that term with them**,
 which the altitude factor never did: the fit is a change to the
-fuel in a transient until step 3 shows otherwise, to be named in the
+fuel in a transient until step 2 shows otherwise, to be named in the
 prediction — and a reason to prefer the route behind it (the window
 closed, the reset value set) if the term proves large.
 
@@ -2087,8 +2092,12 @@ ranking is.
   thresholds are reckoned again whenever `captures.csv` gains a row.
   032's idle cell and 014 are not
   predicted: the mean is not meant to move, and 014 reads with the
-  load. **One baseline for the weak strokes** (`81`; two if `alt1`
-  ends in a long stop); for the loop's spread `81` and `79` over the
+  load. **Two baselines for the weak strokes, and they disagree** (`81`,
+  above; **`alt1`**, the same image, its 53 minutes to the cut: 3
+  **77 of 20,512** strokes (31 / 32 / 14; deep 23), 2 **81 of
+  20,526** (24 / 40 / 17; deep 18), 1 and 4 30 of 41,098 — 3's rate
+  3.8 a thousand against 9.5, 2's 3.9 against 5.1, with nothing
+  changed); for the loop's spread `81` and `79` over the
   same 1,500 s and every warm stop before them, and not `alt1`, which
   logs no 033: the
   drive reads the mechanism's figure and the seat, and a move of the
@@ -2112,7 +2121,13 @@ ranking is.
   whatever the spread: worse is 2 under −10 % for five whole minutes
   on end where `81` had none (the plan's measure since `fuel134b`), or
   P0302 stored on this drive where `alt1` stored none (read before
-  the cut); 2's weak strokes, one drive of counts, do not
+  the cut) — **the first measure overtaken by `alt1`** (16/12
+  evening): on `fuel134-adv8.bin` itself 2 stood under −10 % for 48
+  minutes on end, so "where `81` had none" no longer tells the swing
+  from the image; **his to write again before the swing's drive**
+  (the cloud's proposal: 2's level over the stop lower than the lower
+  of `alt1`'s and `alt2`'s by more than their difference, or the
+  P0302 half alone); 2's weak strokes, one drive of counts, do not
   decide it. **The seat overrides only on his outright word** — he
   dislikes it or it is much worse: then `fuel134-adv8.bin` back,
   whatever the figures; with no such word it is not weighed. The

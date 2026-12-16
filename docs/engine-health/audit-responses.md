@@ -822,6 +822,14 @@ untouched**: 134 only if P0302 returns with the lamp lit. That the
 map is the code's cause stays marked as his decision, which the code
 does not show.
 
+**After `alt1`** (16/12 evening, `82`; `open.md` S1, *`alt1` read*,
+S3): the stop was made and cut after all, so its run is named — **2
+69, 3 18, 4 4 of 014's 91 rises at the stop, 2 at −13.7 %**; off the
+standing idle 23 rises in 20.6 minutes of recognition on (1.1 a
+minute against 3.1), no cylinder named there; **P0302 not stored**
+(the memory empty before, the cut's three codes after, the lamp only
+with the cut).
+
 ### A008.4 — The airflow displayed by 003.2 already includes the load limit: **accepted**
 
 **Checked in the listing** (`m96dis.py` on the original): the cut at
@@ -893,6 +901,20 @@ what is only reported (single samples, coverage), and how a miss is
 read — in moving minutes or single samples the pairing, in steady
 minutes at one place of the map the reading of the code; the first
 wording kept. `altfactor.py --direct` and five tests carry it.
+
+**The reading** (16/12 evening, `82`; `open.md` H23, *`alt1` read*):
+6,879 of the log's 6,960 rows off the top code, 5,549 steady; **100
+stable minutes, their medians −0.019 to +0.020, none outside 0.02**;
+2,790 single samples outside it, median +0.002 (reported, not
+judged). The prediction as defined before the reading is met. Beside
+it the plan's line on the pulls **missed**: every pull stood at the
+top code with 006.4 at −21.9 to −27.3 %, where "under 99.5 % above
+about −28 %" was written — the line had left out the intake air's
+term (the product on the cap 0.716, the cap clearing at about 0.75,
+`open.md` H23); the mark set against the reading of the code, a pull
+on the cap with 006.4 above −20 %, was not met. *`alt1`*'s section
+left `plan.md` with the step (the plan's rule); as it stood:
+`git show 4d79b31:docs/engine-health/plan.md`.
 
 ### A008, *Verified scope* — "half the samples cross 30": **accepted**
 

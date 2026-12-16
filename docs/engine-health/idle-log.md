@@ -3731,8 +3731,11 @@ Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2,
   `81` (P1240, P0300, P0304 from the cut of 4), so 032 relearnt from
   zero on this morning's drives. Nothing else changed: `fuel134-adv8.bin`
   stays. **Cleared again by the owner on arriving, after this entry's
-  readings** (P0300, P0302; reported in the afternoon): 032 and 055
-  from zero once more for the drive home (`alt1`).
+  readings** (P0300, P0302; reported in the afternoon): 032 from zero
+  once more for the drive home (`alt1`) — **not 055's learnt air nor
+  the altitude factor**, which `alt1`'s reading before the start
+  found where the morning had left them (−1.53 g/s, −34.4 %; as
+  first written here: "032 and 055 from zero").
 - **Tests:** **`loop1`**, VCDS alone, the MFD in, no capture (laptop
   clock): the fault memory 10:28:50; **006 with 003 from 10:29:03**,
   one part, the whole log a standing warm idle in the everyday state
@@ -3768,3 +3771,54 @@ Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2,
 
 Read in `plan.md` Part 2, *Where the idle sits on the gain maps*,
 `open.md` S1 and S3, and `lambda-adaptation.md`.
+
+## 16 December 2026, evening — `alt1`, the drive home with VCDS 014 006 003
+
+- **Tests:** **`alt1`**, the laptop session, the MFD out, nothing
+  changed (`fuel134-adv8.bin`; the fault memory and 032 cleared by the
+  owner at midday, the car not driven since): 032 055 006 and the
+  fault memory before the start, the engine off (16:30); the capture
+  `82` from 16:29:31, **VCDS 014 006 003 16:32:47–18:17:01** in one
+  part; oil 90 °C at 16:46; **fifteen full-throttle pulls by the bus'
+  count**, two read in 3rd or 4th, both high; **a 57-minute warm stop**
+  (17:17–18:14, the owner on a call in the car, the state not
+  reported); **injector 4's plug off 18:10:20–18:11:09** (about 48 s,
+  the stop's minute 53), three minutes more of idle, then home; the
+  fault memory 18:17, 032 055 006 at 18:18 while driving; **the fault
+  memory cleared by the owner at home, 006 for 20 s after it** (18:23,
+  the engine off). The capture stopped about five minutes before the
+  garage.
+- **Changes after:**
+  - *measured:* **named by the cut of 4: 1 +12.3, 4 +1.3, 3 +0.2,
+    2 −13.7 % over the stop** — **3 level for the whole of it**, 53
+    minutes unbroken on a floor at +0.2 % (the longest and the highest
+    of 53 captures), **2 under −10 % from minute 5 to the cut, to
+    −17 %** (its lowest on record; `81` −7.0), the pair's sum where it
+    was (−13.5 %; `81` −12.7). Weak strokes per 1000: 1 0.5, 4 1.0, 3
+    3.8, 2 4.0 — all four's 2.4, the fewest read. **The grade 42**
+    (`81` 33), minutes 2–10 37, the calmest on record, 10–25 41; the
+    advance 9.0–9.8° falling to 4.6° as the intake air rose from 29
+    to 67 °C. **014 3.1 a minute at the stop over the 56 % of it
+    recognition was on, 2 69, 3 18, 4 4 of 91 rises**; off the
+    standing idle 1.1 a minute. **The fault memory: none before; after,
+    P1240, P0300, P0304, the cut's — no P0302**; the lamp only at the
+    start and from the cut. 032 **0.0 / 0.0 before, −7.0 / +8.6** at
+    the end; 055's learnt air −1.53 g/s before the start (the clear
+    had not reset it either), −1.32 at the end. **006.4, the altitude factor:
+    −34.4 % before the start** (the midday clear had not reset it),
+    down at 20–35° of throttle and up at 35° and wider — 14 of 15 and
+    22 of 30 steps — to −22 to −26 % through the pulls, **still for
+    the 57 minutes of idle** (−24.2 %), −22.7 % at the end and −23.4 %
+    after the owner's clear at home; the pulls at the cap's edge (the
+    load field at its top code in 22 of 27 samples, b7 182, about 3 %
+    cut); the factor rebuilt from the load field and 003 within 0.02
+    of 006.4 in all 100 stable minutes. Pulls in the lower gears read
+    the same b7 as those in 3rd (183 against 182; *the owner's*
+    question from the car).
+  - *felt:* nothing reported.
+  - *not known:* what moved the weakness from 3 to 2 between `81` and
+    this drive on the same image — the adaptations learnt, the full
+    tank, the gentler quarter-hour before the stop or its length.
+
+Read in `open.md` S1, *`alt1` read*, S3, H23, *`alt1` read*, and
+`lambda-adaptation.md`.

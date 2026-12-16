@@ -359,8 +359,8 @@ again, the cylinder-2 misfire code and the altitude factor with it, and
 the next steps proposed; the aim first of all that no cylinder
 misfires. **The owner's word the same day**: the trace of the factor's
 readers at once (done, below); the swing's recipe at once (built, in
-`plan.md` as *Next*); VCDS 014 006 003 on the drive home (`alt1`, in
-`plan.md` as *Today*); `plan.md` Step 4 dropped; the two throttle
+`plan.md` as *Next*); VCDS 014 006 003 on the drive home (`alt1`, done
+and read the same evening: `open.md` H23, *`alt1` read*); `plan.md` Step 4 dropped; the two throttle
 bodies on the bench and the original refitted **stay here, out of the
 plan, unless the factor is shown to bear on the idle as well** — by
 the trace, he said the same day: it found the path in the code and the

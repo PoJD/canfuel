@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -83,10 +83,10 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **It is two things on top of each other.** **Cylinder 3's part**: a
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, swelling over minutes to −20 to −28 % and falling
-  back in under a minute; most weak strokes and **73 % of 014's
-  standing rises are 3's** (the last 30 days to 15/12, `54`–`79`; 4
-  14 %, 1 10 %, 2 3 % to 15/12 with `80`; 3 73, 4 13, 1 10, 2 4 % to
-  15/12 with `81`; `changecheck.py share014`; `66` none, the
+  back in under a minute; most weak strokes and **70 % of 014's
+  standing rises are 3's** (the last 30 days to 16/12, `54`–`82`: 3
+  70, 4 13, 1 10, 2 7 %; to 15/12 with `81` 3 73, 4 13, 1 10, 2 4 %;
+  `changecheck.py share014`; `66` none, the
   reset's; `67` 29 %, four of its fourteen; `70`–`75` 82–91 %; **on
   `76` and `78`, 3 fed, 6 % and 3 %: the weak one of pair 1/4 took
   them**, S3; to 14/12 it read 85 %) —
@@ -96,7 +96,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   the share of the misfires that are 3's (S3, *What 014 counts, by
   cylinder*); **on `79` (`fuel134`) 3 32 and 2 21 of 58, on `80`
   (`fuel134b`) 3 42 and 2 12 of 60, on `81` (`fuel134-adv8`) 3 30
-  and 2 16 of 48**, by the cut's names;
+  and 2 16 of 48, and on `82` (`alt1`, the same image a day on) 2 69,
+  3 18, 4 4 and 1 none of 91**, by the cut's names;
   level once for 32 minutes (`58`)
   and for minutes at a time since (5/12, `65`). **The common part**:
   2.6–3.2 rpm rms on all four at every warm idle since 24/9, moved only
@@ -179,7 +180,16 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   `fuel134-adv8` (`81`)**, 138 with the spark 8 steps earlier: no such
   step; 3 on its floor at −3…−8 % the whole stop and 2 sinking to
   −8…−10 % from minute 12, both under the mean (S1, *`fuel134-adv8`
-  read*).
+  read*) — **16/12, `alt1` (`82`), the same image a day on, the
+  adaptations learnt and the tank full: the step again, all of it
+  to 2** — 3 level for the whole 57-minute stop (+0.2 %; the first
+  long warm stop since 24/9 with no floor under it), 2 at −10 to
+  −17 % from its minute 5 (−13.7 % over the stop, the lowest of 53
+  captures) and 1 at +12 %, **the pair's sum unmoved** (2 and 3
+  together −13.5 %; `81` −12.7); 2's deficit a steady one — 4 weak
+  strokes a thousand, 3's 3.8, all four's the fewest on record —
+  the grade 42, **no P0302** (S1, *`alt1` read*; one drive, what
+  moved it between `81` and `82` not known).
   The A/C's charge still helps 3 beyond any map.
 - **What 3's swells follow: nothing measured** (the sixth research,
   9/12; S1, *From the beginning*). The fifth research's reading — the
@@ -226,7 +236,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   that model at 25–80° of throttle and 1,900–4,500 rpm. **Measured**:
   VCDS's load field stands at its top, 99.5 %, through the low pulls
   (`60` 142 of 145 full-throttle samples, `65` 48 of 48, `66` 52 of 56,
-  `81` 129 of 129) and at 76–87 % on 24/9 (0 of 207); the factor
+  `81` 129 of 129) and at 76–87 % on 24/9 (0 of 207); **on `alt1`
+  (`82`) 22 of 27 with 006.4 itself at −22 to −27 %, the pulls high
+  (b7 182) and cut by about 3 % — the cap's edge**; the factor
   rebuilt from the logs starts every drive after a reset at its reset
   value (0.90) and falls to 0.60–0.65 within minutes of driving at
   20–35° of throttle, where **the engine takes about 0.6–0.7 of the
@@ -237,7 +249,13 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   throttle body of 2/10**, the only part
   between them and 3/10 that sets air against plate angle (*reasoned*; the
   old body is kept). The meter itself reads the model's air within 3 %
-  at full throttle whenever the cap is clear. **The idle does not go
+  at full throttle whenever the cap is clear. **Read directly through
+  a drive on `alt1`** (16/12, 006.4 beside 003; H23, *`alt1` read*):
+  −34.4 % before the start, the owner's fault clear not having reset
+  it; 14 of its 15 steps down at 20–35° of throttle and 22 of its 30
+  steps up at 35° and wider, to −22 to −26 % after the pulls; not a
+  count moved in 57 minutes of idle; the rebuild from the load field
+  and 003 within 0.02 of it in every one of 100 stable minutes. **The idle does not go
   with the factor** over 17–20 captures (the grade, 3's swells and weak
   strokes, 014: ρ within ±0.3; 032's idle cell −0.4, not shown). What
   it costs at a pull stands as written below. **Its other readers
@@ -315,9 +333,11 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   reading — one drive from a reset, the ranking unchanged; **−7.0 on
   `79`** (`fuel134`, its sum 5 % over the original's: about −2 without
   the image's extra fuel), **−4.7 on `80` and on `81`**, **−8.6 on `loop1`** (16/12, a reset's first
-  day, about 49 minutes of idle); the
+  day, about 49 minutes of idle), **−7.0 on `alt1`** (16/12 evening,
+  from zero at midday, 57 minutes of idle); the
   part-load cell +2 to +9.4 % (**+3.9 on `81`**, the third lowest of
-  41 last readings).
+  41 last readings; **+8.6 on `alt1`**, with one other the highest
+  of 42).
 - **The drive**: **S30** a jerk at a crawl and on moving off, the
   driveline's play; S12 the speed wandering at a held pedal, a hopping
   at a light pedal.
@@ -365,7 +385,36 @@ leak ahead of the converter, H18 the stem seals, H22 the ECU's supply
 below the injectors', H23 the ECU's throttle model against the new
 throttle body.
 
-**Last done** (`idle-log.md`, 15/12 night): **`fuel134-adv8`, 138
+**Last done** (`idle-log.md`, 16/12 evening): **`alt1`, the drive
+home on `fuel134-adv8.bin`, nothing changed** (`82`; VCDS 014 006 003,
+fifteen full-throttle pulls by the bus' count, **a 57-minute warm stop
+and injector 4 off for about 48 s at its minute 53**; the fault memory
+and 032 cleared by the owner at midday, a full tank). **No
+prediction on the car** (nothing changed); against every capture since
+24/9 (`changecheck.py check 82`): the grade 42 (4 of 54), minutes 2–10
+37 (the calmest on record), all four's weak strokes 2.4 a thousand
+(the fewest of 7 read), **3's floor +0.2 % and its longest unbroken
+floor 53 minutes** (both "moved — to watch, better"), **2's level
+−13.7 %, below the range**, 1's +12.3 %, above it; the advance 7.0°,
+the air 2.89 g/s. **Named by the cut** (S1, *`alt1` read*): **1 +12.3,
+4 +1.3, 3 +0.2, 2 −13.7 %**; 3 level throughout, 2 under −10 % from
+minute 5 to the cut. **014 3.1 a minute at the stop over the 56 % of
+it recognition was on, 2 69, 3 18, 4 4 of 91 rises** (S3). The fault
+memory empty before; after, only the cut's P1240, P0300, P0304 —
+**no P0302**; the lamp only at the start and from the cut. 032
+**0.0 / 0.0 → −7.0 / +8.6**, 055 −1.53 → −1.32 g/s learnt (the fault
+clear resets 032 alone). **The altitude
+factor** (H23, *`alt1` read*): 006.4 −34.4 % before the start (a
+fault clear does not reset it), up to −22 to −26 % through the pulls,
+down at 20–35° of throttle and up above 35° as the code reads, still
+at the idle; **the pulls at the cap's edge** (the load field at its
+top with 006.4 at −22 to −27 %, b7 182, `HH`) — the plan's "under
+99.5 % above about −28 %" missed by the intake air's term (the cap
+clears at a product of about 0.75, as written before it). *Felt*:
+nothing reported (the owner on a call through the stop). **The
+ranking unchanged** (one drive; 3 level for an hour is the "fault
+that moves" again, and 2 weak is the image's own). **The drive
+before it** (`idle-log.md`, 15/12 night): **`fuel134-adv8`, 138
 with the spark 8 steps earlier** (`fuel134-adv8.bin` over
 `fuel134b.bin` with `flash_m59.py write --recipe fuel134-adv8 --slow`,
 the checksum matched; the no-communication codes cleared and 098 by
@@ -689,11 +738,15 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**today, 16/12, `alt1`** (*the owner*: on the way home from work) —
-one ordinary captured drive on `fuel134-adv8.bin`, **VCDS 014 006 003**,
-a motorway stretch and three or four pulls: 006.4, the altitude
-factor, read directly through a drive (`plan.md` Part 1, *Today*);
-**then `fuel134-adv8-swing.bin`** (the recipe built 16/12 at *the
+**tonight, 16/12, `alt2`, if the owner takes the laptop** (his offer:
+he drives anyway before anything is changed) — `alt1`'s repeat on the
+same image, **VCDS 014 033 003**, a standing idle of five minutes or
+more with the cut of 4 at its end: whether 2 at −14 % and 3 level
+are the image's settled state, and 033 on learnt adaptations for the
+swing's baseline (`plan.md` Part 1, *Tonight*);
+**then `fuel134-adv8-swing.bin`** — **the owner's leaning, 16/12
+evening: the swing and the throttle model's fit in one image; open
+until his word** (`plan.md` Part 2, *One image or two*) — (the recipe built 16/12 at *the
 owner's* word, its place confirmed by him; **its rule his of 16/12
 evening: the data first** — the detrended spread of 033.1 and 2 no
 worse decide, the seat only on his outright word; the day of its
@@ -712,9 +765,9 @@ the low state is the ECU's cap, `refuted.md` C38). **Before that**:
 **`fuel134-adv8.bin` stays** (read 15/12 night, *Last done*; kept by
 the seat, the rule written before it) — **its days read on the
 display**, the MFD back in; **cylinder 2 watched on it** (P0302 of
-16/12 cleared by the owner on arriving; 134 only if it returns with
-the lamp lit; any return said to him, and on `alt1` 014's rises
-counted at an idle and off it, no cylinder named without a cut —
+16/12 cleared by the owner on arriving; **not returned on `alt1`**,
+whose stop the cut named: 2 took 69 of 014's 91 rises there; 134
+only if it returns with the lamp lit; any return said to him —
 A008.3); the owner's word, if the seat changes
 over days, drops it for `fuel134.bin` alone (`plan.md` Part 1,
 *Then*). **The record of the step before**: `fuel134-adv8`, 138 back
@@ -748,7 +801,7 @@ load against a throttle model inside a throttle window, 0.90 at every
 reset and 0.60–0.65 after minutes of part-throttle driving since the
 throttle body of 2/10, and it sets the cap that makes the meter's "low
 state" — **its other readers traced the same day** (H23, *What the factor
-reaches*), and **`alt1`**, above, reads it through a drive; the two
+reaches*), and **`alt1` read it through a drive** (H23, *`alt1` read*); the two
 throttle bodies compared on the bench and the kept original refitted
 for one captured drive **stay a proposal** (`roi-plan.md`, *The review
 of 16/12*) unless the factor is shown to reach the idle (*the owner*,
@@ -1148,6 +1201,7 @@ stroke's work against the four's mean, warm:
 | `75` (14/12, `ecu8`, the idle at 860), the warm stop | +1.5 to +7 | **−7 to −20** | **−16 to +2** | +11 to +20 | 21 |
 | `79` (15/12, `fuel134`: 1, 3, 4 fed, 2 −5.5 %), the warm stop, **named by the cut of 4** | +6 to +11.5 | **−14.5 to +5** | −0 to +8 | **−2 to −15** | 4.7 (2: **6.4**) |
 | `81` (15/12 night, `fuel134-adv8`: `79`'s fuel, the spark 8 steps earlier), the warm stop, **named by the cut of 4** | +3.5 to +11.3 | **−2.8 to −8.1** | +1.5 to +6.7 | **−1.1 to −11.9** | 8.9 (2: **5.2**) |
+| `82` (16/12, `alt1`: the same image a day on, the adaptations learnt, a full tank), the 57-minute warm stop, **named by the cut of 4** | +3.9 to +14.8 | **−3.1 to +1.8** | −7.8 to +3.7 | **+0.9 to −17.4** | 3.8 (2: **4.0**) |
 
 - **Cylinder 3 is the weak one in every warm idle on record**, from
   24/9, on three sets of plugs and of leads, two MAFs, both maps and
@@ -1568,18 +1622,17 @@ stroke's work against the four's mean, warm:
   138 on 1, 3 and 4 with 2 left at 128, the loop taking fuel from all
   four, leaves 2 the leanest — as 2 ran weak on `79`, `80` and from
   minute 12 of `81`). **The fault memory cleared by the owner on
-  arriving, 16/12**, after these readings, so `alt1` says whether
-  P0302 returns within a drive. **What the code says and what it does
+  arriving, 16/12**, after these readings; **it did not return on `alt1`** (below). **What the code says and what it does
   not** (A008.3, accepted): a code stored before the stop, on a drive
   since the clear of the night before — which drive, when in it and
   how often are not known, and neither read ties it to any of 014's
   rises; that the map is its cause is the owner's decision on what the
-  map does to 2, not something the code shows. On `alt1` its return is
-  read on its own and said to him, the lamp lit or not; 014's rises
-  are counted at a standing idle and off it over the time recognition
-  was on, and **no cylinder is named there**: the strongest slot is
-  not 2 on this image and `alt1` has no cut (`plan.md` Part 2,
-  *Cylinder 2*). **2 is watched, the image as it is**
+  map does to 2, not something the code shows. On `alt1` its return was
+  read on its own (none), 014's rises counted at a standing idle and
+  off it over the time recognition was on, and — the stop made and
+  the cut of 4 at its end — the stop's cylinders named (as first
+  written, before the drive: "no cylinder is named there … `alt1`
+  has no cut"). **2 is watched, the image as it is**
   (*the owner*, 16/12; `plan.md` Part 2, *Which image stays*, *Cylinder
   2*): 134 has been driven and did not help 2 (`80`), so no change of
   the fuel before the swing; back to 134 with this spark only if P0302
@@ -1591,6 +1644,60 @@ stroke's work against the four's mean, warm:
   15/12's 30–40, about 60 in the queues). The gain maps' load `A6` at
   27–33 through it (`plan.md` Part 2, *Where the idle sits on the gain
   maps*).
+- **`alt1` read** (`82`, 16/12 evening, the cloud; **nothing changed**:
+  `fuel134-adv8.bin`'s second captured drive, the fault memory and 032
+  cleared by the owner at midday, the tank full — 51 l against `81`'s
+  5; VCDS 014 006 003, no 033). **A 57-minute warm stop** (2,845–6,280
+  s; the owner on a call in the car, its state not reported), **the
+  cut of 4 at its minute 53 names it** (`KNOWN_CUTS`, about
+  6,049.5–6,098 s, the dead slot 31.5 rpm clear, the lamp 5.8 s into
+  it). **Two scopes** (A002.1): over the whole run, the cut's strokes
+  out, **1 +12.3, 4 +1.3, 3 +0.2, 2 −13.7 %**, weak strokes per 1000
+  **1 0.5, 4 1.0, 3 3.8, 2 4.0** (12, 23, 85 and 89 of about 22,420
+  each); to 30 s before the cut 1 +12.2, 4 +1.3, 3 +0.2, 2 −13.6 %,
+  per 1000 0.5, 1.0, 3.8, 3.9; **pair 1/4 0.76, pair 2/3 3.85** (`81`
+  1.13 and 7.47). **Minute by minute** (`cylscan.py --minutes`): **3
+  level throughout**, +1.8 to −3.1 % — the whole stop on its floor at
+  +0.2 %, **53 minutes unbroken, the longest and the highest floor of
+  53 captures**, no swell; **2 at −4 to +1 % for the first five
+  minutes, −10 to −13 % in minutes 5–16, −14 to −16 % in 17–25 and
+  −15 to −17.4 % from there to the cut** — under −10 % for 48 minutes
+  on end, where `81` never held it five, its lowest level on record
+  (−7.7 until now); **1 +4 to +9 % at first, +10 to +15 % from minute
+  6**; 4 −8 to +3 % at first, +1 to +3.7 after. By window, per 1000
+  (3 / 2): minutes 0–10 5.8 / 2.3, 10–20 4.5 / 2.5, 20–30 2.5 / 4.8,
+  30–40 3.5 / 3.5, 40–53 2.9 / 6.0. **2's deficit is a steady one, not
+  rougher strokes** (*measured*): at −16 % it keeps 4–6 weak strokes a
+  thousand, where 3 at −20 % in a swell kept 30–50. **The weak strokes'
+  depth** (all four, per 1000 to the cut): ≤ −12 rpm **2.31**, ≤ −18
+  **0.14**, one stroke ≤ −25 — the fewest of the four fuel drives
+  (`81` 4.26 and 0.34). **The grade 42** (4 of 54; `81` 33), minutes
+  2–10 **37, the calmest on record**, 10–25 41 (`81` 30); all four's
+  scatter 3.12 (2 of 52), the common part 3.40, the slow swing 4.62
+  rpm rms and the injection's 1.38 % (`81` 4.76 and 1.23), fuel 1.00
+  l/h, the dips 6.9 a minute. **The spark and the air** (003, 006):
+  9.0–9.8° in the first ten minutes, falling to 4.6° by minute 50 as
+  **the intake air rose from 29 to 67 °C** and the regulator opened the
+  throttle 1.95 → 3.0° (air 2.81 → 3.04 g/s); 2 sank while the
+  advance fell — the opposite of the spark series' pattern (later
+  spark, 2 higher) — so the advance is not what sinks it (*reasoned*).
+  **The pair's sum did not move**: 2 and 3 together −13.5 % (`79`
+  −11.8, `80` −13.7, `81` −12.7), 1 and 4 +13.5 — **the weakness moved
+  inside the pair once more, all of it to 2**. **What differs from
+  `81`, the same image** (*measured*; which of them moved 2 and 3 is
+  *not known*): the adaptations two drives old instead of an hour (032
+  0.0 / 0.0 at midday, −7.0 / +8.6 at the end; `81`'s were reset by
+  the write an hour before its stop); a full tank against the reserve;
+  55 s above 4,000 rpm in the quarter-hour before the stop against
+  414; the stop twice as long, the intake air 30 K hotter at its end.
+  *Reasoned*: 2 is the one cylinder the image leaves at 128, 5.5 %
+  leaner than the four's mean, and the loop holds the mean — so 2 the
+  weakest is what the image predicts; what it does not say is why 3,
+  7.8 % richer than 2, was the weaker through `81`'s first twelve
+  minutes and is level here for an hour. **3 level for 53 minutes on
+  end is the second such stop** (`58`, 32 minutes, on the factory's
+  fuel): the fault moves. One drive; **`alt2` repeats it** (`plan.md`
+  Part 1). *Felt*: nothing reported.
 
 **The idle speed target** is fixed warm at 780 rpm; the engine sits
 15–18 above it; the actual speed does not tell a calm idle from a rough
@@ -2553,7 +2660,10 @@ known), and P0304 with P0172 in an old scan of 5/2019
 a static code and not for a sporadic one (*owner*, 22/11). **P0300 with
 P0302 stored on 16/12** (`loop1`'s fault memory, before and after, both
 35-00; on the morning's drives on `fuel134-adv8`, the lamp not lit, the
-memory cleared by the owner the night before): **the first cylinder-2
+memory cleared by the owner the night before; **cleared again at
+midday and not stored on `alt1`**, 110 minutes with a 57-minute stop
+in which 2 took 69 of 014's 91 rises — the memory empty before,
+only the cut's three codes after, the lamp only with the cut): **the first cylinder-2
 code on record — the map's, not a new symptom** (*the owner's
 decision*: 2 the one cylinder left at 128, S1, *`loop1` on the same
 image*). *Not known*: whether 014's recognition gate reads `A6` or the
@@ -2666,6 +2776,11 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   13 % and 1.2 a minute moving. Both inside the high state's
   long-stop range (1.0–1.9, *Against the air mass meter's state*) or
   just above it.
+- **Recognition off for part of the stop on `82` too** (56 %, the
+  third capture so; the same image as `81`, the pulls high): by five
+  minutes of the stop 29, 56, 12, 75, 45, 37, 85, 37, 72, 78 and
+  90 % on, with 014's load at 25.4–29.1 % — on more as the load rose
+  through the stop, as on `81` (24 % off, 26 % on).
 - **`81` in the low state** (`LLLLLLLL`, b7 160 at full throttle,
   the first low drive since `76`): **4.07 misfires a minute at the
   warm stop over the time recognition was on** (48 events in 707 s,
@@ -2750,7 +2865,20 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   (`fuel134-adv8`, named by the cut of 4) **3 30, 2 16, 1 1, 4 1** of
   48 rises at the stop (62 % on 3), 4.1 a minute over the 43 % of the
   stop recognition was on; of those the stroke
-  at least 12 rpm down 3 20, 2 9, 1 1, 4 1.
+  at least 12 rpm down 3 20, 2 9, 1 1, 4 1. **To 16/12 with `82`
+  (`54`–`82`): 3 70 %, 4 13 %, 1 10 %, 2 7 %**; `82` (`alt1`, the
+  same image, named by the cut of 4) **2 69, 3 18, 4 4, 1 none** of
+  91 rises at the stop (76 % on 2), **3.1 a minute over the 56 % of
+  the stop recognition was on** (the pulls high, `HH`; `cylscan.py
+  --vcds`, the cut's rises in: 2 59, 3 22, 4 7 of 88, of those the
+  stroke at least 12 rpm down 2 26, 3 11, 4 3) — **the first stop
+  where 2 takes most of them**, as the bus puts the weakness on 2
+  (S1, *`alt1` read*). **Off the standing idle** (A008.3; over the
+  20.6 minutes recognition was on while not in a standing run): 23
+  rises, 1.1 a minute — 15 of them at 760–800 rpm, standstills too
+  short for a run, and 8 at 1,240–2,280 rpm at a load of 25–30 %; so
+  the counter runs off idle too, at a light load, at about a third
+  of the stop's rate.
 
   | captures | rises | 1 | 3 | 4 | 2 |
   |---|---|---|---|---|---|
@@ -5219,9 +5347,9 @@ C2 found none on 20 captures, and a capture after the renewal reads
 the new plug the same way; and **a terminal not home shows at once** —
 the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
 
-- **Tests:** **`alt1`** (16/12, *the owner*: on the way home;
-  `plan.md` Part 1, *Today*): one ordinary captured drive with VCDS
-  014 006 003 — 006.4 read directly through a drive. **Step 4**, the
+- **Tests:** **`alt1` done** (16/12; *`alt1` read*, above): 006.4
+  read directly through a drive, the reading of the code held.
+  **Step 4**, the
   plug measured from behind with the engine running (*the owner*,
   3/12), **dropped 16/12** (*the owner*): the two states are the ECU's
   cap (`refuted.md` C38), not the plug. **The throttle model fitted to
@@ -5294,6 +5422,49 @@ on every VCDS log that holds a load field and 003, the code *read* in
   006.4, 0.648, is the same figure read directly. So the state switches
   both ways within a drive, with nothing on the bus going with it: the
   cap clears the engine's air at about 0.75 and cuts it below.
+- **`alt1` read** (`82`, 16/12; **006.4 logged beside 003 and 014
+  through a whole drive**, `plan.md`'s predictions written before it):
+  - **Before the start −34.4 %, with 032 at 0.0 / 0.0** after the
+    owner's fault clear at midday, and −23.4 % after his clear at the
+    end (−22.7 before it): **a fault-memory clear does not reset the
+    factor** — the reset is the kept memory's whole clearing
+    (`ecu/README.md`), which an ECU write and a battery disconnection
+    do.
+  - **It moves as the code reads**: 45 steps of 006.4 in the drive, 30
+    up and 15 down — **14 of the 15 down with the throttle at 20–35°**
+    (the other at 18°, the row before a wide throttle), **22 of the 30 up at 35° and wider** (5 at
+    20–35° on the way through to it, 2 under 12° and 1 at 12–20°, the
+    row after a wide throttle or the second writer's one count on a
+    338 s overrun, `ecu/README.md`); **not a count in 57 minutes of
+    standing idle** (−24.2 %) nor in the idle after the start. Over the
+    drive −34.4 → −35.2 at 30° (minute 7), up to −28 % by minute 15
+    and to −22 to −26 % through the pulls of minutes 29–45; down
+    again by 1.5–3 points in each stretch at 25–32° (2,492–2,498 s,
+    four steps in six seconds).
+  - **The pulls stood at the cap's edge**, not clear of it: with 006.4
+    at −21.9 to −27.3 % the load field read its top code in 22 of 27
+    full-throttle samples (97.5–98.3 % in the rest, at 3,160–3,450
+    rpm), 477 mg a stroke, b7 182 — **high by the bus (`HH`), cut by
+    about 3 %** (`79` and `80`, clear of it: 495–514 mg, b7 188–190).
+    The plan's line "under 99.5 % through a pull begun above about
+    −28 %" **missed**: it left the intake air's term out — the product
+    of the two on the cap was 0.716, under the 0.75 at which the cap
+    clears (above). **Not against the reading of the code** (its mark:
+    a pull on the cap with 006.4 above −20 %; none), and the owner's
+    "at 2,000 rpm in fifth, foot to the floor, 99.5 % at once" is the
+    same edge at 006.4 −25.8 %.
+  - **The rebuild holds** (`altfactor.py --direct`, the tolerance set
+    before the reading, A008.5): the factor from 006.2 and the same
+    row's 003 less 006.4 × the intake air's term from 006.3 — **all
+    100 stable minutes within 0.02** (medians −0.019 to +0.020); of
+    the 6,879 single samples off the cap 2,790 outside it, median
+    +0.002 (reported, not judged). So a drive without 006 reads the
+    factor to 0.02 from the load field and 003, the intake air's term
+    apart.
+  - **The idle beside it**: the factor at −24.2 % through the stop
+    (`loop1` −35.2 %; its product with the air's term at idle 0.72,
+    `81` 0.76, `79` 0.79), and 2, not 3, the weak one (S1) — one more capture in which the idle's picture and the
+    factor do not go together.
 - **Why the factor is low: the air against the plate's angle** (steady
   samples, 1,800–4,500 rpm, `A6` from 003's air over the model at 003's
   angle): **on 24/9 1.02 at 12–20°, 0.99 at 20–25°, 0.97 at 25–35° and
@@ -7224,9 +7395,9 @@ request*): `roi-plan.md` — a proposal beside this section, not part of
 the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): `alt1`, an ordinary captured drive with
-VCDS 014 006 003 (16/12), then `fuel134-adv8-swing.bin` and its drive
-by the protocol; at the desk, the throttle model's fit to the body of
+confirmed steps (*the owner*): `alt2`, `alt1`'s repeat with VCDS 014
+033 003 (16/12 night, if he takes the laptop), then
+`fuel134-adv8-swing.bin` and its drive by the protocol; at the desk, the throttle model's fit to the body of
 2/10 (a recipe, 16/12); `first3`, a captured drive with nothing changed, no
 date; `calm1`, no date; **Step 3, repair A —
 the cleaner soaked in 3's and 4's chambers and inlet ports, the upper

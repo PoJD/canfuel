@@ -113,7 +113,10 @@ CYL_RE = re.compile(r"cylinders (1:\S+ 2:\S+ 3:\S+ 4:\S+), weakest (\d)( \(not n
                     r"block (\d+) (\d+) s ago")
 
 # VCDS column labels (the label file's, Czech) -> the table's row
-VCDS_KEYS = [("load", "zatizeni"), ("maf", "vzduchu"), ("throttle", "klapka"),
+#: "hmotn" (003.2, hmotn.nasav.vzduchu), not "vzduchu": with 006 in the
+#: log its third field, the intake air's temperature (teplota nasav.
+#: vzduchu), comes first and took the row (`alt1`, 16/12/2026).
+VCDS_KEYS = [("load", "zatizeni"), ("maf", "hmotn"), ("throttle", "klapka"),
              ("spark", "predstihu"), ("lambda", "lambda rizeni"),
              ("probe", "Oxygen"), ("t014", "celkovy"), ("d014", "Rozpoznani")]
 UNITS = {"load": " %", "maf": " g/s", "throttle": "°", "spark": "°",

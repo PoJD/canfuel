@@ -39,6 +39,15 @@ class TheVcdsLog(unittest.TestCase):
             self.assertIn(key, self.values)
         self.assertTrue(self.values["d014"].startswith("aktiv"))
 
+    def test_the_air_mass_is_003s_not_006s_intake_air_temperature(self):
+        """`alt1` (16/12/2026) logged 014 006 003, and the table's air mass
+        row printed 006.3, 60 degC: "vzduchu" stands in both labels and
+        006 comes first. The last row holds 006.3 60.0 and 003.2 4.79."""
+        values, _ = mt.read_vcds(os.path.join(os.path.dirname(VCDS),
+                                              "vcds-alt1-014-006-003.csv"))
+        self.assertEqual(values["maf"], "4.79")
+        self.assertEqual(values["load"], "39.8")
+
     def test_014s_first_non_zero_by_the_headers_clock(self):
         # the owner's commit: 014's total first non-zero at 11:31:17 (15)
         self.assertEqual(self.s014["first"], (15, "11:31:17"))

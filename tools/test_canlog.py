@@ -249,7 +249,8 @@ class TestFixtureContent(unittest.TestCase):
                 "74_steep_z1.txt", "75_idle860_z1.txt",
                 "76_fuel3_z1.txt", "77_fuel13_z1.txt",
                 "78_fuel34_z1.txt", "79_fuel134_z1.txt",
-                "80_fuel134b_z1.txt", "81_fuel134-adv8_z1.txt"}
+                "80_fuel134b_z1.txt", "81_fuel134-adv8_z1.txt",
+                "82_alt1_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus
@@ -582,7 +583,11 @@ class TestFixtureContent(unittest.TestCase):
         fault memory with the ignition on, b1 alternating 0xC0 / 0xC5 for
         7.6 s while it did, then 0x43 for 1.8 s and 0x42 as the unit
         restarted -- the ramp marks the brake unit's own start, whatever
-        starts it.
+        starts it. 82_alt1_z1 opens on it: the adapter's cable went in a
+        moment after the capture was started (the laptop's note: the
+        ignition already on), and its first 1.6 s read 0x43, then 0x42
+        for 13 ms -- the unit had only just started, 112 s before the
+        engine did.
         """
         boundary = ("01_ign_only.txt", "06_trip_reset.txt",
                     "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
@@ -592,7 +597,7 @@ class TestFixtureContent(unittest.TestCase):
                     "54_8z_first_drive_z1.txt",
                     "56_8e_rear_probe_drive_z1.txt",
                     "60_8ae_drive_z1.txt", "66_step2_z1.txt",
-                    "67_stagez4_z1.txt")
+                    "67_stagez4_z1.txt", "82_alt1_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

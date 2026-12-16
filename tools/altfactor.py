@@ -71,7 +71,8 @@ RPM_UNIT = 40.0
 LOAD_GROUPS = ("014", "002", "005", "006", "010", "022", "023", "028")
 #: `--direct`: the tolerance the rebuild is held to, the width of a stable
 #: window in seconds and the steady samples it needs (decisions, written
-#: before `alt1` was read: `docs/engine-health/plan.md`, *`alt1`*).
+#: before `alt1` was read; met on it: `docs/engine-health/open.md` H23,
+#: *`alt1` read*).
 DIRECT_TOL, DIRECT_WINDOW_S, DIRECT_MIN_N = 0.02, 60.0, 20
 #: Throttle bins of the last reading, degrees.
 BINS = ((6, 12), (12, 20), (20, 25), (25, 35), (35, 50), (50, 80), (80, 95))

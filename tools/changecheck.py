@@ -259,6 +259,12 @@ LOGS = {
     # injector 4 cut for about 47 s at the end of the warm stop; 032 055
     # after the cut, the engine idling
     "81": ("fuel134-adv8-",),
+    # alt1: nothing changed, fuel134-adv8.bin's second captured drive, the
+    # fault memory cleared by the owner that morning (032 at zero before the
+    # start); 014 006 003 throughout in one part; a 56-minute warm stop,
+    # injector 4 cut for about 48 s at its minute 53; 032 055 006 before
+    # the start (engine off) and at the end while driving
+    "82": ("alt1-",),
 }
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
