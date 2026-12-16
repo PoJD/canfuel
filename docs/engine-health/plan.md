@@ -36,8 +36,8 @@ photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
    rather write the next image than stand long on this one again; the
    stop was his to leave out — Part 2, *`alt2`*).
 4. At the end: 032 055 006 for 20 s and the fault memory.
-5. **Pushed on arriving, if the laptop has a connection there** —
-   the fit is then read against it before he is back.
+5. **Pushed with `alt3`, on his return** (*the owner*, 16/12 night:
+   no time before the football).
 
 ## Tonight, 16/12 — `alt3`: the way back, VCDS 014 033 003
 
@@ -52,8 +52,9 @@ the write). `fuel134-adv8.bin` is in the ECU and nothing is changed
    26-12-16.CSV`).
 3. **The drive as it comes**; no pulls, no stop and no cut.
 4. At the end: 032 055 006 for 20 s and the fault memory.
-5. Pushed at once, its own capture and logs under `alt3`; the write
-   follows (*Next*) when the cloud has read `alt2` against the fit.
+5. Pushed at once with `alt2`, each its own capture and logs; the
+   write follows (*Next*) when the cloud has read the two against the
+   fit (`--hold alt2 alt3`).
 
 ## Next — one image: the lambda controller's smaller swing and the throttle model's fit
 
@@ -116,24 +117,25 @@ store a fault of its own, read as that; 006.4 starts at −10.2 %.
    leaves the swing "not shown", the cloud says so before the morning:
    then 014 033 003 and the warm stop instead.)
 
-## Before the write — `alt2` against the fit (the cloud)
+## Before the write — `alt2` and `alt3` against the fit (the cloud)
 
-When the laptop has pushed `alt2`: **first, so that the write does
-not wait on the rest, `python tools/altfactor.py
-test/fixtures/vcds/*.csv --image original.bin --fit --hold alt2`** —
-the drive the fit has never seen (the fit was made before `alt2`, the
-cloud having read his "then" as "meanwhile"; nothing is lost by it:
-`alt2` is the cleaner check for never having been in the fit, and a
-fit it does not bear out is made again with it) — and its answer to
-him at once; then the whole reading of a capture (`CLAUDE.md`,
-*Sessions at the car*). **The fit stands** if `alt2`'s
-covered cells from 1,800 rpm at 10° to 45° read 0.93–1.07 over the
+When the laptop has pushed `alt2` and `alt3` (together, on his
+return): **first, so that the write does not wait on the rest,
+`python tools/altfactor.py test/fixtures/vcds/*.csv --image
+original.bin --fit --hold alt2 alt3`** — the drives the fit has never
+seen (the fit was made before them, the cloud having read his "then"
+as "meanwhile"; nothing is lost by it: they are the cleaner check for
+never having been in the fit, and a fit they do not bear out is made
+again with them) — and its answer to him at once; then the whole
+reading of each capture (`CLAUDE.md`, *Sessions at the car*). **The
+fit stands** if the two drives' covered cells from 1,800 rpm at 10° to 45° read 0.93–1.07 over the
 fitted model and the factor inside the window reads 0.90–1.05 in
 every throttle bin with 20 samples or more (a decision, the width of
 the two drives already held out: 0.95–1.05 and 0.95–1.02). **If it
 does not**, nothing is written and the owner is told which cells.
-**If `alt2` was not recorded**, the two drives already held out are
-the check, and that is said to him before the write.
+**If only one was recorded**, that one is the check; **if neither**,
+the two drives already held out are, and that is said to him before
+the write.
 
 ## Until then, and after — the image in the ECU: its days on the display
 
