@@ -317,7 +317,10 @@ resolved on the 16-bit logical address (`m96dis.py`'s docstring). Every
 routine below resolves consistently under it.
 
 - **What VCDS shows** (selector table at `0x81B6`, four bytes a group,
-  handlers at `0x2087E` + 2 × (selector − 1)): **033.1 and 001.3**
+  handlers at `0x087E` + 2 × (selector − 1), the word read in the
+  common window — `ADD F4,#087E` at `0x2CDD6`; selector `0x16` reads
+  `0xD901` at `0x08A8`, the bank's `0x2D901`; corrected 16/12 after
+  A007.5, it read `0x2087E`): **033.1 and 001.3**
   through `0x2D901` the high byte of the controller `C802` (`C803`;
   unity `0x8000`, 0.78125 % a count); **033.2 and 031.1** through
   `0x2D9AD` the front probe `C816` less 38 (5 mV a count); **036.1,
@@ -352,8 +355,12 @@ routine below resolves consistently under it.
   2)**: 11 and 10 act alike, 9 and 8 alike. Then the ramp × the curves
   of slots `0x02E6` (**`0xA821`**, on the coolant `9B`: 32 to `9B` 104,
   64 from 157, about 70 °C) and `0x02E8` (**`0xA82F`**, on `CF70`'s high
-  byte: 64 from 115, i.e. from 0.90), the jump × `0xA82F` alone; at a
-  warm idle both read 64 and change nothing. States in `C911` bypass
+  byte: 64 from 115, i.e. from 0.90; 83 at 0.40), the jump × `0xA82F`
+  alone. At a warm idle `0xA821` reads 64 (001.2 shows the coolant);
+  **`0xA82F` reads 64 only if `CF70` stays at 0.90 or above, which is
+  assumed, not read**: `CF70`'s high byte has a handler (`0x2D924`,
+  selector `0x19`) that no group 001–255 selects, and 032.2 is `C825`,
+  another term (A007.5). States in `C911` bypass
   the maps for fixed gains (`0x71B3` 28, `0x71B4` 84); `D160` bit 3
   scales by `D15F`. What sets either at the idle is *not known*.
 - **The bias** (`0x12BFE`–`0x12C3E`): `D336` = the map of slot `0x02DC`

@@ -372,15 +372,36 @@ edit of the first two cells (11 → 8, 35 → 28) then gives 8 / 28 at 35,
 (006.4), `9A` (006.3) and the load field together**, so one warm-idle
 window with 003 (the throttle) lets D be reconstructed and `A6`
 inverted — the audit's method, kept with its own rejections (an
-inconsistent reconstruction is not used). If it cannot be made to
-agree, the recipe changes every load column of the first row alike, so
-that the answer does not depend on `A6`, and says so.
+inconsistent reconstruction is not used). **The window covers the
+whole warm stop** (A007.2): on `81` the first five minutes had 15 of
+334 samples of 014.2 above 26 %, minutes 20–25 238 — the later stop
+runs at a higher displayed load (the advance falling, the throttle
+opening), so five minutes would not reach it; `A6` is reported by
+window, with the samples rejected and the coverage, and a claim is
+limited to the windows read. **If the inversion cannot be made to
+agree, no recipe is built on a guess** (A007.3, accepted): `81` stays
+the reference and the mismatch is investigated. The whole first row
+(the old fallback) is **not** a way round it — the rows are 800 and
+1,400 rpm for the ramp, 840 and 1,400 for the jump, so interpolation
+carries a first-row edit into the closed-throttle creep and queues at
+1,000–1,300 rpm — and would be a proposal of its own, with its
+off-idle reach assessed and the owner's word.
+
+**The gain's other input** (A007.5): the ramp and the jump are also
+scaled by the curve `0xA82F` on `CF70`'s high byte, 64 only from 0.90;
+no group shows `CF70` (its handler, selector `0x19`, is in no group
+001–255; 032.2 is `C825`, another term), so its warm-stop value is
+assumed, not read — below 0.90 both gains are larger, up to 83/64.
 
 **What a smaller swing is for, and what it is not** (`open.md` S1,
 *The swing measured*, *The ECU's own command, off the bus*): on `81`
 3's weak strokes run 18.3 a thousand in the loop's low band against
 4.6 in its high; on the factory's fuel the same split was mild and on
-all four. A smaller swing tests whether the low band's excursions are
+all four; **against `79`** (the same 138, A007.1) it is 3's low band
+that rose, 6.1 to 18.3 a thousand (deep weak strokes 9 to 21), its
+high band unmoved (4.3, 4.6), 2's low band down (9.2 to 6.5) — with
+the spark, the meter's state and the air all changed between the two.
+The recipe is read against `81`, never against `79`. A smaller swing tests whether the low band's excursions are
 what take 3 and 2 over the edge. **Read on**: the detrended spread of
 033.1 (001 alone for the period), the time below −1 %, switching kept,
 3's deep weak strokes (≥ 15 rpm) and 2's apart, the seat asked before
@@ -391,7 +412,7 @@ on 3 with the low band at the middle's rate) are an association within
 one stop, not a prediction (A006.1).
 
 **The three, and their order** (*reasoned*; the owner decides):
-1. **The smaller swing** — two map cells (or one row), the only one
+1. **The smaller swing** — two map cells, the only one
    `81`'s data speak to.
 2. **A richer mean** through the bias map — not measurable on this car:
    no wideband probe, the front probe only switches, and `C874` and

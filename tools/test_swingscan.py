@@ -73,6 +73,13 @@ class Pure(unittest.TestCase):
         self.assertEqual(sw.command_band(-0.99), 1)
         self.assertEqual(sw.command_band(1.0), 2)
 
+    def test_pool_cells_sums_numerators_and_denominators(self):
+        one = {("all", "3"): [[1, 100, 0], [2, 200, 1], [0, 100, 0]],
+               ("min 0-10", "3"): [[9, 9, 9], [9, 9, 9], [9, 9, 9]]}
+        two = {("all", "3"): [[3, 50, 2], [0, 100, 0], [1, 50, 1]]}
+        total = sw.pool_cells(sw.pool_cells({}, one), two)
+        self.assertEqual(total, {"3": [[4, 150, 2], [2, 300, 1], [1, 150, 1]]})
+
     def test_scenario_on_81s_command_bands(self):
         # A006.1: 3 on 81, the low band at the middle's rate, 95 -> 63
         tot, share, rem = sw.scenario([51, 31, 13], [2782, 4455, 2809],

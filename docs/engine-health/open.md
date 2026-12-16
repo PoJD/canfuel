@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (A006 answered: the lambda loop in the code)
+## Where it stands — 16 December 2026 (A007 answered; `loop1` today, the spark stays at +8)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -136,11 +136,12 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   or the seat (15/12 night, A004.1; S1, *The swing measured*); **the
   ECU's own fuel command, off 0x480** (16/12, A006.1): on `81` 3's
   weak strokes 18.3 a thousand when the command ran low against its
-  recent mean, **4.6 when high** (×4.0), 2's ×2.6, 1 and 4 none; on ten
-  long stops on the factory's fuel only ×1.7 on 3 and ×1.5 on 1 and 4 —
-  on `81` the loop's upper half carries the middle pair clear, its
-  lower half does not; an association within one stop, not a change's
-  result (S1, *The ECU's own command, off the bus*); load helps 3 (a fifth of a stroke short at
+  recent mean, **4.6 when high** (×4.0), 2's ×2.6, 1 and 4 none; on nine
+  long stops on the factory's fuel only ×1.7 on 3 and ×1.5 on 1 and 4;
+  **against `79`** (the same 138, A007.1) 3's low band rose 6.1 → 18.3
+  and its high band stayed (4.3, 4.6), with the spark, the meter's
+  state and the air all changed between them; an association within
+  one stop, not a change's result (S1, *The ECU's own command, off the bus*); load helps 3 (a fifth of a stroke short at
   idle, 1–3 % at full load); 8ah's unplugged meter made 3 misfire
   first (H23).
 - **3's floor answers fuel, and nothing else done to the mixture or
@@ -672,7 +673,10 @@ switching controller, a jump and a ramp from two small maps, a wait
 from a bias map the rear loop also moves; **a recipe for a smaller
 swing waits for one VCDS window of 006 with 003 at a warm idle**
 (the maps' load axis is not what 014 shows; `plan.md` *`loop1`*,
-no date, the owner 16/12), then goes alone on the image that stays; a
+**logged today, 16/12**, through the whole warm stop, A007.2; no
+recipe on a failed inversion, A007.3), then goes alone on the image
+that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
++12 declined, `plan.md` *`fuel134-adv8`*); a
 richer mean and a three-level fuel factor behind it (Part 2, *The
 lambda loop in the code*) — **measured before** (S1, *The
 swing measured*): a period of 1.2–1.5 s, about ±1.5 %; on the
@@ -1022,13 +1026,27 @@ unless marked; `weakcontext.py`'s `offsets`, `detrended` and
   (18.3 / 7.0 / 4.6 a thousand, ×4.0)**, 2 18/26/7 (×2.6), 1 ×1.0, 4
   ×0.3; in every third of the stop and at both loads. `79` 3 ×1.4 (not
   shown, the minute bootstrap 0.6–2.2), 2 ×2.3; `80` 3 ×3.0, 2 ×2.2.
-  **Ten long stops on the factory's fuel** (`58`–`75`, `cylscan.py`'s
-  names) pooled: **3 22.2 / 18.0 / 13.3 (×1.7), 1 and 4 5.3 / 4.6 /
-  3.5 (×1.5)** — mild and on all four. On `81` the association is
-  sharp and on the middle pair alone, **made sharp by the high band**
-  (3 at 4.6 against 13.3), its low band about as before (18.3 against
-  22.2): *reasoned*, with 138 on 3 the loop's upper half carries it
-  clear and its lower half does not. **Not a prediction**: the low
+  **Nine long stops on the factory's fuel** (every named run of at
+  least 1,500 s on `58`, `60`, `63`, `65`, `69`, `72`–`75`, `cylscan.py`'s
+  names; `70`, whose longest run is 523 s, is not among them;
+  `swingscan.py command --min-seconds 1500` prints the runs and their
+  pool, A007.4) pooled: **3 581/26,139, 867/48,179, 332/25,065 —
+  22.2 / 18.0 / 13.3 (×1.7), 1 and 4 5.3 / 4.6 / 3.5 (×1.5)** — mild
+  and on all four. **Two references, two answers** (A007.1): against
+  the factory's fuel `81`'s high band is what differs (3 at 4.6 against
+  13.3; its low band 18.3 against 22.2); **against `79`, the same 138
+  and the same mask, the low band is** — 3 18/2,927 low, 25/5,270
+  middle, 13/3,018 high (6.1 / 4.7 / 4.3) against `81`'s 18.3 / 7.0 /
+  4.6, the low band ×3.0 (the auditor's first 1,500 s ×2.7, ×2.6
+  weighted by minute and load), its deep weak strokes (≥ 15 rpm) 9
+  against 21; 2's low band fell (27/2,947 against 18/2,784, deep 4
+  against 6). *Reasoned*: 138 brought all three of 3's bands down on
+  `79`, and between `79` and `81` — the spark 8 steps earlier, the air
+  mass meter's high state against its low, about 10 % less air — 3's
+  low band went back to about the factory's; one stop each cannot say
+  which of those did it. The low/high ratio within `81` (×4.0) and the
+  ratio between drives (×3.0 in the low band) are different questions.
+  **Not a prediction**: the low
   band at the middle's rate would leave 63 of `81`'s 95 on 3 and 49 of
   2's 51 — an association within one stop, which a change of the loop
   may not reproduce (A006.1); the counter is the mean of every

@@ -23,6 +23,11 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A006.1 | accepted | 16/12/2026 | `open.md` *Where it stands*, S1 *The swing measured*; `plan.md` *Meanwhile*; `tools/swingscan.py command`, `tools/test_swingscan.py` |
 | A006.2 | accepted, with four additions | 16/12/2026 | `ecu/README.md` *The lambda controller*; `ecu/m96dis.py`, `ecu/test_m96dis.py`; `vcds.md` (033, the load field); `lambda-adaptation.md` *Where it stands*; `plan.md` *Meanwhile* |
 | A006.3 | accepted; the order and any change the owner's | 16/12/2026 | `plan.md` *Meanwhile* and Part 2 *The lambda loop in the code*; `open.md` *Where it stands*, *Next* |
+| A007.1 | accepted | 16/12/2026 | `open.md` *Where it stands*, S1 *The ECU's own command, off the bus*; `plan.md` Part 2 *What a smaller swing is for* |
+| A007.2 | accepted | 16/12/2026 | `plan.md` Part 1 *`loop1`*, Part 2 *Why the operating point first* |
+| A007.3 | accepted | 16/12/2026 | `plan.md` Part 2 *Why the operating point first*, *The three* |
+| A007.4 | accepted | 16/12/2026 | `open.md` S1; `tools/swingscan.py command --min-seconds`, `pool_cells()`, `tools/test_swingscan.py`; the A006.1 response marked |
+| A007.5 | accepted | 16/12/2026 | `ecu/README.md` *The lambda controller*; `plan.md` Part 2 *The gain's other input* |
 
 ---
 
@@ -422,6 +427,8 @@ in `test_swingscan.py`). `79` and `80` as published (3 ×1.43 and
 
 **Beyond the review — the whole corpus**: the counter needs no VCDS
 log, so every long stop could be read. **On ten long stops on the
+(*corrected by A007.4*: nine — the runs of at least 1,500 s; `70`
+was not among them)
 factory's fuel factor** (`58`, `60`, `63`, `65`, `69`, `70`, `72`–`75`,
 on `cylscan.py`'s names), pooled: **3 22.2 / 18.0 / 13.3 per 1000
 (×1.68), 1 and 4 5.3 / 4.6 / 3.5 (×1.52)** — the association is
@@ -548,4 +555,118 @@ the controller's addresses done, the 006 window as what a recipe waits
 for, the three in that order as a proposal for the owner; Part 2 gains
 *The lambda loop in the code* with the reasons; `open.md` *Where it
 stands* and *Next* point there. No recipe is written yet.
+
+## A007 — Reply to Claude on A006 (review of 16/12/2026 at `22c8cb2`)
+
+Read at `main` `74cf7b5` (the review's commit; `22c8cb2` and `main`
+differ in nothing the findings touch). `A007.py` run read-only from
+the root (`python3 -I`, output to the scratchpad): every figure of
+A007.1 and A007.2 reproduced to the stroke. Each was then re-derived
+without it: A007.1 and A007.4 with `swingscan.py command` (given deep
+counts and `--min-seconds` for this), A007.5 in `m96dis.py`'s listing
+of the original image (SHA-256 checked against the private artifact,
+deleted after). The opening (close A006, keep `81` as the reference,
+`loop1` undated) needed nothing; `loop1` has since been dated by the
+owner (16/12, *Now*), the spark kept at +8.
+
+### A007.1 — Name the reference when explaining cylinder 3: **accepted**
+
+**Checked**, the whole pre-mask runs (`swingscan.py command 79 81`;
+the review's first 1,500 s give the same picture): 3 on `79` 18/2,927
+low, 25/5,270 middle, 13/3,018 high (6.1 / 4.7 / 4.3 a thousand; deep,
+≥ 15 rpm, 9 / 7 / 5), on `81` 51/2,782, 31/4,455, 13/2,809 (18.3 /
+7.0 / 4.6; deep 21 / 12 / 2) — the low band ×3.0 between the drives,
+the high band unmoved; 2 on `79` 27/2,947 low (deep 4), on `81`
+18/2,784 (deep 6). The review's first 1,500 s: 3 low 18/2,572 against
+51/2,659 (×2.74), ×2.65 by Mantel–Haenszel — reproduced. **So my
+response's "made sharp by the high band" holds against the factory's
+fuel and not against `79`**: 138 brought all three of 3's bands down,
+and between `79` and `81` the low band went back to about the
+factory's. Between those two the spark moved 8 steps, the air mass
+meter's state changed and the air fell about 10 %; one stop each does
+not separate them, and nothing here says the spark did it.
+
+**Applied**: `open.md` S1, *The ECU's own command, off the bus*, and
+*Where it stands* carry both references, the numerators and
+denominators, the deep counts and 2 apart; the within-`81` ratio
+(×4.0, low against high) and the between-drives ratio (×3.0, the low
+band) are named as different questions; `plan.md` Part 2, *What a
+smaller swing is for*, adds the same-factor line and that a recipe is
+read against `81`. The seat's verdict on `81` stays where it was,
+apart from the figures.
+
+### A007.2 — Check whether the first five minutes cover the operating range: **accepted**
+
+**Checked**: the table reproduced (offset +144.55 s, r 0.744; 15, 103,
+145, 2 and 238 of about 334 samples above 26 % by five minutes). It
+fits what `81` already showed: the advance fell to 7.3–8.4° in the
+last eight minutes as the regulator opened the throttle, so the late
+stop runs at more air and a higher displayed load; on `79` (no spark
+change) 014.2 sat above 26 % in most samples of every window. Five
+minutes would read the early state only.
+
+**Applied**: `plan.md` Part 1, *`loop1`*, now a stop of about 25
+minutes with 006 + 003 logged through it, or the first five and
+minutes 20–25 in two logs; Part 2 says `A6` is reported by window,
+with the rejected samples and the coverage, and a claim limited to the
+windows read.
+
+### A007.3 — Reconsider the whole-row fallback: **accepted**
+
+**Checked**: the first rows are 800 / 1,400 rpm (`0xA57F`) and
+840 / 1,400 (`0xA5D3`), so at 1,100 rpm a first-row edit acts at about
+half its size — the closed-throttle creep and the queues, where the
+owner feels the idle most. The review's instance (`79`, VCDS 1,284.2 s:
+1,200 rpm, 46.8 %, 8 km/h on the bus) reproduced. A failed inversion
+says nothing about the cells a whole row would add; the fallback
+widened the change exactly where the evidence was missing.
+
+**Applied**: `plan.md` Part 2, *Why the operating point first*: no
+recipe on a failed inversion, `81` stays the reference and the mismatch
+is investigated; a whole-row edit only as a proposal of its own, its
+off-idle reach assessed, on the owner's word; *The three* says two
+cells, no longer "or one row".
+
+### A007.4 — Make the historical pool reproducible: **accepted**
+
+**Checked**: the published pool is **nine runs, not ten** — every
+named run of at least 1,500 s, which is also the longest run of each
+capture but `70` (523 s): `58` 1,304.4–3,600.2, `60` 1,864.1–3,421.5,
+`63` 2,842.8–4,367.1, `65` 1,810.2–3,529.6, `69` 2,115.9–3,774.3,
+`72` 1,785.0–3,314.9, `73` 1,226.7–2,885.9, `74` 1,770.2–3,485.4,
+`75` 4,647.3–6,518.7 s. Pooled, 3 581/26,139, 867/48,179, 332/25,065
+(22.23 / 18.00 / 13.25, ×1.68); 1 and 4 279/52,348, 442/96,140,
+176/50,317 (5.33 / 4.60 / 3.50, ×1.52) — the review's nine-run line to
+the stroke, and the published figures. A split stop enters as its
+runs, each on its own if it is long enough; none of the nine stops
+was split at that length. My response listed `70` among them; it was
+not.
+
+**Applied**: `swingscan.py command --min-seconds S` reads only runs that
+long and prints their pool (numerators and denominators summed,
+`pool_cells()`, tested), so `command --min-seconds 1500 58 60 63 65 69
+70 72 73 74 75` reproduces the pool and lists its boundaries; deep
+weak strokes (≥ 15 rpm, `CMD_DEEP_RPM`) are counted in every cell;
+`open.md` S1 names the rule and the nine; the A006 response above is
+marked where it said ten.
+
+### A007.5 — Correct the diagnostic table address and distinguish the gain input: **accepted**
+
+**Checked** in `m96dis.py` on the original: `0x2CDD6` is `ADD
+F4,#087E`, then `LD F4,[F4]` and `BR [F4]`; selector `0x16` reads
+`0xD901` at `0x08A8` (the bank's `0x2D901`), while `0x208A8` holds
+`0xEEA0` — the README's base was wrong, the handlers it named right.
+`CF70`: written at `0x0DA06` and `0x28F42`, read at `0x13C7E` (the
+gains), `0x29631` (the output) and three others; its high byte `CF71`
+has a measuring-block handler, `0x2D924` (selector `0x19`), but **no
+group 001–255 selects it**. So no VCDS reading shows `CF70`, and the
+warm gain of 64 on `0xA82F` is an assumption.
+
+**Applied**: `ecu/README.md`, *The lambda controller*: the base
+corrected with the instruction that sets it and the old figure named;
+the gains say `0xA82F` reads 64 only if `CF70` stays at 0.90 or above,
+assumed, not read, and why VCDS cannot read it; `plan.md` Part 2, *The
+gain's other input*, the same with what it costs (both gains up to
+83/64 larger below 0.90). The commit summary of `52989cb` is clarified
+here: 032.2 is `C825`; the gain's input is `CF70`.
 

@@ -9,6 +9,8 @@ the audit's A003.1 and A004.1).
                                                  state and load, counts and denominators
     python tools/swingscan.py command NN...      weak strokes by the ECU's own fuel
                                                  command off 0x480 (A006.1)
+    python tools/swingscan.py command --min-seconds 1500 NN...   only runs that
+                                                 long, and their pool (A007.4)
 
 ``shape`` reads one VCDS log at a time (001 or 033, the controller field;
 engine speed from any group of the same log, 700-900 rpm within 1.5 s):
@@ -105,6 +107,9 @@ CMD_BASE_EVENTS = 60
 CMD_MAX_PCT = 5.0
 CMD_BAND_PCT = 1.0
 CMD_BANDS = ("low", "middle", "high")
+#: A weak stroke at least this far under its block median is also
+#: counted as deep (the audit's A007.1: depth kept apart from the rate).
+CMD_DEEP_RPM = 15
 
 
 # --- pure ------------------------------------------------------------------------
@@ -392,7 +397,30 @@ def cmd_phase(nns):
         print(f"   2's ratio against 3's: z {ratio_z(obs['2'], obs['3']):+.2f}")
 
 
-def cmd_command(nns):
+def pool_cells(total, cells):
+    """Add one run's `all` cells into `total`, in place: per group three
+    bands of [weak, eligible, deep]. The pooled rate is the sum of the
+    numerators over the sum of the denominators (A007.4), never a mean
+    of the runs' rates."""
+    for (key, g), x in cells.items():
+        if key != "all":
+            continue
+        t = total.setdefault(g, [[0, 0, 0], [0, 0, 0], [0, 0, 0]])
+        for band in range(3):
+            for i in range(3):
+                t[band][i] += x[band][i]
+    return total
+
+
+def _command_row(x):
+    row = "  ".join(f"{b} {w}/{n} ({d} deep)" for b, (w, n, d) in zip(CMD_BANDS, x))
+    (wl, nl, _), _, (wh, nh, _) = x
+    r = f"{(wl / nl) / (wh / nh):.2f}" if wh and nl and nh else "-"
+    return row, r
+
+
+def cmd_command(nns, min_seconds=0.0):
+    pooled, kept = {}, []
     for nn in nns:
         got = capture_series(nn)
         if not got:
@@ -401,6 +429,8 @@ def cmd_command(nns):
         for run in runs:
             stop = run.T[run.cut.index(True)] if getattr(run, "by_cut", False) \
                 and True in run.cut else run.T[-1]
+            if stop - run.T[0] < min_seconds:
+                continue
             strokes = bisect.bisect_left(run.T, stop) - 1
             ups = [(t, q) for t, q in zip(cap.fuel.t, cap.fuel.v)
                    if run.T[0] <= t < stop]
@@ -432,25 +462,34 @@ def cmd_command(nns):
                         else f"b7>{LOAD_SPLIT_B7}")
                 for key in keys:
                     for g in (str(c), "1+4" if c in (1, 4) else "2+3"):
-                        cell = cells.setdefault((key, g), [[0, 0], [0, 0], [0, 0]])
+                        cell = cells.setdefault((key, g), [[0, 0, 0], [0, 0, 0], [0, 0, 0]])
                         cell[command_band(v)][0] += e <= -cylscan.WEAK_RPM
                         cell[command_band(v)][1] += 1
+                        cell[command_band(v)][2] += e <= -CMD_DEEP_RPM
             for key in ("all", "min 0-10", "min 10-20", "min 20-",
                         f"b7<={LOAD_SPLIT_B7}", f"b7>{LOAD_SPLIT_B7}"):
                 for g in ("1", "2", "3", "4", "1+4", "2+3"):
                     if (key, g) not in cells:
                         continue
                     x = cells[(key, g)]
-                    row = "  ".join(f"{b} {w}/{n}" for b, (w, n) in zip(CMD_BANDS, x))
-                    (wl, nl), _, (wh, nh) = x
-                    r = f"{(wl / nl) / (wh / nh):.2f}" if wh and nl and nh else "-"
+                    row, r = _command_row(x)
                     extra = ""
-                    if key == "all" and g in ("2", "3") and x[1][1] and sum(w for w, _ in x):
-                        tot, share, rem = scenario([w for w, _ in x], [n for _, n in x],
+                    if key == "all" and g in ("2", "3") and x[1][1] and sum(w for w, *_ in x):
+                        tot, share, rem = scenario([w for w, *_ in x], [n for _, n, _ in x],
                                                    lean=(0,), middle=1)
                         extra = (f"; the low band at the middle's rate: "
                                  f"{tot} -> {tot * (1 - rem):.0f}")
                     print(f"   {key:9} {g:3}  {row}  low/high {r}{extra}")
+            pool_cells(pooled, cells)
+            kept.append(f"{nn} {run.T[0]:.1f}-{stop:.1f}")
+    if len(kept) > 1:
+        print(f"== pooled, {len(kept)} runs"
+              + (f" of at least {min_seconds:.0f} s" if min_seconds else "")
+              + ": " + ", ".join(kept))
+        for g in ("1", "2", "3", "4", "1+4", "2+3"):
+            if g in pooled:
+                row, r = _command_row(pooled[g])
+                print(f"   all       {g:3}  {row}  low/high {r}")
 
 
 def main(argv=None):
@@ -466,13 +505,16 @@ def main(argv=None):
     s.add_argument("captures", nargs="+")
     s = sub.add_parser("command")
     s.add_argument("captures", nargs="+")
+    s.add_argument("--min-seconds", type=float, default=0.0,
+                   help="read only runs at least this long (to the cut "
+                        "mask); more than one run read adds a pooled line")
     a = ap.parse_args(argv)
     if a.cmd == "shape":
         cmd_shape(a.logs)
     elif a.cmd == "dose":
         cmd_dose(a.captures, a.pairs)
     elif a.cmd == "command":
-        cmd_command(a.captures)
+        cmd_command(a.captures, a.min_seconds)
     else:
         cmd_phase(a.captures)
     return 0
