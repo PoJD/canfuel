@@ -117,7 +117,14 @@ l/h against 3.16 and 1.07), which leaves the mixture where it was, so
 the cell's move is not the spark's arithmetic; a reset's first drive
 reads −0.8 to −7 on this series, and the part-load cell's +3.9 (+7.0
 on `79` and `80`) came on a drive in the meter's low state. One
-drive; the ranking is unchanged.
+drive; the ranking is unchanged. **16/12, `loop1`** (the same image,
+after the owner's clear of 15/12 night): **−8.6 / +7.0** at the end of
+a morning's drives with about 49 minutes of idle, the last 27 a hot
+warm stop — the most negative reading on the fuel images, about −3.6
+without the image's extra 5 % (*reasoned*, as for `79`). One reading,
+a reset's first day; whether it is the hot idle's (M1's form) or the
+day's is what the record of drives (*Next*, T2) reads, not one figure.
+The ranking is unchanged.
 
 **16/12, the lambda loop in the ECU's code** (the audit's A006.2, read
 again in `ecu/m96dis.py`; `ecu/README.md`, *The lambda controller*):
@@ -345,6 +352,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 15/12 midday | reset (`fuel134`'s write) **→ −7.0 / +7.0** (12:32:45, the engine idling after the cut of 4, 770–790 rpm) | **`fuel134`, `fuel134.bin`** (`79`): the factor on 1, 3 and 4 at 138, **the sum 542 — about 5 % more fuel at idle** than the original's 516; a cold start (oil 30 °C), a 4½-minute cold idle, much queue, few pulls, **a 29-minute warm stop**, then injector 4 cut for about 40 s; the meter high; 033 −0.35 %, the front probe's mean 0.467 V (the highest of 14). 055 0.03–0.06 / −1.17 g/s |
 | 15/12 evening | reset (`fuel134b`'s write) **→ −4.7 / +7.0** (18:18:23, the engine idling after the cut of 4, 780–790 rpm) | **`fuel134b`, `fuel134b.bin`** (`80`): the factor on 1, 3 and 4 at 134, **the sum 530 — about 2.7 % more fuel at idle** than the original's; a part-warm start (42 °C), an hour of queue with a restart, six pulls, **a 26-minute warm stop**, then injector 4 cut for about 54 s; the meter high; 033 −0.44 %, its swing 2.02 % sd (the fourth highest of 37), the front probe's mean 0.441 V. 055 0.00 / −1.04 g/s |
 | 15/12 night | reset (`fuel134-adv8`'s write) **→ −4.7 / +3.9** (23:42:04, the engine idling after the cut of 4) | **`fuel134-adv8`, `fuel134-adv8.bin`** (`81`): `fuel134`'s factor (1, 3 and 4 at 138, the sum 542) with the idle's spark 8 steps earlier; a cold start (coolant 37 °C), sixteen pulls by the bus' count, **the meter low** (b7 160), **a 26-minute warm stop**, then injector 4 cut for about 47 s; 033 −0.10 %, its plain sd 2.22 % (detrended 1.16), the front probe's mean 0.406 V. 055 −0.70 / −0.56 g/s |
+| 16/12 | reset (the owner's clear of the fault memory after `81`, 15/12 night) **→ −8.6 / +7.0** (about 10:57:40, the engine idling after `loop1`'s stop) | **`fuel134-adv8.bin`, nothing changed**: the morning's drives from cold with queues, **about 49 minutes of idle in the drive** (DrvIdleMin 48.6), the last 27 a warm stop with VCDS 006 003, oil 100–103 °C; refuelled (*owner*). 055 −0.10 / −1.51 g/s learnt |
 
 ## What the data say
 

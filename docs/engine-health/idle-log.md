@@ -3724,3 +3724,42 @@ Read in `open.md` S1, *`fuel134b` read*, S3, and `plan.md` Part 2,
 
 Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2,
 *`fuel134-adv8`*, *Read*.
+
+## 16 December 2026 — `loop1`, VCDS 006 with 003 through a 25-minute warm stop
+
+- **Repairs:** the fault memory **cleared by the owner** at home after
+  `81` (P1240, P0300, P0304 from the cut of 4), so 032 relearnt from
+  zero on this morning's drives. Nothing else changed: `fuel134-adv8.bin`
+  stays.
+- **Tests:** **`loop1`**, VCDS alone, the MFD in, no capture (laptop
+  clock): the fault memory 10:28:50; **006 with 003 from 10:29:03**,
+  one part, the whole log a standing warm idle in the everyday state
+  (the owner already standing warm), 25 minutes on his stopwatch at
+  10:55:48, "konec" 10:56:17; the fault memory 10:56:29; 032 055 from
+  about 10:57:40, the engine idling. The display photographed at the
+  stop's start, during it and at its end (`display.csv`).
+- **Changes after:**
+  - *measured:* **the gain maps' load `A6` at 27–33 through the whole
+    stop** (`tools/loadaxis.py`: 28.7 mean over minutes 0–5, 29.1 over
+    20–25; 2,723 of 2,728 samples kept), **006.4 at −35.2 %
+    throughout** (`C00D` 83), the intake air 24 → 58 °C; the displayed
+    load 28.9 → 30.6 % from the air's warming, not the load; the
+    advance 9.5° → 6.4° by five-minute means with the throttle
+    1.74° → 2.42° and the air 2.72 → 2.78 g/s (`81`'s stop 10.2° →
+    8.0°). Both stops in the gain maps' first column, 10 / 34
+    effective. **The fault memory before and after: P0300 and P0302**
+    (35-00), **the first cylinder-2 misfire code on record**, stored
+    on the morning's drives with no lamp (*owner*). 032 **−8.6 /
+    +7.0** (`81` −4.7 / +3.9), 055 −0.10 / −1.51 g/s. The display at
+    the end: DrvHealth 48, DrvMisf 9.1, DrvWeak −8.0 (3), DrvIdleMin
+    48.6; the cylinders' page 8.5 / −7.0 / −6.5 / 5.0 at the end, 2
+    and 3 both under the mean on six of the seven photographs of the
+    stop (2 at 0.0 once, 10:29:07), 1 and 4 over it.
+  - *felt* (*owner*): nothing on the drive; IdleHealth higher than on
+    15/12 (30–40 then), about 60 in the queues, mostly 40–50 at the
+    stop.
+  - *not known:* whether the fault clear reset `C00D` (about 98 on
+    `81`'s stop, *reasoned*); which drive stored P0302.
+
+Read in `plan.md` Part 2, *Where the idle sits on the gain maps*,
+`open.md` S1 and S3, and `lambda-adaptation.md`.

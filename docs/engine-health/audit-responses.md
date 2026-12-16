@@ -611,6 +611,20 @@ minutes 20–25 in two logs; Part 2 says `A6` is reported by window,
 with the rejected samples and the coverage, and a claim limited to the
 windows read.
 
+**Read on `loop1`** (16/12, `tools/loadaxis.py` on
+`test/fixtures/vcds/vcds-loop1-006-003.csv`; `plan.md` Part 2, *Where
+the idle sits on the gain maps*): one log through a 25-minute warm
+stop, 2,728 samples, 5 rejected. `A6` by five minutes: 28.7, 28.4,
+28.7, 28.8, **29.1** (minutes 20–25), 29.3; 27–33 in all. The late
+stop's higher displayed load is here **D falling with the intake air**
+(24 → 58 °C at the sensor, D 99 → 95), not `A6`: 006.2 rose 28.9 →
+30.6 % while `A6` moved 0.6. The finding's point stands for the
+displayed field; for the maps' axis the windows differ by less than
+one count. A caution to the review's D of 139–155: **006.4 read
+−35.2 % (`C00D` 83)**, so D was about 99, not 155, and `81`'s stop,
+read through 003's air a revolution, sat at `A6` 29–32 with D about
+115–120 (*reasoned*), not 35–39.
+
 ### A007.3 — Reconsider the whole-row fallback: **accepted**
 
 **Checked**: the first rows are 800 / 1,400 rpm (`0xA57F`) and
@@ -626,6 +640,12 @@ recipe on a failed inversion, `81` stays the reference and the mismatch
 is investigated; a whole-row edit only as a proposal of its own, its
 off-idle reach assessed, on the owner's word; *The three* says two
 cells, no longer "or one row".
+
+**Read on `loop1`** (16/12): the inversion agreed (5 of 2,728 samples
+refused; with `C00D` one count off either way over 2,000), so the
+fallback is not reached. The two first-row cells are the edit: `A6`
+27–33 lies between the maps' load points 30 and 35, whose cells are
+equal.
 
 ### A007.4 — Make the historical pool reproducible: **accepted**
 

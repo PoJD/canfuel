@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (A007 answered; `loop1` today, the spark stays at +8)
+## Where it stands — 16 December 2026 (`loop1` read: the gain maps' load at 27–33; P0302 the map's)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -278,7 +278,8 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   `75`** (14/12 evening, the idle at 860 rpm), the first positive
   reading — one drive from a reset, the ranking unchanged; **−7.0 on
   `79`** (`fuel134`, its sum 5 % over the original's: about −2 without
-  the image's extra fuel), **−4.7 on `80` and on `81`**; the
+  the image's extra fuel), **−4.7 on `80` and on `81`**, **−8.6 on `loop1`** (16/12, a reset's first
+  day, about 49 minutes of idle); the
   part-load cell +2 to +9.4 % (**+3.9 on `81`**, the third lowest of
   41 last readings).
 - **The drive**: **S30** a jerk at a crawl and on moving off, the
@@ -670,12 +671,14 @@ at the end of the stop. **Meanwhile**: the lambda loop — **found in
 the ECU's code 16/12** (the audit's A006.2, every address read again
 in our own disassembler; `ecu/README.md`, *The lambda controller*): a
 switching controller, a jump and a ramp from two small maps, a wait
-from a bias map the rear loop also moves; **a recipe for a smaller
-swing waits for one VCDS window of 006 with 003 at a warm idle**
-(the maps' load axis is not what 014 shows; `plan.md` *`loop1`*,
-**logged today, 16/12**, through the whole warm stop, A007.2; no
-recipe on a failed inversion, A007.3), then goes alone on the image
-that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
+from a bias map the rear loop also moves; **`loop1` read 16/12** (VCDS 006 with 003 through a 25-minute warm
+stop; `plan.md` Part 2, *Where the idle sits on the gain maps*): the
+maps' load `A6` at **27–33** through the whole stop, D rebuilt from
+006.4's altitude factor (−35.2 %, `C00D` 83) and the intake air, 5 of
+2,728 samples refused — so the idle runs on the maps' first two cells,
+10 / 34 effective, and **a recipe for a smaller swing is those cells
+of each map, 11 → 8 and 35 → 28**, waiting for its `--expect` and **the
+owner's word on its place**; it goes alone on the image that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
 +12 declined, `plan.md` *`fuel134-adv8`*); a
 richer mean and a three-level fuel factor behind it (Part 2, *The
 lambda loop in the code*) — **measured before** (S1, *The
@@ -1484,6 +1487,20 @@ stroke's work against the four's mean, warm:
   fell by a quarter while the weak strokes rose by a fifth — the
   small steps of all four, which the grade and the seat both follow,
   calmed more than the weak strokes grew.
+- **`loop1` on the same image** (16/12; VCDS 006 003 and the display, no
+  capture, so no cylinder named by the bus): **P0302 stored for the
+  first time**, with P0300, on the morning's drives (the lamp not lit;
+  S3) — **the map's, not a new symptom** (*the owner's decision*, 16/12:
+  138 on 1, 3 and 4 with 2 left at 128, the loop taking fuel from all
+  four, leaves 2 the leanest — as 2 ran weak on `79`, `80` and from
+  minute 12 of `81`). The display's cylinders' page at the 27-minute
+  warm stop: **2 and 3 under the mean on six of seven photographs**
+  (at the end 8.5 / −7.0 / −6.5 / 5.0), 1 and 4 over it, CylNamed 0
+  but once — the display's own names, not checked by a cut; IdleHealth
+  34–50 at the stop, the drive's DrvHealth 48 (*owner*: higher than
+  15/12's 30–40, about 60 in the queues). The gain maps' load `A6` at
+  27–33 through it (`plan.md` Part 2, *Where the idle sits on the gain
+  maps*).
 
 **The idle speed target** is fixed warm at 780 rpm; the engine sits
 15–18 above it; the actual speed does not tell a calm idle from a rough
@@ -2443,7 +2460,17 @@ revolutions, `vcds.md`); **P0300 with P0303 was stored twice with no
 cut** (12/11 night and 16/11, the lamp not lit; when in the drive not
 known), and P0304 with P0172 in an old scan of 5/2019
 (`vehicle-history.md`). On this car the lamp has come on the drive after
-a static code and not for a sporadic one (*owner*, 22/11).
+a static code and not for a sporadic one (*owner*, 22/11). **P0300 with
+P0302 stored on 16/12** (`loop1`'s fault memory, before and after, both
+35-00; on the morning's drives on `fuel134-adv8`, the lamp not lit, the
+memory cleared by the owner the night before): **the first cylinder-2
+code on record — the map's, not a new symptom** (*the owner's
+decision*: 2 the one cylinder left at 128, S1, *`loop1` on the same
+image*). *Not known*: whether 014's recognition gate reads `A6` or the
+displayed load 256 × `A6` / D; if the latter, the altitude factor
+`C00D`, which moved D from about 117 on `81` to 95–99 on `loop1`
+(`plan.md` Part 2, *Where the idle sits on the gain maps*), moves the
+recognition's coverage between days (A005.1's 43 % on `81`).
 
 **When S3 closes** (*the owner's decision*, 12/11; **S1 closes with it**
 since 26/11 night): **014 at 0 at a warm idle in the everyday state, on

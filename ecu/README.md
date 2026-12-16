@@ -381,9 +381,36 @@ routine below resolves consistently under it.
   `0x048A`+i) is the review's static trace, not read again here.
 - **The 2018 remap** changes none of `0xA57F`–`0xA83C`.
 
+### The load field — D rebuilt, read 16/12/2026
+
+The load field's D, read in `m96dis.py`'s listing of `fuel134-adv8.bin`
+(its maps here are the original's; the image differs from the original
+at `0x092DE` on, not in what follows). `CA92` at `0x1E3C3`–`0x1E446`:
+the slots `0x0068` and `0x006A` through the table at `0x855A` +
+`C5DD` — **`0x8D26` and `0x8D7A`, byte for byte the same**, so the
+blend by `D367` changes nothing; rows the engine speed (type 164, first
+point 1,040 rpm), columns `B9` (type 185, first point 92; 003.3 shows
+`B9` as 0.434° a count, about 4 at a warm idle); **155 at the corner**,
+156 at the next column. The high byte × 100 (`MULUB F0,F1,#64`), then
+× `C00F` / 128 and × `D0D5` / 128, each floored and saturating, then ×
+the curve of slot `0x0070` (`0x8DEE`, **flat at 128**) unless `D0C5`
+bit 0; stored as `CA92`. **`C00F`** is `C00D` (the high byte of `C00C`,
+stored at `0x1E586`) clamped at `0x1E5B5`–`0x1E5D1`; **`D0D5`** is the
+curve of slot `0x007A` (`0x9298`, on `9A`: 138 / 133 / 128 / 122 / 117
+at 37 / 64 / 94 / 137 / 171) at `0x1E640`. The display: 006.2 the
+handler `0x2D88E` (format 2, scale 195: 0.39 % a count, 255 when `A6`
+≥ D); 006.3 `0x2D851` (format 5, `9A` / 2 + 68); 006.4 `0x2D91D`
+(format 20, scale 100: 100 × (`C00D` − 128) / 128 %). **`C5DD` is
+taken as 0** — *a decision*: no write to it was found, and offset
+`0x12` would point the blend at `0x9298`, a curve. **What `loop1`
+confirmed** (`tools/loadaxis.py`, its docstring): the interpolation
+floors, and with `C00D` as 006.4 shows it the log is read with 5 of
+2,728 samples refused; nothing else tried reads it.
+
 **No recipe changes any of it yet** (`docs/engine-health/plan.md`,
-*Meanwhile*): the effective gains at the idle depend on where `A6`
-sits between 35 and 46, which needs a VCDS window of 006 with 003.
+*Meanwhile*): at the warm idle `A6` sits at 27–33 (`loop1`), between
+the gain maps' first two load points, whose cells are equal — 10 / 34
+effective.
 
 ## The procedure
 

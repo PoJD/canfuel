@@ -37,33 +37,18 @@ The plan as it stood before that, every item with its full steps:
 **Asked by the owner** (15/12 night). **Done 16/12** (Part 2, *The
 lambda loop in the code*): the disassembler (`ecu/m96dis.py`) and the
 controller's addresses, read off the original (`ecu/README.md`, *The
-lambda controller*; the audit's A006.2). No recipe is written yet.
-1. **One VCDS window at a warm idle: 006 with 003** — `loop1`, below,
-   **today, 16/12** (*the owner*).
-2. From it, the gain maps' load at the idle (Part 2); then **a recipe
-   for a smaller swing** — the ramp and jump maps' cells the idle uses,
-   about a fifth lower — with its `--expect` in Part 2 before it is
-   built, and its place in this list agreed with the owner.
-3. That recipe goes to the car **alone**, against `fuel134-adv8.bin`,
+lambda controller*; the audit's A006.2); **`loop1`, VCDS 006 with 003
+through a 25-minute warm stop, read 16/12**: the gain maps' load `A6`
+at 27–33, the corner cells (Part 2, *Where the idle sits on the gain
+maps*). No recipe is written yet.
+1. **A recipe for a smaller swing** — the ramp map's and the jump
+   map's first two cells of their first rows, about a fifth lower
+   (Part 2) — with its `--expect` in Part 2 before it is built, and
+   **its place in this list agreed with the owner**.
+2. That recipe goes to the car **alone**, against `fuel134-adv8.bin`,
    by the protocol, never together with any other change. A richer
    mean and a three-level fuel factor stay behind it (Part 2, *The
    lambda loop in the code*, *The three, and their order*).
-
-## Now — `loop1`: VCDS 006 with 003 at a warm idle
-
-**Today, 16/12** (*the owner*: on the way, VCDS at the stop; the
-spark stays at +8, *`fuel134-adv8`*). Read-only, VCDS alone; the MFD
-stays in, no capture.
-1. 032 055 for 20 s before the start — **missed today** (the drive
-   had begun); the fault memory before the log stands in for it.
-2. A drive until the oil reaches 85 °C.
-3. **A warm stop of about 25 minutes** in the everyday state, no
-   A/C; **VCDS 006 with 003** logged through all of it
-   (`vcds_log.py --groups 006 003`), saved as
-   `test/fixtures/vcds/vcds-loop1-006-003.csv`. If 25 minutes cannot
-   be had: the first five and minutes 20–25, in two logs (A007.2:
-   the first five minutes do not reach the later, higher load).
-4. 032 055 for 20 s at the end, and the fault memory.
 
 ## Later, no date — `first3`
 
@@ -359,33 +344,56 @@ front probe at a fixed threshold (raw 125), a **jump** of 16 × the map
 2 × floor(raw / 2) — with a **wait** on one side set by the bias map
 `0xA627` (123 at the idle's corner, plus a `C539` of 0–16 whose source
 is *not known*) and by the rear loop's term `C874`. At the warm idle
-the corner cells are I 11 / P 35 → **10 / 34** effective, if the load
-`A6` sits at 35; at `A6` 39 interpolation gives 12 / 40.
+the corner cells are I 11 / P 35 → **10 / 34** effective: **`A6` sits
+at 27–33** (`loop1`, below), under the maps' second load point.
 
 **Why the operating point first**: the gain maps' load axis is `A6`,
 and VCDS never shows it — 014.2 and 006.2 show 256 × `A6` / D, with D
-moving with the altitude factor `C00F` and `D0D5` (on the intake
-air by the review's trace, not read again here). On `81` the
-common 25.0 % fits `A6` 35 if D is 139 and 39 if D is 155. The same
-edit of the first two cells (11 → 8, 35 → 28) then gives 8 / 28 at 35,
-10 / 36 at 39, and nothing from 45 up. **006 alone carries `C00D`
-(006.4), `9A` (006.3) and the load field together**, so one warm-idle
-window with 003 (the throttle) lets D be reconstructed and `A6`
+moving with the altitude factor `C00F` and `D0D5` (the intake air).
+**006 alone carries `C00D` (006.4), `9A` (006.3) and the load field
+together**, so one warm-idle window with 003 lets D be rebuilt and `A6`
 inverted — the audit's method, kept with its own rejections (an
-inconsistent reconstruction is not used). **The window covers the
-whole warm stop** (A007.2): on `81` the first five minutes had 15 of
-334 samples of 014.2 above 26 %, minutes 20–25 238 — the later stop
-runs at a higher displayed load (the advance falling, the throttle
-opening), so five minutes would not reach it; `A6` is reported by
-window, with the samples rejected and the coverage, and a claim is
-limited to the windows read. **If the inversion cannot be made to
-agree, no recipe is built on a guess** (A007.3, accepted): `81` stays
-the reference and the mismatch is investigated. The whole first row
-(the old fallback) is **not** a way round it — the rows are 800 and
-1,400 rpm for the ramp, 840 and 1,400 for the jump, so interpolation
-carries a first-row edit into the closed-throttle creep and queues at
-1,000–1,300 rpm — and would be a proposal of its own, with its
-off-idle reach assessed and the owner's word.
+inconsistent reconstruction is not used, A007.3), over the whole warm
+stop and reported by window (A007.2).
+
+**Where the idle sits on the gain maps — `loop1` read** (16/12;
+`tools/loadaxis.py`, `ecu/README.md` *The load field*): a 25-minute
+warm stop, 2,728 samples of 006 with 003. **006.4 read −35.2 %
+throughout** — `C00D` 83, inside the clamp, so `C00F` 83, not the 128
+the earlier reading assumed; the intake air at the sensor rose from 24
+to 58 °C over the stop. **D is 99 at the start and 95 at the end, and
+`A6` 27–33**: 28.7 mean over minutes 0–5, 28.4, 28.7, 28.8, **29.1 over
+minutes 20–25**, 29.3 to the end; 2,723 samples kept, **5 rejected**.
+The rebuild has teeth: with `C00D` one count either way over 2,000
+samples admit no `A6`, with the curve rounded rather than floored 539,
+with any constant D from 90 to 160 at least 402 — only the ECU's own
+arithmetic on the values 006 shows reads the log. **The later stop's
+higher displayed load is the intake air, not the load**: 006.2 rose
+28.9 → 30.6 % while `A6` moved 28.7 → 29.3, D falling with `D0D5` as
+the air at the sensor warmed. `A6` follows 003's air a revolution (`A6`
+≈ 8.1 × g/s ÷ rpm × 1000, intercept ≈ 0, r 0.92 over 15-sample means):
+on `81`'s stop that reads **`A6` 29–32 by window, D about 115–120**
+(*reasoned*: the same `A6` from the same air; `C00D` was then about 98,
+006.4 about −23 %, so it moved between the two days — the owner's
+fault clear of 15/12 evening came between, whether it reset `C00D` is
+*not known*). **So the 25 % on `81` was not `A6` 35–39**, as this
+section read it before `loop1`: both stops ran in the first column.
+
+**What it settles for a recipe**: at 720–800 rpm and `A6` 27–33 both
+maps sit on their first row and between their first two load points
+(30, 35), whose cells are equal — **the ramp 11 and 11, the jump 35
+and 35, so 10 / 34 effective over the whole stop**, whatever minute.
+**The edit: those two cells of each map's first row** — `0xA57F` at
+800 rpm, `A6` 30 and 35, 11 → 8; `0xA5D3` at 840 rpm, 30 and 35,
+35 → 28 — 8 / 28 effective at every `A6` the stop reads (a fifth and
+a sixth smaller; 9 and 8 act alike, 2 × floor(raw / 2)). One cell
+alone (30) would act fully only up to `A6` 30 and fade towards 35,
+which half the samples pass. **Its reach off the idle**: the ramp's
+second row is 1,400 rpm (25, 28) and its third column 46 (18), the
+jump's 1,400 rpm (51): interpolation carries part of the edit into the
+creep and queues at 1,000–1,300 rpm and up to `A6` 46, none above —
+the same reach the edit was assessed with (A007.3), now at the load
+it was meant for.
 
 **The gain's other input** (A007.5): the ramp and the jump are also
 scaled by the curve `0xA82F` on `CF70`'s high byte, 64 only from 0.90;
