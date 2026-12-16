@@ -7,6 +7,8 @@ the audit's A003.1 and A004.1).
     python tools/swingscan.py dose NN...         weak strokes by the controller's value
     python tools/swingscan.py phase NN...        lean / middle / rich by cylinder,
                                                  state and load, counts and denominators
+    python tools/swingscan.py command NN...      weak strokes by the ECU's own fuel
+                                                 command off 0x480 (A006.1)
 
 ``shape`` reads one VCDS log at a time (001 or 033, the controller field;
 engine speed from any group of the same log, 700-900 rpm within 1.5 s):
@@ -32,6 +34,27 @@ cylinder's weak strokes and strokes by the stop's state (the lower of 2 and
 stroke, under or over `LOAD_SPLIT_B7`); then lean/rich ratios for 2, 3,
 1 + 4 and all four against `weakcontext.PHASE_NULL_LAGS`, and 2's ratio
 against 3's (`ratio_z`).
+
+``command`` reads the controller off the bus instead (the audit's A006.1):
+0x480's fuel counter (`weakcontext.Capture.fuel`) carries the volume the
+ECU commanded, one or two injections per update at idle. `events()` turns
+each nonzero update q into max(1, round(q / u)) injections, u the run's
+counter total over its strokes (the inferred count is printed beside the
+strokes engine speed counts: they agree to a few in 40,000); then
+`command_change()` is the counter per injection over the `CMD_WINDOW_S`
+ending `CMD_GAP_S` before a stroke against the `CMD_BASE_S` before that,
+in per cent, and `command_band()` puts it low / middle / high at
+±`CMD_BAND_PCT`. **The window holds the stroke's own injection** (about
+two revolutions before it), so this is the fuel the ECU sent that charge
+relative to its own recent mean -- a command, not a delivered mass nor a
+lambda, and the mean of every cylinder's injections in it, not that
+cylinder's. Printed: the counter's correlation with 033.1 (the window
+centred on each sample, where a log aligns), each cylinder's weak
+strokes and strokes by band, the low/high ratio, the thirds of the stop
+and the two loads, and `scenario()` with the low band at the middle's
+rate -- **an association within a stop, not the result of a change**
+(A006.1). On a capture with a cut it reads to the padded cut mask
+(A005.2's scope), on any other every named run whole.
 
 A capture listed in `cylscan.KNOWN_CUTS` is read on the run its cut names
 alone; any other on every named run (`cylscan.py`'s rule, sound only on
@@ -71,6 +94,17 @@ MIDDLE_BIN = 3
 #: is all at b7 21 and under).
 LOAD_SPLIT_B7 = 21
 IDLE_RPM = (700.0, 900.0)
+#: `command` (A006.1): the short window and its gap before the stroke,
+#: the baseline before it, the injections each must hold, the largest
+#: change kept (a larger one is a load step, not the loop) and the band.
+CMD_WINDOW_S = 0.30
+CMD_GAP_S = 0.05
+CMD_BASE_S = 4.0
+CMD_EVENTS = (4, 13)
+CMD_BASE_EVENTS = 60
+CMD_MAX_PCT = 5.0
+CMD_BAND_PCT = 1.0
+CMD_BANDS = ("low", "middle", "high")
 
 
 # --- pure ------------------------------------------------------------------------
@@ -102,6 +136,44 @@ def ratio_z(a, b):
         return math.log((wl / nl) / (wr / nr)), 1 / wl + 1 / wr
     (la, va), (lb, vb) = lr(a), lr(b)
     return (la - lb) / math.sqrt(va + vb)
+
+
+def events(updates, strokes):
+    """(u, [(t, q, injections)]) from [(t, counter increment)] over a run
+    of `strokes` strokes: u the counter per stroke, each nonzero q taken as
+    max(1, round(q / u)) injections."""
+    ups = [(t, q) for t, q in updates if q]
+    u = sum(q for _, q in ups) / strokes
+    return u, [(t, q, max(1, round(q / u))) for t, q in ups]
+
+
+class Command:
+    """The counter per injection around any time, off `events()`."""
+
+    def __init__(self, evs):
+        self.t = [t for t, _, _ in evs]
+        self.q, self.k = [0], [0]
+        for _, q, k in evs:
+            self.q.append(self.q[-1] + q)
+            self.k.append(self.k[-1] + k)
+
+    def change(self, t, width=CMD_WINDOW_S, gap=CMD_GAP_S):
+        """Per cent, the window ending `gap` before t against the
+        `CMD_BASE_S` before that; None outside the limits."""
+        end = t - gap
+        i, j, k = (bisect.bisect_left(self.t, x)
+                   for x in (end - CMD_BASE_S, end - width, end))
+        n, m = self.k[k] - self.k[j], self.k[k] - self.k[i]
+        if not (CMD_EVENTS[0] <= n <= CMD_EVENTS[1]) or m < CMD_BASE_EVENTS:
+            return None
+        v = 100.0 * ((self.q[k] - self.q[j]) * m
+                     / ((self.q[k] - self.q[i]) * n) - 1)
+        return v if abs(v) < CMD_MAX_PCT else None
+
+
+def command_band(v, band=CMD_BAND_PCT):
+    """0 low, 1 middle, 2 high; the edges belong to the outer bands."""
+    return 0 if v <= -band else 2 if v >= band else 1
 
 
 def shape(lam):
@@ -320,6 +392,67 @@ def cmd_phase(nns):
         print(f"   2's ratio against 3's: z {ratio_z(obs['2'], obs['3']):+.2f}")
 
 
+def cmd_command(nns):
+    for nn in nns:
+        got = capture_series(nn)
+        if not got:
+            continue
+        cap, runs, dets = got
+        for run in runs:
+            stop = run.T[run.cut.index(True)] if getattr(run, "by_cut", False) \
+                and True in run.cut else run.T[-1]
+            strokes = bisect.bisect_left(run.T, stop) - 1
+            ups = [(t, q) for t, q in zip(cap.fuel.t, cap.fuel.v)
+                   if run.T[0] <= t < stop]
+            u, evs = events(ups, strokes)
+            cmd = Command(evs)
+            print(f"== {nn}, run {run.T[0]:.0f}-{stop:.0f} s: {strokes} strokes, "
+                  f"{sum(k for *_, k in evs)} injections inferred, "
+                  f"{u:.2f} counts each")
+            for det in dets:
+                xy = [(y, cmd.change(t, gap=-CMD_WINDOW_S / 2)) for t, y in det
+                      if run.T[0] <= t < stop]
+                xy = [(a, b) for a, b in xy if b is not None]
+                if len(xy) > 10:
+                    print(f"   against 033.1, centred: r {statistics.correlation(*zip(*xy)):.3f}"
+                          f" on {len(xy)} samples")
+            cells = {}
+            for t, c, e, rr, _ in cap.moments():
+                if rr is not run or t >= stop:
+                    continue
+                v = cmd.change(t)
+                if v is None:
+                    continue
+                b7 = cap.ch["b7"].at(t)
+                minute = (t - run.T[0]) / 60
+                keys = ("all", "min 0-10" if minute < 10 else
+                        "min 10-20" if minute < 20 else "min 20-",
+                        "-" if b7 is None else
+                        f"b7<={LOAD_SPLIT_B7}" if b7 <= LOAD_SPLIT_B7
+                        else f"b7>{LOAD_SPLIT_B7}")
+                for key in keys:
+                    for g in (str(c), "1+4" if c in (1, 4) else "2+3"):
+                        cell = cells.setdefault((key, g), [[0, 0], [0, 0], [0, 0]])
+                        cell[command_band(v)][0] += e <= -cylscan.WEAK_RPM
+                        cell[command_band(v)][1] += 1
+            for key in ("all", "min 0-10", "min 10-20", "min 20-",
+                        f"b7<={LOAD_SPLIT_B7}", f"b7>{LOAD_SPLIT_B7}"):
+                for g in ("1", "2", "3", "4", "1+4", "2+3"):
+                    if (key, g) not in cells:
+                        continue
+                    x = cells[(key, g)]
+                    row = "  ".join(f"{b} {w}/{n}" for b, (w, n) in zip(CMD_BANDS, x))
+                    (wl, nl), _, (wh, nh) = x
+                    r = f"{(wl / nl) / (wh / nh):.2f}" if wh and nl and nh else "-"
+                    extra = ""
+                    if key == "all" and g in ("2", "3") and x[1][1] and sum(w for w, _ in x):
+                        tot, share, rem = scenario([w for w, _ in x], [n for _, n in x],
+                                                   lean=(0,), middle=1)
+                        extra = (f"; the low band at the middle's rate: "
+                                 f"{tot} -> {tot * (1 - rem):.0f}")
+                    print(f"   {key:9} {g:3}  {row}  low/high {r}{extra}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -331,11 +464,15 @@ def main(argv=None):
                    help="2 and 3 against 1 and 4 (the fuel images)")
     s = sub.add_parser("phase")
     s.add_argument("captures", nargs="+")
+    s = sub.add_parser("command")
+    s.add_argument("captures", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "shape":
         cmd_shape(a.logs)
     elif a.cmd == "dose":
         cmd_dose(a.captures, a.pairs)
+    elif a.cmd == "command":
+        cmd_command(a.captures)
     else:
         cmd_phase(a.captures)
     return 0

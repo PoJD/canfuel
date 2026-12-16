@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (A005 answered)
+## Where it stands — 16 December 2026 (A006 answered: the lambda loop in the code)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -133,7 +133,14 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   3's weak strokes**, while 3 keeps about 10 a thousand at its richest;
   a scenario with those bins at the middle's rate gives about 14 %
   fewer on 3 — an illustration, not a ceiling nor a prediction for 2
-  or the seat (15/12 night, A004.1; S1, *The swing measured*); load helps 3 (a fifth of a stroke short at
+  or the seat (15/12 night, A004.1; S1, *The swing measured*); **the
+  ECU's own fuel command, off 0x480** (16/12, A006.1): on `81` 3's
+  weak strokes 18.3 a thousand when the command ran low against its
+  recent mean, **4.6 when high** (×4.0), 2's ×2.6, 1 and 4 none; on ten
+  long stops on the factory's fuel only ×1.7 on 3 and ×1.5 on 1 and 4 —
+  on `81` the loop's upper half carries the middle pair clear, its
+  lower half does not; an association within one stop, not a change's
+  result (S1, *The ECU's own command, off the bus*); load helps 3 (a fifth of a stroke short at
   idle, 1–3 % at full load); 8ah's unplugged meter made 3 misfire
   first (H23).
 - **3's floor answers fuel, and nothing else done to the mixture or
@@ -658,11 +665,16 @@ and the stop apart — and not whether the spark moved the fault
 8.6°, the fuel about 0.97 l/h, the slow swing about 4.7 as on `72`,
 IdleHealth about 35–42); if dropped, `fuel134.bin` alone, 138's second
 drive; the cut of 4
-at the end of the stop. **Meanwhile, in the cloud**: the lambda loop's
-swing — its lean half on `79` and `80` by state and its amplitude from
-033 first (A003.1), then its parameters in the ECU's code (`plan.md`,
-a smaller swing or a slight rich shift, *the owner*, 15/12 night),
-tested alone on the image that stays — **measured first** (S1, *The
+at the end of the stop. **Meanwhile**: the lambda loop — **found in
+the ECU's code 16/12** (the audit's A006.2, every address read again
+in our own disassembler; `ecu/README.md`, *The lambda controller*): a
+switching controller, a jump and a ramp from two small maps, a wait
+from a bias map the rear loop also moves; **a recipe for a smaller
+swing waits for one VCDS window of 006 with 003 at a warm idle**
+(the maps' load axis is not what 014 shows; `plan.md` *Meanwhile*,
+its place the owner's), then goes alone on the image that stays; a
+richer mean and a three-level fuel factor behind it (Part 2, *The
+lambda loop in the code*) — **measured before** (S1, *The
 swing measured*): a period of 1.2–1.5 s, about ±1.5 %; on the
 original's maps a third of 3's weak strokes in its lean part, a
 scenario of about 14 % fewer on 3 if only that part ran at the
@@ -998,6 +1010,30 @@ unless marked; `weakcontext.py`'s `offsets`, `detrended` and
   richest. Not a ranking change. **Reproduced by `tools/swingscan.py`**
   (`shape`, `dose`, `phase`; the bins, the alignment and `scenario()`
   in its docstring).
+- **The ECU's own command, off the bus** (16/12, the audit's A006.1,
+  accepted; `swingscan.py command`, *measured*): 0x480's counter
+  carries the fuel the ECU commanded, one or two injections an update
+  (the injections inferred agree with the strokes counted from engine
+  speed to a dozen in 41,000), and follows 033.1 at r 0.65–0.68. Each
+  warm stroke is put by the counter per injection over 300 ms ending
+  50 ms before it — **a window that holds the stroke's own injection**
+  — against the 4 s before: low ≤ −1 %, high ≥ +1 %. **`81`, to the
+  padded cut mask**: 3 **51/2,782 low, 31/4,455 middle, 13/2,809 high
+  (18.3 / 7.0 / 4.6 a thousand, ×4.0)**, 2 18/26/7 (×2.6), 1 ×1.0, 4
+  ×0.3; in every third of the stop and at both loads. `79` 3 ×1.4 (not
+  shown, the minute bootstrap 0.6–2.2), 2 ×2.3; `80` 3 ×3.0, 2 ×2.2.
+  **Ten long stops on the factory's fuel** (`58`–`75`, `cylscan.py`'s
+  names) pooled: **3 22.2 / 18.0 / 13.3 (×1.7), 1 and 4 5.3 / 4.6 /
+  3.5 (×1.5)** — mild and on all four. On `81` the association is
+  sharp and on the middle pair alone, **made sharp by the high band**
+  (3 at 4.6 against 13.3), its low band about as before (18.3 against
+  22.2): *reasoned*, with 138 on 3 the loop's upper half carries it
+  clear and its lower half does not. **Not a prediction**: the low
+  band at the middle's rate would leave 63 of `81`'s 95 on 3 and 49 of
+  2's 51 — an association within one stop, which a change of the loop
+  may not reproduce (A006.1); the counter is the mean of every
+  cylinder's injections in the window, not 3's own, and a command, not
+  a delivered mass or a lambda.
 
 **Every stroke named: one weak cylinder, and it is 3** (12/11, the third
 research; `tools/cylscan.py`; *Naming the cylinder*). Per cent of one

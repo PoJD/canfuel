@@ -43,7 +43,7 @@ was first recorded counted from the wrong end and corrected on 28/9/2026.
 | **004** | engine speed · **ECM supply voltage** (spec 12.0–14.5 V) · coolant · intake air temperature | the ECM's own view of its supply: the voltage-drop tests in `open.md` H4 |
 | **006** | **intake air temperature** · altitude correction factor | the volumetric-efficiency bracket in `docs/firmware/frames.md` |
 | **010** | engine speed · **relative load** · throttle · advance | the load reference (0 °C, 1013 hPa) |
-| **014** | engine speed · load · **misfire count** · detection state | the idle misfires (S3) |
+| **014** | engine speed · load · **misfire count** · detection state | the idle misfires (S3). **The load field** (014.2, and 002.2, 005.2, 006.2, 010.2 …) is 256 × `A6` / D in the code — the lambda gain maps' load axis `A6` scaled by a moving D, not `A6` (`ecu/README.md`, *The lambda controller*) |
 | **020** | ignition retard of **all four cylinders** in one group | knock control per cylinder (S4); replaces 022 + 023 and frees a slot |
 | **022 / 023** | ignition retard per cylinder, 1–2 and 3–4 | the first cylinder-4 log |
 | **026** | **knock sensor voltage per cylinder**, *amplifier factor included* | S5. Not the raw signal: the ECU scales each cylinder |
@@ -220,6 +220,13 @@ finding:**
   *"Lambda Regulator, klidová perioda"*, −1200 to +1200 ms, the field
   most likely to be the rear probe's correction of the front loop (SSP
   175 p. 28 describes that second loop; *reasoned*, not labelled so);
+  **in the ECU's code** (16/12, read in `ecu/m96dis.py`'s listing;
+  `ecu/README.md`, *The lambda controller*): 033.1 (and 001.3) is the
+  high byte of the controller word, **0.78125 % a count** — the steps
+  VCDS shows; 033.2 (and 031.1) the probe byte less 38 at **5 mV a
+  count**, the ECU's switching threshold at raw 125, **435 mV** on
+  that scale; 037.3 is one rear-loop timing term (`C86D`), the
+  field named above;
   **041** the heater resistance of the front (field 1) and rear (field
   3) probe, **6.4–47.5 Ω**, and whether each heater is on — **on this
   car the figure moves one count with the supply** (15/11, `53`: the

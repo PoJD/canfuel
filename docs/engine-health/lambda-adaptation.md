@@ -26,7 +26,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 15 December 2026
+## Where it stands — 16 December 2026
 
 *Condensed 9/12/2026 at the owner's request: the dated paragraphs of
 1/12–8/12 are folded into what they showed; each reading stays in *The
@@ -118,6 +118,15 @@ the cell's move is not the spark's arithmetic; a reset's first drive
 reads −0.8 to −7 on this series, and the part-load cell's +3.9 (+7.0
 on `79` and `80`) came on a drive in the meter's low state. One
 drive; the ranking is unchanged.
+
+**16/12, the lambda loop in the ECU's code** (the audit's A006.2, read
+again in `ecu/m96dis.py`; `ecu/README.md`, *The lambda controller*):
+032.2 is the high byte of `C824`, which multiplies the controller into
+the fuel at `0x29636` — the multiplicative cell, as VW says; 032.1
+reads `C829`, whose use was not traced. The front controller's mean
+is also shifted by a wait from a bias map and by the rear loop's
+`C874`, neither read by any 032 field (*What 032 is*). No reading, no
+cause moved: the ranking is unchanged.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
@@ -259,6 +268,11 @@ kept*):
   brisk drive, −6.3 → −3.9 → −4.7 at 10/11's stops, −5.5 → −7.0 at
   17/11's stop. **So a reading at the end of a drive is the need of its
   last warm idles.**
+- **In the code** (16/12, `ecu/README.md`, *The lambda controller*):
+  032.2 reads `C825`, the high byte of the multiplicative word `C824`
+  that multiplies the live controller `C802` (033.1) into the fuel at
+  `0x29636`; 032.1 reads `C829`, centred — where it is added was not
+  traced. The live controller's 0.78 % steps are its own high byte.
 
 ---
 

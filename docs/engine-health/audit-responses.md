@@ -20,6 +20,9 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A004.1 | accepted | 15/12/2026 | `open.md` *Where it stands*, *Next*, S1 *The swing measured*; `plan.md` *Meanwhile* item 4, *The spark on top, read again*, *`fuel134-adv4`*; `tools/swingscan.py` |
 | A005.1 | accepted | 16/12/2026 | `open.md` *Where it stands*, S3 *`81` in the low state*, *The depth of a weak stroke and whether 014 counts it*, *What 014 counts, by cylinder*; `plan.md` Part 2 *Read*; `idle-log.md` 15/12 night; `vcds.md` (014's recognition); `tools/changecheck.py` `cover014`, `tools/test_changecheck.py`, `captures.csv` |
 | A005.2 | accepted | 16/12/2026 | `open.md` *Where it stands*, S1 *`fuel134-adv8` read*; `plan.md` Part 2 *Read*; `idle-log.md` 15/12 night |
+| A006.1 | accepted | 16/12/2026 | `open.md` *Where it stands*, S1 *The swing measured*; `plan.md` *Meanwhile*; `tools/swingscan.py command`, `tools/test_swingscan.py` |
+| A006.2 | accepted, with four additions | 16/12/2026 | `ecu/README.md` *The lambda controller*; `ecu/m96dis.py`, `ecu/test_m96dis.py`; `vcds.md` (033, the load field); `lambda-adaptation.md` *Where it stands*; `plan.md` *Meanwhile* |
+| A006.3 | accepted; the order and any change the owner's | 16/12/2026 | `plan.md` *Meanwhile* and Part 2 *The lambda loop in the code*; `open.md` *Where it stands*, *Next* |
 
 ---
 
@@ -197,7 +200,7 @@ dropped if the seat dislikes it whatever the grade; the step at 4 is
 left out too, so a "no" has no point between to say where the seat
 turns (`plan.md` Part 2, *`fuel134-adv8`*). The table above lists
 `fuel134-adv4`, written before it. **The spark before any lambda change in the car: accepted** — and nothing of
-the loop is found in the code yet.
+the loop was found in the code then (found 16/12, A006.2).
 
 **The comfort criterion: accepted as written** — the seat's word before
 any figure, the queues and the stop apart and the stop again after
@@ -371,4 +374,178 @@ on three and five rich strokes.
 *Where it stands* and S1, `plan.md` Part 2, `idle-log.md`), the
 pre-cut figures beside the whole run's, both descriptive. Nothing
 follows for the lambda loop or the plan.
+
+---
+
+## A006 — Warm idle, common fuel correction and cylinder balance (review of 16/12/2026 at `ff8270b`)
+
+Read at `main` `bc8a4e4` (the review's own commit on top of `9868ab5`;
+nothing else changed). Both scripts were run read-only:
+`A006.py 79 80 81` reproduces every figure of A006.1 and
+`A006_rom.py` on the owner's two images (SHA-256 checked against the
+private artifact) passes all its checks. Each was then re-derived
+without them, as below: A006.1 by a separate implementation, now
+`tools/swingscan.py command`; A006.2 by **a disassembler of our own,
+`ecu/m96dis.py`** (the MCS-96 instruction set; the step `plan.md`
+*Meanwhile* asked for), every address the review names read in its
+listing. Its opening paragraph (keep `81` as the reference; a smaller
+swing and a richer mean are different questions) agrees with
+`plan.md` and needed nothing.
+
+### A006.1 — Separate the dose association from the result of a change: **accepted**
+
+**Checked, the measure**: 0x480's counter as the ECU's per-injection
+command. The injections inferred from it (each nonzero update q as
+max(1, round(q/u))) against the strokes counted from engine speed to
+the padded cut mask: **46,378 / 46,361, 41,333 / 41,317, 41,682 /
+41,670** on `79`, `80`, `81` (the review's +16, +15, +11 count
+intervals, not strokes) — so the counter is per injection and the
+rounding finds the multiplicity; at idle an update carries one or two
+(about 16 updates a second against 27 injections). Against detrended
+033.1, the window centred on each sample: **r 0.679, 0.657, 0.654**,
+the review's. Two variants that avoid the rounding do not decide: the
+counter per stroke counted from engine speed is noisy (the 300 ms
+window gains or loses a whole update), and single-injection updates
+alone leave a third of the sample; on `81` both still put 3 at 1.9–4.2
+low against high, on `79` neither shows anything. **The bands are not
+an artefact of the window's cylinder mix** (on `81` 2's injections are
+7 % smaller than the others'): every cylinder's strokes fall into the
+three bands in the same proportions (`81`: 1 2,742/4,482/2,798, 3
+2,782/4,455/2,809).
+
+**Checked, the table** (`swingscan.py command 81`, my own code):
+**3 51/2,782 low, 31/4,455 middle, 13/2,809 high (×3.96); 2 18/2,784,
+26/4,438, 7/2,819 (×2.60); 1 ×1.02, 4 ×0.33**; by thirds and by load
+as published; the scenarios 95 → 63 and 51 → 49 (`scenario()`, pinned
+in `test_swingscan.py`). `79` and `80` as published (3 ×1.43 and
+×2.98, 2 ×2.31 and ×2.20).
+
+**Beyond the review — the whole corpus**: the counter needs no VCDS
+log, so every long stop could be read. **On ten long stops on the
+factory's fuel factor** (`58`, `60`, `63`, `65`, `69`, `70`, `72`–`75`,
+on `cylscan.py`'s names), pooled: **3 22.2 / 18.0 / 13.3 per 1000
+(×1.68), 1 and 4 5.3 / 4.6 / 3.5 (×1.52)** — the association is
+general and mild there, on all four. On `81` it is sharp and lies on
+the middle pair alone (1 and 4 ×0.67), and what makes it sharp is the
+high band: 3 at 4.6 a thousand there against 13.3 on the factory's
+fuel, its low band about as before (18.3 against 22.2). *Reasoned*:
+with 138 on 3, the loop's upper half carries it clear and its lower
+half does not — a cylinder on the edge, where the loop's swing decides
+which side. **Two cautions of my own**: the window holds the weak
+stroke's own injection (about two revolutions before it), so this is
+closer to the event than 033 was, but it is the mean of every
+cylinder's injections in 300 ms, not 3's; and a weak stroke leaves
+oxygen the probe reads lean, which drives the command **up** a
+transport delay later — feedback from earlier misfires would favour
+the high band, the opposite of what is seen.
+
+**Applied**: the association is written as a description of one stop
+on one image, never as the effect of a change, in `open.md` S1 *The
+swing measured* (a new bullet, *The ECU's own command, off the bus*,
+with the corpus pooled beside `81`) and *Where it stands*; the
+analysis kept as `swingscan.py command` (the window, the gap, the
+baseline, the limits and the bands as constants; `events()`,
+`Command.change()`, `command_band()` tested). The review's minute
+bootstrap and Mantel–Haenszel weighting were not rebuilt: they
+describe variation within a stop, and its own ranges (3 on `79`
+0.62–2.18) already say what one stop cannot.
+
+### A006.2 — Trace the controller and verify which cells operate: **accepted, with four additions**
+
+**Checked** in `m96dis.py`'s listing of the original, address by
+address: **the measuring blocks** — the selector table at `0x81B6`,
+033.1 and 001.3 through `0x2D901` to `C803` (the high byte of `C802`,
+unity `0x8000`, so 0.78125 % a count), 033.2 and 031.1 through
+`0x2D9AD` to `C816` less 38 (5 mV a count), 036.1/031.2/037.2 to `C817`,
+037.3 to `C86D`, 006.4 to `C00D`; **the input** — `CMPB` of `C816`
+with `0x71A9` (125) at `0x4C71`, the mask `C81B` counted down at
+`0x4C4C` and reloaded from `D337` at `0x4C97`; **the asymmetry** —
+`D336` + `D339` + `C874` + `C88C`, each saturating about 128, into
+`C81A` at `0x4CA1`–`0x4CF1`, and its sign choosing which side waits
+(`C819`); **the output** — `0x4D38`–`0x4DC1`: during a wait it holds,
+on a crossing it applies 16 × `C81D`, else `C81C`, subtracting on the
+high side, limited by `CEC0` and `C808`; **the gains** —
+`0x13BF3`–`0x13D0B` read slots `0x02D8`/`0x02DA` (`0xA57F`/`0xA5D3`),
+`MULUB` by `0x80` and `SHLB` give 2 × floor(raw / 2), then the curves
+of slots `0x02E6`/`0x02E8`; **the bias** — `0x12BFE`–`0x12C3E`, slot
+`0x02DC` (`0xA627`, or `0xA70B` at pointer offset `0x12`, byte for
+byte the same) plus `C539`; `D337` from `0xA7FD` on engine speed (55
+at 720 rpm, 25 at 2,200: about 53 at 800), `D339` from `0xA807` on
+coolant (178 cold, 128 from `9B` 144); **the combination** — `C802` ×
+`C824` × `CF70` into `C806` at `0x29636`; **the load field** —
+`0x2D88E` gives floor(256 × `A6` / D), D = floor(`CA92` / 100), and
+`A6` is written from `CA90` / 100 at `0xDFC6`; `CA92` at `0x1E3C3`–
+`0x1E446` is the blend of slots `0x0068`/`0x006A` scaled by `C00F`,
+`D0D5` and the curve of slot `0x0070`. Every one reads as the review
+says; the simulated quantisation (11/35 → 10/34, 9/29 and 8/28 →
+8/28) follows from the listing by hand.
+
+**Additions**:
+1. **The gain curves are not flat**: `0xA821` (slot `0x02E6`, on
+   register `9B`, the coolant — 001.2 shows it as 0.75 × `9B` − 48 °C
+   through `0x2D856`) is **32 up to `9B` 104 (about 30 °C), 38 at 117
+   and 64 only from 157** (about 70 °C), and `0xA82F` (slot `0x02E8`, on `CF70`'s high byte)
+   is 83 at 0.40 and 64 only from 115 (0.90). The review's stub (both
+   at 64) holds at a warm idle while `CF70` stays above 0.9; cold, the
+   ramp is half. Nothing at the warm stop changes.
+2. **`C539` adds 0–16 counts to the bias** at `0x12BFE` (clamped
+   there); the only direct write found zeroes it (`0x0D751`), so what
+   fills it is *not known*. The map's 123 is therefore a floor of
+   `D336` at the warm idle, not its value — one more reason, with the
+   rear loop, not to read a delay off the map.
+3. **The rear loop writes into the same sum**: `C874` is stored at
+   `0x0D86E` and `0x1B522` and added at `0x4CBF`. A bias moved in
+   `0xA627` is in series with a trim that can take it back, as the
+   review says; whether it does at a warm idle is *not known*.
+4. **No measuring block shows `A6` itself**: a handler that reads it
+   raw exists (`0x2D8B7`) but no standard group 001–146 selects it;
+   the load field of **002.2, 005.2, 006.2, 010.2, 014.2, 022.2, 023.2,
+   028.2 and 037.1** is the same `0x2D88E` (256 × `A6` / D). So every
+   014 log already holds that field — but not D, which needs 006.4
+   (`C00D`) and the model the review describes; 004.4 and 006.3 are
+   `9A`, the intake air (G42). The second bank at `0x2961F` is never
+   called (`CMPB 00,#00; JE` always jumps): one bank, one probe pair.
+
+**Applied**: `ecu/README.md` gains *The lambda controller*, every
+address with what reads it and how sure it is, and the review's
+memory-window rule written down as a decision; `m96dis.py` with tests
+on hand-built bytes (no VW code in the repository); `vcds.md` gains
+033's scale and the load field's meaning; `lambda-adaptation.md`
+where 032's cells enter the code. **Not done, and said so**: the
+review's interpreter was not rebuilt (its four cases agree with the
+listing by hand), and the update period of the controller is not
+known — so neither tells a ramp per second.
+
+### A006.3 — Compare three separate hypotheses: **accepted; the order and any change are the owner's**
+
+**Checked**: the arithmetic — 138/128/138/138 about its mean 135.5:
++1.845 / −5.535 %; 134: +1.132 / −3.396 %; 136/128/138/136 about
+134.5: +1.115 / −4.833 / +2.602 %, so 2 and 3 each 0.74 % more than
+on `81` and 1 and 4 0.72 % less — all as published. The single factor:
+`0x1F095`–`0x1F0CF` computes one value (`F1`) and stores it or `0x80`
+by the mask bit, so **a third level is code, not a map**. The
+first-row gains at `A6` 35 and 39 (10/34 against 8/28, 12/40 against
+10/36) as published.
+
+**My view, kept beside the review's**: (1) **the smaller swing is the
+only one of the three that is a change of two map cells**, and the
+only one `81`'s own data speak to (the low band); it waits for the
+operating point — one VCDS window of 006 with 003 at a warm idle,
+read-only, cheap, the MFD can stay in — because `A6` 35 and 39 give
+different effective gains from the same edit. (2) **The rich mean
+cannot be measured on this car**: there is no wideband probe, the
+front probe only switches, and the trim it would move (`C874`, `C539`)
+is not read — so it stays behind (1) until an instrument exists. (3)
+**A three-level factor is a patch to the ECU's code**, a different
+risk from a map cell (code the ECU runs at every injection, no way
+back but a reflash), and 2 still below the mean in its model: last, and only on
+the owner's word. Each, if ever made, goes to the car alone against
+`fuel134-adv8` by `plan.md`'s protocol, its `--expect` written first,
+2 and 3 read apart and the seat asked before the scores.
+
+**Applied**: `plan.md` *Meanwhile* rewritten — the disassembler and
+the controller's addresses done, the 006 window as what a recipe waits
+for, the three in that order as a proposal for the owner; Part 2 gains
+*The lambda loop in the code* with the reasons; `open.md` *Where it
+stands* and *Next* point there. No recipe is written yet.
 

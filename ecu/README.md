@@ -18,7 +18,8 @@ SHA-256; every image is checked against it before use.
 | --- | --- |
 | `m59img.py` | reads an image: ident, checksums, every table, one table, a comparison; builds Stage Z and the shaped images and verifies them |
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `write`, each guarded and logged |
-| `test_m59img.py`, `test_flash_m59.py` | the tests, on a synthetic image and a fake `ecuflash` (CI runs them) |
+| `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
+| `test_m59img.py`, `test_flash_m59.py`, `test_m96dis.py` | the tests, on a synthetic image, a fake `ecuflash` and hand-built instruction bytes (CI runs them) |
 
 ## The tables — read off the image, no definition behind them
 
@@ -300,6 +301,82 @@ warm starts straight after a write read 800–928 ms, 8 earlier among
 them, against the original's 640–736 warm: after a write, whichever
 way the spark went. **A longer crank from a later idle spark is not
 shown.**
+
+## The lambda controller — read 16/12/2026
+
+Found by the independent audit's A006.2 and **read again here, every
+address below, in `m96dis.py`'s listing of the original** (the review's
+own interpreter was not used for it; `docs/engine-health/audit-responses.md`,
+A006.2). *Read* means the instructions say it; *not known* means they
+do not.
+
+**The memory window is a decision**, not a datasheet fact: file offsets
+below `0xC000` are the same logical address; code at or above `0xC000`
+runs at `0xC000` + (offset mod `0x4000`), and a relative jump or call is
+resolved on the 16-bit logical address (`m96dis.py`'s docstring). Every
+routine below resolves consistently under it.
+
+- **What VCDS shows** (selector table at `0x81B6`, four bytes a group,
+  handlers at `0x2087E` + 2 × (selector − 1)): **033.1 and 001.3**
+  through `0x2D901` the high byte of the controller `C802` (`C803`;
+  unity `0x8000`, 0.78125 % a count); **033.2 and 031.1** through
+  `0x2D9AD` the front probe `C816` less 38 (5 mV a count); **036.1,
+  031.2, 037.2** the rear probe `C817`; **037.3** `C86D`, one of the rear
+  loop's timing terms; **032.1** `C829` (centred), **032.2** `C825`;
+  **006.4** `C00D`; **004.4, 006.3** `9A` (the intake air, G42);
+  **001.2** `9B` (the coolant, 0.75 × `9B` − 48 °C). The load field of
+  **002.2, 005.2, 006.2, 010.2, 014.2, 022.2, 023.2, 028.2, 037.1** is one
+  handler, `0x2D88E`: **floor(256 × `A6` / D)**, D = floor(`CA92` / 100)
+  — the gain maps' load axis `A6` scaled by a dynamic D, never `A6`
+  itself. A handler for raw `A6` exists (`0x2D8B7`); no group 001–146
+  selects it.
+- **The update** (`0x4C49`–`0x4D37`): the probe byte `C816` against
+  `0x71A9` (**125**, 435 mV on 033.2's scale) at `0x4C71` — a switching
+  threshold, not a lambda; after a crossing the mask `C81B` (reloaded
+  from `D337`) holds the old side. `D337` is the curve `0xA7FD` on
+  engine speed (55 at 720 rpm, 25 at 2,200: about 53 at the idle). The
+  asymmetry `C81A` = `D336` + `D339` + `C874` + `C88C`, each about 128,
+  saturating (`0x4CA1`–`0x4CF1`); above 128 the high side waits that many
+  updates (`C819`), below it the low side.
+- **The step** (`0x4D38`–`0x4DC1`): while waiting it holds; on an
+  accepted crossing it moves `C802` by 16 × `C81D` (**the jump**), else
+  by `C81C` (**the ramp**); the high side subtracts, the low side adds;
+  limited by `CEC0` (low) and `C808` (high, `0x71AA`, 160, as the high
+  byte on the ordinary path). **The update's period is not known.**
+- **The gains** (`0x13BF3`–`0x13D0B`): the ramp from slot `0x02D8`
+  (map **`0xA57F`**: engine speed 800 / 1,400 … rpm, load `A6` 30 / 35 /
+  46 …, data at `0xA593`, first row 11 11 18 18 …), the jump from slot
+  `0x02DA` (map **`0xA5D3`**, 840 rpm first, data at `0xA5E7`, first row
+  35 35 51 …, 51 everywhere else); each × `0x80` (`0x71B5`, `0xC0`, when
+  bit 0 of the caller's `F8` is set) and doubled, so **2 × floor(raw /
+  2)**: 11 and 10 act alike, 9 and 8 alike. Then the ramp × the curves
+  of slots `0x02E6` (**`0xA821`**, on the coolant `9B`: 32 to `9B` 104,
+  64 from 157, about 70 °C) and `0x02E8` (**`0xA82F`**, on `CF70`'s high
+  byte: 64 from 115, i.e. from 0.90), the jump × `0xA82F` alone; at a
+  warm idle both read 64 and change nothing. States in `C911` bypass
+  the maps for fixed gains (`0x71B3` 28, `0x71B4` 84); `D160` bit 3
+  scales by `D15F`. What sets either at the idle is *not known*.
+- **The bias** (`0x12BFE`–`0x12C3E`): `D336` = the map of slot `0x02DC`
+  (**`0xA627`**, or **`0xA70B`** at pointer offset `0x12`; the two are
+  byte for byte the same; first row 123 123 123 129 …) **plus `C539`
+  (0–16)**; `D3D8` bit 3 bypasses the map. Only a zeroing write to
+  `C539` is found (`0x0D751`): what fills it is *not known*, so 123 is
+  a floor of `D336`. `D339` is `0xA807` on the coolant (178 cold, 128
+  from `9B` 144, 60 °C).
+- **The rear loop** writes `C874` (`0x0D86E`, `0x1B522`), which enters
+  `C81A` at `0x4CBF`: the rear probe moves the front's asymmetry. Its
+  activity at a warm idle is *not known*.
+- **The output**: `C806` = `C802` × `C824` (032.2's multiplicative
+  cell) × `CF70`, each doubled and saturating (`0x29636`–`0x29653`).
+  The call for a second bank at `0x2962B` is skipped always (`CMPB
+  00,#00; JE`): one bank. From `C806` to the injection time
+  (`0xE97E`, `0xEA6C`, `0xEBBE`, with the per-cylinder factor
+  `0x048A`+i) is the review's static trace, not read again here.
+- **The 2018 remap** changes none of `0xA57F`–`0xA83C`.
+
+**No recipe changes any of it yet** (`docs/engine-health/plan.md`,
+*Meanwhile*): the effective gains at the idle depend on where `A6`
+sits between 35 and 46, which needs a VCDS window of 006 with 003.
 
 ## The procedure
 

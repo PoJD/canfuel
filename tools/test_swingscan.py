@@ -43,6 +43,43 @@ class Pure(unittest.TestCase):
         self.assertLess(s["lean"], 0)
         self.assertTrue(math.isclose(s["sd"], 0.894, rel_tol=0.05))
 
+    def test_events_count_injections_off_the_counter(self):
+        # 10 counts an injection; updates of one and two, a zero skipped
+        ups = [(0.0, 10), (0.02, 0), (0.04, 21), (0.06, 9), (0.08, 20)]
+        u, evs = sw.events(ups, 6)
+        self.assertAlmostEqual(u, 10.0)
+        self.assertEqual([k for *_, k in evs], [1, 2, 1, 2])
+        self.assertEqual(sw.events([(0.0, 3)], 1)[1][0][2], 1)
+
+    def test_command_change_compares_the_window_with_its_baseline(self):
+        # one 10-count injection every 0.0375 s (800 rpm); from 9.9 s on
+        # each 10 % smaller: the window before 10.3 s reads -10 %, a step
+        evs = []
+        t = 0.0
+        while t < 10.4:
+            evs.append((t, 9 if t >= 9.9 else 10, 1))
+            t += 0.0375
+        c = sw.Command(evs)
+        v = c.change(10.3)
+        self.assertIsNone(v)                    # over CMD_MAX_PCT: a step
+        evs = [(t, q if q == 10 else 9.8, k) for t, q, k in evs]
+        v = sw.Command(evs).change(10.3)
+        self.assertAlmostEqual(v, -1.8, delta=0.3)
+        self.assertEqual(sw.command_band(v), 0)
+        self.assertIsNone(sw.Command(evs).change(1.0))  # no baseline yet
+
+    def test_command_band_edges_belong_to_the_outer_bands(self):
+        self.assertEqual(sw.command_band(-1.0), 0)
+        self.assertEqual(sw.command_band(-0.99), 1)
+        self.assertEqual(sw.command_band(1.0), 2)
+
+    def test_scenario_on_81s_command_bands(self):
+        # A006.1: 3 on 81, the low band at the middle's rate, 95 -> 63
+        tot, share, rem = sw.scenario([51, 31, 13], [2782, 4455, 2809],
+                                      lean=(0,), middle=1)
+        self.assertEqual(tot, 95)
+        self.assertAlmostEqual(tot * (1 - rem), 63.4, places=1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -32,34 +32,26 @@ The plan as it stood before that, every item with its full steps:
    by the protocol with the cut of 4 (138's second drive); the spark
    is not tried again on this fuel image.
 
-## Meanwhile, in the cloud, no car — the lambda loop found in the code
+## Meanwhile — the lambda loop, found in the code: what a recipe waits for
 
-**Asked by the owner** (15/12 night). Nothing at the car. In a cloud
-session, from the original image in the private artifact *Beetle AQY
-ECU flashes* (fetched into the scratchpad, deleted after):
-1. A small MCS-96 disassembler in `ecu/` (the instruction set as the
-   family's manual gives it), tested on the routines already read by
-   hand (`0x1F0B1`, `0x21042`).
-2. From the injection time's multiplications (`0xEA6C`, `0xE97E`,
-   `0xEBBE`) back to the lambda controller's factor, then to what it
-   reads: the front probe's threshold, the proportional jumps, the
-   integrator ramps, the delays, the conditions that close the loop
-   at idle.
-3. Each found address in `ecu/README.md` with the code that reads it
-   and how sure it is; if found, a recipe for **a smaller swing** and
-   one for **a slight rich shift**, each with its prediction written
-   in Part 2 before it reaches the car, and its place in this list
-   agreed with the owner.
-4. A recipe for a smaller swing or a richer mean goes to the car
-   **alone**, against the image that stays after the spark step, never
-   together with a spark change. **What it can take, measured 15/12
-   night** (`open.md` S1, *The swing measured*; A004.1): on the
-   original's maps a third of 3's weak strokes lie in the cycle's lean
-   part; scenarios, conditional on the rate following the controller's
-   value — about 14 % fewer on 3 with that part at the middle's rate,
-   8–9 % for half the swing, 15 % for a mean 1 % richer; nothing for
-   2 on the fuel images or for the seat. Its prediction, when a recipe
-   exists, is read against 2 and 3 apart.
+**Asked by the owner** (15/12 night). **Done 16/12** (Part 2, *The
+lambda loop in the code*): the disassembler (`ecu/m96dis.py`) and the
+controller's addresses, read off the original (`ecu/README.md`, *The
+lambda controller*; the audit's A006.2). No recipe is written yet.
+1. **One VCDS window at a warm idle: 006 with 003**, read-only, about
+   five minutes standing in the everyday state after the oil reaches
+   85 °C, 032 055 before and after; the MFD can stay in (VCDS alone, no
+   capture needed). Saved as
+   `test/fixtures/vcds/vcds-<step>-006-003.csv`. **Its place is the
+   owner's** — on any drive he likes, or on the next captured one.
+2. From it, the gain maps' load at the idle (Part 2); then **a recipe
+   for a smaller swing** — the ramp and jump maps' cells the idle uses,
+   about a fifth lower — with its `--expect` in Part 2 before it is
+   built, and its place in this list agreed with the owner.
+3. That recipe goes to the car **alone**, against `fuel134-adv8.bin`,
+   by the protocol, never together with any other change. A richer
+   mean and a three-level fuel factor stay behind it (Part 2, *The
+   lambda loop in the code*, *The three, and their order*).
 
 ## Later, no date — `first3`
 
@@ -342,6 +334,62 @@ runs on*): a longer crank from the image is not shown. The series'
 three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
+
+## The lambda loop in the code — why, and how it is read
+
+*16/12/2026, the audit's A006 answered* (`audit-responses.md`, A006.1–3).
+
+**What the code is** (`ecu/README.md`, *The lambda controller*, every
+address read in `m96dis.py`'s listing): a switching controller on the
+front probe at a fixed threshold (raw 125), a **jump** of 16 × the map
+`0xA5D3`'s value on each accepted crossing and a **ramp** of the map
+`0xA57F`'s value each update between them — both quantised to
+2 × floor(raw / 2) — with a **wait** on one side set by the bias map
+`0xA627` (123 at the idle's corner, plus a `C539` of 0–16 whose source
+is *not known*) and by the rear loop's term `C874`. At the warm idle
+the corner cells are I 11 / P 35 → **10 / 34** effective, if the load
+`A6` sits at 35; at `A6` 39 interpolation gives 12 / 40.
+
+**Why the operating point first**: the gain maps' load axis is `A6`,
+and VCDS never shows it — 014.2 and 006.2 show 256 × `A6` / D, with D
+moving with the altitude factor `C00F` and `D0D5` (on the intake
+air by the review's trace, not read again here). On `81` the
+common 25.0 % fits `A6` 35 if D is 139 and 39 if D is 155. The same
+edit of the first two cells (11 → 8, 35 → 28) then gives 8 / 28 at 35,
+10 / 36 at 39, and nothing from 45 up. **006 alone carries `C00D`
+(006.4), `9A` (006.3) and the load field together**, so one warm-idle
+window with 003 (the throttle) lets D be reconstructed and `A6`
+inverted — the audit's method, kept with its own rejections (an
+inconsistent reconstruction is not used). If it cannot be made to
+agree, the recipe changes every load column of the first row alike, so
+that the answer does not depend on `A6`, and says so.
+
+**What a smaller swing is for, and what it is not** (`open.md` S1,
+*The swing measured*, *The ECU's own command, off the bus*): on `81`
+3's weak strokes run 18.3 a thousand in the loop's low band against
+4.6 in its high; on the factory's fuel the same split was mild and on
+all four. A smaller swing tests whether the low band's excursions are
+what take 3 and 2 over the edge. **Read on**: the detrended spread of
+033.1 (001 alone for the period), the time below −1 %, switching kept,
+3's deep weak strokes (≥ 15 rpm) and 2's apart, the seat asked before
+the scores. **Against it**: the cycle only lengthens (the same
+amplitude, slower), the low tail stays, or 2 worsens. A step 20 %
+smaller is not an amplitude 20 % smaller, and the scenarios (95 → 63
+on 3 with the low band at the middle's rate) are an association within
+one stop, not a prediction (A006.1).
+
+**The three, and their order** (*reasoned*; the owner decides):
+1. **The smaller swing** — two map cells (or one row), the only one
+   `81`'s data speak to.
+2. **A richer mean** through the bias map — not measurable on this car:
+   no wideband probe, the front probe only switches, and `C874` and
+   `C539`, which can take it back, are not read. Behind 1 until an
+   instrument exists.
+3. **A three-level fuel factor** (136 / 128 / 138 / 136 in physical
+   order: 2 and 3 each 0.74 % more than on `81`, 1 and 4 0.72 % less) —
+   the code computes one factor and a mask (`0x1F095`–`0x1F0CF`), so
+   this is a patch to the ECU's code, not a map: last, and only on the
+   owner's word.
 
 ## `fuel134-adv8` — the owner's order, why, and how it is read
 
@@ -628,7 +676,7 @@ charge from the spark map helps no cylinder, the A/C's charge does —
 and a lower load lowers 014's threshold, so 014 may read higher with
 nothing worse. **So**: a comfort and fuel change, not a test of the
 fault; its prediction above stands. **Its place against the lambda
-loop** (*Meanwhile, in the cloud*): the loop's swing is the one lever
+loop** (*Meanwhile*): the loop's swing is the one lever
 the data tie to every cylinder's weak strokes (twice as many in the
 lean half, `open.md` S1, *The lambda controller's swing and the weak strokes*),
 so if the code gives it, a smaller swing is the stronger candidate and
@@ -639,8 +687,8 @@ built on it (about 14 % with that part at the middle's rate, 8–9 % for
 half the swing) are conditional, for 3 alone (A004.1) — the lever looks
 smaller than "twice as many in the lean half" suggested, unmeasured
 for 2. **He chose the
-spark first** (15/12 night, after A003.1): nothing of the loop is
-found in the code yet, the spark is ready, and the swing goes to the car
+spark first** (15/12 night, after A003.1): nothing of the loop was
+found in the code then (found 16/12, *The lambda loop in the code*), the spark was ready, and the swing goes to the car
 alone afterwards (*`fuel134-adv8`*: later that night 8 at once in place of 4).
 
 **`fuel134b` read** (`80`, 15/12 evening; `open.md` S1, *`fuel134b`
