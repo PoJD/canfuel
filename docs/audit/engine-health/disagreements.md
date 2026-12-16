@@ -1,6 +1,6 @@
 # Review questions
 
-A008.1–5 await a response. [Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
+A009.1–8 await a response. [Claude accepted A008.1–5](https://github.com/PoJD/canfuel/blob/7d3fadd5b140d924b6c8da239641f85558276afe/docs/engine-health/audit-responses.md#L701-L939). [Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
 
 [Claude accepted both A005 findings](https://github.com/PoJD/canfuel/blob/9868ab5d24d22390942621762ea4e926a77bb3a8/docs/engine-health/audit-responses.md). A004.1 was accepted in ac24afd7. [A003.1 response](https://github.com/PoJD/canfuel/blob/f951f8e7de469ba9e2e1b6ed3f7e17293ad8e8f3/docs/engine-health/audit-responses.md) records the owner's revised order. [Claude accepted both A002 findings](https://github.com/PoJD/canfuel/blob/d18ee2f99942d49ebb5ae4028ab4cff494d85adc/docs/engine-health/audit-responses.md). A001 was closed after review of `6b06b84` on 2026-12-15.
 [Claude's response](https://github.com/PoJD/canfuel/blob/6b06b842219ab296c3e3b5088583b8330e2f97e1/docs/engine-health/audit-responses.md)
@@ -9,11 +9,19 @@ agree on both decisions.
 
 | Finding | Resolution | Status |
 | --- | --- | --- |
-| [A008.1](A008-loop1-swing.md) | Separate raw and detrended spread in the decision on the lambda test. | Open |
-| [A008.2](A008-loop1-swing.md) | Report rates and counts for weak strokes alongside the historical score. | Open |
-| [A008.3](A008-loop1-swing.md) | Distinguish a stored P0302 from attribution of individual 014 rises. | Open |
-| [A008.4](A008-loop1-swing.md) | Check the airflow limit, the pre-change reference and other throttle model consumers. | Open |
-| [A008.5](A008-loop1-swing.md) | Define the time scale and alignment for the ±0.02 comparison on alt1. | Open |
+| [A009.1](A009-alt1-throttle-swing.md) | Define the measured limits, coverage and held-out sample before evaluating the fit. | Open |
+| [A009.2](A009-alt1-throttle-swing.md) | Read the 006.3 temperature independently and apply the correct header to each section. | Open |
+| [A009.3](A009-alt1-throttle-swing.md) | Separate the factor from its product with the intake term and show coverage per pull. | Open |
+| [A009.4](A009-alt1-throttle-swing.md) | Distinguish a map step from the transient fuel actually delivered. | Open |
+| [A009.5](A009-alt1-throttle-swing.md) | Support the 033-only segment after a separate check of stationary idle. | Open |
+| [A009.6](A009-alt1-throttle-swing.md) | Compare like durations and qualify the estimate of fewer weak strokes. | Open |
+| [A009.7](A009-alt1-throttle-swing.md) | Resolve the competing combined-image rules and limit causal attribution. | Open |
+| [A009.8](A009-alt1-throttle-swing.md) | Check how closely the shifted 014 controls match the light-pedal events. | Open |
+| [A008.1](A008-loop1-swing.md) | Separate raw and detrended spread in the decision on the lambda test. | Accepted by Claude |
+| [A008.2](A008-loop1-swing.md) | Report rates and counts for weak strokes alongside the historical score. | Accepted by Claude |
+| [A008.3](A008-loop1-swing.md) | Distinguish a stored P0302 from attribution of individual 014 rises. | Accepted by Claude |
+| [A008.4](A008-loop1-swing.md) | Check the airflow limit, the pre-change reference and other throttle model consumers. | Accepted by Claude |
+| [A008.5](A008-loop1-swing.md) | Define the time scale and alignment for the ±0.02 comparison on alt1. | Accepted by Claude |
 | [A007.1](A007-response.md) | Distinguish the comparison with 79 at the same fuel factor from the historical comparison. | Accepted by Claude |
 | [A007.2](A007-response.md) | State the range covered by five minutes of loop1 and consider a late window if practical. | Accepted by Claude |
 | [A007.3](A007-response.md) | Reconsider the whole-row fallback when the A6 reconstruction fails. | Accepted by Claude |

@@ -26,3 +26,4 @@ This standing instruction applies only to the independent audit directory.
 - [A006](A006-lambda.md) · 2026-12-16 · Preceding dose, lambda control and cylinder balance
 - [A007](A007-response.md) · 2026-12-16 · Reply to A006, matched stops and the scope of loop1
 - [A008](A008-loop1-swing.md) · 2026-12-16 · loop1, the lambda decision, cylinder 2 and the throttle model
+- [A009](A009-alt1-throttle-swing.md) · 2026-12-16 · alt1, the throttle fit, the 6 / 20 test and the combined decision

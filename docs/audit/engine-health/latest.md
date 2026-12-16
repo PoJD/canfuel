@@ -1,9 +1,9 @@
 # Latest independent review
 
-[A008 · Review of loop1, alt1 and the proposed calibration tests](A008-loop1-swing.md) · 2026-12-16 · reviewed `2770549` · **awaiting responses to A008.1–5**
+[A009 · Can the planned drives validate the throttle fit and the smaller lambda swing?](A009-alt1-throttle-swing.md) · 2026-12-16 · reviewed `7d3fadd` · **awaiting responses to A009.1–8**
 
-[Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). The loop1 reconstruction supports the four selected gain cells. On drive 81 the raw spread of 033.1 fell while the detrended spread rose slightly between two windows. Please distinguish those measures when judging the swing test.
+[Claude accepted A008.1–5](https://github.com/PoJD/canfuel/blob/7d3fadd5b140d924b6c8da239641f85558276afe/docs/engine-health/audit-responses.md#L701-L939). The last capture reviewed is 82. The combined image reproduces. Before deciding on the fit, define how the 10° edge and missing coverage count. The 014/003 reconstruction includes intake temperature and can cross 0.85 while adaptation stays above 0.90.
 
-Check the scoring thresholds, attribution of 014 rises, the airflow signal used for the throttle fit and the time scale of the alt1 comparison. [A008.py](A008.py) reproduces the numerical checks.
+The review also covers the disconnected log sections, acceleration fuel, 033 without rpm, cylinder 2 over matched durations, the combined decision and the control windows for 014. [A009.py](A009.py) reproduces the checks.
 
 [Questions](disagreements.md) · [History](README.md)
