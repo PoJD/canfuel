@@ -453,15 +453,70 @@ these tables or constants.
   A second writer (`0x1ABEF`) adds the curve of slot `0x0054` on `D233`
   every hundred passes while `D233` is above 4 (`0x6D7C`); what `D233`
   is (it is copied from `D279`) is *not known*.
-- **Who else reads it** (`--xref C00C C00D`, not traced further): an
-  altitude-normalised load `D090` = `A6` × 128 / `C00D` and `D091` =
-  `A6` × `C00D` / 128 for the maps of slots `0x0006`–`0x000A`
-  (`0x1961C`, `0x19669`); curves on `C00D` at `0x105A4` (slot `0x0160`),
-  `0x1D2A7` (`0x0002`, `0x0004`), `0x1D68B` (`0x024A`, `0x024C`),
-  `0x1D7BA` (`0x0254`–`0x0260`), `0x1D935` (`0x0292`), `0x1F681`
-  (`0x0144`); thresholds on it at `0x11F4F`, `0x12E34`, `0x18AA2`,
-  `0x19D79`, `0x1DC78`, `0x1E96F`, `0x1F4D3`, `0x1F790`, `0x1FC78`.
-  **What each of them does — the idle among them — is the next trace.**
+- **Who else reads it — every reference traced, 16/12** (`--xref C00C
+  C00D C00E C00F`: 29 instructions; the cap, the model, 006.4's handler
+  and the writers' own reads apart, these). `C00D` is axis type 240's
+  input where a curve is "on the factor"; 90 / 102 / 115 / 128 are 0.70 /
+  0.80 / 0.90 / 1.00, a curve's ends held.
+  - **The idle air — the one path into a warm idle.** `0x1D935`: the
+    curve of slot `0x0292` (`0xA41D`: 114 / 119 / 123 / 128) → `D331`;
+    at `0x20D08` the pre-control's sum (`CEB4` + `CEB6` + `CEBE`) ×
+    `D331` / 128, plus `CEB8` and `CEBC`, is `CEBA`. `0x1D68B`: the
+    curve of slot `0x024A` (`0xA267`: **186 / 161 / 143 / 128** — 128 /
+    `C00D`, the air's density) × that of slot `0x024C` (`0xA271`, on the
+    intake air `9A`: 113 … 144) → `D30C`; at `0x0534C` **(`CEBA` ± 2 ×
+    the adaptation `C4CE`, 055.3, ± 2 × the regulator `CEA8`, 055.2) ×
+    `D30C` / 128**, less `D30D`, is `CE8E`, and with `CF58` the demand
+    `CE90` the actuator's characteristic turns into its two outputs
+    (`CE8A`, `CE8C`). With bit 2 of register `C4` set — another unit's
+    torque request, by the code that sets it (`0x16144`) — `CF12` goes
+    in its place. **So at a factor of 0.70 or less the pre-control is
+    × 0.89 × 1.45 = 1.29 and everything the regulator and the adaptation
+    add or take × 1.45**, against 1.07 and 1.12 at the reset value and
+    1.00 at a factor of 1.
+  - **The start.** `0x105A4`: the fuel while register `88` bit 2 is set
+    (set under 240 rpm, cleared at about 700: `0x10439`, `0x10461`) ×
+    the curve of slot `0x0160` (`0x9B39`: 114 / 119 / 123 / 128) —
+    **11 % less at 0.70 or below**, 4 % less at the reset value.
+  - **The phase after a cold start** (register `90` bit 2; its curves
+    act only between a coolant of about 10 and 40 °C: the idle 100 rpm
+    up, slot `0x025E`). `0x1F4D3`: **the phase is ended when the factor
+    is under 0.70** (`0x6D5A`, 22,938); `0x1F681`: its mixture term
+    `D23F` × the curve of slot `0x0144` (`0x9A85`: 218 / 230 / 255 / 255
+    of 255); `0x1F790`: off idle its spark term is neutral from 0.80 up
+    (`0x7374`), else the map of slot `0x0460`.
+  - **Four diagnoses that do not run under a threshold** — each only at
+    a closed throttle (register `88` bit 1) with the car standing
+    (`D233` zero: `D233` is the road speed by this use, *reasoned*):
+    `0x12E34`, `C00D` under 92 (0.72; `0x7D05`) — it steps an output
+    (`CD29`) and watches the lambda controller `C803` and the idle air
+    `CE90` move, the tank ventilation's check by its shape (*reasoned*);
+    `0x1DC78`, `C00D` 92 or less (`0x6F2E`) — the idle speed's own
+    check (fault index `0x44`: the speed off its target with the air at
+    a limit); `0x19D79`, the factor 0.72 or less (`0x7CDE`, 23,560) — a
+    check that **takes hold of the lambda controller** (`C911` bits 3
+    and 4: one of the states that put the fixed gains 28 / 84 in the
+    maps' place, *The gains*, above; `C90E`, `CA1E` count its
+    switches); `0x18AA2` and `0x1E96F`, the factor 0.74 or less
+    (`0x6E8C`, 24,248) — bit 4 of the condition word `CC84` beside the
+    intake air's and the coolant's windows; what it gates is *not
+    read*.
+  - **Nothing in this calibration**: `0x1961C`, `0x19669`, `0x1D2A7`
+    (the maps and the curve of slots `0x0002`, `0x0006`–`0x000A` are all
+    zero); `0x1D7BA` (slot `0x0260`, flat at 60); `0x11F4F` (wants the
+    throttle above 255); `0x1FC78` (wants a factor above 1.70);
+    `0x13A34` (loaded, never used).
+  - **Not among them**: the idle's spark, the warm idle's fuel, the
+    lambda controller's gains and bias, and the misfire detection —
+    014.3 is `CC18` and 014.4 bit 7 of `CBF8` (handlers `0x2E37B`,
+    `0x2DDF2`), and none of the readers above, nor a reader of what
+    they store (`D30C`, `D331`, `D23F`, `CD32`, `CD38`), writes either.
+- **When the model's load takes the meter's place** (`D0CC` bit 1,
+  `0x186CE`–`0x18777`): on the fault bit `C524` bit 4, or when the
+  meter's raw load `CD70` falls under its filtered value by more than
+  `0x6D88` with the model within `0x6D8A` of it, at a wide throttle
+  (`D25C` above `D0D0`) and a load above `D0CD` — a guard for a
+  collapsing reading at a wide throttle (*reasoned*); not at an idle.
 - **What the logs confirm** (`tools/altfactor.py`): rebuilt from the
   load field, 003's air and the cap's map, the factor × `D0D5` / 128
   reads **0.85–0.90 at the start of every drive after a reset** (the
@@ -469,10 +524,14 @@ these tables or constants.
   `loop1`'s 006.4 (0.648) and the rebuild at its idle (0.626 with the
   intake air's part) agree.
 
-**No recipe changes any of it yet** (`docs/engine-health/plan.md`,
-*Meanwhile*): at the warm idle `A6` sits at 27–33 (`loop1`), between
-the lambda gain maps' first two load points, whose cells are equal —
-10 / 34 effective.
+**No recipe changes the factor, the model or the cap.** **The lambda
+gains have one** (16/12, `m59img.py shaped … --recipe
+fuel134-adv8-swing`; `docs/engine-health/plan.md`, *Next*): at the warm
+idle `A6` sits at 27–33 (`loop1`), between the gain maps' first two
+load points, whose cells are equal — 10 / 34 effective — and the recipe
+is `fuel134-adv8` with those two cells of each map's first row lower:
+the ramp (`0xA593`, `0xA594`) 11 → 8, the jump (`0xA5E7`, `0xA5E8`)
+35 → 28, so 8 / 28 act; 61 cells in all.
 
 ## The procedure
 

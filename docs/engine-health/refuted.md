@@ -2138,9 +2138,11 @@ of part-throttle driving, the pulls on the cap from then; `loop1`'s
 throttle model's air to 3 % at full throttle (24/9, 4/10, 9/10). It is
 the last of the three the section named: the ECU's handling of full
 throttle.
-**What it does not refute:** H23 as ranked (a contact or the signal
-otherwise off, through the governor's model to the idle) and the old
-meter's high reading of September; **that the factor is low for a
+**What it does not refute:** H23 as it was then worded (a contact or
+the signal otherwise off, through the governor's model to the idle;
+**reworded 16/12**, *the owner*, to the ECU's throttle model against
+the throttle body of 2/10) and the old meter's high reading of
+September; **that the factor is low for a
 cause**: the engine takes about 0.6–0.7 of the throttle model's air at
 20–35° of throttle since the throttle body was renewed on 2/10
 (`open.md` H8, H23) — the model against the body, not the meter.

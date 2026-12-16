@@ -19,36 +19,71 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — `fuel134-adv8.bin` stays: its days on the display
+## Today, 16/12 — `alt1`: the drive home, VCDS 014 006 003
 
-`fuel134-adv8.bin` is in the ECU and **stays** (Part 2,
-*`fuel134-adv8`*, *Read*). The fault memory holds the cut's codes
-(P1240, P0300, P0304), cleared by hand whenever he likes.
-1. **The MFD back in**; after each drive its pages photographed into
-   the display's album, as before.
+The laptop session, the MFD out. `fuel134-adv8.bin` is in the ECU and
+nothing is changed (*the owner*, 16/12; Part 2, *`alt1`*).
+1. **Nothing cleared before the drive.** 032 055 006 for 20 s
+   (`--groups 032 055 006 --seconds 20`) and the fault memory, before
+   the start.
+2. The USBtin capture from before the ignition, **VCDS 014 006 003
+   throughout** (`--groups 014 006 003`, the file named `alt1 14-6-3
+   26-12-16.CSV`).
+3. **The ordinary drive home**, with a motorway stretch and **three or
+   four full-throttle pulls in 3rd or 4th** to about 5,500 rpm, where
+   it is safe. No warm stop is asked for; **a stop of 25 minutes at the
+   end, if he has the time**, makes the drive `81`'s repeat as well.
+4. At the end, engine running: 032 055 006 for 20 s and the fault
+   memory. **If he clears the fault memory, 006 for 20 s again after
+   the clear**, the engine still running.
+
+## Next — `fuel134-adv8-swing.bin`: the lambda controller's smaller swing
+
+**The recipe was built at the owner's word** (16/12; Part 2, *The
+lambda loop in the code*, *The recipe*); **its place, straight after
+`alt1`, and its day are his to set**. On a day of his choosing, engine
+cold, **in the owner's order for an ECU write**; the swing goes
+**alone**, on `fuel134-adv8.bin`, never together with any other change:
+1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
+   `python m59img.py shaped original.bin fuel134-adv8-swing.bin
+   --recipe fuel134-adv8-swing`, then `python m59img.py verify
+   original.bin fuel134-adv8-swing.bin --recipe fuel134-adv8-swing`:
+   OK, 61 cells; its SHA-256 into the chat (the one built in the cloud
+   16/12 began `009782e4`).
+2. **The black cable**, pushed fully home, straight over
+   `fuel134-adv8.bin`: `flash_m59.py write fuel134-adv8-swing.bin
+   --orig original.bin --out DIR --recipe fuel134-adv8-swing --slow`,
+   its progress followed live. Ignition OFF, a minute; the cable out.
+3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
+   cleared, basic setting **098**, ignition off and on.
+4. **One captured drive by the protocol** (*The protocol after every
+   change*), **VCDS 014 033 003**, as on `81`. **The seat's word into
+   the chat as it is felt, before any figure is read**: the queues on
+   their own, the warm stop's first twenty minutes on their own, and
+   the stop again after minute 20.
+5. **At the end of the 25-minute warm stop, without moving off:
+   injector 4's plug off for 30 s** at the warm idle, then back; the
+   time of the cut into the chat, then a minute more of idle.
+6. 032 055 for 20 s and the fault memory; the cut's codes cleared by
+   hand after that, whenever he likes.
+
+## Until then, and after — the image in the ECU: its days on the display
+
+`fuel134-adv8.bin` is in the ECU and **stays until the swing image is
+written** (Part 2, *`fuel134-adv8`*, *Read*). The fault memory holds
+what the drives stored (16/12: P0300, P0302), cleared by hand whenever
+he likes.
+1. **The MFD back in** between the captured drives; after each drive
+   its pages photographed into the display's album, as before.
 2. **If the seat turns worse over the days** — the jolts back, whatever
    IdleHealth says — the owner's word drops the spark: `fuel134.bin`
    written as before with `--recipe fuel134`, then one captured drive
    by the protocol with the cut of 4 (138's second drive); the spark
    is not tried again on this fuel image.
-
-## Meanwhile — the lambda loop, found in the code: what a recipe waits for
-
-**Asked by the owner** (15/12 night). **Done 16/12** (Part 2, *The
-lambda loop in the code*): the disassembler (`ecu/m96dis.py`) and the
-controller's addresses, read off the original (`ecu/README.md`, *The
-lambda controller*; the audit's A006.2); **`loop1`, VCDS 006 with 003
-through a 25-minute warm stop, read 16/12**: the gain maps' load `A6`
-at 27–33, the corner cells (Part 2, *Where the idle sits on the gain
-maps*). No recipe is written yet.
-1. **A recipe for a smaller swing** — the ramp map's and the jump
-   map's first two cells of their first rows, about a fifth lower
-   (Part 2) — with its `--expect` in Part 2 before it is built, and
-   **its place in this list agreed with the owner**.
-2. That recipe goes to the car **alone**, against `fuel134-adv8.bin`,
-   by the protocol, never together with any other change. A richer
-   mean and a three-level fuel factor stay behind it (Part 2, *The
-   lambda loop in the code*, *The three, and their order*).
+3. **After the swing's drive**, the image its reading keeps stays
+   (Part 2, *After a change*, the swing's rule); a richer mean and a
+   three-level fuel factor stay behind it (Part 2, *The three, and
+   their order*).
 
 ## Later, no date — `first3`
 
@@ -68,35 +103,9 @@ The laptop session, the MFD out:
    A/C off, the parking brake on, nothing touched.
 5. 032 and 055 for 20 s and the fault memory at the end.
 
-## Step 4 — the air mass meter's plug measured from behind
-
-No date; **before Step 3** (*the owner*, 10/12), any day; nothing on
-the car is changed. The plug's rear cover off, the plug left on the meter;
-**every probe from behind, along the wire, never between two pins**;
-the scope's earth clip and the multimeter's black lead **only on the
-battery's minus post or bare body metal**.
-
-1. **Which pin is which**, ignition on, engine off, the multimeter
-   against the battery's minus: each of the five pins' voltage. The
-   figures into the chat before going on.
-2. **The earth's drop**: warm, the engine running, the multimeter on
-   **mV DC** between **the meter's earth pin** (from 1, about 0 V) and
-   the battery's minus post — at idle, then held at about 3,000 rpm in
-   neutral; then the same with the black lead on bare metal by the
-   earth point by the ECU (the dashboard's top off, as for Step 2).
-   Each figure into the chat.
-3. **The signal**: at a warm idle, the multimeter on **the signal pin**
-   (from 1, about 1–2 V) against the battery's minus, VCDS 003 running
-   at the same time; the multimeter's figure and 003's g/s read
-   together, three times a minute apart.
-4. **The scope**: the LHT00SU1's input straight on the signal pin, **no
-   divider**; `injscope.py capture --label maf --count 40` at a warm
-   idle, then 40 more held at about 3,000 rpm in neutral.
-5. 032 and 055 for 20 s and the fault memory.
-
 ## Step 3 — repair A: the cleaner soaked in 3's and 4's chambers and inlet ports, the upper intake off
 
-**In the spring** (*the owner*, 10/12), after Step 4, **the oil flushed
+**In the spring** (*the owner*, 10/12), **the oil flushed
 with BG EPR the same day**; half a day for each cylinder soaked. The
 cleaner's label wins on the product's own limits.
 1. **Before**: 032 and 055 for 20 s, cold.
@@ -332,6 +341,56 @@ three later drives started warm, so the cold crank on `stagez-10.bin`
 has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
+## `alt1` — why, and how it is read
+
+**The owner's order** (16/12, after the altitude factor was traced in
+the code: "on the way home from work today"). **Nothing on the car is
+changed, so no `--expect`**; the drive is read by `changecheck.py
+check NN` like every capture, and it is `fuel134-adv8`'s second
+captured drive — with a 25-minute stop at its end, `81`'s repeat and a
+second baseline for the swing.
+
+**Why**: the altitude factor has been rebuilt from the load field, the
+air and the cap's map on every log since 24/9 (`tools/altfactor.py`),
+and read directly only once, standing (`loop1`, 006.4 −35.2 %). 006
+with 003 and 014 on a drive shows the ECU's own value moving, beside
+the throttle and the engine speed that move it and the load field it
+caps. **Why nothing is cleared before it**: the factor is kept over a
+key-off and set back to its reset value (−10.2 %) somewhere — the code
+shows the store (`0x0C2D8`), not what calls it; the 20 s of 006 before
+the start reads what the morning left, and **006 before and after a
+fault-memory clear at the end** reads whether the clear is what resets
+it.
+
+**Predicted, before the drive** (*read in the code*, `ecu/README.md`,
+*The altitude factor, the throttle model and the cap*; the figures from
+the rebuilds):
+- **Before the start**: 006.4 between −40 and −22 %, where the
+  morning's driving left it — not −10.2 %, nothing having been reset.
+- **It moves only inside the window** — the throttle between 25° and
+  50° at about 2,100 rpm, 25° and 80° from 2,600 to 4,000 rpm: **down
+  at 20–35°** towards −35 to −40 %, **up with the throttle wider
+  open**, towards −20 %. **Still** at an idle, under about 1,900 rpm,
+  above 4,500 and at full throttle (88–90°).
+- **At the pulls**: 014.2 and 006.2 at 99.5 % through a pull begun
+  with 006.4 under about −28 %, and under 99.5 % through one begun
+  above it (the cap's map at 4,000 rpm × the factor × the intake air's
+  term against the 140 `A6` the engine fills to).
+- **The rebuild**: `altfactor.py`'s factor × the intake air's term
+  within 0.02 of 006.4's own value × the same term from 006.3,
+  wherever the load field is under its top.
+- **After a clear** (if he clears): −10.2 % at once if the clear
+  resets it; unmoved if it does not.
+
+**Against the reading of the code**: 006.4 moving at a standing idle
+or through a full-throttle pull; falling with the throttle wide open
+inside the window; or a pull on the cap with 006.4 above −20 %. A slow
+drift outside the window while the car moves would be the second
+writer (`0x1ABEF`), whose input is not identified.
+
+**What it does not read**: the lambda controller (no 001 or 033 on
+this drive) and 020. The idle's figures come from the bus as always.
+
 ## The lambda loop in the code — why, and how it is read
 
 *16/12/2026, the audit's A006 answered* (`audit-responses.md`, A006.1–3).
@@ -396,6 +455,14 @@ jump's 1,400 rpm (51): interpolation carries part of the edit into the
 creep and queues at 1,000–1,300 rpm and up to `A6` 46, none above —
 the same reach the edit was assessed with (A007.3), now at the load
 it was meant for.
+
+**The recipe, built 16/12** (*the owner*: at once;
+`ecu/m59img.py`, `fuel134-adv8-swing`; `ecu/README.md`): `fuel134-adv8`
+and those four cells, 61 cells in all, verified against a fresh build
+like every shaped image. **Alone on the image that is in the ECU**, so
+the drive's only change is the two gains; read against `81` (*After a
+change*, its `--expect` written before the image is built on the
+laptop), and against `alt1` if that drive ends in a 25-minute stop.
 
 **The gain's other input** (A007.5): the ramp and the jump are also
 scaled by the curve `0xA82F` on `CF70`'s high byte, 64 only from 0.90;
@@ -729,7 +796,7 @@ charge from the spark map helps no cylinder, the A/C's charge does —
 and a lower load lowers 014's threshold, so 014 may read higher with
 nothing worse. **So**: a comfort and fuel change, not a test of the
 fault; its prediction above stands. **Its place against the lambda
-loop** (*Meanwhile*): the loop's swing is the one lever
+loop** (*Next*): the loop's swing is the one lever
 the data tie to every cylinder's weak strokes (twice as many in the
 lean half, `open.md` S1, *The lambda controller's swing and the weak strokes*),
 so if the code gives it, a smaller swing is the stronger candidate and
@@ -1422,67 +1489,6 @@ minutes**, the time in swells against the long stops after pulls.
 without `--expect`). The air mass meter's state is read from its idle
 figures only (003), there being no pulls.
 
-## Step 4 — why, and how it is read
-
-**The owner's decision** (3/12): the plug's rear cover comes off (found
-at 8ae), so its pins can be reached from behind with the meter running;
-**before Step 3 since 10/12** (*the owner*), Step 3 waiting for the
-spring.
-**Why**: H23 and `lambda-adaptation.md` M2 claim a contact on the
-meter's earth (contact 3, which carries the heater's current as well
-as the signal's reference) that lifts the signal, more with more air.
-What the captures show since is the other way: eight of the seventeen
-drives on the original map read 13–17 % *low* at full throttle (and
-`66` low for its first nine pulls, then high) with the
-same acceleration — the reading low, not the air (H23, *What the maxima
-follow*, 9/12), which an earth lifting the signal would not do. The
-step as written reads the earth and the pins at rest and in neutral,
-so a supply that sags only at a pull's flow would pass it unseen
-(*reasoned*; kept as it is, *the owner*, 9/12), and **the signal on
-the scope through a drive** (proposed 10/12, `open.md` H23, *ECU
-software*) **is declined** (*the owner*, 10/12: the plug too cramped
-to drive with the probes on it); `first2`'s 004, read
-on `step2` (`66`, 10/12, in both states), found neither a sag at the
-pulls nor warm air at the meter (`refuted.md` C35). **No change, so no
-`--expect`.** **16/12**: the low reading at full throttle is the ECU's
-cap on the load, not the meter's signal (`open.md` H23, *The low state
-is the load's cap*; `refuted.md` C38), so the step no longer bears on
-the two states; what it still reads is M2's contact at the idle — the
-earth's drop and the signal against 003. Whether it stays is the
-owner's (`roi-plan.md`, *The review of 16/12*).
-
-**Which pin** (Bosch's sheet for the HFM 5, pp. 56–57 of its sensor
-catalogue, `open.md` H23, *What the literature says*; *until 9/12
-general knowledge, not from a datasheet*): 1 the intake air
-temperature (G42; 4.6 V with the plug off, 15/11), 2 the supply,
-+12 V (8–17 V at under 0.1 A), 3 the signal earth, to the ECU (its
-pin 12), 4 the 5 V reference, 5 the signal — **hence reading 1 first**; the step
-names the pins by what they read, not by number. **Why from behind and
-the clip on the battery**: a probe slipping from +12 V onto the
-reference or the signal puts 12 V into the ECU's input.
-
-**How it is read**:
-- **The earth's drop** (2): a few mV is a sound contact; **tens of mV
-  rising with engine speed** is the contact M2 describes, its size the
-  heater's current times its resistance — and the drop from the meter to
-  the ECU's earth is the one the signal carries. Taken after Step 2's
-  rings since 8/12 (*the owner's order*), so it reads the renewed earth.
-- **The signal against 003** (3): one point of the meter's curve, kept
-  beside 003's g/s for the next time. This meter's own curve is not in
-  the repository; Bosch's five published HFM 5 curves give about
-  1.3–1.7 V at the idle's 3.3 g/s, one per cent of the air being
-  3–5 mV there (H23, *What the literature says*). **It does not read
-  the two states**: part throttle reads alike in both and only full
-  throttle low (H23, *Only with the throttle open*, 10/12 evening;
-  *until then this said they differ by about 20 mV at idle*).
-- **The scope** (4): eight bits over ±10 V is a step of 78 mV, about 5 %
-  of an idle signal near 1.5 V — **too coarse for an offset of a few per
-  cent**, which 2 measures; it is for **dropouts and spikes**, a
-  contact breaking for milliseconds that b6's 10-ms frames and 003
-  would smooth over. A steady trace with the intake's pulsing is sound;
-  a drop towards 0 V or a jump of a step or more that is not the
-  pulsing is a contact.
-
 ## Step 3 — why, and how it is read
 
 **Read on Stage Z's map** (since 12/12, `ecu2`; *decision* of 11/12):
@@ -1733,6 +1739,31 @@ ranking is.
   the image that keeps the fuel without the unrest; the seat as on
   `72` — the slow swing is felt from a few degrees early, and the
   choice is between the original and `stagez-10.bin`.
+- **`fuel134-adv8-swing`, the lambda controller's smaller swing**
+  (*reasoned*, 16/12, before the image is built on the laptop; *The
+  lambda loop in the code*, above): `changecheck.py check NN --expect
+  lambda_sd- weak23- weak3- weak14= fuel_lh= rpm= advance= air=
+  --before 81 --record "fuel134-adv8-swing"`. **The mechanism's own
+  figure first**: the controller's jump 16 × 28 in place of 16 × 34 —
+  1.37 % of its unity where 1.66 % was — and the ramp a fifth lower, so
+  033.1's spread at the warm stop about a sixth to a fifth under
+  `81`'s 2.2 %, **about 1.8 %**, with the period as it was (the delay
+  sets it); 033.1 still switching both ways. **Then the claim**: 3's
+  and 2's weak strokes fewer than `81`'s 7.5 a thousand on the pair
+  (3: 8.9) — the low band's share of them down, 3's deep ones (≥ 15
+  rpm; `81`: 21) and 2's read apart — with 1 and 4 where they were
+  (1.1), and the fuel, the speed, the advance and the air unmoved
+  (0.97 l/h, 780 rpm, about 8.6°). 032's idle cell and 014 are not
+  predicted: the mean is not meant to move, and 014 reads with the
+  load. **One baseline** (`81`; two if `alt1` ends in a long stop): the
+  drive reads the mechanism's figure and the seat, and a move of the
+  weak strokes inside the spread between drives is watched, not
+  counted. **Against it**: 033.1's spread unmoved or the cycle only
+  slower (the image did not reach the idle's cells, or the wait and not
+  the gains set the swing); the low band's tail as on `81`; 2 worse.
+  **The rule, proposed before the drive** (the owner's to confirm): the seat no worse
+  and `lambda_sd-` met — the image stays and the days read it on the
+  display; the seat worse — `fuel134-adv8.bin` back.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —

@@ -357,7 +357,13 @@ evening). What would come after it, by price; **the chance each mends
 *The owner's request* (16/12): everything since the fuel maps read
 again, the cylinder-2 misfire code and the altitude factor with it, and
 the next steps proposed; the aim first of all that no cylinder
-misfires. **A proposal: none of it is in `plan.md`.**
+misfires. **The owner's word the same day**: the trace of the factor's
+readers at once (done, below); the swing's recipe at once (built, in
+`plan.md` as *Next*); VCDS 014 006 003 on the drive home (`alt1`, in
+`plan.md` as *Today*); `plan.md` Step 4 dropped; the two throttle
+bodies on the bench and the original refitted **stay here, out of the
+plan, unless the factor is shown to bear on the idle as well**. What
+is left below is a proposal: none of it is in `plan.md`.
 
 **What the fuel maps' days hold up to** (`open.md` S1, *The fuel factor
 series, read by pair*, *`fuel134` read*, *`fuel134b` read*,
@@ -386,33 +392,43 @@ each):
   spring).
 
 **The altitude factor, traced** (`open.md` H23, *The low state is the
-load's cap*; `ecu/README.md`): the meter's "low state" is the ECU's cap
-on the load; the factor that moves the cap is learnt from the meter
-against a throttle model, and stands at 0.60–0.78 since the throttle
-body of 2/10 where 0.99 stood on 24/9. **The meter is sound.** **The
-idle's figures do not follow the factor** over 17–20 captures, so
-mending it is not expected to stop a misfire; what it does cost is at
-a pull — the fuel reckoned on a load cut by a tenth or more, the
-enrichment withheld, 1–2.5° more advance (S4) — and it has stood
-unexplained in every reading of 003, 014's load and b7 since November.
+load's cap*, *What the factor reaches*; `ecu/README.md`): the meter's
+"low state" is the ECU's cap on the load; the factor that moves the
+cap is learnt from the meter against a throttle model, and stands at
+0.60–0.78 since the throttle body of 2/10 where 0.99 stood on 24/9.
+**The meter is sound.** What it costs at a pull — the fuel reckoned on
+a load cut by a tenth or more, the enrichment withheld, 1–2.5° more
+advance (S4) — stands. **Its readers, every one traced 16/12**: **one
+path into the warm idle, the idle air** — the pre-control, the
+adaptation and the regulator scaled by 128 / factor, so the governor's
+air works at 1.45 times its calibrated gain at 0.70 or below; not the
+idle's spark, its fuel, the lambda maps or 014's counting; the
+cranking fuel 11 % down; the phase after a cold start ended under
+0.70; four diagnoses at a standing idle not run under 0.72–0.74.
+**The idle's figures do not follow the factor** on the captures (ρ
+within ±0.3; split at 0.72, nothing once the image-change days are
+left out), and 055's learnt air leans the predicted way by a third of
+the predicted size — **a path in the code, not an effect in the
+data**. So mending the factor is still not expected to stop a misfire;
+the one thing that would say otherwise is the idle's air run at its
+calibrated gain (step A).
 
-**The steps, by return**:
+**The steps left, by return**:
 
 | | step | cost | what it settles |
 |---|---|---|---|
-| 1 | **The factor's readers traced** at the desk: the altitude-normalised load's three maps, the six curves, the nine thresholds, and when the throttle model's load replaces the meter's (`D0CC` bit 1) | nothing; the cloud's | whether a factor of 0.65 reaches the idle's spark, its air, 014's gate or the fuel — the one road by which it could still touch S1, S3 or 032; S3's open question on the recognition gate with it |
-| 2 | **The swing recipe**, as `plan.md` *Meanwhile* has it (two cells of each gain map), its `--expect` written first, alone on `fuel134-adv8.bin` | one flash, one captured drive | whether the loop's lean excursions take 2 and 3 over the edge — the only change `81`'s data speak to for both at once; **first for the misfires** |
-| 3 | **VCDS 014 006 003 on one ordinary drive** — some motorway at a steady pedal, three or four pulls; the MFD may stay in | one drive, nothing changed | 006.4 watched directly: predicted to fall while the throttle sits at 20–35° above 1,900 rpm, to rise with the throttle held wide short of the floor, and the load field at 99.5 % at a pull whenever 006.4 reads under about −25 % |
-| 4 | **The two throttle bodies on the bench**: the labels; the bore at the plate and 20 mm either side of it (straight, stepped or rounded); the plate's diameter; the potentiometer's volts against the plate's angle on both at 5 V — closed, about 10°, 20°, 30°, 45°, open | half an hour, no car | whether the bore or the potentiometer's curve differs — which of the two a remedy would have to mend |
-| 5 | **The original body back for one captured drive** (its idle stop is worn 1–2 mm and its idle switch silent, so for the drive only): 098, the fault memory cleared (the factor to 0.90), the protocol with VCDS 014 006 003 | about an hour and a drive | `--expect`, to be written into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at 20–35°, 006.4 rising towards −3 to −8 %, the load field under 99 % at every pull, every pull high; **the idle predicted unmoved** — and if it moves, that is the finding |
-| 6 | **If the new body stays**: a recipe that fits the throttle model (`0x8E08`, `0x9050`) to this body's measured air in the cells the logs cover, or one that closes the adaptation's window and sets the reset value near 0.96 | one flash, one captured drive; only after 1 and 4 | the cap and the model right without the old body; never together with step 2 |
-| 7 | **Step 4, the meter's plug measured from behind** (`plan.md`) | — | its reason for the two states is gone (`refuted.md` C38); what is left is M2's contact at the idle. The review would drop it; the owner's |
+| A | **A recipe that takes the factor out of the idle air**: the two curves on the factor in the idle air's chain flat at 128 (`0xA267`, slot `0x024A`, 186 / 161 / 143 / 128; `0xA41D`, slot `0x0292`, 114 / 119 / 123 / 128) — eight cells, on the image that stays; never with another change | one flash, one captured drive; *new 16/12, from the trace* | **whether the factor reaches the idle in the car and not only in the code** — the owner's condition for 4 and 5, read without a spanner: the pre-control 1.29 → 1.00 and the governor's air gain 1.45 → 1.00. `--expect`, to be written into `plan.md` Part 2 if he takes it: 055's learnt air up by 0.5–0.9 g/s after its relearn, the regulator's swing and `hunt_rpm` down, the air and the speed unmoved; **3's floor, the weak strokes and 014 predicted unmoved** — and if they move, the factor does reach the misfires |
+| 4 | **The two throttle bodies on the bench**: the labels; the bore at the plate and 20 mm either side of it (straight, stepped or rounded); the plate's diameter; the potentiometer's volts against the plate's angle on both at 5 V — closed, about 10°, 20°, 30°, 45°, open | half an hour, no car; **kept here** (*the owner*, 16/12) | whether the bore or the potentiometer's curve differs — which of the two a remedy would have to mend |
+| 5 | **The original body back for one captured drive** (its idle stop is worn 1–2 mm and its idle switch silent, so for the drive only): 098, the fault memory cleared (the factor to 0.90), the protocol with VCDS 014 006 003 | about an hour and a drive; **kept here** (*the owner*, 16/12) | `--expect`, to be written into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at 20–35°, 006.4 rising towards −3 to −8 %, the load field under 99 % at every pull, every pull high; the idle's air gain back to about 1.05; **the idle predicted unmoved** — and if it moves, that is the finding |
+| 6 | **If the new body stays**: a recipe that fits the throttle model (`0x8E08`, `0x9050`) to this body's measured air in the cells the logs cover, or one that closes the adaptation's window and sets the reset value near 0.96 | one flash, one captured drive; only after `alt1` and 4 | the cap, the model and the idle air right without the old body; never together with the swing or A |
 
-**The order the review would take**: 1 at once; 2 as the next change on
-the car; 3 on any drive before it or after; 4 whenever the old body is
-at hand; 5 only if 1 or 4 gives it a reason beyond the cap, or the
-owner wants the pulls right; 6 behind them. **Unchanged**: Stage 1 and
-the soak in the spring remain the best return for cylinder 3 itself.
+**The order the review would take**: the swing first, as planned — it
+is the one change aimed at the misfires of 2 and 3; **A behind it**,
+because it answers the owner's condition at the cost of one drive; 4
+whenever the old body is at hand; 5 only if A or 4 gives it a reason
+beyond the cap, or the owner wants the pulls right; 6 behind them.
+**Unchanged**: Stage 1 and the soak in the spring remain the best
+return for cylinder 3 itself.
 
 ---
 
@@ -424,12 +440,11 @@ the soak in the spring remain the best return for cylinder 3 itself.
   mixture does not move when 3's deficit comes and goes, so no reading
   of that wire can explain it, and the ECU's plug off costs the
   adaptations and days of a blind 014.
-- **`plan.md` Step 4, the meter's plug from behind, and `first3`'s 020**
-  (H23, S4): they read the air mass meter's two states and cylinder 4's
-  knock window. Neither can touch 3: the meter's state reaches S3 only
-  through how readily 014 counts (the ruler, `open.md` S3), not through
-  what 3 does. Worth doing for H23's and S4's own sake, not for the
-  idle's.
+- **`first3`'s 020** (S4): it reads cylinder 4's knock window, which
+  cannot touch 3. Worth doing for S4's own sake, not for the idle's.
+  *(Step 4, the meter's plug from behind, stood here until 16/12: the
+  owner dropped it once the two states proved the ECU's cap, `refuted.md`
+  C38.)*
 - **8u the rail's gauge, 8af the supply's cables, 8ag the breather, 8e's
   checks, H2's leak, H8's throttle** — list A or the mixture; none can
   pick a cylinder.

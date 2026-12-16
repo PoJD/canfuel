@@ -51,6 +51,11 @@ def synthetic():
     img[m59img.FUEL_MAP_DATA:m59img.FUEL_MAP_DATA + 16] = bytes(
         [130, 129, 128, 128, 128, 128, 128, 128,
          130, 130, 130, 129, 129, 129, 128, 128])
+    # the lambda controller's gain maps: the first rows of their data
+    img[m59img.LAMBDA_RAMP_DATA:m59img.LAMBDA_RAMP_DATA + 8] = bytes(
+        [11, 11, 18, 18, 18, 18, 18, 18])
+    img[m59img.LAMBDA_JUMP_DATA:m59img.LAMBDA_JUMP_DATA + 8] = bytes(
+        [35, 35, 51, 51, 51, 51, 51, 51])
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
     img[m59img.IDENT[0]:m59img.IDENT[0] + len(ident)] = ident
@@ -340,6 +345,37 @@ class Shaped(unittest.TestCase):
             m59img.verify(self.orig, img, 0, recipe="fuel134-adv8"), [])
         self.assertTrue(
             m59img.verify(self.orig, img, 0, recipe="fuel134-adv4"))
+
+    def test_the_swing_image_is_adv8_and_four_gain_cells(self):
+        # plan.md Part 1, *Next*: fuel134-adv8's 57 cells and the two
+        # cells of each gain map the warm idle runs between, nothing else
+        img, changes = m59img.shaped(self.orig, "fuel134-adv8-swing")
+        self.assertEqual(len(changes), 17 + 40 + 4)
+        adv8, _ = m59img.shaped(self.orig, "fuel134-adv8")
+        r, j = m59img.LAMBDA_RAMP_DATA, m59img.LAMBDA_JUMP_DATA
+        self.assertEqual(list(img[r:r + 8]), [8, 8, 18, 18, 18, 18, 18, 18])
+        self.assertEqual(list(img[j:j + 8]), [28, 28, 51, 51, 51, 51, 51, 51])
+        differ = [a for a in range(len(img)) if img[a] != adv8[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        self.assertEqual(differ, [r, r + 1, j, j + 1])
+        # what acts is 2 x floor(raw / 2): 8 and 28 where 10 and 34 did
+        self.assertEqual([2 * (v // 2) for v in (11, 8, 35, 28)],
+                         [10, 8, 34, 28])
+        self.sums_kept(img)
+        self.assertEqual(
+            m59img.verify(self.orig, img, 0, recipe="fuel134-adv8-swing"), [])
+        self.assertTrue(
+            m59img.verify(self.orig, img, 0, recipe="fuel134-adv8"))
+        self.assertTrue(
+            m59img.verify(self.orig, adv8, 0, recipe="fuel134-adv8-swing"))
+
+    def test_the_swing_image_refuses_other_gain_cells(self):
+        other = bytearray(self.orig)
+        other[m59img.LAMBDA_RAMP_DATA] = 12
+        with mock.patch.object(m59img, "ORIGINAL_SHA256",
+                               hashlib.sha256(bytes(other)).hexdigest()):
+            with self.assertRaises(ValueError):
+                m59img.shaped(bytes(other), "fuel134-adv8-swing")
 
     def test_fuel3_refuses_a_mask_it_does_not_know(self):
         other = bytearray(self.orig)

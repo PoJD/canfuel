@@ -145,9 +145,16 @@ itself (0.60–0.86 at the warm stops of 38 captures, from the throttle
 body of 2/10 against the ECU's throttle model) is new here: **the idle
 cell against it, ρ −0.39 to −0.42 over 16–17 captures** — the lower
 the factor, the less negative the cell — under what counts at that
-number, and *not known* is whether any of the factor's readers in the
-code touches the fuel at idle (`ecu/README.md`, *Who else reads it*).
-No cause moved: the ranking is unchanged.
+number. **The factor's readers, traced the same day** (`open.md` H23,
+*What the factor reaches*; `ecu/README.md`, *Who else reads it*):
+**none touches the fuel at a warm idle** — the one path into the idle
+is the idle air, scaled by 128 / factor, which the cell does not see
+(the load there is the meter's); the cranking fuel is 11 % down at
+0.70 or below; and two checks at a standing idle that work through
+the mixture — the tank ventilation's, by its shape, and one that takes
+hold of the lambda controller — do not run under 0.72, so most warm
+stops since October ran without them. The −0.4 has no path in the
+code. No cause moved: the ranking is unchanged.
 
 **Ranked** (*The causes, ranked*; **agreed with the owner, 28/11**,
 unchanged since):
@@ -236,8 +243,13 @@ from its reset −3.1 at the end of its captured drive (`step2`, `66`),
 then −6.3 and −5.5 (10/12), back in the band (`refuted.md` C27).
 `first3` has no date. Then **the breather test** (`open.md`, *Kept
 for later*, 8ag; *Tests*, T1) and 8u's gauge for M5 by opportunity;
-Step 4 (`plan.md`), the meter's plug measured from behind, before
-Step 3's soak of 3's and 4's chambers and ports (repair A) and EPR flush in the spring.
+Step 3's soak of 3's and 4's chambers and ports (repair A) and EPR
+flush in the spring; Step 4, the meter's plug measured from behind,
+was dropped 16/12 (*the owner*: the two states are the ECU's cap), and
+M2's one planned test with it. **16/12**: `alt1`, VCDS 014 006 003 on
+the drive home, then the lambda controller's smaller swing
+(`fuel134-adv8-swing.bin`; `plan.md` Part 1) — the swing's drive is
+not predicted to move the idle cell.
 
 **29/11**: an oil leak found at the oil cooler's line by the sump
 (`open.md` S28, *owner*) — nothing here: not the breather's path.
@@ -714,8 +726,11 @@ of short trips; T4 an oil analysis with fuel dilution, optional.
 
 ### M2. An electrical offset on the air mass meter's signal that varies
 
-*Its idle side is `open.md` H23 since 28/11* (the connector, general;
-the meter reaches the idle through the governor's model).
+*Its idle side was `open.md` H23 from 28/11* (the connector, general;
+the meter reaches the idle through the governor's model); **H23 was
+reworded 16/12** (*the owner*) to the ECU's throttle model against the
+throttle body of 2/10, once the meter's two states proved the ECU's
+cap, and the connector's form is what its record keeps.
 
 **The claim** (*reasoned*; `refuted.md` C27): a contact resistance in
 the meter's plug or an earth the ECU's reference moves with makes the
@@ -947,7 +962,8 @@ negative at idle; 002's idle air 3.0–3.2 g/s inside VW's 2.0–5.0.
 - **T4 — an oil analysis with fuel dilution** (a laboratory, at the
   next oil change), optional.
 - **The air mass meter's plug measured from behind** (M2: the earth's
-  drop under the heater's current) — `plan.md` Step 4;
+  drop under the heater's current) — it stood as `plan.md` Step 4 and
+  was **dropped 16/12** (*the owner*); M2 keeps no planned test;
 - **The earth point C in the engine bay** (M2, M3), renewed by the owner
   4/12 — the cell over three drives from the reset, against C27's
   threshold — **done 7/12**: −3.1, −2.3, then −4.7 at the garage, back in

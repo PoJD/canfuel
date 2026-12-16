@@ -278,6 +278,11 @@ ORIG_ROWS = {600: 40, 760: 39, 960: 39, 1280: 39}
 #: `cells` sets single bytes, each checked against the original first.
 CYL_MASK = 0x06D8C
 FUEL_MAP_DATA = 0x092DE
+#: The lambda controller's gain maps (README, *The lambda controller*):
+#: the ramp, map 0x0A57F (first row 800 rpm), and the jump, map 0x0A5D3
+#: (first row 840 rpm), load columns `A6` 30 / 35 / 46 ...; their data.
+LAMBDA_RAMP_DATA = 0x0A593
+LAMBDA_JUMP_DATA = 0x0A5E7
 RECIPES = {
     # ecu7: the idle's spark tilted about 760-780 rpm, its level kept.
     "steep": dict(base=None,
@@ -358,6 +363,20 @@ RECIPES = {
         + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
             (130, 129, 128, 128, 128, 128, 128, 128,
              130, 130, 130, 129, 129, 129, 128, 128))])),
+    # fuel134-adv8-swing (the owner, 16/12: the smaller swing at once;
+    # plan.md Part 2, *The lambda loop in the code*): fuel134-adv8 and,
+    # on the same image, the lambda controller's two gain maps lower in
+    # the two cells the warm idle runs between (`A6` 30 and 35 on each
+    # map's first row; README, *The lambda controller*) -- the ramp
+    # 11 -> 8, the jump 35 -> 28, so 8 / 28 act where 10 / 34 did (the
+    # code keeps 2 x floor(raw / 2)).
+    "fuel134-adv8-swing": dict(base=-8, rows={}, idle=None, cells=dict(
+        [(CYL_MASK, (0x05, 0x07))]
+        + [(FUEL_MAP_DATA + a, (o, 138)) for a, o in enumerate(
+            (130, 129, 128, 128, 128, 128, 128, 128,
+             130, 130, 130, 129, 129, 129, 128, 128))]
+        + [(LAMBDA_RAMP_DATA + a, (11, 8)) for a in range(2)]
+        + [(LAMBDA_JUMP_DATA + a, (35, 28)) for a in range(2)])),
 }
 IDLE_TABLE = 0x0B850
 
