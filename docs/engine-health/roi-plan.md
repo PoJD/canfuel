@@ -365,7 +365,9 @@ bodies on the bench and the original refitted **stay here, out of the
 plan, unless the factor is shown to bear on the idle as well** — by
 the trace, he said the same day: it found the path in the code and the
 data do not show it, so they stay; **the swing's place and its rule
-confirmed**. **Later the same day: the new body stays and the
+confirmed** (the rule his again that evening, after A008.1: the data
+first, the seat only on his outright word; `plan.md` Part 2, *After a
+change*). **Later the same day: the new body stays and the
 model is fitted to it** (*the owner*) — step 6 of this table left for
 `plan.md` (*At the desk*); 5 stands behind it, and A is answered by
 its drive. What

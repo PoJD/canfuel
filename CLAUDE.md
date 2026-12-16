@@ -575,6 +575,10 @@ itself is not finished.
   list changes, every hypothesis's fit table gains or loses that column in
   the same commit and the ranking is re-read**; a symptom left out of the
   tables says why, once. A ranking change is agreed with the maintainer.
+- **A change is judged on the data first** (*the maintainer*, 16/12):
+  the seat — what he feels — enters a rule or a reading only when he
+  says outright that he dislikes it or that it got much worse; it is
+  not asked for and is otherwise not weighed.
 - **Every new observation the maintainer reports** — a sound, a smell, a
   leak, a reading — **is flagged: could it be a new symptom, or change one,
   and why; then ask. He decides**; never add a symptom unasked, never let one

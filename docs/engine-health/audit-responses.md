@@ -28,7 +28,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A007.3 | accepted | 16/12/2026 | `plan.md` Part 2 *Why the operating point first*, *The three* |
 | A007.4 | accepted | 16/12/2026 | `open.md` S1; `tools/swingscan.py command --min-seconds`, `pool_cells()`, `tools/test_swingscan.py`; the A006.1 response marked |
 | A007.5 | accepted | 16/12/2026 | `ecu/README.md` *The lambda controller*; `plan.md` Part 2 *The gain's other input* |
-| A008.1 | accepted; the rule's wording and its two uncovered cases the owner's | 16/12/2026 | `plan.md` Part 2 *After a change* (the swing), *What a smaller swing is for*, *`alt1`* |
+| A008.1 | accepted; the rule's wording and its two uncovered cases decided by the owner the same evening | 16/12/2026 | `plan.md` Part 2 *After a change* (the swing), *What a smaller swing is for*, *`alt1`* |
 | A008.2 | accepted | 16/12/2026 | `plan.md` Part 2 *After a change* (the swing); `tools/changecheck.py` `needs()`, `NEVER_NEGATIVE`, `tools/test_changecheck.py` |
 | A008.3 | accepted | 16/12/2026 | `plan.md` Part 1 *Until then*, Part 2 *Cylinder 2*; `open.md` *Where it stands*, S1 *`loop1` on the same image* |
 | A008.4 | accepted | 16/12/2026 | `ecu/README.md` *The altitude factor, the throttle model and the cap*; `plan.md` Part 1 *At the desk*, Part 2 *The throttle model's fit*; `open.md` *Where it stands*, H23 *The low state is the load's cap*; `refuted.md` C38; `roi-plan.md`; `vcds.md` (003); `tools/altfactor.py`, `tools/test_altfactor.py` |
@@ -751,15 +751,28 @@ taken out). *`alt1`*: a second baseline for the weak strokes only,
 since it logs no 033; the spread's baselines are `79` and `81` over
 the same 1,500 s and every warm stop before them (1.14–1.38 %).
 
-**The owner's rule is kept as he confirmed it** ("the seat no worse
-and `lambda_sd-` met"), as the review asks, and two things are put
+**The owner's rule was kept as he had confirmed it** ("the seat no worse
+and `lambda_sd-` met"), as the review asks, and two things were put
 to him, his to decide: whether its second half is read on the
 detrended spread; and what follows when the seat is no worse and the
 mechanism's figure is not shown, or 2 is worse with the seat
-unchanged. **A proposal with it, not a step**: three minutes of 033
+unchanged. **A proposal with it, not then a step**: three minutes of 033
 alone (0.3 s a sample) at the end of the swing's stop, before the
 cut, would read the jump, the ramp and the period directly against
-the three logs of 001 alone on the same gains.
+the three logs of 001 alone on the factory's gains.
+
+**The owner's answer, 16/12 evening — yes to all three**: "the data
+first; the seat enters only when I say outright that I dislike it or
+that it is much worse; what I feel is secondary and very subjective."
+So the rule is read on the detrended spread — met and 2 no worse, the
+image stays; not met, `fuel134-adv8.bin` back; not shown, one more
+reading of the same stop decides; 2 worse (five whole minutes on end
+under −10 %, or P0302 where `alt1` stored none), back; the seat
+overrides only on his outright word — and the three minutes of 033
+alone are a step of the swing's drive, with their own prediction
+(`plan.md` Part 1, *Next*; Part 2, *After a change*, *What a smaller
+swing is for*). The rule as he had confirmed it in the morning is
+kept beside it in the text.
 
 ### A008.2 — Two predicted improvements cannot score a hit: **accepted**
 

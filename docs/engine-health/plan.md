@@ -35,7 +35,11 @@ nothing is changed (*the owner*, 16/12; Part 2, *`alt1`*).
    four full-throttle pulls in 3rd or 4th** to about 5,500 rpm, where
    it is safe. No warm stop is asked for; **a stop of 25 minutes at the
    end, if he has the time**, makes the drive `81`'s repeat as well —
-   on fresh adaptations, and read as that.
+   on fresh adaptations, and read as that. **If the stop is made:
+   injector 4's plug off for 30 s at its end**, without moving off,
+   then back and a minute more of idle; the time of the cut into the
+   chat (his rule of 15/12 for an image that moves the fuel factor;
+   his to leave out).
 4. At the end, engine running: 032 055 006 for 20 s and the fault
    memory. **If he clears the fault memory, 006 for 20 s again after
    the clear**, the engine still running.
@@ -60,14 +64,18 @@ cold, **in the owner's order for an ECU write**; the swing goes
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
    cleared, basic setting **098**, ignition off and on.
 4. **One captured drive by the protocol** (*The protocol after every
-   change*), **VCDS 014 033 003**, as on `81`. **The seat's word into
-   the chat as it is felt, before any figure is read**: the queues on
-   their own, the warm stop's first twenty minutes on their own, and
-   the stop again after minute 20.
-5. **At the end of the 25-minute warm stop, without moving off:
-   injector 4's plug off for 30 s** at the warm idle, then back; the
-   time of the cut into the chat, then a minute more of idle.
-6. 032 055 for 20 s and the fault memory; the cut's codes cleared by
+   change*), **VCDS 014 033 003**, as on `81`. **The seat is not asked
+   for** (*the owner*, 16/12 evening): his word goes into the chat only
+   if he dislikes what he feels or it is much worse, with its time.
+5. **At minute 25 of the warm stop, without moving off: the log
+   stopped** (its fault memory read — before the cut, so the cut's
+   codes are not in it), then **033 alone for three minutes**
+   (`--groups 033 --seconds 180`, the file named `swing 33
+   YY-MM-DD.CSV`), the capture running through.
+6. **Then injector 4's plug off for 30 s** at the warm idle, then
+   back; the time of the cut into the chat, then a minute more of
+   idle.
+7. 032 055 for 20 s and the fault memory; the cut's codes cleared by
    hand after that, whenever he likes.
 
 ## Until then, and after — the image in the ECU: its days on the display
@@ -710,13 +718,20 @@ the spark, the meter's state and the air all changed between the two.
 The recipe is read against `81`, never against `79`. A smaller swing tests whether the low band's excursions are
 what take 3 and 2 over the edge. **Read on**: the detrended spread of
 033.1 over the stop's first 1,500 s, the time below −1 %, switching
-kept, 3's deep weak strokes (≥ 15 rpm) and 2's apart, the seat asked
-before the scores (the figures and their references in *After a
-change*, the swing's item). **The period is not read on this drive**:
+kept, 3's deep weak strokes (≥ 15 rpm) and 2's apart; the seat only
+on the owner's outright word (the figures, their references and the
+rule in *After a change*, the swing's item). **The period is not read on this drive**:
 014 033 003 gives a sample every 0.9 s, under the cycle's 1.2–1.5 s,
-so "the cycle only slower" cannot be told from this log — only a log
-of 033 or 001 alone (0.3 s) reads it (A008.1; a proposal to the
-owner, not a step). **Against it**: the detrended spread no smaller (a cycle
+so "the cycle only slower" cannot be told from this log — **the three
+minutes of 033 alone at the stop's end read it** (0.3 s a sample;
+A008.1, *the owner*, 16/12 evening: yes; Part 1): the jump, the ramp
+and the period against the three logs of 001 alone on the factory's
+gains (about 1.6 % a jump, 0.8 % each 0.3 s, 1.2–1.5 s; `open.md` S1,
+*The swing measured*) — **predicted: the jump about 1.4 % (0.78 % a
+step of the display, so one or two steps where two stood), the ramp a
+fifth lower, the period as it was**; a period a fifth or more longer
+with the peaks as high is the cycle only slower. Three minutes read
+the shape, not the spread: the 25 minutes before them do that. **Against it**: the detrended spread no smaller (a cycle
 only lengthened, the same amplitude slower, would read so and cannot
 be told apart on this log), the low tail stays, or 2 worsens. A step 20 %
 smaller is not an amplitude 20 % smaller, and the scenarios (95 → 63
@@ -2034,15 +2049,29 @@ ranking is.
   counted. **Against it**: the detrended spread unmoved (the image
   did not reach the idle's cells, or the wait and not the gains set
   the swing); the low band's tail as on `81`; 2 worse.
-  **The rule, confirmed by the owner 16/12, before the drive — kept
-  as he confirmed it**: the seat no worse
-  and `lambda_sd-` met — the image stays and the days read it on the
-  display; the seat worse — `fuel134-adv8.bin` back. **Put to him
-  16/12 evening and his to decide** (A008.1): whether the rule's
-  second half is read on the detrended spread, as the mechanism is,
-  in place of `lambda_sd-`; and what follows when the seat is no
-  worse and the mechanism's figure is not shown, or when 2 is worse
-  with the seat unchanged — the rule as confirmed covers neither.
+  **The rule** (*the owner*, 16/12 evening, in answer to A008.1 —
+  "the data first; the seat enters only when I say outright that I
+  dislike it or that it is much worse; what I feel is secondary and
+  very subjective". *As he had confirmed it that morning: "the seat no
+  worse and `lambda_sd-` met — the image stays and the days read it
+  on the display; the seat worse — `fuel134-adv8.bin` back"*):
+  **read on the detrended spread, not on `lambda_sd`**.
+  **Met (1.05 % or under) and 2 no worse — the image stays** and the
+  days read it on the display. **Not met (1.14 % or over) —
+  `fuel134-adv8.bin` back**: the image did not reach the swing and
+  nothing is kept that does nothing. **Not shown (between) — the image
+  stays for one more reading** of the same stop with 033, which
+  decides; never a third. **2 worse — `fuel134-adv8.bin` back**,
+  whatever the spread: worse is 2 under −10 % for five whole minutes
+  on end where `81` had none (the plan's measure since `fuel134b`), or
+  P0302 stored on this drive where `alt1` stored none (read before
+  the cut); 2's weak strokes, one drive of counts, do not
+  decide it. **The seat overrides only on his outright word** — he
+  dislikes it or it is much worse: then `fuel134-adv8.bin` back,
+  whatever the figures; with no such word it is not weighed. The
+  three cases the morning's rule left open (the seat no worse and the
+  figure not shown; 2 worse with the seat unchanged; the wording of
+  its second half) are closed by this.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —

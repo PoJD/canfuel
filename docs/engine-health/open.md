@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -694,10 +694,13 @@ one ordinary captured drive on `fuel134-adv8.bin`, **VCDS 014 006 003**,
 a motorway stretch and three or four pulls: 006.4, the altitude
 factor, read directly through a drive (`plan.md` Part 1, *Today*);
 **then `fuel134-adv8-swing.bin`** (the recipe built 16/12 at *the
-owner's* word, its place and its rule confirmed by him; the day of its
+owner's* word, its place confirmed by him; **its rule his of 16/12
+evening: the data first** — the detrended spread of 033.1 and 2 no
+worse decide, the seat only on his outright word; the day of its
 write his) — the
 lambda controller's smaller swing on the same image, one captured
-drive by the protocol with the cut of 4, read against `81` (`plan.md`
+drive by the protocol with three minutes of 033 alone and the cut of
+4 at the stop's end, read against `81` (`plan.md`
 Part 1, *Next*; its `--expect` in Part 2, *After a change*); **at the
 desk, the next cloud session: the ECU's throttle model fitted to the
 throttle body of 2/10** (*the owner*, 16/12: the new body stays, the
