@@ -50,12 +50,19 @@ owner's word**, 16/12 night: "6 / 20, yes"; Part 2, *A larger step,
 asked*). **Not written before `alt2` is read against the fit, if
 `alt2` was recorded** (the item below; **`alt2` comes about three
 hours later, on his return** — his word the same night). **The write
-is tonight after that, if the check and a cold engine allow**,
-otherwise the next day. **Engine cold, in the owner's order for an ECU write**
-(`ecu/README.md`: cold, so that no fan runs on after the ignition,
-with the minute it waits before each power-up) — after the drive home
-the engine is warm: the write waits until no fan runs on, his to
-judge.
+is tonight after that check, on a warm engine; the image's drive the
+next morning, from a cold start** (*the owner*, 16/12 night: the
+engine will not be cold tonight). **What "cold" in the order for an
+ECU write guards** (`ecu/README.md`: a decision — no fan running on
+after the ignition, and the minute waited before each power-up): the
+fan's draw on the battery through the write and an ECU that stays
+awake past that minute. Neither needs a cold engine as such: both
+writes of 15/12 were made on a part-warm one (`80` started 42 °C
+after its write, `81` 37 °C twenty minutes after its own). **So
+tonight: ignition off, no fan heard — if one runs, wait until it has
+stopped and a minute more — every load off, then the write.** No
+start after it tonight: 098 is run with the engine off, and the first
+start is the morning's, the capture running from the ignition.
 
 **Said to him before the first drive** (Part 2, *What will change
 with it*): with the coolant between about 10 and 40 °C **the idle
