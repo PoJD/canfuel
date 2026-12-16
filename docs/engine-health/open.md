@@ -7576,8 +7576,9 @@ the next image and its drive by the protocol — the swing with the
 throttle model's fit (*the owner*, 16/12 night: he waits for it; the
 swing at 6 / 20, his word; `alt2` about three hours later, on his
 return, read against the fit before the write; the write that night
-on a warm engine with no fan running on, the image's drive the next
-morning from cold — his word); at the desk, the throttle model's fit to the body of
+as the engine arrives, the image's drive by the protocol straight
+after it and a second, from a cold start with VCDS 014 006 003, the
+next morning — his word); at the desk, the throttle model's fit to the body of
 2/10 (a recipe, 16/12); `first3`, a captured drive with nothing changed, no
 date; `calm1`, no date; **Step 3, repair A —
 the cleaner soaked in 3's and 4's chambers and inlet ports, the upper

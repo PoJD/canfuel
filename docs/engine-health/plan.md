@@ -50,19 +50,12 @@ owner's word**, 16/12 night: "6 / 20, yes"; Part 2, *A larger step,
 asked*). **Not written before `alt2` is read against the fit, if
 `alt2` was recorded** (the item below; **`alt2` comes about three
 hours later, on his return** — his word the same night). **The write
-is tonight after that check, on a warm engine; the image's drive the
-next morning, from a cold start** (*the owner*, 16/12 night: the
-engine will not be cold tonight). **What "cold" in the order for an
-ECU write guards** (`ecu/README.md`: a decision — no fan running on
-after the ignition, and the minute waited before each power-up): the
-fan's draw on the battery through the write and an ECU that stays
-awake past that minute. Neither needs a cold engine as such: both
-writes of 15/12 were made on a part-warm one (`80` started 42 °C
-after its write, `81` 37 °C twenty minutes after its own). **So
-tonight: ignition off, no fan heard — if one runs, wait until it has
-stopped and a minute more — every load off, then the write.** No
-start after it tonight: 098 is run with the engine off, and the first
-start is the morning's, the capture running from the ignition.
+is tonight straight after that check, the engine as the drive home
+left it, and the image's drive by the protocol follows at once; a
+second drive the next morning, from a cold start** (*the owner*,
+16/12 night: "the engine arrives and we flash at once — we have done
+it so for days"; Part 2, *One image or two*, *A warm write and
+start*). No fan running on when the write starts.
 
 **Said to him before the first drive** (Part 2, *What will change
 with it*): with the coolant between about 10 and 40 °C **the idle
@@ -99,6 +92,11 @@ store a fault of its own, read as that; 006.4 starts at −10.2 %.
    idle.
 7. 032 055 006 for 20 s and the fault memory; the cut's codes cleared
    by hand after that, whenever he likes.
+8. **The next morning, from a cold start: a second captured drive**,
+   the capture from the ignition, **VCDS 014 006 003**, as the day
+   gives — no pulls and no stop asked for. (If the night's drive
+   leaves the swing "not shown", the cloud says so before the morning:
+   then 014 033 003 and the warm stop instead.)
 
 ## Before the write — `alt2` against the fit (the cloud)
 
@@ -585,6 +583,20 @@ diagnosis, or his outright word take both back** — `fuel134-adv8.bin`
 — and what is tried next is discussed then. A move of the grade, the
 weak strokes, the levels or 014 on that drive is **the image's**, put
 down to neither half.
+
+**A warm write and start** (*the owner*, 16/12 night: the engine will
+not have cooled; he drives the image the same night and again in the
+morning). **Nothing read on the drive needs a cold start**: the
+protocol's pulls wait for the oil at 90 °C and the stop is a warm one
+either way, and the two drives it is read against started part-warm
+after their own writes (`80` at 42 °C, `81` at 37 °C). The write's
+"cold" (`ecu/README.md`) is a decision that means no fan running on,
+and the writes of the last days were made as the engine arrived.
+**Not read that night**: the phase after a cold start (the idle 100
+rpm higher with the coolant at 10–40 °C) and a cold start's cranking
+— **the morning's drive reads them**, and with 006 in place of 033 it
+reads the fit's first two gauges directly (006.4 through a drive, as
+on `alt1`), a second drive for the factor standing still.
 
 ## The throttle model's fit — why, and how it is built
 
