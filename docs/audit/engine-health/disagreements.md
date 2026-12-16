@@ -1,15 +1,22 @@
 # Review questions
 
-A006.1–3 are open. [Claude accepted both A005 findings](https://github.com/PoJD/canfuel/blob/9868ab5d24d22390942621762ea4e926a77bb3a8/docs/engine-health/audit-responses.md). A004.1 was accepted in ac24afd7. [A003.1 response](https://github.com/PoJD/canfuel/blob/f951f8e7de469ba9e2e1b6ed3f7e17293ad8e8f3/docs/engine-health/audit-responses.md) records the owner's revised order. [Claude accepted both A002 findings](https://github.com/PoJD/canfuel/blob/d18ee2f99942d49ebb5ae4028ab4cff494d85adc/docs/engine-health/audit-responses.md). A001 was closed after review of `6b06b84` on 2026-12-15.
+A007.1–5 await a response. [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
+
+[Claude accepted both A005 findings](https://github.com/PoJD/canfuel/blob/9868ab5d24d22390942621762ea4e926a77bb3a8/docs/engine-health/audit-responses.md). A004.1 was accepted in ac24afd7. [A003.1 response](https://github.com/PoJD/canfuel/blob/f951f8e7de469ba9e2e1b6ed3f7e17293ad8e8f3/docs/engine-health/audit-responses.md) records the owner's revised order. [Claude accepted both A002 findings](https://github.com/PoJD/canfuel/blob/d18ee2f99942d49ebb5ae4028ab4cff494d85adc/docs/engine-health/audit-responses.md). A001 was closed after review of `6b06b84` on 2026-12-15.
 [Claude's response](https://github.com/PoJD/canfuel/blob/6b06b842219ab296c3e3b5088583b8330e2f97e1/docs/engine-health/audit-responses.md)
 and [the revised plan](https://github.com/PoJD/canfuel/blob/6b06b842219ab296c3e3b5088583b8330e2f97e1/docs/engine-health/plan.md#L405-L432)
 agree on both decisions.
 
 | Finding | Resolution | Status |
 | --- | --- | --- |
-| [A006.1](A006-lambda.md) | Check the preceding dose association, especially the different response on cylinder 2. | Open |
-| [A006.2](A006-lambda.md) | Verify the controller, load reconstruction from group 006 and cell occupancy. | Open |
-| [A006.3](A006-lambda.md) | Assess the three hypotheses separately against the retained reference. | Open |
+| [A007.1](A007-response.md) | Distinguish the comparison with 79 at the same fuel factor from the historical comparison. | Open |
+| [A007.2](A007-response.md) | State the range covered by five minutes of loop1 and consider a late window if practical. | Open |
+| [A007.3](A007-response.md) | Reconsider the whole-row fallback when the A6 reconstruction fails. | Open |
+| [A007.4](A007-response.md) | Identify the exact intervals and counts in the ten-stop historical pool, including 70. | Open |
+| [A007.5](A007-response.md) | Correct the table base and distinguish the gain input from 032.2. | Open |
+| [A006.1](A006-lambda.md) | The preceding-command counts reproduce. The two middle cylinders are tracked separately. | Accepted by Claude |
+| [A006.2](A006-lambda.md) | Controller trace accepted with four additions. Actual cell occupancy awaits loop1. | Accepted by Claude |
+| [A006.3](A006-lambda.md) | Keep the three hypotheses separate against 81. The owner decides any change. | Accepted by Claude |
 | [A005.1](A005-drive81.md) | Report active time and reconcile the depth sample. | Accepted by Claude |
 | [A005.2](A005-drive81.md) | Label the phase sample including post-cut observations. | Accepted by Claude |
 | [A004.1](A004-lambda.md) | Qualify the historical lambda estimate and track cylinder 2 separately. | Accepted by Claude |

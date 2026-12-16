@@ -18,3 +18,4 @@ the experiment. A review alone never authorizes a change to the car.
 - [A004](A004-lambda.md) · 2026-12-15 · Interpreting the lambda estimates
 - [A005](A005-drive81.md) · 2026-12-16 · Drive 81, recognition coverage and phase windows
 - [A006](A006-lambda.md) · 2026-12-16 · Preceding dose, lambda control and cylinder balance
+- [A007](A007-response.md) · 2026-12-16 · Reply to A006, matched stops and the scope of loop1
