@@ -1,0 +1,6 @@
+2026-12-16 10:28:50  unit 01, fault memory before (read by vcds_log.py)
+2 závad nalezeno.
+16684 - zjisteno vynechavani zapalovani - nepravidelne / vicenasobne 
+            P0300 - 35-00 - 
+16686 - valec 2 zjisteno vynechavani zazehu 
+            P0302 - 35-00 - 
