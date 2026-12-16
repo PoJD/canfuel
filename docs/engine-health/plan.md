@@ -85,6 +85,35 @@ he likes.
    three-level fuel factor stay behind it (Part 2, *The three, and
    their order*).
 
+## At the desk, the next cloud session — the throttle model fitted to the body of 2/10
+
+**The owner's order** (16/12; Part 2, *The throttle model's fit*).
+**Nothing goes to the car in this step**: it ends with a recipe, its
+`--expect` and a step here for the car.
+1. `alt1`, if it is pushed, read first by the usual chain; its 006.4
+   and 006.3 beside 003 are the fit's best data.
+2. The original image from the private artifact into the scratchpad,
+   its SHA-256 checked; deleted after.
+3. **Who reads the model, before a cell is moved**: `m96dis.py --xref`
+   on `CA98` and `CA9A`, and every lookup of slots `0x0076` and
+   `0x0078` — each consumer named in `ecu/README.md`, and which of the
+   twin maps (`0x8E08`, `0x9050`) it reads.
+4. **The air against the model, cell by cell**: `tools/altfactor.py`
+   extended (`--fit`) — on the steady samples of every log with 003
+   since 3/10, `A6` from 003's air over the model's cell × the intake
+   air's term × 0.96, by the map's own rows and columns, with the
+   samples and the logs behind each cell; 006.4 and 006.3 used where a
+   log has them. Its test.
+5. **The recipe** in `ecu/m59img.py`: both twins scaled in the cells
+   the logs cover — **written as factors on the image's own cells**,
+   blended to 1 at the edge of what is covered, the columns from 80°
+   left as they are — on the image the swing's drive kept. The cap's
+   map (`0x8D26`) set against the engine's air at a factor of 0.96 in
+   every covered cell, and left alone unless it cuts. Its tests;
+   `ecu/README.md`.
+6. **Its `--expect` and its step for the car** into Part 2 and Part 1,
+   in the same commit; the owner's page with them.
+
 ## Later, no date — `first3`
 
 A captured drive with nothing changed, VCDS 014 003 020, a few
@@ -390,6 +419,89 @@ writer (`0x1ABEF`), whose input is not identified.
 
 **What it does not read**: the lambda controller (no 001 or 033 on
 this drive) and 020. The idle's figures come from the bus as always.
+
+## The throttle model's fit — why, and how it is built
+
+**The owner's order** (16/12, after his questions on what measures the
+altitude factor and why it moves within a drive; `open.md` H23, *What
+measures the factor*, *Why the factor is low*): **the throttle body of
+2/10 stays** — it works well, its stop is better than the worn
+original's and its idle switch can be heard (*owner*) — so the ECU's
+model is fitted to it, where `roi-plan.md` had the original refitted
+for a drive. "We have the data and the ECU now: change the values the
+map expects, so that the middle of the travel fits and makes no wrong
+corrections."
+
+**Why, the idle apart** (*the owner*; `open.md` H23, *What the factor
+reaches*): while the factor is wrong the ECU's own corrections are —
+the load cut at a pull, and its fuel and advance with it; the cranking
+fuel; the phase after a cold start; four diagnoses; the idle air's
+gain. **And the display**: 0x280's b7 follows the cut load
+(`changecheck.py`'s `wot_b7`), so the MFD's torque and power read low
+at a pull whenever the factor stands under about 0.75. **014** (*the
+owner*: "it bears on 014's counting at least"): **not shown at an
+idle** — the load there is the meter's, far under the cap, no reader
+of the factor writes 014's counter, and the captures do not follow the
+factor (H23); **at a wide throttle the load 014 is read against is the
+cut one**, so there its counting can differ (*reasoned*). The fit is
+not predicted to stop a misfire; it is made so that the ECU reckons on
+the air the engine takes.
+
+**What is fitted, and how** (*decisions*, the next session's to hold
+or to change with its reasons):
+- **The model, not the factor**: the factor is honest — it is the
+  measured air over the model inside its window — and the model is
+  what does not fit this body: the air over it 0.82–0.88 at 12–20°,
+  0.56–0.72 at 20–35°, 0.79–0.94 at 35–50°, 0.97 at full throttle
+  (H23). With the model's cells brought to the measured air ÷ the
+  intake air's term ÷ 0.96 (about 300 m), the factor settles near
+  0.96 wherever the throttle stands, and stops moving within a drive.
+- **Only the cells the logs cover**, each with its samples and its
+  logs stated; a cell under a count the session sets is not fitted but
+  blended from its neighbours; the columns from 80° are left (0.97).
+- **Factors on the image's own cells, never a table of bytes**: no
+  part of the image enters the repository (`ecu/README.md`), and a
+  recipe of old and new bytes for a map of this size would be one.
+- **Both twins** (`0x8E08`, `0x9050`), unless step 3 shows one of them
+  serves something the body did not change.
+- **The cap's map is left**: it stands 1.14–1.32 times the model at
+  full throttle and the model there fits; with the factor near 0.96 it
+  clears the engine's air. Checked cell by cell before it is left.
+
+**What is not known until step 3**: who else reads `CA98` and `CA9A`.
+Known so far: the adaptation, and the model's load in the meter's
+place on a meter fault or a collapsing reading at a wide throttle
+(`ecu/README.md`). A reader that feeds the fuel in a transient would
+make the fit a change to the drive, to be named in the prediction.
+
+**What will change with it, to be named in its `--expect`**
+(*reasoned* from the trace, before the recipe exists):
+- 006.4 between about −3 and −8 % and still through a drive; the load
+  field under 99.5 % at every pull; every pull high (`wot_b7`,
+  `wot_pulls`); at a pull the fuel reckoned on the whole air, the
+  enrichment, and 1–2.5° less advance — the calibration as written.
+- **The idle air at about 1.05 times its calibrated gain where 1.45
+  stands**: 055's learnt air up by 0.5–0.9 g/s after its relearn —
+  the question of `roi-plan.md`'s step A, answered by the same drive.
+  3's floor, the weak strokes and 014 at a standing idle predicted
+  unmoved; if they move, the factor reaches the misfires.
+- **The cranking fuel back** (0.89 → about 0.99); **the phase after a
+  cold start runs again** with the coolant between about 10 and 40 °C
+  — the idle 100 rpm up, its own spark and mixture terms: the owner
+  will see and hear it, and it is said to him before the drive.
+- **Four diagnoses run again at a warm standing idle** — the tank
+  ventilation's by its shape, the idle speed's, two more: **a check
+  silent since October may store a fault of its own**, read as that.
+
+**Its place**: never with the swing; its own image and its own
+captured drive by the protocol, after the swing's drive is read, on
+the image that drive kept. **Behind it, if the logs cover too little**:
+the adaptation's window closed and the reset value set near 0.96 —
+a few cells, the cap and the idle air right, the model left wrong
+where only a meter fault reads it. **The limits**: one log stands
+before the body; the intake air's term is known only on a log with
+004 or 006; nothing in the logs tells the potentiometer's curve from
+the bore's shape, and the fit does not need to.
 
 ## The lambda loop in the code — why, and how it is read
 

@@ -365,7 +365,10 @@ bodies on the bench and the original refitted **stay here, out of the
 plan, unless the factor is shown to bear on the idle as well** — by
 the trace, he said the same day: it found the path in the code and the
 data do not show it, so they stay; **the swing's place and its rule
-confirmed**. What
+confirmed**. **Later the same day: the new body stays and the
+model is fitted to it** (*the owner*) — step 6 of this table left for
+`plan.md` (*At the desk*); 5 stands behind it, and A is answered by
+its drive. What
 is left below is a proposal: none of it is in `plan.md`.
 
 **What the fuel maps' days hold up to** (`open.md` S1, *The fuel factor
@@ -420,16 +423,16 @@ calibrated gain (step A).
 
 | | step | cost | what it settles |
 |---|---|---|---|
-| A | **A recipe that takes the factor out of the idle air**: the two curves on the factor in the idle air's chain flat at 128 (`0xA267`, slot `0x024A`, 186 / 161 / 143 / 128; `0xA41D`, slot `0x0292`, 114 / 119 / 123 / 128) — eight cells, on the image that stays; never with another change | one flash, one captured drive; *new 16/12, from the trace* | **whether the factor reaches the idle in the car and not only in the code** — the owner's condition for 4 and 5, read without a spanner: the pre-control 1.29 → 1.00 and the governor's air gain 1.45 → 1.00. `--expect`, to be written into `plan.md` Part 2 if he takes it: 055's learnt air up by 0.5–0.9 g/s after its relearn, the regulator's swing and `hunt_rpm` down, the air and the speed unmoved; **3's floor, the weak strokes and 014 predicted unmoved** — and if they move, the factor does reach the misfires |
+| A | **A recipe that takes the factor out of the idle air**: the two curves on the factor in the idle air's chain flat at 128 (`0xA267`, slot `0x024A`, 186 / 161 / 143 / 128; `0xA41D`, slot `0x0292`, 114 / 119 / 123 / 128) — eight cells, on the image that stays; never with another change | one flash, one captured drive; *new 16/12, from the trace*; **answered by the model's fit's drive** (`plan.md`, *The throttle model's fit*) — taken only if that fit is not built | **whether the factor reaches the idle in the car and not only in the code** — the owner's condition for 4 and 5, read without a spanner: the pre-control 1.29 → 1.00 and the governor's air gain 1.45 → 1.00. `--expect`, to be written into `plan.md` Part 2 if he takes it: 055's learnt air up by 0.5–0.9 g/s after its relearn, the regulator's swing and `hunt_rpm` down, the air and the speed unmoved; **3's floor, the weak strokes and 014 predicted unmoved** — and if they move, the factor does reach the misfires |
 | 4 | **The two throttle bodies on the bench**: the labels; the bore at the plate and 20 mm either side of it (straight, stepped or rounded); the plate's diameter; the potentiometer's volts against the plate's angle on both at 5 V — closed, about 10°, 20°, 30°, 45°, open | half an hour, no car; **kept here** (*the owner*, 16/12) | whether the bore or the potentiometer's curve differs — which of the two a remedy would have to mend |
-| 5 | **The original body back for one captured drive** (its idle stop is worn 1–2 mm and its idle switch silent, so for the drive only): 098, the fault memory cleared (the factor to 0.90), the protocol with VCDS 014 006 003 | about an hour and a drive; **kept here** (*the owner*, 16/12) | `--expect`, to be written into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at 20–35°, 006.4 rising towards −3 to −8 %, the load field under 99 % at every pull, every pull high; the idle's air gain back to about 1.05; **the idle predicted unmoved** — and if it moves, that is the finding |
-| 6 | **If the new body stays**: a recipe that fits the throttle model (`0x8E08`, `0x9050`) to this body's measured air in the cells the logs cover, or one that closes the adaptation's window and sets the reset value near 0.96 | one flash, one captured drive; only after `alt1` and 4 | the cap, the model and the idle air right without the old body; never together with the swing or A |
+| 5 | **The original body back for one captured drive** (its idle stop is worn 1–2 mm and its idle switch silent, so for the drive only): 098, the fault memory cleared (the factor to 0.90), the protocol with VCDS 014 006 003 | about an hour and a drive; **kept here** (*the owner*, 16/12), **behind the model's fit** (the new body stays): only if the fitted model does not hold the factor | `--expect`, to be written into `plan.md` Part 2 if he takes it: the air over the model 0.95–1.0 at 20–35°, 006.4 rising towards −3 to −8 %, the load field under 99 % at every pull, every pull high; the idle's air gain back to about 1.05; **the idle predicted unmoved** — and if it moves, that is the finding |
 
 **The order the review would take**: the swing first, as planned — it
-is the one change aimed at the misfires of 2 and 3; **A behind it**,
-because it answers the owner's condition at the cost of one drive; 4
-whenever the old body is at hand; 5 only if A or 4 gives it a reason
-beyond the cap, or the owner wants the pulls right; 6 behind them.
+is the one change aimed at the misfires of 2 and 3; then the model's
+fit (`plan.md`, the owner's order of 16/12), whose drive answers A's
+question; A itself only if the fit is not built; 4 whenever the old
+body is at hand — it tells the potentiometer from the bore, which the
+fit does not need; 5 only if the fitted model does not hold the factor.
 **Unchanged**: Stage 1 and the soak in the spring remain the best
 return for cylinder 3 itself.
 

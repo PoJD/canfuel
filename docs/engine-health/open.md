@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -695,7 +695,12 @@ owner's* word, its place and its rule confirmed by him; the day of its
 write his) — the
 lambda controller's smaller swing on the same image, one captured
 drive by the protocol with the cut of 4, read against `81` (`plan.md`
-Part 1, *Next*; its `--expect` in Part 2, *After a change*). **Step 4,
+Part 1, *Next*; its `--expect` in Part 2, *After a change*); **at the
+desk, the next cloud session: the ECU's throttle model fitted to the
+throttle body of 2/10** (*the owner*, 16/12: the new body stays, the
+map is brought to it — a recipe from the logs' air by angle and speed,
+its `--expect` before the car; `plan.md` Part 1, *At the desk*, Part 2,
+*The throttle model's fit*). **Step 4,
 the meter's plug measured from behind, dropped** (*the owner*, 16/12:
 the low state is the ECU's cap, `refuted.md` C38). **Before that**:
 **`fuel134-adv8.bin` stays** (read 15/12 night, *Last done*; kept by
@@ -5189,7 +5194,13 @@ the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
   014 006 003 — 006.4 read directly through a drive. **Step 4**, the
   plug measured from behind with the engine running (*the owner*,
   3/12), **dropped 16/12** (*the owner*): the two states are the ECU's
-  cap (`refuted.md` C38), not the plug. **Proposed, not planned**
+  cap (`refuted.md` C38), not the plug. **The throttle model fitted to
+  the body of 2/10** (*the owner*, 16/12, later: the new body stays —
+  it works well, its stop is better and its idle switch can be heard):
+  a recipe that brings the model's cells to the measured air, built at
+  the desk first (`plan.md` Part 1, *At the desk*); its drive reads
+  whether the factor then stands near 0.96 through a drive, and
+  whether the idle's air at its calibrated gain moves anything. **Proposed, not planned**
   (`roi-plan.md`, *The review of 16/12*): the two throttle bodies on
   the bench, the original refitted for one captured drive — kept there
   unless the factor is shown to reach the idle (*the owner*, 16/12).
@@ -7152,7 +7163,8 @@ the plan.
 **The order of work is `plan.md`**, and since 2/12 it holds only
 confirmed steps (*the owner*): `alt1`, an ordinary captured drive with
 VCDS 014 006 003 (16/12), then `fuel134-adv8-swing.bin` and its drive
-by the protocol; `first3`, a captured drive with nothing changed, no
+by the protocol; at the desk, the throttle model's fit to the body of
+2/10 (a recipe, 16/12); `first3`, a captured drive with nothing changed, no
 date; `calm1`, no date; **Step 3, repair A —
 the cleaner soaked in 3's and 4's chambers and inlet ports, the upper
 intake off — with a BG EPR oil flush, in the spring** (*the owner*,

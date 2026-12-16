@@ -249,7 +249,11 @@ was dropped 16/12 (*the owner*: the two states are the ECU's cap), and
 M2's one planned test with it. **16/12**: `alt1`, VCDS 014 006 003 on
 the drive home, then the lambda controller's smaller swing
 (`fuel134-adv8-swing.bin`; `plan.md` Part 1) — the swing's drive is
-not predicted to move the idle cell.
+not predicted to move the idle cell; behind it the ECU's throttle
+model fitted to the throttle body of 2/10 (*the owner*, 16/12; a
+recipe built at the desk first), which brings the idle air's gain from
+1.45 to about 1.05 — the one path from the altitude factor to the idle
+cell, read on that drive's 032 and 055.
 
 **29/11**: an oil leak found at the oil cooler's line by the sump
 (`open.md` S28, *owner*) — nothing here: not the breather's path.
