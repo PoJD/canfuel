@@ -591,7 +591,8 @@ these tables or constants.
 image): the window's lower limit at 255, the second writer's curve at
 zero, the reset value 0x7B00 (0.961, 006.4 −3.9 %). It leaves the model
 and the cap as they are (`docs/engine-health/plan.md`, *The throttle
-model's fit*); **not written to the car**. **The lambda
+model's fit*); **the fallback only**: the owner chose the model's fit
+(16/12), so it is not written to the car. **The lambda
 gains have one** (16/12, `m59img.py shaped … --recipe
 fuel134-adv8-swing`; `docs/engine-health/plan.md`, *Next*): at the warm
 idle `A6` sits at 27–33 (`loop1`), between the gain maps' first two

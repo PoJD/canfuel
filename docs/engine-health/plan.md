@@ -110,11 +110,12 @@ what the drives store after that is read at every session.
 ## At the desk, the next cloud session — the throttle model fitted to the body of 2/10
 
 **The owner's order** (16/12; Part 2, *The throttle model's fit*).
-**Items 3 and 4 were read on the laptop 16/12 and point to the route
-behind the fit, whose recipe is built** (Part 2, *What the desk found*):
-what is left is the owner's choice between the two, the `--expect` and
-the step for the car; item 4's `--fit` and item 5 only if he keeps the
-fit. **Nothing goes to the car in this step**: it ends with a recipe, its
+**The map is fitted, the adaptation left working** (*the owner*, 16/12
+evening, the factor held still offered beside it: "keep the ECU's
+original behaviour, change only the map"). Item 3 is read in the main
+and item 4 looked at by a scratch script (Part 2, *What the desk
+found*); **items 4 to 6 are the cloud's**. **Nothing goes to the car in
+this step**: it ends with a recipe, its
 `--expect` and a step here for the car.
 1. `alt1`, if it is pushed, read first by the usual chain; its 006.4
    and 006.3 beside 003 are the fit's best data.
@@ -126,7 +127,8 @@ fit. **Nothing goes to the car in this step**: it ends with a recipe, its
    `0x0076` and `0x0078` — each consumer named in `ecu/README.md`,
    which of the twin maps (`0x8E08`, `0x9050`) it reads, and for the
    path from `D0D2`'s change to the injection time its enabling
-   conditions.
+   conditions. *Read 16/12 but for what `0x1C8FC`, `0x1CB83`,
+   `0x2A080` and `0x29031` gate* (`ecu/README.md`).
 4. **The air against the model, cell by cell**: `tools/altfactor.py`
    extended (`--fit`) — on the steady samples of every log with 003
    since 3/10, `A6` from 003's air over the model's cell × the intake
@@ -626,20 +628,35 @@ since 3/10, steady samples, the load field under 97 %):
   The intake air's term is not taken out. Under 8° above 2,500 rpm it
   reads 0.46–0.66, where the load's floor of 26 in the map is.
 - **The transient term is large** (`ecu/README.md`, *The transient fuel
-  term, sized*; *computed*): the dip's fit would lean the tip-ins.
-  **So the route behind it is the one proposed** (*a decision of this
-  session, the owner's to confirm*): the recipe `…-alt`, the window
-  closed and the reset value 0.961. **What it costs**: the ECU no
-  longer follows a real altitude; the model stays wrong where a meter
-  fault would read it.
+  term, sized*; *computed*), and the fit moves it: less fuel on a
+  tip-in into 15–35°, more from there to 45°, where the fitted map
+  climbs faster. The session first proposed holding the factor still
+  instead (the recipes `…-alt`: the window closed, the reset value
+  0.961). **The owner chose the fit** (16/12 evening): the ECU's own
+  behaviour stays, the altitude followed. **And the objection is weak**
+  (*reasoned*): the term should follow the air the body really lets
+  in, which is what the fitted map says; today it doses for the
+  original body's. The `…-alt` recipes stay as the fallback only.
+- **The owner's hope: the hopping and the jerk at a light pedal**
+  (`open.md` S12, S30) **may ease with it**, the transient term being
+  wrong today. The audit's A008.4 found the path and asked for its
+  conditions and its effect; it claims no link to a symptom. **What the
+  data allow** (*reasoned*): a chance at a tip-in from about 10° up;
+  **little at the crawl's flicks** — there the map is at or near its
+  floor (26–28 of 3–6° at 2,000 rpm), under the term's dead band of 6
+  a pass, and the injection time held through every flick (S12, `50`).
+  Predicted so in the `--expect`: the tip-ins read, the flicks unmoved.
+- **The fit's risk, to be checked on the first drive**: a tip-in gone
+  lean (a hesitation, weak strokes in the second after the pedal moves).
 - **The cap clears the engine under it**: at 0.96 and an intake air
   term of 0.95 the cap is 154–169 from 2,000 to 5,000 rpm where the
   logs' `A6` at full throttle is at most 147 (those on the cap show the
   cap's air); at 5,500 and 6,000 it is 156 and 142 against 139 and 129.
-- **At the car, whichever image carries it**: after the write and the
-  owner's clear, **006 for 20 s before the start: 006.4 −3.9 %, or the
-  drive is not made** — a factor the write had not reset would be held
-  where it stood. `--expect` and Part 1's step are still to be written.
+- **At the car**: after the write and the owner's clear, 006 for 20 s
+  before the start (006.4 −10.2 %, the reset value), and 006 in the
+  drive's groups: the factor settling near 0.96 is the fit's own proof.
+  (The fallback would need 006.4 −3.9 % there before any drive: a
+  factor the write had not reset would be held where it stood.)
 
 **Its place**: never with the swing; its own image and its own
 captured drive by the protocol, after the swing's drive is read, on
