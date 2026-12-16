@@ -39,33 +39,38 @@ photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
 
 ## Next — one image: the lambda controller's smaller swing and the throttle model's fit
 
-**One image, the owner's decision** (16/12 evening, "agreed"; Part 2,
-*One image or two*): the swing and the throttle model's fit are
-written together, on `fuel134-adv8.bin`'s fuel and spark. **The image
-does not exist yet**: the swing's cells are built (`fuel134-adv8-swing`,
-16/12 at *the owner's* word, 61 cells, `009782e4…`; Part 2, *The lambda
-loop in the code*, *The recipe*), the fit's are the desk step's (*At
-the desk*, below), which ends with the recipe of both, its name, its
-`--expect` and the commands of items 1 and 2 here. **The
-image of both is not written before that step ends.** **The fuel in
-it is 138, for now** (*the owner*, 16/12 night, after 134 against 138 was read
-state for state; Part 2, *Which image stays*, *136, asked again*).
-
-**He waits for the image of both** (*the owner*, 16/12 night: "I
-will wait for the model"; the swing alone is not written). **The
-write is tonight after his return, if the desk step has ended by
-then** (his word), otherwise the next day. **Open, the owner's: the
-swing's size in it** — 8 / 28 as built, or **6 / 20**
-(`fuel134-adv8-swing6`, the cloud's view; Part 2, *A larger step,
-asked*). **Engine cold, in the owner's order for an ECU write**
+**One image, the owner's decision** (16/12 evening, kept that night:
+"I will wait for the model"; Part 2, *One image or two*), on
+`fuel134-adv8.bin`'s fuel (138, for now) and spark. **The image is
+built** (16/12 night, at the desk; Part 2, *The throttle model's
+fit*, *What was fitted*): the throttle model's five columns read at
+the body's own angles, with the swing's four cells — **`fuel134-adv8-swing6-throttle`**
+(the swing at 6 / 20, the cloud's view) **or
+`fuel134-adv8-swing-throttle`** (8 / 28), 197 cells either way, **the
+swing's size the owner's open word** (Part 2, *A larger step,
+asked*). **Not written before `alt2` is read against the fit, if
+`alt2` was recorded** (the item below). **The write is tonight after
+his return, if that is done by then** (his word), otherwise the next
+day. **Engine cold, in the owner's order for an ECU write**
 (`ecu/README.md`: cold, so that no fan runs on after the ignition,
 with the minute it waits before each power-up) — after the drive home
 the engine is warm: the write waits until no fan runs on, his to
-judge:
-1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
-   the image built with `m59img.py shaped original.bin NAME.bin
-   --recipe NAME` and checked with `m59img.py verify`, as the desk
-   step writes them here; its SHA-256 into the chat.
+judge.
+
+**Said to him before the first drive** (Part 2, *What will change
+with it*): with the coolant between about 10 and 40 °C **the idle
+runs 100 rpm higher again for the first minutes** (the phase after a
+cold start, switched off since October by the low factor); **the
+pedal answers differently** — less fuel on a tip-in to about 30°,
+more beyond it; a hesitation there goes into the chat with its time;
+**four checks of the ECU's run again at a warm idle** and one may
+store a fault of its own, read as that; 006.4 starts at −10.2 %.
+1. On the laptop, in `ecu/` (`git pull` first: the recipes are new),
+   with NAME the image he chose: `python m59img.py shaped original.bin
+   NAME.bin --recipe NAME`, then `python m59img.py verify original.bin
+   NAME.bin --recipe NAME`: OK, 197 cells; its SHA-256 into the chat
+   (built in the cloud: `fuel134-adv8-swing6-throttle` begins
+   `34aa1829`, `fuel134-adv8-swing-throttle` `688ef9f1`).
 2. **The black cable**, pushed fully home, straight over
    `fuel134-adv8.bin`: `flash_m59.py write NAME.bin --orig
    original.bin --out DIR --recipe NAME --slow`, its progress followed
@@ -88,6 +93,20 @@ judge:
    idle.
 7. 032 055 006 for 20 s and the fault memory; the cut's codes cleared
    by hand after that, whenever he likes.
+
+## Before the write — `alt2` against the fit (the cloud)
+
+When the laptop has pushed `alt2`: the whole reading of a capture
+(`CLAUDE.md`, *Sessions at the car*), and **`python tools/altfactor.py
+test/fixtures/vcds/*.csv --image original.bin --fit --hold alt2`** —
+the drive the fit has never seen. **The fit stands** if `alt2`'s
+covered cells from 1,800 rpm at 10° to 45° read 0.93–1.07 over the
+fitted model and the factor inside the window reads 0.90–1.05 in
+every throttle bin with 20 samples or more (a decision, the width of
+the two drives already held out: 0.95–1.05 and 0.95–1.02). **If it
+does not**, nothing is written and the owner is told which cells.
+**If `alt2` was not recorded**, the two drives already held out are
+the check, and that is said to him before the write.
 
 ## Until then, and after — the image in the ECU: its days on the display
 
@@ -119,52 +138,6 @@ what the drives store after that is read at every session.
    (Part 2, *One image or two*, *How one image is read*, and *After a
    change*, the swing's rule); a richer mean and a three-level fuel
    factor stay behind it (Part 2, *The three, and their order*).
-
-## At the desk, the next cloud session — the throttle model fitted to the body of 2/10
-
-**The owner's order** (16/12; Part 2, *The throttle model's fit*).
-**The map is fitted, the adaptation left working** (*the owner*, 16/12
-evening, the factor held still offered beside it: "keep the ECU's
-original behaviour, change only the map"). Item 2 is read in the main
-and item 3 looked at by a scratch script (Part 2, *What the desk
-found*); **items 3 to 5 are the cloud's**. **Nothing goes to the car in
-this step**: it ends with a recipe, its
-`--expect` and a step here for the car. **The recipe is one image with
-the swing** (*the owner*, 16/12 evening; *Next*, above), the fit built
-besides as a recipe of its own, so that either half can be written
-without the other (Part 2, *How one image is read*); **built after
-`alt2` is read**, which is the drive held out of the fit. (`alt1` is read, 16/12: its
-006.4 and 006.3 beside 003 are the fit's best data, and the rebuild
-holds to 0.02 — `open.md` H23, *`alt1` read*.)
-1. The original image from the private artifact into the scratchpad,
-   its SHA-256 checked; deleted after.
-2. **Who reads the model, before a cell is moved**: `m96dis.py --xref`
-   on `CA98` and `CA9A`, **on `D0D2`, `D0D3` and `D0D6`** (the model's
-   own bytes and its change a pass; A008.4), and every lookup of slots
-   `0x0076` and `0x0078` — each consumer named in `ecu/README.md`,
-   which of the twin maps (`0x8E08`, `0x9050`) it reads, and for the
-   path from `D0D2`'s change to the injection time its enabling
-   conditions. *Read 16/12 but for what `0x1C8FC`, `0x1CB83`,
-   `0x2A080` and `0x29031` gate* (`ecu/README.md`).
-3. **The air against the model, cell by cell**: `tools/altfactor.py`
-   extended (`--fit`) — on the steady samples of every log with 003
-   since 3/10, `A6` from 003's air over the model's cell × the intake
-   air's term × 0.96 (an assumed reference), by the map's own rows and
-   columns, with the samples and the logs behind each cell; 006.4 and
-   006.3 used where a log has them. **Left out of the fit**: every
-   sample with the load field at its top code or within 3 % of it,
-   and every log without a load field (Part 2, *What is fitted*).
-   **Checked on whole drives held out of the fit.** Its test.
-4. **The recipe** in `ecu/m59img.py`: both twins scaled in the cells
-   the logs cover — **written as factors on the image's own cells**,
-   blended to 1 at the edge of what is covered, the columns from 80°
-   left as they are — on `fuel134-adv8`, alone and with the swing's
-   61 cells (the image for the car). The cap's
-   map (`0x8D26`) set against the engine's air at a factor of 0.96 in
-   every covered cell, and left alone unless it cuts. Its tests;
-   `ecu/README.md`.
-5. **Its `--expect` and its step for the car** into Part 2 and Part 1,
-   in the same commit; the owner's page with them.
 
 ## Later, no date — `first3`
 
@@ -583,9 +556,9 @@ for a second baseline with 033; the drive after the write logged 014
 the factor through the drive); the swing's rule read on its own gauge
 and its measure for 2 written again before the drive (*After a
 change*); and agreed beforehand that an idle that moves is "the
-image's". **The fit's recipe does not exist yet** (Part 1, *At the
-desk*, items 3–5): the image of both is not written before that step
-ends.
+image's". **The fit's recipe is built** (16/12 night; *The throttle
+model's fit*, *What was fitted*): the image of both is not written
+before `alt2` is read against it (Part 1, *Before the write*).
 
 **How one image is read** (*a decision*, the cloud's, 16/12 evening,
 before the image exists; the owner's to overrule): **each half on its
@@ -629,63 +602,97 @@ cut one**, so there its counting can differ (*reasoned*). The fit is
 not predicted to stop a misfire; it is made so that the ECU reckons on
 the air the engine takes.
 
-**What is fitted, and how** (*decisions*, the next session's to hold
-or to change with its reasons):
-- **The model, not the factor**: the factor is honest — it is the
-  measured air over the model inside its window — and the model is
-  what does not fit this body: the air over it 0.82–0.88 at 12–20°,
-  0.56–0.72 at 20–35°, 0.79–0.94 at 35–50°, 0.97 at full throttle
-  (H23). With the model's cells brought to the measured air ÷ the
-  intake air's term ÷ 0.96, the factor settles near
-  0.96 wherever the throttle stands, and stops moving within a drive.
-  **0.96 is an assumed reference** (the air's pressure at about 300 m
-  against sea level, *reasoned*; nothing on the car measures it, and
-  the calibration's own reference is not read) — a decision, named as
-  one in the recipe (A008.4).
-- **Only the cells the logs cover**, each with its samples and its
-  logs stated; a cell under a count the session sets is not fitted but
-  blended from its neighbours; the columns from 80° are left (0.97).
-- **Only samples where 003's air is the engine's** (A008.4, accepted):
-  003.2 is reckoned from the load after the cap (`ecu/README.md`), so
-  on the cap it shows the cap's air. **Left out of the targets**: every
-  sample whose load field is at its top code, 99.5 % (the top code
-  also holds a load a little under the cap); every sample within 3 %
-  of it (97 % and above — a decision: the filter before the cut lags);
-  every log with no load field, where the cap's state cannot be told;
-  and the columns from 80°, where the model's load can also stand in
-  the meter's place (`D0CC` bit 1). **The fit is checked on whole
-  drives held out of it** — the factor it predicts against the one
-  rebuilt on a drive it never saw — not on the samples it was made
-  from.
-- **Factors on the image's own cells, never a table of bytes**: no
-  part of the image enters the repository (`ecu/README.md`), and a
-  recipe of old and new bytes for a map of this size would be one.
-- **Both twins** (`0x8E08`, `0x9050`), unless step 2 shows one of them
-  serves something the body did not change.
-- **The cap's map is left**: it stands 1.14–1.32 times the model at
-  full throttle and the model there fits; with the factor near 0.96 it
-  clears the engine's air. Checked cell by cell before it is left.
+**What was fitted, and how** (16/12 night, at the desk while the
+owner drove `alt2`; `tools/altfactor.py --fit`, `ecu/m59img.py`'s
+`THROTTLE_REMAP`, `ecu/README.md`; *as planned that morning: "factors
+on the image's own cells, cell by cell, blended to 1 at the edge of
+what is covered" — changed for the reason below*):
+- **The misfit is an angle, not a factor.** By the map's cells the air
+  over the model reads 0.98–1.00 at 10°, 0.82–0.96 at 15°, 0.69–0.81 at
+  20°, 0.56–0.76 at 30°, 0.73–0.84 at 35°, 0.94–1.01 at 40° and 1.0
+  from 45° — deeper the higher the engine speed, as the first desk
+  look had it. **Read along each speed's own row, every one of those
+  is the same angle**: where the throttle reads 30° the engine takes
+  the air the model holds at about 21°, at 1,840 rpm as at 4,000
+  (*measured*; whether the potentiometer or the bore does it the logs
+  cannot say, and the fit does not need to). **So one curve is
+  fitted, for every engine speed**: the `B9` a column stands at → the
+  `B9` whose air the body lets in there — **15.2° → 14.3°, 20.0° →
+  16.9°, 29.9° → 20.8°, 35.2° → 27.3°, 39.9° → 38.2°**; 10° moves by
+  a tenth of a degree and is left, 45° has 9 samples and is left, 3°
+  and 5° are the idle air's and the overrun's and are left, and from
+  45° to 80° nothing is changed (at 80° the air over the model reads
+  1.02–1.07).
+- **Why this and not cell by cell** (*reasoned*; a decision): five
+  numbers where the other had some sixty, each held by 370 to 7,400
+  samples; **and it reaches the rows no log covers** — under 1,800
+  rpm at a throttle past 15° and above 4,000 — with the body's own
+  shape, where cell by cell would have left them at the original
+  beside fitted neighbours.
+- **The data**: 92 logs with 003 and a load field since 3/10, 103,016
+  steady samples off the cap (the load field under 97 %; a sample
+  whose air gives an `A6` over a byte dropped — one log holds 181
+  such rows). The model's value a sample asks for is `A6` ÷ the
+  intake air's term ÷ 0.96; **the term is 006.3's where a log has
+  006, 0.98 elsewhere** (`alt1`'s median through its drive, 0.984;
+  10th to 90th percentile 0.977–1.000) — a decision, as 0.96 is.
+  Fitted on the samples from 1,500 rpm and 8° to 52° that lie on the
+  model's rise, each inverted along its own speed to the `B9` that
+  gives its air; a column's value the weighted median around it.
+- **Checked** (*measured*). **After the fit every covered cell from
+  1,840 to 4,000 rpm at 10° to 45° reads 0.97–1.04**, 1.06 in one of
+  57 samples, 0.93 in one of 51 (5,040 rpm 1.04, 1.05; 3,040 and
+  4,000 rpm at 10° apart, where the map stands on its floor of 26–27
+  and reads 0.70 and 0.61 before and after). **Two drives
+  held out** (`alt1` and `81`, with the fit made without them): their
+  cells 0.95–1.05; **the factor the adaptation would settle at inside
+  its window 0.95–0.96 at 25–35° and 1.02 at 35–50°, where the
+  original model gives 0.60–0.62 and 0.80**. **Two disjoint halves of
+  the logs** (the fuel images', `alt1`'s and `ecu`'s 15 against the
+  other 79) give the same curve to one count of `B9` at four columns
+  and within 1.5 at 40°. **`alt2` is the drive it has never seen**:
+  read against it before the write (Part 1).
+- **The recipe**: those five columns of both twins read off their own
+  rows at the remapped throttle — 68 cells a twin, each lower or
+  equal; `fuel134-adv8-throttle` (193 cells), and with either swing
+  `fuel134-adv8-swing-throttle` and `fuel134-adv8-swing6-throttle`
+  (197). Built and verified against the original in the cloud:
+  SHA-256 `3c548758…`, `688ef9f1…` and `34aa1829…`. No byte of the
+  image is in it.
+- **The cap's map is left**: at 0.96 and an air term of 0.95 no
+  steady sample from 1,200 rpm stands within a tenth of it (27,759
+  samples, the misread log apart).
 
-**What is not known until step 2**: who else reads the model. Known
-so far of `CA98` and `CA9A`: the adaptation, and the model's load in
-the meter's place on a meter fault or a collapsing reading at a wide
-throttle (`ecu/README.md`). **And the model has other outputs**
-(A008.4, read in the listing 16/12): the routine also stores **`D0D2`,
-the map's own value before the air's term and the factor**, `D0D3`
-and `D0D6`, `D0D2`'s change a pass, with thirteen readers; one path
-runs from `D0D2`'s change (`0x1669F`) through `CFEC` and `CFDC` into
-the injection time (`0x0E49D`, towards `0404`, 002.3's field) —
-**a transient fuel term on the throttle's predicted load**
-(*reasoned* from its shape; its enabling conditions and its size not
-read). **So scaling the model's cells scales that term with them**,
-which the altitude factor never did: the fit is a change to the
-fuel in a transient until step 2 shows otherwise, to be named in the
-prediction — and a reason to prefer the route behind it (the window
-closed, the reset value set) if the term proves large.
+**Who else reads the model** (step 2 of the desk, ended 16/12 night;
+`ecu/README.md`, *`D0D2`'s other readers*): thirteen readers of the
+three bytes. **One reaches the fuel — the transient term** on
+`D0D2`'s change a pass (*sized* below). The four that were unread are
+read as far as their use: two feed `D0D2` to lookups in one module of
+conditions and counters, one is a condition in the lambda
+controller's bank (`D0D2` above a threshold, off idle, held for a
+count), one a steady-state gate on `D0D2`'s change — **none adds to
+the injection time or the spark**; what the two modules are is *not
+read*. *Reasoned*: each takes `D0D2` as the load the throttle stands
+for, and the fit gives it the load this body really has there.
 
-**What will change with it, to be named in its `--expect`**
-(*reasoned* from the trace, before the recipe exists):
-- 006.4 between about −3 and −8 % and still through a drive; the load
+**The transient fuel, before and after** (*computed* from the two
+maps; `ecu/README.md`, *The transient fuel term, sized*: about 300 µs
+for each count of the model's step, less a dead band of 6 a pass).
+At 2,000 rpm the model reads, at 10 / 20 / 30 / 40°: **35 / 84 / 118
+/ 126 before, 35 / 66 / 87 / 125 after**; at 3,000 rpm 27 / 60 / 108
+/ 126 before, 27 / 46 / 64 / 124 after. So a pedal moved from 10° to
+30° was dosed for 83 counts of load where the air rose by 52 — **the
+acceleration's fuel there falls by about a third to its calibrated
+measure**; and from 30° to 40° it was dosed for 8 where the air rises
+by 38 — **there it grows nearly fivefold, to its calibrated
+measure**. Today's tip-in is rich to 30° and lean beyond it; the fit
+ends both (*reasoned*).
+
+**What will change with it** (*reasoned* from the trace; its
+`--expect` and its own gauges are in *After a change*, the image of
+both):
+- 006.4 between about −6 and +3 % and still through a drive (*as
+  first written, before the fit: "−3 and −8 %"*); the load
   field under 99.5 % at every pull; every pull high (`wot_b7`,
   `wot_pulls`); at a pull the fuel reckoned on the whole air, the
   enrichment, and 1–2.5° less advance — the calibration as written.
@@ -702,26 +709,13 @@ closed, the reset value set) if the term proves large.
   ventilation's by its shape, the idle speed's, two more: **a check
   silent since October may store a fault of its own**, read as that.
 
-**What the desk found, 16/12 evening** (on the laptop during `alt1`'s
-stop, at the owner's word; the log read to 17:27, the drive not
-finished; a scratch script over the 95 logs with 003 and a load field
-since 3/10, steady samples, the load field under 97 %):
-- **The logs cover the model**: `A6` / model at 2,500–3,600 rpm is
-  0.84–0.92 at 8–17°, 0.71–0.73 at 17–22°, 0.61–0.66 at 22–27°,
-  **0.57–0.60 at 27–33° (2,410 samples)**, 0.70–0.75 at 33–38°,
-  0.90–0.93 at 38–45° and 0.96–1.00 above — one dip, not a pressure.
-  The intake air's term is not taken out. Under 8° above 2,500 rpm it
-  reads 0.46–0.66, where the load's floor of 26 in the map is.
-- **The transient term is large** (`ecu/README.md`, *The transient fuel
-  term, sized*; *computed*), and the fit moves it: less fuel on a
-  tip-in into 15–35°, more from there to 45°, where the fitted map
-  climbs faster. The session first proposed holding the factor still
-  instead (the recipes `…-alt`: the window closed, the reset value
-  0.961). **The owner chose the fit** (16/12 evening): the ECU's own
-  behaviour stays, the altitude followed. **And the objection is weak**
-  (*reasoned*): the term should follow the air the body really lets
-  in, which is what the fitted map says; today it doses for the
-  original body's. The `…-alt` recipes stay as the fallback only.
+**What the desk found first, 16/12 evening** (on the laptop during
+`alt1`'s stop; a scratch script, superseded by the fit above):
+- The dip by throttle at 2,500–3,600 rpm (0.57–0.60 at 27–33°) and
+  the transient term's size. The session first proposed holding the
+  factor still instead (the recipes `…-alt`). **The owner chose the
+  fit** (16/12 evening): the ECU's own behaviour stays, the altitude
+  followed. The `…-alt` recipes stay as the fallback only.
 - **The owner's hope: the hopping and the jerk at a light pedal**
   (`open.md` S12, S30) **may ease with it**, the transient term being
   wrong today. The audit's A008.4 found the path and asked for its
@@ -2205,6 +2199,47 @@ ranking is.
   the image that keeps the fuel without the unrest; the seat as on
   `72` — the slow swing is felt from a few degrees early, and the
   choice is between the original and `stagez-10.bin`.
+- **The image of both — `fuel134-adv8-swing6-throttle` or
+  `fuel134-adv8-swing-throttle`** (*reasoned*, 16/12 night, before the
+  image is built on the laptop; *The throttle model's fit* and *A
+  larger step, asked*, above): `changecheck.py check NN --expect
+  lambda_sd- weak23- weak3- weak14= fuel_lh= rpm= advance= air=
+  wot_b7+ --before 81 --record NAME`. **Each half on its own gauge**
+  (*How one image is read*).
+  **The fit's**: (1) **006.4 at the drive's end between −10 and
+  +5 %** (predicted −6 to +3: the two drives held out settle at
+  0.95–1.02 inside the window; it starts at −10.2, the reset value);
+  (2) **the factor rebuilt through the drive** (`altfactor.py`, from
+  the load field and 003) **standing still**: from the tenth minute
+  of driving its stable minutes within a band of 0.08, where `alt1`'s
+  moved from 0.63 to 0.90 within one drive; (3) **every pull high**
+  (`wot_pulls` all H, `wot_b7+` against `81`'s 160) and no sample of
+  a pull with the load field at 99.5 %. **Met** with all three; **not
+  met** if 006.4 ends under −15 % or the rebuilt factor falls under
+  0.85 after its tenth minute — the model still misfits and the half
+  goes back; anything between is said as it reads, and a second drive
+  settles it. **Read beside them, not judged**: 055's learnt air
+  after its relearn (predicted up by 0.5–0.9 g/s, the idle air's gain
+  back at about 1.05 from 1.45), the cranking time, the phase after a
+  cold start running, any fault a check stores, and **the tip-ins**
+  — weak strokes and the injection time in the second after the
+  pedal moves to 15–45°, against `81`'s and `alt1`'s (the fit's own
+  risk is a lean tip-in; *the owner's* hope the jerk at a light
+  pedal, S30 — the crawl's flicks are predicted unmoved).
+  **The swing's**: the item below, word for word, with two changes if
+  the image is the 6 / 20 one — **the detrended spread predicted at
+  0.70–0.91 %** where 8 / 28 has 0.94–1.03, **met at 0.97 % or under**
+  (half-way from the prediction's middle to the lowest stop on
+  record), not met at 1.14 % or over as before; and for the three
+  minutes of 033 alone **the jump about 1.0 %** (one step of the
+  display, seldom two), the ramp two fifths lower, the period as it
+  was. **A third thing read on a 6 / 20 image, not judged**: the
+  plain spread and the share of samples at −1 % or under of the
+  plain value — the slower loop's cost, if it has one, shows there.
+  3's floor, the weak strokes and 014 at a standing idle are
+  predicted unmoved by the fit; **if they move with the swing's
+  gauge unmoved, the factor reaches the misfires** (`roi-plan.md`,
+  step A) — on one image that is read as the image's, and said so.
 - **`fuel134-adv8-swing`, the lambda controller's smaller swing**
   (*reasoned*, 16/12, before the image is built on the laptop; *The
   lambda loop in the code*, above): `changecheck.py check NN --expect

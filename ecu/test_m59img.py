@@ -23,6 +23,21 @@ def axis_bytes(t, sums):
     return bytes([t, len(sums)] + inc)
 
 
+def axis_points(t, pts):
+    """An axis as the image stores it, from its points: the steps between
+    them, and a last byte that fills the sum up to 256 less the first."""
+    return bytes([t, len(pts)] + [b - a for a, b in zip(pts, pts[1:])]
+                 + [256 - pts[-1]])
+
+
+# A made-up throttle model, 16 x 16: no figure of the ECU's own but the
+# five columns the fit names. Rows rise with the throttle, as the map does.
+THR_ROWS = [19, 25, 40, 50, 60, 70, 80, 90, 100, 110, 125, 140, 160, 180, 200, 220]
+THR_COLS = [5, 15, 25, 35, 46, 58, 69, 81, 92, 105, 120, 135, 150, 165, 180, 195]
+THR_DATA = [[min(250, 20 + i + c * (30 + 2 * i) // 40) for c in THR_COLS]
+            for i in range(16)]
+
+
 def synthetic():
     img = bytearray(b"\x5a" * m59img.SIZE)
     img[0:0x200] = b"\xff" * 0x200          # as NefMoto fills them
@@ -56,6 +71,12 @@ def synthetic():
         [11, 11, 18, 18, 18, 18, 18, 18])
     img[m59img.LAMBDA_JUMP_DATA:m59img.LAMBDA_JUMP_DATA + 8] = bytes(
         [35, 35, 51, 51, 51, 51, 51, 51])
+    # the throttle model's twins
+    for o, data in m59img.THROTTLE_MODELS.items():
+        ax = axis_points(164, THR_ROWS) + axis_points(170, THR_COLS)
+        img[o:o + len(ax)] = ax
+        assert o + len(ax) == data
+        img[data:data + 256] = bytes(v for row in THR_DATA for v in row)
     # the altitude factor: the window's lower limit, the overrun's steps
     # and the reset value's high byte
     for a, (old, _) in m59img.ALTITUDE_HOLD.items():
@@ -401,6 +422,54 @@ class Shaped(unittest.TestCase):
                                hashlib.sha256(bytes(other)).hexdigest()):
             with self.assertRaises(ValueError):
                 m59img.shaped(bytes(other), "fuel134-adv8-swing")
+
+    def test_remap_rows_reads_a_column_off_its_own_row(self):
+        cols, rows = [0, 10, 20, 40], [[0, 100, 200, 240], [5, 5, 5, 5]]
+        out = m59img.remap_rows(cols, rows, {20: 15, 10: 4})
+        self.assertEqual(out[0], [0, 40, 150, 240])     # from the old row,
+        self.assertEqual(out[1], [5, 5, 5, 5])          # not from each other
+        self.assertEqual(m59img.remap_rows(cols, rows, {20: 99})[0][2], 240)
+        self.assertEqual(m59img.remap_rows([0, 3], [[0, 10]], {3: 1})[0][1], 3)
+        self.assertEqual(m59img.remap_rows([0, 2], [[0, 1]], {2: 1})[0][1], 1)  # half up
+        with self.assertRaises(ValueError):
+            m59img.remap_rows(cols, rows, {30: 15})
+        self.assertEqual(rows[0], [0, 100, 200, 240])   # the input is kept
+
+    def test_the_throttle_fit_moves_five_columns_of_both_twins(self):
+        # plan.md Part 2, *The throttle model's fit*: on each image the
+        # swing's cells may go with, the model's remapped columns and
+        # nothing else; both twins alike
+        n = m59img.THROTTLE_SIZE
+        js = [THR_COLS.index(c) for c in m59img.THROTTLE_REMAP]
+        for kept in ("fuel134-adv8", "fuel134-adv8-swing", "fuel134-adv8-swing6"):
+            base, _ = m59img.shaped(self.orig, kept)
+            img, _ = m59img.shaped(self.orig, kept + "-throttle")
+            differ = {a for a in range(len(img)) if img[a] != base[a]
+                      and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]}
+            want = m59img.remap_rows(THR_COLS, THR_DATA, m59img.THROTTLE_REMAP)
+            for data in m59img.THROTTLE_MODELS.values():
+                got = [list(img[data + i * n:data + (i + 1) * n]) for i in range(n)]
+                self.assertEqual(got, want)
+            self.assertTrue(differ)
+            self.assertTrue(differ <= {data + i * n + j for i in range(n) for j in js
+                                       for data in m59img.THROTTLE_MODELS.values()})
+            # the body lets in less air at each of the five: no cell rises
+            self.assertTrue(all(w <= o for wr, orow in zip(want, THR_DATA)
+                                for w, o in zip(wr, orow)))
+            self.sums_kept(img)
+            self.assertEqual(
+                m59img.verify(self.orig, img, 0, recipe=kept + "-throttle"), [])
+            self.assertTrue(m59img.verify(self.orig, img, 0, recipe=kept))
+            self.assertTrue(
+                m59img.verify(self.orig, base, 0, recipe=kept + "-throttle"))
+
+    def test_the_throttle_fit_refuses_a_table_that_is_not_the_model(self):
+        other = bytearray(self.orig)
+        other[0x08E08 + 1] = 15                 # a 15-point row axis
+        with mock.patch.object(m59img, "ORIGINAL_SHA256",
+                               hashlib.sha256(bytes(other)).hexdigest()):
+            with self.assertRaises(ValueError):
+                m59img.shaped(bytes(other), "fuel134-adv8-throttle")
 
     def test_the_held_altitude_factor_is_nine_cells_on_either_image(self):
         # plan.md Part 2, *The throttle model's fit*: no other cell moves

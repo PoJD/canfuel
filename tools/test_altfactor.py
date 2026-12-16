@@ -4,6 +4,7 @@ import os
 import unittest
 
 import loadaxis
+import altfactor
 from altfactor import (DIRECT_TOL, Maps, Sample, a6_of, clipped, curve,
                        direct_errors, direct_windows, factor, read, report,
                        steady, surface)
@@ -58,6 +59,108 @@ class Field(unittest.TestCase):
     def test_steady_drops_a_moving_throttle(self):
         ss = [Sample(i, 3000, 30.0, t, 50.0) for i, t in enumerate((20, 20, 20, 30, 30))]
         self.assertEqual([s.t for s in steady(ss)], [1])
+
+
+# A made-up model for the fit: three speeds, ten columns, rising with the
+# throttle; a window open from 20 to 60 degrees at every speed.
+FIT_COLS = (7, 12, 23, 35, 46, 69, 81, 92, 104, 185)
+FIT = Maps(cap=((25, 100), (90, 180), [[250, 250], [250, 250]]),
+           model=((25, 62, 100), FIT_COLS,
+                  [[26, 30, 40, 58, 80, 112, 122, 127, 130, 140],
+                   [26, 28, 36, 50, 70, 108, 120, 126, 130, 138],
+                   [26, 27, 30, 40, 56, 96, 114, 125, 132, 140]]),
+           up=((25, 100), (138, 138)), lo=((25, 100), (46, 46)))
+#: The misread the samples are made with: a column -> the model's own B9.
+TRUE = {35: 33, 46: 39, 69: 48, 81: 63, 92: 88}
+
+
+def _misread(b9):
+    cols = list(FIT_COLS)
+    return curve(cols, [TRUE.get(c, c) for c in cols], b9)
+
+
+def _fit_samples(term=None, rpms=(1800, 2400, 3000, 3600), scale=1.0):
+    """Steady triples at every speed and throttle: the air the model holds
+    at the misread angle, at the reference factor."""
+    out, t = [], 0.0
+    for rpm in rpms:
+        for b9 in range(20, 100, 2):
+            a6 = (FIT.model(rpm, _misread(b9)) * (term or altfactor.AIR_TERM)
+                  * altfactor.REFERENCE * scale)
+            air = (a6 - altfactor.A6_ICPT) / altfactor.A6_SLOPE * rpm / 30000.0
+            for _ in range(3):
+                out.append(Sample(t, rpm, air, b9 * altfactor.THROTTLE_DEG, 60.0, term))
+                t += 0.9
+    return out
+
+
+class Fit(unittest.TestCase):
+    def test_the_curve_the_samples_were_made_with_comes_back(self):
+        remap, count = altfactor.fit_remap(
+            altfactor.fit_points(_fit_samples()), FIT)
+        for col, true in TRUE.items():
+            self.assertAlmostEqual(remap[col], true, delta=1.0, msg=col)
+            self.assertGreaterEqual(count[col], altfactor.FIT_MIN_N)
+        self.assertAlmostEqual(remap[23], 23, delta=1.0)    # no misread there
+        self.assertNotIn(7, remap)                          # the ends are held
+        self.assertNotIn(185, remap)
+
+    def test_a_logs_own_intake_air_term_is_used(self):
+        # the same air read with 006's term gives the same curve as the
+        # default does for a log without it
+        a = altfactor.fit_remap(altfactor.fit_points(_fit_samples(term=0.95)), FIT)[0]
+        b = altfactor.fit_remap(altfactor.fit_points(_fit_samples()), FIT)[0]
+        for col in TRUE:
+            self.assertAlmostEqual(a[col], b[col], places=6)
+
+    def test_samples_near_the_cap_and_unsteady_ones_are_left_out(self):
+        ss = _fit_samples()
+        near = [s._replace(load=97.0) for s in ss]
+        self.assertEqual(altfactor.fit_points(near), [])
+        absurd = [s._replace(air=s.air * 20) for s in ss]     # no byte holds it
+        self.assertEqual(altfactor.fit_points(absurd), [])
+        moving = [s._replace(throttle=s.throttle + 3 * (i % 2))
+                  for i, s in enumerate(ss)]
+        self.assertEqual(altfactor.fit_points(moving), [])
+
+    def test_too_few_samples_leave_a_column_alone(self):
+        few = [p for p in altfactor.fit_points(_fit_samples()) if p[1] < 40]
+        remap, _ = altfactor.fit_remap(few, FIT)
+        self.assertNotIn(81, remap)
+        self.assertNotIn(92, remap)
+
+    def test_the_fitted_model_holds_the_air_in_every_cell_and_bin(self):
+        ss = _fit_samples()
+        new = altfactor.remapped(FIT, TRUE)
+        self.assertEqual(new.model_t[2][1][3:8], [48, 57, 73, 98, 124])
+        before = altfactor.cell_table(altfactor.fit_points(ss), FIT)
+        after = altfactor.cell_table(altfactor.fit_points(ss), new)
+        self.assertLess(min(m for m, _ in before.values()), 0.75)
+        for cell, (m, n) in after.items():
+            self.assertAlmostEqual(m, 1.0, delta=0.04, msg=cell)
+        old, fit = altfactor.settled(ss, FIT), altfactor.settled(ss, new)
+        self.assertLess(old[(25, 35)][0], 0.75)
+        for b, (f, n) in fit.items():
+            self.assertAlmostEqual(f, altfactor.REFERENCE, delta=0.04, msg=b)
+
+    def test_the_settled_factor_follows_the_air(self):
+        new = altfactor.remapped(FIT, TRUE)
+        thin = altfactor.settled(_fit_samples(scale=0.9), new)
+        self.assertAlmostEqual(thin[(25, 35)][0], 0.9 * altfactor.REFERENCE,
+                               delta=0.04)
+
+    def test_a_headers_day_is_read_and_a_strange_one_is_none(self):
+        self.assertEqual(altfactor.log_date(LOW).year, 2026)
+        self.assertGreaterEqual(altfactor.log_date(LOW), altfactor.BODY_SINCE)
+        self.assertLess(altfactor.log_date(HIGH), altfactor.BODY_SINCE)
+        self.assertIsNone(altfactor.log_date(__file__))
+
+    def test_the_report_fits_only_logs_since_the_body(self):
+        out = io.StringIO()
+        altfactor.report_fit([HIGH, LOW], FIT, out=out)
+        self.assertIn("1 logs since 03/10/2026", out.getvalue())
+        self.assertIn("1 before it or undated", out.getvalue())
+        self.assertIn("THROTTLE_REMAP", out.getvalue())
 
 
 def _row(t, a6, cap=200.0, alt=-35.2, iat=30.0, rpm=3000.0, throttle=30.0):

@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are; he waits for the image of both, written after his return if the desk step has ended; what sets the loop's cycle read in the code and the fast logs, a larger step of the swing built beside the first, its size his open word)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; **the night**: 138 stays for now, `alt2` without a stop or a cut, 2's weak strokes in the loop's lean band as 3's are; he waits for the image of both, written after his return if the desk step has ended; what sets the loop's cycle read in the code and the fast logs, a larger step of the swing built beside the first, its size his open word; **the throttle model fitted at the desk**: its misfit is one angle curve at every engine speed, five columns of the model read at the body's own angles, the image of both built, `alt2` to be read against it before the write)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -745,12 +745,16 @@ and no cut** (*the owner*, 16/12 night: no time, and the pair's
 states are not predictable; `81` then stands in as the second
 baseline for "2 worse") — P0302, 014 off idle, and a drive held out
 of the throttle model's fit (`plan.md` Part 1, *Tonight*);
-**at the desk, the next cloud session, after `alt2` is read: the
-ECU's throttle model fitted to the throttle body of 2/10** (*the
-owner*, 16/12: the new body stays, the map is brought to it — a
-recipe from the logs' air by angle and speed, its `--expect` before
-the car; `plan.md` Part 1, *At the desk*, Part 2, *The throttle
-model's fit*); **then one image — the lambda controller's smaller
+**the ECU's throttle model fitted to the throttle body of 2/10,
+built at the desk 16/12 night** (*the owner*, 16/12: the new body
+stays, the map is brought to it): **the misfit reads as an angle,
+the same at every engine speed** — where the throttle reads 30° the
+engine takes the air the model holds at 21° — so five columns of the
+model are read at the body's own angles, checked on two drives held
+out and on two halves of the logs (H23, *The model fitted*;
+`plan.md` Part 2, *The throttle model's fit*); **`alt2` is read
+against it before anything is written** (`plan.md` Part 1, *Before
+the write*); **then one image — the lambda controller's smaller
 swing and that fit together** (*the owner's decision*, 16/12 evening;
 `plan.md` Part 2, *One image or two*: each half read on its own
 gauge, dropping one is the image with the other alone) — the swing's
@@ -5501,10 +5505,31 @@ the engine nearly stalling, the ASR lamp, P0102/P0112 — as at the pull.
   cap (`refuted.md` C38), not the plug. **The throttle model fitted to
   the body of 2/10** (*the owner*, 16/12, later: the new body stays —
   it works well, its stop is better and its idle switch can be heard):
-  a recipe that brings the model's cells to the measured air, built at
-  the desk first (`plan.md` Part 1, *At the desk*); its drive reads
+  a recipe that brings the model to the measured air, **built 16/12
+  night** (*The model fitted*, next; `plan.md` Part
+  2, *The throttle model's fit*); its drive reads
   whether the factor then stands near 0.96 through a drive, and
-  whether the idle's air at its calibrated gain moves anything. **Proposed, not planned**
+  whether the idle's air at its calibrated gain moves anything.
+  **The model fitted** (16/12 night, *measured*; `tools/altfactor.py
+  --fit`, 92 logs with 003 and a load field since 3/10, 103,016
+  steady samples off the cap): by the map's cells the air over the
+  model reads 0.98–1.00 at 10°, 0.82–0.96 at 15°, 0.69–0.81 at 20°,
+  0.56–0.76 at 30°, 0.73–0.84 at 35°, 0.94–1.01 at 40°, deeper the
+  higher the engine speed — **and read along each speed's own row it
+  is one angle everywhere: 15.2° reads as 14.3°, 20.0° as 16.9°,
+  29.9° as 20.8°, 35.2° as 27.3°, 39.9° as 38.2°**. With those five
+  columns read at the body's angles every covered cell from 1,840 to
+  4,000 rpm at 10–45° stands at 0.93–1.06 (all but two at
+  0.97–1.04), two drives held out at 0.95–1.05, and the factor the
+  adaptation would settle at inside its window at 0.95–1.02 where
+  the original model gives 0.60–0.80. *Reasoned*: **the body of 2/10
+  opens, or reads, differently through the middle of its travel** —
+  up to 9° at 30° — which is the whole of "the factor is low": no
+  pressure, no leak, no meter. Whether the potentiometer or the bore
+  does it the logs cannot say. **The transient fuel follows the same
+  map** (`plan.md`, *The transient fuel, before and after*): today a
+  tip-in to 30° is dosed for 83 counts of load where the air rises
+  by 52, and from 30° to 40° for 8 where it rises by 38. **Proposed, not planned**
   (`roi-plan.md`, *The review of 16/12*): the two throttle bodies on
   the bench, the original refitted for one captured drive — kept there
   unless the factor is shown to reach the idle (*the owner*, 16/12).

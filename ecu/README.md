@@ -598,9 +598,25 @@ these tables or constants.
   `0x194B0` `D0D6` over a threshold sets `8C` bit 1 and `D395` / `D396`
   (slot `0x03C4`); `0x21A09` `D0D6` under a limit as a steady-state
   condition; `0x1F7A1` the spark off idle in the phase after a cold
-  start; `0x1C8FC`, `0x1CB83` / `0x1CB91`, `0x2A080`, `0x29031` /
-  `0x2904D` (a load axis and a change limit): what they gate is *not
-  read*. The maps have no other lookup than `0x18601` / `0x1860B`.
+  start. **The last four, read 16/12 night as far as their use — none
+  adds to the injection time or the spark**: `0x1C8FC`, `D0D2` as the
+  input of slot `0x03BE`'s lookup, its result against two thresholds
+  with a hysteresis (`0x72DE`, `0x72DF`; flags in `D394`), only while
+  register `96` bit 2 is clear; `0x1CB83` / `0x1CB91`, in the same
+  module (`D36x`–`D3Ax`), `D0D2` — or, with `88` bit 0 clear, 4 × the
+  curve of slot `0x0374` × `D0D2` / 256 — stored as `D36F`, the input
+  of slot `0x0376`'s lookup, whose result against `0x7266` steps a
+  counter (`D36C`); `0x2A080`, in the lambda controller's bank, a
+  condition — the coolant above `0x71E3`, **`D0D2` above `D33B`**, off
+  the idle switch, three more bits — held for `0x71E5` passes before
+  it sets `F8` bit 3; `0x29031` / `0x2904D`, `D0D3` as the axis of a
+  limit (slots `0x01CE`, `0x01D0`, with `D295`) that `D0D6`, the
+  change a pass, must stay under — a steady-state gate of a check
+  with timers at `D2A2`–`D2A7`. What the two modules are is *not
+  read*. *Reasoned*: each takes `D0D2` as the load the throttle stands
+  for, so a model fitted to the air gives every one of them the value
+  its calibration was written against. The maps have no other lookup
+  than `0x18601` / `0x1860B`.
 - **The second writer** (`0x1AB99`–`0x1ABEF`) adds slot `0x0054`'s
   curve (0 / 16 / 32 / 47) on the road speed while the fuel is cut
   (`98` bit 0), or at a closed throttle above the speed `0x6D7C`, and
@@ -624,7 +640,22 @@ idle `A6` sits at 27–33 (`loop1`), between the gain maps' first two
 load points, whose cells are equal — 10 / 34 effective — and the recipe
 is `fuel134-adv8` with those two cells of each map's first row lower:
 the ramp (`0xA593`, `0xA594`) 11 → 8, the jump (`0xA5E7`, `0xA5E8`)
-35 → 28, so 8 / 28 act; 61 cells in all. **A larger step of the same
+35 → 28, so 8 / 28 act; 61 cells in all. **The throttle model has
+one** (16/12 night, `THROTTLE_REMAP`; the recipes `fuel134-adv8-throttle`,
+`fuel134-adv8-swing-throttle` and `fuel134-adv8-swing6-throttle`): the
+logs' air against the model reads as **an angle misread, the same at
+every engine speed** — where the throttle reads 15°, 20°, 30°, 35°
+and 40° the body of 2/10 lets in the air the model holds at 14.3°,
+16.9°, 20.8°, 27.3° and 38.2° (`tools/altfactor.py --fit`: 92 logs,
+the same curve to a count from two disjoint halves of them) — so
+**those five columns of both twins are read off their own rows at
+the remapped throttle** (`remap_rows`; `B9` 35 → 33, 46 → 39, 69 →
+48, 81 → 63, 92 → 88), linear between the row's cells, rounded half
+up: 68 cells a twin on the original, 193 in all on `fuel134-adv8`,
+197 with either swing. The columns at 3°, 5° and 10° and from 45°
+stay, and so do the cap's map, the window and the factor's reset
+value: **the adaptation is left working**. No byte of the image is in
+the recipe — five pairs of axis values. **A larger step of the same
 four cells** (`fuel134-adv8-swing6`, 16/12 night, the owner's
 question): 6 / 20, the jump over the ramp kept at 53 updates (*The
 cycle at the idle*, above); not on the car without the owner's word.

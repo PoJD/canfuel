@@ -41,17 +41,38 @@ much air the cap took away.
   read on), the single samples and the coverage beside them. At an idle one
   count of `A6` is 3-4 % of the factor, so single samples miss by rounding.
 
+- **the throttle model fitted to the throttle body** (`--fit`, 16/12 night;
+  docs/engine-health/plan.md Part 2, *The throttle model's fit*). Over the
+  steady samples of every log with 003 and a load field since the body was
+  fitted (2/10) and off the cap (a load field under 97 %): the model's value
+  each sample asks for is `A6` / (the intake air's term x 0.96) -- 0.96 an
+  assumed reference for the factor, the air's term 006.3's where a log has
+  006 and 0.98 elsewhere (`alt1`'s median through its drive), both
+  decisions. **The air against the model reads as an angle misread, the
+  same at every engine speed**, so what is fitted is one curve: the `B9` a
+  column of the map stands at -> the `B9` at which the original model
+  holds that air. Each sample on the model's rise is inverted along its
+  own speed to the `B9` that would give its air; a column's value is the
+  weighted median of those around it, a few passes. Printed: the curve,
+  in whole counts as `ecu/m59img.py`'s `THROTTLE_REMAP` holds it; the air
+  over the model by the map's cells before and after, with the samples
+  behind each; and, for the logs held out with `--hold`, the same table
+  and the factor the adaptation would settle at inside its window, by
+  throttle -- its proof is that this stands still across the bins.
+
 The maps are read from the image at run time and never kept here (no image
 enters the repository, `ecu/README.md`). Without `--image` only the cap's
 share is printed.
 
     python altfactor.py LOG... [--image original.bin] [--direct]
+    python altfactor.py LOG... --image original.bin --fit [--hold NAME...]
 """
 from __future__ import annotations
 
 import argparse
 import collections
 import csv
+import datetime
 import os
 import statistics
 import sys
@@ -77,7 +98,28 @@ DIRECT_TOL, DIRECT_WINDOW_S, DIRECT_MIN_N = 0.02, 60.0, 20
 #: Throttle bins of the last reading, degrees.
 BINS = ((6, 12), (12, 20), (20, 25), (25, 35), (35, 50), (50, 80), (80, 95))
 
-Sample = collections.namedtuple("Sample", "t rpm air throttle load")
+#: `--fit`: the factor the model is fitted to (an assumed reference: the
+#: air's pressure at about 300 m, nothing on the car measures it); the
+#: intake air's term where a log has no 006 (`alt1`'s median through its
+#: drive, 0.984); the first day of the throttle body of 2/10; the load
+#: field from which a sample may be marked by the cap; the samples the
+#: curve is fitted on -- from 1,500 rpm and 8 to 52 degrees, on the
+#: model's rise (counts of the model a count of `B9`), where an angle
+#: can be read off the air -- and the fewest a column needs. Decisions.
+REFERENCE, AIR_TERM = 0.96, 0.98
+#: `A6` is a byte: a sample whose air gives more is a misread row (one log,
+#: `s18-home`, holds 181 of them at a closed throttle).
+A6_MAX = 255.0
+BODY_SINCE = datetime.date(2026, 10, 3)
+NEAR_CAP_PCT = 97.0
+FIT_MIN_RPM, FIT_B9, FIT_MIN_SLOPE, FIT_MIN_N, FIT_PASSES = 1500, (18, 120), 0.6, 30, 6
+#: The months of a Czech VCDS header.
+MONTHS = {"září": 9, "říjen": 10, "listopad": 11, "prosinec": 12, "leden": 1,
+          "únor": 2, "březen": 3, "duben": 4, "květen": 5, "červen": 6,
+          "červenec": 7, "srpen": 8}
+
+Sample = collections.namedtuple("Sample", "t rpm air throttle load term",
+                                defaults=(None,))
 
 
 def clipped(load_pct: float) -> bool:
@@ -157,8 +199,19 @@ def factor(s: Sample, maps: Maps) -> float:
     return d / maps.cap(s.rpm, s.throttle / THROTTLE_DEG)
 
 
+def log_date(path: str):
+    """The day in a log's header, or None."""
+    with open(path, encoding="cp1250", errors="replace") as fh:
+        h = fh.readline().split(",")
+    try:
+        return datetime.date(int(h[3]), MONTHS[h[2].strip().lower()], int(h[1]))
+    except (IndexError, KeyError, ValueError):
+        return None
+
+
 def read(path: str) -> list[Sample]:
-    """A log's samples: 003 with the load field of the group beside it."""
+    """A log's samples: 003 with the load field of the group beside it, and
+    the intake air's term (`D0D5` / 128) where that group is 006."""
     with open(path, encoding="cp1250", errors="replace") as fh:
         rows = list(csv.reader(fh))
     head = next((r for r in rows if any("Skupina" in c for c in r)), None)
@@ -179,7 +232,14 @@ def read(path: str) -> list[Sample]:
             continue
         if rpm3 < 600 or abs(rpm - rpm3) > 80 or load <= 0:
             continue
-        out.append(Sample(t, rpm3, air, thr, load))
+        term = None
+        if lg == "006":
+            try:
+                import loadaxis as la
+                term = la.d0d5(la.t9a_of(float(r[a + 3]))[0]) / 128.0
+            except (ValueError, IndexError):
+                pass
+        out.append(Sample(t, rpm3, air, thr, load, term))
     return out
 
 
@@ -189,6 +249,164 @@ def steady(samples):
         if (abs(s.throttle - p.throttle) <= 1.5 and abs(n.throttle - s.throttle) <= 1.5
                 and abs(s.rpm - p.rpm) <= 120):
             yield s
+
+
+# --- the throttle model's fit ------------------------------------------------
+
+def fit_points(samples):
+    """[(rpm, B9, the model's value the sample asks for)] over a log's
+    steady samples off the cap."""
+    return [(s.rpm, s.throttle / THROTTLE_DEG,
+             a6_of(s.air, s.rpm) / ((s.term or AIR_TERM) * REFERENCE))
+            for s in steady(samples)
+            if s.load < NEAR_CAP_PCT and a6_of(s.air, s.rpm) <= A6_MAX]
+
+
+def model_inverse(maps, rpm, value):
+    """(the `B9` at which the model reads `value` at this speed, its slope
+    there), or None where the model does not rise through it."""
+    ra, ca, rows = maps.model_t
+    at = [surface(ra, ca, rows, rpm / RPM_UNIT, c) for c in ca]
+    for j in range(len(ca) - 1):
+        a, b = at[j], at[j + 1]
+        if a <= value <= b and b > a:
+            slope = (b - a) / (ca[j + 1] - ca[j])
+            return ca[j] + (value - a) / slope, slope
+    return None
+
+
+def _weighted_median(pairs):
+    pairs = sorted(pairs)
+    half, acc = sum(w for _, w in pairs) / 2.0, 0.0
+    for v, w in pairs:
+        acc += w
+        if acc >= half:
+            return v
+    return 0.0
+
+
+def fit_remap(points, maps):
+    """The angle curve: {column `B9`: the `B9` whose air the body lets in
+    there}, for the columns inside `FIT_B9` that at least `FIT_MIN_N`
+    samples on the model's rise speak for; and how many spoke for each."""
+    ca = list(maps.model_t[1])
+    inv = []
+    for rpm, b9, value in points:
+        if rpm < FIT_MIN_RPM or not FIT_B9[0] <= b9 <= FIT_B9[1]:
+            continue
+        x = model_inverse(maps, rpm, value)
+        if x and x[1] >= FIT_MIN_SLOPE:
+            inv.append((b9, x[0]))
+    g, count = [float(c) for c in ca], {}
+    free = [j for j in range(1, len(ca) - 1) if FIT_B9[0] <= ca[j] <= FIT_B9[1]]
+    for _ in range(FIT_PASSES):
+        for j in free:
+            lo, mid, hi = ca[j - 1], ca[j], ca[j + 1]
+            near = [(t - curve(ca, g, b), (b - lo) / (mid - lo) if b <= mid
+                     else (hi - b) / (hi - mid)) for b, t in inv if lo < b < hi]
+            count[ca[j]] = len(near)
+            if len(near) >= FIT_MIN_N:
+                g[j] += _weighted_median(near)
+    return ({ca[j]: g[j] for j in free if count.get(ca[j], 0) >= FIT_MIN_N},
+            count)
+
+
+def remapped(maps, remap):
+    """`maps` with the model's columns read at `remap`'s whole counts, as
+    `ecu/m59img.py`'s recipe writes them."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    "..", "ecu"))
+    import m59img
+    ra, ca, rows = maps.model_t
+    return Maps(maps.cap_t, (ra, ca, m59img.remap_rows(list(ca), rows, remap)),
+                maps.up_t, maps.lo_t)
+
+
+def cell_table(points, maps, least=8):
+    """{(row, column): (median of the asked value over the model's, n)} by
+    the map's nearest cell."""
+    ra, ca, _ = maps.model_t
+    cells = collections.defaultdict(list)
+    for rpm, b9, value in points:
+        i = min(range(len(ra)), key=lambda k: abs(ra[k] - rpm / RPM_UNIT))
+        j = min(range(len(ca)), key=lambda k: abs(ca[k] - b9))
+        cells[(i, j)].append(value / maps.model(rpm, b9))
+    return {k: (statistics.median(v), len(v)) for k, v in cells.items()
+            if len(v) >= least}
+
+
+def settled(samples, maps):
+    """{throttle bin: (the factor the adaptation would settle at, n)} over
+    the steady samples inside its window and off the cap: the load over
+    model x the intake air's term."""
+    bins = collections.defaultdict(list)
+    for s in steady(samples):
+        b9 = s.throttle / THROTTLE_DEG
+        if s.load >= NEAR_CAP_PCT or not maps.in_window(s.rpm, b9):
+            continue
+        f = a6_of(s.air, s.rpm) / (maps.model(s.rpm, b9) * (s.term or AIR_TERM))
+        for lo, hi in BINS:
+            if lo <= s.throttle < hi:
+                bins[(lo, hi)].append(f)
+    return {k: (statistics.median(v), len(v)) for k, v in bins.items()
+            if len(v) >= 5}
+
+
+def _print_cells(title, table, maps, out):
+    ra, ca, _ = maps.model_t
+    cols = [j for j in range(len(ca)) if any(k[1] == j for k in table)]
+    print(title, file=out)
+    print("    rpm " + "".join(f"{ca[j] * THROTTLE_DEG:11.0f}" for j in cols),
+          file=out)
+    for i, r in enumerate(ra):
+        if any(k[0] == i for k in table):
+            print(f"  {r * RPM_UNIT:5.0f} " + "".join(
+                f"{table[(i, j)][0]:5.2f}/{table[(i, j)][1]:<5d}"
+                if (i, j) in table else "     .     " for j in cols), file=out)
+
+
+def report_fit(paths, maps, hold=(), out=sys.stdout):
+    fit, held, used, skipped = [], {}, 0, 0
+    for path in paths:
+        day = log_date(path)
+        try:
+            ss = read(path)
+        except ValueError:
+            continue
+        if day is None or day < BODY_SINCE:
+            skipped += 1
+            continue
+        name = os.path.basename(path)
+        if any(h in name for h in hold):
+            held[name] = ss
+        else:
+            used += 1
+            fit += fit_points(ss)
+    remap, count = fit_remap(fit, maps)
+    whole = {c: round(v) for c, v in remap.items() if round(v) != c}
+    new = remapped(maps, whole)
+    print(f"{used} logs since {BODY_SINCE:%d/%m/%Y} with 003 and a load field "
+          f"({skipped} before it or undated, {len(held)} held out), "
+          f"{len(fit)} steady samples off the cap", file=out)
+    print("the angle curve, column -> the original model's angle "
+          "(degrees; B9; samples):", file=out)
+    for c, v in sorted(remap.items()):
+        print(f"  {c * THROTTLE_DEG:5.1f} -> {v * THROTTLE_DEG:5.1f}   "
+              f"{c:3d} -> {v:6.1f}   n {count[c]}"
+              + ("" if c in whole else "   (left: under half a count)"), file=out)
+    print(f"THROTTLE_REMAP = {whole}", file=out)
+    _print_cells("the asked value over the original model, median/n by cell "
+                 "(throttle in degrees):", cell_table(fit, maps), maps, out)
+    _print_cells("over the fitted model:", cell_table(fit, new), new, out)
+    for name, ss in held.items():
+        print(f"held out: {name}", file=out)
+        _print_cells("  over the fitted model:", cell_table(fit_points(ss), new),
+                     new, out)
+        for label, m in (("original", maps), ("fitted", new)):
+            st = settled(ss, m)
+            print(f"  the factor inside the window, {label} model: " + ", ".join(
+                f"{lo}-{hi} deg {st[(lo, hi)][0]:.2f} (n {st[(lo, hi)][1]})"
+                for lo, hi in BINS if (lo, hi) in st), file=out)
 
 
 def direct_errors(rows, maps):
@@ -296,10 +514,18 @@ def main(argv=None):
     p.add_argument("--image", help="the ECU image the maps are read from")
     p.add_argument("--direct", action="store_true",
                    help="on a log with 006: the rebuild against 006.4 and 006.3")
+    p.add_argument("--fit", action="store_true",
+                   help="the throttle model fitted to the logs' air: one angle curve")
+    p.add_argument("--hold", nargs="*", default=(), metavar="NAME",
+                   help="with --fit: logs whose names hold NAME are kept out "
+                        "of the fit and read against it")
     args = p.parse_args(argv)
     maps = Maps.from_image(args.image) if args.image else None
-    if args.direct and maps is None:
-        p.error("--direct needs --image")
+    if (args.direct or args.fit) and maps is None:
+        p.error("--direct and --fit need --image")
+    if args.fit:
+        report_fit(args.logs, maps, args.hold)
+        return
     for path in args.logs:
         try:
             if args.direct:

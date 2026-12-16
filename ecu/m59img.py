@@ -292,6 +292,40 @@ ALTITUDE_HOLD = {
     **{0x08C7D + a: (o, 0) for a, o in enumerate((16, 32, 47))},
     0x06D7F: (0x73, 0x7B),
 }
+#: The throttle model's twin maps (README, *The throttle model*; rows the
+#: engine speed, columns the throttle `B9`, 16 x 16) and where their data
+#: start; and **the fit to the throttle body of 2/10** (plan.md Part 2,
+#: *The throttle model's fit*; `tools/altfactor.py --fit`, 16/12): the
+#: `B9` a column stands at -> the `B9` at which the original model holds
+#: the air this body lets in there. One curve for every engine speed: the
+#: logs' air against the model reads as an angle misread, the same at
+#: every speed they cover. A cell of a remapped column becomes its own
+#: row of the image read at that `B9` -- no byte of the image is kept
+#: here. Columns not listed stay (3 and 5 degrees: the idle air's and
+#: the overrun's; 10 degrees and from 45: the fit moves them by under a
+#: count of `B9` or has no samples).
+THROTTLE_MODELS = {0x08E08: 0x08E2C, 0x09050: 0x09074}
+THROTTLE_SIZE = 16
+THROTTLE_REMAP = {35: 33, 46: 39, 69: 48, 81: 63, 92: 88}
+
+
+def remap_rows(cols, rows, remap):
+    """`rows` with each column listed in `remap` read off its own row at
+    the remapped axis value: linear between the row's cells, the ends
+    held, rounded half up -- in whole numbers, as on any machine."""
+    out = [list(r) for r in rows]
+    for col, at in remap.items():
+        if col not in cols:
+            raise ValueError(f"the axis has no column at {col}")
+        j = cols.index(col)
+        k = max(i for i, c in enumerate(cols) if c <= at) if at >= cols[0] else 0
+        k = min(k, len(cols) - 2)
+        num, den = min(max(at, cols[0]), cols[-1]) - cols[k], cols[k + 1] - cols[k]
+        for row, new in zip(rows, out):
+            new[j] = (2 * (row[k] * den + (row[k + 1] - row[k]) * num) + den) // (2 * den)
+    return out
+
+
 RECIPES = {
     # ecu7: the idle's spark tilted about 760-780 rpm, its level kept.
     "steep": dict(base=None,
@@ -405,6 +439,12 @@ RECIPES["fuel134-adv8-swing6"] = dict(
 for _kept in ("fuel134-adv8", "fuel134-adv8-swing"):
     RECIPES[_kept + "-alt"] = dict(
         RECIPES[_kept], cells={**RECIPES[_kept]["cells"], **ALTITUDE_HOLD})
+# The throttle model fitted to the body of 2/10 (the owner, 16/12: the
+# map brought to the body, the adaptation left working), alone and on
+# each image the swing's cells may go with: `remap` is applied to both
+# twins. Not on the car before plan.md's step names the image.
+for _kept in ("fuel134-adv8", "fuel134-adv8-swing", "fuel134-adv8-swing6"):
+    RECIPES[_kept + "-throttle"] = dict(RECIPES[_kept], remap=THROTTLE_REMAP)
 IDLE_TABLE = 0x0B850
 
 
@@ -469,6 +509,14 @@ def shaped(orig, name):
             raise ValueError(f"0x{a:05X} holds {orig[a]}, not the "
                              f"original's {old}")
         img[a] = new
+    if rec.get("remap"):
+        n = THROTTLE_SIZE
+        for o, data in THROTTLE_MODELS.items():
+            r, c, start, rows = table(orig, o)
+            if (r[1], c[1], start) != (n, n, data):
+                raise ValueError(f"0x{o:05X} is not the throttle model")
+            for i, row in enumerate(remap_rows(c[2], rows, rec["remap"])):
+                img[data + i * n:data + (i + 1) * n] = bytes(row)
     changes = [(a, orig[a], img[a]) for a in range(len(img))
                if img[a] != orig[a] and not BALANCE[0] <= a < BALANCE[1]]
     _balance(img, sum(new - old for _, old, new in changes))
@@ -486,6 +534,10 @@ def shaped_cells(name):
         for o in IDLE_CURVES:
             allowed.update(range(o + 6, o + 10))
     allowed.update(rec.get("cells", {}))
+    if rec.get("remap"):
+        n = THROTTLE_SIZE
+        for data in THROTTLE_MODELS.values():
+            allowed.update(range(data, data + n * n))
     return allowed
 
 

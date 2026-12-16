@@ -369,7 +369,7 @@ confirmed** (the rule his again that evening, after A008.1: the data
 first, the seat only on his outright word; `plan.md` Part 2, *After a
 change*). **Later the same day: the new body stays and the
 model is fitted to it** (*the owner*) — step 6 of this table left for
-`plan.md` (*At the desk*); 5 stands behind it, and A is answered by
+`plan.md` (built 16/12 night: *The throttle model's fit*); 5 stands behind it, and A is answered by
 its drive. What
 is left below is a proposal: none of it is in `plan.md`.
 

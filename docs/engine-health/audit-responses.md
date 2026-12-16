@@ -870,6 +870,20 @@ altitude factor never reached that path and a change of the cells
 would — the fit is a change to a transient's fuel until the
 conditions are read.
 
+**Followed up 16/12 night** (the desk step; `plan.md` Part 2, *The
+throttle model's fit*, *Who else reads the model*; `ecu/README.md`,
+*`D0D2`'s other readers*): the four readers left unread are read as
+far as their use — two inputs of lookups in one module of conditions
+and counters, a condition in the lambda controller's bank, a
+steady-state gate — none adds to the injection time or the spark;
+what the two modules are is not read. **The transient term is the
+one path into the fuel, and the fit does change it**: computed from
+the maps before and after and named in the image's prediction
+(`plan.md`, *The transient fuel, before and after*). The fit itself
+is one angle curve, five columns of both twins, with capped and
+near-cap samples and logs without a load field out, and two whole
+drives held out (`tools/altfactor.py --fit`).
+
 **Applied**: `ecu/README.md` (003's air; the three bytes, their
 readers, the path); `plan.md` Part 1, *At the desk* (the xref
 widened; capped and near-cap samples and logs without a load field
