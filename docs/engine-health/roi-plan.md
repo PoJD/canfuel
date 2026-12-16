@@ -436,6 +436,10 @@ fit (`plan.md`, the owner's order of 16/12), whose drive answers A's
 question; A itself only if the fit is not built; 4 whenever the old
 body is at hand — it tells the potentiometer from the bore, which the
 fit does not need; 5 only if the fitted model does not hold the factor.
+**The owner's decision, 16/12 evening: the swing and the fit in one
+image**, each read on its own gauge (`plan.md` Part 2, *One image or
+two*) — so A's question, whether the factor reaches the idle, gets no
+answer of its own from that drive.
 **Unchanged**: Stage 1 and the soak in the spring remain the best
 return for cylinder 3 itself.
 

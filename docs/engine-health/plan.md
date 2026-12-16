@@ -40,28 +40,33 @@ photographed). `fuel134-adv8.bin` is in the ECU and nothing is changed
 5. At the end: 032 055 006 for 20 s and the fault memory; the cut's
    codes cleared by hand whenever he likes.
 
-## Next — `fuel134-adv8-swing.bin`: the lambda controller's smaller swing
+## Next — one image: the lambda controller's smaller swing and the throttle model's fit
 
-**The recipe was built at the owner's word** (16/12; Part 2, *The
-lambda loop in the code*, *The recipe*); **its place, straight after
-`alt1`, confirmed by him the same day; the day is his**. **Open, the
-owner's (16/12 evening): the swing and the throttle model's fit
-written as one image** (Part 2, *One image or two*); until his word
-this step stands as written. On a day of his choosing, engine
-cold, **in the owner's order for an ECU write**; the swing goes
-**alone**, on `fuel134-adv8.bin`, never together with any other change:
+**One image, the owner's decision** (16/12 evening, "agreed"; Part 2,
+*One image or two*): the swing and the throttle model's fit are
+written together, on `fuel134-adv8.bin`'s fuel and spark. **The image
+does not exist yet**: the swing's cells are built (`fuel134-adv8-swing`,
+16/12 at *the owner's* word, 61 cells, `009782e4…`; Part 2, *The lambda
+loop in the code*, *The recipe*), the fit's are the desk step's (*At
+the desk*, below), which ends with the recipe of both, its name, its
+`--expect` and the commands of items 1 and 2 here. **Nothing is
+written to the ECU before that step ends.** **The fuel in it is 138,
+as now, unless he says 136** (his question, 16/12 evening; Part 2,
+*Which image stays*, *136, asked again* — the cloud's view is against,
+the word his). On a day of his choosing, engine cold, **in the owner's
+order for an ECU write**:
 1. On the laptop, in `ecu/` (`git pull` first: the recipe is new):
-   `python m59img.py shaped original.bin fuel134-adv8-swing.bin
-   --recipe fuel134-adv8-swing`, then `python m59img.py verify
-   original.bin fuel134-adv8-swing.bin --recipe fuel134-adv8-swing`:
-   OK, 61 cells; its SHA-256 into the chat (the one built in the cloud
-   16/12 began `009782e4`).
+   the image built with `m59img.py shaped original.bin NAME.bin
+   --recipe NAME` and checked with `m59img.py verify`, as the desk
+   step writes them here; its SHA-256 into the chat.
 2. **The black cable**, pushed fully home, straight over
-   `fuel134-adv8.bin`: `flash_m59.py write fuel134-adv8-swing.bin
-   --orig original.bin --out DIR --recipe fuel134-adv8-swing --slow`,
-   its progress followed live. Ignition OFF, a minute; the cable out.
+   `fuel134-adv8.bin`: `flash_m59.py write NAME.bin --orig
+   original.bin --out DIR --recipe NAME --slow`, its progress followed
+   live. Ignition OFF, a minute; the cable out.
 3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
-   cleared, basic setting **098**, ignition off and on.
+   cleared, basic setting **098**, ignition off and on. **Then 032 055
+   006 for 20 s before the start** (`--groups 032 055 006 --seconds
+   20`): 006.4 after the write is the fit's first reading.
 4. **One captured drive by the protocol** (*The protocol after every
    change*), **VCDS 014 033 003**, as on `81`. **The seat is not asked
    for** (*the owner*, 16/12 evening): his word goes into the chat only
@@ -74,12 +79,12 @@ cold, **in the owner's order for an ECU write**; the swing goes
 6. **Then injector 4's plug off for 30 s** at the warm idle, then
    back; the time of the cut into the chat, then a minute more of
    idle.
-7. 032 055 for 20 s and the fault memory; the cut's codes cleared by
-   hand after that, whenever he likes.
+7. 032 055 006 for 20 s and the fault memory; the cut's codes cleared
+   by hand after that, whenever he likes.
 
 ## Until then, and after — the image in the ECU: its days on the display
 
-`fuel134-adv8.bin` is in the ECU and **stays until the swing image is
+`fuel134-adv8.bin` is in the ECU and **stays until the next image is
 written** (Part 2, *`fuel134-adv8`*, *Read*). The fault memory was
 cleared by the owner on arriving, 16/12 (P0300 and P0302 with it);
 what the drives store after that is read at every session.
@@ -93,19 +98,20 @@ what the drives store after that is read at every session.
 3. **Cylinder 2 is watched, the image as it is** (*the owner*, 16/12;
    Part 2, *Which image stays*, *Cylinder 2*): **`alt1` stored no
    P0302, with 2 the weak one of its stop**; through `alt2` and the
-   swing's drive, the fault memory read at each — **any return of
+   next image's drive, the fault memory read at each — **any return of
    P0302 said to him at once, the lamp lit or not** — and 014's rises
    counted at a standing idle and off it; a cylinder is named only in
    a run that a cut names (A008.3).
    **If P0302 comes back with the engine lamp lit**: 138 gives way to
    134 on the same three cylinders with this spark (a recipe built
-   then), one captured drive by the protocol. Not 136, and no change
-   of the fuel before the swing otherwise. **If the seat turns worse**,
-   his word then chooses between that and item 2.
-4. **After the swing's drive**, the image its reading keeps stays
-   (Part 2, *After a change*, the swing's rule); a richer mean and a
-   three-level fuel factor stay behind it (Part 2, *The three, and
-   their order*).
+   then), one captured drive by the protocol. No change of the fuel
+   before the next image otherwise; **136 in that image is his
+   question of 16/12 evening, open** (*Next*, above). **If the seat
+   turns worse**, his word then chooses between that and item 2.
+4. **After the next image's drive**, what its reading keeps stays
+   (Part 2, *One image or two*, *How one image is read*, and *After a
+   change*, the swing's rule); a richer mean and a three-level fuel
+   factor stay behind it (Part 2, *The three, and their order*).
 
 ## At the desk, the next cloud session — the throttle model fitted to the body of 2/10
 
@@ -116,7 +122,11 @@ original behaviour, change only the map"). Item 2 is read in the main
 and item 3 looked at by a scratch script (Part 2, *What the desk
 found*); **items 3 to 5 are the cloud's**. **Nothing goes to the car in
 this step**: it ends with a recipe, its
-`--expect` and a step here for the car. (`alt1` is read, 16/12: its
+`--expect` and a step here for the car. **The recipe is one image with
+the swing** (*the owner*, 16/12 evening; *Next*, above), the fit built
+besides as a recipe of its own, so that either half can be written
+without the other (Part 2, *How one image is read*); **built after
+`alt2` is read**, which is the drive held out of the fit. (`alt1` is read, 16/12: its
 006.4 and 006.3 beside 003 are the fit's best data, and the rebuild
 holds to 0.02 — `open.md` H23, *`alt1` read*.)
 1. The original image from the private artifact into the scratchpad,
@@ -141,7 +151,8 @@ holds to 0.02 — `open.md` H23, *`alt1` read*.)
 4. **The recipe** in `ecu/m59img.py`: both twins scaled in the cells
    the logs cover — **written as factors on the image's own cells**,
    blended to 1 at the edge of what is covered, the columns from 80°
-   left as they are — on the image the swing's drive kept. The cap's
+   left as they are — on `fuel134-adv8`, alone and with the swing's
+   61 cells (the image for the car). The cap's
    map (`0x8D26`) set against the engine's air at a factor of 0.96 in
    every covered cell, and left alone unless it cuts. Its tests;
    `ecu/README.md`.
@@ -381,6 +392,30 @@ one, which names its warm stop's run. **Back to 134 with this
 spark only if P0302 returns with the lamp lit**; the seat's turn for
 the worse is his to weigh then against the spark's own rule (Part 1).
 
+**136, asked again** (*the owner*, 16/12 evening, after `alt1`: "134
+did not help 2, but that was one drive only; 3 runs well at 138 — 2
+could be looked for with the fuel too, 136 in the same image?").
+**134 against 138 for 2** (*measured*; `open.md` S1, *134 against 138,
+state for state*): the four stops hold two states — 3 level with 2
+low, 3 down with 2 higher — and 134 read no better than 138 in
+either: with 3 level 2 stood at −16.5 % on `80` (134) against −10.7
+(`79`) and −14.4 (`82`); with 3 down at −6.6 against −4.8 (`79`) and
+−6.7 (`81`). **The cloud's view: 138 stays in the next image**
+(*reasoned*). 136 gives 2 one point more fuel (−5.5 → −4.5 % against
+the four's mean) where two points showed nothing, and takes 0.4 from
+3, which on 134 spent 18 of 26 minutes down at −11.6 %, its deepest
+of the four. With nothing changed 2 read −7.0 and −13.7 % a day
+apart, so one drive cannot show one point; and unlike the fit, the
+fuel has no gauge of its own — it is read on 2's and 3's levels, the
+figures the swing's rule reads, so a third change there leaves "2 no
+worse" answerable to neither. **What the two states point to**: the
+weakness is the pair's and its sum did not follow the split of the
+fuel (−10 to −14 % at 138, −14 to −18 at 134) — the lever that gives
+both more is the richer mean, already next behind the swing (*The
+three, and their order*). **If 2 is to be looked for with the fuel**,
+it is an image of its own after this one, with two drives. **His to
+decide**; until his word the image is built at 138.
+
 **The spark series is read** (14/12; `open.md` S1, *The spark series
 read*; `idle-log.md`, 13/12 and 13–14/12): five spark settings at the
 warm stop from −4.4° to +9.8° left 3's floor where it was — **the spark
@@ -484,9 +519,11 @@ image disagree, so either state is one of two seen.
 
 **The owner's leaning** (16/12 evening): "I would almost not be afraid
 of several changes in the map at once — the throttle's map and the
-lambda's swing." Until now the swing goes alone and the fit has its
-own image after it (*decisions* of 16/12, Part 1). **Open until his
-word.**
+lambda's swing." Until then the swing went alone and the fit had its
+own image after it (*decisions* of 16/12 morning). **Decided: one
+image** (*the owner*, 16/12 evening: "agreed", to the cloud's view
+and its four conditions below, and to the measure for 2 in the
+swing's rule, *After a change*).
 
 **For one image** (*reasoned*): each change has a gauge of its own
 that the other does not touch — the swing's is the detrended spread of
@@ -520,7 +557,22 @@ and its measure for 2 written again before the drive (*After a
 change*); and agreed beforehand that an idle that moves is "the
 image's". **The fit's recipe does not exist yet** (Part 1, *At the
 desk*, items 3–5): nothing is written to the ECU before that step
-ends, whichever way he decides.
+ends.
+
+**How one image is read** (*a decision*, the cloud's, 16/12 evening,
+before the image exists; the owner's to overrule): **each half on its
+own gauge**. The swing's rule (*After a change*) is read as written,
+on the detrended spread of 033.1, and keeps or drops **the swing's
+cells**; the fit is kept or dropped on its own — 006.4 near −4 % and
+still, no pull on the load field's top code — by the rule the desk
+step writes with its `--expect`. **Dropping one half is the image
+with the other alone** (the swing alone is built; the fit alone the
+desk builds beside the image of both): the one more write the
+separate order would have cost. **2 worse, a fault stored by a
+diagnosis, or his outright word take both back** — `fuel134-adv8.bin`
+— and what is tried next is discussed then. A move of the grade, the
+weak strokes, the levels or 014 on that drive is **the image's**, put
+down to neither half.
 
 ## The throttle model's fit — why, and how it is built
 
@@ -658,14 +710,18 @@ since 3/10, steady samples, the load field under 97 %):
   logs' `A6` at full throttle is at most 147 (those on the cap show the
   cap's air); at 5,500 and 6,000 it is 156 and 142 against 139 and 129.
 - **At the car**: after the write and the owner's clear, 006 for 20 s
-  before the start (006.4 −10.2 %, the reset value), and 006 in the
-  drive's groups: the factor settling near 0.96 is the fit's own proof.
+  before the start (006.4 −10.2 %, the reset value) and for 20 s at
+  the end, the factor rebuilt through the drive from the load field
+  and 003 (within 0.02 of 006.4 on `alt1`; the drive's three groups
+  are 014 033 003, 033 for the swing in the same image): the factor
+  settling near 0.96 is the fit's own proof.
   (The fallback would need 006.4 −3.9 % there before any drive: a
   factor the write had not reset would be held where it stood.)
 
-**Its place**: never with the swing; its own image and its own
-captured drive by the protocol, after the swing's drive is read, on
-the image that drive kept. **Behind it, if the logs cover too little**:
+**Its place**: in one image with the swing (*the owner*, 16/12
+evening; *One image or two* — *as decided that morning: "never with
+the swing; its own image and its own captured drive, after the
+swing's drive is read"*), one captured drive by the protocol. **Behind it, if the logs cover too little**:
 the adaptation's window closed and the reset value set near 0.96 —
 a few cells, the cap and the idle air right, the model left wrong
 where only a meter fault reads it. **The limits**: two logs stand
@@ -2118,17 +2174,20 @@ ranking is.
   nothing is kept that does nothing. **Not shown (between) — the image
   stays for one more reading** of the same stop with 033, which
   decides; never a third. **2 worse — `fuel134-adv8.bin` back**,
-  whatever the spread: worse is 2 under −10 % for five whole minutes
-  on end where `81` had none (the plan's measure since `fuel134b`), or
-  P0302 stored on this drive where `alt1` stored none (read before
-  the cut) — **the first measure overtaken by `alt1`** (16/12
-  evening): on `fuel134-adv8.bin` itself 2 stood under −10 % for 48
-  minutes on end, so "where `81` had none" no longer tells the swing
-  from the image; **his to write again before the swing's drive**
-  (the cloud's proposal: 2's level over the stop lower than the lower
-  of `alt1`'s and `alt2`'s by more than their difference, or the
-  P0302 half alone); 2's weak strokes, one drive of counts, do not
-  decide it. **The seat overrides only on his outright word** — he
+  whatever the spread. **Worse is** (*the owner's agreement*, 16/12
+  evening, to the cloud's proposal. *As written since `fuel134b`: "2
+  under −10 % for five whole minutes on end where `81` had none" —
+  overtaken by `alt1`, where on `fuel134-adv8.bin` itself 2 stood
+  under −10 % for 48 minutes on end*): **2's level over the warm stop**
+  (`cylscan.py --minutes`, the cut's names, the whole run with the
+  cut's strokes out) **lower than the lower of `alt1`'s and `alt2`'s
+  by more than those two differ** — `alt1`'s is −13.7 %; the figure is
+  reckoned when `alt2` is read, and **if `alt2` has no stop a cut
+  names, `81`'s −7.0 % stands in for it** (*a decision*: then under
+  −20.4 %) — **or P0302 stored on this drive** where `alt1` stored
+  none (read before the cut); 2's weak strokes, one drive of counts,
+  do not decide it. **On the one image** the rule keeps or drops the
+  swing's cells (*One image or two*, *How one image is read*). **The seat overrides only on his outright word** — he
   dislikes it or it is much worse: then `fuel134-adv8.bin` back,
   whatever the figures; with no such word it is not weighed. The
   three cases the morning's rule left open (the seat no worse and the

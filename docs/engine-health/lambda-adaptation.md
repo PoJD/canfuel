@@ -258,11 +258,11 @@ image's first drives have left it (−4.7 to −8.6; about 5 points of
 it the image's own extra fuel at idle), the part-load cell at the
 top of its range; nothing in it tells a cause apart, the ranking
 unchanged. **Next**: `alt2` tonight if the owner takes the laptop
-(the same image, 032 a second drive from the reset), then the lambda controller's smaller swing
-(`fuel134-adv8-swing.bin`; `plan.md` Part 1) — the swing's drive is
-not predicted to move the idle cell; behind it the ECU's throttle
-model fitted to the throttle body of 2/10 (*the owner*, 16/12; a
-recipe built at the desk first), which brings the idle air's gain from
+(the same image, 032 a second drive from the reset), then one image
+(*the owner*, 16/12 evening; `plan.md` Part 1, *Next*): the lambda
+controller's smaller swing — not predicted to move the idle cell —
+together with the ECU's throttle model fitted to the throttle body of
+2/10 (a recipe built at the desk first), which brings the idle air's gain from
 1.45 to about 1.05 — the one path from the altitude factor to the idle
 cell, read on that drive's 032 and 055.
 

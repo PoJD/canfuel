@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body; the swing's rule the owner's, the data first; **`alt1` read in the evening**: on the same image 3 level for a 57-minute stop and 2 the weak one, no P0302; 006.4 through a drive as the code reads it; **the owner's decision the same evening**: the swing and the throttle model's fit in one image, "2 worse" written again; 136 in it his open question)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -744,22 +744,29 @@ same image, **VCDS 014 033 003**, a standing idle of five minutes or
 more with the cut of 4 at its end: whether 2 at −14 % and 3 level
 are the image's settled state, and 033 on learnt adaptations for the
 swing's baseline (`plan.md` Part 1, *Tonight*);
-**then `fuel134-adv8-swing.bin`** — **the owner's leaning, 16/12
-evening: the swing and the throttle model's fit in one image; open
-until his word** (`plan.md` Part 2, *One image or two*) — (the recipe built 16/12 at *the
-owner's* word, its place confirmed by him; **its rule his of 16/12
+**at the desk, the next cloud session, after `alt2` is read: the
+ECU's throttle model fitted to the throttle body of 2/10** (*the
+owner*, 16/12: the new body stays, the map is brought to it — a
+recipe from the logs' air by angle and speed, its `--expect` before
+the car; `plan.md` Part 1, *At the desk*, Part 2, *The throttle
+model's fit*); **then one image — the lambda controller's smaller
+swing and that fit together** (*the owner's decision*, 16/12 evening;
+`plan.md` Part 2, *One image or two*: each half read on its own
+gauge, dropping one is the image with the other alone) — the swing's
+cells built 16/12 at *the owner's* word, **its rule his of 16/12
 evening: the data first** — the detrended spread of 033.1 and 2 no
-worse decide, the seat only on his outright word; the day of its
-write his) — the
-lambda controller's smaller swing on the same image, one captured
-drive by the protocol with three minutes of 033 alone and the cut of
-4 at the stop's end, read against `81` (`plan.md`
-Part 1, *Next*; its `--expect` in Part 2, *After a change*); **at the
-desk, the next cloud session: the ECU's throttle model fitted to the
-throttle body of 2/10** (*the owner*, 16/12: the new body stays, the
-map is brought to it — a recipe from the logs' air by angle and speed,
-its `--expect` before the car; `plan.md` Part 1, *At the desk*, Part 2,
-*The throttle model's fit*). **Step 4,
+worse decide, the seat only on his outright word; **"2 worse"
+written again the same evening**: 2's level over the stop under the
+lower of `alt1`'s and `alt2`'s by more than those two differ, or a
+stored P0302 — one captured drive by the protocol, 014 033 003, with
+032 055 006 before and after, three minutes of 033 alone and the cut
+of 4 at the stop's end (`plan.md` Part 1, *Next*; the swing's
+`--expect` in Part 2, *After a change*); the day of the write his.
+**Open, the owner's: 136 in place of 138 in that image** (his
+question, 16/12 evening; S1, *134 against 138, state for state*:
+134 read no better for 2 in either state of the pair — the cloud's
+view is 138; `plan.md` Part 2, *Which image stays*, *136, asked
+again*). **Step 4,
 the meter's plug measured from behind, dropped** (*the owner*, 16/12:
 the low state is the ECU's cap, `refuted.md` C38). **Before that**:
 **`fuel134-adv8.bin` stays** (read 15/12 night, *Last done*; kept by
@@ -806,7 +813,7 @@ throttle bodies compared on the bench and the kept original refitted
 for one captured drive **stay a proposal** (`roi-plan.md`, *The review
 of 16/12*) unless the factor is shown to reach the idle (*the owner*,
 16/12 — by the trace, he said: it found a path in the code and no
-effect in the data, so they stay there); **the recipe for the swing**: it goes alone on the image that stays — **the spark stays at +8** (*the owner*, 16/12: +10 and
+effect in the data, so they stay there); **the recipe for the swing**: in one image with the throttle model's fit (*the owner*, 16/12 evening; until then it went alone) — **the spark stays at +8** (*the owner*, 16/12: +10 and
 +12 declined, `plan.md` *`fuel134-adv8`*); a
 richer mean and a three-level fuel factor behind it (Part 2, *The
 lambda loop in the code*) — **measured before** (S1, *The
@@ -1698,6 +1705,33 @@ stroke's work against the four's mean, warm:
   end is the second such stop** (`58`, 32 minutes, on the factory's
   fuel): the fault moves. One drive; **`alt2` repeats it** (`plan.md`
   Part 1). *Felt*: nothing reported.
+- **134 against 138, state for state** (16/12 evening, the cloud, for
+  *the owner's* question whether 136 is worth a try for 2;
+  `cylscan.py --minutes` on the four stops a cut names, the long stop
+  from its minute 2, the minutes holding the cut out; **3 level** a
+  minute with 3 at −3 % or above, **3 down** at −5 % or under; means
+  of the minutes, so the whole-stop column differs a little from the
+  stroke-weighted levels above):
+
+  | | fuel on 1, 3, 4 | 3 level: minutes · 2 · 3 | 3 down: minutes · 2 · 3 | whole stop: 2 | minutes with 2 under −10 % |
+  |---|---|---|---|---|---|
+  | `79` | 138 | 15 · −10.7 (to −14.7) · +0.4 | 12 · −4.8 · −9.6 | −8.0 | 10 of 29 |
+  | `80` | **134** | 8 · **−16.5** (to −18.1) · +2.5 | 18 · **−6.6** · −11.6 | −9.6 | 9 of 26 |
+  | `81` | 138, spark +8 | none | 22 · −6.7 · −6.2 | −7.3 | 3 of 27 |
+  | `82` | 138, spark +8 | 52 · −14.4 (to −17.4) · +0.4 | none | −14.2 | 50 of 53 |
+
+  **The four stops are two states of the pair in different shares**,
+  and what differs between the drives is mostly how long each state
+  lasted: `81` never reached "3 level" (five minutes between the two,
+  2 −9.7, 3 −4.5), `82` hardly left it. **State for state, 134 read
+  no better for 2 than 138** — lower by 2 to 6 points with 3 level,
+  by 0 to 2 with 3 down — for 2.1 points more fuel on 2; and the
+  pair's sum was lower on it (−14.0 with 3 level, −18.2 with 3 down;
+  138: −10.3 and −14.0, −14.4 and −12.9). One drive at 134 against
+  three at 138, whose whole-stop levels span −7 to −14 % with nothing
+  changed. *Reasoned*: 2's level does not follow its own share of the
+  fuel between −3.4 and −5.5 %; what sets it is which state the pair
+  is in, and that is *not known*. 136 has no drive.
 
 **The idle speed target** is fixed warm at 780 rpm; the engine sits
 15–18 above it; the actual speed does not tell a calm idle from a rough
