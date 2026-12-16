@@ -56,6 +56,10 @@ def synthetic():
         [11, 11, 18, 18, 18, 18, 18, 18])
     img[m59img.LAMBDA_JUMP_DATA:m59img.LAMBDA_JUMP_DATA + 8] = bytes(
         [35, 35, 51, 51, 51, 51, 51, 51])
+    # the altitude factor: the window's lower limit, the overrun's steps
+    # and the reset value's high byte
+    for a, (old, _) in m59img.ALTITUDE_HOLD.items():
+        img[a] = old
     ident = (b"06A906018EJ 2.0l R4/2V  MOTR HS V040261206327"
              b"1037352075/M5.92/")
     img[m59img.IDENT[0]:m59img.IDENT[0] + len(ident)] = ident
@@ -376,6 +380,23 @@ class Shaped(unittest.TestCase):
                                hashlib.sha256(bytes(other)).hexdigest()):
             with self.assertRaises(ValueError):
                 m59img.shaped(bytes(other), "fuel134-adv8-swing")
+
+    def test_the_held_altitude_factor_is_nine_cells_on_either_image(self):
+        # plan.md Part 2, *The throttle model's fit*: no other cell moves
+        for kept in ("fuel134-adv8", "fuel134-adv8-swing"):
+            base, _ = m59img.shaped(self.orig, kept)
+            img, _ = m59img.shaped(self.orig, kept + "-alt")
+            differ = [a for a in range(len(img)) if img[a] != base[a]
+                      and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+            self.assertEqual(differ, sorted(m59img.ALTITUDE_HOLD))
+            # the lower limit above any throttle: the window never opens
+            self.assertEqual(list(img[0x08C9F:0x08CA4]), [255] * 5)
+            self.assertEqual(int.from_bytes(img[0x06D7E:0x06D80], "little")
+                             & 0xFF00, 0x7B00)
+            self.sums_kept(img)
+            self.assertEqual(
+                m59img.verify(self.orig, img, 0, recipe=kept + "-alt"), [])
+            self.assertTrue(m59img.verify(self.orig, img, 0, recipe=kept))
 
     def test_fuel3_refuses_a_mask_it_does_not_know(self):
         other = bytearray(self.orig)

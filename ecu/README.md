@@ -554,9 +554,44 @@ these tables or constants.
   `loop1`'s 006.4 (0.648) and the rebuild at its idle (0.626 with the
   intake air's part) agree.
 
-**No recipe changes the factor, the model or the cap.** A fit of the
-model's cells (`docs/engine-health/plan.md`, *The throttle model's
-fit*) waits on the readers above being named. **The lambda
+- **The transient fuel term, sized** (read 16/12, on `alt1`'s day).
+  `0x1669F`–`0x1679C`: `D0D2`'s change a pass, less a dead band of 6
+  (`0x734C`), × 100 × `CFE2` / 128 (`CFE4` for a fall) is `CFEC`, in
+  the injection time's own unit (0404, about 1 µs a count by 002.3's
+  format). `CFE2` is slot `0x03F4` (on the engine speed) × slot
+  `0x03F8` (on the coolant) × the learnt `C535` × `CFEE`: **about 384
+  warm at 2,000 rpm with `C535` at its floor 128 and `CFEE` settled at
+  0x2000 — some 300 µs for each count of the model's step**, against
+  about 10,000 µs for a full load; up to four times that cold by the
+  coolant's curve. It runs while the throttle is under slot `0x0402`'s
+  curve and the engine speed condition at `0x16667` holds. *Computed
+  from the code, not measured.* **So the model's cells are the
+  acceleration's fuel**, and a fit that takes 20–40 % off them at
+  15–35° takes about as much off this term there.
+- **`D0D2`'s other readers, by what they do**: `0x1E64C` the model
+  filter's two gains (slots `0x007C`, `0x007E`, both flat: no effect);
+  `0x194B0` `D0D6` over a threshold sets `8C` bit 1 and `D395` / `D396`
+  (slot `0x03C4`); `0x21A09` `D0D6` under a limit as a steady-state
+  condition; `0x1F7A1` the spark off idle in the phase after a cold
+  start; `0x1C8FC`, `0x1CB83` / `0x1CB91`, `0x2A080`, `0x29031` /
+  `0x2904D` (a load axis and a change limit): what they gate is *not
+  read*. The maps have no other lookup than `0x18601` / `0x1860B`.
+- **The second writer** (`0x1AB99`–`0x1ABEF`) adds slot `0x0054`'s
+  curve (0 / 16 / 32 / 47) on the road speed while the fuel is cut
+  (`98` bit 0), or at a closed throttle above the speed `0x6D7C`, and
+  only under 0x8000. On `alt1` it moved `C00D` by one count in 338 s
+  of closed throttle; the window moved it 22 up and 12 down in 107 s.
+- **The reset is the kept memory's whole clearing** (`0x0C2AA`:
+  `C59C` on, 0x486 bytes, then `C00C` and `C00E` from `0x6D7E`).
+  **A fault-memory clear does not reach it**: `alt1` read 006.4
+  −34.4 % with 032 at 0.0 / 0.0, after the owner's clear (16/12).
+
+**One recipe holds the factor still** (16/12, `ALTITUDE_HOLD`:
+`fuel134-adv8-alt` and `fuel134-adv8-swing-alt`, nine cells on either
+image): the window's lower limit at 255, the second writer's curve at
+zero, the reset value 0x7B00 (0.961, 006.4 −3.9 %). It leaves the model
+and the cap as they are (`docs/engine-health/plan.md`, *The throttle
+model's fit*); **not written to the car**. **The lambda
 gains have one** (16/12, `m59img.py shaped … --recipe
 fuel134-adv8-swing`; `docs/engine-health/plan.md`, *Next*): at the warm
 idle `A6` sits at 27–33 (`loop1`), between the gain maps' first two

@@ -283,6 +283,15 @@ FUEL_MAP_DATA = 0x092DE
 #: (first row 840 rpm), load columns `A6` 30 / 35 / 46 ...; their data.
 LAMBDA_RAMP_DATA = 0x0A593
 LAMBDA_JUMP_DATA = 0x0A5E7
+#: The altitude factor held still (README, *The altitude factor, the
+#: throttle model and the cap*): the learning window's lower throttle limit
+#: above any throttle, so nothing is learnt; the overrun's upward steps at
+#: zero; the reset value 0x7300 (0.898) -> 0x7B00 (0.961).
+ALTITUDE_HOLD = {
+    **{0x08C9F + a: (o, 255) for a, o in enumerate((185, 58, 58, 58, 58))},
+    **{0x08C7D + a: (o, 0) for a, o in enumerate((16, 32, 47))},
+    0x06D7F: (0x73, 0x7B),
+}
 RECIPES = {
     # ecu7: the idle's spark tilted about 760-780 rpm, its level kept.
     "steep": dict(base=None,
@@ -378,6 +387,12 @@ RECIPES = {
         + [(LAMBDA_RAMP_DATA + a, (11, 8)) for a in range(2)]
         + [(LAMBDA_JUMP_DATA + a, (35, 28)) for a in range(2)])),
 }
+# The altitude factor held (16/12, at the desk; plan.md Part 2, *The
+# throttle model's fit*): the same nine cells on either image the swing's
+# drive may keep. Not on the car without the owner's word.
+for _kept in ("fuel134-adv8", "fuel134-adv8-swing"):
+    RECIPES[_kept + "-alt"] = dict(
+        RECIPES[_kept], cells={**RECIPES[_kept]["cells"], **ALTITUDE_HOLD})
 IDLE_TABLE = 0x0B850
 
 

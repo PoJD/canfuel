@@ -110,7 +110,11 @@ what the drives store after that is read at every session.
 ## At the desk, the next cloud session — the throttle model fitted to the body of 2/10
 
 **The owner's order** (16/12; Part 2, *The throttle model's fit*).
-**Nothing goes to the car in this step**: it ends with a recipe, its
+**Items 3 and 4 were read on the laptop 16/12 and point to the route
+behind the fit, whose recipe is built** (Part 2, *What the desk found*):
+what is left is the owner's choice between the two, the `--expect` and
+the step for the car; item 4's `--fit` and item 5 only if he keeps the
+fit. **Nothing goes to the car in this step**: it ends with a recipe, its
 `--expect` and a step here for the car.
 1. `alt1`, if it is pushed, read first by the usual chain; its 006.4
    and 006.3 beside 003 are the fit's best data.
@@ -610,6 +614,32 @@ closed, the reset value set) if the term proves large.
 - **Four diagnoses run again at a warm standing idle** — the tank
   ventilation's by its shape, the idle speed's, two more: **a check
   silent since October may store a fault of its own**, read as that.
+
+**What the desk found, 16/12 evening** (on the laptop during `alt1`'s
+stop, at the owner's word; the log read to 17:27, the drive not
+finished; a scratch script over the 95 logs with 003 and a load field
+since 3/10, steady samples, the load field under 97 %):
+- **The logs cover the model**: `A6` / model at 2,500–3,600 rpm is
+  0.84–0.92 at 8–17°, 0.71–0.73 at 17–22°, 0.61–0.66 at 22–27°,
+  **0.57–0.60 at 27–33° (2,410 samples)**, 0.70–0.75 at 33–38°,
+  0.90–0.93 at 38–45° and 0.96–1.00 above — one dip, not a pressure.
+  The intake air's term is not taken out. Under 8° above 2,500 rpm it
+  reads 0.46–0.66, where the load's floor of 26 in the map is.
+- **The transient term is large** (`ecu/README.md`, *The transient fuel
+  term, sized*; *computed*): the dip's fit would lean the tip-ins.
+  **So the route behind it is the one proposed** (*a decision of this
+  session, the owner's to confirm*): the recipe `…-alt`, the window
+  closed and the reset value 0.961. **What it costs**: the ECU no
+  longer follows a real altitude; the model stays wrong where a meter
+  fault would read it.
+- **The cap clears the engine under it**: at 0.96 and an intake air
+  term of 0.95 the cap is 154–169 from 2,000 to 5,000 rpm where the
+  logs' `A6` at full throttle is at most 147 (those on the cap show the
+  cap's air); at 5,500 and 6,000 it is 156 and 142 against 139 and 129.
+- **At the car, whichever image carries it**: after the write and the
+  owner's clear, **006 for 20 s before the start: 006.4 −3.9 %, or the
+  drive is not made** — a factor the write had not reset would be held
+  where it stood. `--expect` and Part 1's step are still to be written.
 
 **Its place**: never with the swing; its own image and its own
 captured drive by the protocol, after the swing's drive is read, on
