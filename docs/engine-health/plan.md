@@ -23,16 +23,19 @@ The plan as it stood before that, every item with its full steps:
 
 The laptop session, the MFD out. `fuel134-adv8.bin` is in the ECU and
 nothing is changed (*the owner*, 16/12; Part 2, *`alt1`*).
-1. **Nothing cleared before the drive.** 032 055 006 for 20 s
+1. **The fault memory was cleared by the owner on arriving, 16/12**
+   (after `loop1`'s readings); the car has not been driven since, and
+   **nothing more is cleared before the drive**. 032 055 006 for 20 s
    (`--groups 032 055 006 --seconds 20`) and the fault memory, before
-   the start.
+   the start — **this 006 is the factor after a clear**.
 2. The USBtin capture from before the ignition, **VCDS 014 006 003
    throughout** (`--groups 014 006 003`, the file named `alt1 14-6-3
    26-12-16.CSV`).
 3. **The ordinary drive home**, with a motorway stretch and **three or
    four full-throttle pulls in 3rd or 4th** to about 5,500 rpm, where
    it is safe. No warm stop is asked for; **a stop of 25 minutes at the
-   end, if he has the time**, makes the drive `81`'s repeat as well.
+   end, if he has the time**, makes the drive `81`'s repeat as well —
+   on fresh adaptations, and read as that.
 4. At the end, engine running: 032 055 006 for 20 s and the fault
    memory. **If he clears the fault memory, 006 for 20 s again after
    the clear**, the engine still running.
@@ -70,9 +73,9 @@ cold, **in the owner's order for an ECU write**; the swing goes
 ## Until then, and after — the image in the ECU: its days on the display
 
 `fuel134-adv8.bin` is in the ECU and **stays until the swing image is
-written** (Part 2, *`fuel134-adv8`*, *Read*). The fault memory holds
-what the drives stored (16/12: P0300, P0302), cleared by hand whenever
-he likes.
+written** (Part 2, *`fuel134-adv8`*, *Read*). The fault memory was
+cleared by the owner on arriving, 16/12 (P0300 and P0302 with it);
+what the drives store after that is read at every session.
 1. **The MFD back in** between the captured drives; after each drive
    its pages photographed into the display's album, as before.
 2. **If the seat turns worse over the days** — the jolts back, whatever
@@ -80,7 +83,15 @@ he likes.
    written as before with `--recipe fuel134`, then one captured drive
    by the protocol with the cut of 4 (138's second drive); the spark
    is not tried again on this fuel image.
-3. **After the swing's drive**, the image its reading keeps stays
+3. **Cylinder 2 is watched, the image as it is** (*the owner*, 16/12;
+   Part 2, *Which image stays*, *Cylinder 2*): through `alt1` and the
+   swing's drive, the fault memory and 014 by cylinder read at each.
+   **If P0302 comes back with the engine lamp lit**: 138 gives way to
+   134 on the same three cylinders with this spark (a recipe built
+   then), one captured drive by the protocol. Not 136, and no change
+   of the fuel before the swing otherwise. **If the seat turns worse**,
+   his word then chooses between that and item 2.
+4. **After the swing's drive**, the image its reading keeps stays
    (Part 2, *After a change*, the swing's rule); a richer mean and a
    three-level fuel factor stay behind it (Part 2, *The three, and
    their order*).
@@ -301,6 +312,30 @@ nothing is predicted.**
 
 ## Which image stays — why, and how it is read
 
+**Cylinder 2 — watched, not chased with the factor** (*the owner's
+question and decision*, 16/12: wait and see what the swing does, or
+move to 134 or 136?; `open.md` S1, *`fuel134` read*, *`fuel134b`
+read*, *`fuel134-adv8` read*). **134 has been driven and did not help
+2**: for 2.1 points more fuel on 2 (−5.5 → −3.4 % against the four's
+mean) its level read −9.1 % on `80` against −7.8 on `79` and −7.0 on
+`81`, its deepest state of the three (to −18 %); its weak strokes 3.4
+a thousand against 6.4 and 5.2, with 3's up (6.4 against 4.7; `81`
+8.9) and 3's level down (−6.7 against −3.9) — the pair's weak strokes
+4.9, 5.5 and 7.5, **the weakness moved inside the pair, not out of
+it**; one drive each, so 134 against 138 is inside the spread. 136
+lies between and has no drive. **Why the factor cannot do it**
+(*reasoned*): it moves fuel between cylinders and the loop takes the
+mean back, and 2 and 3 are both at the lean edge. **What can**: the
+smaller swing first (both have 2.5–3.8 times the weak strokes in the
+loop's lean half), a richer mean behind it, the three-level factor
+last. And the swing is read against `81`: a change of the fuel before
+it would leave it no baseline. **So**: 2 is watched through `alt1`
+(the fault memory cleared 16/12, so one drive says whether P0302
+returns; 014 by cylinder through the drive says whether 2 misfires
+only at an idle) and the swing's drive. **Back to 134 with this
+spark only if P0302 returns with the lamp lit**; the seat's turn for
+the worse is his to weigh then against the spark's own rule (Part 1).
+
 **The spark series is read** (14/12; `open.md` S1, *The spark series
 read*; `idle-log.md`, 13/12 and 13–14/12): five spark settings at the
 warm stop from −4.4° to +9.8° left 3's floor where it was — **the spark
@@ -377,7 +412,9 @@ the code: "on the way home from work today"). **Nothing on the car is
 changed, so no `--expect`**; the drive is read by `changecheck.py
 check NN` like every capture, and it is `fuel134-adv8`'s second
 captured drive — with a 25-minute stop at its end, `81`'s repeat and a
-second baseline for the swing.
+second baseline for the swing, **on a reset's first drive** (below;
+014 reads low on fresh adaptations, `open.md` S3, so a stop's 014 is
+read with that).
 
 **Why**: the altitude factor has been rebuilt from the load field, the
 air and the cap's map on every log since 24/9 (`tools/altfactor.py`),
@@ -394,8 +431,17 @@ it.
 **Predicted, before the drive** (*read in the code*, `ecu/README.md`,
 *The altitude factor, the throttle model and the cap*; the figures from
 the rebuilds):
-- **Before the start**: 006.4 between −40 and −22 %, where the
-  morning's driving left it — not −10.2 %, nothing having been reset.
+- **Before the start** (*rewritten 16/12 afternoon, before the
+  reading, on the owner's report that he cleared the fault memory on
+  arriving; as first written: "between −40 and −22 %, where the
+  morning's driving left it — not −10.2 %, nothing having been
+  reset"*): **−10.2 % if a clear of the fault memory resets the
+  factor** — the car not driven since — and between −40 and −22 % if
+  it does not. Either answers what the clear at the end was to answer.
+- **From a reset, it falls once the drive reaches the window**: under
+  −28 % within about ten minutes of driving at 20–35° of throttle
+  (`66`: 0.88 → 0.595 over minutes 3–12); a pull before that high, a
+  pull after it on the cap.
 - **It moves only inside the window** — the throttle between 25° and
   50° at about 2,100 rpm, 25° and 80° from 2,600 to 4,000 rpm: **down
   at 20–35°** towards −35 to −40 %, **up with the throttle wider

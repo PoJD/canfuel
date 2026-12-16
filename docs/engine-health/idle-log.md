@@ -3730,7 +3730,9 @@ Read in `open.md` S1, *`fuel134-adv8` read*, S3, and `plan.md` Part 2,
 - **Repairs:** the fault memory **cleared by the owner** at home after
   `81` (P1240, P0300, P0304 from the cut of 4), so 032 relearnt from
   zero on this morning's drives. Nothing else changed: `fuel134-adv8.bin`
-  stays.
+  stays. **Cleared again by the owner on arriving, after this entry's
+  readings** (P0300, P0302; reported in the afternoon): 032 and 055
+  from zero once more for the drive home (`alt1`).
 - **Tests:** **`loop1`**, VCDS alone, the MFD in, no capture (laptop
   clock): the fault memory 10:28:50; **006 with 003 from 10:29:03**,
   one part, the whole log a standing warm idle in the everyday state

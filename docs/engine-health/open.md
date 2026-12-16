@@ -705,7 +705,9 @@ the meter's plug measured from behind, dropped** (*the owner*, 16/12:
 the low state is the ECU's cap, `refuted.md` C38). **Before that**:
 **`fuel134-adv8.bin` stays** (read 15/12 night, *Last done*; kept by
 the seat, the rule written before it) — **its days read on the
-display**, the MFD back in; the owner's word, if the seat changes
+display**, the MFD back in; **cylinder 2 watched on it** (P0302 of
+16/12 cleared by the owner on arriving; 134 only if it returns with
+the lamp lit); the owner's word, if the seat changes
 over days, drops it for `fuel134.bin` alone (`plan.md` Part 1,
 *Then*). **The record of the step before**: `fuel134-adv8`, 138 back
 with the spark 8 steps earlier — 138 by the rule written before
@@ -1557,7 +1559,13 @@ stroke's work against the four's mean, warm:
   S3) — **the map's, not a new symptom** (*the owner's decision*, 16/12:
   138 on 1, 3 and 4 with 2 left at 128, the loop taking fuel from all
   four, leaves 2 the leanest — as 2 ran weak on `79`, `80` and from
-  minute 12 of `81`). The display's cylinders' page at the 27-minute
+  minute 12 of `81`). **The fault memory cleared by the owner on
+  arriving, 16/12**, after these readings, so `alt1` says whether
+  P0302 returns within a drive. **2 is watched, the image as it is**
+  (*the owner*, 16/12; `plan.md` Part 2, *Which image stays*, *Cylinder
+  2*): 134 has been driven and did not help 2 (`80`), so no change of
+  the fuel before the swing; back to 134 with this spark only if P0302
+  returns with the lamp lit. The display's cylinders' page at the 27-minute
   warm stop: **2 and 3 under the mean on six of seven photographs**
   (at the end 8.5 / −7.0 / −6.5 / 5.0), 1 and 4 over it, CylNamed 0
   but once — the display's own names, not checked by a cut; IdleHealth
