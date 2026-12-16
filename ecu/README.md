@@ -421,14 +421,44 @@ these tables or constants.
   at `CA92`**, stored as `CA90` and, divided by 100, as `A6`. So `CA92`
   is not only the display's divisor (*The load field*, above): **it is
   the cap on the load every map reads**, and a load field at its top
-  code, 255 (99.5 %), is the load standing on it.
+  code, 255 (99.5 %), is the load standing on it. The cut value is also
+  what the filter keeps (`ST FA,CA96` at `0x0DF91`, after the cut), so
+  a load that has touched the cap stays marked by it for a while.
+- **003's air is that same load** (the audit's A008.4, read 16/12
+  evening): at `0x186A6`–`0x186BD` `CA90` × `CA8C`, shifted and
+  divided, is stored as register `4E`, and selector `0x05` — 003.2 and
+  002.4 — reads `4E` (`0x2E1B2`, × 25 / 2). **So VCDS's mass air flow
+  is the load after the cap times the engine speed**: on the cap it
+  shows the cap's air, not the meter's, and `A6` rebuilt from it is
+  the ECU's own `A6` to the display's rounding (`loadaxis.py --air`:
+  intercept about 0, r 0.92), not a second measurement. A log cannot
+  say how much air the cap took away.
 - **The throttle model** (`0x185F7`–`0x1869C`): the maps of slots
   `0x0076` and `0x0078` (**`0x8E08` and `0x9050`**, byte for byte the
   same; rows the engine speed, 760 … 6,400 rpm, columns the throttle
   `B9`, 7 … 185: 3° to 80°) × `D0D5` / 128 × `C00C` / 32768, × 100,
   stored as `CA98` — the load the throttle angle predicts at this air
   and altitude; `CA9A` is `CA98` through a filter of its own
-  (`0x0DEB6`–`0x0DF0F`). At full throttle the cap's map `0x8D26` stands
+  (`0x0DEB6`–`0x0DF0F`). **The routine stores three more bytes** (the
+  audit's A008.4, read 16/12 evening; `0x18681`–`0x18691`): **`D0D2`,
+  the maps' own value before the air's term and the factor**, `D0D3`,
+  the scaled value's high byte, and `D0D6`, `D0D2`'s change since the
+  pass before — or `A6` itself in the two bytes' place under
+  conditions on `C0F4` bit 6 and `C0EC` bits 0 and 2 (`0x18663`–
+  `0x1867E`; not read further). **Their readers, outside the routine**
+  (`--xref D0D2 D0D3 D0D6`): `D0D2` at `0x0E35F`, `0x1667C`, `0x1669F`,
+  `0x1C8FC`, `0x1CB83`, `0x1CB91`, `0x1E64C`, `0x1F7A1`, `0x2A080`;
+  `D0D6` at `0x194B0`, `0x21A09`, `0x2904D`; `D0D3` at `0x29031`. **One
+  path is traced**: `0x1669F`–`0x166AE` takes `D0D2`'s change against
+  its own copy (`D3BA`), `0x16796` stores a term from it as `CFEC`,
+  `0x0E340`–`0x0E351` adds `CFEC` into `CFDC`, and `0x0E49D` adds
+  `CFDC` into the injection time on its way to `0404` (002.3's field,
+  handler `0x2D8DB`) — a fuel term on the change of the load the
+  throttle predicts, a transient's by its shape (*reasoned*); its
+  enabling conditions and its size are *not read*. The other readers
+  are *not read*. **`D0D2` does not carry the altitude factor**: the
+  factor never moved this path, and a change to the maps' cells
+  would. At full throttle the cap's map `0x8D26` stands
   1.27–1.32 times the model's (185 against 140 at 4,000 rpm; 1.14 at
   2,000): the cap is the model with about 30 % of headroom, both moving
   with the same factor.
@@ -524,7 +554,9 @@ these tables or constants.
   `loop1`'s 006.4 (0.648) and the rebuild at its idle (0.626 with the
   intake air's part) agree.
 
-**No recipe changes the factor, the model or the cap.** **The lambda
+**No recipe changes the factor, the model or the cap.** A fit of the
+model's cells (`docs/engine-health/plan.md`, *The throttle model's
+fit*) waits on the readers above being named. **The lambda
 gains have one** (16/12, `m59img.py shaped … --recipe
 fuel134-adv8-swing`; `docs/engine-health/plan.md`, *Next*): at the warm
 idle `A6` sits at 27–33 (`loop1`), between the gain maps' first two

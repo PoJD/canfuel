@@ -27,11 +27,25 @@ Three readings, per log:
 - **the load against the throttle model**, `A6` / model, by throttle angle
   on steady samples - what the adaptation sees inside its window.
 
+**003's air is not a second measurement** (the audit's A008.4, read in the
+listing): 003.2 is register `4E`, reckoned at `0x186A6` from `CA90` -- the
+load *after* the cap -- times the engine speed. So `A6` from 003's air is the
+ECU's own load to the display's rounding, and on the cap 003 shows the cap's
+air, not the engine's: the rebuild holds there, and nothing in a log says how
+much air the cap took away.
+
+- **the rebuild against the ECU's own value** (`--direct`, the audit's
+  A008.5), on a log with 006: the factor from 006.2 and the same row's 003
+  against `C00D` / 128 x `D0D5` / 128 from 006.4 and 006.3 -- minute by
+  minute on steady samples off the cap (the medians are what a tolerance is
+  read on), the single samples and the coverage beside them. At an idle one
+  count of `A6` is 3-4 % of the factor, so single samples miss by rounding.
+
 The maps are read from the image at run time and never kept here (no image
 enters the repository, `ecu/README.md`). Without `--image` only the cap's
 share is printed.
 
-    python altfactor.py LOG... [--image original.bin]
+    python altfactor.py LOG... [--image original.bin] [--direct]
 """
 from __future__ import annotations
 
@@ -55,6 +69,10 @@ THROTTLE_DEG = 0.434
 RPM_UNIT = 40.0
 #: Groups whose second field is the load field (one handler, `0x2D88E`).
 LOAD_GROUPS = ("014", "002", "005", "006", "010", "022", "023", "028")
+#: `--direct`: the tolerance the rebuild is held to, the width of a stable
+#: window in seconds and the steady samples it needs (decisions, written
+#: before `alt1` was read: `docs/engine-health/plan.md`, *`alt1`*).
+DIRECT_TOL, DIRECT_WINDOW_S, DIRECT_MIN_N = 0.02, 60.0, 20
 #: Throttle bins of the last reading, degrees.
 BINS = ((6, 12), (12, 20), (20, 25), (25, 35), (35, 50), (50, 80), (80, 95))
 
@@ -172,6 +190,63 @@ def steady(samples):
             yield s
 
 
+def direct_errors(rows, maps):
+    """[(t, rebuilt - direct, steady)] for `loadaxis.Sample` rows: the factor
+    rebuilt from 006.2 and the row's own 003 less the ECU's own, `C00D` / 128
+    x `D0D5` / 128 from 006.4 and 006.3. 006.3 shows two values of the intake
+    air's code alike; the nearer is taken. Rows on the cap, without 003 or
+    under 600 rpm are left out; steady is `steady()`'s rule on what is left."""
+    import loadaxis as la
+    kept = [r for r in rows
+            if r.air is not None and r.rpm3 >= 600 and r.load > 0
+            and not clipped(r.load)]
+    ss = [Sample(r.t, r.rpm3, r.air, r.throttle, r.load) for r in kept]
+    held = {s.t for s in steady(ss)}
+    out = []
+    for r, s in zip(kept, ss):
+        own = [la.c00d_of(r.alt) * la.d0d5(t) / 128.0 ** 2 for t in la.t9a_of(r.iat)]
+        e = min((factor(s, maps) - o for o in own), key=abs)
+        out.append((r.t, e, r.t in held))
+    return out
+
+
+def direct_windows(errors, width=DIRECT_WINDOW_S, least=DIRECT_MIN_N):
+    """[(t0, n, median error)] over the steady samples of each window that
+    holds at least `least` of them."""
+    by = collections.defaultdict(list)
+    for t, e, held in errors:
+        if held:
+            by[int(t // width)].append(e)
+    return [(k * width, len(v), statistics.median(v))
+            for k, v in sorted(by.items()) if len(v) >= least]
+
+
+def report_direct(path, maps, out=sys.stdout):
+    import loadaxis as la
+    rows = la.read(path)
+    errs = direct_errors(rows, maps)
+    name = os.path.basename(path)
+    if not errs:
+        print(f"{name}: no 006 with 003 off the cap", file=out)
+        return
+    wins = direct_windows(errs)
+    held = [e for _, e, h in errs if h]
+    miss = sum(abs(e) > DIRECT_TOL for _, e, _ in errs)
+    print(f"{name}: rebuild less 006.4 x 006.3's term, {len(errs)} of {len(rows)} "
+          f"rows off the cap, {len(held)} steady", file=out)
+    print(f"  single samples outside {DIRECT_TOL}: {miss} of {len(errs)} "
+          f"(reported, not judged); median {statistics.median(e for _, e, _ in errs):+.3f}",
+          file=out)
+    if wins:
+        bad = [(t, n, m) for t, n, m in wins if abs(m) > DIRECT_TOL]
+        meds = [m for _, _, m in wins]
+        print(f"  stable minutes ({DIRECT_MIN_N}+ steady samples): {len(wins)}, "
+              f"medians {min(meds):+.3f} to {max(meds):+.3f}, "
+              f"outside {DIRECT_TOL}: {len(bad)}", file=out)
+        for t, n, m in bad:
+            print(f"    minute {t / 60:.0f}: {m:+.3f} (n {n})", file=out)
+
+
 def report(path, maps, out=sys.stdout):
     ss = read(path)
     wot = [s for s in ss if s.throttle >= 80 and 2500 <= s.rpm <= 5300]
@@ -218,11 +293,18 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("logs", nargs="+")
     p.add_argument("--image", help="the ECU image the maps are read from")
+    p.add_argument("--direct", action="store_true",
+                   help="on a log with 006: the rebuild against 006.4 and 006.3")
     args = p.parse_args(argv)
     maps = Maps.from_image(args.image) if args.image else None
+    if args.direct and maps is None:
+        p.error("--direct needs --image")
     for path in args.logs:
         try:
-            report(path, maps)
+            if args.direct:
+                report_direct(path, maps)
+            else:
+                report(path, maps)
         except ValueError as e:
             print(e, file=sys.stderr)
 

@@ -123,6 +123,37 @@ class CheckTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             cc.check(rows, "28", ["nonsense+"], out=io.StringIO())
 
+    def test_a_predicted_move_says_what_it_needs(self):
+        rows = _rows(BEFORE + [40, 42], event_at=28)
+        c = cc.compare(rows, "28", "grade")
+        sd = cc.noise(rows, "grade")
+        want = c["before"] - cc.Z_MOVED * sd * math.sqrt(1 + 1 / len(BEFORE))
+        self.assertAlmostEqual(cc.needs(rows, c, "grade", -1), want)
+        self.assertAlmostEqual(cc.needs(rows, c, "grade", 1),
+                               2 * c["before"] - want)
+        self.assertIsNone(cc.needs(rows, c, "grade", 0))
+        # the shift at that value is exactly the move's edge
+        edge = _rows(BEFORE + [want], event_at=28)
+        self.assertAlmostEqual(cc.compare(edge, "28", "grade")["z"], -cc.Z_MOVED)
+        out = io.StringIO()
+        cc.check(rows, "28", ["grade-"], out=out)
+        self.assertIn("a move needs <= ", out.getvalue())
+        self.assertNotIn("OUT OF REACH", out.getvalue())
+
+    def test_a_fall_no_drive_could_show_is_out_of_reach(self):
+        # the audit's A008.2: one reference capture, a rate near zero and
+        # a wide noise -- not even no weak strokes at all would be a move
+        before = [8.0, 2.0, 9.0, 1.0, 7.0, 3.0, 8.0, 2.0, 7.5]
+        rows = _rows(before + [0.0], key="weak23", event_at=28)
+        out = io.StringIO()
+        got, oc = cc.check(rows, "28", ["weak23-"], out=out, base=["27"])
+        self.assertLess(cc.needs(rows, got["weak23"], "weak23", -1), 0.0)
+        self.assertEqual(oc[0][3], "not shown")
+        self.assertIn("OUT OF REACH", out.getvalue())
+        out = io.StringIO()
+        cc.check(rows, "28", ["weak23-"], lang="cs", out=out, base=["27"])
+        self.assertIn("MIMO DOSAH", out.getvalue())
+
     def test_unpredicted_is_watched(self):
         rows = _rows(BEFORE + [90], event_at=28)
         out = io.StringIO()

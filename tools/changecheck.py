@@ -1084,6 +1084,26 @@ def compare(rows, cap, key, base=None):
     return out
 
 
+#: Figures that cannot read below zero -- rates and spreads. A predicted
+#: fall of one of them whose move would have to pass a value under zero
+#: cannot be shown by any drive, and `check` says so (the audit's A008.2:
+#: against `81` alone, no weak strokes at all would read "not shown").
+NEVER_NEGATIVE = ("weak3", "weak_others", "weak_all", "weak14", "weak23",
+                  "swells_h", "hunt_rpm", "lambda_sd", "misf014")
+
+
+def needs(rows, c, key, expect):
+    """The value a predicted move (+1 up, -1 down) has to pass to count as
+    one: the reference of `c` (a `compare()` result) plus or less `Z_MOVED`
+    in the noise of a difference against its captures. None where there
+    is no reference, no noise, or the prediction is "unmoved"."""
+    sd = noise(rows, key)
+    if not expect or not sd or c["before"] is None:
+        return None
+    return c["before"] + expect * Z_MOVED * sd * math.sqrt(
+        1.0 + 1.0 / c["n_before"])
+
+
 def outcome(expect, z):
     """"hit", "miss" or "not shown" of a prediction (+1, -1, 0) on z."""
     if z is None:
@@ -1102,6 +1122,9 @@ WORDS = {
            "worse": "worse", "hit": "as predicted", "miss": "AGAINST the prediction",
            "not shown": "not shown by this drive", "not read": "not read",
            "watch": "moved -- to watch",
+           "needs": "a move needs {op} {v}",
+           "unreachable": "OUT OF REACH, zero itself would not show it: "
+                          "read the counts",
            "head": ("figure", "new", "before", "shift", "all since 24/9", "range",
                     "rank", "verdict"),
            "pred": "Predicted", "rest": "Everything else", "of": "of",
@@ -1122,6 +1145,9 @@ WORDS = {
            "worse": "horší", "hit": "podle předpovědi", "miss": "PROTI předpovědi",
            "not shown": "tato jízda neukázala", "not read": "nelze",
            "watch": "posun -- sledovat",
+           "needs": "posun vyžaduje {op} {v}",
+           "unreachable": "MIMO DOSAH, neukázala by ho ani nula: "
+                          "číst počty",
            "head": ("ukazatel", "nová", "před", "posun", "vše od 24/9", "rozsah",
                     "pořadí", "verdikt"),
            "pred": "Předpovězené", "rest": "Ostatní", "of": "z",
@@ -1227,6 +1253,14 @@ def check(rows, cap, expect=(), lang="en", out=sys.stdout, hyp="",
         z = c["z"]
         if exp is not None:
             word += f" -- {tx[outcome(exp, z)]}"
+            need = needs(rows, c, key, exp)
+            if need is not None:
+                word += " (" + tx["needs"].format(
+                    op="<=" if exp < 0 else ">=",
+                    v=_fmtv(need, d + 1, lang))
+                if exp < 0 and need < 0 and key in NEVER_NEGATIVE:
+                    word += "; " + tx["unreachable"]
+                word += ")"
         elif z is not None and abs(z) >= Z_MOVED and key not in CIRCUMSTANCES:
             better = ""
             if spec[4]:

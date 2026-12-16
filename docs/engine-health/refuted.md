@@ -2131,7 +2131,8 @@ throttle × its altitude factor × the intake air's factor — and VCDS's
 load field is the load over that same cap: **the field stands at its
 top, 99.5 %, in 142 of 145 full-throttle samples on `60`, 48 of 48 on
 `65`, 52 of 56 on `66`, 129 of 129 on `81`**, and in none of 207 on
-24/9. The factor rebuilt from the logs starts each drive after a reset
+24/9 (`19`, the morning's drive, still on the old meter, changed that
+afternoon: noted 16/12, the audit's A008.4). The factor rebuilt from the logs starts each drive after a reset
 at the code's reset value (0.90) and falls to 0.60–0.65 within minutes
 of part-throttle driving, the pulls on the cap from then; `loop1`'s
 006.4 read 0.648 directly. With the cap clear the meter reads the

@@ -28,6 +28,12 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A007.3 | accepted | 16/12/2026 | `plan.md` Part 2 *Why the operating point first*, *The three* |
 | A007.4 | accepted | 16/12/2026 | `open.md` S1; `tools/swingscan.py command --min-seconds`, `pool_cells()`, `tools/test_swingscan.py`; the A006.1 response marked |
 | A007.5 | accepted | 16/12/2026 | `ecu/README.md` *The lambda controller*; `plan.md` Part 2 *The gain's other input* |
+| A008.1 | accepted; the rule's wording and its two uncovered cases the owner's | 16/12/2026 | `plan.md` Part 2 *After a change* (the swing), *What a smaller swing is for*, *`alt1`* |
+| A008.2 | accepted | 16/12/2026 | `plan.md` Part 2 *After a change* (the swing); `tools/changecheck.py` `needs()`, `NEVER_NEGATIVE`, `tools/test_changecheck.py` |
+| A008.3 | accepted | 16/12/2026 | `plan.md` Part 1 *Until then*, Part 2 *Cylinder 2*; `open.md` *Where it stands*, S1 *`loop1` on the same image* |
+| A008.4 | accepted | 16/12/2026 | `ecu/README.md` *The altitude factor, the throttle model and the cap*; `plan.md` Part 1 *At the desk*, Part 2 *The throttle model's fit*; `open.md` *Where it stands*, H23 *The low state is the load's cap*; `refuted.md` C38; `roi-plan.md`; `vcds.md` (003); `tools/altfactor.py`, `tools/test_altfactor.py` |
+| A008.5 | accepted | 16/12/2026 | `plan.md` Part 2 *`alt1`*; `tools/altfactor.py --direct`, `tools/test_altfactor.py` |
+| A008, *Verified scope* ("half the samples") | accepted | 16/12/2026 | `plan.md` Part 2 *Where the idle sits on the gain maps* |
 
 ---
 
@@ -690,3 +696,195 @@ gain's other input*, the same with what it costs (both gains up to
 83/64 larger below 0.90). The commit summary of `52989cb` is clarified
 here: 032.2 is `C825`; the gain's input is `CF70`.
 
+---
+
+## A008 — `loop1`, `alt1` and the proposed calibration tests (review of 16/12/2026 at `2770549`)
+
+Read at `main` `2c9e155` (the review's commit; nothing else lies
+between it and `2770549`). `alt1` had not been pushed and the swing
+image not written, so everything below was settled before either is
+read. `A008.py` run read-only from the root (`python3 -I`), without
+and with the original image (fetched from the private artifact into
+the scratchpad, SHA-256 checked, deleted after): **every figure it
+prints reproduced**. Each finding was then re-derived without it —
+A008.1 with a script of my own and three other detrending rules,
+A008.2 with `changecheck.py`'s own `noise()` and `compare()`, A008.3
+in the code of `cylscan.py`, `drivescan.py` and `pairscan.py`, A008.4
+in `m96dis.py`'s listing and `--xref` and a second selection of the
+September log, A008.5 with a reading added to `altfactor.py`.
+
+### A008.1 — Raw spread can fall while the detrended oscillation grows: **accepted**
+
+**Checked** (033.1 over the first 1,500 s of each named stop, the
+review's stop times and offsets, which the A007 response had already
+verified; 1,669 samples each, 0.90 s apart): plain sd **1.400 on
+`79`, 2.164 on `81`**; detrended on ±5 s **1.208 and 1.170**, on ±10 s
+1.220 and 1.211, on ±2.5 s 1.073 and 1.172 — the order of the two
+drives turns with the rule, the size does not; residuals at −1 % or
+under 412 (24.7 %) and 384 (23.0 %). Inside `81`: minutes 0–5 plain
+3.045, detrended 1.159; minutes 15–20 **1.232 and 1.197** — the
+reversal as stated, with the mean of 033.1 wandering −0.74 → +0.83 →
+−0.24 % by five minutes. `changecheck.py`'s `lambda_sd` is the plain
+sd pooled over every warm idle (read in `vcds_part()`), 2.220 on `81`.
+
+**What it showed of my own prediction**: the swing's "about 1.8 %" in
+`plan.md` was a sixth to a fifth taken off **2.2 %, the plain
+figure** — most of which is the wander, which the gains do not set.
+With the wander as on `81`, a cycle a fifth smaller brings 2.22 only
+to about 2.1, short of the 1.89 that `lambda_sd-` needs; and the
+plain figure alone moves from 3.0 to 1.2 within one stop. So
+`lambda_sd-` could be met or missed with the mechanism untouched
+either way. The prediction was wrong in its measure, not only loose.
+
+**Applied** (`plan.md` Part 2, *After a change*, the swing's item,
+before the image is written): the mechanism's figure is the
+detrended spread over the stop's first 1,500 s — `81` 1.17, predicted
+0.94–0.98, met at 1.05 or under, not met at 1.14 or over (the lowest
+warm stop on record), between the two not shown — with the share at
+−1 % or under and 033.2's switching beside it; `lambda_sd` reported
+apart and deciding nothing of the mechanism by itself; the first
+wording kept in the text. *What a smaller swing is for* says the
+period is not read on 014 033 003 (0.9 s a sample against a cycle of
+1.2–1.5 s — `open.md` S1 already said so of the logs; the swing's
+"against: the cycle only slower" could not have been read, and is
+taken out). *`alt1`*: a second baseline for the weak strokes only,
+since it logs no 033; the spread's baselines are `79` and `81` over
+the same 1,500 s and every warm stop before them (1.14–1.38 %).
+
+**The owner's rule is kept as he confirmed it** ("the seat no worse
+and `lambda_sd-` met"), as the review asks, and two things are put
+to him, his to decide: whether its second half is read on the
+detrended spread; and what follows when the seat is no worse and the
+mechanism's figure is not shown, or 2 is worse with the seat
+unchanged. **A proposal with it, not a step**: three minutes of 033
+alone (0.3 s a sample) at the end of the swing's stop, before the
+cut, would read the jump, the ramp and the period directly against
+the three logs of 001 alone on the same gains.
+
+### A008.2 — Two predicted improvements cannot score a hit: **accepted**
+
+**Checked** with the tool's own functions on `captures.csv` to `81`:
+the drive-to-drive noise of `weak3` is 4.79 a thousand, of `weak23`
+6.15, of `lambda_sd` 0.115; against `81` alone a move has to pass
+**−4.65, −9.94 and 1.894** — the review's thresholds to the last
+digit. No drive can read "as predicted" on the first two: zero weak
+strokes would be a shift of −1.3 and −0.9.
+
+**Applied**: `changecheck.py check` prints beside every predicted
+move the value it has to pass (`needs()`), and for a rate that
+cannot go under zero (`NEVER_NEGATIVE`) says when that value is out
+of reach; two tests. `plan.md`: `weak3-` and `weak23-` stay in the
+swing's `--expect` for the record and are named as unable to score;
+the weak strokes are read as counts over the stop's run to the cut,
+under the cut's names — strokes read, weak, deep, by the loop's
+band, 2 and 3 apart (`swingscan.py command`, which the A007 response
+had fitted for it) — against `81`'s 95 of 10,046 on 3 (deep 35) and
+51 of 10,041 on 2 (deep 14); one drive of them is a description, not
+a verdict; the thresholds are reckoned again with every new row.
+
+### A008.3 — Cylinder 2 and the limits of `alt1`: **accepted**
+
+**Checked**: both reads of 16/12 hold P0300 and P0302, 35-00, taken
+10:28:50 and 10:56:29 around a log that is one standing idle — the
+code was stored before the stop, on a drive since the clear of the
+night before; `idle-log.md` already says "not known: which drive".
+In the code: `drivescan.py` (`_name`, `cyl`) and `cylscan.py` name
+the cylinders by the strongest slot being 2's, which `plan.md`
+itself says this fuel factor undoes (*The cut of 4*);
+`cylscan.misfires_014` puts a rise on the weakest stroke of a
+*named* standing run; `pairscan.py` settles the pair and no more;
+`cylscan.name_by_cut` names one standing run. `alt1`'s steps hold no
+cut. **So "014 by cylinder through the drive", which I wrote into
+the plan for `alt1`, could not be delivered**, and a tool run as
+usual would have printed names that are wrong on this image.
+
+**Applied**: `plan.md` Part 1, *Until then*, and Part 2, *Cylinder
+2*; `open.md` *Where it stands* and S1: P0302's return is read on
+its own — stored or not, its status, the lamp from the bus — and
+**said to the owner at once, the lamp lit or not**; 014's rises are
+counted at a standing idle and off it, each over the time
+recognition was on; no cylinder is named on `alt1`, the pair at
+most; the swing's drive has its cut. **The owner's rule is
+untouched**: 134 only if P0302 returns with the lamp lit. That the
+map is the code's cause stays marked as his decision, which the code
+does not show.
+
+### A008.4 — The airflow displayed by 003.2 already includes the load limit: **accepted**
+
+**Checked in the listing** (`m96dis.py` on the original): the cut at
+`0x0DF85`–`0x0DF8C`, the store of the cut value into the filter
+(`0x0DF91`) and into `CA90` (`0x0DFBE`), `CA9A` in its place at
+`0x0DF9C`; **`0x186A6`–`0x186BD`: `CA90` × `CA8C`, shifted and
+divided, into register `4E`; `0x2E1B2`, selector `0x05`, reads `4E`**
+— 003.2 and 002.4. So 003's air is the load after the cap. The
+project had the cap (`ecu/README.md`) and had not seen that 003.2
+comes from behind it: `open.md` took 003's air for a measurement
+beside the load, and the fit's step 4 would have taken capped
+samples for the engine's air. Counts: 129 of 129 full-throttle
+samples of `81` at the top code and 3 of 339 steady samples inside
+the window — reproduced.
+
+**The overlooked comparison — the larger part.** `19`, the log of
+24/9 that `open.md` H23, `refuted.md` C38, `roi-plan.md` and
+`test_altfactor.py` call the one log before the body, **is the
+morning's drive on the old air mass meter**; the meter was changed
+that afternoon (`idle-log.md`, 24/9), and it over-read (`refuted.md`
+C2). I had read it as the new meter's. The log of 25/9
+(`vcds-knock-020-026-003.csv`) is the new meter on the original
+body: by a selection of my own (every sample at 1,800–4,500 rpm,
+`A6` from 003's air over the model) **0.904 at 12–20° (59), 0.937 at
+20–25° (36), 0.932 at 25–35° (17), 0.935 over 20–35° (53; quartiles
+0.924–0.942), 0.989 at full throttle (11)**; the review's 0.935 /
+0.938 and its 0.711 (3/10) and 0.617 (`81`) reproduced with the
+tool's own steady rule. The step between 25/9 and 3/10 stands —
+0.93–0.94 to 0.70–0.72 — on one thin log, with no load field and no
+capture; the body is still only the reasoned cause.
+
+**The other consumers**: `--xref D0D2 D0D3 D0D6` gives thirteen
+readers outside the routine; the path `0x1669F` → `CFEC` (`0x16796`)
+→ `CFDC` (`0x0E340`–`0x0E351`) → the injection time at `0x0E49D`
+(`0404`, 002.3's field) is there as the review reads it. One thing
+more: **`D0D2` is the maps' value before the factor**, so the
+altitude factor never reached that path and a change of the cells
+would — the fit is a change to a transient's fuel until the
+conditions are read.
+
+**Applied**: `ecu/README.md` (003's air; the three bytes, their
+readers, the path); `plan.md` Part 1, *At the desk* (the xref
+widened; capped and near-cap samples and logs without a load field
+out of the fit; whole drives held out), Part 2 (*What is fitted*:
+0.96 named an assumed reference, the exclusions and their reasons,
+the transient term, the limits corrected); `open.md` H23 (24/9 on
+the old meter, 25/9's figures, "003's air is the load after the
+cap"); `refuted.md` C38, `roi-plan.md`, `vcds.md`;
+`test_altfactor.py`'s test renamed. **Not done here**: the fit
+itself and the reading of the thirteen consumers — the desk step the
+owner ordered, in its own session.
+
+### A008.5 — Define the tolerance for `alt1` before reading it: **accepted**
+
+**Checked**: `altfactor.read` takes the first of 014, 002 … 006 it
+finds, so on a log of 014 006 003 it would pair 014.2 with 003 and
+leave 006's own field; the groups are 0.30 s apart. On `loop1`
+(`altfactor.py --direct`, written for this): **819 of 2,728 samples
+outside ±0.02** (817 of the 2,723 that invert — the review's
+counts), the median +0.004; **all 28 one-minute medians within
+−0.010 to +0.011**. The misses are rounding: `A6` is a whole number
+and one count of 28 is 3.6 % of the factor.
+
+**Applied**, before `alt1` is read: `plan.md` Part 2, *`alt1`*, the
+rebuild's prediction now names its pairing (006.2 with the same
+row's 006.3, 006.4 and 003), its scale (the median of every stable
+minute, 20 or more steady samples off the top code, within 0.02),
+what is only reported (single samples, coverage), and how a miss is
+read — in moving minutes or single samples the pairing, in steady
+minutes at one place of the map the reading of the code; the first
+wording kept. `altfactor.py --direct` and five tests carry it.
+
+### A008, *Verified scope* — "half the samples cross 30": **accepted**
+
+51 of `loop1`'s 2,723 samples lie above `A6` 30 and 494 at 30 or
+above; `plan.md` said one cell alone would fade towards 35 "which
+half the samples pass". Corrected where it stood; the two cells a
+map stay, for `81`'s stop a count or two higher (*reasoned*). The
+image's hash and the 61 cells were not touched.

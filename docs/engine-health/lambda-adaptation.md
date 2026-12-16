@@ -140,7 +140,12 @@ cause moved: the ranking is unchanged.
 the "low state" is the ECU cutting the meter's load off at a cap its
 altitude factor sets, not anything on the meter's signal — so it says
 nothing for M2, as before, and **the meter reads the throttle model's
-air to 3 % at full throttle whenever the cap is clear**. The factor
+air to 3 % at full throttle whenever the cap is clear**. (*Added 16/12
+evening, the audit's A008.4*: that holds on the new meter's two
+cap-clear logs, 4/10 and 9/10 — 24/9's, read beside them until now,
+was the morning's drive on the old meter; and 003's air is the load
+after the cap, so on the cap it shows the cap's air. Nothing in it
+for the idle cell or the ranking.) The factor
 itself (0.60–0.86 at the warm stops of 38 captures, from the throttle
 body of 2/10 against the ECU's throttle model) is new here: **the idle
 cell against it, ρ −0.39 to −0.42 over 16–17 captures** — the lower

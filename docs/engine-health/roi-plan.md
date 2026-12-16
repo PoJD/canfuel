@@ -401,7 +401,8 @@ each):
 load's cap*, *What the factor reaches*; `ecu/README.md`): the meter's
 "low state" is the ECU's cap on the load; the factor that moves the
 cap is learnt from the meter against a throttle model, and stands at
-0.60–0.78 since the throttle body of 2/10 where 0.99 stood on 24/9.
+0.60–0.78 since the throttle body of 2/10 where 0.99 stood on 24/9
+(that log still through the old meter; A008.4, `open.md` H23).
 **The meter is sound.** What it costs at a pull — the fuel reckoned on
 a load cut by a tenth or more, the enrichment withheld, 1–2.5° more
 advance (S4) — stands. **Its readers, every one traced 16/12**: **one

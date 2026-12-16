@@ -85,7 +85,10 @@ what the drives store after that is read at every session.
    is not tried again on this fuel image.
 3. **Cylinder 2 is watched, the image as it is** (*the owner*, 16/12;
    Part 2, *Which image stays*, *Cylinder 2*): through `alt1` and the
-   swing's drive, the fault memory and 014 by cylinder read at each.
+   swing's drive, the fault memory read at each — **any return of
+   P0302 said to him at once, the lamp lit or not** — and 014's rises
+   counted at a standing idle and off it; a cylinder is named only in
+   a run that a cut names (A008.3).
    **If P0302 comes back with the engine lamp lit**: 138 gives way to
    134 on the same three cylinders with this spark (a recipe built
    then), one captured drive by the protocol. Not 136, and no change
@@ -106,15 +109,21 @@ what the drives store after that is read at every session.
 2. The original image from the private artifact into the scratchpad,
    its SHA-256 checked; deleted after.
 3. **Who reads the model, before a cell is moved**: `m96dis.py --xref`
-   on `CA98` and `CA9A`, and every lookup of slots `0x0076` and
-   `0x0078` — each consumer named in `ecu/README.md`, and which of the
-   twin maps (`0x8E08`, `0x9050`) it reads.
+   on `CA98` and `CA9A`, **on `D0D2`, `D0D3` and `D0D6`** (the model's
+   own bytes and its change a pass; A008.4), and every lookup of slots
+   `0x0076` and `0x0078` — each consumer named in `ecu/README.md`,
+   which of the twin maps (`0x8E08`, `0x9050`) it reads, and for the
+   path from `D0D2`'s change to the injection time its enabling
+   conditions.
 4. **The air against the model, cell by cell**: `tools/altfactor.py`
    extended (`--fit`) — on the steady samples of every log with 003
    since 3/10, `A6` from 003's air over the model's cell × the intake
-   air's term × 0.96, by the map's own rows and columns, with the
-   samples and the logs behind each cell; 006.4 and 006.3 used where a
-   log has them. Its test.
+   air's term × 0.96 (an assumed reference), by the map's own rows and
+   columns, with the samples and the logs behind each cell; 006.4 and
+   006.3 used where a log has them. **Left out of the fit**: every
+   sample with the load field at its top code or within 3 % of it,
+   and every log without a load field (Part 2, *What is fitted*).
+   **Checked on whole drives held out of the fit.** Its test.
 5. **The recipe** in `ecu/m59img.py`: both twins scaled in the cells
    the logs cover — **written as factors on the image's own cells**,
    blended to 1 at the edge of what is covered, the columns from 80°
@@ -331,8 +340,21 @@ loop's lean half), a richer mean behind it, the three-level factor
 last. And the swing is read against `81`: a change of the fuel before
 it would leave it no baseline. **So**: 2 is watched through `alt1`
 (the fault memory cleared 16/12, so one drive says whether P0302
-returns; 014 by cylinder through the drive says whether 2 misfires
-only at an idle) and the swing's drive. **Back to 134 with this
+returns) and the swing's drive. **What those drives can and cannot
+say of 2** (A008.3, accepted; *as first written: "014 by cylinder
+through the drive says whether 2 misfires only at an idle"*): a
+stored P0302 names the cylinder and nothing else — not when in the
+drive, not how often, and not which of 014's rises were its; so its
+return is read on its own (stored or not, its status, the lamp from
+the bus), and **any return is said to the owner at once, the lamp
+lit or not**. 014's rises are counted **at a standing idle and off
+it, each over the time recognition was on** — that much says whether
+the counter runs only at an idle. **Which cylinder a rise belongs to
+stays open on this image without a cut**: `cylscan.py` and
+`drivescan.py` take the strongest slot for 2, which this fuel factor
+undoes (*The cut of 4*, below), the wheel names only the pair
+(`pairscan.py`), and `alt1` has no cut; the swing's drive has one,
+which names its warm stop's run. **Back to 134 with this
 spark only if P0302 returns with the lamp lit**; the seat's turn for
 the worse is his to weigh then against the spark's own rule (Part 1).
 
@@ -412,7 +434,8 @@ the code: "on the way home from work today"). **Nothing on the car is
 changed, so no `--expect`**; the drive is read by `changecheck.py
 check NN` like every capture, and it is `fuel134-adv8`'s second
 captured drive — with a 25-minute stop at its end, `81`'s repeat and a
-second baseline for the swing, **on a reset's first drive** (below;
+second baseline for the swing's weak strokes (not for the loop's
+spread: no 033 here; A008.1), **on a reset's first drive** (below;
 014 reads low on fresh adaptations, `open.md` S3, so a stop's 014 is
 read with that).
 
@@ -451,9 +474,23 @@ the rebuilds):
   with 006.4 under about −28 %, and under 99.5 % through one begun
   above it (the cap's map at 4,000 rpm × the factor × the intake air's
   term against the 140 `A6` the engine fills to).
-- **The rebuild**: `altfactor.py`'s factor × the intake air's term
-  within 0.02 of 006.4's own value × the same term from 006.3,
-  wherever the load field is under its top.
+- **The rebuild** (*its time scale and pairing set 16/12 evening,
+  before the reading; A008.5, accepted. As first written: "within 0.02
+  of 006.4's own value × the same term from 006.3, wherever the load
+  field is under its top"*): `altfactor.py --direct` — the factor
+  rebuilt from **006.2 and the same row's 003** (003 is read 0.3 s
+  after 006; 014.2, the field the tool takes otherwise, a row apart)
+  less 006.4's own value × the intake air's term from 006.3 —
+  **within 0.02 as the median of every stable minute**: 20 or more
+  steady samples off the top code. **The single samples and the
+  coverage are reported, not judged**: `A6` is a whole number and one
+  count of it at an idle is 3–4 % of the factor, so on `loop1` 819 of
+  2,728 samples lie outside 0.02 while all 28 minutes' medians lie
+  within 0.011. **A miss is read by where it falls**: only in minutes
+  where the throttle or the speed moves, or only in single samples —
+  the pairing of the groups, a mismatch of measurement; in steady
+  minutes at one place of the cap's map — the reading of the code (the
+  map, the air's term, or `A6` from 003's air) is wrong there.
 - **After a clear** (if he clears): −10.2 % at once if the clear
   resets it; unmoved if it does not.
 
@@ -500,11 +537,27 @@ or to change with its reasons):
   what does not fit this body: the air over it 0.82–0.88 at 12–20°,
   0.56–0.72 at 20–35°, 0.79–0.94 at 35–50°, 0.97 at full throttle
   (H23). With the model's cells brought to the measured air ÷ the
-  intake air's term ÷ 0.96 (about 300 m), the factor settles near
+  intake air's term ÷ 0.96, the factor settles near
   0.96 wherever the throttle stands, and stops moving within a drive.
+  **0.96 is an assumed reference** (the air's pressure at about 300 m
+  against sea level, *reasoned*; nothing on the car measures it, and
+  the calibration's own reference is not read) — a decision, named as
+  one in the recipe (A008.4).
 - **Only the cells the logs cover**, each with its samples and its
   logs stated; a cell under a count the session sets is not fitted but
   blended from its neighbours; the columns from 80° are left (0.97).
+- **Only samples where 003's air is the engine's** (A008.4, accepted):
+  003.2 is reckoned from the load after the cap (`ecu/README.md`), so
+  on the cap it shows the cap's air. **Left out of the targets**: every
+  sample whose load field is at its top code, 99.5 % (the top code
+  also holds a load a little under the cap); every sample within 3 %
+  of it (97 % and above — a decision: the filter before the cut lags);
+  every log with no load field, where the cap's state cannot be told;
+  and the columns from 80°, where the model's load can also stand in
+  the meter's place (`D0CC` bit 1). **The fit is checked on whole
+  drives held out of it** — the factor it predicts against the one
+  rebuilt on a drive it never saw — not on the samples it was made
+  from.
 - **Factors on the image's own cells, never a table of bytes**: no
   part of the image enters the repository (`ecu/README.md`), and a
   recipe of old and new bytes for a map of this size would be one.
@@ -514,11 +567,22 @@ or to change with its reasons):
   full throttle and the model there fits; with the factor near 0.96 it
   clears the engine's air. Checked cell by cell before it is left.
 
-**What is not known until step 3**: who else reads `CA98` and `CA9A`.
-Known so far: the adaptation, and the model's load in the meter's
-place on a meter fault or a collapsing reading at a wide throttle
-(`ecu/README.md`). A reader that feeds the fuel in a transient would
-make the fit a change to the drive, to be named in the prediction.
+**What is not known until step 3**: who else reads the model. Known
+so far of `CA98` and `CA9A`: the adaptation, and the model's load in
+the meter's place on a meter fault or a collapsing reading at a wide
+throttle (`ecu/README.md`). **And the model has other outputs**
+(A008.4, read in the listing 16/12): the routine also stores **`D0D2`,
+the map's own value before the air's term and the factor**, `D0D3`
+and `D0D6`, `D0D2`'s change a pass, with thirteen readers; one path
+runs from `D0D2`'s change (`0x1669F`) through `CFEC` and `CFDC` into
+the injection time (`0x0E49D`, towards `0404`, 002.3's field) —
+**a transient fuel term on the throttle's predicted load**
+(*reasoned* from its shape; its enabling conditions and its size not
+read). **So scaling the model's cells scales that term with them**,
+which the altitude factor never did: the fit is a change to the
+fuel in a transient until step 3 shows otherwise, to be named in the
+prediction — and a reason to prefer the route behind it (the window
+closed, the reset value set) if the term proves large.
 
 **What will change with it, to be named in its `--expect`**
 (*reasoned* from the trace, before the recipe exists):
@@ -544,8 +608,12 @@ captured drive by the protocol, after the swing's drive is read, on
 the image that drive kept. **Behind it, if the logs cover too little**:
 the adaptation's window closed and the reset value set near 0.96 —
 a few cells, the cap and the idle air right, the model left wrong
-where only a meter fault reads it. **The limits**: one log stands
-before the body; the intake air's term is known only on a log with
+where only a meter fault reads it. **The limits**: two logs stand
+before the body, **neither a clean reference** (A008.4): 24/9's (`19`)
+was read through the old air mass meter, changed that afternoon, and
+25/9's — the new meter on the original body — holds 53 samples at
+20–35°, no load field and no capture (`open.md` H23, *Why the factor
+is low*); the intake air's term is known only on a log with
 004 or 006; nothing in the logs tells the potentiometer's curve from
 the bore's shape, and the fit does not need to.
 
@@ -606,8 +674,11 @@ and 35, so 10 / 34 effective over the whole stop**, whatever minute.
 800 rpm, `A6` 30 and 35, 11 → 8; `0xA5D3` at 840 rpm, 30 and 35,
 35 → 28 — 8 / 28 effective at every `A6` the stop reads (a fifth and
 a sixth smaller; 9 and 8 act alike, 2 × floor(raw / 2)). One cell
-alone (30) would act fully only up to `A6` 30 and fade towards 35,
-which half the samples pass. **Its reach off the idle**: the ramp's
+alone (30) would act fully only up to `A6` 30 and fade towards 35:
+on `loop1` 51 of the 2,723 samples lie above 30 and 494 at 30 or
+above (*corrected 16/12, the audit's A008: this said "which half the
+samples pass"*), and `81`'s stop sat a count or two higher
+(*reasoned*, above) — the second cell covers that. **Its reach off the idle**: the ramp's
 second row is 1,400 rpm (25, 28) and its third column 46 (18), the
 jump's 1,400 rpm (51): interpolation carries part of the edit into the
 creep and queues at 1,000–1,300 rpm and up to `A6` 46, none above —
@@ -638,10 +709,16 @@ high band unmoved (4.3, 4.6), 2's low band down (9.2 to 6.5) — with
 the spark, the meter's state and the air all changed between the two.
 The recipe is read against `81`, never against `79`. A smaller swing tests whether the low band's excursions are
 what take 3 and 2 over the edge. **Read on**: the detrended spread of
-033.1 (001 alone for the period), the time below −1 %, switching kept,
-3's deep weak strokes (≥ 15 rpm) and 2's apart, the seat asked before
-the scores. **Against it**: the cycle only lengthens (the same
-amplitude, slower), the low tail stays, or 2 worsens. A step 20 %
+033.1 over the stop's first 1,500 s, the time below −1 %, switching
+kept, 3's deep weak strokes (≥ 15 rpm) and 2's apart, the seat asked
+before the scores (the figures and their references in *After a
+change*, the swing's item). **The period is not read on this drive**:
+014 033 003 gives a sample every 0.9 s, under the cycle's 1.2–1.5 s,
+so "the cycle only slower" cannot be told from this log — only a log
+of 033 or 001 alone (0.3 s) reads it (A008.1; a proposal to the
+owner, not a step). **Against it**: the detrended spread no smaller (a cycle
+only lengthened, the same amplitude slower, would read so and cannot
+be told apart on this log), the low tail stays, or 2 worsens. A step 20 %
 smaller is not an amplitude 20 % smaller, and the scenarios (95 → 63
 on 3 with the low band at the middle's rate) are an association within
 one stop, not a prediction (A006.1).
@@ -1902,26 +1979,70 @@ ranking is.
   lambda loop in the code*, above): `changecheck.py check NN --expect
   lambda_sd- weak23- weak3- weak14= fuel_lh= rpm= advance= air=
   --before 81 --record "fuel134-adv8-swing"`. **The mechanism's own
-  figure first**: the controller's jump 16 × 28 in place of 16 × 34 —
-  1.37 % of its unity where 1.66 % was — and the ramp a fifth lower, so
-  033.1's spread at the warm stop about a sixth to a fifth under
-  `81`'s 2.2 %, **about 1.8 %**, with the period as it was (the delay
-  sets it); 033.1 still switching both ways. **Then the claim**: 3's
+  figure first** (*rewritten 16/12 evening, before the image is
+  written; A008.1, accepted. As first written: "033.1's spread at the
+  warm stop about a sixth to a fifth under `81`'s 2.2 %, about
+  1.8 %" — 2.2 % is `lambda_sd`, the plain spread, most of which on
+  `81` is the controller's mean wandering over minutes and not the
+  cycle the gains set*): the controller's jump 16 × 28 in place of
+  16 × 34 — 1.37 % of its unity where 1.66 % was — and the ramp a
+  fifth lower, so **the detrended spread of 033.1 over the stop's
+  first 1,500 s** (each sample less the mean of those within 5 s of
+  it; before the cut) **about a sixth to a fifth under `81`'s 1.17 %:
+  0.94–0.98 %** — under every warm stop on record (1.14–1.38 %, the
+  original's and the fuel images' alike; `79` 1.21 over the same
+  1,500 s) and under every five-minute window of `79` and `81`
+  (1.14–1.25). **Met at 1.05 % or under, not met at 1.14 % or over,
+  between the two not shown** (a decision: half-way to the prediction,
+  and the lowest stop on record). Beside it, read and not judged: the
+  samples at −1 % or under of the detrended value (`81` 384 of 1,669,
+  23.0 %; `79` 24.7 %), and **033.2 still switching** (`81` 1,150
+  crossings of 0.45 V in those samples). **The plain spread,
+  `lambda_sd`, is reported apart and decides nothing of the
+  mechanism by itself**: on `81` alone it read 3.05 % in minutes 0–5
+  and 1.23 % in minutes 15–20 with the detrended 1.16 and 1.20 — it
+  follows the mean's wander, and with the wander as on `81` a cycle a
+  fifth smaller would bring 2.22 only to about 2.1, short of the
+  1.89 its score needs. **The period is not read** (0.9 s a sample).
+  **Then the claim**: 3's
   and 2's weak strokes fewer than `81`'s 7.5 a thousand on the pair
   (3: 8.9) — the low band's share of them down, 3's deep ones (≥ 15
   rpm; `81`: 21) and 2's read apart — with 1 and 4 where they were
   (1.1), and the fuel, the speed, the advance and the air unmoved
-  (0.97 l/h, 780 rpm, about 8.6°). 032's idle cell and 014 are not
+  (0.97 l/h, 780 rpm, about 8.6°). **`weak3-` and `weak23-` cannot
+  score "as predicted" against `81` alone** (A008.2, accepted): with
+  the drive-to-drive spread of those rates (4.8 and 6.2 a thousand) a
+  move would have to pass −4.7 and −9.9 a thousand, under zero, and
+  `check` now prints that; they stay in the `--expect` for the record
+  and read "not shown" whatever the drive brings. **The weak strokes
+  are read as counts**, over the stop's run to the cut under the
+  cut's names (`swingscan.py command`), against `81`'s: 3 **95 of
+  10,046** strokes (51 / 31 / 13 in the loop's low, middle and high
+  band; deep 35), 2 **51 of 10,041** (18 / 26 / 7; deep 14), 1 and 4
+  20 of 20,071 — strokes read, weak and deep, 2 and 3 apart; **one
+  drive of them is a description, not a verdict** (the spread between
+  drives on one image is as large as the whole rate), and the
+  thresholds are reckoned again whenever `captures.csv` gains a row.
+  032's idle cell and 014 are not
   predicted: the mean is not meant to move, and 014 reads with the
-  load. **One baseline** (`81`; two if `alt1` ends in a long stop): the
+  load. **One baseline for the weak strokes** (`81`; two if `alt1`
+  ends in a long stop); for the loop's spread `81` and `79` over the
+  same 1,500 s and every warm stop before them, and not `alt1`, which
+  logs no 033: the
   drive reads the mechanism's figure and the seat, and a move of the
   weak strokes inside the spread between drives is watched, not
-  counted. **Against it**: 033.1's spread unmoved or the cycle only
-  slower (the image did not reach the idle's cells, or the wait and not
-  the gains set the swing); the low band's tail as on `81`; 2 worse.
-  **The rule, confirmed by the owner 16/12, before the drive**: the seat no worse
+  counted. **Against it**: the detrended spread unmoved (the image
+  did not reach the idle's cells, or the wait and not the gains set
+  the swing); the low band's tail as on `81`; 2 worse.
+  **The rule, confirmed by the owner 16/12, before the drive — kept
+  as he confirmed it**: the seat no worse
   and `lambda_sd-` met — the image stays and the days read it on the
-  display; the seat worse — `fuel134-adv8.bin` back.
+  display; the seat worse — `fuel134-adv8.bin` back. **Put to him
+  16/12 evening and his to decide** (A008.1): whether the rule's
+  second half is read on the detrended spread, as the mechanism is,
+  in place of `lambda_sd-`; and what follows when the seat is no
+  worse and the mechanism's figure is not shown, or when 2 is worse
+  with the seat unchanged — the rule as confirmed covers neither.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush**: `--expect floor_d3+@H13 swells_h-@H1
   grade-@H1`, with `common-@H13` if 1 and 2 are soaked too (*Step 3 —

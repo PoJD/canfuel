@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk)
+## Where it stands — 16 December 2026 (the altitude factor's readers traced: the idle air the one path into the warm idle; the smaller swing's recipe built; H23 reworded; `alt1` today; the throttle model to be fitted to the new body, at the desk; the audit's A008 answered: how the swing and `alt1` are read, and what stands before the body)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -230,9 +230,12 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   rebuilt from the logs starts every drive after a reset at its reset
   value (0.90) and falls to 0.60–0.65 within minutes of driving at
   20–35° of throttle, where **the engine takes about 0.6–0.7 of the
-  model's air on every log since 3/10 and took 0.97–0.99 of it on 24/9** — the
-  one log before **the new throttle body of 2/10**, the only part
-  between the two that sets air against plate angle (*reasoned*; the
+  model's air on every log since 3/10 and took 0.97–0.99 of it on 24/9**
+  (`19`, still through the old air mass meter, changed that afternoon)
+  **and 0.93–0.94 on 25/9**, the new meter on the original body (53
+  samples, no load field; A008.4) — the two logs before **the new
+  throttle body of 2/10**, the only part
+  between them and 3/10 that sets air against plate angle (*reasoned*; the
   old body is kept). The meter itself reads the model's air within 3 %
   at full throttle whenever the cap is clear. **The idle does not go
   with the factor** over 17–20 captures (the grade, 3's swells and weak
@@ -707,7 +710,9 @@ the low state is the ECU's cap, `refuted.md` C38). **Before that**:
 the seat, the rule written before it) — **its days read on the
 display**, the MFD back in; **cylinder 2 watched on it** (P0302 of
 16/12 cleared by the owner on arriving; 134 only if it returns with
-the lamp lit); the owner's word, if the seat changes
+the lamp lit; any return said to him, and on `alt1` 014's rises
+counted at an idle and off it, no cylinder named without a cut —
+A008.3); the owner's word, if the seat changes
 over days, drops it for `fuel134.bin` alone (`plan.md` Part 1,
 *Then*). **The record of the step before**: `fuel134-adv8`, 138 back
 with the spark 8 steps earlier — 138 by the rule written before
@@ -1561,7 +1566,17 @@ stroke's work against the four's mean, warm:
   four, leaves 2 the leanest — as 2 ran weak on `79`, `80` and from
   minute 12 of `81`). **The fault memory cleared by the owner on
   arriving, 16/12**, after these readings, so `alt1` says whether
-  P0302 returns within a drive. **2 is watched, the image as it is**
+  P0302 returns within a drive. **What the code says and what it does
+  not** (A008.3, accepted): a code stored before the stop, on a drive
+  since the clear of the night before — which drive, when in it and
+  how often are not known, and neither read ties it to any of 014's
+  rises; that the map is its cause is the owner's decision on what the
+  map does to 2, not something the code shows. On `alt1` its return is
+  read on its own and said to him, the lamp lit or not; 014's rises
+  are counted at a standing idle and off it over the time recognition
+  was on, and **no cylinder is named there**: the strongest slot is
+  not 2 on this image and `alt1` has no cut (`plan.md` Part 2,
+  *Cylinder 2*). **2 is watched, the image as it is**
   (*the owner*, 16/12; `plan.md` Part 2, *Which image stays*, *Cylinder
   2*): 134 has been driven and did not help 2 (`80`), so no change of
   the fuel before the swing; back to 134 with this spark only if P0302
@@ -4328,8 +4343,10 @@ plate 2.49° (003) against 2.48, met; the slow swing of engine speed
 **The new throttle body against the ECU's throttle model** (16/12;
 H23, *The low state is the load's cap*; *measured*, `tools/altfactor.py`):
 since the body was renewed on 2/10 the engine takes about 0.6–0.7 of
-the air the ECU's model expects at 20–35° of throttle, where on 24/9 —
-the original body, the one log before — it took 0.97–0.99; both ends
+the air the ECU's model expects at 20–35° of throttle, where on the
+original body it took 0.97–0.99 on 24/9 (through the old air mass
+meter) and 0.93–0.94 on 25/9 (the new one; 53 samples) — the two logs
+before; both ends
 of the travel agree. The ECU learns its altitude factor from that
 ratio, so the factor stands at 0.60–0.78 where about 0.96 belongs, and
 with it the cap on the load (H23) and the model's own load wherever
@@ -5002,9 +5019,11 @@ stands at 0.60–0.78 where about 0.96 belongs; and that factor reaches
 the load at a wide throttle through the cap, the idle through the idle
 air's density term, the start and four diagnoses (*What the factor
 reaches*, below). **Why the body and not the meter is the cause of the
-ratio is reasoned, not measured**: one log before the body, and the
+ratio is reasoned, not measured**: two logs before the body — 24/9's
+through the old meter, 25/9's on the new one with 53 samples at
+20–35° — and the
 meter reading the model's air within 3 % at full throttle whenever the
-cap is clear. Everything below the next paragraph is the record as it
+cap is clear (4/10, 9/10). Everything below the next paragraph is the record as it
 was written under the old name.
 
 *Added 28/11 at the owner's request*, general on purpose: whatever is
@@ -5251,7 +5270,9 @@ on every VCDS log that holds a load field and 003, the code *read* in
   at 80° or more): on the cap in **142 of 145** samples on `60`, **48
   of 48** on `65`, **52 of 56** on `66`'s log, **129 of 129** on `81` —
   the low drives, 415–442 mg a stroke — and in **none of 207** on 24/9
-  (the field 75.7–87.0 %, 517 mg); `61`, a high drive, 7 of 20 at
+  (the field 75.7–87.0 %, 517 mg; `19`, the morning's drive on the old
+  air mass meter, which was changed that afternoon — until the audit's
+  A008.4 this log was read here as the new meter's); `61`, a high drive, 7 of 20 at
   520 mg, the cap just above the air. The low state's marks all follow
   (*reasoned*): only with the throttle open (the cap's map starts at
   40° and the model has headroom below), the same shape over speed
@@ -5278,7 +5299,24 @@ on every VCDS log that holds a load field and 003, the code *read* in
   samples), 0.79–0.94 at 35–50° and 0.97 at full throttle with the cap
   clear (4/10, 9/10). The model
   fitted the engine to 3 % on 24/9 and has been a third over it in the
-  middle of the plate's travel since. **Between the two logs the
+  middle of the plate's travel since. **24/9's log is `19`, the
+  morning's drive, still on the old air mass meter** (changed that
+  afternoon; it over-read, by about a third at a hot idle, `refuted.md`
+  C2) — so its 0.97–1.02 is that meter's air, not a clean reference
+  (the audit's A008.4, accepted: until then this section took it for
+  the new meter's). **The one log on the new meter and the original
+  body is 25/9's** (`vcds-knock-020-026-003.csv`: 020, 026 and 003, no
+  load field, no capture): every sample at 1,800–4,500 rpm, `A6` from
+  003's air over the model, **0.90 at 12–20° (59 samples), 0.94 at
+  20–25° (36), 0.93 at 25–35° (17, all inside the adaptation's
+  window), 0.99 at full throttle (11)**; the quartiles at 20–35°
+  0.92–0.94; its steady samples are too few to stand alone (4–9 by the
+  rule). Whether the cap stood at its pulls is not known. Without the
+  intake air's term, as the figures beside it. **So the step is still
+  there, between 25/9 and 3/10 — 0.93–0.94 to 0.70–0.72 at 20–35° —
+  on one thin log before it**; 24/9's figure stands about 4 points
+  above 25/9's there, the old meter's over-reading or the day's, not
+  told apart. **Between the two logs the
   throttle body was renewed** (2/10, Pierburg `7.03703.13.0` for the
   VDO original, which is kept; `vehicle-history.md`) — with the valve
   cover, the breather and the plenum gasket, none of which sets air
@@ -5286,8 +5324,22 @@ on every VCDS log that holds a load field and 003, the code *read* in
   either would put a third into 032's part-load cell, which reads +2
   to +9.4 %. *Not known*: whether the new body's bore or its
   potentiometer's curve differs from the original's; both ends agree
-  after 098's adaptation, only the middle does not. One log stands
-  before the change.
+  after 098's adaptation, only the middle does not. Two logs stand
+  before the change, one through the old meter and one of 53 samples
+  (above); the step falls in the days of the October work and the
+  body is its only part that sets air against angle — it is not
+  isolated by a measurement.
+- **003's air is the load after the cap** (*read in the code*, the
+  audit's A008.4, 16/12 evening; `ecu/README.md`): 003.2 is reckoned
+  from `CA90`, the load already cut off at the cap, times the engine
+  speed. **So on the cap 003 shows the cap's air, not the engine's** —
+  the low drives' 415–442 mg a stroke is the cap, and how much air
+  the engine really took at those pulls is in no log (b7 follows the
+  cut load too); `A6` "from 003's air" is the ECU's own load to the
+  display's rounding, not a second measurement of it. The factor's
+  rebuild holds on the cap for that reason. For the fit: no sample at
+  or near the top code is a target (`plan.md` Part 2, *What is
+  fitted*).
 - **The idle against the factor** (`captures.csv`: the factor from each
   stop's `air`, `rpm` and `load014`, 0.60–0.86 on 38 captures;
   Spearman, the 17–20 captures from 12/10 to `66`): the grade +0.04 to
