@@ -47,6 +47,12 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A010.3 | accepted | 17/12/2026 | `open.md` S3 *What 014 counts, by cylinder* (`alt2` and `alt3`) |
 | A010.4 | accepted | 17/12/2026 | `open.md` S1 *`alt2` and `alt3` read*; `plan.md` Part 2 *The throttle model's fit* (the idle air's line) |
 | A010.5 | accepted | 17/12/2026 | `open.md` S1 *`alt2` and `alt3` read*; `lambda-adaptation.md` *The readings* |
+| A011.1 | accepted | 17/12/2026 | `tools/cylscan.py` (`RULE_UNTIL`, `NAMED_202`, `Run.name_by_stroke`), `tools/name202.py` (`--bind`, the halves, the wheel's pair), `tools/drivescan.py` (`_name_by_202`), `tools/weakcontext.py` (`align_runs`), `tools/test_cylscan.py`, `tools/test_name202.py`, `tools/test_pairscan.py`; `captures.csv` and `cylinders-share.csv` rows `76`–`85` and both figures; `plan.md` Part 1 *Next*, *202 in place of the cut* (both parts); `open.md` *Naming the cylinder*; `vcds.md` *202, 203, 204* |
+| A011.2 | accepted; the second map's weight measured, nil | 17/12/2026 | `plan.md` Part 2 *The spark at the top*; `ecu/README.md` *Full throttle on the fitted model*; `ecu/m59img.py` (comment); `open.md` *Where it stands*, *Next*, S8, H23 *The pulls after the fit* |
+| A011.3 | the facts accepted; **the recommendation to try the spark apart declined by the owner** | 17/12/2026 | `plan.md` Part 1 *Next*, Part 2 *The spark at the top* (*Cylinder 1 at full load*, the rule, *Fuel and spark, decided apart*); `ecu/README.md` (the fuel factor) |
+| A011.4 | accepted | 17/12/2026 | `plan.md` Part 1 *Next* (two pulls to 6,300), Part 2 *The spark at the top* (the samples, the bands); `test/fixtures/README.md` (`85`'s offset) |
+| A011.5 | accepted | 17/12/2026 | `plan.md` Part 1 *Next* (204 before the stop), Part 2 *Misfire detection's load gate*; `ecu/README.md` *Misfire detection*; `vcds.md` *202, 203, 204*; `test/fixtures/README.md` |
+| A011.6 | accepted | 17/12/2026 | `plan.md` Part 2 *`fuel34b`*, "How it is scored" |
 
 ---
 
@@ -1119,4 +1125,236 @@ counts inside the spread between drives, put down to neither half.
 21:27 and 23:03. **Applied**: S1 says twelve saved reads, eight of
 them around the snapshots; `lambda-adaptation.md` no longer dates the
 cell's step from −4.7 to −7.0 inside `alt2`'s last minutes.
+
+## A011 — Drive 85 and the next image (reviewed `0c604e54`; answered 17/12/2026 night, before the write)
+
+Read before the image was written (*the owner*, 17/12 night: "the
+flash is not done yet"). `A011.py` run read-only from the repository
+root (`python3 -I`), once without an image and once with the
+original (SHA-256 checked) and `--row`: exit 0 both times, the four
+recipes' hashes as published, `differences []` for `85`'s row. Each
+finding was then taken apart from the script: on the fixtures with
+`cylscan.py`, `name202.py`, `altfactor.py` and `cutscan.py`, and in
+the original image with `m96dis.py` and `m59img.py`. **All six
+findings hold in what they measured; three small corrections to the
+review are noted where they stand. The one thing declined is a
+recommendation, and by the owner**: the spark's full-throttle corner
+stays in the next image (A011.3).
+
+### A011.1 — The 202 result never reaches the scoring code: **accepted**
+
+**Checked**: `cylscan.idle_runs()` on `85` with the series ended at
+3,870 s and the file name withheld names the warm stop by the
+strongest slot — slot 2, margin 1.55 rpm, `named` — and reads its
+first 25 minutes (2,051.163–3,551.163 s) **1 +1.68, 3 −10.81, 4
++8.17, 2 +0.97 %** where the cut's names give **+8.17, +0.97, +1.68,
+−10.81**; with the whole capture and only the key withheld the same
+slot comes from the minute windows. So the review's table is the
+project's own tool's, and `name202.py` did set `run.slot2` on a
+local object that nothing else saw. **Applied**:
+- **The rule ends with `75`** (`cylscan.RULE_UNTIL`): a capture
+  numbered above it is on an image that moves the fuel factor, and a
+  run of it is named by a cut, by 202, or not at all — `named` is
+  false, so the minutes, the weak strokes by cylinder, the shares,
+  014 by cylinder and `changecheck.py`'s figures by name are left
+  out, and the pairs' figures stay. Keyed on the number so that the
+  next capture is covered without anybody registering it; a capture
+  with no numbered name (a test's own data, or the review's
+  regression with `file=None`) is still read by the rule — the
+  registry cannot know it.
+- **202's naming is bound to its run** (`cylscan.NAMED_202`,
+  `name202.py --bind`): one stroke of the run and its cylinder, with
+  the naming's r, the runner-up's and the log; `idle_runs()` names
+  the run that holds that stroke, for its length, and no other. A
+  cut's names win where both exist, and `test_name202.py` holds the
+  two to each other on `85`.
+- **The regression asked for**: `test_202_alone_reads_the_stop_as_the_cut_did`
+  withholds `85`'s cut, finds the run unnamed, names it from the 202
+  log through `confirm()` and `binding()`, registers it and reads the
+  first 25 minutes to the review's first row at two decimals (CI's
+  full-corpus run; passed here).
+- **The veto by the old fuel pattern is removed** (`plan.md`, *202 in
+  place of the cut*). In its place `name202.confirm()` asks three
+  things that do not look at which cylinder is strong: the whole
+  log's verdict; each half picking the same naming with its clock
+  within 0.10 s (on `85` −0.46 at +3.25 s and −0.57 at +3.20 s — the
+  halves abstain by the two limits, as the review says, and the
+  check does not ask them to pass those); and the crank wheel's pair
+  on the overrun before the stop (`pairscan.phase_signs`), which on
+  `85` puts 1 and 4 where 202 puts them.
+- **The same idle run**: Part 1 says the engine idles untouched from
+  the stop's first minute to the end of 202's two.
+- **Through the drive too**: `drivescan.py` keeps its own stroke
+  count, so 202's registered stroke is found in it by its time and
+  names its whole engine run there (`_name_by_202`), a cut winning
+  where both exist. On `85`, the cut withheld, 202 alone names every
+  one of 267,658 strokes as the cut does, and with neither nothing
+  is named (`test_the_drive_takes_202s_names_too`). A drive with
+  neither has no figure by cylinder off the idle, and no scatter
+  either (`light_32`, `load_32`, `light_scatter`, `load_scatter`
+  blank: `drivescan.py` reads the scatter over its named windows).
+- **A VCDS log is set on the bus without names** after `75`
+  (`weakcontext.Capture.align_runs`): the offset was trimmed on the
+  named runs only, so a capture with nothing named would have lost
+  003, 014's cover and the swing's spread with its names — the
+  figures the rule for an unnamed stop still reads.
+- **The stored tables brought to the rule** — rows `76`–`85` of
+  `captures.csv` and `cylinders-share.csv` read again with the tools
+  as they now stand (`85` with its `--until 5270`), both figures
+  rendered again: `76`'s and `78`'s figures by name withdrawn (the
+  rule's, where it does not hold); **`80`'s and `85`'s rows had
+  pooled stops in other engine runs that the rule named a slot out**
+  — `85`'s level of 2 −11.66 → −12.33 %, 1 +9.03 → +9.52, 3 less 2
+  at a light throttle −3.19 → −7.81 %; `80`'s 2 −7.21 → −8.94 %, 3
+  −6.53 → −7.05, the floor's level of 3 −3.92 → +1.43; `79` within
+  0.1 point. The pairs' figures did not move on any. So the review's
+  point held for the published history as well, not only for the
+  next drive (`open.md`, *Naming the cylinder*).
+
+### A011.2 — The forecast uses the wrong part of the spark table: **accepted; the second map's weight measured**
+
+**Checked**: the map's load axis is type 166, the address of `A6`.
+`A6` at `85`'s full-throttle samples, two ways: from 003's air
+(`altfactor.a6_of`) 140.3 / 136.9 / 131.9 / 121.1 at 4,500 / 5,000 /
+5,500 / 6,000 rpm and over; from 014.2 × the cap's map at the
+sample's speed and throttle × 0.984 × 0.98 (006.4 and the intake
+term) 142.1 / 138.8 / 133.7 / 121.9. The plan's "120–128" was wrong
+below 6,000 rpm. The new map less the old at each sample's speed and
+`A6`: **+1.12 / +1.96 / +2.45 / +1.60°** (113, 133, 60 and 27 samples
+— the review's +1.14 / +1.96 / +2.45 / +1.60 on 112, 134, 60, 28; the
+band edges). **The second path, which the review left unmeasured**:
+read in the code as the review has it (slot `0x0448` → `0x0B986`,
+blended by `D08D`; `0x0454` → `0x0BB3E` on bit 1 of `FF`), and then
+fitted — 003.4 = 0.75 × [(1 − w) × map + w × second map] + c over
+every 003 sample at 80° or more from 3,000 rpm: **w −0.01, c −22.0°,
+0.63° rms on `85`'s 362 samples**; w −0.08 and −0.04 on `alt2` and
+`alt3`, +0.02 and −0.09 on 10/12's two logs. The pulls run on the
+main map alone, so the forecast needs no weight. **Applied**: the
+forecast is rewritten at the measured load with its spread, the
+first one kept beside it; the reading is per sample against the map
+less 22.0°, so a shortfall is the knock control's and not a wrong
+column. **The cells are left as built** — the review's own request
+not to raise them to fit the first forecast, and ours: half the step
+is the cautious half on an image that also takes the factor off 1.
+Moving the corner to the columns the pulls read is the second
+step's question, or the owner's word before the write. *Not known*:
+what drives `D08D` (written at `0x1971E` from `D08A` over `D08C`).
+
+### A011.3 — Separate the fuel mask from the spark decision: **the facts accepted; the recommendation declined by the owner**
+
+**Checked**: `m59img.table` on the original and the two images — the
+factor's last row, 4,000 rpm, is **132 131 131 131 131 131 132 132**
+(not 132 across, a small correction to the review); the pulls stand
+past its last row and column, where it is held at 132, so mask `06`
+takes 132/128 from cylinder 1: **−3.03 % of its fuel at full load, if
+the path runs there** (`0x1F08A`: bit 6 of `7B`, bit 2 of `88`;
+unknown, as the review says). The plan's older "128–130" was read
+short and is corrected. 033.2 at 0.865 V says rich, not how rich:
+agreed. No 020 exists on the fitted model: agreed. The rule's mean
+can hide one large retard: agreed — the history's own samples at
+full load above 4,700 rpm hold 15.0 °CA on 2 (`54`) and 12.7 on 4
+(`49`, `55`) on the factory map. **Applied**: `plan.md`, *Cylinder 1
+at full load*; the rule says for all four, by pull and by band, the
+share, the largest retard, the longest run and the pulls it shows
+in, puts "no cylinder reaches 12 °CA" and "no cylinder but 4 reads
+6 °CA or over twice" beside the mean, gives an excursion, a repeat
+or a missing band precedence over a low mean, and says what follows
+when 020 is not read (two drives unread and the corner comes out);
+*Fuel and spark, decided apart* lays the two verdicts out as a table
+so the fuel's fall-back no longer stands in for a decision on the
+spark. The limits are the plan's own 12 and a decision of ours, not
+the review's illustration.
+**The recommendation — the fuel split and the gate first, the spark
+later, on a like-for-like 020 — is declined by the owner** (17/12
+night: "despite the auditor's recommendation I want to try the
+full-throttle spark in this map too"). **Kept as a disagreement,
+with both views**:
+- *The review's*: one image, two changes that meet on cylinder 1 at
+  full load; with no 020 before, a retard on 1 cannot be put to the
+  spark or to its leaner mixture.
+- *Ours*: that confound is real and is written into the plan — it is
+  1's alone. Against waiting stand four things measured: the corner
+  as built adds half of what was planned, 1.1–2.5° (A011.2), and
+  below 6,000 rpm leaves the spark 1–3° **under** what the capped
+  days ran for weeks (level with it above); those days ran it near λ 1, the fitted load runs rich; 1 ran
+  without its factor on `76` and `78`, fourteen pulls, eight of them
+  on the capped days' spark; and the knock control acts on each
+  cylinder whether or not it is logged, with 020 logged on every
+  drive of this image. A baseline on the same mask would cost the
+  drive the owner has ruled out (17/12 evening).
+- *What the decision costs*: if 1 retards, the cause stays open
+  between the two until one of them is taken back. The rule takes
+  the spark back first.
+
+### A011.4 — Full-load sample selection changes the verdict: **accepted**
+
+**Checked**: on the fitted model 014.2 reads 79–84 % through a pull
+(80.0 / 81.1 / 83.5 / 83.9 % by band), so S4's "014 at 80 % and over"
+stands on the edge — the script's 99 of 290 dropped, 5 of 25 in 3rd.
+The offsets: `cylscan.align` gives **143.40 s** for the first log's
+014 and 143.39 for its 003, **1,825.13** for both of the second
+part's; the fixture's note of 139.5 s was four seconds short and is
+corrected (the tools never used it — they fit). `55`'s 42 of 82 and
+25 of 61 are the script's own count off the CSV, read and not
+recomputed here. The six top codes within 0.35 s of the throttle
+reopening, four in 182 same-pull pairs: as `open.md` already says of
+the six ("the gauge asked for none, so it is said as it reads"); the
+literal zero was missed and that sentence stands. **Applied**: the
+rule's samples are 020's own, set on the bus by each part's fitted
+offset and kept by the bus' throttle and speed; unpaired samples
+counted; three bands; the rows at 6,200 and 6,520 rpm read only by
+samples above 6,000 rpm, and Part 1 carries two of the five pulls to
+about 6,300 for them (the owner's to strike). The 006.4 endpoint and
+the stability within a drive stay apart, as written under H23.
+**Not done**: a tool that prints that table; the first reading will
+be made by hand from `cutscan.read_vcds`, `cylscan.align` and
+`drivescan.pulls`, and the tool written from it.
+
+### A011.5 — Verify learned state before the scored stop: **accepted**
+
+**Checked** in the original: `0x125CF` stores `FC` to `C012` and
+`0x125D4` tests its bit 0; `0x2DE90` shows `C012` shifted left four
+with `C013`'s low four — so the idle's band is **204.1's fifth digit
+from the right**. In `vcds-image-home-014-203-204.csv`: `00000010`
+at 400.4 s, `00000001` at 403.1, both coming and going, **`00010001`
+first at 441.78 s**, `00110001` at 652.1; with the log set at 4,547.38
+s (`cylscan.align`) the band stood from about 4,989 s. Our "first
+bit at 01:29:03, about 5,013 s" took a low digit for the band.
+**The counterexample**: `cylscan.misfires_014` at that offset gives
+four rises; the first, at 988.41 s of the log (5,535.79 s), has
+recognition on at both samples, 014.2 22.6 → 21.1 %, and the weakest
+stroke of its interval at −10.25 rpm — over the −12 cut-off, and at
+±0.1 s as well (the script). So one unmatched count is no evidence
+against a gate: it happens on the old one. **Applied**: Part 1 logs
+204 through the relearning and goes on to the pulls only with the
+digit standing, the engine not switched off before the stop is over;
+without it 014's rate and 014 by cylinder are left out. The gate's
+"goes back" rule is by exposure — each stop's rises split by 014.2
+into the band the new gate lets in and the band both count, with the
+seconds of recognition and the rises no weak stroke matches — over
+two drives. `ecu/README.md` and `vcds.md` name the digit. On the
+review's last point: the next write comes straight after `85`'s
+codes were cleared, so "does clearing forget the wheel" is not read
+on this drive; 204 before the start is logged all the same and reads
+`00000000` after a write either way.
+
+### A011.6 — Freeze comparable windows and make the rules exhaustive: **accepted**
+
+**Checked**: the first 25 minutes with `cylscan.deviation` and
+`cylscan.weak` on the cut-named run: 1 +8.17, 3 +0.97, 4 +1.68, 2
+−10.81 %; weak strokes 12, 75, 16 and 66 of 9,968, 9,968, 9,967 and
+9,967 — **pair 1/4 1.40, pair 2/3 7.07, all 4.24 a thousand**, the
+review's row. The other windows and `changecheck.needs`' five
+boundaries are the script's calls into the project's functions,
+read. `captures.csv`'s row for `85` does mix windows (2's level
+pooled, the pairs before the cut) and stays as published.
+**Applied** (`plan.md`, *`fuel34b`*, "How it is scored"): the window
+fixed to the first 25 uninterrupted minutes on both drives, 202
+apart; `85`'s matched figures written in; the level and the rate
+said apart; `--expect` kept as a description with the reason it
+cannot decide; "ends" defined as minutes 21–25; **against** made a
+list that a later recovery does not undo, pair 1/4 at 6.0 or over
+included; **stays**; and **undecided** for everything between and
+for a stop without names. The first prediction is left as written
+above it.
 

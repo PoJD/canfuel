@@ -271,14 +271,18 @@ generically. Logged as `--groups 202 203 204`, or two of them beside
 | **202.1–202.4** | each cylinder's last roughness, cylinders 1 to 4, signed; VCDS shows it in "/s" | ±2 to ±4 at a warm idle |
 | **203.1** | the crank wheel's residual | 0.0004 unlearnt |
 | **203.2** | a count that runs down while the wheel is learnt | 317 unlearnt, 0 learnt |
-| **204.1** | **what is learnt**, eight binary digits: the high four the bands of engine speed (1,520–2,520 rpm the lowest), the low four the state | `00000000` after a write; `00000001`, then `00010000`, `00110000` on the way home |
+| **204.1** | **what is learnt**, eight binary digits: the high four the bands of engine speed — **the fifth digit from the right is the idle's band, 1,520–2,520 rpm** — the low four a state that flickers and is no band | `00000000` after a write; `00000001` and `00000010` coming and going, then `00010001` (the band learnt, 441.8 s into the log on the way home), `00110001` |
 | **204.2–204.4** | the segment corrections, °crank | −0.039, 0.000, 0.000 unlearnt |
 
 **After every ECU write 204.1 reads `00000000` and 014 counts nothing
 that means anything** until the wheel is learnt on the overrun (4th or
 5th gear from about 2,700 to under 1,500 rpm, no pedal, clutch or
-brake, a few times): read 204.1 before reading 014. What each digit
-of 204.1 and the fields of 203 mean beyond this is not known.
+brake, a few times): read 204.1 before reading 014, **and read its
+fifth digit from the right** (`xxx1xxxx`; the code tests bit 0 of
+`C012`, which 204.1 shows shifted four places — the audit's A011.5;
+a `00000001` is not a learnt band). A stop is scored for 014 only
+where that digit stood before it. What the low four digits and the
+fields of 203 mean beyond this is not known.
 
 **202 names the cylinders with no injector unplugged** (17/12/2026,
 at *the owner's* question; `tools/name202.py`). The ECU knows each
@@ -291,7 +295,10 @@ every clock offset within ±4 s in hundredths: on `85`'s minute of 202
 **the cut's naming reads r −0.48 at +3.21 s — 202.1 −0.49, 202.2
 −0.46, 202.3 −0.50, 202.4 −0.39, a slow stroke a positive roughness —
 and no other naming goes under −0.20**; each half of the minute alone
-names the same (−0.33, −0.56). The same search on eight wrong minutes
+picks the same naming on the same clock (r −0.46 at +3.25 s and −0.57
+at +3.20 s) though neither half passes the two limits by itself (its
+runner-up at −0.28 and −0.26; *as first written*: "−0.33, −0.56").
+The same search on eight wrong minutes
 of the same stop finds nothing under −0.25, and its two best namings
 within 0.07 of each other. A name is accepted at −0.30 or under with
 every other naming above −0.25 (`NAMED_R`, `CLEAR_R` — decisions on
@@ -300,8 +307,13 @@ what 202 reads once the wheel is learnt is *not known*. The window is
 narrow (r under −0.30 over 0.12 s of offset; one stroke is 0.037 s),
 so the search is the method, not the header's clock. **To log it**:
 `--groups 202 203 204 --seconds 120` in the warm stop, the capture
-running; 202's means alone do not name (−2.4, +0.9, −0.9, −1.5 on
-`85`, no cylinder's level in them).
+running, **in the same unbroken idle as the minutes it is to name**;
+202's means alone do not name (−2.4, +0.9, −0.9, −1.5 on
+`85`, no cylinder's level in them). **A naming is taken only when
+the two halves agree and the crank wheel's pair does not speak
+against it, and it is then bound to its run** (`name202.py --bind`,
+`cylscan.NAMED_202`; `plan.md` Part 2, *202 in place of the cut*):
+from `76` on no run is named by its strongest stroke.
 
 ## Basic settings: the verdict blocks
 

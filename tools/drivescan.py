@@ -23,7 +23,13 @@ reason cylscan.py gives for itself.
    cuts (`cylscan.KNOWN_CUTS`) is named by the cut instead**, from its
    first stroke to its last: the dead slot is the cut cylinder's. On an
    image that moves the fuel factor between cylinders 2 is not the
-   strongest cylinder (`79`-`82`: 1 is). The rule here takes the largest
+   strongest cylinder (`79`-`82`: 1 is), **so from `76` on
+   (`cylscan.RULE_UNTIL`) only the cut's engine run is named and a drive
+   with no cut has no names here** (the audit's A011.1) -- **unless
+   block 202 named its warm stop** (`cylscan.NAMED_202`): the stroke
+   `name202.py --bind` registered names its whole engine run in this
+   count too, as a cut would, and a cut wins where both exist.
+   As it read before that: The rule here takes the largest
    raw step, the wheel's alternation in it, and that was still 2's on
    `79`, `80` and `81` -- the cut's names and the rule's are the same
    there -- but on `82`, with 2 at -14 %, no slot stood
@@ -126,6 +132,10 @@ UNAIDED_MAX_RPM = 2850.0
 #: A standing idle names the cylinders if it is this long and its strongest
 #: slot stands cylscan.NAME_MARGIN_RPM clear.
 NAME_IDLE_S = 30.0
+#: The stroke `cylscan.NAMED_202` registers is one of cylscan's own; this
+#: count finds it by its time, and takes nothing further from it than a
+#: quarter of the shortest stroke an idle has (37 ms at 800 rpm).
+NAMED_STROKE_S = 0.009
 #: Strokes are read in windows of this many; a window needs this many of
 #: them seen (above 2,820 rpm not every stroke reaches the bus) and this
 #: many of each cylinder.
@@ -395,6 +405,17 @@ class Drive:
             self.OIL.append(cylscan._at(data["oil"], t))
         self.idles = self._name()
         self.cut = self._name_by_cut(data)
+        if cylscan.rule_void(data.get("file")):
+            # an image that moves the fuel factor: the strongest slot names
+            # nothing (`cylscan.RULE_UNTIL`, the audit's A011.1), so only
+            # the engine run that a cut names, or block 202 where there
+            # is no cut (`cylscan.NAMED_202`), keeps its names; a drive
+            # with neither reads unnamed here.
+            named = self.cut or self._name_by_202(data)
+            seg = named[0] if named else None
+            self.SLOT2 = [x if s == seg else None
+                          for s, x in zip(self.SEG, self.SLOT2)]
+            self.idles = [x for x in self.idles if x[4] == seg]
 
     def _name_by_cut(self, data):
         """The owner's injector cut names the engine run that holds it
@@ -421,6 +442,27 @@ class Drive:
             return None
         slot2 = (dead - (2, 1, 3, 4).index(cyl)) % 4
         seg = self.SEG[a]
+        self.SLOT2 = [slot2 if s == seg else x
+                      for s, x in zip(self.SEG, self.SLOT2)]
+        return seg, slot2
+
+    def _name_by_202(self, data):
+        """Block 202's names for the engine run that holds the stroke
+        `name202.py --bind` registered (`cylscan.NAMED_202`): that stroke
+        is its cylinder's, and the count carries the names from the run's
+        first stroke to its last, as a cut's are. (segment, the slot of
+        2), or None -- the stroke must be one of this count's own."""
+        known = cylscan.NAMED_202.get(data.get("file"))
+        if not known or not self.T:
+            return None
+        t, cyl = known[0], known[1]
+        i = bisect.bisect_left(self.T, t)
+        j = min((q for q in (i - 1, i) if 0 <= q < len(self.T)),
+                key=lambda q: abs(self.T[q] - t))
+        if abs(self.T[j] - t) > NAMED_STROKE_S:
+            return None
+        slot2 = (self.K[j] - (2, 1, 3, 4).index(cyl)) % 4
+        seg = self.SEG[j]
         self.SLOT2 = [slot2 if s == seg else x
                       for s, x in zip(self.SEG, self.SLOT2)]
         return seg, slot2

@@ -111,7 +111,11 @@ out of the image by their own structure (`m59img.py tables`). What a table
   axis type 166, data at `0x092DE`; 128 = 1.0: 130 / 129 at 800 rpm,
   up to 133 at 1,480–2,000) times a coolant curve `0x092C0`, all 128.
   At `0xEA6C` (and `0xE97E`, `0xEBBE`) each cylinder's value is
-  multiplied by its factor unless it is `0x80`. **It runs only** with
+  multiplied by its factor unless it is `0x80`. **The map is held
+  beyond its last row and column** — 132 (3.1 %) at 4,000 rpm and
+  load 110–130 — so the mask reaches full load as well, if the path
+  runs there (the audit's A011.3; `docs/engine-health/plan.md`, *The
+  spark at the top*, *Cylinder 1 at full load*). **It runs only** with
   bit 6 of register `0x7B` set and bit 2 of `0x88` clear (`0x1F08A`);
   what they are is *not known*, so whether it runs at the warm idle is
   not known either. `fuel3` (`m59img.py`, `--recipe fuel3`) is the
@@ -722,7 +726,14 @@ What VCDS shows in group 014 and what stores P0300–P0304.
   out, the pulls and the 47-minute warm stop, though 014.4 read `aktivováno` for 74 % of the stop; 204.1 read
   `00000000` at 01:18:39, `00000001` at 01:29:03 (about 5,013 s of the
   capture), `00010000` at 01:29:47, `00110000` at 01:33:24, and 014's
-  first rise came at about 01:38:24. **Counted on the bus** (the fuel
+  first rise came at about 01:38:24. **Which digit is the band**
+  (the audit's A011.5, read again 17/12 night): `C012`'s bit 0 is
+  204.1's **fifth digit from the right**; the low four are `C013`'s
+  and flicker (`00000001`, `00000010` from 400 s of the log on the
+  way home). By the log itself, set on the bus by engine speed
+  (4,547.4 s), **the band's digit first stood at 441.8 s — about
+  4,989 s of the capture** — so the count below, made to 5,013 s on
+  the laptop's clock times, runs some 24 s long. **Counted on the bus** (the fuel
   cut as `tools/coastscan.py` reads it, 1,520–2,520 rpm, the first 8
   cycles of each overrun dropped, the slope limit a crude stand-in —
   70 × (rpm / 1,520)³ rpm/s): from the restart at 1,790 s to the bit
@@ -822,8 +833,25 @@ spark map at that load is later.**
   (data `0x0B750`; rows 720…6,520 rpm, columns load 20…180), rows
   4,600 / 5,000 / 5,600 / 6,200 / 6,520 rpm by columns 110 / 120 /
   130 / 140: +1 +2 +2 +1 steps on the first and the last two rows,
-  +2 +4 +4 +2 on the two between. At the pulls' load that is `81`'s
-  spark to 5,500 rpm and 2° under it above; every row still falls
+  +2 +4 +4 +2 on the two between. *As first written: "at the pulls'
+  load that is `81`'s spark to 5,500 rpm and 2° under it above"* —
+  **the pulls do not stand at load 120–128** (the audit's A011.2):
+  `A6` is 140 at 4,500–5,000 rpm, 137 at 5,000–5,500, 132 at
+  5,500–6,000 and 121 above, by 003's air and by 014.2 × the cap ×
+  the factor alike, so the cells add **+1.1 / +2.0 / +2.4 / +1.6°**
+  there — about half of what `81` ran over `85` below 6,000 rpm. Left
+  as built (the plan, *The spark at the top*). **003.4 at full
+  throttle is this map alone**: 0.75 × the map at (engine speed,
+  `A6`) less 22.0°, 0.63° rms over `85`'s 362 samples from 3,000 rpm.
+  **The code can blend a second map in** — `0x20F99`–`0x20FD4`: slot
+  `0x0440` is this map, slot `0x0448` the map at `0x0B986` (same
+  axes), mixed by the weight `D08D` (written at `0x1971E`, a ratio
+  of `D08A` to `D08C`; what drives it is *not known*) — and a branch
+  at `0x20F85` (bit 1 of `FF`) can take the three-by-three map of
+  slot `0x0454` (`0x0BB3E`) instead; **fitted to the logs the second
+  map's share at full throttle is nil** (−0.01 on `85`, within ±0.1
+  on `alt2`, `alt3` and 10/12's two), so neither is what the pulls
+  run on. Every row still falls
   with load; the columns from 150, which the 2018 remap raised by up
   to 4 steps from 2,000 rpm and no pull reaches, are left. Built
   17/12 on both fuels: `fuel34b-adv8-swing6-throttle-gate-wot`, 219

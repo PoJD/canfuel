@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 17 December 2026 (**`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
+## Where it stands — 17 December 2026 (**`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -61,7 +61,8 @@ under load (8/12). **S26, the squeal from the engine bay, closed
 top end, closed 4/10 and reopened 17/12** (*the owner*: the pulls
 less willing above about 5,000 rpm since the throttle model's fit;
 the spark there 3.5–5° later at the true load — the next image gives
-most of it back and 020 is read on it).
+about half of it back below 6,000 rpm, as built, and 020 is read on
+it).
 **Hypotheses settled** (`refuted.md` §C): H3 (C28),
 H9, H10, H11 (C32), H14 (C23, C33), H15, H16 (C30), H17, H19, H21
 (C31), **H24, the timing belt (C34, 8/12)**, and the forms C25 (the
@@ -87,13 +88,15 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **It is two things on top of each other.** **Cylinder 3's part**: a
   floor of about −6 to −9 % of a stroke under the mean at every warm
   idle since 24/9, swelling over minutes to −20 to −28 % and falling
-  back in under a minute; most weak strokes and **70 % of 014's
-  standing rises are 3's** (the last 30 days to 16/12, `54`–`82`: 3
-  70, 4 13, 1 10, 2 7 %; to 15/12 with `81` 3 73, 4 13, 1 10, 2 4 %;
-  `changecheck.py share014`; `66` none, the
-  reset's; `67` 29 %, four of its fourteen; `70`–`75` 82–91 %; **on
-  `76` and `78`, 3 fed, 6 % and 3 %: the weak one of pair 1/4 took
-  them**, S3; to 14/12 it read 85 %) —
+  back in under a minute; most weak strokes and **80 % of 014's
+  standing rises are 3's** (the last 30 days to 16/12, `55`–`82`: 3
+  80, 4 9, 1 4, 2 7 %; `changecheck.py share014`; `66` none, the
+  reset's; `67` 29 %, four of its fourteen; `70`–`75` 82–91 %; **`76`
+  and `78`, 3 fed, are out of it since 17/12 night**: nothing names
+  their stops (`cylscan.RULE_UNTIL`), and the 70 % read until then
+  held their rises on the names of a rule that does not hold there —
+  by the wheel's pair they were pair 1/4's, S3; to 14/12 it read
+  85 %) —
   **against about 50 % for the same pick at moments 3–11 s away in
   the same stops**, since 3 is the weakest most of the time anyway: the
   rises lean on 3 by some 35 points, which names it, but the share is not
@@ -373,8 +376,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   later.
 - **The top end**: **S8** the pulls less willing above about 5,000
   rpm since the throttle model's fit (reopened 17/12) — the spark
-  3.5–5° later at the true load; the next image gives about three
-  quarters of it back and 020 is read on it.
+  3.5–5° later at the true load; the next image gives about half of
+  it back below 6,000 rpm (the pulls stand at load 137–141, past the
+  columns its corner was set for; S8) and 020 is read on it.
 - **The mixture**: S19 P0172 once, and 032's split — **ranked in
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading before the garage, −0.8 to −2.3 on the five since its
@@ -860,12 +864,27 @@ fuel factor on 3 and 4 alone at 134** — after the loop 3 and 4
 fifths of its step, 3 above today's +1.8 % — **misfire detection's
 load gate at 26**, and **the spark's full-throttle corner**: twenty
 cells of the main spark map, up to 3° at 4,600–6,520 rpm and load
-110–140, `81`'s spark to 5,500 rpm and 2° under it above (`plan.md`
-Part 2, *The spark at the top*). **One captured drive by the protocol
-with VCDS 014 003 020**, five pulls to 6,000 rpm, the warm stop,
-**two minutes of 202 203 204 in it to name the cylinders — no
-injector unplugged**; 020 with the pulls of every captured drive
-after it until two have read the rule. **No further drive on the
+110–140 — **at the load the pulls really have (`A6` 137–141 to 5,500
+rpm, not 120–128) that is +1.1 / +2.0 / +2.4 / +1.6° at 4,500 / 5,000 /
+5,500 / 6,000 rpm and over, about half of the way back to `81`'s
+spark below 6,000 rpm; left as built** (17/12 night, the audit's
+A011.2; `plan.md` Part 2, *The spark at the top*). **The audit
+(A011.3) advises the fuel split and the gate first and the corner
+apart; the owner keeps it in this image** (17/12 night) — with it
+cylinder 1 loses its factor at full load too (about 3 % of its fuel
+there, if the factor runs there), so 1 is read by name on 020. **One
+captured drive by the protocol**: the wheel relearnt on the way out
+with 204 logged until its band's digit stands, then **VCDS 014 003
+020**, five pulls from 3,000 rpm, two of them to about 6,300, the
+warm stop, **two minutes of 202 203 204 in the same idle to name the
+cylinders — no injector unplugged**; 020 with the pulls of every
+captured drive after it until two have read the rule. **How each is
+read was made exhaustive before the write** (A011.4–6): the fuel on
+the stop's first 25 minutes against `85`'s first 25 (1 +8.2, 3 +1.0,
+4 +1.7, 2 −10.8 %; pair 2/3 7.1 and pair 1/4 1.4 weak strokes a
+thousand) — against, stays or undecided; the spark on 020 by the
+bus' throttle, each cylinder's largest retard and repeats beside the
+mean; the gate by exposure over two drives. **No further drive on the
 image in the ECU is asked for** (*the owner*): the morning's drive
 is dropped, and the factor standing still is read on 006 after the
 write. The fuel trades 2's
@@ -3292,8 +3311,7 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   *corrected 17/12, A010.3: this said those rises came with
   recognition off on all three*. Rises are counted, not the counter's
   sum (a rise of 24 is one). No P0302 on either.
-  `share014` unchanged by them (to 16/12: 3 70, 4 13, 1 10, 2 7 %; no
-  named standing rise in either).
+  `share014` unchanged by them (no named standing rise in either).
   **`image`** (`85`, 17/12): **no rise through the drive out, the
   pulls or the 47-minute stop**, with recognition on for 74 % of the
   stop — **not a reading of zero**: the write had cleared the crank
@@ -3304,7 +3322,11 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   band learnt (the two logs of the way home hold 4 and 5 rises, at
   the last stop, which no cut names after the driving between: not
   put on a cylinder). `share014`
-  unchanged (to 16/12).
+  unchanged by it; **read again 17/12 night without `76` and `78`**
+  (their stops have no names, A011.1): **to 16/12, `55`–`82`: 3 80,
+  4 9, 1 4, 2 7 %** of 22,320 counts (*until then* 3 70, 4 13, 1 10,
+  2 7 % of 25,668, with the 3,348 of `76` and `78` on the old rule's
+  names).
 - **Misfire detection in the code** (17/12; the laptop at the car,
   checked in the cloud; `ecu/README.md`, *Misfire detection*). Three
   things decide whether 014 counts, and none is the engine's:
@@ -3741,7 +3763,12 @@ like S4 it stands outside it; H23's entry carries the reading.
 **What is done about it** (*the owner*, 17/12 evening; `plan.md` Part
 1, *Next*, Part 2, *The spark at the top*): the next image raises
 twenty cells of the main spark map — up to 3° at 4,600–6,520 rpm and
-load 110–140, `81`'s spark to 5,500 rpm and 2° under it above — and
+load 110–140; **at the pulls' own load, `A6` 137–141 to 5,500 rpm,
+they add +1.1 / +2.0 / +2.4 / +1.6° by band, about half of `81`'s
+spark back below 6,000 rpm and all of it above** (17/12 night, the
+audit's A011.2; *as first written*: "`81`'s spark to 5,500 rpm and
+2° under it above", for a load of 120–128 the pulls do not have) —
+left as built, a first step half the size, and
 **020 is logged through its pulls**, because on the capped days the
 knock control was taking that advance back from 4 and 2 above 5,300
 rpm (S4). The rule it is read by is written there before the write.
@@ -3751,7 +3778,7 @@ inside the rule on two drives — or when he takes the top end as it
 is. **Those two drives are winter's**: 5–10 °C outside in the week of
 the write (*the owner*, 17/12), the kindest air for knock, so 020
 rides with the pulls once more on the first captured drive at about
-20 °C or over (`plan.md` Part 1, *Next*, step 8) — a reading of the
+20 °C or over (`plan.md` Part 1, *Next*, step 9) — a reading of the
 map's margin, not a condition for closing this.
 
 ### S11. A hiss at the back of the engine at a warm idle
@@ -6134,8 +6161,15 @@ on every VCDS log that holds a load field and 003, the code *read* in
   state). *Reasoned*: the fit took nothing away — it ended a state
   that happened to favour the top end. **17/12 evening** (*the
   owner*): a symptom — **S8 reopened** — and the spark there goes
-  back most of the way in the next image, read on 020 (`plan.md`
-  Part 2, *The spark at the top*).
+  back about half of the way in the next image, read on 020 (`plan.md`
+  Part 2, *The spark at the top*). **Where the pulls stand on the
+  map** (17/12 night, the audit's A011.2): `A6` 140 / 137 / 132 / 121
+  at 4,500 / 5,000 / 5,500 / 6,000 rpm and over, by 003's air and by
+  014.2 × the cap × the factor alike; 003.4 there is the main spark
+  map at that speed and load less 22.0°, to 0.63° rms over 362
+  samples — the second map the code can blend in carries no weight
+  at full throttle (`ecu/README.md`, *Full throttle on the fitted
+  model*).
 - **Why the factor is low: the air against the plate's angle** (steady
   samples, 1,800–4,500 rpm, `A6` from 003's air over the model at 003's
   angle): **on 24/9 1.02 at 12–20°, 0.99 at 20–25°, 0.97 at 25–35° and
@@ -6981,12 +7015,35 @@ whole drive by one stroke count (*Off idle*, below; `tools/drivescan.py`).
 (`vcds.md`, *202, 203, 204*; `tools/name202.py`) — the ECU's roughness
 of each cylinder by name, set against the bus' strokes: on `85`'s one
 minute of it the names of the cut of 4 (r −0.48, every other naming
-above −0.21). **From the next captured drive two minutes of 202 in the
-warm stop name the stop and the cut is not asked for** (*the owner*,
-17/12: no reaching into the engine for a diagnosis); the first such
-drive is checked against what five cuts found on the image in the ECU
-(1 the strongest by 8–12 %, 2 the weakest), and a cut is asked for
-only where 202 names nothing or the two disagree.
+above −0.21). **Since 17/12 night the strongest slot names nothing on
+any capture from `76` on** (`cylscan.RULE_UNTIL`; the audit's A011.1):
+with the cut withheld that rule read `85`'s first 25 minutes with 2's
+−10.8 % on 3 and 1's +8.2 % on 4, the pairs' totals unmoved, so a run
+there is named by a cut, by 202's stroke bound to it
+(`cylscan.NAMED_202`, `name202.py --bind`: the whole log, its two
+halves and the crank wheel's pair agreeing, no look at which cylinder
+is strong) or not at all; `drivescan.py` carries either through the
+whole engine run (on `85` 202's stroke alone names every one of the
+drive's 267,658 strokes as the cut does). **The stored tables were
+brought to it the same night** (`captures.csv`, `cylinders-share.csv`,
+both figures; rows `76`–`85` read again): **`76`'s and `78`'s figures
+by name are withdrawn** — they were the rule's, on images where it
+does not hold (*The fuel series by pair*); `77` loses the two its
+short stops had; **`80`'s and `85`'s no longer pool the stops the rule
+named in other engine runs, a slot out** — `80` 1 +9.5 → +10.2, 3 −6.5
+→ −7.0, 4 +4.3 → +5.8, 2 −7.2 → −8.9 %, its floor's level of 3 −3.9 →
++1.4; `85` 1 +9.0 → +9.5, 3 +0.5 → +0.9, 4 +2.2 → +1.9, 2 −11.7 →
+−12.3 %, 3 less 2 at a light throttle −3.2 → −7.8 %; `79` within 0.1
+point; the cold idle by cylinder (`cold_d3`, `cold_d4`) is blank on
+`79`–`81`, where no cut names the cold run. A figure quoted from
+those rows in a dated reading above stays as it was read; the rows
+are what the next drive is set beside. **From the next captured drive
+two minutes of 202 in the warm stop name the stop and the cut is not
+asked for** (*the owner*, 17/12: no reaching into the engine for a
+diagnosis); the first such drive is read by `name202.py`'s three
+checks — not against what five cuts found on the image in the ECU,
+which the next image is predicted to change — and a cut is asked for
+only where 202 names nothing.
 
 **The leads' order on the coil** (*owner-read off the car, 1/10/2026*):
 **1, 4, 2, 3, clockwise from the top tower** — 1 and 4 side by side, 2 and 3
@@ -7041,7 +7098,9 @@ dip shares said, and what stands*, below; S1, *Every stroke named*; S3,
   hides it, which is why the cuts never showed it.
   `cylscan.deviation()` undoes it with the wheel.
 - **The names.** With no cut in a run, the strongest slot is taken for
-  2 (*the owner's idea*, 9/11): it is 2's at all eight cuts, and it
+  2 (*the owner's idea*, 9/11) — **through capture `75` only; after it
+  a cut or a log of 202 names a run, or nothing does** (*Naming the
+  cylinder*, above; `cylscan.RULE_UNTIL`): it is 2's at all eight cuts, and it
   puts 014's rises on the cylinder the ECU's own P0303 names.
   **When 3 is nearly level the names can fail** (*the owner's
   question*, 23/11): 3's slot is raised by the wheel as 2's is, so with

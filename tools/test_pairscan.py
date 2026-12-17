@@ -139,29 +139,31 @@ class Scatter(unittest.TestCase):
 
 
 class Unnamed(unittest.TestCase):
-    """`77`: the 25-minute warm stop cylscan cannot name (the strongest
-    slot 1.0 rpm clear) is read for what needs no names."""
+    """`77`: an image that moves the fuel factor, with neither a cut nor
+    a log of 202 — nothing in it is named (`cylscan.RULE_UNTIL`; until
+    the audit's A011.1 the short stops around its 25-minute warm stop
+    were, by the strongest slot), and it is read for what needs no
+    names."""
 
     @classmethod
     def setUpClass(cls):
         cls.named = swellscan.Capture(_path("77_fuel13_z1.txt"))
         cls.all = swellscan.Capture(_path("77_fuel13_z1.txt"), unnamed=True)
 
-    def test_the_long_stop_is_kept_only_when_asked(self):
+    def test_nothing_is_named_and_the_long_stop_is_kept_when_asked(self):
         longest = max(r.T[-1] - r.T[0] for r in self.all.runs)
         self.assertGreater(longest, 1400.0)
-        self.assertTrue(all(r.named for r in self.named.runs))
-        self.assertTrue(all(r.T[-1] - r.T[0] < 1400.0
-                            for r in self.named.runs))
+        self.assertFalse(any(r.named for r in self.all.runs))
+        self.assertEqual(len(self.named.runs), 0)
 
-    def test_figures_by_name_read_the_named_windows_alone(self):
+    def test_no_figure_by_name_is_read(self):
         f = swellscan.floors(swellscan.floor_rows(swellscan.stops(self.all)))
-        g = swellscan.floors(swellscan.floor_rows(swellscan.stops(self.named)))
         self.assertGreater(f["minutes"], 20.0)
-        self.assertLess(f["named_minutes"], 0.5 * f["minutes"])
-        self.assertEqual(f["named_minutes"], g["minutes"])
+        self.assertEqual(f["named_minutes"], 0.0)
+        self.assertIsNone(
+            swellscan.floors(swellscan.floor_rows(swellscan.stops(self.named))))
         for k in ("d1", "d3", "d4", "d2", "floor_share", "weak3"):
-            self.assertAlmostEqual(f[k], g[k], msg=k)
+            self.assertTrue(math.isnan(f[k]), msg=k)
         self.assertFalse(math.isnan(f["weak_all"]))
         self.assertFalse(math.isnan(f["grade"]))
 

@@ -110,7 +110,7 @@ other, and a third that is not the engine at all**. Of a typical warm
    3 gives less than the others at every warm idle since at least
    August: a floor of about −6 to −9 % of a stroke that swells over
    minutes to −20 to −28 % and falls back. Its weak strokes are **the
-   misfires group 014 counts** — 73 % of them are 3's over the last 30 days (to 15/12, `54`–`81`: 3 73, 4 13, 1 10, 2 4 %; `66` none, the reset's; `changecheck.py share014`; on the fuel factor's `76` and `78`, 3 fed, they went to the weak one of pair 1/4). This is list B
+   misfires group 014 counts** — 80 % of them are 3's over the last 30 days (to 16/12, `55`–`82`: 3 80, 4 9, 1 4, 2 7 %; `66` none, the reset's; `changecheck.py share014`; the fuel factor's `76` and `78`, 3 fed, are not in it — nothing names their stops, and by the crank wheel's pair their rises went to pair 1/4). This is list B
    in `open.md`; fixed, the grade would drop to roughly 38–46
    (*reasoned*).
 3. **A — the common part, about 38.** A small unevenness on all four

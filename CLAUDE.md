@@ -712,7 +712,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   minutes of VCDS 202 203 204 in the warm stop name them**
   (`tools/name202.py`; *the maintainer*, 17/12: no reaching into the
   engine for a diagnosis), and a cut of 4 (*the maintainer*, 15/12)
-  is asked for only where 202 names nothing.
+  is asked for only where 202 names nothing. **`name202.py --bind`
+  comes before anything is read by cylinder**: its line goes into
+  `cylscan.NAMED_202`, and from capture `76` on a run with neither
+  that nor a cut has no names (`cylscan.RULE_UNTIL`; the audit's
+  A011.1) — never fall back on the strongest slot.
 - **Then, every time, the cylinder figure** (*the maintainer*, 18/11):
   `tools/cylshare.py add` on the new capture only (`--event-en` /
   `--event-cs` when something was changed since the last capture),
@@ -808,7 +812,7 @@ python tools/replay.py --every 100 FILE
 python tools/idledips.py --roughness FILE
 python tools/afterpull.py FILE       # the warm idle after high revs
 python tools/cylscan.py --minutes FILE   # every stroke on its cylinder; --vcds LOG: 014 by cylinder (--offset S: a standing log, by its header)
-python tools/name202.py FILE LOG --base S   # a VCDS log of 202 beside the capture names the stop's cylinders, no cut
+python tools/name202.py FILE LOG --base S [--bind]   # a VCDS log of 202 beside the capture names the stop's cylinders, no cut; --bind: the line for cylscan.NAMED_202
 python tools/cylshare.py add FILE --event-en ".." --event-cs ".."; render [--lang cs --out X]   # the cylinder figure, one capture at a time
 python tools/drivescan.py FILE          # the same through a whole drive: 3 less 2, 1 less 4 by speed and load; --weak, --vcds LOG, --count, --pulls
 python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the common part; --corr over many

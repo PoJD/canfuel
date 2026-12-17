@@ -252,6 +252,88 @@ class NamedByAKnownCut(unittest.TestCase):
         self.assertEqual(under, list(range(21, 29)))
 
 
+class NamedByBlock202OrNotAtAll(unittest.TestCase):
+    """The audit's A011.1: on an image that moves the fuel factor the
+    strongest slot is whichever cylinder the image and the wheel make it,
+    so a run is named by a cut, by 202's stroke, or not at all."""
+
+    #: about `85`'s warm stop, in rpm of step: 1 +8 %, 2 -11 %
+    D = {1: 2.8, 3: 0.5, 4: 0.6, 2: -3.9}
+
+    def stop(self):
+        return pattern_run(Deviation.steps(None, self.D))
+
+    def test_the_rule_ends_with_75(self):
+        self.assertFalse(cylscan.rule_void("75_idle860_z1.txt"))
+        self.assertTrue(cylscan.rule_void("76_fuel3_z1.txt"))
+        self.assertTrue(cylscan.rule_void("86_next_z1.txt"))
+        self.assertTrue(cylscan.rule_void("123_later_z1.txt"))
+        self.assertFalse(cylscan.rule_void(None))
+        self.assertFalse(cylscan.rule_void("idle_z1.txt"))
+
+    def test_the_rule_would_put_2s_name_on_3(self):
+        # as on `85`'s first 25 minutes: 3's raw step is the largest
+        run = self.stop()
+        self.assertTrue(run.named)
+        self.assertEqual(run.slot2, 2)             # 3's slot of 2, 1, 3, 4
+        self.assertLess(deviation(run)[3], -8.0)   # 2's deficit, called 3's
+        run.rule_void = True
+        self.assertFalse(run.named)
+
+    def test_one_stroke_names_the_run_whichever_cylinder_is_strong(self):
+        for i in (400, 401, 402, 403):
+            run = self.stop()
+            run.rule_void = True
+            self.assertTrue(run.name_by_stroke(run.T[i] + 0.004,
+                                               (2, 1, 3, 4)[i % 4]))
+            self.assertTrue(run.by_202 and run.named)
+            self.assertEqual(run.slot2, 0)
+            got = deviation(run)
+            for c in FIRING_ORDER:
+                self.assertAlmostEqual(got[c], 100.0 * self.D[c] / STROKE_RPM,
+                                       delta=0.4)
+
+    def test_a_stroke_outside_the_run_names_nothing(self):
+        run = self.stop()
+        run.rule_void = True
+        self.assertFalse(run.name_by_stroke(run.T[-1] + 60.0, 2))
+        self.assertFalse(run.by_202 or run.named)
+
+    def test_a_cut_keeps_its_names(self):
+        run = self.stop()
+        run.by_cut = True
+        slot2 = run.slot2
+        self.assertFalse(run.name_by_stroke(run.T[400], 4))
+        self.assertEqual(run.slot2, slot2)
+
+    def test_the_registry_names_the_run_that_holds_its_stroke(self):
+        steps = Deviation.steps(None, self.D)
+        level, rpm = 800.0, []
+        for k in range(2400):
+            level = 800.0 if k % 4 == 3 else level + steps[k % 4]
+            rpm.append(level)
+        data = {"e": stream(rpm), "fuel": [], "oil": [], "ac": []}
+        runs = cylscan.idle_runs(dict(data, file="75_x_z1.txt"))
+        self.assertTrue(len(runs) == 1 and runs[0].named)       # the rule
+        name = "86_x_z1.txt"
+        runs = cylscan.idle_runs(dict(data, file=name))
+        self.assertFalse(runs[0].named)                         # no guess
+        t = runs[0].T[300]
+        for c in FIRING_ORDER:
+            cylscan.NAMED_202[name] = (t, c, -0.5, -0.2, "x.csv")
+            try:
+                run = cylscan.idle_runs(dict(data, file=name))[0]
+            finally:
+                del cylscan.NAMED_202[name]
+            self.assertTrue(run.by_202 and run.named)
+            self.assertEqual(run.cyl(300), c)
+        cylscan.NAMED_202[name] = (t + 600.0, 2, -0.5, -0.2, "x.csv")
+        try:
+            self.assertFalse(cylscan.idle_runs(dict(data, file=name))[0].named)
+        finally:
+            del cylscan.NAMED_202[name]
+
+
 class Corpus(unittest.TestCase):
 
     @classmethod

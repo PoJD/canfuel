@@ -497,12 +497,15 @@ def _balance(img, delta):
 # plan.md Part 2, *The spark at the top*). 0x0B72C: 16 rows of engine
 # speed (720..6,520 rpm) by 16 columns of load (20..180), 0.75 deg a
 # step. With the throttle model fitted the pulls read it at the load
-# the engine has, about 120-128, where until 16/12 the capped load read
-# it one to two columns to the left: 003's advance at full throttle
+# the engine has, where until 16/12 the capped load read
+# it two columns to the left: 003's advance at full throttle
 # fell 2.2 / 3.4 / 5.2 / 1.5 deg at 4,500-5,000 / -5,500 / -6,000 rpm
-# and over (`81` against `85`). WOT_STEPS gives most of it back in the
-# columns the pulls stand in and tapers to the columns beside them --
-# `81`'s spark to 5,500 rpm, 2 deg under it above, where 020 had
+# and over (`81` against `85`). WOT_STEPS was laid out for a load of
+# 120-128 (as first written); the pulls stand at A6 140 / 137 / 132 /
+# 121 in those bands (the audit's A011.2, 17/12 night), between the
+# columns 130 and 140 below 6,000 rpm, so the cells give +1.1 / +2.0 /
+# +2.4 / +1.6 deg there: about half of the way back below 6,000 rpm,
+# all of it above. Left as built -- a first step half the size, with
 # cylinders 4 and 2 retarding in half of the capped days' samples
 # (open.md S4). Rows under 4,600 rpm and columns to 100 and from 150
 # are left: 4 retards at 3,000-4,700 rpm on every drive, and no pull

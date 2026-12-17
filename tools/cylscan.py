@@ -60,6 +60,13 @@ whose strongest slot does not stand `NAME_MARGIN_RPM` clear over its whole
 length is named from its minute-long windows when every window that stands
 clear agrees (`NAME_WINDOW_STROKES`: a stop whose first minutes after the
 pulls name it, then an even floor), and is otherwise reported unnamed.
+**That rule ends with capture `75`**: from `76` on the ECU carries an
+image that moves the fuel factor between cylinders, the strongest slot
+is whichever cylinder the image feeds, and a run is named only by a cut
+(`KNOWN_CUTS`) or by VCDS block 202 (`NAMED_202`, `name202.py --bind`) --
+any other run of such a capture is unnamed, never guessed (`RULE_UNTIL`;
+the audit's A011.1: `85`'s first 25 minutes read 2 at -10.8 % by the cut
+and 3 at -10.8 % by the rule, the pairs' totals the same either way).
 
     python cylscan.py FILE [FILE ...]
     python cylscan.py --minutes FILE
@@ -137,6 +144,26 @@ KNOWN_CUTS = {
     # `85`: injector 4 off about 3,879.5-3,923 s, after the warm stop's
     # 25 minutes and the three minutes of 033 alone
     "85_image_z1.txt": ((3882.0, 3920.0), 4),
+}
+#: The last capture the strongest-slot rule names: `76` is the first on an
+#: image that moves the fuel factor between cylinders, and every capture
+#: since is on one. A later capture is read by the rule again only when it
+#: is listed in `RULE_AGAIN` (the car back on the original's mask, `05`).
+#: A capture is known by the number its file name opens with; a capture
+#: with no name (a test's own data) is read by the rule.
+RULE_UNTIL = 75
+RULE_AGAIN = frozenset()
+#: VCDS block 202's names (`tools/name202.py --bind` prints the entry; the
+#: audit's A011.1): the capture's file name -> (the capture's second of one
+#: stroke of the standing run 202 was logged in, that stroke's cylinder,
+#: the naming's mean correlation, the next naming's, the VCDS log). The
+#: run that holds the second is named by it, for its whole length (the
+#: count is phase-locked); a run a cut names keeps the cut's names, and
+#: `test_name202.py` holds the two to each other where a capture has both.
+#: `85`: one minute at 01:18:39, seven minutes after the cut of 4.
+NAMED_202 = {
+    "85_image_z1.txt": (4379.339, 2, -0.48, -0.20,
+                        "vcds-image-wheel-202-203-204.csv"),
 }
 #: A cylinder is out where a slot's mean step over `CUT_SLOT_STROKES` of its
 #: own strokes is below `CUT_STEP_RPM`; that many cycles each side are left
@@ -255,6 +282,10 @@ class Run:
         self.slot2, self.margin = _strongest(self.S, self.cut)
         self.by_windows = False
         self.by_cut = False
+        self.by_202 = False
+        #: True on a capture the strongest-slot rule does not name
+        #: (`rule_void`): the run is named by a cut or by 202, or not at all.
+        self.rule_void = False
         if self.margin < NAME_MARGIN_RPM:
             self._name_by_windows()
         self.E = _residual(self.T, self.S, self.cut)
@@ -300,11 +331,30 @@ class Run:
         self.by_cut = True
         return True
 
+    def name_by_stroke(self, t, cylinder):
+        """Name the run by one stroke whose cylinder is known -- block
+        202's naming, bound to the run by the stroke nearest capture
+        second `t` (`NAMED_202`). False where the run does not hold `t`
+        or a cut has named it already."""
+        if self.by_cut or not (self.T[1] <= t <= self.T[-1]):
+            return False
+        i = bisect.bisect_left(self.T, t, 1)
+        if i >= len(self.T) or (i > 1 and t - self.T[i - 1] <= self.T[i] - t):
+            i -= 1
+        self.slot2 = (i - (2, 1, 3, 4).index(cylinder)) % 4
+        self.by_windows = False
+        self.by_202 = True
+        return True
+
     def __len__(self):
         return len(self.R)
 
     @property
     def named(self):
+        if self.by_202:
+            return True
+        if self.rule_void and not self.by_cut:
+            return False
         return self.margin >= NAME_MARGIN_RPM
 
     def cyl(self, i):
@@ -393,12 +443,34 @@ def idle_runs(data, min_s=MIN_RUN_S):
             if len(ev) > 100:
                 out.append(Run(ev))
         i = j + 1
-    known = KNOWN_CUTS.get(data.get("file"))
+    name = data.get("file")
+    void = rule_void(name)
+    for run in out:
+        run.rule_void = void
+    known = KNOWN_CUTS.get(name)
     if known:
         (c0, c1), cylinder = known
         for run in out:
             run.name_by_cut(c0, c1, cylinder)
+    by_202 = NAMED_202.get(name)
+    if by_202:
+        for run in out:
+            run.name_by_stroke(by_202[0], by_202[1])
     return out
+
+
+def rule_void(name):
+    """True for a capture the strongest-slot rule does not name: one after
+    `RULE_UNTIL` by the number its file name opens with, not listed in
+    `RULE_AGAIN`. A capture without a numbered name is read by the rule."""
+    if not name or name in RULE_AGAIN:
+        return False
+    digits = ""
+    for ch in name:
+        if not ch.isdigit():
+            break
+        digits += ch
+    return bool(digits) and int(digits) > RULE_UNTIL
 
 
 # --- what each cylinder gives -----------------------------------------------

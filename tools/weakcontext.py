@@ -319,6 +319,14 @@ class Capture:
         #: VCDS and the governor on an unnamed stop too)
         self.all_runs = cylscan.idle_runs(self.data)
         self.runs = [r for r in self.all_runs if r.named]
+        #: the runs a VCDS log is set on the bus by. An offset needs no
+        #: names: through `75` it is the named runs, as every published
+        #: figure was read; after it (`cylscan.RULE_UNTIL`) only a cut or
+        #: a log of 202 names a run, and a capture with neither would
+        #: lose its logs whole, so there it is every run.
+        self.align_runs = (self.all_runs
+                           if cylscan.rule_void(os.path.basename(path))
+                           else self.runs)
         self._moments = None
         self._grid = None
 
@@ -648,8 +656,9 @@ def _corr(xs, ys):
 def trim(cap, rpm, first, span=TRIM_S, step=TRIM_STEP_S):
     """(offset, r): the offset within `span` of `first` at which VCDS's idle
     engine speed correlates best with the bus's cycle-averaged speed;
-    (None, -2.0) with fewer than 30 idle samples inside a named run."""
-    spans = [(run.T[0] + span, run.T[-1] - span) for run in cap.runs]
+    (None, -2.0) with fewer than 30 idle samples inside a run the logs
+    are set by (`Capture.align_runs`)."""
+    spans = [(run.T[0] + span, run.T[-1] - span) for run in cap.align_runs]
     idle = [(t, r) for t, r in rpm if 600.0 <= r <= 1000.0
             and any(a <= t + first <= b for a, b in spans)]
     best = (None, -2.0)
@@ -822,7 +831,7 @@ def spark_sums(cap, offs, vcs, sums):
     sxy]}); the samples added. `offs`, `vcs`: offsets()'s answer."""
     n = 0
     inner = [(run.T[0] + SPARK_LOCAL_S, run.T[-1] - SPARK_LOCAL_S)
-             for run in cap.runs]
+             for run in cap.align_runs]
     for p, _, _, off, r in offs:
         if off is None or r is None or r < TRIM_MIN_R:
             continue

@@ -44,14 +44,14 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 73,capture,64,13,17,-3.78,-18.15,-9.29,-22.87,-7.00,11.36,3.73,3.74,3.62,2.67,"14/12 ecu6: 10 later, every row","14/12 ecu6: −10, všechny řádky"
 74,capture,52,7,24,1.50,-19.45,-12.56,-25.01,-4.74,3.42,3.79,4.66,4.14,3.11,14/12 ecu7: the steep spark,14/12 ecu7: strmý předstih
 75,capture,76,12,16,-1.18,-16.60,-11.98,-24.53,-10.78,11.83,3.47,3.98,3.53,2.52,14/12 ecu8: the idle at 860 rpm,14/12 ecu8: volnoběh 860 ot/min
-76,capture,50,50,0,-14.56,-1.03,-1.03,,2.35,12.25,3.85,2.71,3.20,2.19,15/12 fuel3: fuel factor on 3 alone,15/12 fuel3: palivo navíc jen válci 3
+76,capture,0,0,0,,,,,,,,,,,15/12 fuel3: fuel factor on 3 alone,15/12 fuel3: palivo navíc jen válci 3
 77,capture,0,0,0,,,,,,,,,,,15/12 fuel13: fuel factor on 1 and 3,15/12 fuel13: faktor paliva na 1 a 3
-78,capture,52,52,0,8.53,0.98,0.98,,-9.59,1.40,2.32,2.59,3.57,2.69,15/12 fuel34: fuel factor on 3 and 4,15/12 fuel34: faktor paliva na 3 a 4
-79,capture,63,51,0,7.65,-4.33,-3.02,,1.37,-9.32,2.63,2.88,2.66,3.09,"15/12 fuel134: fuel factor on 1, 3 and 4 (names from the cut of 4)","15/12 fuel134: faktor paliva na 1, 3 a 4 (jména z odpojení 4)"
-80,capture,75,48,0,7.66,-9.68,-5.22,,3.26,-11.46,2.61,3.04,2.63,2.95,"15/12 fuel134b: 134 on 1, 3 and 4 (names from the cut of 4)","15/12 fuel134b: 134 na 1, 3 a 4 (jména z odpojení 4)"
+78,capture,0,0,0,,,,,,,,,,,15/12 fuel34: fuel factor on 3 and 4,15/12 fuel34: faktor paliva na 3 a 4
+79,capture,62,50,0,7.50,-4.27,-2.58,,1.39,-9.33,2.62,2.86,2.66,3.09,"15/12 fuel134: fuel factor on 1, 3 and 4 (names from the cut of 4)","15/12 fuel134: faktor paliva na 1, 3 a 4 (jména z odpojení 4)"
+80,capture,57,30,0,8.57,-12.92,1.91,,3.73,-12.58,2.60,3.07,2.58,3.00,"15/12 fuel134b: 134 on 1, 3 and 4 (names from the cut of 4)","15/12 fuel134b: 134 na 1, 3 a 4 (jména z odpojení 4)"
 81,capture,58,58,0,6.67,-7.40,-7.40,,2.95,-10.02,2.22,3.00,2.11,2.74,"15/12 fuel134-adv8: 138, the spark 8 steps earlier (names from the cut of 4)","15/12 fuel134-adv8: 138, předstih o 8 kroků dřív (jména z odpojení 4)"
 82,capture,111,111,0,12.94,0.29,0.29,,1.73,-14.90,2.07,2.62,2.41,2.78,,
 83,capture,0,0,0,,,,,,,,,,,,
 84,capture,0,0,0,,,,,,,,,,,,
-85,capture,126,122,0,9.01,0.66,0.78,,1.85,-11.16,2.11,2.62,2.23,2.68,17/12 image: fuel134-adv8-swing6-throttle,17/12 mapa: fuel134-adv8-swing6-throttle
+85,capture,90,90,0,10.29,1.42,1.42,,2.33,-12.51,2.11,2.63,2.24,2.93,17/12 image: fuel134-adv8-swing6-throttle,17/12 mapa: fuel134-adv8-swing6-throttle
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,
