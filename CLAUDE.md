@@ -17,8 +17,8 @@ is `git show bfbdd8d:CLAUDE.md`.*
 
 **The car's own engine is not here** (*the maintainer*, 17/12/2026): the
 idle investigation (`docs/engine-health/`), the engine ECU's image tools
-(`ecu/`), the tools that record and read a drive, the captures and the
-VCDS logs moved to `github.com/PoJD/aqyecu`, with every rule about them —
+(`ecu/`), the tools that record and read a drive, the captures, the VCDS
+logs and the independent auditor's reviews (`docs/audit/`) moved to `github.com/PoJD/aqyecu`, with every rule about them —
 the currency pass, the sessions at the car, the owner's pages. **This
 repository is the firmware alone.** A `docs/engine-health/…` or `ecu/…`
 path, a capture or a VCDS log that is not in `test/fixtures/`, or a tool
@@ -489,11 +489,6 @@ oracle of 0x604–0x606 and the `IdleHealth` scale), `replay.py` and
   corpus, where each capture adds its line. `idledips.py`'s cylinder
   constants are held against `cylscan.py` by aqyecu's
   `tools/test_idledips_cylscan.py`.
-
-`docs/audit/` is the independent auditor's directory for the engine-health
-investigation and is on its way to aqyecu too; until it has left, it is
-**read-only to Claude** (`.claude/settings.json` denies the edits) and
-nothing here refers to it.
 
 ## Tools
 
