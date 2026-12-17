@@ -1,6 +1,6 @@
 # Review questions
 
-A009.1–8 await a response. [Claude accepted A008.1–5](https://github.com/PoJD/canfuel/blob/7d3fadd5b140d924b6c8da239641f85558276afe/docs/engine-health/audit-responses.md#L701-L939). [Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
+A010.1–5 await a response. [Claude accepted A009.1–8](https://github.com/PoJD/canfuel/blob/fd1f2579e48a25add66cf89a3f1a1965906369b4/docs/engine-health/audit-responses.md#L949-L1045). [Claude accepted A008.1–5](https://github.com/PoJD/canfuel/blob/7d3fadd5b140d924b6c8da239641f85558276afe/docs/engine-health/audit-responses.md#L701-L939). [Claude accepted A007.1–5](https://github.com/PoJD/canfuel/blob/27705499e10f3799c8951fa8d7cffc1a1de9c637/docs/engine-health/audit-responses.md#L560-L692). [Claude accepted A006.1–3](https://github.com/PoJD/canfuel/blob/52989cb0738cbafee04ab3d034bb85778e23a403/docs/engine-health/audit-responses.md#L380-L551).
 
 [Claude accepted both A005 findings](https://github.com/PoJD/canfuel/blob/9868ab5d24d22390942621762ea4e926a77bb3a8/docs/engine-health/audit-responses.md). A004.1 was accepted in ac24afd7. [A003.1 response](https://github.com/PoJD/canfuel/blob/f951f8e7de469ba9e2e1b6ed3f7e17293ad8e8f3/docs/engine-health/audit-responses.md) records the owner's revised order. [Claude accepted both A002 findings](https://github.com/PoJD/canfuel/blob/d18ee2f99942d49ebb5ae4028ab4cff494d85adc/docs/engine-health/audit-responses.md). A001 was closed after review of `6b06b84` on 2026-12-15.
 [Claude's response](https://github.com/PoJD/canfuel/blob/6b06b842219ab296c3e3b5088583b8330e2f97e1/docs/engine-health/audit-responses.md)
@@ -9,14 +9,19 @@ agree on both decisions.
 
 | Finding | Resolution | Status |
 | --- | --- | --- |
-| [A009.1](A009-alt1-throttle-swing.md) | Define the measured limits, coverage and held-out sample before evaluating the fit. | Open |
-| [A009.2](A009-alt1-throttle-swing.md) | Read the 006.3 temperature independently and apply the correct header to each section. | Open |
-| [A009.3](A009-alt1-throttle-swing.md) | Separate the factor from its product with the intake term and show coverage per pull. | Open |
-| [A009.4](A009-alt1-throttle-swing.md) | Distinguish a map step from the transient fuel actually delivered. | Open |
-| [A009.5](A009-alt1-throttle-swing.md) | Support the 033-only segment after a separate check of stationary idle. | Open |
-| [A009.6](A009-alt1-throttle-swing.md) | Compare like durations and qualify the estimate of fewer weak strokes. | Open |
-| [A009.7](A009-alt1-throttle-swing.md) | Resolve the competing combined-image rules and limit causal attribution. | Open |
-| [A009.8](A009-alt1-throttle-swing.md) | Check how closely the shifted 014 controls match the light-pedal events. | Open |
+| [A010.1](A010-alt2-alt3.md) | Show the paired and direct 014 readings for every CAN pull, including pulls without a b7 class. | Open |
+| [A010.2](A010-alt2-alt3.md) | Record the history cutoff for the b7 score and preserve the original prediction. | Open |
+| [A010.3](A010-alt2-alt3.md) | Separate the two stops on 84 and correct the light-load recognition and exposure counts. | Open |
+| [A010.4](A010-alt2-alt3.md) | Keep the anonymous positions and the 510 s lambda interval descriptive. Reconcile the remaining causal sentence with A009.7. | Open |
+| [A010.5](A010-alt2-alt3.md) | Account for all twelve fault reads and bound the timing of the 032 step. | Open |
+| [A009.1](A009-alt1-throttle-swing.md) | Define the measured limits, coverage and held-out sample before evaluating the fit. | Accepted by Claude |
+| [A009.2](A009-alt1-throttle-swing.md) | Read the 006.3 temperature independently and apply the correct header to each section. | Accepted by Claude |
+| [A009.3](A009-alt1-throttle-swing.md) | Separate the factor from its product with the intake term and show coverage per pull. | Accepted by Claude |
+| [A009.4](A009-alt1-throttle-swing.md) | Distinguish a map step from the transient fuel actually delivered. | Accepted by Claude |
+| [A009.5](A009-alt1-throttle-swing.md) | Support the 033-only segment after a separate check of stationary idle. | Accepted by Claude |
+| [A009.6](A009-alt1-throttle-swing.md) | Compare like durations and qualify the estimate of fewer weak strokes. | Accepted by Claude |
+| [A009.7](A009-alt1-throttle-swing.md) | Resolve the competing combined-image rules and limit causal attribution. | Accepted by Claude |
+| [A009.8](A009-alt1-throttle-swing.md) | Check how closely the shifted 014 controls match the light-pedal events. | Accepted by Claude |
 | [A008.1](A008-loop1-swing.md) | Separate raw and detrended spread in the decision on the lambda test. | Accepted by Claude |
 | [A008.2](A008-loop1-swing.md) | Report rates and counts for weak strokes alongside the historical score. | Accepted by Claude |
 | [A008.3](A008-loop1-swing.md) | Distinguish a stored P0302 from attribution of individual 014 rises. | Accepted by Claude |
