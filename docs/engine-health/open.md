@@ -467,7 +467,7 @@ both fit the recipe's curve** (H23, *`alt2` and `alt3` read*:
 1.00–1.05, 0.987; **the 40° column covered by neither**) — the write
 followed. **No cylinder named** (no cut, no overrun before a standing
 idle), so "2 worse" has no reading from them; **no P0302**, the fault
-memory empty at all eight reads, the lamp only at the bulb check;
+memory empty in all twelve saved reads, the lamp only at the bulb check;
 014 off the standing idle 0.25 a minute on each against `alt1`'s 1.7
 counted alike, 3.5 a minute over `alt3`'s part-warm idle (S3); the
 loop's swing over that idle as `81`'s (detrended 1.25 % against
@@ -1862,14 +1862,16 @@ stroke's work against the four's mean, warm:
   overrun before it). So **"2 worse" has no reading from these two**,
   and the pair's state on this image stays the two seen (`81`, 3 the
   weak one; `82`, 2). **What they give**: no P0302, the fault memory
-  empty at all eight reads, the lamp only at the bulb check;
+  empty in all twelve saved reads (eight around the snapshots, four
+  around the logs; A010.5), the lamp only at the bulb check;
   **014's rate** (S3); **the lambda loop's swing on learnt
   adaptations**: over `alt3`'s part-warm idle 033.1 detrended sd
   **1.25 %**, half cycle 0.90 s, peaks +1.20 / −1.25 % (`swingscan.py
-  shape --from 90 --to 600`) — as `81`'s warm stop (1.16 %, 0.90 s,
-  +1.24 / −1.25), so the swing image's (`85`) is read against the same
-  spread with the adaptations learnt or fresh (*measured*; one
-  part-warm idle); and **both drives held out of the throttle model's
+  shape --from 90 --to 600`; its three thirds 1.18, 1.26, 1.30 %) —
+  inside the range of the warm stops (`81` 1.17 % over its first
+  1,500 s), **a description of one warming idle with those bounds,
+  apart from the 1,500 s comparison** (A010.4): it does not show that
+  learning leaves the spread unchanged; and **both drives held out of the throttle model's
   fit** (H23, *`alt2` and `alt3` read*). The pulls high in both (b7
   186, seven by the bus' count in each). *Felt*: nothing reported.
 - **`image` read** (`85`, 17/12 night, read in the cloud the next
@@ -3199,11 +3201,19 @@ only on a drive whose state is known, which takes a few pulls in 3rd or
   stop and no cut — so no names): counted alike on all three drives
   (every rise with recognition on, in standing runs of 30 s and more
   and outside them; `alt1`'s cut left out), **`alt3`'s 9½-minute
-  part-warm idle 35 rises over 10.1 minutes, 3.5 a minute** (`alt1`'s
-  stop 3.0 the same way, warm); **off the standing idle 0.25 and 0.26
-  a minute** (3 over 12.1 and 11.7 minutes of recognition on) against
-  `alt1`'s 1.7 — the counter's rises at 1,700–2,900 rpm and a light
-  load came with recognition off on all three. No P0302 on either.
+  part-warm idle 34 rises over 560 s of recognition, 3.6 a minute**,
+  and its second, hot stop of 49 s one more (*split 17/12, A010.3:
+  "35 over 10.1 minutes" pooled the two*; `alt1`'s stop 3.0, warm);
+  **off the standing idle 0.25 and 0.26 a minute** (3 over 12.1 and
+  11.7 minutes of recognition on) against `alt1`'s 1.7 — short stops
+  and slow rolling among them, so no rate for cruising is read from
+  it. **At 1,700–2,900 rpm and a light load** (b7 under 45) the
+  counter rose **with recognition on**: once on `alt3` (2,360 rpm,
+  25.4 % load, 0 → 13, 48 km/h; 20 s of such driving with recognition
+  on), seven times on `alt1` (88 s), never on `alt2` (14 s) —
+  *corrected 17/12, A010.3: this said those rises came with
+  recognition off on all three*. Rises are counted, not the counter's
+  sum (a rise of 24 is one). No P0302 on either.
   `share014` unchanged by them (to 16/12: 3 70, 4 13, 1 10, 2 7 %; no
   named standing rise in either).
   **`image`** (`85`, 17/12): **no rise through the drive out, the
@@ -5905,7 +5915,14 @@ on every VCDS log that holds a load field and 003, the code *read* in
   `alt2`, −26.6 → −18.8 % through `alt3`** — the factor kept across the
   1½ hours between, as the code reads (no reset without the memory's
   whole clearing); the pulls high in both (b7 186, `HHHHH` and
-  `bHHHH`), the pulls' torque over b7's 1.09 and 0.98. **Held out of
+  `bHHHH`), the pulls' torque over b7's 1.09 and 0.98 — **and the
+  load field at its top code in all fourteen** (A010.1, 17/12: 11 of
+  12 and 15 of 16 paired full-throttle samples by `altfactor.py`; 68
+  and 59 of 014's own samples at 2,500–5,300 rpm at 99.5 %; the
+  auditor's count pull by pull, 31 of 32 and 42 of 45 direct, eight
+  pulls with no paired sample): **high b7 and the cap's top code
+  together — the cap's edge, as `alt1`**; how much air stood above
+  the cap those fields cannot say. **Held out of
   the throttle model's fit and read against the recipe's own curve
   before the write** (`altfactor.py --check`, nothing fitted; run on
   the laptop at 23:34 and **reproduced in the cloud to the digit**):
@@ -5948,8 +5965,9 @@ on every VCDS log that holds a load field and 003, the code *read* in
   **What differs from the days on the cap is the spark: 21.8 / 22.5 /
   24.4° at 4,500 / 5,000 / 5,500 rpm against `81`'s 24.0 / 25.9 /
   29.6°** — the map read at the load the engine really has, where it
-  is 3.5–5° later; `alt2` and `alt3`, the cap clear on the old model,
-  read as `85`. **The torque the acceleration needs** puts `85` with
+  is 3.5–5° later; `alt2` and `alt3`, at the cap's edge on the old
+  model (the load field at its top code, b7 high; A010.1), read as
+  `85`. **The torque the acceleration needs** puts `85` with
   `alt2` and `alt3` and the middle of the original's drives, 0–5 %
   under `81` above 5,000 rpm — inside what the method tells apart
   (36 l more fuel aboard than on `81`). So the low state's pulls ran

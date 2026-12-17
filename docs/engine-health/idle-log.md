@@ -3848,7 +3848,7 @@ Read in `open.md` S1, *`alt1` read*, S3, H23, *`alt1` read*, and
     0.966; `alt3` 11 cells 1.00–1.05, 0.987; **the 40° column covered
     by neither**. **No cylinder named** (no cut; `alt3`'s idle unnamed,
     the strongest slot 0.8 rpm clear, no overrun before it). **The
-    fault memory empty at all eight reads — no P0302**; the lamp only
+    fault memory empty in all twelve saved reads — no P0302**; the lamp only
     at the bulb check. 014 off the standing idle 0.25 and 0.26 a
     minute (`alt1` 1.7 counted alike), 3.5 a minute over `alt3`'s
     part-warm idle. 033.1 over that idle detrended 1.25 %, as `81`'s

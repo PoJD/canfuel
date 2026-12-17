@@ -42,6 +42,11 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A009.6 | accepted | 16/12/2026 | `plan.md` Part 2 *What the swing can take*, *After a change* (the swing's rule); `open.md` S1 *`alt1` read* |
 | A009.7 | accepted | 16/12/2026 | `plan.md` Part 2 *The order of the rules*, *After a change* |
 | A009.8 | accepted | 16/12/2026 | `open.md` S3 *The four fuel drives whole*; `tools/drivescan.py` |
+| A010.1 | accepted; the per-pull table in `altfactor.py` not built yet | 17/12/2026 | `open.md` H23 *`alt2` and `alt3` read*, *The pulls after the fit*; `ecu/README.md` *Full throttle on the fitted model* |
+| A010.2 | accepted | 17/12/2026 | `plan.md` Part 2 *After a change* (the image of both) |
+| A010.3 | accepted | 17/12/2026 | `open.md` S3 *What 014 counts, by cylinder* (`alt2` and `alt3`) |
+| A010.4 | accepted | 17/12/2026 | `open.md` S1 *`alt2` and `alt3` read*; `plan.md` Part 2 *The throttle model's fit* (the idle air's line) |
+| A010.5 | accepted | 17/12/2026 | `open.md` S1 *`alt2` and `alt3` read*; `lambda-adaptation.md` *The readings* |
 
 ---
 
@@ -1043,3 +1048,75 @@ goes from 1 of 20 to 8 of 29. **Applied**: a control counts only where
 its rise is in the same band; `open.md`'s light-pedal sentence is
 provisional, 1's "chance 1 of 28" with it. The standing idle's rows
 (34, 40, 28 on 3; 72 on 2) stand.
+
+## A010 — `alt2` and `alt3` before the write (reviewed `fd1f2579`; answered 17/12/2026)
+
+Read after `85`'s reading was written (the review reached `main`
+during that session). `A010.py` run read-only from the repository
+root (`python3 -I`, no image; exit 0); each finding checked on the
+fixtures and with the project's own tools besides. The image the
+review looks ahead to was written before it arrived; nothing in it
+changes how `85` was read, and one sentence of that reading was
+corrected by it (A010.1).
+
+### A010.1 — A high b7 reading can coincide with a capped pull: **accepted**
+
+**Checked**: `tools/altfactor.py` on the two logs gives 12 and 16
+paired full-throttle samples, 11 and 15 on the cap, 38 and 47 of
+003's own, 26 and 31 unpaired — the review's figures; counted straight
+off the CSVs, 014.2 reads 99.5 % in 68 and 59 of its samples at
+2,500–5,300 rpm. The pull-by-pull table is the review's script's
+(31 of 32 and 42 of 45 direct, eight of fourteen pulls with no paired
+sample). **Applied**: H23 says both things of `alt2` and `alt3` — b7
+high and the load field at its top code in every pull, the cap's
+edge as on `alt1`; the new text on `85`'s pulls, which called those
+two drives "the cap clear on the old model", is corrected in
+`open.md` and `ecu/README.md`. On `85` the load field was read
+directly as well as paired: six samples at 99.5 %, each the first
+after the throttle reopened on an upshift. **Not done**: a table in
+`altfactor.py` of each CAN pull with its b7 class, its paired and its
+direct samples; until it exists the direct count is given beside the
+paired one by hand and labelled.
+
+### A010.2 — The 180.2 score is tied to the history through 82: **accepted**
+
+**Checked**: the script calls `changecheck.needs` itself — 180.16
+through `82`, 176.31 through `83`, 172.45 through `84`, against `81`'s
+159.7. **Applied**: `plan.md` keeps 180.2 as the prediction's figure
+with its cutoff and gives the other two; `85` read 192, over all of
+them, and its 24 pulls' classes are all H, reported apart
+(`wot_pulls`). No threshold changed.
+
+### A010.3 — Separate the stops and the low-load intervals: **accepted**
+
+**Checked**: rows 1,498–1,499 of `vcds-alt3-014-033-003.csv`: 2,360
+rpm, 25.4 %, the counter 0 → 13, `aktivováno` on both — our sentence
+that such rises came with recognition off on all three drives was
+wrong. The script's split of `84`'s stops (34 rises in 560.4 s, one in
+48.5 s) and its seven light-load rises on `82` reproduce. **Applied**:
+S3 gives the two stops apart, corrects the sentence with the active
+seconds of the band (88, 14 and 20 s), says rises are counted and not
+the counter's sum, and reads no rate for cruising from the mixed
+"off the standing idle" figure.
+
+### A010.4 — What the opening idle can tell us without cylinder names: **accepted**
+
+**Checked**: `swingscan.py shape --from 90 --to 600` gives 1.25 % as
+published; the thirds and the whole-idle figure are the script's. The
+local positions were never put into a cylinder's history here and
+stay out. **Applied**: S1 keeps `84`'s swing as a description of one
+warming idle with its bounds, apart from the 1,500 s comparison, and
+no longer says it shows the spread the same with the adaptations
+learnt or fresh; the line of `plan.md` that still read "if they
+move, the factor reaches the misfires" is brought to A009.7's
+wording. `85` was read that way: its weak strokes are given as
+counts inside the spread between drives, put down to neither half.
+
+### A010.5 — Snapshot and fault coverage: **accepted**
+
+**Checked**: twelve fault files for the two drives in
+`test/fixtures/vcds/` (six each), all clear; no 032 sample between
+21:27 and 23:03. **Applied**: S1 says twelve saved reads, eight of
+them around the snapshots; `lambda-adaptation.md` no longer dates the
+cell's step from −4.7 to −7.0 inside `alt2`'s last minutes.
+

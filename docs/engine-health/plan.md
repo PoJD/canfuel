@@ -763,7 +763,10 @@ both):
   stands**: 055's learnt air up by 0.5–0.9 g/s after its relearn —
   the question of `roi-plan.md`'s step A, answered by the same drive.
   3's floor, the weak strokes and 014 at a standing idle predicted
-  unmoved; if they move, the factor reaches the misfires.
+  unmoved; if they move on the image of both, that is the image's
+  and no proof that the factor reaches the misfires (A009.7; *this
+  line still said "the factor reaches the misfires" until 17/12,
+  A010.4*).
 - **The cranking fuel back** (0.89 → about 0.99); **the phase after a
   cold start runs again** with the coolant between about 10 and 40 °C
   — the idle 100 rpm up, its own spark and mixture terms: the owner
@@ -2379,7 +2382,10 @@ ranking is.
   morning's drive** (014 006 003): from the tenth minute of driving
   its stable minutes within a band of 0.08, where `alt1`'s moved from
   0.63 to 0.90 within one drive; (3) **every pull high** (`wot_pulls`
-  all H; `wot_b7+` against `81`'s 160 needs 180.2) and no paired
+  all H; `wot_b7+` against `81`'s 160 needs 180.2 — the
+  prediction's figure, on the history through `82`; reckoned again it
+  is 176.3 through `83` and 172.5 through `84`, A010.2; `85` read 192,
+  over all three, and every pull's own class is H) and no paired
   sample of a pull with the load field at 99.5 %, **pull by pull with
   its samples counted** (`altfactor.py` prints 003's own and the
   unpaired: `alt1` 54, 27 of them unpaired) — a pull with no paired

@@ -777,8 +777,10 @@ spark map at that load is later.**
   on the cap. The load field 79–84 % through the pulls.
 - **The spark** (003.4 at full throttle): **21.8° at 4,500–5,000 rpm,
   22.5° at 5,000–5,500, 24.4° at 5,500–6,000, 32.3° above** — as
-  `alt2` and `alt3`, the cap clear on the old model; on the drives
-  with the load on the cap **24.0 / 25.9 / 29.6 / 33.8°** (`81`) and
+  `alt2` and `alt3`, whose pulls stood at the cap's edge on the old
+  model (014.2 at its top code in 11 of 12 and 15 of 16 paired
+  full-throttle samples, b7 still high; A010.1); on the drives with
+  the load deep on the cap **24.0 / 25.9 / 29.6 / 33.8°** (`81`) and
   25.5–25.9 / 27.0 / 31.5 / 36.0° (`60`, `65`). **In the image**: the
   spark map at `0x0B72C` (engine speed × load; not in *The tables*
   until now) at 5,000 rpm falls from 68 at load 100 to
