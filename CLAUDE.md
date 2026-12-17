@@ -15,6 +15,19 @@ when this file and those disagree on a detail, read the code and fix this file.
 *Condensed 28/10/2026 at the maintainer's request; the full previous version
 is `git show bfbdd8d:CLAUDE.md`.*
 
+**The car's own engine is not here** (*the maintainer*, 17/12/2026): the
+idle investigation (`docs/engine-health/`), the engine ECU's image tools
+(`ecu/`), the tools that record and read a drive, the captures and the
+VCDS logs moved to `github.com/PoJD/aqyecu`, with every rule about them —
+the currency pass, the sessions at the car, the owner's pages. **This
+repository is the firmware alone.** A `docs/engine-health/…` or `ecu/…`
+path, a capture or a VCDS log that is not in `test/fixtures/`, or a tool
+that is not in `tools/` (`cylscan.py`, `changecheck.py`, `vcds_log.py` …),
+named in a comment or a document here, means that path in aqyecu; the two
+repositories may refer to each other freely. Engine-health work is done in
+a session on aqyecu, never here. The rules as they stood before the split:
+`git show 9eff23b:CLAUDE.md`.
+
 ---
 
 ## Language and address
@@ -58,11 +71,6 @@ included.
   number dressed as a fact, and **do not queue questions for the
   maintainer**. If it genuinely needs information nobody has yet, say so in
   one line and carry on.
-- ⚠ **The VCDS label file is deliberately not kept here** (Ross-Tech's,
-  commercial). This project keeps its own summary of the blocks it uses, in
-  `docs/engine-health/vcds.md`; the owner's copy (06A-906-018-AQY, Czech) is
-  in his private artifact *VCDS label 06A-906-018-AQY* (find it with the
-  Artifact tool's `action: "list"`), never copied here.
 
 Facts about the *car* (signal table, frame periods, the bus already
 terminated) are settled by measurement and marked as measured in
@@ -106,16 +114,14 @@ test/             tt.h, logread.h, replay_core.h, sched.h (header-only on
                   purpose), test_*.c (globbed), replay_host.c, xc8stub/xc.h
 mplab/            Makefile (the authoritative device build, what CI runs),
                   canfuel.X (IDE), README.md (toolchain traps, JP2)
-tools/            Python, standard library unless noted below
-ecu/              the car's engine ECU (M5.9.2), not this firmware:
-                  Stage Z's image tools; no image ever committed.
-                  **`flash_m59.py` is run without `--exe`, and its default
-                  ecuflash is never changed** (*the maintainer*, 15/12:
-                  the release locks this ECU out; `ecu/README.md`)
-test/fixtures/    recordings from the car; README.md documents every one
+tools/            Python, standard library (`usbtin_capture.py` needs
+                  `pyserial`); **aqyecu imports `canlog.py`, `idledips.py`,
+                  `replay.py`, `torquesim.py`, `usbtin_capture.py`,
+                  `coastscan.py`, `fixturesummary.py` and `fixturecache.py`
+                  from here** (below)
+test/fixtures/    the frozen set of recordings the tests and docs name;
+                  README.md documents every one. The corpus is aqyecu's
 docs/firmware/    everything the converter needs
-docs/engine-health/  the car's own engine
-docs/audit/       the independent auditor's, read-only to Claude (below)
 ```
 
 **The two `config` headers must not be confused**: `src/config.h` is the pure
@@ -123,10 +129,8 @@ core's and never sees `<xc.h>`; `src/pic_config.h` is the `#pragma config`
 block, included only by `main.c`, `hal_can.c`, `hal_sys.c`. Constants belong in
 `config.h`, not in code.
 
-**`docs/` has two folders of Claude's and a document belongs to exactly
-one** (the third, `docs/audit/`, is the auditor's — *Independent audit*).
-Firmware documents may point at engine-health for context, never for a fact
-they need; engine-health points at firmware freely.
+**`docs/firmware/` is the documentation**; it may point at aqyecu's
+`docs/engine-health/` for context, never for a fact it needs.
 
 - **`docs/firmware/`** — `install.md` (**the procedure**; it deliberately
   carries no progress — where the build is, is asked, not read),
@@ -137,7 +141,6 @@ they need; engine-health points at firmware freely.
   tags**; *Next*, which every change to the hex extends in the same commit),
   `fuel-check.md`, `refuted.md`, `open.md`, `ideas.md`
   (extensions proposed, built or declined), `datasheets/`.
-- **`docs/engine-health/`** — see *Engine health* below.
 
 A one-shot procedure that has been followed is deleted; `git log` keeps it.
 
@@ -375,11 +378,10 @@ python tools/cycles.py --check                            # needs a build
   the memory). `tools/fixturesummary.py` keeps each fixture's facts under
   its size and SHA-256 and a fingerprint of the code that read them; a
   test reads afresh only a fixture that is new or changed, one file at a
-  time, or all of them when that code changed. **A new capture is
-  registered with `python tools/fixturesummary.py --write`**, and the
-  summary committed with it — `test_fixturesummary.py` fails until it is.
-  CI sets `CANFUEL_FULL_CORPUS=1` and reads every fixture again against
-  the summary; `fixturesummary.py --check` does the same by hand.
+  time, or all of them when that code changed. **The set here is frozen**
+  (`test/fixtures/README.md`): a new capture is aqyecu's, registered
+  there. CI sets `CANFUEL_FULL_CORPUS=1` and reads every fixture again
+  against the summary; `fixturesummary.py --check` does the same by hand.
 - **Fixtures are real logs; never edit them.** Only the `_z1` logs have
   trustworthy time; `06`/`07` carry host time wrong by about ×2;
   `02_idle_60s` holds its recording twice and is corrected at read time.
@@ -459,374 +461,45 @@ CI is already red, copy XC8's summary from the job log into
 
 ---
 
-## Engine health — `docs/engine-health/`
+## What aqyecu takes from here
 
-| file | what | lifetime |
-|---|---|---|
-| `open.md` | symptoms → hypotheses → tests, only what is unresolved; opens with *Where it stands* | ends |
-| `refuted.md` | every hypothesis settled against, every symptom closed; nothing deleted | ends |
-| `plan.md` | the planned fixes in order: **Part 1** bare instructions for the car, **Part 2** why and how it is read — never mixed; a new instruction and its reason land in the same commit (*the maintainer, 8/10*) | ends |
-| `idle-log.md` | the diary of the idle investigation | permanent |
-| `vehicle-history.md` | the service book: parts, dates, distances, nothing more | permanent |
-| `vcds.md` | the VCDS blocks used, their specifications, how to record them | permanent |
-| `lambda-adaptation.md` | 032's negative idle cell: every reading, what the data say, its causes ranked; opens with *Where it stands* | ends |
-| `roi-plan.md` | the next steps for S1 and S3 ordered by cost against what they settle — a review (10/12/2026), **a proposal, never the plan**; a step done or declined leaves it | ends |
-| `audit-responses.md` | the response to every finding of the independent audit (`docs/audit/engine-health/`), by its ID: accepted, disputed or open, the evidence, where it was applied | permanent |
+`github.com/PoJD/aqyecu` holds no copy of the tools it shares with the
+firmware (*the maintainer*, 17/12/2026): its `tools/sibling.py` compiles
+them from a checkout of this repository beside its own. **Eight modules are
+that interface** — `canlog.py` (the parser, `--states`), `idledips.py` (the
+oracle of 0x604–0x606 and the `IdleHealth` scale), `replay.py` and
+`torquesim.py`, `usbtin_capture.py`, `coastscan.py`, `fixturesummary.py`,
+`fixturecache.py`. Consequences here:
 
-### Independent audit — `docs/audit/engine-health/` (*the maintainer*, 15/12/2026)
+- **A change to one of the eight is a change to aqyecu's tools**: its names,
+  its return shapes and its command line are used there. aqyecu's CI checks
+  this repository's `main` out and runs its own suite over the whole corpus;
+  after such a change, look at that run, or run aqyecu's tests against the
+  working tree (`CANFUEL=$PWD` in its `tools/`).
+- **A module's `FIXTURES` is replaced by aqyecu's own directory** when it is
+  loaded there, so nothing in the eight may freeze a path derived from
+  `FIXTURES` at import other than `fixturesummary.SUMMARY`.
+- `tools/test_canlog.py`, `test_coastscan.py` and `test_fixturesummary.py`
+  exist in both repositories: here over the frozen set, there over the
+  corpus, where each capture adds its line. `idledips.py`'s cylinder
+  constants are held against `cylscan.py` by aqyecu's
+  `tools/test_idledips_cylscan.py`.
 
-An independent auditor (OpenAI Codex, which the maintainer runs in
-parallel through ChatGPT) reviews the engine-health investigation. The
-rules are standing:
+`docs/audit/` is the independent auditor's directory for the engine-health
+investigation and is on its way to aqyecu too; until it has left, it is
+**read-only to Claude** (`.claude/settings.json` denies the edits) and
+nothing here refers to it.
 
-1. **`docs/audit/engine-health/` belongs to the auditor alone.** Claude
-   only reads it: never edits, deletes, moves, renames or rewrites
-   anything in it, its scripts included, nor creates the directory or
-   a file in it (`.claude/settings.json` denies the edits). Its scripts
-   are run read-only (from the repository root, `python3 -I`, output
-   to the scratchpad if any).
-2. **At the start of any engine-health work, and before the final
-   reading of a new drive**: `git fetch origin main`, bring the working
-   tree to it, and read `docs/audit/engine-health/latest.md` when it
-   exists, then every review it names that has no response yet.
-3. **Every new review and its scripts are verified independently** —
-   re-derived from the data and the project's own tools (the real
-   `changecheck.py`, `cylscan.py` …, never only the auditor's script),
-   its numbers reproduced, its reading of the code checked against the
-   code at the revision it names and at `main`. The auditor can be
-   wrong; agreement is never automatic.
-4. **Every finding gets a verdict — accepted, disputed or open — with
-   its reasoning on data**: what was run, what it gave, why that
-   settles it or what would.
-5. **An accepted finding is applied by the project's usual rules**: the
-   document, the tool and the test it touches, the currency pass, the
-   owner's page if the ranking or a test changes — in the same commit
-   as its response.
-6. **The responses live outside `docs/audit/`**, in
-   `docs/engine-health/audit-responses.md`, under the review's ID and
-   the finding's (`A001.1`), so the auditor finds them on the next
-   review; the commit message cites the same IDs.
-7. **Disagreement is kept, with its reasons**: Claude keeps its own
-   expert view and says why; the maintainer decides. A review never
-   authorises a change to the car, the experiment or its predictions
-   by itself.
-8. **The auditor changes no main documentation, firmware, ECU images or
-   maps, nor Claude's tools.** Claude stays the project's primary
-   maintainer; a change the auditor wants made reaches the tree only
-   through a finding Claude accepted, or the maintainer's word.
+## Tools
 
-### Keeping it current — every time, unasked (*the maintainer, 28/10/2026*)
-
-**Every change under `docs/engine-health/` — and every report from the
-maintainer about the car — ends with a currency pass over the whole folder,
-in the same commit.** He must never have to ask for it. The pass:
-
-1. **`open.md` *Where it stands***: its date, the closed and open lists, the
-   ranking line and **Next** match the rest of the folder.
-2. **`plan.md`**: a step that is done — by anyone, the maintainer on his own
-   included — leaves **both parts**; Part 1 says what is really next; no
-   "postponed", "booked", "current item" that is no longer true.
-3. **`idle-log.md`**: every completed step or repair has its entry.
-4. **`vehicle-history.md`**: everything fitted, changed, topped up or added
-   (fuel cleaners, oil, adjustments) has its row; the odometer table has any
-   new reading. **Fuel fills are not recorded** (*the maintainer*, 14/11:
-   he keeps them himself; OMV MaxxMotion 100plus unless he says otherwise).
-5. **Every symptom and hypothesis the change touches**: no "the next
-   reading will…", "not yet", "tonight", "until X" that has since happened —
-   replace it with what happened; superseded figures corrected where they
-   stand; a settled item moved to `refuted.md`.
-6. **`lambda-adaptation.md`** (*the maintainer*, 28/11/2026): **whenever
-   anything touches the lambda adaptation** — a 032 reading, a reset, a
-   repair or test bearing on the mixture, a P0171/P0172, a change to
-   H7, H11, H22, H23 or S19 — its readings table, the evidence of every cause
-   it touches, *Where it stands* and the ranking are updated in the
-   same commit, unasked; a ranking change is agreed with him.
-7. Then `grep -n -i "not yet\|next \|tonight\|postpon\|waits\|until"` over
-   the folder and read each hit.
-8. **The owner's private page *Pořadí hypotéz volnoběhu*** (Czech; find it
-   with the Artifact tool's `action: "list"`, `read` it, update and publish
-   to the same URL): whenever the ranking, a hypothesis's for and against,
-   its test or `plan.md`'s order of tests changes, the page is republished
-   in the same session, with its "stav k" date (*the maintainer, 4/11/2026*).
-   **Its header carries only the latest change** — one dated line of what
-   this republish changed, replacing the one before, never a running log
-   (*the maintainer*, 17/11); older states are the page's version history.
-   A hypothesis or test that leaves the page is deleted from it, not hidden.
-   It mirrors `open.md`, *The idle's candidates, ranked*, and `plan.md`; it
-   is never the source. **Updating it needs no prompt** (*the maintainer*,
-   10/11): `.claude/settings.json` allows reading artifacts and
-   `edit_version`; use them for this page, not for anything else.
-
-**The pass applies to its own edits**: what it changes is checked the same
-way before the commit. A commit that leaves the folder inconsistent with
-itself is not finished.
-
-### The rules for its content
-
-- **`idle-log.md` entries**: a `##` heading with the date and a short title,
-  then three lines in this order — **Repairs** (changed, fitted, adjusted,
-  added), **Tests** (only tested, read, recorded), **Changes after** (split
-  *measured*, *felt*, *not known*) — an empty line left out; then a short
-  detail, no procedure. Analysis and questions that only re-read earlier data
-  are not entries; their findings go to the symptom in `open.md` (*28/10*).
-- **`open.md`**: a new measurement goes into the evidence of the symptom and
-  of every hypothesis it touches, not into a dated section. Mark *owner*,
-  *general* (engine knowledge), *reasoned* (inference). **When the symptom
-  list changes, every hypothesis's fit table gains or loses that column in
-  the same commit and the ranking is re-read**; a symptom left out of the
-  tables says why, once. A ranking change is agreed with the maintainer.
-- **A change is judged on the data first** (*the maintainer*, 16/12):
-  the seat — what he feels — enters a rule or a reading only when he
-  says outright that he dislikes it or that it got much worse; it is
-  not asked for and is otherwise not weighed.
-- **Every new observation the maintainer reports** — a sound, a smell, a
-  leak, a reading — **is flagged: could it be a new symptom, or change one,
-  and why; then ask. He decides**; never add a symptom unasked, never let one
-  pass without asking.
-- **A photograph of the part on the car, or anything he reads directly off
-  it, outranks everything in the repository.** The document is corrected in
-  the same commit and says what it used to say.
-- **Idle smoothness is always on the `IdleHealth` scale** — `idledips
-  --roughness`'s mean step × 50 — never the raw rpm grade (*12/10*);
-  **lower is calmer**. **A warm-stop reading is in the everyday state**
-  (blower 1, one seat heater on 2, lights; *23/10*, the seat heater's
-  setting corrected *8/11*), the only one since
-  *28/10*: the two states (every load off, every load on; *19/10*) were
-  dropped; never ask for a stop made only to read the display (a
-  five-minute stop on a captured drive may be asked for, *12/11 night*,
-  *Sessions at the car*). Idling itself is
-  not limited for the converter (*6/11*: tens of kelvin at most, `open.md`
-  S3). A figure without a state is in it.
-- **The repository is public: nothing that identifies the car or owner** —
-  not the full VIN, not a plate, not an address; photos cropped first
-  (*12/10*). The full VIN is in his private claude.ai artifact *New Beetle
-  VIN*; **the photo album** (Google Photos, every repair since 6/2026) is in
-  the private artifact *New Beetle Photo Album* with how to page it from a
-  cloud session — find both with the Artifact tool's `action: "list"`, never
-  copy either into a file here. **Whenever he says something is in the
-  album, look at it at once, unasked** — every frame of that series, by its
-  time — and report what the photos show (*the maintainer*, 26/11). **The ECU's two whole flash images** (the
-  original calibration and the 2018 remap, 256 KB each, from the tuner
-  3/11) are in the private artifact *Beetle AQY ECU flashes*, base64 with
-  their SHA-256 and how to fetch them into the scratchpad; the comparison
-  is *Beetle AQY remap diff*. **Never commit either image** (VW/Bosch
-  software, and the repository is public).
-- The dated log before `open.md` lives only in git
-  (`git show 7c69883:docs/engine-health.md`); nothing cites it.
-
-### Sessions at the car — who runs what
-
-**Find out where you are running first.** The maintainer's Windows laptop has
-VCDS and the USBtin; a cloud container has neither, and then he is usually on
-his phone. Check the platform and for a VCDS install; if unclear, ask once.
-
-- **On the laptop**, propose every time: **you run `usbtin_capture.py`**,
-  started before the ignition, to engine off; **you run
-  `tools/minutetable.py CAPTURE VCDS_OUT --lang cs`** as a monitor from the
-  capture's start — **never plain `livewatch.py`** — and **send him its
-  table every minute as it prints it**: transposed, every row, the stop's
-  length first at a standstill, the idle rows left out while driving (*the
-  maintainer*, 12/11, 26/11, 15/12: asked for again and again); **you run `tools/vcds_log.py`**
-  (`--groups 014 001 003`, or the groups `plan.md` Part 1 names for
-  the drive, `--out "C:/Users/Luboš/Downloads/<name> 14-1-3
-  YY-MM-DD.CSV"` with the groups in the name, in the background). One run does the session: fault memory
-  before, the log (reconnecting into `-2`, `-3` … when the ECU drops), fault
-  memory after, then closes VCDS. He clicks nothing. **On a drive after a
-  change the session follows `plan.md`'s protocol** (*The protocol after
-  every change*) and **only times it, unasked**: says when the oil
-  reaches 90 °C that the pulls are due, and from the bus when the warm
-  stop has run its 25 minutes — no reading of the figures there.
-- **A laptop session ends fast and does no desk work** (*the maintainer*,
-  12/11 night, after waiting nearly ten minutes at the laptop). On the
-  laptop Claude **only runs the tools and gets the recordings to GitHub**:
-  **no tests, no analysis, no fixes, no documents, no currency pass — not
-  even when CI will be red.** All of that is a cloud session's, from what
-  the laptop pushed.
-  - **He says "konec"** — typically at the last idle before home, up to
-    about five minutes before the garage — **and everything closes at
-    once**: `<out>.stop` (the tool reads the fault memory, ~30 s; the codes
-    to him), 032 055 for 20 s, VCDS closed, the capture stopped (`C\r`).
-    **The capture need not reach engine off**; the last minutes home go
-    unrecorded.
-  - **While he drives on**: the raw upload and its checksum, the filtered
-    fixture, the VCDS logs, **one commit and one push**. The commit message
-    carries what only that session knows — the clock time of every log and
-    phase, what he reported and when, the fault codes, 032/055 — because
-    the cloud session has nothing else to go by.
-  - **When he parks, the session is done**, or says in one line what is
-    still uploading. Nothing waits for him, and nothing is asked of him.
-- **In the cloud**: hand him the commands and read what he uploads. **A
-  cloud session that finds a capture pushed and unread does the rest
-  unasked**: `FILTERED` in `tools/test_canlog.py`, the row in
-  `test/fixtures/README.md`, the count in `tools/test_coastscan.py`,
-  `fixturesummary.py --write`, any test the capture breaks, then the lamp, the cylinders, the cylinder
-  figure, **the capture against every capture since 24/9
-  (`changecheck.py`)**, the reading and the currency pass (below) — all
-  of it **in the cloud, never on the laptop unless he says so**
-  (*the maintainer*, 29/11), and never waiting to be asked: he does not
-  mention it at a repair or a capture.
-- **A queue crawls, it seldom stands** (*the maintainer*, 12/11 night; `50`:
-  23 standing idles of 10–58 s in an hour). **On a captured drive Claude
-  may ask for one stop of about five minutes** — he pulls in at a petrol
-  station — when a reading needs a standing idle the traffic will not give.
-- **The fault memory is read after every session with VCDS connected**,
-  without asking (never after a plain drive), saved beside the logs, the codes
-  given to him with their status; **he clears it, by hand**. **Before he
-  clears anything, read the adaptations** (`--groups 032 055 --seconds 20`,
-  saved as `test/fixtures/vcds/vcds-<step>-adaptations-032-055.csv`):
-  clearing resets 032.
-- **After every captured session, without asking** (the laptop: up to the
-  filtered fixture and the logs, committed; the cloud: the rest): the
-  capture to its next free `test/fixtures/NN_<name>_z1.txt`; **the whole capture uploaded
-  unfiltered to the GitHub release `raw-captures`** — gzip a copy outside the
-  repo as `YYYY-MM-DD_<name>_unfiltered_z1.txt.gz`, `gh release upload`,
-  download it back and compare the decompressed `sha256sum`, **filter nothing
-  until it matches**, delete the `.gz`; then filter the fixture to
-  `grep -E '^t(1A0|280|288|320|420|480|520)'` (0x520, the odometer, kept
-  since 10/11), add it to `FILTERED` in
-  `tools/test_canlog.py`, a row in `test/fixtures/README.md`, its count in
-  `tools/test_coastscan.py` and its entry in `test/fixtures/summary.json`
-  (`tools/fixturesummary.py --write`). VCDS logs go to
-  `test/fixtures/vcds/vcds-<step>-<groups>.csv`. A capture stopped early leaves
-  the adapter open: send `C\r`. **Never commit an unfiltered capture** (size:
-  git keeps it for good); fetch one on demand into a temp dir (the scratchpad
-  in the cloud) from
-  `https://github.com/PoJD/canfuel/releases/download/raw-captures/<file>.gz`
-  and delete it after.
-- **Then, every time, the engine lamp from the bus** (`canlog.py
-  --states`, 0x480 b1 bit 3; *the maintainer*, 10/11): every time it lit
-  with the engine running, reported to him with the times and set
-  against the fault memory read — a lamp lit with no injector cut is
-  said at once, and its time dates the fault the memory does not.
-- **Then, every time, each cylinder by name** (*the maintainer*,
-  12/11; `cutscan.py --shares` did this until then, on a stroke count
-  that slipped, and was removed): `tools/cylscan.py --minutes` on the
-  capture — cylinder 3's
-  deficit and weak strokes minute by minute against the others' — and
-  `--vcds` with the session's 014 log, 014's rises by cylinder;
-  reported to him and added to `open.md` S1, *Every stroke named*, and
-  S3, *What 014 counts, by cylinder*. **No injector cut is asked for to
-  name cylinders**: the strongest slot names them, and a cut ends a
-  swell of cylinder 3's. **On an image that moves the fuel factor
-  between cylinders** the strongest slot is not 2: there **two
-  minutes of VCDS 202 203 204 in the warm stop name them**
-  (`tools/name202.py`; *the maintainer*, 17/12: no reaching into the
-  engine for a diagnosis), and a cut of 4 (*the maintainer*, 15/12)
-  is asked for only where 202 names nothing. **`name202.py --bind`
-  comes before anything is read by cylinder**: its line goes into
-  `cylscan.NAMED_202`, and from capture `76` on a run with neither
-  that nor a cut has no names (`cylscan.RULE_UNTIL`; the audit's
-  A011.1) — never fall back on the strongest slot.
-- **Then, every time, the cylinder figure** (*the maintainer*, 18/11):
-  `tools/cylshare.py add` on the new capture only (`--event-en` /
-  `--event-cs` when something was changed since the last capture),
-  `cylshare.py render` for `cylinders-share.svg`, and `render --lang cs`
-  into the scratchpad for the owner's page, whose *Válec po válci*
-  figure is replaced with it. The old captures are not read again:
-  `docs/engine-health/cylinders-share.csv` keeps their rows.
-- **Then, every time, the capture against every capture since 24/9**
-  (*the maintainer*, 29/11): its line in `tools/changecheck.py`'s
-  `LOGS`, `changecheck.py add` (with `--event-en` / `--event-cs` when
-  something was changed, `--until` where the end of the session changed
-  the car), `check NN` — **after a change with the `--expect` that
-  `plan.md` Part 2, *After a change*, wrote down before it, and
-  `--record` with the change's name** — reported to him, the predicted
-  figures first, read on the shift against the captures before the
-  change; `score` beside the ranking whenever it is re-read; `render` for
-  `docs/engine-health/captures.svg` and `render --lang cs` into the
-  scratchpad for the owner's page, whose *Před a po změnách* figure is
-  replaced with it. **`check` prints the air mass meter's state** (b7
-  at full throttle, `wot_b7`): it is reported with every drive (*the
-  maintainer*, 9/12), since 014 reads differently in its two states —
-  **pull by pull** (`wot_pulls`) when the drive read both, never the
-  median alone (`66`, 10/12: the median said low, the last eleven
-  pulls were high). **014's share by cylinder is quoted as the last 30
-  days pooled** (`share014`, *the maintainer*, 29/11), with its end date,
-  and every current statement of it — `open.md` *Where it stands*,
-  `idle-log.md`'s picture, the owner's page — is brought to it at each
-  capture; a figure in a dated reading stays as it was. **A change is read on its prediction**; a figure
-  nobody predicted that leaves its range is only watched until a second
-  drive repeats it. **Every change on the car gets one captured drive by
-  `plan.md`'s protocol** (*The protocol after every change*: the pulls, a
-  25-minute warm stop). **A change is predicted before it is made, unasked**: whenever a
-  change enters `plan.md` — or he reports one done that had none — its
-  `--expect` and why go into Part 2, *After a change*, in the same commit,
-  and its Part 1 step ends in a captured drive by the protocol; a change
-  he made on his own is read on what the hypotheses it touches predict,
-  written down before the capture is read. The `--event-en` / `--event-cs`
-  of the first capture after it name the change, from `idle-log.md`.
-- **The display's drives, every cloud session, unasked** (*the
-  maintainer*, 29/11): he photographs the MFD after each drive into a
-  shared album of its own (three pages; the summary page — DrvHealth,
-  DrvMisf, DrvWeak and the previous drive's — is the one read). Its link
-  is the owner's and **never goes into the repository**; it is in the
-  private artifact *New Beetle Photo Album*. `tools/displaylog.py fetch
-  LINK --out <scratchpad>` downloads the photographs not yet read; each is
-  looked at and its drive written with `add` (a figure that does not read
-  is left out, never guessed; DrvIdleMin from the live page); `compare`
-  beside every `changecheck.py check` after a change, the drives before
-  against the drives after.
-- **When Claude drives VCDS, it may only read**: measuring blocks, logging,
-  reading the fault memory and saving it. **Nothing that writes to a control
-  unit, ever** — no clearing, coding, adaptation, basic settings, output tests
-  or resets. Scripts click only an allow-list and stop on anything unknown. If
-  a step seems to need a write, stop and ask.
-- **The A/C, the parking brake, the brake pedal, the lights, the
-  engine lamp and the driver's door are on the bus**, and the odometer
-  in an unfiltered capture (`tools/canlog.py --states`;
-  `docs/firmware/can-decoding.md`, *The bus byte by byte*): read them
-  from the capture, never ask him for them (*the maintainer*, 10/11).
-  He reports only what the bus lacks — the blower, the seat heater, the
-  hazard lights.
-- **A VCDS log taken wholly at a standing idle is set by its header's
-  clock**, not by engine speed (`docs/engine-health/vcds.md`, *Recording
-  VCDS and the CAN bus together*; `50`'s 003 fitted 5½ minutes late):
-  the capture's start comes from a driving log of the same session.
-- **A capture's clock loses whole minutes over a key-off longer than a
-  minute** (the adapter's timestamp wraps in the silence; `51` reads
-  240 s short after its fill): every VCDS log of a session gets its own
-  offset, and a clock time after such a gap is corrected
-  (`docs/engine-health/vcds.md`, the same section).
-- **You cannot hear him.** A reading at the car reaches you as text (phone
-  dictation works); align it to the capture by an event it records, never by
-  when the message arrived.
-- **The MFD and the CAN capture are one or the other, and the converter goes
-  with the MFD**: a capture never contains 0x600–0x607. Everything from a
-  captured session is computed from the ECU's raw frames — `IdleHealth`,
-  `Misfires`, the start, the cylinders and the drive by `tools/idledips.py`'s
-  `health_summary()`, the oracle 0x604 to 0x606 are diffed against. Never ask him to read the display during a capture.
-
-### Tools for the car
-
-`pyserial` (for `usbtin_capture.py`) and `pywinauto` (for `vcds_log.py`,
-Windows) are the only third-party dependencies (`injscope.py` calls
-`sigrok-cli`, a program, not a Python package); there is no
-`requirements.txt` because CI needs neither.
+`pyserial` (for `usbtin_capture.py`) is the only third-party dependency;
+there is no `requirements.txt` because CI does not need it.
 
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt
-python tools/minutetable.py idle_z1.txt "C:/.../name 14-33-3 YY-MM-DD.CSV" --lang cs   # the minute table sent to him at the car
-python tools/livewatch.py idle_z1.txt   # a line a minute: temperatures; IdleHealth, Misfires at a stop; --maf: 8ah's two minutes, from the bus
 python tools/canlog.py FILE          # per-ID summary; --dump --id 0x480; --states
 python tools/replay.py --every 100 FILE
 python tools/idledips.py --roughness FILE
-python tools/afterpull.py FILE       # the warm idle after high revs
-python tools/cylscan.py --minutes FILE   # every stroke on its cylinder; --vcds LOG: 014 by cylinder (--offset S: a standing log, by its header)
-python tools/name202.py FILE LOG --base S [--bind]   # a VCDS log of 202 beside the capture names the stop's cylinders, no cut; --bind: the line for cylscan.NAMED_202
-python tools/cylshare.py add FILE --event-en ".." --event-cs ".."; render [--lang cs --out X]   # the cylinder figure, one capture at a time
-python tools/drivescan.py FILE          # the same through a whole drive: 3 less 2, 1 less 4 by speed and load; --weak, --vcds LOG, --count, --pulls
-python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the common part; --corr over many
-python tools/swellscan.py --floors FILE...   # floor and swell: shares, the longest floor, grade, dips, weak strokes; a pooled line
-python tools/misfshare.py LOG...     # 014 at a standing idle, log by log: share, episodes, the longest silence
-python tools/dipshape.py FILE...     # one weak firing per dip or several
-python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; render [--lang cs --out X]   # every capture against every one since 24/9, ~60 figures
-python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-misf M --drv-weak W --drv-min N; compare [--at DATE]   # the display's drive summaries from his photographs
-python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing), --svg OUT [--lang cs]
-python tools/swingscan.py shape LOG... | dose NN... [--pairs] | phase NN...   # the lambda loop's swing: its shape, weak strokes by its value (scenarios only), 2 and 3 apart by phase, state and load
-python tools/loadaxis.py LOG [--air]   # a VCDS 006 log: the lambda gain maps' load A6 by window, D rebuilt from 006.4 and 006.3; --air: A6 against 003's air a revolution
-python tools/altfactor.py LOG... [--image original.bin]   # the ECU's cap on the load (014.2 at 99.5 % at full throttle), its altitude factor rebuilt, the air against the throttle model by angle; --direct: on a log with 006, the rebuild against 006.4 and 006.3, by stable minutes; --fit [--hold NAME]: the throttle model fitted to the logs' air as one angle curve (`m59img.py`'s `THROTTLE_REMAP`), drives held out read against it
-python tools/vcds_log.py --faults FILE
-python tools/injscope.py cal --volts V | capture --label X --out-dir D | read FILE...   # the LHT00SU1 under sigrok (6r), Windows
 python tools/torquesim.py FILE --start S --out X.html   # 0x601's Torque, Power and Pedal, the old gate against the rule's tuning model, a page to play; --summary, every knob an option
 python tools/flash.py --mode loopback | --preserve-eeprom | --identify | --dry-run
 ```

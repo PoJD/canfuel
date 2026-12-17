@@ -1,4 +1,0 @@
-2026-12-17 01:50:13  unit 01, fault memory after (read by vcds_log.py)
-1 nalezena chyba:
-17648 - vstrikovaci ventil valec 4 (N34) 
-            P1240 - 35-10 - preruseni - Sporadická

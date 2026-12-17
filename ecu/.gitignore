@@ -1,5 +1,0 @@
-# flash images never enter the repository (VW/Bosch software)
-*.bin
-*.hex
-*.b64.txt
-*.log

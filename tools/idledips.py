@@ -584,8 +584,8 @@ def misfires(gated, t_from=None, t_to=None, trip_rpm=TRIP_RPM,
 # 22/11/2026 at the owner's request: tools/cylscan.py's reading of each
 # cylinder's share of a standing idle, cut down to what the firmware can carry
 # and made causal. src/config.h, 0x605, argues every constant; they are copied
-# here, and test_idledips.py holds this against cylscan.deviation() on the
-# captures. This is the oracle replay.py --host-build diffs compute.c against.
+# here, and aqyecu's tools/test_idledips_cylscan.py holds this against
+# cylscan.deviation() on the captures (cylscan.py is that repository's). This is the oracle replay.py --host-build diffs compute.c against.
 
 CYL_STROKE_PH = 120000     # rpm_q4 x ms in one stroke
 CYL_HALF_PH = 60000

@@ -825,7 +825,11 @@ class HealthAgainstTheFixtures(unittest.TestCase):
 
 class Cylinders(unittest.TestCase):
     """0x605: cylinders() is compute.c's oracle, and it has to read as
-    tools/cylscan.py reads -- the measurement it was cut down from."""
+    cylscan.py reads -- the measurement it was cut down from. cylscan.py is
+    aqyecu's since 17/12/2026, and the tests that hold the two together
+    (the constants derived from it, the same reading on two captures, warm
+    meaning the same oil temperature) went with it:
+    `tools/test_idledips_cylscan.py` there."""
 
     def test_the_firmware_carries_these_constants(self):
         import idledips as i
@@ -837,46 +841,6 @@ class Cylinders(unittest.TestCase):
         self.assertEqual(
             (int(d["CYL_K0"]), -int(d["CYL_K1"]), int(d["CYL_K2"]),
              -int(d["CYL_K3"])), i.CYL_K)
-
-    def test_the_constants_come_from_cylscan(self):
-        """Derived, not copied: the inverse of OWN_SHARE over STROKE_RPM in
-        half per cents of the block sums' units, and WHEEL_ALT in 2**-16."""
-        import cylscan
-        import idledips as i
-        a, b = cylscan.OWN_SHARE, 1.0 - cylscan.OWN_SHARE
-        c = [a ** 3, -a * a * b, a * b * b, -b ** 3]
-        den = a ** 4 - b ** 4
-        # A block sum is 128 steps of 0.25 rpm, four of them less their total
-        # is four times that: 2048 counts an rpm. Half per cents: x 200.
-        scale = 200.0 / cylscan.STROKE_RPM / 2048.0 * 2 ** 20
-        self.assertEqual(tuple(round(x / den * scale) for x in c), i.CYL_K)
-        self.assertEqual(round(cylscan.WHEEL_ALT * 2 ** 16), i.CYL_WHEEL_Q16)
-        self.assertEqual(round(cylscan.NAME_MARGIN_RPM * 512), i.CYL_NAME_MARGIN)
-        self.assertEqual(i.CYL_BLOCK_STROKES // 4, 128)
-
-    def test_it_reads_as_cylscan_does(self):
-        """Every standing idle of two captures that holds three blocks or
-        more: the blocks' mean against cylscan.deviation() over the run,
-        every cylinder within a per cent and a half of a stroke. Measured
-        when this was written: within 1.2 over the 18 runs of `50`-`54`."""
-        import cylscan
-        import idledips as i
-        for name in ("53_8h_loads_z1.txt", "54_8z_first_drive_z1.txt"):
-            path = os.path.join(FIXTURES, name)
-            blocks = i.cylinder_blocks(read_log(path)[3])
-            runs = 0
-            for run in cylscan.idle_runs(cylscan.read(path)):
-                dev = cylscan.deviation(run)
-                inside = [x for x in blocks if run.T[1] <= x[0] <= run.T[-1]]
-                if dev is None or len(inside) < 3:
-                    continue
-                runs += 1
-                for cyl in (1, 2, 3, 4):
-                    mean = sum((x[1][cyl - 1] - 128) / 2.0
-                               for x in inside) / len(inside)
-                    self.assertAlmostEqual(mean, dev[cyl], delta=1.5,
-                                           msg=f"{name} {run.T[1]:.0f} s c{cyl}")
-            self.assertGreater(runs, 0, name)
 
     def test_nothing_is_known_before_a_block(self):
         import idledips as i
@@ -894,11 +858,6 @@ class DriveSummary(unittest.TestCase):
         d = _config_defines()
         self.assertEqual(int(d["HIST_WARM_OIL_C100"]), i.HIST_WARM_OIL_C * 100)
         self.assertEqual(int(d["IDLE_CONVERGE_S"]), i.IDLE_CONVERGE_S)
-
-    def test_warm_is_cylscans_warm(self):
-        import cylscan
-        import idledips as i
-        self.assertEqual(float(i.HIST_WARM_OIL_C), cylscan.WARM_OIL_C)
 
     def test_a_cold_drive_knows_nothing(self):
         import canlog

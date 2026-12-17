@@ -146,11 +146,13 @@ two, so the reference and the code that gets flashed cannot drift apart.
 
 ## Documentation
 
-`docs/` has two folders and they answer different questions. **`firmware/`**
-is everything the converter needed or needs: how to build and install it, what
-it decodes and transmits, why the code is shaped the way it is.
-**`engine-health/`** is the car's own engine — what is still wrong with it
-and how it is being found — and has an end date.
+`docs/firmware/` is everything the converter needed or needs: how to build
+and install it, what it decodes and transmits, why the code is shaped the way
+it is. The car's own engine — what is still wrong with it and how it is being
+found, the engine ECU's image tools, every recorded drive — moved to its own
+repository, [`aqyecu`](https://github.com/PoJD/aqyecu), on 17/12/2026; a
+`docs/engine-health/…` or `ecu/…` path anywhere in this repository — or a
+capture or tool that is named here and is not here — means that path there.
 
 | File | Contents |
 |---|---|
@@ -165,11 +167,6 @@ and how it is being found — and has an end date.
 | `docs/firmware/flashing.md` | IPECMD in detail: every flag, the exit codes that lie, and what `tools/flash.py` had to know |
 | `docs/firmware/refuted.md` | ideas that were believed and turned out wrong — **all three repositories** |
 | `docs/firmware/datasheets/` | the two manufacturer datasheets every hardware constant cites |
-| **`docs/engine-health/open.md`** | **the engine's open faults** — symptoms, hypotheses, the test that settles each, the plan |
-| `docs/engine-health/refuted.md` | every engine hypothesis settled against, and what settled it |
-| `docs/engine-health/vcds.md` | the VCDS blocks this project reads, and how to record VCDS beside a CAN capture |
-| `docs/engine-health/vehicle-history.md` | **the car's service book** — distance, and what has been replaced when |
-| `docs/engine-health/idle-log.md` | the diary of the idle investigation, stage by stage, kept as reference |
 | `docs/firmware/fuel-check.md` | the pump history, and how to check `FuelAvg` against the pump. Read it before trusting a consumption figure against the vehicle |
 | `test/fixtures/README.md` | description of the logs and known data defects |
 | `mplab/README.md` | how to build the firmware, and what JP2 is for |
@@ -199,6 +196,13 @@ separate CI and separate lifetimes. Clone them side by side.
 | **`canfuel`** (this one) | the converter firmware | decoding the car's frames, the arithmetic, the frames we send, the build |
 | [`kicad`](https://github.com/PoJD/kicad) | the converter board | `canfuel/docs/harness.md` — **how to make the loom and wire it into the car**, step by step. `canfuel/docs/pinout.md` is the one-page connector reference, and `canfuel/docs/implementation-plan.md` is how the board was designed |
 | [`mfd15`](https://github.com/PoJD/mfd15) | the display configuration | `tri/S-AQY.TRI` and how to upload it, plus `docs/sensors.md` — what every gauge reads and where it comes from |
+
+A fourth repository is not needed for a device: [`aqyecu`](https://github.com/PoJD/aqyecu)
+is the development car's own engine — the idle investigation, the engine
+ECU's image tools and every recorded drive. It reads the capture parser and
+the idle oracle from this repository's `tools/` (a checkout beside its own),
+and this repository's tests keep a small frozen set of its captures in
+`test/fixtures/`.
 
 **The one coupling that can bite** is the layout of frames 0x600 and 0x601:
 `docs/firmware/frames.md` defines it and `mfd15/tri/S-AQY.TRI` consumes it. Change it

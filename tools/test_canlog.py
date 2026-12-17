@@ -13,6 +13,13 @@ firmware against them.
 Every number below was measured from these specific files, not copied from
 the specification. Where measurement and specification disagree it is noted
 at the test and in docs/firmware/can-decoding.md.
+
+The corpus moved (17/12/2026). The car's captures are
+`github.com/PoJD/aqyecu`'s, and this repository keeps the frozen set its own
+tests and `docs/firmware/` name (`test/fixtures/README.md`). The stories
+below still name captures that are no longer here -- they are the evidence
+the decoder's rules were settled on, and aqyecu's copy of this file runs the
+same tests over every one of them, and gains the new ones.
 """
 
 from __future__ import annotations
@@ -220,38 +227,9 @@ class TestFixtureContent(unittest.TestCase):
     #: they say nothing about what else is on the bus -- and must not be read
     #: as evidence that the other eight have gone quiet.
     FILTERED = {"19_postfix_drive_z1.txt", "24_mafswap_drive_z1.txt",
-                "25_sessionA_cold_z1.txt", "26_sessionA_warm_z1.txt",
-                "27_sessionA2_cold_z1.txt", "28_sessionA2_warm_z1.txt",
-                "29_sessionB_z1.txt", "30_step2b_z1.txt",
-                "31_step4_drive_z1.txt", "32_step3_item1_z1.txt",
-                "33_step3_gauge_cold_z1.txt", "34_step3_gauge_2500_z1.txt",
-                "35_item5_drive_z1.txt", "36_item5_drive2_z1.txt",
-                "37_item5_drive3_z1.txt", "38_item5_gauge_z1.txt",
-                "39_drive_home_z1.txt", "40_refit_drive_z1.txt",
-                "41_item6d_cold_cut_z1.txt", "42_stockmap_drive_z1.txt",
-                "43_stockmap_drive2_z1.txt", "44_decarb_before_z1.txt",
-                "45_decarb_clean_z1.txt", "46_decarb_after_z1.txt",
-                "47_relearn_drive_z1.txt", "48_cattests_z1.txt",
-                "49_warm_drive_z1.txt", "50_queue_drive_z1.txt",
-                "51_n80_drive_z1.txt", "52_n80_gentle_drive_z1.txt",
-                "53_8h_loads_z1.txt", "54_8z_first_drive_z1.txt",
-                "55_8ad_harness_drive_z1.txt",
-                "56_8e_rear_probe_drive_z1.txt",
-                "57_8f_football_drive_z1.txt", "58_8f_home_drive_z1.txt",
-                "59_8f_home_drive_end_z1.txt",
-                "60_8ae_drive_z1.txt", "61_8ae_drive2_z1.txt",
-                "62_8ae_work_z1.txt", "63_belt_drive_z1.txt",
-                "64_belt_home_z1.txt", "65_first1_z1.txt",
-                "66_step2_z1.txt", "67_stagez4_z1.txt",
-                "68_garage_idle_z1.txt", "69_stagez4_drive2_z1.txt",
-                "70_stagez8idle_z1.txt", "71_stagez8_z1.txt",
-                "72_advance8_z1.txt", "73_stagez10_z1.txt",
-                "74_steep_z1.txt", "75_idle860_z1.txt",
-                "76_fuel3_z1.txt", "77_fuel13_z1.txt",
-                "78_fuel34_z1.txt", "79_fuel134_z1.txt",
-                "80_fuel134b_z1.txt", "81_fuel134-adv8_z1.txt",
-                "82_alt1_z1.txt", "83_alt2_z1.txt",
-                "84_alt3_z1.txt", "85_image_z1.txt"}
+                "31_step4_drive_z1.txt", "35_item5_drive_z1.txt",
+                "50_queue_drive_z1.txt", "54_8z_first_drive_z1.txt",
+                "59_8f_home_drive_end_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus
@@ -812,25 +790,11 @@ if __name__ == "__main__":
 class TestStates(unittest.TestCase):
     """canlog.states(): the switches the owner no longer reports.
 
-    Pinned against what he did report: the A/C on 17:06-17:09 and
-    17:22-17:27 on 10/11 (47 starts 16:15:18.84 local, so 17:06:13 is
-    3054 s), the car parked at work before it and on the parking brake
-    from the warm stop (17:30:14) to the end; 12 is the A/C hold of
-    August, 11 the same hold without it.
+    12 is the A/C hold of August, 11 the same hold without it. The states
+    pinned against what he reported on a drive -- the A/C, the parking
+    brake, the lights, the engine lamp at an injector cut -- are held on
+    captures `44` and `47`, in aqyecu's copy of this test.
     """
-
-    @classmethod
-    def setUpClass(cls):
-        cls.s47 = canlog.states(parse_file(FIXTURES / "47_relearn_drive_z1.txt"))
-
-    def spans(self, states, name):
-        return [(round(a), round(b)) for n, a, b in states if n == name]
-
-    def test_the_ac_is_read_where_the_owner_had_it_on(self):
-        self.assertEqual(self.spans(self.s47, "A/C on"), [(3054, 3260), (4044, 4308)])
-
-    def test_the_parking_brake_is_on_parked_and_off_driving(self):
-        self.assertEqual(self.spans(self.s47, "parking brake"), [(0, 485), (4496, 5072)])
 
     def test_the_august_holds_differ_by_the_ac_alone(self):
         on = canlog.states(parse_file(FIXTURES / "12_idle_ac_z1.txt"))
@@ -838,29 +802,14 @@ class TestStates(unittest.TestCase):
         self.assertEqual([n for n, _, _ in on if n == "A/C on"], ["A/C on"])
         self.assertEqual([n for n, _, _ in off if n == "A/C on"], [])
 
-    def test_the_engine_lamp_lights_with_each_injector_cut(self):
-        """0x480 b1 bit 3: on with the ignition, off a few seconds after the
-        start, and on again within seconds of 44's cut on injector 4
-        (09:30:41, about 3,513 s) until the end of the capture."""
-        s44 = canlog.states(parse_file(FIXTURES / "44_decarb_before_z1.txt"))
-        mil = self.spans(s44, "engine lamp (MIL)")
-        self.assertEqual(mil[0][0], 0)
-        self.assertLess(mil[0][1], 140)
-        self.assertEqual(len(mil), 2)
-        self.assertTrue(3505 <= mil[1][0] <= 3520, mil)
-
-    def test_the_lights_come_on_after_the_start(self):
-        """0x420 b5, the dash dimmer: 0 parked, on from 16:22:08 (410 s)."""
-        lights = self.spans(self.s47, "lights (dash dimmer)")
-        self.assertEqual(lights[0][0], 410)
-
     def test_the_odometer_is_kombi_3s(self):
-        """0x520 b5-b7: 153,029 km in August, 153,569 km on 24/9."""
+        """0x520 b5-b7: 153,029 km in August, 153,569 km on 24/9; a capture
+        filtered before 10/11/2026 has no 0x520 and reads None."""
         self.assertEqual(canlog.odometer_km(parse_file(FIXTURES / "09_idle_60s_z1.txt")),
                          (153032, 153032))
         self.assertEqual(canlog.odometer_km(parse_file(FIXTURES / "20_postfix_final_z1.txt")),
                          (153569, 153569))
-        self.assertIsNone(canlog.odometer_km(parse_file(FIXTURES / "47_relearn_drive_z1.txt")))
+        self.assertIsNone(canlog.odometer_km(parse_file(FIXTURES / "35_item5_drive_z1.txt")))
 
     def test_a_log_without_timestamps_gives_nothing(self):
         self.assertEqual(canlog.states([Frame(None, 0x288, bytes(8))]), [])
