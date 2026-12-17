@@ -10,11 +10,11 @@ ID and finding, the evidence and the decision (accepted, disputed or open)
 in the relevant project notes or commit. The maintainer decides changes to
 the experiment. A review alone never authorizes a change to the car.
 
-When an engine-health review finds an issue, Codex publishes the verified
-findings here on `main` without a separate approval step. Include the
-reviewed revision, evidence and any reproduction script. Update the history,
+Codex prepares verified findings locally and asks the maintainer for
+explicit approval before each audit upload to GitHub. Approval covers
+only that upload. Once approved, publish here on `main` with the reviewed
+revision, evidence and any reproduction script. Update the history,
 [latest review](latest.md) and [open questions](disagreements.md) together.
-This standing instruction applies only to the independent audit directory.
 
 ## History
 
@@ -27,3 +27,4 @@ This standing instruction applies only to the independent audit directory.
 - [A007](A007-response.md) · 2026-12-16 · Reply to A006, matched stops and the scope of loop1
 - [A008](A008-loop1-swing.md) · 2026-12-16 · loop1, the lambda decision, cylinder 2 and the throttle model
 - [A009](A009-alt1-throttle-swing.md) · 2026-12-16 · alt1, the throttle fit, the 6 / 20 test and the combined decision
+- [A010](A010-alt2-alt3.md) · 2026-12-17 · alt2 and alt3 before the write, pull coverage and the two stops on 84
