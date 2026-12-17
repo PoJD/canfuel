@@ -34,6 +34,15 @@ midnight; its first drive read, Part 2, *After a change*).
    reads otherwise.
 4. 032 055 006 for 20 s and the fault memory at the end.
 
+## Every captured drive with a warm stop from now on — 202 in place of the cut
+
+1. **In the warm stop, after its 25 minutes, the capture running:
+   VCDS 202 203 204 for two minutes** (`--groups 202 203 204
+   --seconds 120`), then the drive's groups again. **No injector is
+   unplugged.**
+2. A cut of 4 is asked for only if the cloud session says 202 named
+   nothing on that drive.
+
 ## Until the next image — the image in the ECU: its days on the display
 
 `fuel134-adv8-swing6-throttle.bin` **stays** (Part 2, *After a
@@ -42,12 +51,12 @@ change*: the swing's rule met, 2 not worse).
    its pages photographed into the display's album, as before.
 2. **If the seat turns worse over the days** — the owner's outright
    word — `fuel134-adv8.bin` goes back (the image before), one
-   captured drive by the protocol with the cut of 4.
+   captured drive by the protocol, 202 in its warm stop.
 3. **Cylinder 2 is watched, the image as it is** (Part 2, *Which
    image stays*, *Cylinder 2*): the fault memory read at each
    session, **any return of P0302 said to him at once, the lamp lit
    or not**; 014's rises counted only once 204.1 shows the wheel
-   learnt; a cylinder is named only in a run that a cut names
+   learnt; a cylinder is named only in a run that a cut or 202 names
    (A008.3). **If P0302 comes back with the engine lamp lit**: the
    image of *`fuel34b`* (Part 2) if he has agreed to it by then,
    134 on the same three cylinders otherwise.
@@ -329,17 +338,18 @@ not the pair's share of fuel; 3 into a swell — 3 needs more than
 stays if 2 and 3 both end inside −8 %, no swell, and pair 1/4 reads
 under 6; on any "against" `fuel134-adv8-swing6-throttle-gate` goes
 on — today's image with the gate — and the next step is the factor
-for each cylinder. **The cut**: this image moves the factor between
-cylinders, so the strongest slot names nothing — the cut of 4 at the
-end of the warm stop, as on every image since `79`.
+for each cylinder. **The names**: this image moves the factor between
+cylinders, so the strongest slot names nothing — two minutes of 202
+in the warm stop name them (*202 in place of the cut*, below), a cut
+of 4 only if 202 names nothing.
 
 **The step it would be** (for Part 1, on his word): build and verify
 on the laptop (`--recipe fuel34b-adv8-swing6-throttle-gate`, 199
 cells), the write over today's image, 098 by hand, 032 055 204 before
 the start; **the crank wheel relearned on the way out** (204.1 other
 than `00000000` before the stop); one captured drive by the protocol,
-VCDS 014 033 003, the warm stop's 25 minutes, the cut of 4, 032 055
-204 and the fault memory.
+VCDS 014 033 003, the warm stop's 25 minutes, 202 203 204 for two
+minutes, 032 055 204 and the fault memory.
 
 **Behind it — a factor for each cylinder** (`ecu/README.md`, *A
 factor for each cylinder*; read 17/12): the factor's loop can be
@@ -352,6 +362,44 @@ factor", the weights' range). Only on the owner's word, and after
 this image has shown whether the model holds. **A richer mean** (the
 bias map) stays where *The three, and their order* left it: not
 measurable on a narrow-band probe.
+
+## 202 in place of the cut — why, and how it is read
+
+*The owner*, 17/12: no reaching into the engine to pull a connector
+for a diagnosis. Block 202 is the ECU's roughness of each cylinder by
+name, and on `85`'s one minute of it the bus' strokes fit it under
+one naming only, the cut's (`vcds.md`, *202, 203, 204*; `open.md`,
+*Naming the cylinder*). **Read**: `tools/name202.py CAPTURE LOG
+--base S` (S the log's header clock on the capture's time); "named"
+gives the stop's names and `cylscan.KNOWN_CUTS` is left alone; "not
+named" leaves the stop to the wheel's pair and a cut is asked for on
+the next drive. **Two minutes, not one**: `85`'s halves read −0.33
+and −0.56 against the rule's −0.30, so one minute is near its edge.
+**The first drive is a check of the method as well**: on the image in
+the ECU five cuts found 1 the strongest by 8–12 % and 2 the weakest;
+202 naming it otherwise is said to him at once, and that drive is
+not named. *Not known*: what 202 reads with the wheel learnt (`85`'s
+minute was unlearnt) — the first drive shows it.
+
+## Leads 2 and 3 exchanged on the coil — proposed 17/12, the owner's word awaited
+
+**What** (not in Part 1 until he says so): the two high-voltage leads
+of cylinders 2 and 3 exchanged on the coil's towers — lead 2 onto 3's
+tower and 3's onto 2's, if they reach — and one captured drive by the
+protocol with 202 in its warm stop; the leads back afterwards. The
+coil fires both towers at once, so the engine runs the same. **Why**:
+`open.md` H4, *The coil's two ends* — what moves between 2 and 3
+alone may sit on the coil's side of the leads, the one part of the
+spark's path never changed since 25/6/2026. **Predicted before it**,
+on the image in the ECU, against `82` and `85` (3 at +0.2 and +0.5 %,
+2 at −13.7 and −11.7 %): *the coil's end makes the split* — the weak
+one moves with the tower, **3 down by about 12 points and 2 up to
+level, a state this image has not shown** (`--expect d3-@H4 d2+@H4`);
+*it does not* — 2 and 3 as on `82` and `85`, or the image's other
+state, 3 at −4 to −6 % and 2 at −7 to −8 % (`79`–`81`). `changecheck.py
+check NN --before 82-85 --expect d3- d2+ --record leads23`. One
+drive either way: 3 under 2 by ten points settles it for the coil's
+side; anything else leaves H4 where it is, last of list B.
 
 ## Which image stays — why, and how it is read
 
@@ -1472,7 +1520,7 @@ beside the pairs, never deciding (`77` counted once in a drive). The
 protocol's pulls stay (*The protocol after every change*), though the
 fuel134 reading needs none of them; the mask acts beyond the idle's
 two rows too (the factory's map, 128–130, on 1, 3 and 4), so the image
-is a diagnostic step, not one to keep unread. **The cut of 4** (*the owner's decision*, 15/12): on an image that
+is a diagnostic step, not one to keep unread. **The cut of 4** (*the owner's decision*, 15/12; **since 17/12 block 202 names the stop instead and the cut is the fall-back**, *202 in place of the cut*): on an image that
 moves the fuel factor `cylscan.py`'s rule (the strongest slot is 2)
 does not name the cylinders, and the wheel names only the pair; one
 injector cut names them for the whole standing run it falls in — the

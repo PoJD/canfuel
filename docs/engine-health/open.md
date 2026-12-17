@@ -201,6 +201,19 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   (`78`); **what a pair lacks sits on one of its two, and on 2/3 it
   moves between them** — so 2's −12 % is the 3.7 % of fuel pair 2/3
   gets less than pair 1/4, landing on 2 since `82`.
+  **Minute by minute** (17/12, for *the owner's* question; S1, *2
+  against 3, minute by minute*): 2 + 3 is −(1 + 4) by the arithmetic
+  of a mean the governor holds; beyond it **something moves between 2
+  and 3 alone** — on five long stops of thirteen 2 gives 0.7 to 1.2
+  points for each point 3 gains, 1 and 4 standing — **and it is on
+  the original too**: `58` ended at 1 +7, 3 0, 4 0, 2 −7 %, the
+  picture of `82` and `85`. Not the stroke count, not the governor's
+  spark, not fuel moved between them; *not known* what — the coil
+  they share is one candidate, weak, with a one-minute test proposed
+  (H4, *The coil's two ends*). **The ranking is unchanged.**
+  **The cylinders are named without a cut from now on**: VCDS block
+  202 against the bus' strokes gave the cut's names on `85`
+  (*Naming the cylinder*; `tools/name202.py`).
   The A/C's charge still helps 3 beyond any map.
 - **What 3's swells follow: nothing measured** (the sixth research,
   9/12; S1, *From the beginning*). The fifth research's reading — the
@@ -830,7 +843,12 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 **the morning's captured drive from a cold start** (032 055 204 cold
 before it, then 014 006 003; `plan.md` Part 1, *Next*): the factor
 standing still, read on 006.4 itself, and whether clearing the codes
-forgot the crank wheel (204.1). **`fuel134-adv8-swing6-throttle.bin`
+forgot the crank wheel (204.1). **From the next captured drive with
+a warm stop, two minutes of 202 203 204 in it name the cylinders and
+no injector is unplugged** (`plan.md` Part 1). **Proposed, the
+owner's word awaited** (17/12; `plan.md` Part 2, *Leads 2 and 3
+exchanged on the coil*): the two leads exchanged on the coil's towers
+for one captured drive. **`fuel134-adv8-swing6-throttle.bin`
 stays** — the swing's rule met, 2 not worse — and its days are read
 on the display. **Proposed for the image after it, the owner's word
 awaited** (17/12; `plan.md` Part 2, *`fuel34b` — the four cylinders
@@ -1959,6 +1977,52 @@ stroke's work against the four's mean, warm:
   drive a row, the levels move 3–7 points between drives of one image
   (`79`, `81`, `82`, `85`): the model is a guide to the next image,
   not a measurement of any cylinder's need.
+- **2 against 3, minute by minute** (17/12, the cloud, for *the
+  owner's* question why 2 and 3 sum to the same and one goes down as
+  the other comes up; scratch scripts on `cylscan.py`'s minutes, not
+  kept as tools: the longest warm stop of seventeen captures from its
+  minute 2, the minutes holding a cut out, each other cylinder's
+  minute level regressed on 3's). **The arithmetic first**: the levels
+  are read against the four's mean and the governor holds that mean,
+  so 2 + 3 is −(1 + 4) by construction, and when 3 gains a point the
+  other three lose a third each with nothing else happening. Against
+  that third, points of 2 / 1 / 4 for a point of 3:
+
+  | stops | 2 | 1 | 4 |
+  |---|---|---|---|
+  | `58`, `65`, `69` (the original), `77`, `78` | **−0.67 to −1.23** | +0.08 to +0.47 (`65` −0.23) | −0.11 to −0.29 |
+  | `79`, `80` (the three-cylinder images) | −0.57, −0.57 | −0.04, −0.16 | −0.39, −0.27 |
+  | `50`, `53`, `60`, `71` (the original, the spark) | −0.23 to −0.40 | −0.14 to −0.24 | −0.42 to −0.64 |
+  | `63`, `66` | +0.19, −0.17 | −0.58, −0.77 | −0.61, −0.06 |
+
+  (`81`, `82`, `85` and `76`: 3 moved by about a point through the
+  stop, no slope read; on `81`, `82` and `85` 2 moved by 3–4 points
+  and 1 went against it, −0.52 to −0.60, 3 least, −0.09 to −0.20.)
+  **On five stops of thirteen the exchange is between 2 and 3 alone,
+  1 and 4 standing; on four it is the arithmetic's third each** — so
+  there are two things: 3's own rise and fall, shared by the governor,
+  and something that moves between 2 and 3 only. **It is on the
+  original too**: on `58` (5/12) 3 came up from −14…−19 % to −3 %
+  within a minute, paid a third each (2 +8.6 → +5.2, 4 +1.1 → −3.2,
+  1 +3.9 → +1.7); then over the next fifteen minutes 2 went on down to
+  −5…−8 % while 1 rose to +7 % and 3 and 4 came to zero — **the stop
+  ended at 1 +7, 3 0, 4 0, 2 −7, the picture of `82` and `85`**, with
+  2 and 3 fed alike. So 2 under 3 when 3 is level is not the fuel
+  image's doing alone; the image adds its 3.7 % to it. **Not the
+  count**: the wheel on the overrun gives the pair and agrees with the
+  cut on `79` and `85`, and 1 and 4 keep their order through every
+  one of these stops. **Not the governor's spark**: stroke to stroke
+  (`85`, `79`, `58`, `60`) 3's residual against the stroke two later,
+  2's, reads −0.05 to −0.18 and 2's against 3's −0.12 to +0.05, where
+  four strokes later, the same cylinder, reads −0.18 to −0.36 on every
+  cylinder and three later −0.04 to −0.39 — the governor's answer
+  lands a cycle on, not on the cylinder 360° on. **Not fuel moved between them**:
+  it happens with 2 and 3 fed alike. *Reasoned*: what 2 and 3 share
+  and 1 and 4 do not is one coil (SSP 233 p. 5: two twin-spark coils,
+  each firing its two plugs in series through the head), the middle of
+  the head and the wall between their bores; whether the exhaust
+  manifold pairs them is not read off this car. *Not known*: which.
+  The coil's form and its test: H4, *The coil's two ends*.
 - **134 against 138, state for state** (16/12 evening, the cloud, for
   *the owner's* question whether 136 is worth a try for 2;
   `cylscan.py --minutes` on the four stops a cut names, the long stop
@@ -4490,6 +4554,33 @@ mean, and the floor itself comes and goes (`58`, 5/12, `65`), which a
 resistance at rest does not. **Last of list B since 10/12**, below H20;
 6n is not worth the ECU's plug off for the idle's sake (`roi-plan.md`).
 
+**The coil's two ends — a form not yet read, proposed 17/12, the
+owner's word awaited** (S1, *2 against 3, minute by minute*; *the
+owner's* question why one of 2 and 3 goes down as the other comes
+up). This entry set the coil aside because "its coil output also
+fires 2, the strongest" — which takes a fault at the coil to weaken
+both plugs alike. **It need not** (*general*): a twin-spark coil's
+secondary has plug 2 on one end and plug 3 on the other, in series
+through the head, one firing with its centre electrode negative and
+the other positive; a leak to earth on one end — in the coil's tower
+or its casting — takes the spark from that end's plug and lets the
+other fire through the leak without the second gap. That gives one
+cylinder of the pair down, its mate not, on no other cylinder, coming
+and going with heat and damp, and answering fuel (a richer charge
+lights from a weaker spark). **For**: the exchange between 2 and 3
+alone on five stops of thirteen; 3 the weak one through three sets of
+leads and plugs, which leaves what they plug into; the coil
+is the one of 25/6/2026, never changed since. **Against**: the larger
+charge of the A/C helps 3 at once, where a spark short of voltage
+gets worse; no fault stored for a pair of cylinders; the idle is
+better with the electrical loads on; the towers and leads never
+watched in the dark (*Kept for later*). Weak, and not ranked on it:
+the ranking is unchanged. **The test costs a minute and no tool**:
+leads 2 and 3 exchanged on the coil's towers (they stand side by
+side, the coil fires both at once, so the engine runs the same) and
+one captured drive by the protocol — `plan.md` Part 2, *Leads 2 and
+3 exchanged on the coil*.
+
 **Re-read 12/11, the third research** (S1, *Every stroke named*): what
 is left of it is read **for 3**: the injector loom where it reaches 3
 (6m, flexed while measured). 3 alone carries the deficit and the
@@ -6819,6 +6910,16 @@ stop. No cut is asked for any more to name the cylinders (*the owner*,
 the strongest slot is not 2: one cut of 4 at the end of `fuel134`'s
 warm stop (*the owner*, 15/12; `plan.md`). **Off idle** the names are carried through a
 whole drive by one stroke count (*Off idle*, below; `tools/drivescan.py`).
+**A fourth, since 17/12, with no cut and on any image: VCDS block 202**
+(`vcds.md`, *202, 203, 204*; `tools/name202.py`) — the ECU's roughness
+of each cylinder by name, set against the bus' strokes: on `85`'s one
+minute of it the names of the cut of 4 (r −0.48, every other naming
+above −0.21). **From the next captured drive two minutes of 202 in the
+warm stop name the stop and the cut is not asked for** (*the owner*,
+17/12: no reaching into the engine for a diagnosis); the first such
+drive is checked against what five cuts found on the image in the ECU
+(1 the strongest by 8–12 %, 2 the weakest), and a cut is asked for
+only where 202 names nothing or the two disagree.
 
 **The leads' order on the coil** (*owner-read off the car, 1/10/2026*):
 **1, 4, 2, 3, clockwise from the top tower** — 1 and 4 side by side, 2 and 3

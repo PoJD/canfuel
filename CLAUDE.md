@@ -707,10 +707,12 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   reported to him and added to `open.md` S1, *Every stroke named*, and
   S3, *What 014 counts, by cylinder*. **No injector cut is asked for to
   name cylinders**: the strongest slot names them, and a cut ends a
-  swell of cylinder 3's — **except on an image that moves the fuel
-  factor between cylinders**, where the strongest slot is not 2
-  (*the maintainer*, 15/12: one cut of 4 at the end of the warm stop,
-  `plan.md`).
+  swell of cylinder 3's. **On an image that moves the fuel factor
+  between cylinders** the strongest slot is not 2: there **two
+  minutes of VCDS 202 203 204 in the warm stop name them**
+  (`tools/name202.py`; *the maintainer*, 17/12: no reaching into the
+  engine for a diagnosis), and a cut of 4 (*the maintainer*, 15/12)
+  is asked for only where 202 names nothing.
 - **Then, every time, the cylinder figure** (*the maintainer*, 18/11):
   `tools/cylshare.py add` on the new capture only (`--event-en` /
   `--event-cs` when something was changed since the last capture),
@@ -806,6 +808,7 @@ python tools/replay.py --every 100 FILE
 python tools/idledips.py --roughness FILE
 python tools/afterpull.py FILE       # the warm idle after high revs
 python tools/cylscan.py --minutes FILE   # every stroke on its cylinder; --vcds LOG: 014 by cylinder (--offset S: a standing log, by its header)
+python tools/name202.py FILE LOG --base S   # a VCDS log of 202 beside the capture names the stop's cylinders, no cut
 python tools/cylshare.py add FILE --event-en ".." --event-cs ".."; render [--lang cs --out X]   # the cylinder figure, one capture at a time
 python tools/drivescan.py FILE          # the same through a whole drive: 3 less 2, 1 less 4 by speed and load; --weak, --vcds LOG, --count, --pulls
 python tools/swellscan.py --series --falls FILE   # cylinder 3's swell and the common part; --corr over many

@@ -280,6 +280,29 @@ that means anything** until the wheel is learnt on the overrun (4th or
 brake, a few times): read 204.1 before reading 014. What each digit
 of 204.1 and the fields of 203 mean beyond this is not known.
 
+**202 names the cylinders with no injector unplugged** (17/12/2026,
+at *the owner's* question; `tools/name202.py`). The ECU knows each
+cylinder from the camshaft, so 202's fields are cylinders 1 to 4 by
+name, where the bus gives every stroke and no name. Each field set
+against the bus' step of its cylinder's last stroke before the sample
+(`cylscan.py`'s strokes), for each of the four ways to name them and
+every clock offset within ±4 s in hundredths: on `85`'s minute of 202
+(67 samples, 0.9 s apart, seven minutes after the cut of injector 4)
+**the cut's naming reads r −0.48 at +3.21 s — 202.1 −0.49, 202.2
+−0.46, 202.3 −0.50, 202.4 −0.39, a slow stroke a positive roughness —
+and no other naming goes under −0.20**; each half of the minute alone
+names the same (−0.33, −0.56). The same search on eight wrong minutes
+of the same stop finds nothing under −0.25, and its two best namings
+within 0.07 of each other. A name is accepted at −0.30 or under with
+every other naming above −0.25 (`NAMED_R`, `CLEAR_R` — decisions on
+this one minute). **One log, with the wheel unlearnt** (203.2 at 317):
+what 202 reads once the wheel is learnt is *not known*. The window is
+narrow (r under −0.30 over 0.12 s of offset; one stroke is 0.037 s),
+so the search is the method, not the header's clock. **To log it**:
+`--groups 202 203 204 --seconds 120` in the warm stop, the capture
+running; 202's means alone do not name (−2.4, +0.9, −0.9, −1.5 on
+`85`, no cylinder's level in them).
+
 ## Basic settings: the verdict blocks
 
 **034, 037, 046, 060, 070, 098 and 099 are *basic setting* blocks** (036 is
