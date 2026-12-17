@@ -422,7 +422,12 @@ purpose.
 
 **Flashing is `tools/flash.py` / IPECMD**, never the IDE
 (`docs/firmware/flashing.md`): **`-OL` on every programming command**;
-**`-W4.5` only for a bare board on the desk**, never with another supply; the
+**the PICkit powers the board (`-W4.5`) and that is the default**
+(*the maintainer*, 18/12/2026): in the car with the ignition off, or bare on
+the desk — never while another supply feeds it. The command is
+`python tools/flash.py --power-from-programmer --preserve-eeprom`; a run that
+reports the board unpowered gets `--power-from-programmer`, not a request to
+power it. The
 EEPROM is erased by default and **`--preserve-eeprom` is the opt-in that also
 proves it**, while `canfuel.X` preserves — know which is in your hand;
 **never branch on IPECMD's exit code**. Build and flash are one step so a hex
