@@ -283,6 +283,14 @@ FUEL_MAP_DATA = 0x092DE
 #: (first row 840 rpm), load columns `A6` 30 / 35 / 46 ...; their data.
 LAMBDA_RAMP_DATA = 0x0A593
 LAMBDA_JUMP_DATA = 0x0A5E7
+#: Misfire detection's load gate (README, *Misfire detection*): the curve
+#: of slot 0x0098 at 0x09376, eight engine speeds (800, 1,000, 1,520 ...
+#: 6,000 rpm), `A6` below which no misfire is counted; its data, and the
+#: two cells the warm idle runs between, 30 and 32 -> 26 (plan.md Part 2,
+#: *Misfire detection's load gate*: the idle's `A6` with the spark 8
+#: steps earlier sits on 30, so detection drops out for a quarter of it).
+MISFIRE_GATE_DATA = 0x09380
+MISFIRE_GATE = {MISFIRE_GATE_DATA: (30, 26), MISFIRE_GATE_DATA + 1: (32, 26)}
 #: The altitude factor held still (README, *The altitude factor, the
 #: throttle model and the cap*): the learning window's lower throttle limit
 #: above any throttle, so nothing is learnt; the overrun's upward steps at
@@ -445,6 +453,26 @@ for _kept in ("fuel134-adv8", "fuel134-adv8-swing"):
 # twins. Not on the car before plan.md's step names the image.
 for _kept in ("fuel134-adv8", "fuel134-adv8-swing", "fuel134-adv8-swing6"):
     RECIPES[_kept + "-throttle"] = dict(RECIPES[_kept], remap=THROTTLE_REMAP)
+# The image the car runs, with misfire detection's load gate at the idle
+# (17/12; plan.md Part 1, *With the next image*): written whichever fuel
+# the next image carries, never alone.
+RECIPES["fuel134-adv8-swing6-throttle-gate"] = dict(
+    RECIPES["fuel134-adv8-swing6-throttle"],
+    cells={**RECIPES["fuel134-adv8-swing6-throttle"]["cells"],
+           **MISFIRE_GATE})
+# fuel34b-adv8-swing6-throttle-gate (proposed 17/12 after `85`; plan.md
+# Part 2, *`fuel34b` -- the four cylinders by pair*): the same spark,
+# swing, throttle model and gate, the factor on 3 and 4 alone (mask 06)
+# at 134 -- after the loop 3 and 4 +2.3 %, 1 and 2 -2.3 %, where the
+# image before has 1, 3, 4 +1.8 % and 2 -5.5 %. 134 and not 133: the
+# code keeps 2 x floor(m / 2). Not on the car without the owner's word.
+RECIPES["fuel34b-adv8-swing6-throttle-gate"] = dict(
+    RECIPES["fuel134-adv8-swing6-throttle-gate"],
+    cells={**RECIPES["fuel134-adv8-swing6-throttle-gate"]["cells"],
+           CYL_MASK: (0x05, 0x06),
+           **{FUEL_MAP_DATA + a: (o, 134) for a, o in enumerate(
+               (130, 129, 128, 128, 128, 128, 128, 128,
+                130, 130, 130, 129, 129, 129, 128, 128))}})
 IDLE_TABLE = 0x0B850
 
 

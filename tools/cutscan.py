@@ -371,6 +371,12 @@ def named_verdict(order, named):
 
 # --- VCDS -------------------------------------------------------------------
 
+#: A group's cell in a log's header row: an apostrophe and three digits.
+#: Until 17/12/2026 only '0.. was taken, and a log of 202 203 204 alone (the
+#: misfire detection's own blocks, `ecu/README.md`) read as no log at all.
+_GROUP_CELL = re.compile(r"'\d{3}$")
+
+
 def _clock_s(row):
     """Seconds of the day from a VCDS header's date row, or None."""
     for c in row:
@@ -396,7 +402,7 @@ def read_vcds(path):
     with open(path, encoding="cp1250", newline="") as fh:
         rows = list(csv.reader(fh))
     heads = [i for i, r in enumerate(rows)
-             if any(c.strip().startswith("'0") for c in r)]
+             if any(_GROUP_CELL.match(c.strip()) for c in r)]
     if not heads or heads[0] >= 10:
         raise SystemExit(f"{path}: no measuring-block header found")
     out = {}
@@ -413,7 +419,7 @@ def read_vcds(path):
         else:
             shift = last_t or 0.0
         cols = [(j, c.strip()[1:]) for j, c in enumerate(rows[head])
-                if c.strip().startswith("'0")]
+                if _GROUP_CELL.match(c.strip())]
         for _, g in cols:
             out.setdefault(g, [])
         for r in rows[head + 4:end]:

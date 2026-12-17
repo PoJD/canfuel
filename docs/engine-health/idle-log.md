@@ -3861,3 +3861,68 @@ Read in `open.md` S1, *`alt1` read*, S3, H23, *`alt1` read*, and
 
 Read in `open.md` S1, *`alt2` and `alt3` read*, S3, H23, *`alt2` and
 `alt3` read*, and `lambda-adaptation.md`.
+
+## 17 December 2026, night — `image`, the first drive on `fuel134-adv8-swing6-throttle.bin`
+
+- **Repairs:** **`fuel134-adv8-swing6-throttle.bin` written over
+  `fuel134-adv8.bin`** (16/12 before midnight, the engine as `alt3`
+  left it; 197 cells, SHA-256 `34aa1829…`, the checksum matched, no
+  read-back): the lambda controller's two gain maps at 6 / 20 in the
+  idle's cells and the throttle model's five columns read at the
+  body's own angles, the fuel (138 on 1, 3, 4) and the spark (+8) as
+  before. **Every adaptation reset; the crank wheel's adaptation with
+  them.** The no-communication codes cleared and 098 by the owner.
+- **Tests:** the laptop session, the MFD out (`85`; 17/12
+  00:06–01:57). 032 055 006 before the start; **VCDS 014 033 003**
+  through the drive out, the pulls (24 by the bus' count, the laptop
+  counting 9) and the warm stop's 25 minutes; **the engine restarted
+  by the owner at about 00:36** because 014 counted nothing; **033
+  alone** for three minutes at the stop; **injector 4 unplugged for
+  48 s** (01:10:53–01:11:41); 032 055 006 and the fault memory;
+  **202 203 204**, then 014 203 204 on the way home and 004 014 204 at
+  a last stop — blower 3 and the rear window's heater, then **every
+  load on** for five minutes (01:46:41–01:51:24), then the everyday
+  state; 032 055 at "konec" (01:56:43). The codes cleared by the
+  owner at about 01:59.
+- **Changes after:**
+  - *measured:* **the swing's gauge met** — 033.1's detrended spread
+    over the stop's first 1,500 s **0.78 %** (predicted 0.70–0.91;
+    `81` 1.16), the probe still switching (1,005 crossings of 0.45 V in
+    1,669 samples; `81` 1,150); the plain spread 1.16 % (`81`
+    2.22, the lowest of 39). **The fit's gauges**: 006.4 **−10.2 →
+    −1.6 %** at the stop's end; the load over the model inside the
+    adaptation's window 0.94 (0.65 against the original model);
+    **every pull high** (b7 192, the load field 79–84 %), six
+    full-throttle samples at 99.5 %, each the first after the
+    throttle reopened on an upshift. **By the cut's names** over the
+    stop: **1 +9.5, 4 +1.9, 3 +0.9, 2 −12.3 %**; 3 level throughout,
+    2 near the others for three minutes and at −8 to −16 % from the
+    fourth; weak
+    strokes a thousand 1 1.3, 3 5.4, 4 1.5, 2 5.9. **2 not worse by
+    the rule** (above −20.4 %, no P0302). The grade 41 (3rd of 56);
+    the slow swing 3.75 rpm (`81` 4.76); the fuel 0.96 l/h, 797 rpm,
+    the advance 9.8°, the air 2.90 g/s; the idle's load field
+    20.3 % (the scale's, not the charge's). **014 counted nothing
+    until the wheel was learnt again** (204.1 `00000000` at 01:18:39,
+    its first bit at 01:29:03, band 1 at 01:29:47; the first rise at about 01:38:24), and
+    **the cut stored P1240 alone** — no P0300 or P0304; the lamp lit
+    from the cut to the capture's end. 032 **0.0 / 0.0 → −4.7 / +3.9
+    → −5.5 / +3.9**; 055's learnt air −1.14, then −0.88 g/s. Every
+    load on: IdleHealth 8 and 13 on the monitor, the supply 12.04 V
+    (004); 27–29 back in the everyday state. The pulls' torque by
+    the acceleration as `alt2`'s and `alt3`'s, 0–5 % under `81`'s
+    above 5,000 rpm, inside the method's spread; the spark at full
+    throttle 3.5–5° later than on the drives with the load on the
+    cap, the mixture richer.
+  - *felt:* the pulls "not as willing above about 5,000 rpm"; the
+    tip-in cleaner, **the hesitation after an upshift with the pedal
+    floored again gone**; the warm idle calm, "the odd very slight
+    twitch", better than the last days or not he cannot tell.
+  - *not known:* whether the factor now stands still (the morning's
+    drive, 006.4 itself); whether clearing the codes forgot the
+    wheel again (204.1 cold); what the knock control does in the
+    pulls at the true load (020 not logged).
+
+Read in `open.md` S1, *`image` read*, S3, H23, *`image` read*;
+`ecu/README.md`, *Misfire detection* and *Full throttle on the fitted
+model*; `lambda-adaptation.md`.

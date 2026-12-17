@@ -19,108 +19,42 @@ The plan as it stood before that, every item with its full steps:
 
 # Part 1 — what to do
 
-## Next — one image: the lambda controller's smaller swing and the throttle model's fit
+## Next — the morning's drive on the image, from a cold start
 
-**One image, the owner's decision** (16/12 evening, kept that night:
-"I will wait for the model"; Part 2, *One image or two*), on
-`fuel134-adv8.bin`'s fuel (138, for now) and spark. **The image is
-built** (16/12 night, at the desk; Part 2, *The throttle model's
-fit*, *What was fitted*): the throttle model's five columns read at
-the body's own angles, with the swing's four cells at 6 / 20 —
-**`fuel134-adv8-swing6-throttle`**, 197 cells (**the swing's size the
-owner's word**, 16/12 night: "6 / 20, yes"; Part 2, *A larger step,
-asked*). **`alt2` and `alt3` were read against the fit first, held
-out: both fit** (16/12 at 23:34, `altfactor.py --check`, reproduced in
-the cloud; the 40° column covered by neither; `open.md` H23, *`alt2`
-and `alt3` read*); **he calls each step himself** (*the owner*, 16/12
-night: no times are set and the cloud schedules no check). **The write
-is tonight straight after that check, the engine as the drive home
-left it, and the image's drive by the protocol follows at once; a
-second drive the next morning, from a cold start** (*the owner*,
-16/12 night: "the engine arrives and we flash at once — we have done
-it so for days"; Part 2, *One image or two*, *A warm write and
-start*). No fan running on when the write starts.
+`fuel134-adv8-swing6-throttle.bin` is in the ECU (written 16/12 before
+midnight; its first drive read, Part 2, *After a change*).
+1. **Before the start, cold: 032 055 204 for 20 s and the fault
+   memory** (`--groups 032 055 204 --seconds 20`).
+2. **A captured drive from the ignition, VCDS 014 006 003**, as the
+   day gives — no pulls and no stop asked for; **this drive judges
+   the factor standing still**, on 006.4 itself.
+3. **If 204.1 read `00000000`**, the crank wheel is relearned on the
+   way before 014 is read: in 4th or 5th from about 2,700 to under
+   1,500 rpm, no pedal, no clutch, no brake, a few times, until it
+   reads otherwise.
+4. 032 055 006 for 20 s and the fault memory at the end.
 
-**Said to him before the first drive** (Part 2, *What will change
-with it*): with the coolant between about 10 and 40 °C **the idle
-runs 100 rpm higher again for the first minutes** (the phase after a
-cold start, switched off since October by the low factor); **the
-pedal answers differently** — less fuel on a tip-in to about 30°,
-more beyond it; a hesitation there goes into the chat with its time;
-**four checks of the ECU's run again at a warm idle** and one may
-store a fault of its own, read as that; 006.4 starts at −10.2 %.
-1. On the laptop, in `ecu/` (`git pull` first: the recipes are new),
-   with NAME `fuel134-adv8-swing6-throttle`: `python m59img.py shaped
-   original.bin NAME.bin --recipe NAME`, then `python m59img.py verify
-   original.bin NAME.bin --recipe NAME`: OK, 197 cells; its SHA-256
-   into the chat (built in the cloud it begins `34aa1829`).
-2. **The black cable**, pushed fully home, straight over
-   `fuel134-adv8.bin`: `flash_m59.py write NAME.bin --orig
-   original.bin --out DIR --recipe NAME --slow`, its progress followed
-   live. Ignition OFF, a minute; the cable out.
-3. **The owner, by hand**: VCDS, the sporadic "no communication" codes
-   cleared, basic setting **098**, ignition off and on. **Then 032 055
-   006 for 20 s before the start** (`--groups 032 055 006 --seconds
-   20`): 006.4 after the write is the fit's first reading.
-4. **One captured drive by the protocol** (*The protocol after every
-   change*), **VCDS 014 033 003**, as on `81`. **The seat is not asked
-   for** (*the owner*, 16/12 evening): his word goes into the chat only
-   if he dislikes what he feels or it is much worse, with its time.
-5. **At minute 25 of the warm stop, without moving off: the log
-   stopped** (its fault memory read — before the cut, so the cut's
-   codes are not in it), then **033 alone for three minutes**
-   (`--groups 033 --seconds 180`, the file named `swing 33
-   YY-MM-DD.CSV`), the capture running through.
-6. **Then injector 4's plug off for 30 s** at the warm idle, then
-   back; the time of the cut into the chat, then a minute more of
-   idle.
-7. 032 055 006 for 20 s and the fault memory; the cut's codes cleared
-   by hand after that, whenever he likes.
-8. **The next morning, from a cold start: a second captured drive**,
-   the capture from the ignition, **VCDS 014 006 003**, as the day
-   gives — no pulls and no stop asked for; **this drive judges the
-   factor standing still**, on 006.4 itself. **Before the start,
-   cold: 032 055 204 for 20 s and the fault memory** (`--groups 032
-   055 204 --seconds 20`). **If 204.1 reads `00000000`**, the crank
-   wheel is relearned on the way before 014 is read: in 4th or 5th from
-   about 2,700 to under 1,500 rpm, no pedal, no clutch, no brake, a few
-   times, until it reads otherwise (Part 2, *Misfire detection's load
-   gate*: whether the owner's clearing of the codes at 01:59 on 17/12
-   forgot it is not known). (If the night's drive
-   leaves the swing "not shown", the cloud says so before the morning:
-   then 014 033 003 and the warm stop instead, and the 006 drive is
-   still owed after it.)
+## Until the next image — the image in the ECU: its days on the display
 
-## Until then, and after — the image in the ECU: its days on the display
-
-`fuel134-adv8.bin` is in the ECU and **stays until the next image is
-written** (Part 2, *`fuel134-adv8`*, *Read*). The fault memory was
-cleared by the owner on arriving, 16/12 (P0300 and P0302 with it);
-what the drives store after that is read at every session.
+`fuel134-adv8-swing6-throttle.bin` **stays** (Part 2, *After a
+change*: the swing's rule met, 2 not worse).
 1. **The MFD back in** between the captured drives; after each drive
    its pages photographed into the display's album, as before.
-2. **If the seat turns worse over the days** — the jolts back, whatever
-   IdleHealth says — the owner's word drops the spark: `fuel134.bin`
-   written as before with `--recipe fuel134`, then one captured drive
-   by the protocol with the cut of 4 (138's second drive); the spark
-   is not tried again on this fuel image.
-3. **Cylinder 2 is watched, the image as it is** (*the owner*, 16/12;
-   Part 2, *Which image stays*, *Cylinder 2*): **`alt1` stored no
-   P0302, with 2 the weak one of its stop**, nor did `alt2` and
-   `alt3` (no stop, no names); through the next image's drive, the fault memory read at each — **any return of
-   P0302 said to him at once, the lamp lit or not** — and 014's rises
-   counted at a standing idle and off it; a cylinder is named only in
-   a run that a cut names (A008.3).
-   **If P0302 comes back with the engine lamp lit**: 138 gives way to
-   134 on the same three cylinders with this spark (a recipe built
-   then), one captured drive by the protocol. No change of the fuel
-   before the next image otherwise: **138 stays for now** (*the
-   owner*, 16/12 night; 136 not built). **If the seat turns worse**, his word then
-   chooses between that and item 2.
-4. **After the next image's drive**, what its reading keeps stays
-   (Part 2, *One image or two*, *How one image is read*, and *After a
-   change*, the swing's rule); a richer mean and a three-level fuel
-   factor stay behind it (Part 2, *The three, and their order*).
+2. **If the seat turns worse over the days** — the owner's outright
+   word — `fuel134-adv8.bin` goes back (the image before), one
+   captured drive by the protocol with the cut of 4.
+3. **Cylinder 2 is watched, the image as it is** (Part 2, *Which
+   image stays*, *Cylinder 2*): the fault memory read at each
+   session, **any return of P0302 said to him at once, the lamp lit
+   or not**; 014's rises counted only once 204.1 shows the wheel
+   learnt; a cylinder is named only in a run that a cut names
+   (A008.3). **If P0302 comes back with the engine lamp lit**: the
+   image of *`fuel34b`* (Part 2) if he has agreed to it by then,
+   134 on the same three cylinders otherwise.
+4. **The next image is proposed, not confirmed** (Part 2, *`fuel34b`
+   — the four cylinders by pair*): it enters this part on the owner's
+   word; a richer mean and a factor for each cylinder stay behind it
+   (Part 2, *The three, and their order*).
 
 ## With the next image written for another reason — misfire detection's load gate at idle
 
@@ -130,6 +64,10 @@ load gate*):
    32 → 26**, the rest of the curve (`0x9376`, slot `0x0098`) unchanged —
    in the recipe of the next image that goes to the car anyway, **never
    written on its own** (every write forgets the crank wheel).
+   **Built 17/12** (`m59img.MISFIRE_GATE`): on today's image it is
+   `fuel134-adv8-swing6-throttle-gate`, 199 cells, SHA-256
+   `9e93476a…35af`; on the proposed one
+   `fuel34b-adv8-swing6-throttle-gate`, 199 cells, `cf9e15fc…a434`.
 2. After the write, before the drive is read: **the crank wheel
    relearned on the overrun** — in 4th or 5th from about 2,700 to under
    1,500 rpm, no pedal, no clutch, no brake, until block 204 field 1
@@ -320,6 +258,101 @@ nothing is predicted.**
 - **The display** is out, so these drives have no 0x606; the captures
   read the same figures from the raw frames (`idledips.py`).
 
+## `fuel34b` — the four cylinders by pair: proposed 17/12, the owner's word awaited
+
+*For the owner's question after `85`: a way to level the cylinders at
+the idle, without 3's swells and without 2's dropouts; the recipe to
+carry misfire detection's load gate. **A proposal: not on the car
+without his word.***
+
+**What the images say, read together** (`open.md` S1, *The four
+against their fuel*): a pair's level follows the pair's fuel — about
+3 to 3.5 points for a per cent — and **2's −12 % is pair 2/3's
+shortage against pair 1/4** (3.7 % of fuel on every 138 image),
+sitting on 2 since `82` and on 3 before; the pairs stood level on the
+one image that fed them alike, `fuel34` (`78`), where pair 2/3 was
+its calmest (2.1 weak strokes a thousand, no swell) and the cost fell
+on 1, 7.5 % under 4 (−9.7 %, pair 1/4 7.0). Levelled, the four would
+take about 1 −1, 4 +1, 3 +3, 2 −3 % after the loop: three numbers,
+and the mask with its one map has one.
+
+**The image**: `fuel34b-adv8-swing6-throttle-gate` — today's image
+with **the factor on 3 and 4 alone (mask `06`) at 134** and the gate's
+two cells; against today's 18 cells differ (the mask, sixteen fuel
+cells 138 → 134, and the gate's two less — 199 cells from the
+original, SHA-256 `cf9e15fc…a434`, built and verified in the cloud
+17/12 with its test). After the loop **3 and 4 +2.3 %, 1 and 2
+−2.3 %**:
+
+| | 1 | 3 | 4 | 2 |
+|---|---|---|---|---|
+| today, 138 on 1, 3, 4 | +1.8 | +1.8 | +1.8 | −5.5 |
+| **proposed, 134 on 3, 4** | **−2.3** | **+2.3** | **+2.3** | **−2.3** |
+| `fuel34` (`78`), 138 on 3, 4 | −3.8 | +3.8 | +3.8 | −3.8 |
+| levelled, by the model | −1 | +3 | +1 | −3 |
+
+**Why this one**: the pairs fed alike, which is what took the pair's
+shortage off 2/3 on `78`; **3 above today's +1.8 %**, so nothing is
+taken from what keeps it off its swells; 2 back from −5.5 to −2.3 %,
+inside the −3.8 % where it held on `77` and `78`; and 1 — the
+strongest of the four on every image, +8 to +12 % — pays three fifths
+of what it paid on `78`. **134 and not 132 or 133**: the code keeps
+2 × floor(m / 2), so 133 runs as 132; 132 (±1.5 %) is the flattest by
+the model (all within ±3 points) but puts 3 under today's fuel, and
+his condition is 3. **Not 138 on 3 and 4 again**: `78` showed 1 the
+weak one at −3.8 %.
+
+**What it cannot do**: it moves the shortage, it does not remove it —
+by the model 1 goes from +9 to about −5 % and 4 to about +5, and pair
+1/4's weak strokes rise from today's 1.2 a thousand. Whether the four
+together read calmer is the drive's to say; the model says the levels
+will, and promises nothing for the count of weak strokes.
+
+**The prediction** (*reasoned*, 17/12, before any write):
+`changecheck.py check NN --expect d2+ d1- weak23- weak14+ cover014+
+lambda_sd= fuel_lh= rpm= advance= air= --before 85 --record
+"fuel34b-adv8-swing6-throttle-gate"`. In figures, over the warm stop
+by the cut's names: **2 between −6 and +6 %** (−11.7), **3 between
+−6 and +6 %** and their sum within ±5 (−11.2); **1 between −8 and
+−1 %** (+9.0), **4 between +1 and +8 %** (+2.2); pair 2/3's weak
+strokes **2–4.5 a thousand** (6.5), pair 1/4's **2.5–5** (1.2), all
+four's no more than today's 3.9; no swell of 3 (no five minutes of 3
+under −10 %); recognition on for 95 % or more of the stop; the
+swing's detrended spread as `85`'s (0.70–0.91 %), the fuel, speed,
+advance and air unmoved; 032's idle cell a point or two less negative
+(the factors' sum 524 against 542: 3.4 % less fuel written in).
+**Against it**: pair 1/4 above 6 a thousand or 1 under −10 % — 1's
+margin is as thin as the others' and two levels cannot serve the
+four; 2 still under −10 % for five minutes on end — its weakness is
+not the pair's share of fuel; 3 into a swell — 3 needs more than
+2.3 %. **The rule proposed with it** (his to confirm): the image
+stays if 2 and 3 both end inside −8 %, no swell, and pair 1/4 reads
+under 6; on any "against" `fuel134-adv8-swing6-throttle-gate` goes
+on — today's image with the gate — and the next step is the factor
+for each cylinder. **The cut**: this image moves the factor between
+cylinders, so the strongest slot names nothing — the cut of 4 at the
+end of the warm stop, as on every image since `79`.
+
+**The step it would be** (for Part 1, on his word): build and verify
+on the laptop (`--recipe fuel34b-adv8-swing6-throttle-gate`, 199
+cells), the write over today's image, 098 by hand, 032 055 204 before
+the start; **the crank wheel relearned on the way out** (204.1 other
+than `00000000` before the stop); one captured drive by the protocol,
+VCDS 014 033 003, the warm stop's 25 minutes, the cut of 4, 032 055
+204 and the fault memory.
+
+**Behind it — a factor for each cylinder** (`ecu/README.md`, *A
+factor for each cylinder*; read 17/12): the factor's loop can be
+rewritten inside its own 28 bytes to weigh the map for each cylinder
+from four bytes of erased flash — the levelled split above, with
+nothing traded. **It is a change to the ECU's code, the first**; a
+design read back through the disassembler, not built, and three
+things to prove before it is (the registers free, `0x80` as "no
+factor", the weights' range). Only on the owner's word, and after
+this image has shown whether the model holds. **A richer mean** (the
+bias map) stays where *The three, and their order* left it: not
+measurable on a narrow-band probe.
+
 ## Which image stays — why, and how it is read
 
 **Cylinder 2 — watched, not chased with the factor** (*the owner's
@@ -378,7 +411,7 @@ state for state*): the four stops hold two states — 3 level with 2
 low, 3 down with 2 higher — and 134 read no better than 138 in
 either: with 3 level 2 stood at −16.5 % on `80` (134) against −10.7
 (`79`) and −14.4 (`82`); with 3 down at −6.6 against −4.8 (`79`) and
-−6.7 (`81`). **The cloud's view: 138 stays in the next image**
+−6.7 (`81`). **The cloud's view: 138 stays in the image of the swing and the fit**
 (*reasoned*). 136 gives 2 one point more fuel (−5.5 → −4.5 % against
 the four's mean) where two points showed nothing, and takes 0.4 from
 3, which on 134 spent 18 of 26 minutes down at −11.6 %, its deepest
@@ -465,6 +498,13 @@ has no reading of its own (watched on the MFD's `Start`, against the
 original's cold starts at the same coolant).
 
 ## One image or two — the swing and the throttle model's fit
+
+**Read 17/12** (`85`; *After a change*, the image of both): **both
+halves kept** — the swing's gauge met, 2 not worse, no fault stored
+by a diagnosis, 006.4 inside its band and every pull high; the fit's
+second gauge, the factor standing still, is the morning drive's
+(Part 1, *Next*). What follows is how the one image was decided and
+the rules it was read by.
 
 **The owner's leaning** (16/12 evening): "I would almost not be afraid
 of several changes in the map at once — the throttle's map and the
@@ -2093,39 +2133,69 @@ well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 ## Misfire detection's load gate — why, and how it is read
 
 *Read on the laptop, 17/12 at night, from the original image with
-`ecu/m96dis.py`; the cloud checks it against the code and adds it to
-`ecu/README.md`.*
+`ecu/m96dis.py`; **checked in the cloud the same day, address by
+address, and written into `ecu/README.md`, *Misfire detection***,
+which has the code. One thing corrected: why the gate bites.*
 
-- **Why 014 read zero all of `image`'s first drive**: misfire detection
-  needs the crank wheel learnt, and a write forgets it. Learning
-  (`0x21960`–`0x21C2F`) runs only on the overrun fuel cut, between
-  1,520 and 2,520 rpm, with engine speed falling slowly (about
-  70 rpm/s at 1,520, 150 at 2,000), the first 8 cycles of each overrun
-  not counted; about 380 accepted cycles are needed. Until then the
-  roughness threshold is the coarse map of slot `0x0096` (10 at idle,
-  16 at 2,000, 44 at 4,000) instead of slot `0x009A` + `0x009C` (4 at
-  idle): a dead cylinder at a warm idle reads about 7 rebuilt from the
-  bus, under 10, so **the cut of 4 that night stored no P0300/P0304** —
-  every earlier cut did. 204.1 turned from `00000000` at 01:29:47 on
-  the way home, and 014 counted its first 12 at 01:38:24.
-- **VCDS blocks 202–204** (found in the selector table that night;
-  group n is row n of `0x81B6`): **202** the last roughness of each
-  cylinder, 1 to 4; **203** the wheel's residual and its bands;
-  **204.1** the learning state's bits. 015/016 select nothing on this
-  ECU (the owner's check stands).
-- **The load gate** (`0x219EA`, `CBD0` from the curve of slot `0x0098`
-  at `0x9376`): detection is on only with `A6` at or above 30 at
-  800 rpm, 32 at 1,000. After the throttle fit the warm idle sits at
-  `A6` 27–33, so detection drops out for whole minutes (014.4
-  `deaktiv.` below about 19.5 % in 014.2); at the car on 17/12 it
-  needed blower 3 and the rear window heater to stay on.
-- **Expected after the change**: 014.4 `aktivováno` through nearly all
-  of a warm stop in the everyday state; 014's rate per active minute
-  within the range of the drives before, *not* a step up — a step up
-  of more than half would say the lower load admits false counts, and
-  the gate goes back. `--expect` keys written by the cloud from this.
-- **Not changed**: the threshold maps, the weight, the code; nothing
-  the engine does.
+- **Why 014 read zero all of `image`'s first drive**: a write forgets
+  the crank wheel's adaptation, and until its first band is learnt
+  again (the overrun fuel cut, 1,520–2,520 rpm, engine speed falling
+  slowly) the idle's roughness threshold is 10 where it is 4 to 5 — a
+  dead cylinder reads about 7, so **the cut of 4 that night stored no
+  P0300/P0304**. The bus' own count of slow overrun cycles from the
+  owner's restart to 204.1's first bit, about 435, is of the order
+  the code asks; the restart threw away the first half hour's.
+- **The load gate**: detection counts only with `A6` at or above 30
+  at 800 rpm, 32 at 1,000 (the curve at `0x9376`). **It is not the
+  throttle model's fit that put the idle under it** (*corrected*; the
+  laptop's note said so): the fit moved the scale 014.2 shows `A6`
+  on — about 19.5 % now for the `A6` that read about 29 % — and not
+  `A6`. **It is the spark 8 steps earlier**, with its tenth less
+  charge: recognition was on for 98–100 % of every warm stop before,
+  31 % of `72`'s, 43, 56 and 74 % of `81`'s, `82`'s and `85`'s. So the
+  gate has been cutting 014 out of part of every stop since
+  `fuel134-adv8` — the part with the smaller charge.
+- **The change**: 30 and 32 → **26** — about 17 % on today's 014.2,
+  under `85`'s lowest idle minute (17.6 %); the threshold map already
+  has its row there (4 at load 24, 5 at 36). Nothing the engine does
+  is changed.
+- **Expected** (`--expect cover014+`, with the image that carries it):
+  014.4 `aktivováno` through 95 % or more of a warm stop in the
+  everyday state (`85` 74 %). **014's rate is then read per minute of
+  recognition and not scored against the +8 images** — they counted
+  only the stop's stronger part, so more counts are expected from the
+  wider window alone; against the images before the spark (98–100 %
+  recognition) it reads as it stands. **The gate goes back** if 014
+  counts at a load where the bus shows no weak stroke at all — a
+  false count from the lower load — read stroke by stroke on the
+  first stop (`cylscan.py --vcds`).
+
+## The pulls after the fit — what was read, and a proposal
+
+*The owner*, 17/12: `85`'s pulls felt less willing above about 5,000
+rpm; the part-load cell no longer above +5 — did the fit take fuel
+away under load? **Read** (`open.md` H23, *The pulls after the fit*;
+`ecu/README.md`, *Full throttle on the fitted model*): no — the most
+fuel a stroke and the richest probe of any drive; the torque by the
+acceleration as `alt2`'s and `alt3`'s, 0–5 % under `81`'s above 5,000
+rpm, inside the method's spread; **the spark 3.5–5° later at
+4,500–6,000 rpm than on the days with the load on the cap**, because
+the map is now read at the load the engine has. The part-load cell
+is lower because the cap no longer clips the load at a half-open
+throttle (`lambda-adaptation.md`).
+
+**A proposal, not a step** (the owner decides; nothing built): the
+capped days ran about 4° more advance at the top than the factory's
+map holds for that air, on 100 RON, with no fault stored — but 020
+was never logged there. **First**: one drive's pulls with **VCDS 020
+003 014** (the knock control's retard by cylinder; S4 has cylinder 4
+retarding). **Then**, if 020 reads no retard at 4,500–6,000 rpm on
+today's image: two steps (1.5°) on the spark map `0x0B72C` in the
+columns from load 110 up, rows 4,600–5,600 rpm — half of what the cap
+gave — read on 020 again and on the pulls' torque by the
+acceleration. **Against it**: it is power, not the idle; the knock
+window of cylinder 4 is an open symptom; a margin the factory set is
+spent. Kept here so it is not lost; `roi-plan.md` does not rank it.
 
 ## After a change — why, and how it is read
 
@@ -2264,9 +2334,40 @@ ranking is.
   the image that keeps the fuel without the unrest; the seat as on
   `72` — the slow swing is felt from a few degrees early, and the
   choice is between the original and `stagez-10.bin`.
-- **The image of both — `fuel134-adv8-swing6-throttle`** (the swing
-  at 6 / 20, *the owner*, 16/12 night; *reasoned*, the same night,
-  before the image is built on the laptop; *The throttle model's fit* and *A
+- **`fuel34b-adv8-swing6-throttle-gate` — proposed, its prediction
+  written 17/12 before any write**: *`fuel34b` — the four cylinders
+  by pair*, above (`--expect d2+ d1- weak23- weak14+ cover014+
+  lambda_sd= fuel_lh= rpm= advance= air= --before 85`); the gate's
+  own, *Misfire detection's load gate*.
+- **The image of both — `fuel134-adv8-swing6-throttle`: read 17/12**
+  (`85`; `changecheck.py check 85 --expect lambda_sd- weak23- weak3-
+  weak14= fuel_lh= rpm= advance= air= wot_b7+ --before 81 --record
+  "fuel134-adv8-swing6-throttle"`; `open.md` S1, *`image` read*, H23,
+  *`image` read*): `lambda_sd-` and `wot_b7+` as predicted, `weak14=
+  fuel_lh= rpm= advance= air=` as predicted, `weak23-` and `weak3-`
+  not shown (out of one drive's reach, as written below). **The
+  swing's gauge: met** — the detrended spread **0.78 %** (0.70–0.91
+  predicted; met at 0.97 or under), the probe switching (1,005
+  crossings), the three minutes of 033 alone 0.78 %, peaks +1.02 /
+  −1.04 %. **2 not worse** (−11.7 % against −20.4; no P0302; the
+  first 25 minutes' level, read beside it, −10.8 by the stop's
+  minutes, as `82`'s) — **so the swing's cells stay**. **The fit's gauges**:
+  (1) 006.4 −1.6 % at the end — **met**; (3) every pull high, the
+  load field 79–84 %, and **six full-throttle samples at 99.5 %, each
+  the first after the throttle reopened on an upshift**, none in a
+  pull's steady part — said as it reads, the half not dropped for
+  it; **(2), the factor standing still, is the morning drive's**
+  (Part 1, *Next*) and is the one gauge still open. **Read beside
+  them**: 055's learnt air up 0.35 g/s by the stop's end and 0.61 by
+  the drive's (0.5–0.9 predicted); the cranking 704 ms; no fault
+  stored but the cut's P1240; the plain spread 1.16 % (the lowest of
+  39); the weak strokes as counts 3 77 of 11,713, 2 73 of 11,680, 1
+  and 4 26 of 23,384 — inside the spread between `81` and `alt1`;
+  **the tip-ins not read** (no tool reads them yet; *the owner*
+  reports them cleaner). 014 at the stop not read at all: the crank
+  wheel unlearnt (*Misfire detection's load gate*). **The prediction
+  as it was written** (the swing at 6 / 20, *the owner*, 16/12 night;
+  *reasoned*, the same night, before the image is built on the laptop; *The throttle model's fit* and *A
   larger step, asked*, above): `changecheck.py check NN --expect
   lambda_sd- weak23- weak3- weak14= fuel_lh= rpm= advance= air=
   wot_b7+ --before 81 --record NAME`. **Each half on its own gauge**

@@ -274,7 +274,24 @@ LOGS = {
     # before (engine off) and at the end while driving; the capture closed
     # still driving
     "84": ("alt3-",),
+    # image: fuel134-adv8-swing6-throttle.bin (the lambda gains at 6 / 20,
+    # the throttle model read at the body's own angles) over
+    # fuel134-adv8.bin, the adaptations reset by the flash; 014 033 003 in
+    # two parts (the owner's restart at about minute 30, 014 counting
+    # nothing: the crank wheel not yet relearnt after the write); the warm
+    # stop on the second, then 033 alone for three minutes and injector 4
+    # cut for about 44 s; 032 055 006 before the start and after the cut;
+    # 202 203 204, then 014 203 204 and 004 014 204 on the way home, 032
+    # 055 at the end while driving
+    "85": ("image-",),
 }
+#: Captures whose warm stop 014 could not count on: the write had forgotten
+#: the crank wheel's adaptation and the drive before the stop had not
+#: relearnt it (block 204 field 1 at 00000000 after the stop), so the
+#: roughness threshold was the coarse map's and a dead cylinder itself read
+#: under it (`ecu/README.md`, *Misfire detection*). Their `misf014` is not
+#: a zero and is left out; `cover014`, what 014.4 showed, stays.
+WHEEL_UNLEARNT = ("85",)
 #: The first capture read: the owner's choice, every capture since 24/9.
 FIRST = 19
 
@@ -911,6 +928,8 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None):
     logs = logs_of(name, vcds_dir) if logs is None else logs
     row["date"] = session_date(logs)
     row.update(vcds_part(wcap, logs))
+    if name in WHEEL_UNLEARNT:
+        row.pop("misf014", None)
     if row.get("a032_idle_before") is not None:
         row["adapt_fresh"] = float(row["a032_idle_before"] == 0.0
                                    and row.get("a032_part_before") == 0.0)

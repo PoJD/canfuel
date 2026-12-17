@@ -84,6 +84,7 @@ EXTRA_SESSIONS = {
     "79": ("vcds-fuel134-014-033-003.csv",),
     "80": ("vcds-fuel134b-014-033-003.csv",),
     "81": ("vcds-fuel134-adv8-014-033-003-2.csv",),
+    "85": ("vcds-image-014-033-003-2.csv",),
 }
 #: The dose bins, the detrended controller value in per cent.
 DOSE_EDGES = (-2.0, -1.0, -0.3, 0.3, 1.0, 2.0)

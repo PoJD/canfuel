@@ -278,6 +278,15 @@ class TheVcdsLog(unittest.TestCase):
         self.assertFalse(any(f[0].startswith(("\u0158", "2026"))
                              for _, f in vc["001"]))
 
+    def test_a_log_of_groups_above_199_alone_is_read(self):
+        # 202 203 204, the misfire detection's own blocks (17/12/2026):
+        # the header was looked for as a cell beginning '0.
+        vc = read_vcds(os.path.join(FIXTURES, "vcds",
+                                    "vcds-image-wheel-202-203-204.csv"))
+        self.assertEqual(sorted(vc), ["202", "203", "204"])
+        self.assertEqual(vc["204"][0][1][0], "00000000")
+        self.assertEqual(vc["203"][0][1][1], "317")
+
 
 if __name__ == "__main__":
     unittest.main()

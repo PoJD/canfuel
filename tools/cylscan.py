@@ -125,7 +125,7 @@ NAME_WINDOW_MARGIN_RPM = 2.0
 #: pulled). A run that holds the interval is named by its dead slot, for the
 #: whole run (the count is phase-locked); other runs of the capture keep the
 #: rule. `79`, `80`, `81`: injector 4's connector off at the end of the warm stop, 15/12;
-#: `82`: the same, 16/12.
+#: `82`: the same, 16/12; `85`: the same, 17/12.
 KNOWN_CUTS = {
     "79_fuel134_z1.txt": ((4346.0, 4382.0), 4),
     # `80`: injector 4 off about 6,229.5-6,283.5 s, the end of the warm stop
@@ -134,6 +134,9 @@ KNOWN_CUTS = {
     "81_fuel134-adv8_z1.txt": ((3349.0, 3391.0), 4),
     # `82`: injector 4 off about 6,049.5-6,098 s, minute 53 of the warm stop
     "82_alt1_z1.txt": ((6052.0, 6095.0), 4),
+    # `85`: injector 4 off about 3,879.5-3,923 s, after the warm stop's
+    # 25 minutes and the three minutes of 033 alone
+    "85_image_z1.txt": ((3882.0, 3920.0), 4),
 }
 #: A cylinder is out where a slot's mean step over `CUT_SLOT_STROKES` of its
 #: own strokes is below `CUT_STEP_RPM`; that many cycles each side are left

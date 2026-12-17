@@ -259,6 +259,27 @@ finding:**
   the full-throttle plateau instead (`docs/firmware/can-decoding.md`
   question 8).
 
+### 202, 203, 204 — misfire detection's own figures (found 17/12/2026)
+
+Found in the ECU's selector table the night of `85`
+(`ecu/README.md`, *Misfire detection*); VCDS labels them only
+generically. Logged as `--groups 202 203 204`, or two of them beside
+014.
+
+| field | what it is | read on `85` |
+|---|---|---|
+| **202.1–202.4** | each cylinder's last roughness, cylinders 1 to 4, signed; VCDS shows it in "/s" | ±2 to ±4 at a warm idle |
+| **203.1** | the crank wheel's residual | 0.0004 unlearnt |
+| **203.2** | a count that runs down while the wheel is learnt | 317 unlearnt, 0 learnt |
+| **204.1** | **what is learnt**, eight binary digits: the high four the bands of engine speed (1,520–2,520 rpm the lowest), the low four the state | `00000000` after a write; `00000001`, then `00010000`, `00110000` on the way home |
+| **204.2–204.4** | the segment corrections, °crank | −0.039, 0.000, 0.000 unlearnt |
+
+**After every ECU write 204.1 reads `00000000` and 014 counts nothing
+that means anything** until the wheel is learnt on the overrun (4th or
+5th gear from about 2,700 to under 1,500 rpm, no pedal, clutch or
+brake, a few times): read 204.1 before reading 014. What each digit
+of 204.1 and the fields of 203 mean beyond this is not known.
+
 ## Basic settings: the verdict blocks
 
 **034, 037, 046, 060, 070, 098 and 099 are *basic setting* blocks** (036 is

@@ -439,7 +439,15 @@ fit does not need; 5 only if the fitted model does not hold the factor.
 **The owner's decision, 16/12 evening: the swing and the fit in one
 image**, each read on its own gauge (`plan.md` Part 2, *One image or
 two*) — so A's question, whether the factor reaches the idle, gets no
-answer of its own from that drive.
+answer of its own from that drive. **Done 17/12** (`85`; `plan.md`
+Part 2, *After a change*): the swing's gauge met, the fit's first
+and third met (006.4 −1.6 %, every pull high), its second — the
+factor standing still — the morning drive's; so 5 stays behind that
+drive and A is not built. **Proposed after it, in `plan.md`** (Part
+2, *`fuel34b` — the four cylinders by pair*): the fuel factor moved
+to 3 and 4 at 134, about the price of one write and one drive, for
+2's level and the pairs' balance; a factor for each cylinder behind
+it, a change to the ECU's code.
 **Unchanged**: Stage 1 and the soak in the spring remain the best
 return for cylinder 3 itself.
 

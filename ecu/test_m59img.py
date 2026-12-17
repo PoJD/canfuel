@@ -71,6 +71,9 @@ def synthetic():
         [11, 11, 18, 18, 18, 18, 18, 18])
     img[m59img.LAMBDA_JUMP_DATA:m59img.LAMBDA_JUMP_DATA + 8] = bytes(
         [35, 35, 51, 51, 51, 51, 51, 51])
+    # misfire detection's load gate: the two cells of the idle
+    img[m59img.MISFIRE_GATE_DATA:m59img.MISFIRE_GATE_DATA + 8] = bytes(
+        [30, 32, 31, 31, 32, 38, 47, 58])
     # the throttle model's twins
     for o, data in m59img.THROTTLE_MODELS.items():
         ax = axis_points(164, THR_ROWS) + axis_points(170, THR_COLS)
@@ -462,6 +465,44 @@ class Shaped(unittest.TestCase):
             self.assertTrue(m59img.verify(self.orig, img, 0, recipe=kept))
             self.assertTrue(
                 m59img.verify(self.orig, base, 0, recipe=kept + "-throttle"))
+
+    def test_the_gate_is_two_cells_on_the_image_the_car_runs(self):
+        # plan.md Part 1, *With the next image*: 30 and 32 -> 26 at 800
+        # and 1,000 rpm, the curve's other six speeds as they were
+        base, _ = m59img.shaped(self.orig, "fuel134-adv8-swing6-throttle")
+        name = "fuel134-adv8-swing6-throttle-gate"
+        img, _ = m59img.shaped(self.orig, name)
+        g = m59img.MISFIRE_GATE_DATA
+        self.assertEqual(list(img[g:g + 8]), [26, 26, 31, 31, 32, 38, 47, 58])
+        differ = [a for a in range(len(img)) if img[a] != base[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        self.assertEqual(differ, [g, g + 1])
+        self.sums_kept(img)
+        self.assertEqual(m59img.verify(self.orig, img, 0, recipe=name), [])
+        self.assertTrue(m59img.verify(self.orig, base, 0, recipe=name))
+
+    def test_fuel34b_moves_the_factor_to_3_and_4_at_134(self):
+        # plan.md Part 2, *`fuel34b`*: against the image with the gate,
+        # the mask 07 -> 06 and the two idle rows 138 -> 134, nothing
+        # else; after the loop 3 and 4 +2.3 %, 1 and 2 -2.3 %
+        base, _ = m59img.shaped(self.orig, "fuel134-adv8-swing6-throttle-gate")
+        name = "fuel34b-adv8-swing6-throttle-gate"
+        img, _ = m59img.shaped(self.orig, name)
+        d = m59img.FUEL_MAP_DATA
+        self.assertEqual(img[m59img.CYL_MASK], 0x06)
+        self.assertEqual(set(img[d:d + 16]), {134})
+        self.assertEqual(img[d + 16:d + 48], self.orig[d + 16:d + 48])
+        differ = [a for a in range(len(img)) if img[a] != base[a]
+                  and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+        self.assertEqual(differ, [m59img.CYL_MASK] + list(range(d, d + 16)))
+        # an even value, so it runs as written; the split after the loop
+        self.assertEqual(134 % 2, 0)
+        mean = (2 * 134 + 2 * 128) / 4
+        self.assertAlmostEqual(100 * (134 / mean - 1), 2.29, places=2)
+        self.assertAlmostEqual(100 * (128 / mean - 1), -2.29, places=2)
+        self.sums_kept(img)
+        self.assertEqual(m59img.verify(self.orig, img, 0, recipe=name), [])
+        self.assertTrue(m59img.verify(self.orig, base, 0, recipe=name))
 
     def test_the_throttle_fit_refuses_a_table_that_is_not_the_model(self):
         other = bytearray(self.orig)

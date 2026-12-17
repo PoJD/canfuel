@@ -664,6 +664,190 @@ four cells** (`fuel134-adv8-swing6`, 16/12 night, the owner's
 question): 6 / 20, the jump over the ramp kept at 53 updates (*The
 cycle at the idle*, above); not on the car without the owner's word.
 
+## Misfire detection — read 17/12/2026
+
+*Read on the laptop at the car, the night of `image`'s first drive
+(`85`), from the original image with `m96dis.py`; every address below
+read again in the cloud the same day, and set against the capture.*
+What VCDS shows in group 014 and what stores P0300–P0304.
+
+- **The load gate** (`0x219EA`: `CMPB A6,CBD0`, no count below it).
+  `CBD0` is the curve of slot `0x0098` (`0x12625`; the slot table at
+  `0x855A` + slot gives **`0x9376`**), on engine speed: 800 / 1,000 /
+  1,520 / 2,000 / 3,000 / 4,000 / 5,000 / 6,000 rpm → **30 / 32** / 31 /
+  31 / 32 / 38 / 47 / 58, its data at `0x9380`. `A6` is the load the
+  lambda gain maps run on (*The load field*): detection counts only
+  with `A6` at or above the curve. A curve with the same axis and all
+  but one value (46 at 5,000 rpm) stands at `0x9388`, slot `0x00A8`;
+  no instruction loads that slot the way `0x12625` loads `0x0098`, so
+  it is **left alone** (a decision: what reads it is not known). The
+  other gates read beside it: engine speed from 18 × 40 = 720 rpm
+  (`0x7C23`) to 160 × 40, and |`D0D6`| at most 20.
+- **The threshold** (`0x208E8`–`0x20913`): each cylinder's roughness
+  against the map of slot `0x009A` (`0x939A`, engine speed × load; at
+  800 rpm 4 / 5 / 9 / 18 / 28 / 33 / 39 / 44 at load 24 / 36 / 52 / 68 /
+  84 / 100 / 120 / 140) plus `CBC8`, the coolant's term (slot `0x009E`,
+  `0x94EA`: 55, 33, 17, 6, 2, 0, 0, 0 — nothing warm), and never under
+  `CBCA`. **`CBCA`** (`0x125CF`–`0x1260C`) is **the coarse curve of
+  slot `0x0096`** (`0x936C`: 1,000 / 2,000 / 4,000 / 5,000 rpm → 10 /
+  16 / 44 / 70) **while bit 0 of `C012` is clear** — the crank wheel's
+  first band not learnt — the curve of slot `0x0094` (`0x9358`) where
+  only the band the engine runs in is not learnt, and 0 otherwise.
+  **So with the wheel unlearnt the idle's threshold is 10 where it is
+  4 to 5 learnt**: a dead cylinder at a warm idle reads about 7
+  (rebuilt from the bus), which is why **the cut of injector 4 on `85`
+  stored P1240 alone, no P0300 and no P0304**, where every earlier cut
+  stored both.
+- **The crank wheel's adaptation** (`0x21960`–`0x21C2F`; register `98`
+  bit 0 → `0x21A95`): learnt only **on the overrun fuel cut**, in four
+  bands of engine speed whose edges are the bytes at `0x6DD9` × 40 rpm
+  — **1,520 / 2,520 / 3,520 / 4,520 / 5,520** — one bit of `C012` for
+  each band; the first 8 cycles of each overrun are not counted
+  (`0x7C2B`), and a cycle counts only while the engine speed falls
+  slowly (the laptop's reading of the limit: about 70 rpm/s at 1,520,
+  150 at 2,000; about 380 accepted cycles a band). **The idle needs
+  band 1, 1,520–2,520 rpm.** Every write of the flash forgets it (the
+  state is in the adaptation memory the write clears). **Whether
+  clearing the fault memory forgets it is not known** (`85`'s codes
+  were cleared at 01:59 on 17/12; 204.1 before the next start
+  settles it).
+- **VCDS blocks 202–204** (group n is row n of the selector table at
+  `0x81B6`): **202** the last roughness of each cylinder, 1 to 4;
+  **203** the wheel's residual and its bands; **204.1** the learning
+  state — the handler at `0x2DE90` shows `C012` << 4 | `C013` & 0x0F
+  as eight binary digits, `00000000` with nothing learnt. Groups 015
+  and 016 select nothing on this ECU.
+- **Measured on `85`** (17/12, `fuel134-adv8-swing6-throttle.bin`
+  written before midnight): 014 counted nothing through the drive
+  out, the pulls and the 47-minute warm stop, though 014.4 read `aktivováno` for 74 % of the stop; 204.1 read
+  `00000000` at 01:18:39, `00000001` at 01:29:03 (about 5,013 s of the
+  capture), `00010000` at 01:29:47, `00110000` at 01:33:24, and 014's
+  first rise came at about 01:38:24. **Counted on the bus** (the fuel
+  cut as `tools/coastscan.py` reads it, 1,520–2,520 rpm, the first 8
+  cycles of each overrun dropped, the slope limit a crude stand-in —
+  70 × (rpm / 1,520)³ rpm/s): from the restart at 1,790 s to the bit
+  at 5,013 s about 710 cycles on the cut, about 435 of them slow
+  enough — **of the order the code asks** (*reasoned*: the stand-in
+  is crude). The owner's restart at 00:36 threw away what
+  the first half hour had collected (about 970 cycles on the cut, 490
+  slow enough, by the same count); the three first drives of the
+  images before it collected 860–2,240 before their warm stops and
+  counted misfires at them. **So a drive after a write is read for
+  014 only once 204.1 shows band 1** — or the wheel is relearnt first:
+  4th or 5th gear from about 2,700 to under 1,500 rpm on the overrun,
+  no pedal, clutch or brake, a few times.
+- **Why detection drops out at the warm idle since `fuel134-adv8`**
+  (*corrected in the cloud, 17/12: the laptop's note put it to the
+  throttle model's fit*). The gate is on `A6`, and the fit does not
+  move `A6` at the idle — it moves the altitude factor, so **014.2,
+  the load VCDS shows, reads on another scale** (`A6` over D, and D follows the factor: `A6`
+  30 was 014.2 of about 28–30 % with the factor at 0.65, and is about
+  19.5–20 % with it near 0.97). What lowered the idle's `A6` is **the
+  spark 8 steps earlier**, which takes about a tenth off the charge:
+  014.4 read `aktivováno` for 98–100 % of the warm stop on every image
+  before it, **31 % on `72`** (8 earlier on the original), **43 % on
+  `81`, 56 % on `82`, 74 % on `85`** (`captures.csv`, `cover014`). The
+  idle's `A6` now runs 27–33 with its middle on the gate's 30.
+- **The recipe** (`m59img.MISFIRE_GATE`; agreed by the owner 17/12,
+  `docs/engine-health/plan.md`, *Misfire detection's load gate*): the
+  curve's first two cells, **30 and 32 → 26** — 014.2 of about 17 % on
+  today's scale, under `85`'s lowest idle minute (17.6 %); the cells
+  from 1,520 rpm up as they are. The threshold map already has a row
+  for it (4 at load 24, 5 at 36), so nothing else is changed. It goes
+  **only into an image written for another reason** (a write forgets
+  the wheel): `fuel134-adv8-swing6-throttle-gate`, the image in the
+  ECU with the two cells, 199 cells, SHA-256 `9e93476a…35af`; and
+  `fuel34b-adv8-swing6-throttle-gate` (below).
+
+### Full throttle on the fitted model — read 17/12/2026
+
+*The owner's question after `85`: the pulls felt weaker again above
+about 5,000 rpm — has the throttle model's fit taken fuel away under
+load?* **It has not; it gave the pulls their true load back, and the
+spark map at that load is later.**
+
+- **The fuel** (the bus, 0x480's counter a stroke, and 0x288 b6):
+  `85`'s pulls carry **the most fuel a stroke of any drive** — 54.0 µl
+  at 4,500–5,000 rpm in 3rd (`83`, `84` 53.5; `81`, the load on the
+  cap, 49.6; the original's `60`, `65` 51–51.7). The front probe at
+  full throttle (033.2) 0.865 V, the richest of the drives that log it
+  (`83`, `84` 0.79–0.81; `81` 0.68–0.74 with the loop closed).
+- **The air** the ECU reckons with: 518 / 505 / 486 / 447 mg a stroke
+  at 4,500 / 5,000 / 5,500 / 6,000 rpm and over; 420–445 with the load
+  on the cap. The load field 79–84 % through the pulls.
+- **The spark** (003.4 at full throttle): **21.8° at 4,500–5,000 rpm,
+  22.5° at 5,000–5,500, 24.4° at 5,500–6,000, 32.3° above** — as
+  `alt2` and `alt3`, the cap clear on the old model; on the drives
+  with the load on the cap **24.0 / 25.9 / 29.6 / 33.8°** (`81`) and
+  25.5–25.9 / 27.0 / 31.5 / 36.0° (`60`, `65`). **In the image**: the
+  spark map at `0x0B72C` (engine speed × load; not in *The tables*
+  until now) at 5,000 rpm falls from 68 at load 100 to
+  63 at 120 and 60 at 130 (0.75° a step) — the capped load read the
+  map two columns to the left, **3.5–5° more advance than the factory
+  calibrated for the air the engine was taking**, on a mixture near
+  λ 1 (the loop stayed closed on the capped load) where the true load
+  runs open, rich. Whether the knock control took any of it back is
+  not known: 020 has never been logged with the load on the cap.
+- **The torque the acceleration needs** (the capture's speed and an
+  assumed car; 3rd gear at 4,000–4,500 / 4,500–5,000 / 5,000–5,500 /
+  5,500–6,000 rpm): `85` 161 / 147 / 141 / 127 Nm, `81` 167 / 158 / 144 /
+  128, `65` 165 / 156 / 141 / 127, `60` 183 / 169 / 161 / 145, `84`
+  187 / 162 / 150 / —; 4th at 4,500–6,000: `85` 153 / 138 / 125, `81`
+  153 / 142 / 132, `60` 148 / 140 / 126. **`85` lies with `alt2`,
+  `alt3` and the middle of the original's drives, 0–5 % under `81`
+  above 5,000 rpm** — inside what the method tells apart (the tank
+  41 l against 5 l is about 27 kg; the road's slope and the wind are
+  not known). So his impression has a mechanism — less advance and a
+  rich mixture where the capped days ran 4° more on λ 1 — and a size
+  the bus cannot show.
+- **Part load** (his other question: 032's part-load cell at +3.9 %
+  where the days before read +7): before the fit the load stood on
+  the cap at 35–50° of throttle with the loop closed — 37 % of such
+  samples on `alt2` (the loop adding 1.9 %), 9 % on `81` (3.1 %) —
+  and the controller's correction for the clipped load was learnt
+  into the cell. **On `85` none stand on the cap** and the controller's
+  mean is within ±1.2 % in every band of throttle: the cell is lower
+  because the clipping is gone, not because fuel is. (`81`'s cell
+  read +3.9 too, one drive from a reset.)
+- **The cap after the fit**: six full-throttle samples of 014.2 at
+  99.5 % on `85`, each the first sample after the throttle reopened
+  on an upshift (the sample before at 26–88°), none in a pull's
+  steady part — the load overshooting the model as the manifold
+  fills, said as it reads.
+- **What could be done about it, a proposal only** (`plan.md` Part 2,
+  *The pulls after the fit*): 020 logged through pulls first — the
+  knock control's retard, cylinder 4's above all (S4) — then, if it
+  reads clean on 100 RON, two or three steps (1.5–2.25°) on the main
+  map's columns from load 110 up at 4,600–5,600 rpm. Not built.
+
+### A factor for each cylinder — fits the loop's own bytes; a design, not built
+
+*Read 17/12 for the owner's question — how to level the four at the
+idle without 3's swells or 2's dropouts.* The factor's loop
+(`0x1F0B1`–`0x1F0CF`, *The tables*, above) gives every masked cylinder
+**one value** — the map's — and every other one `0x80`: two levels.
+After the lambda loop that is one free number, and the four want
+three (`docs/engine-health/plan.md` Part 2, *`fuel34b`*).
+
+- **The loop is 31 bytes** and the 28 from `0x1F0B4` can hold another
+  one of the same length that reads a weight for each cylinder:
+  `LDB FC,F1` / `SUBB F0,FC,#80` / `MULUB F0,table[F8]` / `ADDB
+  F1,#80` / `STB F1,048A[F8]` / `DEC F8` / `JC` / `LDB F1,FC` — 27
+  bytes: each cylinder gets 128 + (map − 128) × weight / 256, the
+  weights four bytes of erased flash (the balance block's last four
+  are free unless a change takes the whole block). A first form was
+  assembled and read back through `m96dis.py` at the desk (17/12);
+  it overwrote `F1`, the map's value, inside the loop — the form
+  above keeps it in `FC` and puts it back.
+- **Not built, and not on the car**: it is the first change to the
+  ECU's **code**; nothing here has run it. Before it is built: that
+  `FC`/`FD` and `F0`/`F1` are free where the loop uses them (the
+  original leaves the map's value in `F1` and the mask in `FC`), that
+  `0x048A`+i is read nowhere expecting exactly `0x80` for "no factor"
+  beyond `0xEA6C`'s test (a weight of 0 gives `0x80`), and the
+  weights' range. A code patch that is wrong can stop the engine
+  running; the flash itself is rewritten over the same cable.
+
 ## The procedure
 
 **Where pin 43 is**: a pin of the ECU's **harness connector**, not a point
