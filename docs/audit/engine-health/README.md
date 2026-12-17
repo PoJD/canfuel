@@ -28,3 +28,4 @@ revision, evidence and any reproduction script. Update the history,
 - [A008](A008-loop1-swing.md) · 2026-12-16 · loop1, the lambda decision, cylinder 2 and the throttle model
 - [A009](A009-alt1-throttle-swing.md) · 2026-12-16 · alt1, the throttle fit, the 6 / 20 test and the combined decision
 - [A010](A010-alt2-alt3.md) · 2026-12-17 · alt2 and alt3 before the write, pull coverage and the two stops on 84
+- [A011](A011-image85-plan.md) · 2026-12-17 · Drive 85, cylinder identification, the fuel split, the gate and the spark forecast
