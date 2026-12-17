@@ -24,8 +24,7 @@ repository is the firmware alone.** A `docs/engine-health/…` or `ecu/…`
 path, a capture or a VCDS log that is not in `test/fixtures/`, or a tool
 that is not in `tools/` (`cylscan.py`, `changecheck.py`, `vcds_log.py` …),
 named in a comment or a document here, means that path in aqyecu (the
-release `raw-captures` of unfiltered captures is aqyecu's too, once
-its `tools/move_raw_captures.py` has been run on the laptop); the two
+release `raw-captures` of unfiltered captures is aqyecu's too); the two
 repositories may refer to each other freely. Engine-health work is done in
 a session on aqyecu, never here. The rules as they stood before the split:
 `git show 9eff23b:CLAUDE.md`.
