@@ -816,11 +816,21 @@ spark map at that load is later.**
   on an upshift (the sample before at 26–88°), none in a pull's
   steady part — the load overshooting the model as the manifold
   fills, said as it reads.
-- **What could be done about it, a proposal only** (`plan.md` Part 2,
-  *The pulls after the fit*): 020 logged through pulls first — the
-  knock control's retard, cylinder 4's above all (S4) — then, if it
-  reads clean on 100 RON, two or three steps (1.5–2.25°) on the main
-  map's columns from load 110 up at 4,600–5,600 rpm. Not built.
+- **What is done about it** (*the owner*, 17/12 evening; `plan.md`
+  Part 2, *The spark at the top*): **the spark's full-throttle corner,
+  `m59img.WOT_STEPS`** — twenty cells of the main map at `0x0B72C`
+  (data `0x0B750`; rows 720…6,520 rpm, columns load 20…180), rows
+  4,600 / 5,000 / 5,600 / 6,200 / 6,520 rpm by columns 110 / 120 /
+  130 / 140: +1 +2 +2 +1 steps on the first and the last two rows,
+  +2 +4 +4 +2 on the two between. At the pulls' load that is `81`'s
+  spark to 5,500 rpm and 2° under it above; every row still falls
+  with load; the columns from 150, which the 2018 remap raised by up
+  to 4 steps from 2,000 rpm and no pull reaches, are left. Built
+  17/12 on both fuels: `fuel34b-adv8-swing6-throttle-gate-wot`, 219
+  cells, SHA-256 `f9f57f23…d5fc`, and
+  `fuel134-adv8-swing6-throttle-gate-wot`, 219 cells,
+  `feed2440…4f7b`. 020 is logged through the first drive's pulls —
+  the knock control's retard, cylinder 4's above all (S4).
 
 ### A factor for each cylinder — fits the loop's own bytes; a design, not built
 

@@ -454,7 +454,7 @@ for _kept in ("fuel134-adv8", "fuel134-adv8-swing"):
 for _kept in ("fuel134-adv8", "fuel134-adv8-swing", "fuel134-adv8-swing6"):
     RECIPES[_kept + "-throttle"] = dict(RECIPES[_kept], remap=THROTTLE_REMAP)
 # The image the car runs, with misfire detection's load gate at the idle
-# (17/12; plan.md Part 1, *With the next image*): written whichever fuel
+# (17/12; plan.md Part 1, *Next*): written whichever fuel
 # the next image carries, never alone.
 RECIPES["fuel134-adv8-swing6-throttle-gate"] = dict(
     RECIPES["fuel134-adv8-swing6-throttle"],
@@ -491,6 +491,50 @@ def _balance(img, delta):
         take -= t
     if take:
         raise ValueError("the balance block cannot hold the difference")
+
+
+# The main spark map's full-throttle corner (the owner, 17/12 evening;
+# plan.md Part 2, *The spark at the top*). 0x0B72C: 16 rows of engine
+# speed (720..6,520 rpm) by 16 columns of load (20..180), 0.75 deg a
+# step. With the throttle model fitted the pulls read it at the load
+# the engine has, about 120-128, where until 16/12 the capped load read
+# it one to two columns to the left: 003's advance at full throttle
+# fell 2.2 / 3.4 / 5.2 / 1.5 deg at 4,500-5,000 / -5,500 / -6,000 rpm
+# and over (`81` against `85`). WOT_STEPS gives most of it back in the
+# columns the pulls stand in and tapers to the columns beside them --
+# `81`'s spark to 5,500 rpm, 2 deg under it above, where 020 had
+# cylinders 4 and 2 retarding in half of the capped days' samples
+# (open.md S4). Rows under 4,600 rpm and columns to 100 and from 150
+# are left: 4 retards at 3,000-4,700 rpm on every drive, and no pull
+# reaches 150. A decision on eight 020 logs, to be read on 020 again.
+SPARK_MAP = 0x0B72C
+SPARK_MAP_DATA = 0x0B750
+SPARK_MAP_RPM = (720, 1000, 1400, 1800, 2000, 2600, 3000, 3200, 3600,
+                 3800, 4000, 4600, 5000, 5600, 6200, 6520)
+SPARK_MAP_LOAD = (20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130,
+                  140, 150, 160, 180)
+WOT_LOADS = (110, 120, 130, 140)
+#: rpm row: (the original's four cells, the steps added to each)
+WOT_STEPS = {
+    4600: ((65, 62, 59, 57), (1, 2, 2, 1)),
+    5000: ((66, 63, 60, 58), (2, 4, 4, 2)),
+    5600: ((69, 66, 62, 59), (2, 4, 4, 2)),
+    6200: ((75, 73, 71, 68), (1, 2, 2, 1)),
+    6520: ((79, 76, 74, 71), (1, 2, 2, 1)),
+}
+WOT_CELLS = {
+    SPARK_MAP_DATA + 16 * SPARK_MAP_RPM.index(rpm) + SPARK_MAP_LOAD.index(load):
+        (old, old + step)
+    for rpm, (olds, steps) in WOT_STEPS.items()
+    for load, old, step in zip(WOT_LOADS, olds, steps)}
+# The next image (the owner, 17/12 evening: the map is the next step,
+# with the top's spark in it): the factor on 3 and 4 at 134, the gate
+# and the spark's corner; and the same on the fuel the car runs now,
+# the image to fall back on if the fuel on 3 and 4 reads worse.
+for _kept in ("fuel34b-adv8-swing6-throttle-gate",
+              "fuel134-adv8-swing6-throttle-gate"):
+    RECIPES[_kept + "-wot"] = dict(
+        RECIPES[_kept], cells={**RECIPES[_kept]["cells"], **WOT_CELLS})
 
 
 def shaped(orig, name):

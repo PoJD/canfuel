@@ -74,6 +74,9 @@ def synthetic():
     # misfire detection's load gate: the two cells of the idle
     img[m59img.MISFIRE_GATE_DATA:m59img.MISFIRE_GATE_DATA + 8] = bytes(
         [30, 32, 31, 31, 32, 38, 47, 58])
+    # the main spark map's full-throttle corner: the cells a recipe moves
+    for a, (old, _) in m59img.WOT_CELLS.items():
+        img[a] = old
     # the throttle model's twins
     for o, data in m59img.THROTTLE_MODELS.items():
         ax = axis_points(164, THR_ROWS) + axis_points(170, THR_COLS)
@@ -467,7 +470,7 @@ class Shaped(unittest.TestCase):
                 m59img.verify(self.orig, base, 0, recipe=kept + "-throttle"))
 
     def test_the_gate_is_two_cells_on_the_image_the_car_runs(self):
-        # plan.md Part 1, *With the next image*: 30 and 32 -> 26 at 800
+        # plan.md Part 1, *Next*: 30 and 32 -> 26 at 800
         # and 1,000 rpm, the curve's other six speeds as they were
         base, _ = m59img.shaped(self.orig, "fuel134-adv8-swing6-throttle")
         name = "fuel134-adv8-swing6-throttle-gate"
@@ -503,6 +506,38 @@ class Shaped(unittest.TestCase):
         self.sums_kept(img)
         self.assertEqual(m59img.verify(self.orig, img, 0, recipe=name), [])
         self.assertTrue(m59img.verify(self.orig, base, 0, recipe=name))
+
+    def test_wot_moves_twenty_cells_of_the_spark_map_and_nothing_else(self):
+        # plan.md Part 2, *The spark at the top*: rows 4,600-6,520 rpm,
+        # columns 110-140, at most four steps (3 deg), on either fuel
+        d = m59img.SPARK_MAP_DATA
+        self.assertEqual(len(m59img.WOT_CELLS), 20)
+        for kept in ("fuel34b-adv8-swing6-throttle-gate",
+                     "fuel134-adv8-swing6-throttle-gate"):
+            base, _ = m59img.shaped(self.orig, kept)
+            img, _ = m59img.shaped(self.orig, kept + "-wot")
+            differ = [a for a in range(len(img)) if img[a] != base[a]
+                      and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
+            self.assertEqual(differ, sorted(m59img.WOT_CELLS))
+            self.assertTrue(all(d + 16 * 11 + 9 <= a <= d + 16 * 15 + 12
+                                for a in differ))
+            self.assertEqual({a % 16 - d % 16 for a in differ}, {9, 10, 11, 12})
+            steps = [img[a] - base[a] for a in differ]
+            self.assertEqual((min(steps), max(steps)), (1, 4))
+            self.sums_kept(img)
+            self.assertEqual(
+                m59img.verify(self.orig, img, 0, recipe=kept + "-wot"), [])
+            self.assertTrue(
+                m59img.verify(self.orig, base, 0, recipe=kept + "-wot"))
+
+    def test_wot_keeps_each_row_falling_with_load(self):
+        # more load never asks for more spark: 100 .. 150 after the steps
+        for rpm, (olds, steps) in m59img.WOT_STEPS.items():
+            new = [o + s for o, s in zip(olds, steps)]
+            self.assertEqual(new, sorted(new, reverse=True), rpm)
+        # and 5,000 rpm reads 68 at load 100 and 57 at 150 either side
+        self.assertLessEqual(m59img.WOT_STEPS[5000][0][0] + 2, 68)
+        self.assertGreaterEqual(m59img.WOT_STEPS[5000][0][3] + 2, 57)
 
     def test_the_throttle_fit_refuses_a_table_that_is_not_the_model(self):
         other = bytearray(self.orig)

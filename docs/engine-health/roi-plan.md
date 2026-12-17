@@ -443,12 +443,13 @@ two*) — so A's question, whether the factor reaches the idle, gets no
 answer of its own from that drive. **Done 17/12** (`85`; `plan.md`
 Part 2, *After a change*): the swing's gauge met, the fit's first
 and third met (006.4 −1.6 %, every pull high), its second — the
-factor standing still — the morning drive's; so 5 stays behind that
-drive and A is not built. **Proposed after it, in `plan.md`** (Part
-2, *`fuel34b` — the four cylinders by pair*): the fuel factor moved
-to 3 and 4 at 134, about the price of one write and one drive, for
-2's level and the pairs' balance; a factor for each cylinder behind
-it, a change to the ECU's code.
+factor standing still — read on 006 after the next image's write
+(its morning's drive dropped, 17/12 evening); so 5 stays behind that
+reading and A is not built. **The fuel factor moved to 3 and 4 at
+134 left this review for `plan.md` on 17/12 evening** (Part 1,
+*Next*, confirmed by the owner, with the spark's full-throttle
+corner); a factor for each cylinder stays behind it, a change to the
+ECU's code.
 **Unchanged**: Stage 1 and the soak in the spring remain the best
 return for cylinder 3 itself.
 

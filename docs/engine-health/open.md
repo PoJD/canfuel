@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 17 December 2026 (**`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate, the owner's word awaited; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
+## Where it stands — 17 December 2026 (**`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -51,13 +51,17 @@ of 2–8/12 spelled out, is `git show d8cbf35:docs/engine-health/open.md`
 (and before 2/12, `git show fc201d5:docs/engine-health/open.md`).*
 
 **Closed**, in `refuted.md` §D: S6 the exhaust joint behind the
-converter, S7 the cold start (the fuel), S8 the top end, S9 the rich
+converter, S7 the cold start (the fuel), S9 the rich
 trim, S10 the oil leak at the back of the head, S13 the throttle's
 routine, S15 the sputter, S16 the tick in neutral, S18 cylinder 3 out
 with a tick, S21 P0440 and the summer overpressure, S23 the new rear
 probe's signal at zero, S24 the coolant reading, S25 the supply at idle
 under load (8/12). **S26, the squeal from the engine bay, closed
-10/12 and reopened 11/12** (heard again at a warm idle).
+10/12 and reopened 11/12** (heard again at a warm idle). **S8, the
+top end, closed 4/10 and reopened 17/12** (*the owner*: the pulls
+less willing above about 5,000 rpm since the throttle model's fit;
+the spark there 3.5–5° later at the true load — the next image gives
+most of it back and 020 is read on it).
 **Hypotheses settled** (`refuted.md` §C): H3 (C28),
 H9, H10, H11 (C32), H14 (C23, C33), H15, H16 (C30), H17, H19, H21
 (C31), **H24, the timing belt (C34, 8/12)**, and the forms C25 (the
@@ -297,7 +301,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   to **−1.6 %** by the end of the warm stop, the load over the model
   0.94 inside the adaptation's window (0.65 against the original
   model), every one of 24 pulls high (b7 192, the load field 79–84 %);
-  whether the factor now stands still is the morning drive's.
+  whether the factor now stands still is read on 006 after the next
+  image's write (its own morning's drive dropped, *the owner*, 17/12
+  evening).
 - **014 after a write counts nothing until the crank wheel is learnt
   again, and since the spark went 8 steps earlier its load gate cuts
   detection out at the warm idle** (17/12, read in the code and on
@@ -364,6 +370,10 @@ H12 became a symptom, S30 (*the owner*, 2/12).
 - **The cylinder 4 knock window**: S4 retard on 4 (2 beside it at the
   limiter on some drives), S5 4 high in 026 in neutral; 8w kept for
   later.
+- **The top end**: **S8** the pulls less willing above about 5,000
+  rpm since the throttle model's fit (reopened 17/12) — the spark
+  3.5–5° later at the true load; the next image gives about three
+  quarters of it back and 020 is read on it.
 - **The mixture**: S19 P0172 once, and 032's split — **ranked in
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading before the garage, −0.8 to −2.3 on the five since its
@@ -450,7 +460,8 @@ minutes of 033 alone 0.78 %, the peaks +1.02 / −1.04 %, a half cycle
 between −10 and +5); every pull high, the load field 79–84 %, **six
 full-throttle samples at 99.5 %, each the first after the throttle
 reopened on an upshift**, none in a pull's steady part (said as it
-reads); the factor standing still is the morning drive's. **2 not
+reads); the factor standing still is read after the next image's
+write, on 006 at the sessions' ends. **2 not
 worse** (−11.7 % against the rule's −20.4; no P0302) — **and no
 better: named by the cut 1 +9.5, 4 +1.9, 3 +0.9, 2 −12.3 %** (S1,
 *`image` read*). The grade 41 (3rd of 56), the slow swing 3.75 rpm
@@ -840,24 +851,26 @@ oil down a stem); floor and swell are one mechanism. The ranking's
 order is kept; the review's odds moved with it (`roi-plan.md`).
 
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
-**the morning's captured drive from a cold start** (032 055 204 cold
-before it, then 014 006 003; `plan.md` Part 1, *Next*): the factor
-standing still, read on 006.4 itself, and whether clearing the codes
-forgot the crank wheel (204.1). **From the next captured drive with
-a warm stop, two minutes of 202 203 204 in it name the cylinders and
-no injector is unplugged** (`plan.md` Part 1). **Proposed, the
-owner's word awaited** (17/12; `plan.md` Part 2, *Leads 2 and 3
-exchanged on the coil*): the two leads exchanged on the coil's towers
-for one captured drive. **`fuel134-adv8-swing6-throttle.bin`
-stays** — the swing's rule met, 2 not worse — and its days are read
-on the display. **Proposed for the image after it, the owner's word
-awaited** (17/12; `plan.md` Part 2, *`fuel34b` — the four cylinders
-by pair*): the same image with **the fuel factor on 3 and 4 alone at
-134** — after the loop 3 and 4 +2.3 %, 1 and 2 −2.3 %, the pairs fed
-alike as on `78` at three fifths of its step, 3 above today's +1.8 %
-— **and misfire detection's load gate at 26** (agreed 17/12;
-`fuel34b-adv8-swing6-throttle-gate`, built and verified at the desk,
-199 cells). It trades 2's shortage for a smaller one on 1; **a
+**the next image, `fuel34b-adv8-swing6-throttle-gate-wot`**
+(*the owner*, 17/12 evening; `plan.md` Part 1, *Next*; built and
+verified at the desk, 219 cells): the image in the ECU with **the
+fuel factor on 3 and 4 alone at 134** — after the loop 3 and 4
++2.3 %, 1 and 2 −2.3 %, the pairs fed alike as on `78` at three
+fifths of its step, 3 above today's +1.8 % — **misfire detection's
+load gate at 26**, and **the spark's full-throttle corner**: twenty
+cells of the main spark map, up to 3° at 4,600–6,520 rpm and load
+110–140, `81`'s spark to 5,500 rpm and 2° under it above (`plan.md`
+Part 2, *The spark at the top*). **One captured drive by the protocol
+with VCDS 014 003 020**, five pulls to 6,000 rpm, the warm stop,
+**two minutes of 202 203 204 in it to name the cylinders — no
+injector unplugged**; 020 with the pulls of every captured drive
+after it until two have read the rule. **No further drive on the
+image in the ECU is asked for** (*the owner*): the morning's drive
+is dropped, and the factor standing still is read on 006 after the
+write. **Proposed, the owner's word awaited** (17/12; `plan.md` Part
+2, *Leads 2 and 3 exchanged on the coil*): the two leads exchanged
+on the coil's towers for one captured drive. The fuel trades 2's
+shortage for a smaller one on 1; **a
 factor for each cylinder, which trades nothing, fits the loop's own
 bytes but is a change to the ECU's code** (`ecu/README.md`, *A factor
 for each cylinder*) and stays behind it. **The record of the step
@@ -967,8 +980,8 @@ later sits badly with him. The spark mends nothing on 3; the series found later
 spark calming the slow swing he feels at a cost in fuel, `74` that a
 steeper spark trades the slow swing for a faster one he feels worse,
 `75` that a faster idle changes neither. `ecu4` (4 earlier) not run.
-`first3` (014 003 020, a captured drive) later, no date — 020 in the
-low state still not logged; **`calm1`** (11/12, *the owner*), later,
+`first3` (014 003 020 in the low state) left the plan 17/12 — the
+low state was the cap, gone with the fit; **`calm1`** (11/12, *the owner*), later,
 no date — a gentle drive under 3,000 rpm with no pulls and a 25-minute
 warm stop, VCDS 014 001 003 and the capture: whether a stop swells
 without pulls before it (S1, *After the pulls and after a calm
@@ -1931,9 +1944,10 @@ stroke's work against the four's mean, warm:
   ever. *Felt* (*owner*): the warm idle calm, "the odd very slight
   twitch", better than the last days or not he cannot tell; the
   tip-in cleaner and **the hesitation after an upshift with the pedal
-  floored again gone** (a note to the drive at his word, not a change
-  to S12 or S30); the pulls not as willing above about 5,000 rpm
-  (H23, *The pulls after the fit*).
+  floored again gone** (recorded in S12 and S30 at his word, 17/12
+  evening); the pulls not as willing above about 5,000 rpm (S8,
+  reopened at his word the same evening; H23, *The pulls after the
+  fit*).
 - **The four against their fuel** (17/12, the cloud, for *the owner's*
   question how to level the cylinders without 3's swells or 2's
   dropouts; every stop a cut names, and `78` turned by 360° as the
@@ -3625,8 +3639,10 @@ retard):
   advance (003 at full throttle 1–2.5° more on the low drives, H23), so
   more for the knock control to take back. **No 020 from 2/12 to 10/12**:
   `63`–`65`, all three low, logged 014 001 003 by the protocol, so
-  whether the low state knocks more is not read; `first3` logs 014 003
-  020 with its pulls (*the owner*, 9/12; `plan.md`). **The drive home
+  whether the low state knocks more is not read, and will not be:
+  `first3`, which was to log it, left the plan 17/12 with the cap
+  itself, and 020 rides with the next image's pulls (S8; `plan.md`
+  Part 2, *The spark at the top*). **The drive home
   of 10/12** (VCDS 014 003 020, no capture, all thirteen pulls high):
   above 5,300 rpm 4 in 16 % of 25 samples, to 4.5 °CA, the others
   never, **0.60 °CA summed** — inside the high drives' 0.0–1.4; at
@@ -3697,6 +3713,43 @@ own noise at the speeds held — more than at a sensor's contact. One
 sweep: watched; the garage at Step 1 (8/12) found nothing else
 (*the owner*: "jinak nic"; `idle-log.md`).
 
+### S8. Less willing above about 5,000 rpm at full throttle — reopened 17/12/2026
+
+*Closed 4/10 as "loses breath above 5000 rpm" (`refuted.md` D3: after
+the hard drive of 4/10 the car pulled better at the top); reopened
+17/12 evening at the owner's word.*
+
+**What is felt** (*owner*, 17/12, `85`, the first drive on the fitted
+throttle model): the pulls less willing above about 5,000 rpm,
+"weaker again".
+
+**What is measured** (H23, *The pulls after the fit*; `ecu/README.md`,
+*Full throttle on the fitted model*): **not less fuel** — the most a
+stroke of any drive and the richest front probe; **the spark 3.5–5°
+later** at 4,500–6,000 rpm than on the days with the load on the cap
+(21.8 / 22.5 / 24.4° against `81`'s 24.0 / 25.9 / 29.6°), the map
+read at the load the engine has; the torque the acceleration needs
+0–5 % under `81`'s above 5,000 rpm, inside what the bus tells apart.
+So the seat has a mechanism and the bus no figure for its size.
+
+**The cause is read in the map, not one the hypotheses differ on**:
+until 16/12 the ECU's cap on the load made the pulls read the spark
+map one to two columns to the left; the fit ended that. **No column
+is added to the fit tables** and the idle's ranking is untouched —
+like S4 it stands outside it; H23's entry carries the reading.
+
+**What is done about it** (*the owner*, 17/12 evening; `plan.md` Part
+1, *Next*, Part 2, *The spark at the top*): the next image raises
+twenty cells of the main spark map — up to 3° at 4,600–6,520 rpm and
+load 110–140, `81`'s spark to 5,500 rpm and 2° under it above — and
+**020 is logged through its pulls**, because on the capped days the
+knock control was taking that advance back from 4 and 2 above 5,300
+rpm (S4). The rule it is read by is written there before the write.
+
+**It closes** when he says the pulls are back and 020 has read
+inside the rule on two drives — or when he takes the top end as it
+is.
+
 ### S11. A hiss at the back of the engine at a warm idle
 
 *Owner*, from 26/9; outlived the new breather and cover gasket. Heard
@@ -3717,6 +3770,19 @@ wandering, joined it; each hypothesis kept the stronger of its two
 marks, the ranking unchanged). **The jerk at a crawl left it for S30 on
 2/12** (*the owner's decision*: the driveline's play); S12's marks
 re-read on it and kept, the hopping and the wandering carrying them.
+
+**Since the image of 16/12** (*owner*, 17/12, `85`, the first drive
+on the lambda loop's smaller swing and the fitted throttle model;
+recorded here at his word, 17/12 evening): **the tip-in cleaner, and
+the hesitation after an upshift with the pedal floored again gone**.
+*Felt*, one drive; nothing on the bus measures it. *Reasoned*: the
+load is no longer clipped at the cap as the throttle reopens — on
+`85` the load field touched its top only in the first sample after
+each reopening, where before the fit it stood there through the pull
+— so the fuel after a gearchange is reckoned on the air the engine
+takes (H23, *The pulls after the fit*). The hopping and the wandering
+were not named in it: *not known* whether they changed; the display's
+days on the next image say.
 
 **The hopping at a light pedal** (*owner*, 25/11): a small hopping at a
 light, steady pedal, like a bad lambda probe but milder. **Off idle the
@@ -4047,6 +4113,11 @@ symptom, plain to the owner, so H12 (driveline play) became this
 symptom the same day; its entry as it stood is in
 `git show 0150ac1:docs/engine-health/open.md`, the heading *H12*.
 
+**17/12** (*owner*, `85`; S12, *Since the image of 16/12*): the
+tip-in cleaner and the hesitation after an upshift gone on the image
+with the fitted throttle model; **the jerk at a crawl was not named
+in it** — *not known* whether it changed.
+
 **The jerk** (*owner*, reopened 10/11; its earlier forms, play and a
 sticking pedal, closed in `refuted.md` D6): now and then, creeping
 gently or moving off, **one hard jerk, as if the throttle were let go**;
@@ -4090,6 +4161,7 @@ crank pulley's damper fine by eye. **Tests**: none planned;
 | S14 ↔ S17 | **possible** (*owner*, 27/11) | both from the exhaust; S14's rhythm, slower than the engine's cycle, could be S17's part at a lower frequency, loudest when the engine brakes downhill in 2nd (S14) |
 | S14 ↔ S3 | **possible** | 014 is blind on the overrun, so it cannot be aligned |
 | S4 ↔ S5 | **very likely one thing** | same window, same speeds; S5 needs no combustion |
+| S8 ↔ S4 | **one trade** (17/12, *reasoned*) | the spark the top end lost with the throttle model's fit is the spark the knock control was taking back from 4 and 2 above 5,300 rpm on the capped days (S4, *Against the meter's two states*); 020 on the next image reads both |
 | S4/S5 ↔ S1/S3 | **none measured** | no retard and no 026 signal at idle; 014's misfires sat on 3 and 4 until the VW leads and on 3 since (S3, *What 014 counts, by cylinder*; *this said "all four alike since" until 12/11*), and lead 4's end was the loosest (`refuted.md` C24) |
 | S19 ↔ the bad start of 24/10 | **suspected one event** (*owner*) | same window, both what a cylinder flooded while standing gives (S19) |
 | S30 ↔ S3 | **possible, weak** (*reasoned*) | 014 counted seven single misfires on `47`, each in a window holding a moving-off; the owner reads the jerk as the driveline's play (S30) |
@@ -4100,7 +4172,8 @@ crank pulley's damper fine by eye. **Tests**: none planned;
 | S29 ↔ S17 | **possible** (*reasoned*) | a flex cracked through between the front probe and the converter would draw air at idle (H2's second zone) |
 
 **Two clusters**: **the idle** (S1, S2, S3, S14) and **the cylinder 4
-window** (S4, S5), with S17 perhaps beside it. S11 sits beside the idle, unplaced; S19 beside
+window** (S4, S5), with S17 perhaps beside it and **S8, the top
+end, tied to it through the spark** (17/12). S11 sits beside the idle, unplaced; S19 beside
 it, the trims. S29, the rear probe at idle,
 beside the exhaust (S17). *S23, the new rear probe's
 signal, stood apart until it closed 12/11 (`refuted.md` D13).* **S26**,
@@ -6039,8 +6112,10 @@ on every VCDS log that holds a load field and 003, the code *read* in
   26–88°), none in a pull's steady part — the gauge asked for none,
   so it is said as it reads: the load passing the model for a sample
   as the manifold fills, not the cap holding a pull. **The factor
-  standing still** — the gauge that needs 006.4 through a drive — is
-  the morning drive's. 055's learnt air −1.14 g/s at the stop's end
+  standing still** — the gauge that needs 006.4 through a drive —
+  has no drive of its own (dropped 17/12 evening for the next image);
+  006 at the start and end of the sessions after that write reads
+  it. 055's learnt air −1.14 g/s at the stop's end
   (predicted up by 0.5–0.9 from `alt3`'s −1.49: up 0.35), −0.88 at
   the end. The idle's load field 20.3 % where it read about 30: the
   scale (D follows the factor), not the charge — the air 2.90 g/s as
@@ -6066,9 +6141,10 @@ on every VCDS log that holds a load field and 003, the code *read* in
   most a few per cent stronger for it at the top; whether the knock
   control allowed all of it is not known (020 never logged in that
   state). *Reasoned*: the fit took nothing away — it ended a state
-  that happened to favour the top end. A proposal for the spark there
-  is in `plan.md` Part 2, *The pulls after the fit*; whether his
-  impression is a symptom is his to say.
+  that happened to favour the top end. **17/12 evening** (*the
+  owner*): a symptom — **S8 reopened** — and the spark there goes
+  back most of the way in the next image, read on 020 (`plan.md`
+  Part 2, *The spark at the top*).
 - **Why the factor is low: the air against the plate's angle** (steady
   samples, 1,800–4,500 rpm, `A6` from 003's air over the model at 003's
   angle): **on 24/9 1.02 at 12–20°, 0.99 at 20–25°, 0.97 at 25–35° and
@@ -8014,15 +8090,12 @@ request*): `roi-plan.md` — a proposal beside this section, not part of
 the plan.
 
 **The order of work is `plan.md`**, and since 2/12 it holds only
-confirmed steps (*the owner*): **the morning's drive on
-`fuel134-adv8-swing6-throttle.bin`**, from a cold start with VCDS 014
-006 003 (the image written 16/12 night and its first drive read
-17/12, *Where it stands*; this drive reads the factor standing
-still); misfire detection's load gate in the next image written
-(agreed 17/12); the image after it **proposed, his word awaited**
-(`plan.md` Part 2, *`fuel34b` — the four cylinders by pair*);
-`first3`, a captured drive with nothing changed, no
-date; `calm1`, no date; **Step 3, repair A —
+confirmed steps (*the owner*): **the next image,
+`fuel34b-adv8-swing6-throttle-gate-wot`** — the fuel factor on 3 and
+4 at 134, misfire detection's load gate and the spark's
+full-throttle corner — and its captured drive with VCDS 014 003 020
+and 202 in the warm stop (17/12 evening; `plan.md` Part 1, *Next*);
+`calm1`, no date; **Step 3, repair A —
 the cleaner soaked in 3's and 4's chambers and inlet ports, the upper
 intake off — with a BG EPR oil flush, in the spring** (*the owner*,
 10/12 evening; Step 4, the air mass meter's plug measured from behind,

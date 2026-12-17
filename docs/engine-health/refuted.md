@@ -2225,7 +2225,7 @@ on OMV so far. **Felt clean** (*owner*): a slight dip heard, which he
 takes as normal; nothing near a stall, which is what the bad starts did.
 S7 stays closed.
 
-### D3. S8 — "loses breath above 5000 rpm" — closed 4/10/2026
+### D3. S8 — "loses breath above 5000 rpm" — closed 4/10/2026 (reopened 17/12/2026, `open.md` S8)
 On the hard drive of 4/10 (`28`) b7 eased from 185 to 181 between 4,000 and
 6,000 rpm rather than dropping, and the car pulled better at the top. Its
 criterion — a held pull in 4th to 6,000 rpm with the display's `Power` — was
