@@ -457,7 +457,10 @@ firing order 1-3-4-2.
   on a quiet bus. On the display the four cylinder rows then read +63.5.
 
 ⚠ **The names are this car's convention, not cylinder identification.**
-Nothing on this bus carries camshaft phase (*Trap 6*). "The strongest slot is
+No byte on this bus carries camshaft phase, and the firmware does not yet
+read the one thing that does (the timing of 0x280's frames:
+`can-decoding.md`, *The camshaft's mark*; `ideas.md` has the
+specification). "The strongest slot is
 cylinder 2" held at every injector cut in the corpus ([`cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)); if a
 repair changed which cylinder is strongest, every name would shift with it,
 and `CylNamed` clear says a block could not tell.

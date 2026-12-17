@@ -361,10 +361,12 @@ geometry gives for free. ⚠ An earlier version of this section claimed the
 stronger one, from nothing but the interval agreeing with the firing rate at
 one speed.
 
-⚠ **There is no cylinder identification and there cannot be.** Which cylinder
-a given window belongs to needs camshaft phase, and `What is NOT on the bus`
-is where that is. So **one badly misfiring cylinder and four mildly rough ones
-are the same statistic.**
+⚠ **No byte identifies the cylinder.** Which cylinder a given window belongs
+to needs camshaft phase, and no field carries it — **the frames' timing does**
+(*The camshaft's mark*, found 17/12/2026; this paragraph said "there is no
+cylinder identification and there cannot be" until then). The grade below
+does not use it: to it **one badly misfiring cylinder and four mildly rough
+ones are the same statistic.**
 
 **But the STRUCTURE is testable without a name, and it is there.** Each
 cylinder comes round every four windows, so one that differs from its
@@ -650,6 +652,58 @@ the forums (OSM wiki *VW-CAN*, the dbc, forum and bulletin searches,
 | 0x520 b3–b4 | the dbc's `Standzeit`, × 4 s: steady within a log (660 s on 10/11 after the battery was off for hours; 60,124 and 62,660 s on 24/9) and fitting no soak the owner gave — *not trusted* |
 | 0x288 b2 bit 5 | `0x30` in some old logs; *not looked into* |
 | 0x420 b0 bit 7 and 0x480 b1 bits 1–2, 4, 6–7 | named in the dbc (cluster fault entry; glow, E-gas, overheat lamp, fan, A/C reduce), **never set on this car**, so nothing to check |
+
+## The camshaft's mark: one stroke in four sends late (17/12/2026)
+
+*The owner's* question: with the strongest stroke no longer cylinder 2
+(an ECU image that feeds the cylinders differently), is anything on the
+bus that names the cylinders — the bytes nobody has decoded, perhaps?
+
+**No byte does.** On the standing idles whose cylinders are known — five
+named by an injector cut, three by VCDS block 202 (aqyecu's
+[`tools/cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py), `KNOWN_CUTS`, `NAMED_202`) — every byte of the ECU's
+three frames, 0x280, 0x288 and 0x480, was averaged by the cylinder of the
+stroke it arrived in: only engine speed differs (0x280 b1 follows it,
+faintly). No byte *changes* more often on one cylinder than another, the
+fuel counter's steps are a quarter each (24.5–25.6 %), and the bytes that
+rotate through four values (0x288 b0, 0x480 b0) step by frame, not by
+stroke. (Ad-hoc scripts, not kept; the ECU's fourth frame, 0x488, is
+constant.) Block 202's roughness values are not on the bus.
+
+**The timing of 0x280 does.** The ECU sends 0x280 about every 10 ms, off
+its own clock, not the crank's. **Once in every 720° of crank it sends
+late**: in the stroke opened by the frame that brings cylinder 4's speed,
+the next frame comes 0.6 ms later than in the other three strokes and the
+one after 0.9 ms later, and the time is given back before cylinder 2's
+speed arrives. Measured as the *span* from the frame that carries a
+change of the speed to the second frame after it (spans of 25 ms or more
+left out: about one frame in sixteen is never sent): **19.2 ms in three
+strokes, 20.1 in cylinder 4's** (aqyecu's [`tools/cammark.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cammark.py)).
+
+- **It is the same stroke everywhere.** Every standing idle of 30 s and
+  more in every timestamped capture, `09` to `87`: **358 runs, the late
+  stroke stands 0.60 to 1.14 ms over the next in every one**. On the 297
+  that have a name of their own — a cut (5), block 202 (3), the strongest
+  stroke on the images before the fuel factor (289) — it is cylinder 4's
+  in all 297; the other 61, which nothing named, it names.
+- **It is not the engine.** The late stroke stays cylinder 4's with
+  cylinder 3 at −20 % and with 2 leaned below it, cold and warm, on the
+  original calibration, the 2018 remap and every image written since. A
+  cut or a 202 log is independent of it, and of how it is read.
+- **A stop is named in seconds.** In windows of 512 strokes (about 19 s)
+  the late stroke stands 0.30 ms clear in 99.1 % and is the right one in
+  every clear window (4,389); in windows of 256, 96.1 % and two wrong of
+  8,649 (`cammark.py --windows`).
+- **Why the ECU does it is not known** (*reasoned*: work it does once a
+  camshaft revolution holds back the task that sends its frames; 0x288
+  shows the same delay). It is its program's doing, not a signal it means
+  to send — an image that changed the code, not the maps, could move it.
+  aqyecu's `cammark.py` sets it against every cut and every 202 log it is
+  given, which is where a move would show.
+
+**For the firmware**: `ideas.md`, *0x605 named by the camshaft's mark* —
+a specification, not built. Until it is, 0x605's names stay the
+convention `frames.md` describes.
 
 ## What is NOT on the bus
 

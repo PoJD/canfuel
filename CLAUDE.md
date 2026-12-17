@@ -329,7 +329,8 @@ ignition-off and its delta is `(new − old) mod 32768`; bit 15 is not constant;
 FuelAvg is zero below 100 m; **a frame that never arrived is not a reading of
 zero** (`tank_valid`); **0x280's engine speed changes once per 180° of crank**,
 so anything counted over frames rather than changes is weighted by engine
-speed — and it is not cylinder identification.
+speed — and no byte identifies the cylinder (**the frames' timing does**:
+*The camshaft's mark*, which the firmware does not read yet).
 
 **The torque calibration** (`frames.md`, `can-decoding.md` questions 7–8,
 `config.h`): `TORQUE_CNM_PER_BIT` (1.06) and the drag line are **one

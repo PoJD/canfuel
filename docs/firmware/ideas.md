@@ -86,6 +86,106 @@ Worth doing only if those questions are still open after the timing belt
   `mfd15` (`frames.md`). Worth it only if the photographs prove too
   laborious.
 
+- **0x605 named by the camshaft's mark — a specification** (17/12/2026,
+  at *the owner's* request: find a way to name the cylinders from the
+  bus alone, and write the firmware's change down before anything is
+  built; **not started, the owner decides**). The bus does carry the
+  camshaft's phase, in the timing of 0x280's frames
+  (`can-decoding.md`, *The camshaft's mark*): the stroke opened by
+  cylinder 4's speed sends its next two frames late, on every standing
+  idle of every timestamped capture, whichever cylinder is strong and
+  on every ECU image. So Cyl1–Cyl4 can be real names again, and **this
+  replaces both entries below** (the pair the wheel gives; Cyl14, Cyl23,
+  PairNamed) if the owner takes it.
+  - **What changes on the wire: nothing but what a name means.** 0x605
+    keeps Cyl1–Cyl4, CylWeak, CylBlocks and its layout version;
+    `CylNamed` (bit 0) says **the mark has named this stop's strokes**
+    instead of "the strongest slot stood clear". 0x606/0x607 keep
+    Weak and WeakCyl. The TRI needs no change, so by `changelog.md`'s
+    rule it is a MINOR version. *A decision for the owner*: whether the
+    reserved byte 6 should carry the mark's margin for the first weeks
+    on the car (below, *What only the car can show*) — that one adds a
+    TRI row.
+  - **The measurement** (`compute.c`, `cyl_frame()`, which already puts
+    every change of the speed on a stroke and a slot). At a change that
+    opens a new stroke, remember `now_ms` and the slot; at the second
+    gated 0x280 frame after it, **span** = `now_ms` less that time. A
+    span of `CYL_MARK_LOST_MS` (25) or more holds a lost frame and is
+    dropped, as is one cut short by the next change (it cannot be: two
+    frames are about 20 ms and a stroke at idle 27–40) or by a held
+    value (a stroke with no frame of its own opens no span).
+  - **The decision, with no division.** Each slot takes its first
+    `CYL_MARK_ROUND` (64) spans of a *round* into a sum; when all four
+    have 64 the round's sums are added to four running totals (`uint16`:
+    64 × 24 ms a round, 32 rounds at most) and the round starts again.
+    **Named** when the largest total stands over the next by
+    `CYL_MARK_FLOOR_MS` (80 ms, as a sum) and by `CYL_MARK_SLOPE_MS`
+    (28 ms) for every round added: that slot is cylinder 4, the firing
+    order 1-3-4-2 names the rest. Not named in `CYL_MARK_LIMIT` (32)
+    rounds: the totals start again. The mark is about 56 ms a round
+    and the scatter between two slots about 15, so the slope is half
+    the mark and the floor five times the scatter — **the slope is what
+    keeps a bus with no mark from being named by chance**: a floor of
+    40 ms alone named a third of the runs whose spans had been put on
+    random slots. On the captures (aqyecu's `tools/cammark.py
+    --rounds`, which carries these constants as `ROUND_*`): **354 of
+    the 358 standing runs named, none wrongly**, after a median of 612
+    strokes (about 23 s at idle), nine in ten within 740, at most
+    1,333; the four not named are too short for two rounds. With the
+    spans on random slots (`--rounds --shuffled`): none of the 358
+    named.
+  - **How long a name lasts: the lock.** The count is phase-locked, so a
+    slot stays its cylinder while `cyl_lock` holds; the totals and the
+    name are forgotten in `cyl_drop()` with the rest (a gap, the car
+    moving, the pedal) and found again at the next stop. Once named,
+    the rounds go on into fresh totals, and one that names a
+    *different* slot by the same rule clears the name — it cannot
+    happen while the count holds, and if it does the count slipped.
+  - **A block finished before the name** (a stop's first, as a rule:
+    the name comes a little after it): published as today with `CylNamed` clear, its slots put on the
+    cylinders by the largest total so far. With the flag clear the
+    display's names are a guess, as they are today.
+  - **What goes.** "The strongest slot is cylinder 2" and
+    `CYL_NAME_MARGIN`, in `cyl_finish()` and in `idledips.py`'s
+    `_cyl_finish()`; the warnings that the names are a convention
+    (`frames.md` 0x605, `config.h`, `idledips.py`) become the mark's
+    description. The crank wheel's correction (`CYL_WHEEL_Q16`) stays
+    and gets its sign from the name instead of from the stronger pair.
+  - **Twins and tests.** `tools/idledips.py`, `cylinders()`, carries
+    the same rounds on the capture's own millisecond stamps, line for
+    line, and `replay.py --host-build` holds the C to it exactly, as
+    now. `test_compute.c` and `test_replay.py`: a stop named by a cut,
+    one named by block 202, one on the original image, one whose
+    strongest stroke is not cylinder 2 — from the frozen set where it
+    has them, else the owner agrees which capture joins it.
+    `test_scheduler.c`: the name survives the EEPROM write's blocking
+    gap (spans it stretches are over `CYL_MARK_LOST_MS` or are noise in
+    one round). `test_props.c`: no name without four full slots; a name
+    never moves while the lock holds. aqyecu's
+    `test_idledips_cylscan.py` then holds the oracle's names to
+    `cammark.py`'s on the whole corpus.
+  - **Cost.** RAM: four round sums, four totals, four counts, the open
+    span's time, slot and frame count — about 24 bytes. Time: a
+    subtraction and an addition on a 0x280 frame, four comparisons a
+    round; no multiply, no division (`optimisation.md`); nothing new in
+    a transmit slot.
+  - **What only the car can show.** Every figure above is on the
+    adapter's clock (whole milliseconds at reception). The converter
+    stamps a frame with the pass that polled it: the same millisecond
+    grain, plus the pass's own length, which is uneven (`timing.md`:
+    the longest pass is several ms, the EEPROM write longer). That is
+    noise, not a bias — nothing in the converter runs in step with the
+    crank — but **how much margin it costs is not known until it runs**,
+    and a capture and the converter cannot be on the bus together to
+    compare. So the first build either shows the margin (byte 6) or is
+    read against one stop named by block 202 on the same drive.
+  - **The risk that stays.** The mark is the ECU's program's doing, not
+    a signal it means to send: held from `18` to `87`, across the
+    original, the remap and every Stage Z image, but an image that
+    changed the code could move or remove it. Removed, `CylNamed` stays
+    clear (no margin); moved, only a cut or block 202 would show it —
+    aqyecu's `cammark.py` checks every capture that has either.
+
 - **0x605's names held to the pair the wheel gives** (proposed 15/12/2026
   by Claude; not started). 0x605 names the cylinders by the convention
   that the strongest slot is 2. On the owner's fuel-factor images
