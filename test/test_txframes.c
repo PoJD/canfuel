@@ -595,7 +595,8 @@ static void test_cyl_reads_unknown_before_a_block_and_on_a_quiet_bus(void)
 
 /* End to end off the first drive on the new gasket, `54`: cylinder 3 the
  * weakest when the log ends, as aqyecu's tools/cylscan.py names it at every warm stop
- * of that drive (aqyecu's docs/engine-health/open.md S1). */
+ * of that drive (aqyecu's docs/engine-health/open.md S1). The log ends with
+ * the engine stopped: the last idle's figure is held and no name is. */
 static void test_cylinder_three_on_the_wire(void)
 {
     replay_result_t r;
@@ -608,13 +609,38 @@ static void test_cylinder_three_on_the_wire(void)
     txframes_cyl(&v, out);
 
     TT_EQ(out[4], 3u);                  /* CylWeak                 */
-    TT_EQ(out[2], 99u);                 /* cylinder 3, -14.5 %     */
+    TT_EQ(out[2], 101u);                /* cylinder 3, -13.5 %     */
     TT_EQ(out[0], 131u);                /* cylinder 1, +1.5 %      */
-    TT_EQ(out[1], 147u);                /* cylinder 2, +9.5 %      */
-    TT_EQ(out[3], 136u);                /* cylinder 4, +4.0 %      */
-    TT_EQ(out[5], 32u);                 /* blocks since the last start */
-    TT_TRUE(out[7] & CYL_FLAG_NAMED);
+    TT_EQ(out[1], 146u);                /* cylinder 2, +9.0 %      */
+    TT_EQ(out[3], 133u);                /* cylinder 4, +2.5 %      */
+    TT_EQ(out[5], 254u);                /* figures since the last start, saturated */
+    TT_TRUE(!(out[7] & CYL_FLAG_NAMED));
     TT_TRUE(out[7] & CYL_FLAG_DATA_LIVE);
+}
+
+/* A log that ends at an idle, `20`: the camshaft's mark holds a name when it
+ * does, and under that name cylinder 3 is the weakest and 2 the strongest
+ * -- on the car before any image moved fuel between the cylinders, where
+ * the strongest slot was cylinder 2 at every injector cut. The name comes
+ * from the frames' timing alone. */
+static void test_the_mark_names_the_cylinders_on_the_wire(void)
+{
+    replay_result_t r;
+    tx_values_t v;
+    uint8_t out[TXFRAME_DLC];
+
+    TT_TRUE(replay_log("20_postfix_final_z1.txt", &r));
+    memset(&v, 0, sizeof v);
+    txframes_gather_cyl(&v, &r.cp, r.cp.last_data_ms);
+    txframes_cyl(&v, out);
+
+    TT_TRUE(out[7] & CYL_FLAG_NAMED);
+    TT_EQ(out[4], 3u);
+    TT_EQ(out[0], 158u);
+    TT_EQ(out[1], 159u);
+    TT_EQ(out[2], 89u);
+    TT_EQ(out[3], 107u);
+    TT_EQ(out[5], 85u);
 }
 
 /* 0x606 and 0x607 share one layout, pinned against the TRI rows above. */
@@ -682,7 +708,7 @@ static void test_the_drive_on_the_wire(void)
     TT_EQ(be16(out), 1356u);            /* 22.6 min of warm idle   */
     TT_EQ(out[2], 67u);                 /* IdleHealth, the mean    */
     TT_EQ(out[3], 71u);                 /* 7.1 a minute            */
-    TT_EQ(out[4], 104u);                /* weakest -12.0 %         */
+    TT_EQ(out[4], 103u);                /* weakest -12.5 %         */
     TT_EQ(out[5], 3u);
     TT_TRUE(out[7] & HIST_FLAG_DATA_LIVE);
 }
@@ -737,6 +763,7 @@ int main(void)
     TT_RUN(test_cyl_frame_offsets);
     TT_RUN(test_cyl_reads_unknown_before_a_block_and_on_a_quiet_bus);
     TT_RUN(test_cylinder_three_on_the_wire);
+    TT_RUN(test_the_mark_names_the_cylinders_on_the_wire);
     TT_RUN(test_drive_frame_offsets);
     TT_RUN(test_drive_frames_read_unknown_on_a_quiet_bus);
     TT_RUN(test_the_drive_on_the_wire);

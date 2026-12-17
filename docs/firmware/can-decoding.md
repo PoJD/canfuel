@@ -701,9 +701,12 @@ strokes, 20.1 in cylinder 4's** (aqyecu's [`tools/cammark.py`](https://github.co
   aqyecu's `cammark.py` sets it against every cut and every 202 log it is
   given, which is where a move would show.
 
-**For the firmware**: `ideas.md`, *0x605 named by the camshaft's mark* —
-a specification, not built. Until it is, 0x605's names stay the
-convention `frames.md` describes.
+**For the firmware**: 0x605 is named by the mark since 18/12/2026
+(`frames.md`, *0x605*; `config.h`, 0x605). Through whole drives the
+converter's own reading of it (`tools/idledips.py`, `CylTrack`, the C's
+oracle) held one name from stop to stop on every capture: no slip of the
+count, 92 % of the idling time named, the first figure a median 1.3 s
+into a stop.
 
 ## What is NOT on the bus
 

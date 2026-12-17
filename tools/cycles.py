@@ -124,9 +124,15 @@ LOOPS = {
     "_compute_idle_rough":   [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
     "_compute_idle_health":  [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
     "_start_watch":          [("START_CRANK_SHIFT", None, "rotate, crank ms to 32 ms")],
-    # 0x605. Once a block, about every 19 s of idle: the four slots, and in
-    # each cylinder's byte the >> 20, two byte moves and a 4-step rotate.
-    "_cyl_finish":           [(None, 4,                  "the four slots")],
+    # 0x605. Once a figure, at most every CYL_SUB_STROKES idling strokes: the
+    # five sums doubled to scale and the four slots -- both costed at five,
+    # whichever the listing has wider -- and in each cylinder's byte the
+    # >> 20, two byte moves and a 4-step rotate. cyl_fold, as often: the
+    # five sums, and inside it the >> 3 that lets an eighth go.
+    "_cyl_finish":           [(None, 5,                  "the five sums or the four slots"),
+                              (None, 5,                  "the five sums or the four slots")],
+    "_cyl_fold":             [(None, 5,                  "the five sums"),
+                              (None, 3,                  "rotate, >> 3")],
     "_cyl_out":              [(None, 4,                  "rotate, >> 20 after two byte moves")],
     # 0x606/0x607. A warm second's IdleHealth sample takes the grade to
     # 1/32 rpm as compute_idle_health() does; the drive record is
@@ -186,10 +192,10 @@ NOT_LOOPS = {
     # makes it byte moves -- compute.c says so.)
     "_compute_torque_target_cnm",
     "_pedal_step",
-    # cyl_frame writes its stroke count out rather than looping (compute.c);
+    # cyl_track writes its stroke count out rather than looping (compute.c);
     # what is left is the phase correction's >> CYL_PLL_SHIFT (4), a rotate on
     # a 32-bit value in each of two branches, about 30 cycles a change.
-    "_cyl_frame",
+    "_cyl_track",
     # Start-up only, once: two six-byte record copies after reading the two
     # slots, which hist_slot_read() costs.
     "_hist_load",
@@ -217,7 +223,7 @@ NOT_LOOPS = {
 BUDGETS = {
     # 1.5 ms since 22/11/2026: the 0x605 stroke count runs on every 0x280 and
     # added about 0.5 ms to this figure, which counts every instruction of
-    # cyl_frame -- both arms of each if -- and its three possible commits.
+    # cyl_track -- both arms of each if -- and its three possible commits.
     # docs/firmware/timing.md, *The cylinder frame*, has the argument.
     # 3.6 ms since 2/12/2026: the torque rule's filter and its four-a-second
     # publish (three constant divisions) run on every 0x280, and the tool
@@ -235,7 +241,7 @@ BUDGETS = {
     "slot_trip":    ("slot 2: the trip totals and 0x602", 1200.0),
     "slot_diag":    ("slot 3: 0x603", 600.0),
     "slot_health":  ("slot 6: the health gather and 0x604", 1200.0),
-    "slot_cyl":     ("slot 10: a finished block and 0x605", 3600.0),
+    "slot_cyl":     ("slot 10: a figure and 0x605", 3600.0),
     "slot_drive":   ("slot 14: the drive's figures and 0x606", 2000.0),
     "slot_prev":    ("slot 18: 0x607", 600.0),
     "slot_hist":    ("slot 26: hist_save, excluding the EEPROM write", 3000.0),

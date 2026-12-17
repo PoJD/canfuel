@@ -264,40 +264,70 @@
  * request: the measurement the engine-health investigation turns on --
  * cylinder 3's deficit and its swell (aqyecu's docs/engine-health/open.md S1) -- was
  * available only from a capture through aqyecu's tools/cylscan.py. This is that
- * reading, cut down to what a PIC18 can carry, at a standing idle only.
+ * reading, cut down to what a PIC18 can carry.
  *
- * WHAT IT DOES. Every change of 0x280's engine speed is one 180-degree window,
- * one power stroke (docs/firmware/can-decoding.md, trap 6). Engine speed
- * integrated over time is crank angle, so a phase-locked count puts every
- * change on its stroke and every stroke in one of four slots; the step from
- * the stroke before is summed per slot over a block of CYL_BLOCK_STROKES
- * strokes of settled idle -- CYL_BLOCK_STROKES / 4 per slot, about 19 s at
- * 800 rpm. At the end of a block the four sums become each cylinder's
- * deviation from the four's mean, in per cent of one stroke's work, the way
- * cylscan.deviation() does it: the crank wheel's alternation taken out
- * (CYL_WHEEL_Q16), a quarter of each stroke's loss given back from the slot
- * before (CYL_K*), and the slots named by the strongest being cylinder 2 and
- * the firing order 1-3-4-2. tools/idledips.py, cylinders(), is the oracle,
- * line for line; its test holds it against cylscan on the captures.
+ * REBUILT 18/12/2026 on the camshaft's mark (docs/firmware/can-decoding.md,
+ * "The camshaft's mark") at the owner's request: the cylinders are named by
+ * the timing of 0x280's frames and by nothing else, and the figure is a
+ * running one at every idling stroke -- the car standing or crawling in a
+ * queue -- instead of one block per 19 s of a settled standing idle.
  *
- * ⚠ THE NAMES ARE A CONVENTION OF THIS CAR, not cylinder identification.
- * Nothing on this bus carries camshaft phase. "The strongest slot is
- * cylinder 2" held at every injector cut in the corpus (aqyecu's tools/cylscan.py);
- * CYL_FLAG_NAMED says whether this block's strongest stood CYL_NAME_MARGIN
- * clear of the next. A block that was not named still carries the four
- * values under the same rule, and the flag says how far to trust them.
+ * WHAT IT DOES, on every 0x280 frame (cyl_track() in compute.c; CylTrack in
+ * tools/idledips.py is the oracle, line for line):
+ *
+ *  1. THE STROKE COUNT. Every change of 0x280's engine speed is one
+ *     180-degree window, one power stroke (can-decoding.md, trap 6). Engine
+ *     speed integrated over time is crank angle, so a phase-locked count
+ *     puts every change on its stroke and every stroke in one of four
+ *     slots. It runs between CYL_LOCK_MIN_Q4 and CYL_LOCK_MAX_Q4 whatever
+ *     the pedal and the road speed, so that a name found at one stop is
+ *     still the name at the next.
+ *  2. THE MARK. The ECU sends the two frames after cylinder 4's change of
+ *     speed late: the span from a change to the second frame after it is
+ *     about 0.9 ms longer in that slot than in the other three. Each slot's
+ *     first CYL_MARK_ROUND spans of a round are summed; when the four are
+ *     full the round goes into the totals, and the slot whose total leads
+ *     the next by the larger of CYL_MARK_FLOOR_MS and CYL_MARK_SLOPE_MS a
+ *     round is cylinder 4's. The totals start again at a decision and after
+ *     CYL_MARK_LIMIT rounds. A decision that contradicts the name held
+ *     clears the name and everything summed under it.
+ *  3. THE FIGURE. A stroke with the pedal at rest (THROTTLE_REST) and
+ *     engine speed at or under CYL_IDLE_MAX_Q4, after CYL_QUIET_STROKES of
+ *     them in a row, gives its step from the stroke before to its slot.
+ *     CYL_SUB_STROKES of them are a sub-block; sub-blocks are summed up to
+ *     CYL_ACC_SUBS (512 strokes) and from there each new one comes in
+ *     against an eighth let go. With a name held, a figure is made when the
+ *     sum holds 1, 2, 4 or 8 sub-blocks -- a shift brings each to the scale
+ *     of 512 strokes -- and then at every sub-block: the first about 2.5 s
+ *     into an idle, then one about every 2.5 s at 800 rpm. The four sums
+ *     become each cylinder's deviation from the four's mean, in per cent of
+ *     one stroke's work, the way cylscan.deviation() does it: the crank
+ *     wheel's alternation taken out (CYL_WHEEL_Q16), a quarter of each
+ *     stroke's loss given back from the slot before (CYL_K*), the slots
+ *     named from cylinder 4's by the firing order 1-3-4-2.
+ *
+ * ⚠ A FIGURE AFTER ONE SUB-BLOCK IS SIXTEEN STROKES A CYLINDER and moves by
+ * several per cent; it settles as the sum fills. That is the price of a
+ * figure in a queue, and the owner's choice (18/12/2026).
+ *
+ * ⚠ THE CONVERTER'S TIMESTAMP IS ITS MAIN LOOP'S PASS, not the adapter's
+ * clock the mark was measured with (span sd 1.35 ms in the captures). What
+ * that costs the mark is not known until it runs in the car; CYL_FLAG_NAMED
+ * staying 0 at a long idle is how it would show.
  *
  *   b0-b3  Cyl1-Cyl4  deviation, 0.5 % of a stroke, 128 = the mean:
  *                     shown = raw x 0.5 - 64. Saturates at 0 and 254.
  *   b4     CylWeak    the weakest of the four, 1-4
- *   b5     CylBlocks  blocks finished this start, saturating at 254
+ *   b5     CylBlocks  figures made this start, saturating at 254
  *   b6     reserved, 255
  *   b7     CYL_FLAG_* in bits 4-0, CYL_LAYOUT_VERSION in bits 7-5
  *
- * 255 is "not known" in every byte, as on 0x604: before the first block of
- * a start, and on a quiet bus. A finished block's values are HELD until the
- * next block or the next start, so the display keeps the last stop's reading
- * through the drive that follows.
+ * 255 is "not known" in every byte, as on 0x604: before the first figure of
+ * a start, and on a quiet bus. A figure is HELD until the next one or the
+ * next start, so the display keeps the last idle's reading through the
+ * drive that follows. CYL_FLAG_NAMED says a name is held NOW: without it no
+ * figure is made, so it tells a live reading from a held one. A figure is
+ * never sent under a guessed name.
  *
  * The constants below that are not a unit are DECISIONS, each against
  * cylscan's floating-point reading on the captures:
@@ -305,48 +335,78 @@
  *   CYL_PLL_SHIFT     the phase correction per change, 1/16 against
  *                     cylscan's 0.05: a shift, not a multiply. cylscan's
  *                     look-ahead of 0.75 stroke is left out -- it cannot be
- *                     done causally, and at a standing idle engine speed
- *                     moves a few per cent, so it is worth a fiftieth of a
- *                     stroke of phase.
+ *                     done causally.
  *   CYL_MAX_DT_MS     a gap between two 0x280 frames longer than this drops
- *                     the lock and the block; cylscan ends a run at 100 ms
- *                     and the EEPROM write alone blocks for about 48.
+ *                     the lock, the name and the sums; cylscan ends a run
+ *                     at 100 ms and the EEPROM write alone blocks for about
+ *                     48.
  *   CYL_MAX_SKIP      more strokes than this between two changes is a lost
- *                     count, not held values: the block starts again.
+ *                     count, not held values: everything starts again.
  *   CYL_STEP_CLAMP_Q4 one step is clamped to +-100 rpm, far outside any idle
  *                     step (a dead stroke is -24 to -33 rpm), so it keeps the
  *                     sums unsigned and changes nothing real.
- *   CYL_BLOCK_STROKES 512: a power of two, so that the four sums are four
- *                     means without a division; about 19 s, short enough for
- *                     a stop in a queue and long enough to hold cylinder 3's
- *                     floor to about a per cent.
+ *   CYL_LOCK_MIN_Q4, CYL_LOCK_MAX_Q4   500 and 2400 rpm: under the first the
+ *                     engine is cranking or stalling; over the second a
+ *                     stroke is under 12.5 ms and the 10 ms frame no longer
+ *                     shows every one. Measured on the captures of
+ *                     17/12/2026: no slip of the count between two stops of
+ *                     a drive inside these.
+ *   CYL_MARK_MAX_Q4   1800 rpm: the mark sits in cylinder 4's slot up to
+ *                     there and spills into the next above 2300
+ *                     (can-decoding.md).
+ *   CYL_IDLE_MAX_Q4   1150 rpm: an idle and its fast idle, and a crawl in
+ *                     gear with the pedal at rest; above it the pedal at
+ *                     rest is an overrun, not an idle.
+ *   CYL_QUIET_STROKES 16, about 0.6 s: the pedal's release and the idle
+ *                     controller's catch are not a cylinder's.
+ *   CYL_SUB_STROKES, CYL_ACC_SUBS   64 x 8 = 512: powers of two, so that
+ *                     every sum is a mean without a division.
+ *   CYL_MARK_LOST_MS  a span of 25 ms or more lost a frame and is left out.
+ *   CYL_MARK_ROUND, CYL_MARK_FLOOR_MS, CYL_MARK_SLOPE_MS, CYL_MARK_LIMIT
+ *                     64 spans a slot, 80 ms, 28 ms a round, 32 rounds. On
+ *                     the 358 standing runs of aqyecu's corpus: 354 named,
+ *                     none wrong, the median after 612 strokes; with the
+ *                     spans put on random slots, none named (aqyecu's
+ *                     tools/cammark.py --rounds, --shuffled). A floor alone
+ *                     named a third of those falsely.
  *
- * And the three carried over from aqyecu's tools/cylscan.py, where each is measured:
+ * And the two carried over from aqyecu's tools/cylscan.py, where each is
+ * measured:
  *
  *   CYL_WHEEL_Q16     WHEEL_ALT, 0.00217 of engine speed, x 2**16 = 142.
  *   CYL_K0..CYL_K3    the inverse of OWN_SHARE = 0.77, the stroke's loss in
  *                     its own slot, already divided by STROKE_RPM = 34 rpm
  *                     of step for a whole stroke and scaled to half per
  *                     cents of the units the sums are in, x 2**20. K1 and K3
- *                     are negative; their magnitudes are here.
- *   CYL_NAME_MARGIN   NAME_MARGIN_RPM, 1.5 rpm, in the sums' 1/512 rpm. */
+ *                     are negative; their magnitudes are here. */
 #define CYL_STROKE_PH           120000UL /* rpm_q4 x ms in one stroke: 30000 x 4 */
 #define CYL_HALF_PH             60000UL
 #define CYL_PLL_SHIFT           4u
 #define CYL_MAX_DT_MS           200u
 #define CYL_MAX_SKIP            3u
 #define CYL_STEP_CLAMP_Q4       400u
-#define CYL_BLOCK_STROKES       512u
+#define CYL_LOCK_MIN_Q4         2000u    /* 500 rpm  */
+#define CYL_LOCK_MAX_Q4         9600u    /* 2400 rpm */
+#define CYL_MARK_MAX_Q4         7200u    /* 1800 rpm */
+#define CYL_IDLE_MAX_Q4         4600u    /* 1150 rpm */
+#define CYL_QUIET_STROKES       16u
+#define CYL_SUB_STROKES         64u
+#define CYL_ACC_SUBS            8u
+#define CYL_MARK_LOST_MS        25u
+#define CYL_MARK_ROUND          64u
+#define CYL_MARK_FLOOR_MS       80u
+#define CYL_MARK_SLOPE_MS       28u
+#define CYL_MARK_LIMIT          32u
+#define CYL_NO_NAME             255u
 #define CYL_WHEEL_Q16           142u
 #define CYL_K0                  3943u
 #define CYL_K1                  1178u    /* negative */
 #define CYL_K2                  352u
 #define CYL_K3                  105u     /* negative */
-#define CYL_NAME_MARGIN         768L
 #define CYL_RAW_MEAN            128L     /* the byte for a cylinder at the mean */
 
 #define CYL_LAYOUT_VERSION      1u
-#define CYL_FLAG_NAMED          0x01u   /* the strongest stood the margin clear */
+#define CYL_FLAG_NAMED          0x01u   /* the mark holds a name now            */
 #define CYL_FLAG_DATA_LIVE      0x04u   /* frames are arriving right now        */
 
 /* --- the drive's warm idles, 0x606 and 0x607, and their EEPROM record --- */

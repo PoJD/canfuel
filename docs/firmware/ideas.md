@@ -16,6 +16,16 @@ the converter, the display and the board.
 
 - **Each cylinder's share of a standing idle, live** — frame 0x605, built
   22/11/2026. `frames.md`, *0x605*.
+- **0x605 named by the camshaft's mark, at every idling stroke** — built
+  18/12/2026 (*the owner*: the mark the only way a cylinder is named; a
+  figure in a queue, not only at a stop). The specification of
+  17/12/2026 was built as written, but for two of the owner's changes:
+  the count and the mark run at any speed between 500 and 2400 rpm, and
+  the figure is a running mean of every idling stroke, the car standing
+  or not, from about 2.5 s into an idle. A figure is never made before a
+  name, so the "block before the name" the specification allowed for
+  does not exist, and byte 6 stays reserved (`CylNamed` is enough,
+  *the owner*). `frames.md`, *0x605*; `config.h`, 0x605.
 - **A summary of every drive's warm idles, kept in the EEPROM** — the
   owner's idea, frames 0x606 (this drive) and 0x607 (the previous one),
   built 22/11/2026: warm idle time, mean `IdleHealth`, misfires a minute,
@@ -86,191 +96,11 @@ Worth doing only if those questions are still open after the timing belt
   `mfd15` (`frames.md`). Worth it only if the photographs prove too
   laborious.
 
-- **0x605 named by the camshaft's mark — a specification** (17/12/2026,
-  at *the owner's* request: find a way to name the cylinders from the
-  bus alone, and write the firmware's change down before anything is
-  built; **not started, the owner decides**). The bus does carry the
-  camshaft's phase, in the timing of 0x280's frames
-  (`can-decoding.md`, *The camshaft's mark*): the stroke opened by
-  cylinder 4's speed sends its next two frames late, on every standing
-  idle of every timestamped capture, whichever cylinder is strong and
-  on every ECU image. So Cyl1–Cyl4 can be real names again, and **this
-  replaces both entries below** (the pair the wheel gives; Cyl14, Cyl23,
-  PairNamed) if the owner takes it.
-  - **What changes on the wire: nothing but what a name means.** 0x605
-    keeps Cyl1–Cyl4, CylWeak, CylBlocks and its layout version;
-    `CylNamed` (bit 0) says **the mark has named this stop's strokes**
-    instead of "the strongest slot stood clear". 0x606/0x607 keep
-    Weak and WeakCyl. The TRI needs no change, so by `changelog.md`'s
-    rule it is a MINOR version. *A decision for the owner*: whether the
-    reserved byte 6 should carry the mark's margin for the first weeks
-    on the car (below, *What only the car can show*) — that one adds a
-    TRI row.
-  - **The measurement** (`compute.c`, `cyl_frame()`, which already puts
-    every change of the speed on a stroke and a slot). At a change that
-    opens a new stroke, remember `now_ms` and the slot; at the second
-    gated 0x280 frame after it, **span** = `now_ms` less that time. A
-    span of `CYL_MARK_LOST_MS` (25) or more holds a lost frame and is
-    dropped, as is one cut short by the next change (it cannot be: two
-    frames are about 20 ms and a stroke at idle 27–40) or by a held
-    value (a stroke with no frame of its own opens no span).
-  - **The decision, with no division.** Each slot takes its first
-    `CYL_MARK_ROUND` (64) spans of a *round* into a sum; when all four
-    have 64 the round's sums are added to four running totals (`uint16`:
-    64 × 24 ms a round, 32 rounds at most) and the round starts again.
-    **Named** when the largest total stands over the next by
-    `CYL_MARK_FLOOR_MS` (80 ms, as a sum) and by `CYL_MARK_SLOPE_MS`
-    (28 ms) for every round added: that slot is cylinder 4, the firing
-    order 1-3-4-2 names the rest. Not named in `CYL_MARK_LIMIT` (32)
-    rounds: the totals start again. The mark is about 56 ms a round
-    and the scatter between two slots about 15, so the slope is half
-    the mark and the floor five times the scatter — **the slope is what
-    keeps a bus with no mark from being named by chance**: a floor of
-    40 ms alone named a third of the runs whose spans had been put on
-    random slots. On the captures (aqyecu's `tools/cammark.py
-    --rounds`, which carries these constants as `ROUND_*`): **354 of
-    the 358 standing runs named, none wrongly**, after a median of 612
-    strokes (about 23 s at idle), nine in ten within 740, at most
-    1,333; the four not named are too short for two rounds. With the
-    spans on random slots (`--rounds --shuffled`): none of the 358
-    named.
-  - **How long a name lasts: the lock.** The count is phase-locked, so a
-    slot stays its cylinder while `cyl_lock` holds; the totals and the
-    name are forgotten in `cyl_drop()` with the rest (a gap, the car
-    moving, the pedal) and found again at the next stop. Once named,
-    the rounds go on into fresh totals, and one that names a
-    *different* slot by the same rule clears the name — it cannot
-    happen while the count holds, and if it does the count slipped.
-  - **A block finished before the name** (a stop's first, as a rule:
-    the name comes a little after it): published as today with `CylNamed` clear, its slots put on the
-    cylinders by the largest total so far. With the flag clear the
-    display's names are a guess, as they are today.
-  - **What goes.** "The strongest slot is cylinder 2" and
-    `CYL_NAME_MARGIN`, in `cyl_finish()` and in `idledips.py`'s
-    `_cyl_finish()`; the warnings that the names are a convention
-    (`frames.md` 0x605, `config.h`, `idledips.py`) become the mark's
-    description. The crank wheel's correction (`CYL_WHEEL_Q16`) stays
-    and gets its sign from the name instead of from the stronger pair.
-  - **Twins and tests.** `tools/idledips.py`, `cylinders()`, carries
-    the same rounds on the capture's own millisecond stamps, line for
-    line, and `replay.py --host-build` holds the C to it exactly, as
-    now. `test_compute.c` and `test_replay.py`: a stop named by a cut,
-    one named by block 202, one on the original image, one whose
-    strongest stroke is not cylinder 2 — from the frozen set where it
-    has them, else the owner agrees which capture joins it.
-    `test_scheduler.c`: the name survives the EEPROM write's blocking
-    gap (spans it stretches are over `CYL_MARK_LOST_MS` or are noise in
-    one round). `test_props.c`: no name without four full slots; a name
-    never moves while the lock holds. aqyecu's
-    `test_idledips_cylscan.py` then holds the oracle's names to
-    `cammark.py`'s on the whole corpus.
-  - **Cost.** RAM: four round sums, four totals, four counts, the open
-    span's time, slot and frame count — about 24 bytes. Time: a
-    subtraction and an addition on a 0x280 frame, four comparisons a
-    round; no multiply, no division (`optimisation.md`); nothing new in
-    a transmit slot.
-  - **What only the car can show.** Every figure above is on the
-    adapter's clock (whole milliseconds at reception). The converter
-    stamps a frame with the pass that polled it: the same millisecond
-    grain, plus the pass's own length, which is uneven (`timing.md`:
-    the longest pass is several ms, the EEPROM write longer). That is
-    noise, not a bias — nothing in the converter runs in step with the
-    crank — but **how much margin it costs is not known until it runs**,
-    and a capture and the converter cannot be on the bus together to
-    compare. So the first build either shows the margin (byte 6) or is
-    read against one stop named by block 202 on the same drive.
-  - **The risk that stays.** The mark is the ECU's program's doing, not
-    a signal it means to send: held from `18` to `87`, across the
-    original, the remap and every Stage Z image, but an image that
-    changed the code could move or remove it. Removed, `CylNamed` stays
-    clear (no margin); moved, only a cut or block 202 would show it —
-    aqyecu's `cammark.py` checks every capture that has either.
-
-- **0x605's names held to the pair the wheel gives** (proposed 15/12/2026
-  by Claude; not started). 0x605 names the cylinders by the convention
-  that the strongest slot is 2. On the owner's fuel-factor images
-  ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1, *The fuel factor series, read by
-  pair*) that stopped holding: on `78` the strongest slot jumped between
-  the two slots of pair 2/3 in a quarter of the half minutes (1 and 4
-  shown the other way round) and once fell on a slot of 1/4 (every name
-  one slot over). The crank wheel's own alternation names the pair
-  (1/4 or 2/3) on the overrun fuel cut before a stop ([`tools/pairscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/pairscan.py)),
-  so the firmware could keep the name's pair fixed from it and choose
-  only within the pair — a 90° slip no longer possible, the 360° one
-  still a convention. What it would take: the alternation measured on
-  the overrun (about 0.22 % of engine speed, [`tools/cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)
-  `WHEEL_ALT`), held into the stop, a twin in `idledips.py`, and the
-  tests. On the original image the convention holds; worth it only if
-  an image that moves fuel between cylinders stays.
-
-- **0x605 by pair, always: Cyl14, Cyl23, PairNamed** (*the owner*, 15/12/2026, at the `fuel134b`
-  write: he means to drive on the settled fuel image and keep watching
-  it; not started). **No build switch** (*the owner*): a repair of the
-  real cause would change which slot is strongest again, so any switch
-  set for one image would mislead after it. **The layout changes**
-  (*the owner*, the same day): Cyl1–Cyl4 and `CylNamed` are retired;
-  0x605 carries **Cyl14** and **Cyl23**, each pair's share against the
-  four's mean (the sum of its two, or their mean, a decision with the
-  scale), and **`PairNamed`**, so the display's cylinder screen needs
-  two rows instead of four and has room for more. The pairs survive the
-  slip `78` showed most (the strongest slot within 2/3, a 360° mistake
-  that swaps 2 with 3 and 1 with 4) but not a one-slot slip (180°),
-  which swaps the pairs.
-  - **What `PairNamed` means.** Today's `CylNamed` says only that the
-    strongest slot stood `CYL_NAME_MARGIN` clear of the next; neither
-    `compute.c`'s `cyl_finish()` nor `idledips.py`'s `_cyl_finish()`
-    knows whether even the pair was told. It would say instead whether
-    the pair was: the slot parity whose sum is higher (the crank wheel
-    raises 2/3's slots, `cyl_finish()`'s `w`) standing a margin clear
-    of the other. Set: the pairs are named; clear: even the pairs may
-    be swapped, and on the owner's reading that is good news for the
-    idle, the combustion evening out. CylWeak names the weaker pair
-    (14 or 23; the TRI prints "1/4", "2/3", or "?" with the flag
-    clear). The freed bytes are reserved (255) unless the cloud session
-    finds a use the owner agrees.
-  - **For the cloud session to settle on data first**: whether a
-    block's parity sums tell the pair safely at all — the margin, over
-    every capture's warm blocks and every injector cut that named the
-    cylinders ([`cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)), on the original image and on the fuel
-    series — against the overrun's alternation ([`tools/pairscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/pairscan.py),
-    the previous entry), which names the pair without the idle's own
-    combustion. If neither is safe, pairs alone with the flag
-    retired.
-  - **Settled on data, 15/12/2026 evening** (the cloud, on `80`): **the
-    parity sums are not safe on the image this is for.** Over the
-    longest warm stop of every capture whose pairs a name can be put
-    to — the overrun's alternation ([`pairscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/pairscan.py), 24 captures) or the
-    owner's cut (`80`) — in `CYL_BLOCK_STROKES` blocks, the mean step
-    of 2/3's slots less 1/4's: on the original image and on `fuel3`,
-    `fuel13`, `fuel34` (23 captures, `27`–`78`) above zero in all but 7
-    of 1,170 blocks (`56` 4 of 96, `60` 2 of 79, `65` 1 of 88; medians
-    +1.9 to +5.6 rpm) — there the sum would name the pair; **on
-    `fuel134` (`79`) 1 of 88 below zero and 54 under 1.5 rpm, and on
-    `fuel134b` (`80`) 35 of 79 below zero** (median +0.33 rpm): with 1
-    and 4 fed and 2 leaned, the pairs' combustion cancels the wheel's
-    alternation and the higher parity is often 1/4. A margin cannot
-    save it: the blocks under any margin are most of the stop. **The
-    overrun's alternation is safe where it reads** (it agrees with
-    every cut, `79` included) **but does not always read**: it needs a
-    clean overrun at 1,300–2,500 rpm before the stop and an unbroken
-    count to it; on `80` the last was an hour of queue earlier, and of
-    the captures since 24/9 it read 24. So by the rule above: **pairs
-    alone with the flag retired**, unless the owner wants the firmware
-    to carry the overrun's alternation (a phase taken at the last
-    clean overrun and kept while the count holds) — a larger change,
-    not started. The scratch script is not kept; the figures are
-    re-derived with `pairscan.phase_signs()` and `cylscan.Run.S`.
-  - **0x606/0x607.** The drive record's weakest cylinder and its mean
-    deviation become the weaker pair's; a decision, written in
-    `frames.md`.
-  - **Coupling.** The new layout changes `mfd15`'s TRI in the same
-    commit — a MAJOR version by `changelog.md`'s rule, the layout
-    version in byte 7 raised — (`frames.md`, *the coupling*). Twins: `idledips.py`'s
-    `_cyl_finish()` and `compute.c`'s `cyl_finish()`, with
-    `test_txframes.c` and `replay.py --host-build` holding them.
-  - **Already done on the laptop**: [`tools/minutetable.py`](https://github.com/PoJD/aqyecu/blob/main/tools/minutetable.py) prints the
-    pair sums 1+4 and 2+3 for every unnamed block, and for every block
-    with `--pairs` (used from the `fuel134b` drive on).
+- **0x605's names held to the pair the wheel gives** and **0x605 by pair,
+  always: Cyl14, Cyl23, PairNamed** (both 15/12/2026) are **superseded**
+  by the camshaft's mark (18/12/2026, *Built* above): the cylinders have
+  names of their own again, on every image. The two entries are in git
+  (`git log -S "PairNamed" -- docs/firmware/ideas.md`).
 
 ## Proposed, needing a new board
 

@@ -39,6 +39,27 @@ typedef struct {
     uint16_t ms;                /* over this long             */
 } flow_bucket_t;
 
+/* The camshaft's mark (config.h, 0x605): the spans of each slot summed
+ * over rounds. A struct of its own so that it is cleared in one memset. */
+typedef struct {
+    uint16_t total[4];          /* ms, the rounds so far and the open one    */
+    uint16_t need;              /* CYL_MARK_SLOPE_MS for each finished round */
+    uint8_t  cnt[4];            /* spans in the open round, per slot         */
+    uint8_t  full;              /* slots that have their CYL_MARK_ROUND      */
+    uint8_t  rounds;
+} cyl_mark_t;
+
+/* The cylinders' running mean: a sub-block being summed and the sum of up
+ * to CYL_ACC_SUBS of them. [4] of acc is engine speed's. */
+typedef struct {
+    uint32_t acc[5];
+    uint32_t sub[5];            /* steps, offset by CYL_STEP_CLAMP_Q4; wider
+                                 * than they need, so that one loop folds
+                                 * the five                                  */
+    uint8_t  sub_n;
+    uint8_t  n;                 /* sub-blocks in acc, up to CYL_ACC_SUBS     */
+} cyl_acc_t;
+
 /* The engine-health state behind 0x604. None of it is persisted and none of
  * it is cleared by a refuelling: it describes the current engine start, and
  * compute_on_engine() clears it itself when the next one begins. Every field
@@ -66,23 +87,33 @@ typedef struct {
     uint8_t  misf_filled;       /* buckets stepped into since the start      */
     bool     misf_armed;        /* the next dip may count                    */
 
-    /* --- each cylinder's share, cylinders() in idledips.py, for 0x605 ---- */
+    /* --- each cylinder's share, CylTrack in idledips.py, for 0x605 ------- */
     uint32_t cyl_ph;            /* crank phase, CYL_HALF_PH = on a stroke   */
-    uint32_t cyl_sum[4];        /* the block's steps per slot, offset by
-                                 * CYL_STEP_CLAMP_Q4 so they stay unsigned */
-    uint32_t cyl_rpm_sum;       /* engine speed over the block, quarter rpm */
+    uint32_t cyl_prev_ms;       /* the 0x280 frame before this one          */
+    uint16_t cyl_prev_rpm;
+    bool     cyl_have_prev;
     uint16_t cyl_r_prev;        /* the stroke before the current one        */
     uint16_t cyl_r_cur;         /* the current stroke, not yet committed    */
-    uint16_t cyl_n;             /* strokes committed into the block         */
     uint8_t  cyl_slot;          /* the current stroke's slot, 0-3           */
     uint8_t  cyl_lock;          /* 0 none, 1 one stroke, 2 a step to commit */
-    uint32_t cyl_done[4];       /* a full block's sums, waiting for the     */
-    uint32_t cyl_done_rpm;      /* 0x605 slot to make them deviations       */
+    uint8_t  cyl_quiet;         /* idling strokes in a row, saturating      */
+    bool     cyl_warm;          /* the oil at the last idling stroke         */
+    /* the camshaft's mark */
+    uint16_t cyl_span_t0;       /* now_ms, low word, at the open span's start */
+    uint8_t  cyl_span_frames;
+    uint8_t  cyl_span_slot;
+    bool     cyl_span_open;
+    cyl_mark_t cyl_mark;
+    uint8_t  cyl_name;          /* the late slot, cylinder 4's; CYL_NO_NAME */
+    /* the running mean */
+    cyl_acc_t cyl_acc;
+    uint32_t cyl_done[5];       /* cyl_acc.acc as it was at a figure's      */
+    uint8_t  cyl_done_n;        /* making, its sub-blocks and the name it   */
+    uint8_t  cyl_done_late;     /* had, waiting for the 0x605 slot          */
     bool     cyl_pending;
-    uint8_t  cyl_dev[4];        /* the last block, cylinders 1-4, as sent   */
-    uint8_t  cyl_weak;          /* 1-4, HEALTH_UNKNOWN before a block       */
-    uint8_t  cyl_blocks;        /* blocks this start, saturating            */
-    bool     cyl_named;
+    uint8_t  cyl_dev[4];        /* the last figure, cylinders 1-4, as sent  */
+    uint8_t  cyl_weak;          /* 1-4, HEALTH_UNKNOWN before a figure      */
+    uint8_t  cyl_blocks;        /* figures this start, saturating           */
 
     /* --- the drive's warm idles, 0x606 ----------------------------------
      * Per power-up: an engine restart clears none of it. */
@@ -90,11 +121,11 @@ typedef struct {
     uint32_t hist_health_sum;   /* IdleHealth, once a warm converged second  */
     uint16_t hist_health_n;
     uint16_t hist_misf;         /* misfire-estimate events while warm        */
-    uint32_t hist_weak_sum;     /* the weakest cylinder's byte, warm blocks  */
+    uint32_t hist_weak_sum;     /* the weakest cylinder's byte, warm figures */
     uint16_t hist_weak_n;
     uint16_t hist_weak_count[4];
     bool     hist_warm;         /* this frame is warm                        */
-    bool     cyl_done_warm;     /* the waiting block finished warm           */
+    bool     cyl_done_warm;     /* the waiting figure was summed warm        */
 
     /* --- the start ------------------------------------------------------ */
     uint8_t  start_phase;       /* HEALTH_START_* in compute.c               */
@@ -253,7 +284,7 @@ void compute_hist(const compute_t *c, hist_record_t *out);
  * start; HEALTH_UNKNOWN before the first. cyl is 1-4. config.h, 0x605. */
 uint8_t compute_cyl_dev(const compute_t *c, uint8_t cyl); /* 0.5 %, 128 = mean */
 uint8_t compute_cyl_weak(const compute_t *c);       /* 1-4                 */
-uint8_t compute_cyl_blocks(const compute_t *c);     /* blocks this start   */
+uint8_t compute_cyl_blocks(const compute_t *c);     /* figures this start  */
 bool    compute_cyl_named(const compute_t *c);
 
 /* False once the bus has gone quiet for longer than DATA_TIMEOUT_MS. The

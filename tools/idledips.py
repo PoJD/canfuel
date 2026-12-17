@@ -580,12 +580,15 @@ def misfires(gated, t_from=None, t_to=None, trip_rpm=TRIP_RPM,
 
 # --- each cylinder's share, 0x605 --------------------------------------------
 #
-# Cyl1-Cyl4, CylWeak and CylBlocks on 0x605 (docs/firmware/frames.md), added
-# 22/11/2026 at the owner's request: aqyecu's tools/cylscan.py's reading of each
-# cylinder's share of a standing idle, cut down to what the firmware can carry
-# and made causal. src/config.h, 0x605, argues every constant; they are copied
-# here, and aqyecu's tools/test_idledips_cylscan.py holds this against
-# cylscan.deviation() on the captures (cylscan.py is that repository's).
+# Cyl1-Cyl4, CylWeak, CylBlocks and CylNamed on 0x605 (docs/firmware/frames.md):
+# aqyecu's tools/cylscan.py's reading of each cylinder's share of an idle, cut
+# down to what the firmware can carry and made causal. Rebuilt 18/12/2026 at
+# the owner's word on the camshaft's mark (docs/firmware/can-decoding.md):
+# the cylinders are NAMED, by the stroke whose 0x280 frames come late, and the
+# figures follow every idling stroke -- the car standing or crawling -- as a
+# running mean instead of a block of 512. src/config.h, 0x605, argues every
+# constant; they are copied here, and aqyecu's tools/test_idledips_cylscan.py
+# holds this against cylscan on the captures (cylscan.py is that repository's).
 # This is the oracle replay.py --host-build diffs compute.c against.
 
 CYL_STROKE_PH = 120000     # rpm_q4 x ms in one stroke
@@ -594,25 +597,30 @@ CYL_PLL_SHIFT = 4
 CYL_MAX_DT_MS = 200
 CYL_MAX_SKIP = 3
 CYL_STEP_CLAMP_Q4 = 400
-CYL_BLOCK_STROKES = 512
+CYL_LOCK_MIN_Q4 = 2000     # 500 rpm
+CYL_LOCK_MAX_Q4 = 9600     # 2400 rpm
+CYL_MARK_MAX_Q4 = 7200     # 1800 rpm
+CYL_IDLE_MAX_Q4 = 4600     # 1150 rpm
+CYL_QUIET_STROKES = 16
+CYL_SUB_STROKES = 64
+CYL_ACC_SUBS = 8
+CYL_MARK_LOST_MS = 25
+CYL_MARK_ROUND = 64
+CYL_MARK_FLOOR_MS = 80
+CYL_MARK_SLOPE_MS = 28
+CYL_MARK_LIMIT = 32
 CYL_WHEEL_Q16 = 142
 CYL_K = (3943, -1178, 352, -105)
-CYL_NAME_MARGIN = 768
 CYL_D_MAX = 380000
 CYL_UNKNOWN = 255
+CYL_NO_NAME = 255
 
 
-def _cyl_finish(sums, rpm_sum):
-    """(bytes for cylinders 1-4, weak 1-4, named) from one block's sums --
+def _cyl_finish(p, rpm_sum, late):
+    """(bytes for cylinders 1-4, weak 1-4) from four slot sums on the scale
+    of 512 strokes and the slot of the late stroke, cylinder 4's --
     cyl_finish() in compute.c."""
-    off = CYL_STEP_CLAMP_Q4 * (CYL_BLOCK_STROKES // 4)
-    p = [x - off for x in sums]
-    s2 = 0
-    for q in (1, 2, 3):
-        if p[q] > p[s2]:
-            s2 = q
-    second = max(p[q] for q in range(4) if q != s2)
-    named = p[s2] - second >= CYL_NAME_MARGIN
+    s2 = (late + 1) & 3                   # 2, 1, 3, 4 from cylinder 2's slot
     tot = sum(p)
     w = ((rpm_sum >> 8) * CYL_WHEEL_Q16) >> 8
     d = []
@@ -632,116 +640,192 @@ def _cyl_finish(sums, rpm_sum):
     for q in (1, 2, 3):
         if dev[q] < dev[weak]:
             weak = q
-    return dev, weak + 1, named
+    return dev, weak + 1
 
 
-def cylinders(gated, t_from=None, t_to=None, settle_s=SETTLE_S):
+class CylTrack:
+    """compute.c's cylinder tracker, line for line: `frame()` is
+    cyl_track() on one 0x280 frame. `out` collects (ms, dev, weak, warm)
+    for every figure published; `dev`, `weak`, `blocks` and `named` are
+    what 0x605 would carry now."""
+
+    def __init__(self):
+        self.dev = [CYL_UNKNOWN] * 4
+        self.weak = CYL_UNKNOWN
+        self.blocks = 0
+        self.out = []
+        self.prev_ms = self.prev_rpm = None
+        self.drop()
+
+    @property
+    def named(self):
+        return self.name != CYL_NO_NAME
+
+    def drop(self):
+        """The lock, the name and everything summed under them, forgotten;
+        the published figures stay."""
+        self.lock = 0
+        self.ph = self.rprev = self.rcur = self.slot = 0
+        self.quiet = 0
+        self.span_open = False
+        self.span_t0 = self.span_frames = self.span_slot = 0
+        self.name = CYL_NO_NAME
+        self._mark_clear()
+        self._acc_clear()
+
+    def _mark_clear(self):
+        self.cnt = [0, 0, 0, 0]
+        self.full = 0
+        self.total = [0, 0, 0, 0]
+        self.rounds = 0
+
+    def _acc_clear(self):
+        self.sub = [0, 0, 0, 0]
+        self.sub_rs = self.sub_n = 0
+        self.acc = [0, 0, 0, 0]
+        self.acc_rs = self.acc_n = 0
+
+    def _mark_add(self, slot, d):
+        # the first CYL_MARK_ROUND spans of a round count, per slot, so that
+        # the four totals are always of as many spans
+        if self.cnt[slot] >= CYL_MARK_ROUND:
+            return
+        self.total[slot] += d
+        self.cnt[slot] += 1
+        if self.cnt[slot] < CYL_MARK_ROUND:
+            return
+        self.full += 1
+        if self.full < 4:
+            return
+        # a round is full: the decision
+        self.rounds += 1
+        self.cnt = [0, 0, 0, 0]
+        self.full = 0
+        top = 0
+        for q in range(4):
+            if self.total[q] > self.total[top]:
+                top = q
+        second = max(self.total[q] for q in range(4) if q != top)
+        need = max(CYL_MARK_FLOOR_MS, CYL_MARK_SLOPE_MS * self.rounds)
+        if self.total[top] - second >= need:
+            if self.name != CYL_NO_NAME and self.name != top:
+                # the count slipped: nothing summed under the old name holds
+                self.name = CYL_NO_NAME
+                self._acc_clear()
+            else:
+                self.name = top
+            self._mark_clear()
+        elif self.rounds >= CYL_MARK_LIMIT:
+            self._mark_clear()
+
+    def _commit(self, ms, slot, now_q4, before_q4, r_q4, warm):
+        step = max(-CYL_STEP_CLAMP_Q4, min(CYL_STEP_CLAMP_Q4, now_q4 - before_q4))
+        self.sub[slot & 3] += step + CYL_STEP_CLAMP_Q4
+        self.sub_rs += r_q4
+        self.sub_n += 1
+        if self.sub_n < CYL_SUB_STROKES:
+            return
+        if self.acc_n < CYL_ACC_SUBS:
+            self.acc = [a + x for a, x in zip(self.acc, self.sub)]
+            self.acc_rs += self.sub_rs
+            self.acc_n += 1
+        else:
+            self.acc = [a - (a >> 3) + x for a, x in zip(self.acc, self.sub)]
+            self.acc_rs += self.sub_rs - (self.acc_rs >> 3)
+        self.sub = [0, 0, 0, 0]
+        self.sub_rs = self.sub_n = 0
+        if self.name == CYL_NO_NAME or self.acc_n not in (1, 2, 4, 8):
+            return
+        sh = {1: 3, 2: 2, 4: 1, 8: 0}[self.acc_n]
+        self.dev, self.weak = _cyl_finish([a << sh for a in self.acc],
+                                          self.acc_rs << sh, self.name)
+        if self.blocks < 254:
+            self.blocks += 1
+        self.out.append((ms, self.dev, self.weak, warm))
+
+    def frame(self, ms, rq, throttle, warm=False):
+        dt = ms - self.prev_ms if self.prev_ms is not None else 0
+        changed = self.prev_rpm is not None and rq != self.prev_rpm
+        self.prev_ms, self.prev_rpm = ms, rq
+        if rq < CYL_LOCK_MIN_Q4 or rq > CYL_LOCK_MAX_Q4:
+            self.drop()
+            return
+        if dt > CYL_MAX_DT_MS:
+            self.drop()
+        if self.span_open:
+            self.span_frames += 1
+            if self.span_frames >= 2:
+                self.span_open = False
+                d = ms - self.span_t0
+                if d < CYL_MARK_LOST_MS:
+                    self._mark_add(self.span_slot, d)
+        if self.lock == 0:
+            if changed:
+                self.lock, self.ph, self.rcur, self.slot = 1, CYL_HALF_PH, rq, 0
+            return
+        self.ph += rq * dt
+        if not changed:
+            return
+        m = 0
+        while self.ph >= CYL_STROKE_PH and m <= CYL_MAX_SKIP:
+            self.ph -= CYL_STROKE_PH
+            m += 1
+        if m > CYL_MAX_SKIP:
+            self.drop()
+            self.lock, self.ph, self.rcur, self.slot = 1, CYL_HALF_PH, rq, 0
+            return
+        if m == 0:
+            self.rcur = rq
+        else:
+            if throttle <= GATE_THROTTLE and rq <= CYL_IDLE_MAX_Q4:
+                if self.lock == 2 and self.quiet >= CYL_QUIET_STROKES:
+                    self._commit(ms, self.slot, self.rcur, self.rprev, self.rcur, warm)
+                    for j in range(1, m):
+                        self._commit(ms, self.slot + j, self.rcur, self.rcur,
+                                     self.rcur, warm)
+                if self.quiet < CYL_QUIET_STROKES:
+                    self.quiet += 1
+            else:
+                self.quiet = 0
+            self.rprev, self.rcur = self.rcur, rq
+            self.slot = (self.slot + m) & 3
+            self.lock = 2
+            self.span_open = rq <= CYL_MARK_MAX_Q4
+            self.span_t0, self.span_frames, self.span_slot = ms, 0, self.slot
+        if self.ph >= CYL_HALF_PH:
+            e = self.ph - CYL_HALF_PH
+            self.ph = CYL_HALF_PH + e - (e >> CYL_PLL_SHIFT)
+        else:
+            e = CYL_HALF_PH - self.ph
+            self.ph = CYL_HALF_PH - (e - (e >> CYL_PLL_SHIFT))
+
+
+def cylinders(gated, t_from=None, t_to=None):
     """The firmware's cylinder frame, line for line with compute.c.
 
     Returns (dev, weak, blocks, named): the bytes for cylinders 1-4 (0.5 %
-    of a stroke, 128 the four's mean) and the weakest, as the last finished
-    block left them -- 255 before the first -- the number of blocks, and
-    whether the last one's strongest slot stood the margin clear.
-    cylinder_blocks() gives the block-by-block series."""
-    res = _cylinders(gated, t_from, t_to, settle_s)
-    if not res:
-        return [CYL_UNKNOWN] * 4, CYL_UNKNOWN, 0, False
-    _, dev, weak, named = res[-1]
-    return dev, weak, min(len(res), 254), named
+    of a stroke, 128 the four's mean) and the weakest, as last published
+    -- 255 before the first -- how many figures were published, and
+    whether the count holds a name at the end. cylinder_blocks() gives the
+    series."""
+    c = _cylinders(gated, t_from, t_to)
+    return c.dev, c.weak, c.blocks, c.named
 
 
-def cylinder_blocks(gated, t_from=None, t_to=None, settle_s=SETTLE_S):
-    """[(t, dev, weak, named)] for every finished block, in order."""
-    return _cylinders(gated, t_from, t_to, settle_s)
+def cylinder_blocks(gated, t_from=None, t_to=None):
+    """[(t, dev, weak, named)] for every figure published, in order
+    (named is True in each: nothing is published without a name)."""
+    return [(ms / 1000.0, dev, weak, True)
+            for ms, dev, weak, _ in _cylinders(gated, t_from, t_to).out]
 
 
-def _cylinders(gated, t_from, t_to, settle_s):
-    trip = int(TRIP_RPM * 4)
-    base = idle_since = prev_ms = prev_rpm = None
-    st = {"lock": 0, "ph": 0, "rprev": 0, "rcur": 0, "slot": 0,
-          "sums": [0, 0, 0, 0], "rs": 0, "n": 0}
-    blocks = []
-
-    def drop():
-        st["lock"] = 0
-        st["sums"] = [0, 0, 0, 0]
-        st["rs"] = 0
-        st["n"] = 0
-
-    def anchor(rq):
-        st["lock"], st["ph"], st["rcur"], st["slot"] = 1, CYL_HALF_PH, rq, 0
-
-    def commit(t, slot, now_q4, before_q4, r_q4):
-        step = max(-CYL_STEP_CLAMP_Q4, min(CYL_STEP_CLAMP_Q4, now_q4 - before_q4))
-        st["sums"][slot & 3] += step + CYL_STEP_CLAMP_Q4
-        st["rs"] += r_q4
-        st["n"] += 1
-        if st["n"] >= CYL_BLOCK_STROKES:
-            dev, weak, named = _cyl_finish(st["sums"], st["rs"])
-            blocks.append((t, dev, weak, named))
-            st["n"] = 0
-            st["sums"] = [0, 0, 0, 0]
-            st["rs"] = 0
-
+def _cylinders(gated, t_from, t_to):
+    c = CylTrack()
     for t, rpm_q4, throttle, speed_mmh in gated:
         if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
             continue
-        ms = round(t * 1000.0)
-        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
-            base, idle_since, prev_ms, prev_rpm = None, None, None, None
-            drop()
-            continue
-        if idle_since is None:
-            idle_since = t
-        if base is None:
-            base = rpm_q4 << EWMA_SHIFT
-        baseline = base >> EWMA_SHIFT
-        settled = (t - idle_since) >= settle_s
-        if not settled and baseline - rpm_q4 >= trip:
-            idle_since = t
-        if settled:
-            dt = ms - prev_ms if prev_ms is not None else 0
-            changed = prev_rpm is not None and rpm_q4 != prev_rpm
-            if dt > CYL_MAX_DT_MS:
-                drop()
-            if st["lock"] == 0:
-                if changed:
-                    anchor(rpm_q4)
-            else:
-                st["ph"] += rpm_q4 * dt
-                if changed:
-                    m = 0
-                    while st["ph"] >= CYL_STROKE_PH and m <= CYL_MAX_SKIP:
-                        st["ph"] -= CYL_STROKE_PH
-                        m += 1
-                    if m > CYL_MAX_SKIP:
-                        drop()
-                        anchor(rpm_q4)
-                    else:
-                        if m == 0:
-                            st["rcur"] = rpm_q4
-                        else:
-                            if st["lock"] == 2:
-                                commit(t, st["slot"], st["rcur"], st["rprev"], st["rcur"])
-                            for j in range(1, m):
-                                commit(t, st["slot"] + j, st["rcur"], st["rcur"], st["rcur"])
-                            st["rprev"], st["rcur"] = st["rcur"], rpm_q4
-                            st["slot"] = (st["slot"] + m) & 3
-                            st["lock"] = 2
-                        ph = st["ph"]
-                        if ph >= CYL_HALF_PH:
-                            e = ph - CYL_HALF_PH
-                            st["ph"] = CYL_HALF_PH + e - (e >> CYL_PLL_SHIFT)
-                        else:
-                            e = CYL_HALF_PH - ph
-                            st["ph"] = CYL_HALF_PH - (e - (e >> CYL_PLL_SHIFT))
-        else:
-            drop()
-        prev_ms = ms
-        if prev_rpm is None or rpm_q4 != prev_rpm:
-            prev_rpm = rpm_q4
-        base += rpm_q4 - baseline
-    return blocks
+        c.frame(round(t * 1000.0), rpm_q4, throttle)
+    return c
 
 
 def misf_avg(total, idle_ms):
@@ -891,66 +975,8 @@ def drive_summary(frames):
     rough = idle_ms = 0
     next_ms = 1000
     armed = True
-    warm_ms = hsum = hn = misf = wsum = wn = 0
-    wcount = [0, 0, 0, 0]
-    cyl = {"lock": 0, "ph": 0, "rprev": 0, "rcur": 0, "slot": 0,
-           "sums": [0, 0, 0, 0], "rs": 0, "n": 0}
-
-    def drop():
-        cyl.update(lock=0, sums=[0, 0, 0, 0], rs=0, n=0)
-
-    def commit(slot, now_q4, before_q4, r_q4, warm):
-        nonlocal wsum, wn
-        step = max(-CYL_STEP_CLAMP_Q4, min(CYL_STEP_CLAMP_Q4, now_q4 - before_q4))
-        cyl["sums"][slot & 3] += step + CYL_STEP_CLAMP_Q4
-        cyl["rs"] += r_q4
-        cyl["n"] += 1
-        if cyl["n"] >= CYL_BLOCK_STROKES:
-            dev, weak, _ = _cyl_finish(cyl["sums"], cyl["rs"])
-            if warm:
-                wsum += dev[weak - 1]
-                wn += 1
-                wcount[weak - 1] += 1
-            cyl.update(n=0, sums=[0, 0, 0, 0], rs=0)
-
-    def anchor(rq):
-        cyl.update(lock=1, ph=CYL_HALF_PH, rcur=rq, slot=0)
-
-    def cyl_frame(rq, dt, changed, warm):
-        if dt > CYL_MAX_DT_MS:
-            drop()
-        if cyl["lock"] == 0:
-            if changed:
-                anchor(rq)
-            return
-        cyl["ph"] += rq * dt
-        if not changed:
-            return
-        m = 0
-        while cyl["ph"] >= CYL_STROKE_PH and m <= CYL_MAX_SKIP:
-            cyl["ph"] -= CYL_STROKE_PH
-            m += 1
-        if m > CYL_MAX_SKIP:
-            drop()
-            anchor(rq)
-            return
-        if m == 0:
-            cyl["rcur"] = rq
-        else:
-            if cyl["lock"] == 2:
-                commit(cyl["slot"], cyl["rcur"], cyl["rprev"], cyl["rcur"], warm)
-            for j in range(1, m):
-                commit(cyl["slot"] + j, cyl["rcur"], cyl["rcur"], cyl["rcur"], warm)
-            cyl["rprev"], cyl["rcur"] = cyl["rcur"], rq
-            cyl["slot"] = (cyl["slot"] + m) & 3
-            cyl["lock"] = 2
-        ph = cyl["ph"]
-        if ph >= CYL_HALF_PH:
-            e = ph - CYL_HALF_PH
-            cyl["ph"] = CYL_HALF_PH + e - (e >> CYL_PLL_SHIFT)
-        else:
-            e = CYL_HALF_PH - ph
-            cyl["ph"] = CYL_HALF_PH - (e - (e >> CYL_PLL_SHIFT))
+    warm_ms = hsum = hn = misf = 0
+    cyl = CylTrack()
 
     for f in frames:
         d = f.data
@@ -975,13 +1001,15 @@ def drive_summary(frames):
             rough = idle_ms = 0
             next_ms = 1000
             armed = True
-            drop()
+            cyl.drop()
+        warm = oil is not None and oil >= HIST_WARM_OIL_C
+        # cyl_track(): every frame, standing or not
+        cyl.frame(now, rq, d[5], warm)
         # idle_grade()
         if speed > GATE_SPEED_MMH or d[5] > GATE_THROTTLE or rq == 0:
             in_gate = False
             prev_ms = prev_rpm = None
             armed = True
-            drop()
             continue
         if not in_gate:
             in_gate = True
@@ -991,10 +1019,7 @@ def drive_summary(frames):
         settled = now - idle_since >= round(SETTLE_S * 1000)
         if not settled and baseline >= rq + trip:
             idle_since = now
-        warm = oil is not None and oil >= HIST_WARM_OIL_C
         if settled:
-            cyl_frame(rq, now - prev_ms if prev_ms is not None else 0,
-                      prev_rpm is not None and rq != prev_rpm, warm)
             if prev_ms is not None:
                 idle_ms += now - prev_ms
                 if warm:
@@ -1014,8 +1039,6 @@ def drive_summary(frames):
             if prev_rpm is not None and rq != prev_rpm:
                 step = max(abs(rq - prev_rpm) - ROUGH_DEADBAND_RPM * 4, 0)
                 rough += step - (rough >> ROUGH_SHIFT)
-        else:
-            drop()
         prev_ms = now
         if prev_rpm is None or rq != prev_rpm:
             prev_rpm = rq
@@ -1025,6 +1048,13 @@ def drive_summary(frames):
         return (num + den // 2) // den
 
     secs = warm_ms // 1000
+    wsum = wn = 0
+    wcount = [0, 0, 0, 0]
+    for _, dev, weak, was_warm in cyl.out:
+        if was_warm and wn < 0xFFFF:
+            wsum += dev[weak - 1]
+            wn += 1
+            wcount[weak - 1] += 1
     q = 0
     for i in (1, 2, 3):
         if wcount[i] > wcount[q]:

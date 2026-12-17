@@ -145,7 +145,7 @@ of which 26.4 are 0x480); the rest are the scheduler's own constants.
 | slot 2: the trip totals and 0x602 | 1,582 | 1 | 1,582 | 0.04 % |
 | slot 3: 0x603 | 803 | 1 | 803 | 0.02 % |
 | slot 6: the health gather and 0x604 | 3,325 | 1 | 3,325 | 0.08 % |
-| slot 10: a finished block and 0x605, **upper bound** (a block finishes once in about 19 s of idle) | 9,800 | 1 | 9,800 | 0.25 % |
+| slot 10: a figure and 0x605, **upper bound** (a figure is made at most once a second, once in 64 idling strokes) | 9,800 | 1 | 9,800 | 0.25 % |
 | slot 14: the drive's figures and 0x606 | 5,124 | 1 | 5,124 | 0.13 % |
 | slot 18: 0x607 | 947 | 1 | 947 | 0.02 % |
 | slot 22: `persist_save` deciding not to write | 625 | 1 | 625 | 0.02 % |
@@ -628,27 +628,30 @@ any of these goes over its ceiling:
 
 | Budget | Now | Ceiling |
 |---|---|---|
-| one received frame, decoded and accumulated | 2.55 ms | 3.6 ms |
-| `compute_tick`, worst case | 0.64 ms | 1.0 ms |
-| slot 0: the A/D, the gather and 0x600 | 2.40 ms | 3.6 ms |
-| slot 1: 0x601 | 0.19 ms | 0.5 ms |
+| one received frame, decoded and accumulated | 3.24 ms | 3.6 ms |
+| `compute_tick`, worst case | 0.66 ms | 1.0 ms |
+| slot 0: the A/D, the gather and 0x600 | 2.15 ms | 3.6 ms |
+| slot 1: 0x601 | 0.20 ms | 0.5 ms |
 | slot 2: the trip totals and 0x602 | 0.40 ms | 1.2 ms |
 | slot 3: 0x603 | 0.20 ms | 0.6 ms |
-| slot 10: a finished block and 0x605 | 2.47 ms | 3.6 ms |
+| slot 10: a figure and 0x605 | 2.53 ms | 3.6 ms |
 | slot 14: the drive's figures and 0x606 | 1.28 ms | 2.0 ms |
 | slot 18: 0x607 | 0.24 ms | 0.6 ms |
-| slot 26: `hist_save`, excluding the EEPROM write | 2.01 ms | 3.0 ms |
+| slot 26: `hist_save`, excluding the EEPROM write | 2.02 ms | 3.0 ms |
 | slot 22: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
 
 **The cylinder frame (22/11/2026) raised the receive ceiling from 1.0 to
 1.5 ms, and that is intended.** 0x605's stroke count has to run on every
 0x280 — a change of engine speed is a stroke, and a stroke skipped is a
 cylinder misnamed — so it sits in the receive path, where the tool counts
-every instruction of `cyl_frame()`, both arms of each `if`, and all three
-commits a frame can make. The half a millisecond that adds is an upper bound
-on a path that is far shorter on almost every frame. The one expensive piece,
-making a block's four sums into four deviations, is **not** in the receive
-path: `compute_cyl_update()` does it in slot 10, once in about 19 s of idle.
+every instruction of `cyl_track()`, both arms of each `if`, and all three
+commits a frame can make. Since 18/12/2026 it also carries the camshaft's
+mark (a subtraction and an addition a stroke, a round's decision once in
+256 strokes) and folds a sub-block into the running mean once in 64 idling
+strokes. That is an upper bound on a path that is far shorter on almost
+every frame. The one expensive piece, making four sums into four
+deviations, is **not** in the receive path: `compute_cyl_update()` does it
+in slot 10, at most once a second.
 The drive summary of 0x606/0x607 added a little more to the same path —
 a warm second's `IdleHealth` sample and three sums — and its divisions run
 in slots 14 and 26, once a second. **The drive record's EEPROM write** is

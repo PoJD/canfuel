@@ -824,10 +824,10 @@ class HealthAgainstTheFixtures(unittest.TestCase):
 
 
 class Cylinders(unittest.TestCase):
-    """0x605: cylinders() is compute.c's oracle, and it has to read as
+    """0x605: CylTrack is compute.c's oracle, and it has to read as
     cylscan.py reads -- the measurement it was cut down from. cylscan.py is
     aqyecu's since 17/12/2026, and the tests that hold the two together
-    (the constants derived from it, the same reading on two captures, warm
+    (the constants derived from it, the same reading on the captures, warm
     meaning the same oil temperature) went with it:
     `tools/test_idledips_cylscan.py` there."""
 
@@ -836,17 +836,63 @@ class Cylinders(unittest.TestCase):
         d = _config_defines()
         for name in ("CYL_STROKE_PH", "CYL_HALF_PH", "CYL_PLL_SHIFT",
                      "CYL_MAX_DT_MS", "CYL_MAX_SKIP", "CYL_STEP_CLAMP_Q4",
-                     "CYL_BLOCK_STROKES", "CYL_WHEEL_Q16", "CYL_NAME_MARGIN"):
+                     "CYL_LOCK_MIN_Q4", "CYL_LOCK_MAX_Q4", "CYL_MARK_MAX_Q4",
+                     "CYL_IDLE_MAX_Q4", "CYL_QUIET_STROKES",
+                     "CYL_SUB_STROKES", "CYL_ACC_SUBS", "CYL_MARK_LOST_MS",
+                     "CYL_MARK_ROUND", "CYL_MARK_FLOOR_MS",
+                     "CYL_MARK_SLOPE_MS", "CYL_MARK_LIMIT", "CYL_NO_NAME",
+                     "CYL_WHEEL_Q16"):
             self.assertEqual(int(d[name]), getattr(i, name), name)
         self.assertEqual(
             (int(d["CYL_K0"]), -int(d["CYL_K1"]), int(d["CYL_K2"]),
              -int(d["CYL_K3"])), i.CYL_K)
 
-    def test_nothing_is_known_before_a_block(self):
+    def test_nothing_is_known_before_a_figure(self):
         import idledips as i
         dev, weak, blocks, named = i.cylinders([])
         self.assertEqual(dev, [255, 255, 255, 255])
         self.assertEqual((weak, blocks, named), (255, 0, False))
+
+    def test_no_mark_no_name_and_no_figure(self):
+        """Frames exactly 10 ms apart carry no late stroke: a steady idle
+        of them, with one cylinder plainly weak, is never named and never
+        given a figure -- nothing is sent under a guessed name."""
+        import idledips as i
+        t = i.CylTrack()
+        ms, k = 0, 0
+        for n in range(60000):
+            ms += 10
+            if n % 4 == 0:              # 40 ms a stroke: 750 rpm
+                k += 1
+            t.frame(ms, 3000 + (0 if k % 4 else -40) + (k % 2), 0)
+        self.assertEqual(t.name, i.CYL_NO_NAME)
+        self.assertEqual(t.out, [])
+
+    def test_the_late_stroke_is_cylinder_four(self):
+        """The same idle with the two frames after one slot's change sent
+        late, as the ECU does after cylinder 4's: that slot is 4, the weak
+        one -- the slot after it but one -- is cylinder 1 (4, 2, 1, 3)."""
+        import idledips as i
+        t = i.CylTrack()
+        ms, k = 0, 0
+        for n in range(60000):
+            ms += 10
+            late = 0
+            if n % 4 == 0:
+                k += 1
+            if k % 4 == 2 and n % 4 in (1, 2):
+                late = 1                # held back, given back by the third
+            t.frame(ms + late, 3000 + (0 if k % 4 else -40) + (k % 2), 0)
+        self.assertNotEqual(t.name, i.CYL_NO_NAME)
+        self.assertTrue(t.out)
+        self.assertEqual(t.weak, 1)
+
+    def test_20_ends_at_an_idle_with_a_name(self):
+        import idledips as i
+        h = i.health_summary(os.path.join(FIXTURES, "20_postfix_final_z1.txt"))
+        self.assertEqual(h["cyl_named"], 1)
+        self.assertEqual(h["cyl_weak"], 3)
+        self.assertGreater(h["cyl2"], h["cyl4"])
 
 
 class DriveSummary(unittest.TestCase):
@@ -870,4 +916,4 @@ class DriveSummary(unittest.TestCase):
         import canlog
         import idledips as i
         frames = canlog.parse_file(os.path.join(FIXTURES, "54_8z_first_drive_z1.txt"))
-        self.assertEqual(i.drive_summary(frames), (1356, 67, 71, 104, 3))
+        self.assertEqual(i.drive_summary(frames), (1356, 67, 71, 103, 3))

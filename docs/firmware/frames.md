@@ -414,83 +414,88 @@ both sides, the same samples, the same clock, nothing to round.
 
 ---
 
-## 0x605 @ 1 s — each cylinder's share of a standing idle
+## 0x605 @ 1 s — each cylinder's share of the idle
 
 **Added 22/11/2026 at the owner's request**, and not JP1-gated, like 0x604.
 The measurement the engine-health investigation turns on — cylinder 3 short
 of the others at every warm idle, and its swell
 ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1) — came only from a capture through
 [`tools/cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py). This is that reading, live, cut down to what the PIC
-carries.
+carries. **Rebuilt 18/12/2026** (the owner's request): the cylinders are
+named by the camshaft's mark, and a figure comes at every idling stroke,
+the car standing or crawling in a queue.
 
 | Byte | Name | Unit | Notes |
 |---|---|---|---|
 | 0–3 | Cyl1–Cyl4 | 0.5 % of a stroke, 128 = the four's mean | the cylinder's deviation, `raw × 0.5 − 64` %; saturates at 0 and 254 |
 | 4 | CylWeak | 1–4 | the weakest of the four |
-| 5 | CylBlocks | count | blocks finished since the start, saturating at 254 |
+| 5 | CylBlocks | count | figures made since the start, saturating at 254 |
 | 6 | — | | reserved, 255 |
 | 7 | flags, layout version | | bits 4–0 `CYL_FLAG_*`, bits 7–5 `CYL_LAYOUT_VERSION` (1) |
 
 | Flag | Bit | Meaning |
 |---|---|---|
-| `CylNamed` | 0 | the last block's strongest slot stood `CYL_NAME_MARGIN` (1.5 rpm) clear of the next |
+| `CylNamed` | 0 | the camshaft's mark holds a name now; without it no new figure is made, and the bytes are the last one held |
 | — | 2 | frames are arriving; with it clear every other byte reads 255 (no TRI row: `HealthLive` on 0x604 says the same) |
 
 **How it is computed** (`src/config.h`, 0x605, has every constant and why;
-`compute.c`, `cyl_frame()`): each change of 0x280's engine speed is one 180°
-window, one power stroke (`can-decoding.md`, *Trap 6*). Engine speed
-integrated over time is crank angle, so a phase-locked count puts every change
-on its stroke and every stroke in one of four slots, and the step from the
-stroke before is summed per slot over a **block of 512 strokes of settled
-idle**, 128 a cylinder, about 19 s at 800 rpm. A block's four sums become four
-deviations the way `cylscan.deviation()` makes them: the crank wheel's
-alternation taken out, a quarter of each stroke's loss given back from the
-slot before, and the slots named by the strongest being cylinder 2 in the
-firing order 1-3-4-2.
+`compute.c`, `cyl_track()`, on every 0x280 frame):
 
-- **Only at a standing idle**, the 0x604 gate and settle rule: a gap, the
-  car moving or the pedal pressed drops the block in progress. **A stop
-  shorter than about 25 s finishes no block.**
-- **A finished block is held** until the next block or the next start, so the
-  display keeps the last stop's reading through the drive after it.
-- **255 is "not known"**, as on 0x604: before the first block of a start and
-  on a quiet bus. On the display the four cylinder rows then read +63.5.
+- **The stroke count.** Each change of 0x280's engine speed is one 180°
+  window, one power stroke (`can-decoding.md`, *Trap 6*). Engine speed
+  integrated over time is crank angle, so a phase-locked count puts every
+  change on its stroke and every stroke in one of four slots. It runs
+  between 500 and 2400 rpm whatever the pedal and the road speed do, so a
+  slot stays its cylinder from one stop of a drive to the next; a gap in
+  the frames, a lost count or engine speed outside that range forgets it.
+- **The name** (`can-decoding.md`, *The camshaft's mark*). Up to 1800 rpm,
+  the span from a change to the second frame after it is summed per slot
+  in rounds of 64; the slot whose total leads the next by 80 ms, and by
+  28 ms more for every round it took, is cylinder 4's, and the firing
+  order 1-3-4-2 names the rest. A later round that names another slot
+  says the count slipped: the name and everything summed under it go.
+- **The figure.** A stroke with the pedal at rest and engine speed at or
+  under 1150 rpm — an idle, a fast idle, a crawl in gear — gives its step
+  from the stroke before to its slot once 16 such strokes have passed in
+  a row. Sub-blocks of 64 strokes go into a sum of up to eight (512
+  strokes, about 19 s at 800 rpm), from there each against an eighth let
+  go. With a name held, a figure is made at the first, second, fourth and
+  eighth sub-block — about 2.5, 5, 10 and 19 s into an idle — and at
+  every one after; the four sums become four deviations the way
+  `cylscan.deviation()` makes them, the crank wheel's alternation taken
+  out and a quarter of each stroke's loss given back from the slot
+  before.
 
-⚠ **The names are this car's convention, not cylinder identification.**
-No byte on this bus carries camshaft phase, and the firmware does not yet
-read the one thing that does (the timing of 0x280's frames:
-`can-decoding.md`, *The camshaft's mark*; `ideas.md` has the
-specification). "The strongest slot is
-cylinder 2" held at every injector cut in the corpus ([`cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)); if a
-repair changed which cylinder is strongest, every name would shift with it,
-and `CylNamed` clear says a block could not tell.
+- **A figure is held** until the next figure or the next start, so the
+  display keeps the last idle's reading through the driving after it;
+  `CylNamed` clear tells a held reading from a live one.
+- **255 is "not known"**, as on 0x604: before the first figure of a start
+  and on a quiet bus. On the display the four cylinder rows then read +63.5.
+- ⚠ **A young figure is rough**: after one sub-block it rests on sixteen
+  strokes a cylinder and moves by several per cent; it settles as the sum
+  fills. That is the price of a figure in a queue (the owner's choice).
+- ⚠ **Not comparable with the blocks before 18/12/2026**: those were 512
+  strokes of a settled standing idle each, named by the strongest slot.
 
-**When `CylNamed` clears.** 3's slot is raised by the crank wheel as 2's
-is, so it is 3's own loss that keeps 2's slot ahead; with 3 nearly level
-the two come within the margin. Over the timestamped captures' blocks
-the close second was 3's slot in 32 of 37 unnamed ones, and warm blocks
-were named in 99–100 % with 3 at −7 % or deeper, 88 % at −7 to −5 and
-56 % at −5 to −3 (ad-hoc script over `idledips.cylinder_blocks()`, not
-kept). A clear flag is therefore expected on a shallow floor and says
-nothing about the converter. If the name is wrong it is two slots off,
-which swaps 2 with 3 and 1 with 4 and leaves the four values themselves
-as they are: 3 is then one of the two middle readings, and the strong one
-is 1 or 4. On the car the flag cleared on every block photographed with
-3 at −2 to −4.5 % (23/11; [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1).
-
-**How far it is trusted.** `tools/idledips.py`, `cylinders()`, is the oracle,
-line for line; `replay.py --host-build` holds the C to it **exactly** on every
-timestamped fixture. Against `cylscan.deviation()` — floating point, the
-whole run at once, a look-ahead the firmware cannot have — the blocks' mean
-over each standing idle of `50`–`54` came within **1.2 %** of a stroke on
-every cylinder of 18 runs; `test_idledips.py`, `Cylinders`, holds two of the
-captures to 1.5. On `54`, the first drive on the new gasket, the last block
-reads cylinder 3 at −14.5 %, 2 at +9.5, 4 at +4.0 and 1 at +1.5.
-**On the car from 22/11/2026** (the flash of that day, `flashing.md`): two
-drives with warm stops of 25–40 minutes read off the display, block by block —
-3 the weakest at every warm block, 4 at the cold start and briefly early in a
-warm stop, `CylNamed` set in all but a few blocks, 0x603's error counters at 0
-throughout ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1, the display table).
+**How far it is trusted.** `tools/idledips.py`, `CylTrack`, is the oracle,
+line for line; `replay.py --host-build` holds the C to it **exactly** on
+every timestamped fixture. On every capture of aqyecu's corpus from `09` to
+`87`, whole drives (a scratch script, not kept): **no slip of the count**
+between two stops, **92 % of the idling time named**, the first figure a
+median 1.3 s into a stop, and against `cylscan.deviation()` — floating
+point, a look-ahead the converter cannot have — the converter's last figure
+of each of 126 long stops within **3.1 %** of a stroke on every cylinder,
+mostly under 1. On `20` the mark names the slots as the strongest-slot rule
+did there (cylinder 2 the strongest, 3 the weakest;
+`test_the_mark_names_the_cylinders_on_the_wire`). **What only the car can
+show**: those figures are on the adapter's clock; the converter stamps a
+frame with the main-loop pass that polled it, which is noise of a pass's
+length on the mark's 0.9 ms. How much margin that costs is not known until
+it runs — `CylNamed` staying clear at a long idle is how it would show.
+**On the car from 22/11/2026** (the strongest-slot build): two drives with
+warm stops of 25–40 minutes read off the display, block by block — 3 the
+weakest at every warm block, 0x603's error counters at 0 throughout
+([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1, the display table).
 
 ## 0x606 and 0x607 @ 1 s — this drive's warm idles, and the previous drive's
 
@@ -508,8 +513,8 @@ it at power-up. One layout:
 | 0–1 | IdleS | s, big endian | warm settled idle of the drive, saturating at 65535 |
 | 2 | Health | 0–200 | the mean of IdleHealth, one sample a second of warm idle once the grade has converged |
 | 3 | Misf | 0.1 / min | the misfire estimate's events per minute of warm idle, `MisfAvg`'s arithmetic |
-| 4 | Weak | 0.5 %, 128 = the mean | the mean of the weakest cylinder's 0x605 byte over the blocks that finished warm |
-| 5 | WeakCyl | 1–4 | the cylinder weakest in most of those blocks |
+| 4 | Weak | 0.5 %, 128 = the mean | the mean of the weakest cylinder's 0x605 byte over the figures made warm (before 18/12/2026: the blocks) |
+| 5 | WeakCyl | 1–4 | the cylinder weakest in most of those figures |
 | 6 | — | | reserved, 255 |
 | 7 | flags, layout version | | bit 0 `HIST_FLAG_STORED` (0x607: a record was found), bit 2 live; bits 7–5 `HIST_LAYOUT_VERSION` (1) |
 
@@ -538,7 +543,7 @@ count, no values kept — and this drive and the one before, no more.
 oracle over the whole log, restarts included; `replay.py --host-build` holds
 the C to it **exactly** on every timestamped fixture. `54`, the first drive on
 the new gasket: 1356 s of warm idle, Health 67, Misf 7.1 a minute, the weakest
-−12.0 %, cylinder 3.
+−12.5 %, cylinder 3 (−12.0 by the blocks before 18/12/2026).
 **On the car from 22/11/2026**: 0x606 filled from the warm idle of two drives
 (38.7 and 25.2 minutes), and at the power-up between them 0x607 showed the
 first drive as the EEPROM held it (Health 48, Misf 2.5, the weakest −10.5 %

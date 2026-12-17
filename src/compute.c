@@ -850,36 +850,38 @@ static uint8_t sat_u8(uint32_t v)
 
 /* --- each cylinder's share, 0x605 --------------------------------------- *
  *
- * cylinders() in tools/idledips.py, line for line; config.h, 0x605, has the
- * reasoning and every constant. Three pieces: the phase-locked stroke count
- * on every gated 0x280 (cyl_frame), the per-slot sums (cyl_commit), and once
- * per block the four sums made into four deviations (cyl_finish). */
+ * CylTrack in tools/idledips.py, line for line; config.h, 0x605, has the
+ * reasoning and every constant. Four pieces: the phase-locked stroke count
+ * on every 0x280 (cyl_track), the camshaft's mark that names the slots
+ * (cyl_mark_add, cyl_mark_round), the running per-slot sums (cyl_commit,
+ * cyl_fold), and at each figure the four sums made into four deviations
+ * (cyl_finish, in the 0x605 slot). */
 
-/* The block in progress and the lock, forgotten: at every gap, every exit
- * from settled idle and every lost count. The last finished block's values
- * are not touched -- they are what the display holds. */
+/* The lock, the name and everything summed under them, forgotten: at every
+ * gap, every lost count and outside CYL_LOCK_MIN_Q4..CYL_LOCK_MAX_Q4. The
+ * last figure sent is not touched -- it is what the display holds -- and
+ * neither is one waiting for the 0x605 slot: it was summed under a name. */
 static void cyl_drop(health_t *h)
 {
     h->cyl_lock = 0u;
-    h->cyl_n = 0u;
-    h->cyl_sum[0] = 0u;
-    h->cyl_sum[1] = 0u;
-    h->cyl_sum[2] = 0u;
-    h->cyl_sum[3] = 0u;
-    h->cyl_rpm_sum = 0u;
+    h->cyl_quiet = 0u;
+    h->cyl_span_open = false;
+    h->cyl_name = CYL_NO_NAME;
+    memset(&h->cyl_mark, 0, sizeof h->cyl_mark);
+    memset(&h->cyl_acc, 0, sizeof h->cyl_acc);
 }
 
 /* Nothing known: at power-up and at every new start. */
 static void cyl_clear(health_t *h)
 {
     cyl_drop(h);
+    h->cyl_have_prev = false;
     h->cyl_dev[0] = HEALTH_UNKNOWN;
     h->cyl_dev[1] = HEALTH_UNKNOWN;
     h->cyl_dev[2] = HEALTH_UNKNOWN;
     h->cyl_dev[3] = HEALTH_UNKNOWN;
     h->cyl_weak = HEALTH_UNKNOWN;
     h->cyl_blocks = 0u;
-    h->cyl_named = false;
     h->cyl_pending = false;
 }
 
@@ -918,39 +920,35 @@ static int32_t cyl_clampd(int32_t v)
     return (v > CYL_D_MAX) ? CYL_D_MAX : ((v < -CYL_D_MAX) ? -CYL_D_MAX : v);
 }
 
-/* A full block: four sums into four deviations. */
+/* A figure: four sums, on the scale of 512 strokes, into four deviations.
+ * The offset every step carries is the same in the four and leaves with the
+ * mean. */
 static void cyl_finish(health_t *h)
 {
-    const int32_t off = (int32_t)CYL_STEP_CLAMP_Q4 * (int32_t)(CYL_BLOCK_STROKES / 4u);
-    int32_t p0 = (int32_t)h->cyl_done[0] - off;
-    int32_t p1 = (int32_t)h->cyl_done[1] - off;
-    int32_t p2 = (int32_t)h->cyl_done[2] - off;
-    int32_t p3 = (int32_t)h->cyl_done[3] - off;
-    int32_t p[4];
+    int32_t p[5];
     int32_t d[4];
     int32_t f[4];
-    int32_t tot, w, best, second;
+    int32_t tot, w;
     uint8_t s2, o, weak;
 
-    p[0] = p0; p[1] = p1; p[2] = p2; p[3] = p3;
+    /* The sums as they were handed over, doubled up to the scale of
+     * CYL_ACC_SUBS sub-blocks: 1, 2 or 4 of them are 3, 2 or 1 doublings. */
+    for (o = 0u; o < 5u; o++) {
+        uint32_t v = h->cyl_done[o];
+        if (h->cyl_done_n < 8u) { v += v; }
+        if (h->cyl_done_n < 4u) { v += v; }
+        if (h->cyl_done_n < 2u) { v += v; }
+        p[o] = (int32_t)v;
+    }
 
-    /* The strongest slot is cylinder 2; the lowest index wins a tie. */
-    s2 = 0u;
-    best = p0;
-    if (p1 > best) { s2 = 1u; best = p1; }
-    if (p2 > best) { s2 = 2u; best = p2; }
-    if (p3 > best) { s2 = 3u; best = p3; }
-    second = (s2 == 0u) ? p1 : p0;
-    if (s2 != 1u && p1 > second) { second = p1; }
-    if (s2 != 2u && p2 > second) { second = p2; }
-    if (s2 != 3u && p3 > second) { second = p3; }
-    h->cyl_named = (best - second) >= CYL_NAME_MARGIN;
+    /* The late slot is cylinder 4's; 2's is the one after it (2, 1, 3, 4). */
+    s2 = (uint8_t)((h->cyl_done_late + 1u) & 3u);
 
     /* Four times each slot's deviation from the four's mean, and the wheel's
      * alternation in the same units: cylinders 2 and 3 (offsets 0 and 2 from
-     * the strongest) read high by it, 1 and 4 low. */
-    tot = p0 + p1 + p2 + p3;
-    w = (int32_t)(mul_u32_u16(h->cyl_done_rpm >> 8, CYL_WHEEL_Q16) >> 8);
+     * cylinder 2's slot) read high by it, 1 and 4 low. */
+    tot = p[0] + p[1] + p[2] + p[3];
+    w = (int32_t)(mul_u32_u16((uint32_t)p[4] >> 8, CYL_WHEEL_Q16) >> 8);
     for (o = 0u; o < 4u; o++) {
         int32_t q = p[(s2 + o) & 3u];
         q = q + q + q + q - tot;
@@ -973,7 +971,7 @@ static void cyl_finish(health_t *h)
     if (h->cyl_dev[3] < h->cyl_dev[weak]) { weak = 3u; }
     h->cyl_weak = (uint8_t)(weak + 1u);
 
-    /* 0x606: the weakest cylinder of a block that finished warm. */
+    /* 0x606: the weakest cylinder of a figure summed warm. */
     if (h->cyl_done_warm && h->hist_weak_n < 0xFFFFu) {
         h->hist_weak_sum += h->cyl_dev[weak];
         h->hist_weak_n++;
@@ -987,48 +985,131 @@ static void cyl_finish(health_t *h)
     }
 }
 
-/* One stroke's step, from the stroke before, into its slot. All unsigned:
- * the step is clamped to +-CYL_STEP_CLAMP_Q4 and offset by it. */
-static void cyl_commit(health_t *h, uint8_t slot, uint16_t now_q4,
-                       uint16_t before_q4, uint16_t r_q4)
+/* A round of the mark is full: the decision (config.h, 0x605: a floor and
+ * a slope). Written out per slot, so that tools/cycles.py has no loop to
+ * bound here. */
+static void cyl_mark_round(health_t *h)
 {
-    uint16_t step;
+    uint16_t t0 = h->cyl_mark.total[0];
+    uint16_t t1 = h->cyl_mark.total[1];
+    uint16_t t2 = h->cyl_mark.total[2];
+    uint16_t t3 = h->cyl_mark.total[3];
+    uint16_t best, need;
+    uint8_t top, over;
 
-    if (now_q4 >= before_q4) {
-        step = (uint16_t)(now_q4 - before_q4);
-        step = (uint16_t)(CYL_STEP_CLAMP_Q4 +
-                          ((step > CYL_STEP_CLAMP_Q4) ? CYL_STEP_CLAMP_Q4 : step));
-    } else {
-        step = (uint16_t)(before_q4 - now_q4);
-        step = (uint16_t)(CYL_STEP_CLAMP_Q4 -
-                          ((step > CYL_STEP_CLAMP_Q4) ? CYL_STEP_CLAMP_Q4 : step));
+    h->cyl_mark.rounds++;
+    h->cyl_mark.need += CYL_MARK_SLOPE_MS;
+    h->cyl_mark.cnt[0] = 0u;
+    h->cyl_mark.cnt[1] = 0u;
+    h->cyl_mark.cnt[2] = 0u;
+    h->cyl_mark.cnt[3] = 0u;
+    h->cyl_mark.full = 0u;
+
+    /* The longest total; the lowest index wins a tie. */
+    top = 0u;
+    best = t0;
+    if (t1 > best) { top = 1u; best = t1; }
+    if (t2 > best) { top = 2u; best = t2; }
+    if (t3 > best) { top = 3u; best = t3; }
+    need = (h->cyl_mark.need < CYL_MARK_FLOOR_MS) ? CYL_MARK_FLOOR_MS
+                                                  : h->cyl_mark.need;
+
+    /* "The longest leads the next by `need`" is "only the longest is over
+     * the longest less `need`": four comparisons and no second place. */
+    over = 0u;
+    if (best >= need) {
+        best = (uint16_t)(best - need);
+        if (t0 > best) { over++; }
+        if (t1 > best) { over++; }
+        if (t2 > best) { over++; }
+        if (t3 > best) { over++; }
     }
-    h->cyl_sum[slot & 3u] += step;
-    h->cyl_rpm_sum += r_q4;
-    h->cyl_n++;
-    if (h->cyl_n >= CYL_BLOCK_STROKES) {
-        /* Handed over, not finished here: cyl_finish() is milliseconds and
-         * this runs on a received frame. compute_cyl_update() does it in the
-         * 0x605 slot. */
-        h->cyl_done[0] = h->cyl_sum[0];
-        h->cyl_done[1] = h->cyl_sum[1];
-        h->cyl_done[2] = h->cyl_sum[2];
-        h->cyl_done[3] = h->cyl_sum[3];
-        h->cyl_done_rpm = h->cyl_rpm_sum;
-        h->cyl_done_warm = h->hist_warm;
-        h->cyl_pending = true;
-        h->cyl_n = 0u;
-        h->cyl_sum[0] = 0u;
-        h->cyl_sum[1] = 0u;
-        h->cyl_sum[2] = 0u;
-        h->cyl_sum[3] = 0u;
-        h->cyl_rpm_sum = 0u;
+    if (over == 1u) {
+        if (h->cyl_name != CYL_NO_NAME && h->cyl_name != top) {
+            /* The count slipped: nothing summed under the old name holds. */
+            h->cyl_name = CYL_NO_NAME;
+            memset(&h->cyl_acc, 0, sizeof h->cyl_acc);
+        } else {
+            h->cyl_name = top;
+        }
+    } else if (h->cyl_mark.rounds < CYL_MARK_LIMIT) {
+        return;
+    }
+    memset(&h->cyl_mark, 0, sizeof h->cyl_mark);
+}
+
+/* One span of the mark into its slot: the first CYL_MARK_ROUND of a round
+ * count, so that the four totals are always of as many spans. */
+static void cyl_mark_add(health_t *h, uint8_t slot, uint16_t span_ms)
+{
+    if (h->cyl_mark.cnt[slot] >= CYL_MARK_ROUND) {
+        return;
+    }
+    h->cyl_mark.total[slot] += span_ms;
+    h->cyl_mark.cnt[slot]++;
+    if (h->cyl_mark.cnt[slot] < CYL_MARK_ROUND) {
+        return;
+    }
+    h->cyl_mark.full++;
+    if (h->cyl_mark.full >= 4u) {
+        cyl_mark_round(h);
     }
 }
 
-/* cyl_frame() writes the stroke count out for exactly this bound. */
+/* CYL_SUB_STROKES are in: into the running mean -- a plain sum up to
+ * CYL_ACC_SUBS of them, then each new one against an eighth let go -- and,
+ * with a name held and 1, 2, 4 or 8 sub-blocks in the sum, a figure. Handed
+ * over, not finished here: cyl_finish() is milliseconds and this runs on a
+ * received frame. compute_cyl_update() does it in the 0x605 slot.
+ *
+ * A loop of five, once in CYL_SUB_STROKES strokes: written out it was a
+ * kilobyte of 32-bit arithmetic through a pointer, and the part is full. */
+static void cyl_fold(health_t *h)
+{
+    bool fade = h->cyl_acc.n >= CYL_ACC_SUBS;
+    uint8_t o;
+
+    if (!fade) {
+        h->cyl_acc.n++;
+    }
+    for (o = 0u; o < 5u; o++) {
+        uint32_t a = h->cyl_acc.acc[o];
+        if (fade) {
+            a -= a >> 3;
+        }
+        a += h->cyl_acc.sub[o];
+        h->cyl_acc.sub[o] = 0u;
+        h->cyl_acc.acc[o] = a;
+        h->cyl_done[o] = a;         /* read only once cyl_pending says so */
+    }
+    h->cyl_acc.sub_n = 0u;
+
+    /* 1, 2, 4 or 8: a power of two has no bit in common with itself less 1. */
+    if (h->cyl_name == CYL_NO_NAME ||
+        (h->cyl_acc.n & (uint8_t)(h->cyl_acc.n - 1u)) != 0u) {
+        return;
+    }
+    h->cyl_done_n = h->cyl_acc.n;
+    h->cyl_done_late = h->cyl_name;
+    h->cyl_done_warm = h->cyl_warm;
+    h->cyl_pending = true;
+}
+
+/* One stroke's step -- clamped to +-CYL_STEP_CLAMP_Q4 and offset by it, so
+ * unsigned -- into its slot. */
+static void cyl_commit(health_t *h, uint8_t slot, uint16_t step)
+{
+    h->cyl_acc.sub[slot & 3u] += step;
+    h->cyl_acc.sub[4] += h->cyl_r_cur;
+    h->cyl_acc.sub_n++;
+    if (h->cyl_acc.sub_n >= CYL_SUB_STROKES) {
+        cyl_fold(h);
+    }
+}
+
+/* cyl_track() writes the stroke count out for exactly this bound. */
 #if CYL_MAX_SKIP != 3u
-#error "cyl_frame() unrolls the stroke count for CYL_MAX_SKIP == 3; rewrite it."
+#error "cyl_track() unrolls the stroke count for CYL_MAX_SKIP == 3; rewrite it."
 #endif
 
 /* Start counting strokes at this change of the field. */
@@ -1040,17 +1121,43 @@ static void cyl_anchor(health_t *h, uint16_t rpm_q4)
     h->cyl_slot = 0u;
 }
 
-/* One gated 0x280 frame of SETTLED idle. dt_ms is the time since the
- * previous gated frame, zero for the first; changed says the speed field
- * differs from the frame before. track() in aqyecu's tools/cylscan.py, causal. */
-static void cyl_frame(health_t *h, uint16_t rpm_q4, uint32_t dt_ms, bool changed)
+/* THE CYLINDERS. CylTrack.frame() in tools/idledips.py, line for line, on
+ * EVERY 0x280 frame -- the car standing or not. config.h, 0x605, has the
+ * reasoning; what is here is the order: the open span of the mark, the
+ * stroke count (track() in aqyecu's tools/cylscan.py, causal), the step of
+ * an idling stroke into its slot. */
+static void cyl_track(health_t *h, const decode_state_t *st, uint32_t now_ms)
 {
+    uint16_t rpm_q4 = st->rpm_q4;
+    uint32_t dt = h->cyl_have_prev ? elapsed(now_ms, h->cyl_prev_ms) : 0u;
+    bool changed = h->cyl_have_prev && rpm_q4 != h->cyl_prev_rpm;
     uint8_t m;
     uint32_t e;
 
-    if (dt_ms > CYL_MAX_DT_MS) {
+    h->cyl_prev_ms = now_ms;
+    h->cyl_prev_rpm = rpm_q4;
+    h->cyl_have_prev = true;
+
+    if (rpm_q4 < CYL_LOCK_MIN_Q4 || rpm_q4 > CYL_LOCK_MAX_Q4) {
+        cyl_drop(h);
+        return;
+    }
+    if (dt > CYL_MAX_DT_MS) {
         cyl_drop(h);
     }
+
+    /* The mark: from the frame that opened a stroke to the second after it. */
+    if (h->cyl_span_open) {
+        h->cyl_span_frames++;
+        if (h->cyl_span_frames >= 2u) {
+            uint16_t span = (uint16_t)((uint16_t)now_ms - h->cyl_span_t0);
+            h->cyl_span_open = false;
+            if (span < CYL_MARK_LOST_MS) {
+                cyl_mark_add(h, h->cyl_span_slot, span);
+            }
+        }
+    }
+
     if (h->cyl_lock == 0u) {
         if (changed) {
             cyl_anchor(h, rpm_q4);
@@ -1060,7 +1167,7 @@ static void cyl_frame(health_t *h, uint16_t rpm_q4, uint32_t dt_ms, bool changed
 
     /* Crank angle: rpm_q4 x ms is CYL_STROKE_PH a stroke. dt is at most
      * CYL_MAX_DT_MS here, so it fits the uint16 the multiply takes. */
-    h->cyl_ph += mul_u32_u16(rpm_q4, (uint16_t)dt_ms);
+    h->cyl_ph += mul_u32_u16(rpm_q4, (uint16_t)dt);
     if (!changed) {
         return;
     }
@@ -1082,24 +1189,49 @@ static void cyl_frame(health_t *h, uint16_t rpm_q4, uint32_t dt_ms, bool changed
     if (m == 0u) {
         h->cyl_r_cur = rpm_q4;          /* the same stroke, read again */
     } else {
-        if (h->cyl_lock == 2u) {
-            cyl_commit(h, h->cyl_slot, h->cyl_r_cur, h->cyl_r_prev, h->cyl_r_cur);
-        }
-        /* A held value hid these strokes: each reads the value before it,
-         * a step of zero, as cylscan's Run fills them. At most
-         * CYL_MAX_SKIP - 1 = 2 of them, written out for the same reason. */
-        if (m >= 2u) {
-            cyl_commit(h, (uint8_t)(h->cyl_slot + 1u), h->cyl_r_cur,
-                       h->cyl_r_cur, h->cyl_r_cur);
-        }
-        if (m >= 3u) {
-            cyl_commit(h, (uint8_t)(h->cyl_slot + 2u), h->cyl_r_cur,
-                       h->cyl_r_cur, h->cyl_r_cur);
+        /* An idling stroke -- the pedal at rest, engine speed at an idle's,
+         * the car standing or crawling -- gives its step once
+         * CYL_QUIET_STROKES of them have passed in a row. */
+        if (st->throttle <= THROTTLE_REST && rpm_q4 <= CYL_IDLE_MAX_Q4) {
+            if (h->cyl_lock == 2u && h->cyl_quiet >= CYL_QUIET_STROKES) {
+                uint16_t step;
+
+                h->cyl_warm = st->oil_c100 != DECODE_TEMP_INVALID &&
+                              st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
+                if (h->cyl_r_cur >= h->cyl_r_prev) {
+                    step = (uint16_t)(h->cyl_r_cur - h->cyl_r_prev);
+                    step = (uint16_t)(CYL_STEP_CLAMP_Q4 +
+                        ((step > CYL_STEP_CLAMP_Q4) ? CYL_STEP_CLAMP_Q4 : step));
+                } else {
+                    step = (uint16_t)(h->cyl_r_prev - h->cyl_r_cur);
+                    step = (uint16_t)(CYL_STEP_CLAMP_Q4 -
+                        ((step > CYL_STEP_CLAMP_Q4) ? CYL_STEP_CLAMP_Q4 : step));
+                }
+                cyl_commit(h, h->cyl_slot, step);
+                /* A held value hid these strokes: each reads the value
+                 * before it, a step of zero, as cylscan's Run fills them.
+                 * At most CYL_MAX_SKIP - 1 = 2 of them, written out. */
+                if (m >= 2u) {
+                    cyl_commit(h, (uint8_t)(h->cyl_slot + 1u), CYL_STEP_CLAMP_Q4);
+                }
+                if (m >= 3u) {
+                    cyl_commit(h, (uint8_t)(h->cyl_slot + 2u), CYL_STEP_CLAMP_Q4);
+                }
+            }
+            if (h->cyl_quiet < CYL_QUIET_STROKES) {
+                h->cyl_quiet++;
+            }
+        } else {
+            h->cyl_quiet = 0u;
         }
         h->cyl_r_prev = h->cyl_r_cur;
         h->cyl_r_cur = rpm_q4;
         h->cyl_slot = (uint8_t)((h->cyl_slot + m) & 3u);
         h->cyl_lock = 2u;
+        h->cyl_span_open = rpm_q4 <= CYL_MARK_MAX_Q4;
+        h->cyl_span_t0 = (uint16_t)now_ms;
+        h->cyl_span_frames = 0u;
+        h->cyl_span_slot = h->cyl_slot;
     }
 
     /* The phase error, taken in by 1/2**CYL_PLL_SHIFT. */
@@ -1134,7 +1266,6 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
         h->have_prev_rpm = false;
         h->idling = false;
         h->misf_armed = true;
-        cyl_drop(h);
         return;
     }
 
@@ -1157,8 +1288,6 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
     h->hist_warm = st->oil_c100 != DECODE_TEMP_INVALID &&
                    st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
     if (settled) {
-        cyl_frame(h, rpm_q4, h->have_prev_ms ? elapsed(now_ms, h->prev_ms) : 0u,
-                  h->have_prev_rpm && rpm_q4 != h->prev_rpm_q4);
         if (h->have_prev_ms) {
             h->idle_ms += elapsed(now_ms, h->prev_ms);
             if (h->hist_warm) {
@@ -1218,8 +1347,6 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
                           ? (uint16_t)(diff - ROUGH_DEADBAND_RPM * 4u) : 0u;
             h->rough_acc = h->rough_acc + step - (h->rough_acc >> ROUGH_SHIFT);
         }
-    } else {
-        cyl_drop(h);
     }
     h->prev_ms = now_ms;
     h->have_prev_ms = true;
@@ -1305,6 +1432,7 @@ void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms)
      * it was a zero, which closed the gate -- so the order is belt and
      * braces rather than a fix. */
     start_watch(&c->health, st, now_ms);
+    cyl_track(&c->health, st, now_ms);
     idle_grade(&c->health, st, now_ms);
     torque_step(&c->tq, st, now_ms);
 }
@@ -1404,5 +1532,5 @@ uint8_t compute_cyl_blocks(const compute_t *c)
 
 bool compute_cyl_named(const compute_t *c)
 {
-    return c->health.cyl_named;
+    return c->health.cyl_name != CYL_NO_NAME;
 }

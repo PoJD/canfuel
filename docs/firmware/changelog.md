@@ -48,7 +48,31 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing since 2.0.
+Changes since 2.0. **Minor: the TRI is unchanged**; every byte of 0x605 to
+0x607 is where it was, and means what it meant but for how a cylinder is
+named.
+
+### The cylinders named by the camshaft's mark, at every idling stroke (18/12/2026)
+
+The owner's request: name the cylinders from the bus alone, now that the
+fuel-factor images made "the strongest slot is cylinder 2" untrue, and
+show them in a queue, not only at a stop. `frames.md`, *0x605*, explains it.
+
+- **Cyl1–Cyl4 are real names.** The ECU sends the two 0x280 frames after
+  cylinder 4's change of engine speed late (`can-decoding.md`, *The
+  camshaft's mark*); the converter finds that slot and names the four from
+  it. `CylNamed` now says the mark holds a name **now**; without one no
+  figure is made, so a figure is never sent under a guessed name.
+- **A figure at every idling stroke, the car standing or crawling**: the
+  pedal at rest and engine speed at or under 1150 rpm, at any road speed.
+  The first comes about 2.5 s into an idle and then one about every 2.5 s,
+  a running mean that settles over about 20 s. Before, one block per 19 s
+  of a settled standing idle.
+- **CylBlocks counts figures**, so it climbs about eight times as fast and
+  saturates at 254 within a drive.
+- **0x606's Weak and WeakCyl** are taken over every warm figure, the
+  crawling ones included.
+- **IdleHealth and Misfires are unchanged**: a standing idle only.
 
 ---
 
