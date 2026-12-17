@@ -41,6 +41,8 @@ in the ECU is asked for first.
 7. **020 rides with the pulls of every captured drive on this image**
    until two drives have read the rule (Part 2, *The spark at the
    top*).
+8. **020 with the pulls once more on the first captured drive at
+   about 20 °C outside or over.**
 
 ## Every captured drive with a warm stop from now on — 202 in place of the cut
 
@@ -364,29 +366,6 @@ the ECU five cuts found 1 the strongest by 8–12 % and 2 the weakest;
 202 naming it otherwise is said to him at once, and that drive is
 not named. *Not known*: what 202 reads with the wheel learnt (`85`'s
 minute was unlearnt) — the first drive shows it.
-
-## Leads 2 and 3 exchanged on the coil — proposed 17/12, the owner's word awaited
-
-**What** (not in Part 1 until he says so): the two high-voltage leads
-of cylinders 2 and 3 exchanged on the coil's towers — lead 2 onto 3's
-tower and 3's onto 2's, if they reach — and one captured drive by the
-protocol with 202 in its warm stop; the leads back afterwards. The
-coil fires both towers at once, so the engine runs the same. **Why**:
-`open.md` H4, *The coil's two ends* — what moves between 2 and 3
-alone may sit on the coil's side of the leads, the one part of the
-spark's path never changed since 25/6/2026. **Predicted before it**,
-on the image in the ECU, against `82` and `85` (3 at +0.2 and +0.5 %,
-2 at −13.7 and −11.7 %): *the coil's end makes the split* — the weak
-one moves with the tower, **3 down by about 12 points and 2 up to
-level, a state this image has not shown** (`--expect d3-@H4 d2+@H4`);
-*it does not* — 2 and 3 as on `82` and `85`, or the image's other
-state, 3 at −4 to −6 % and 2 at −7 to −8 % (`79`–`81`). `changecheck.py
-check NN --before 82-85 --expect d3- d2+ --record leads23`. One
-drive either way: 3 under 2 by ten points settles it for the coil's
-side; anything else leaves H4 where it is, last of list B. **If the
-next image is written first** (Part 1, *Next*), this prediction is
-written again against that image's own drive before the leads are
-touched.
 
 ## Which image stays — why, and how it is read
 
@@ -2296,9 +2275,14 @@ drive's pulls, the samples at full load above 4,700 rpm.
 
 **020 has no bus signal**: the retard is seen only in VCDS, so "020
 with the pulls of every captured drive on this image" is Part 1's
-step 7; the fault memory is read at every session as always. A drive
-in summer heat or on 95 RON is outside what these drives read — said
-to him before the first hot month.
+step 7; the fault memory is read at every session as always.
+**These drives read the rule on cool air**: 5–10 °C outside in the
+week of the write (*the owner*, 17/12) — the kindest air for knock
+(*general*: a cooler charge knocks later), so two clean drives now
+say nothing of July. **A decision**: whatever spark stands in the
+map then, 020 rides with the pulls again on the first captured
+drive at about 20 °C outside or over and is read by the same rule;
+a drive on 95 RON is outside what any of these read.
 
 ## After a change — why, and how it is read
 

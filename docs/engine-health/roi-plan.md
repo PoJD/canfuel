@@ -136,7 +136,6 @@ the cause; the rest depends on what Stage 1 says.
 | 0b | **a pulse pickup on the gauge's tee**, recorded as sound beside a capture | 200–500 Kč | an evening to build, one captured stop | **inlet side or exhaust side**: 3's own pull on the manifold against the other three's, on the floor and in a swell; a pressure pulse at 3's compression or burn | medium to good (about 1 in 2) |
 | 0c | **the plenum looked into through the throttle** with the borescope, after a drive | 0 | 10 min | a pool of oil or condensate on the plenum's floor that one runner could sip | low; costs nothing |
 | 0d | **the CO₂ test of the coolant** | 500–900 Kč the kit | 15 min | H20, in the direction it can see | low (H20 is about 3 %); a clear test does not clear a small weep |
-| 0e | **leads 2 and 3 exchanged on the coil's towers**, one captured drive, the leads back after (17/12; `open.md` H4, *The coil's two ends*; `plan.md` Part 2, *Leads 2 and 3 exchanged on the coil*) | 0 | a minute at the coil, one drive by the protocol | whether what moves between 2 and 3 alone sits on the coil's side of the leads: 3 down by about 12 points and 2 level after it, a state the image in the ECU has not shown | low (the A/C's charge helping 3 is against a spark short of voltage); a clear "no" closes the last unchanged part of the spark's path |
 
 **0a.** The gauge of 14–15/10 read steady (`idle-log.md`), but the swell
 was not known until 12/11 and nobody watched which state 3 was in. The

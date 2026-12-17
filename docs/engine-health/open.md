@@ -213,8 +213,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   the original too**: `58` ended at 1 +7, 3 0, 4 0, 2 −7 %, the
   picture of `82` and `85`. Not the stroke count, not the governor's
   spark, not fuel moved between them; *not known* what — the coil
-  they share is one candidate, weak, with a one-minute test proposed
-  (H4, *The coil's two ends*). **The ranking is unchanged.**
+  they share was proposed and **set aside 17/12** (*the owner*: the
+  trouble was there before the coil of 6/2026; H4, `refuted.md` A3).
+  **The ranking is unchanged.**
   **The cylinders are named without a cut from now on**: VCDS block
   202 against the bus' strokes gave the cut's names on `85`
   (*Naming the cylinder*; `tools/name202.py`).
@@ -867,9 +868,7 @@ injector unplugged**; 020 with the pulls of every captured drive
 after it until two have read the rule. **No further drive on the
 image in the ECU is asked for** (*the owner*): the morning's drive
 is dropped, and the factor standing still is read on 006 after the
-write. **Proposed, the owner's word awaited** (17/12; `plan.md` Part
-2, *Leads 2 and 3 exchanged on the coil*): the two leads exchanged
-on the coil's towers for one captured drive. The fuel trades 2's
+write. The fuel trades 2's
 shortage for a smaller one on 1; **a
 factor for each cylinder, which trades nothing, fits the loop's own
 bytes but is a change to the ECU's code** (`ecu/README.md`, *A factor
@@ -2036,7 +2035,8 @@ stroke's work against the four's mean, warm:
   each firing its two plugs in series through the head), the middle of
   the head and the wall between their bores; whether the exhaust
   manifold pairs them is not read off this car. *Not known*: which.
-  The coil's form and its test: H4, *The coil's two ends*.
+  The coil's form was set aside 17/12 (*the owner*): H4,
+  `refuted.md` A3.
 - **134 against 138, state for state** (16/12 evening, the cloud, for
   *the owner's* question whether 136 is worth a try for 2;
   `cylscan.py --minutes` on the four stops a cut names, the long stop
@@ -3748,7 +3748,11 @@ rpm (S4). The rule it is read by is written there before the write.
 
 **It closes** when he says the pulls are back and 020 has read
 inside the rule on two drives — or when he takes the top end as it
-is.
+is. **Those two drives are winter's**: 5–10 °C outside in the week of
+the write (*the owner*, 17/12), the kindest air for knock, so 020
+rides with the pulls once more on the first captured drive at about
+20 °C or over (`plan.md` Part 1, *Next*, step 8) — a reading of the
+map's margin, not a condition for closing this.
 
 ### S11. A hiss at the back of the engine at a warm idle
 
@@ -4627,32 +4631,19 @@ mean, and the floor itself comes and goes (`58`, 5/12, `65`), which a
 resistance at rest does not. **Last of list B since 10/12**, below H20;
 6n is not worth the ECU's plug off for the idle's sake (`roi-plan.md`).
 
-**The coil's two ends — a form not yet read, proposed 17/12, the
-owner's word awaited** (S1, *2 against 3, minute by minute*; *the
+**The coil's two ends — proposed 17/12, set aside the same night at
+the owner's decision** (S1, *2 against 3, minute by minute*; for *the
 owner's* question why one of 2 and 3 goes down as the other comes
-up). This entry set the coil aside because "its coil output also
-fires 2, the strongest" — which takes a fault at the coil to weaken
-both plugs alike. **It need not** (*general*): a twin-spark coil's
-secondary has plug 2 on one end and plug 3 on the other, in series
-through the head, one firing with its centre electrode negative and
-the other positive; a leak to earth on one end — in the coil's tower
-or its casting — takes the spark from that end's plug and lets the
-other fire through the leak without the second gap. That gives one
-cylinder of the pair down, its mate not, on no other cylinder, coming
-and going with heat and damp, and answering fuel (a richer charge
-lights from a weaker spark). **For**: the exchange between 2 and 3
-alone on five stops of thirteen; 3 the weak one through three sets of
-leads and plugs, which leaves what they plug into; the coil
-is the one of 25/6/2026, never changed since. **Against**: the larger
-charge of the A/C helps 3 at once, where a spark short of voltage
-gets worse; no fault stored for a pair of cylinders; the idle is
-better with the electrical loads on; the towers and leads never
-watched in the dark (*Kept for later*). Weak, and not ranked on it:
-the ranking is unchanged. **The test costs a minute and no tool**:
-leads 2 and 3 exchanged on the coil's towers (they stand side by
-side, the coil fires both at once, so the engine runs the same) and
-one captured drive by the protocol — `plan.md` Part 2, *Leads 2 and
-3 exchanged on the coil*.
+up). The form: a leak to earth on one end of the twin-spark coil's
+secondary takes the spark from that end's plug and leaves its mate's,
+so one of 2 and 3 is down and the other not. **Against, and why it
+is not tested** (*the owner*): the coil is itself one of the new
+parts (25/6/2026), and the trouble was there on the coil before it —
+the form needs the same leak on two coils; with it the A/C's larger
+charge helping 3 at once and the idle better with the electrical
+loads on. The test — leads 2 and 3 exchanged on the towers for one
+drive — is **declined** and has left the plan. As it stood:
+`refuted.md` A3. What moves between 2 and 3 alone stays *not known*.
 
 **Re-read 12/11, the third research** (S1, *Every stroke named*): what
 is left of it is read **for 3**: the injector loom where it reaches 3

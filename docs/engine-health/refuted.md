@@ -72,6 +72,45 @@ plug change for now (*the owner*, 3/11).
 New in 6/2026, and the idle misfires outlived it. (The historical full-load
 misfire it was changed for is gone — C4.)
 
+**One form of it came back and was set aside, 17/12/2026, at the owner's
+decision**: a leak on one end of the new coil's secondary, proposed for
+what moves between cylinders 2 and 3 alone (`open.md` S1, *2 against 3,
+minute by minute*). **The owner**: every part of the spark's path is
+new, and the trouble was there before this coil — so the leak would
+have to be on two coils. The test (leads 2 and 3 exchanged on the
+towers, one captured drive; predicted 3 down by about 12 points and 2
+level) was declined and never run: **settled by the history, not
+measured.** Not read by it: the stroke-by-stroke picture exists only
+since 24/9, on the new coil; what is known from before it is the idle
+misfiring as the owner knew it.
+**As it stood in `open.md` H4 when it was set aside:**
+
+> **The coil's two ends** (S1, *2 against 3, minute by minute*; *the
+> owner's* question why one of 2 and 3 goes down as the other comes
+> up). This entry set the coil aside because "its coil output also
+> fires 2, the strongest" — which takes a fault at the coil to weaken
+> both plugs alike. **It need not** (*general*): a twin-spark coil's
+> secondary has plug 2 on one end and plug 3 on the other, in series
+> through the head, one firing with its centre electrode negative and
+> the other positive; a leak to earth on one end — in the coil's tower
+> or its casting — takes the spark from that end's plug and lets the
+> other fire through the leak without the second gap. That gives one
+> cylinder of the pair down, its mate not, on no other cylinder, coming
+> and going with heat and damp, and answering fuel (a richer charge
+> lights from a weaker spark). **For**: the exchange between 2 and 3
+> alone on five stops of thirteen; 3 the weak one through three sets of
+> leads and plugs, which leaves what they plug into; the coil
+> is the one of 25/6/2026, never changed since. **Against**: the larger
+> charge of the A/C helps 3 at once, where a spark short of voltage
+> gets worse; no fault stored for a pair of cylinders; the idle is
+> better with the electrical loads on; the towers and leads never
+> watched in the dark (*Kept for later*). Weak, and not ranked on it:
+> the ranking is unchanged. **The test costs a minute and no tool**:
+> leads 2 and 3 exchanged on the coil's towers (they stand side by
+> side, the coil fires both at once, so the engine runs the same) and
+> one captured drive by the protocol — `plan.md` Part 2, *Leads 2 and
+> 3 exchanged on the coil*.
+
 ### A4. "A per-cylinder mechanical fault: burnt valve, broken rings, head gasket between cylinders" — measured
 
 **Refuted by:** compression 12 bar, even on all four (garage, 17/9). The
