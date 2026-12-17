@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
 | 2.0 | `25226b7` | `06bbba3` | 2/12/2026 |
 | 1.2 | `32a8ff4` | `cb390a1` | 22/11/2026 |
 | 1.1 | `5ace55a` | — | 4/11/2026 |
@@ -47,6 +48,14 @@ the hex hash from the `flashed:` line, the same line as the row in
 ---
 
 ## Next — not cut yet
+
+Nothing since 2.1.
+
+---
+
+## 2.1 — flashed 18/12/2026
+
+The hex hash is in `flashing.md`.
 
 Changes since 2.0. **Minor: the TRI is unchanged**; every byte of 0x605 to
 0x607 is where it was, and means what it meant but for how a cylinder is
