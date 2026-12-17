@@ -7,10 +7,9 @@ Two levels of confidence are distinguished:
 
 - **Confirmed** — holds across every log and is pinned down by a test in `tools/`.
 - **Open** — written down but not yet proven. `open.md` holds the open
-  questions; 12 since 18/11/2026, the converter dropping out in the car
-  (7, 10 and 11 closed into *Resolved questions* below; *this said
-  "none since 8/11/2026" until 18/11/2026*). *This said "the two open questions, 7 and 10" until
-  8/11/2026.*
+  questions; none since 21/11/2026 (7, 10 and 11 closed into *Resolved
+  questions* below; 12, the converter dropping out in the car, was a
+  reversed crimp in the MFD's plug).
 
 The questions register at the end of this file holds the rest: *Resolved
 questions*, answered with the evidence kept, and **Never resolved but not
@@ -516,7 +515,7 @@ record them beside a bus capture are in [`docs/engine-health/vcds.md`](https://g
 it is on the bus; the firmware uses none of it. What the decoding took from
 VCDS is recorded where it was used: injection time as 0x288 b6 (question 3),
 the load reference in `frames.md`, and the absence of any oil temperature in
-this ECU's blocks (`open.md`, the oil question).
+this ECU's blocks (question 10).
 
 ---
 
@@ -672,16 +671,16 @@ the forums (OSM wiki *VW-CAN*, the dbc, forum and bulletin searches,
   that display on some other frame or on its own wire is unknown and **nobody
   should go looking** — nothing in this firmware or on the MFD15 consumes an
   ambient temperature. `refuted.md` B11.
-- **Trip odometer and trip reset** — see open questions.
+- **Trip odometer and trip reset** — not found; retired as not needed
+  (question 6).
 
 ---
 
 ## Open questions
 
-**One is open, 12** (18/11/2026), the converter dropping out in the car —
-not a question about what the bus carries, so its record is in `open.md`
-alone. None was open from 8/11/2026, when 11 closed (*this said "one is
-open, 11" until 10/11/2026, and "none is open" until 18/11/2026*). The numbering is unchanged across the register because code and
+**None is open** since 21/11/2026, when 12 (the converter dropping out in
+the car — not a question about the bus) closed on a reversed crimp in the
+MFD's plug. The numbering is unchanged across the register because code and
 documents cite it, so it is not contiguous in any one section: renumbering
 would silently break every `question 7` in the tree.
 

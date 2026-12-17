@@ -16,18 +16,14 @@ when this file and those disagree on a detail, read the code and fix this file.
 is `git show bfbdd8d:CLAUDE.md`.*
 
 **The car's own engine is not here** (*the maintainer*, 17/12/2026): the
-idle investigation (`docs/engine-health/`), the engine ECU's image tools
-(`ecu/`), the tools that record and read a drive, the captures, the VCDS
-logs and the independent auditor's reviews (`docs/audit/`) moved to `github.com/PoJD/aqyecu`, with every rule about them —
-the currency pass, the sessions at the car, the owner's pages. **This
-repository is the firmware alone.** A `docs/engine-health/…` or `ecu/…`
-path, a capture or a VCDS log that is not in `test/fixtures/`, or a tool
-that is not in `tools/` (`cylscan.py`, `changecheck.py`, `vcds_log.py` …),
-named in a comment or a document here, means that path in aqyecu (the
-release `raw-captures` of unfiltered captures is aqyecu's too); the two
-repositories may refer to each other freely. Engine-health work is done in
-a session on aqyecu, never here. The rules as they stood before the split:
-`git show 9eff23b:CLAUDE.md`.
+idle investigation, the engine ECU's image tools, the tools that record and
+read a drive, the corpus of captures and VCDS logs, the raw-captures release
+and the independent audit are in [`aqyecu`](https://github.com/PoJD/aqyecu),
+with every rule about them. **This repository is the firmware alone**;
+engine-health work is done in a session on aqyecu, never here. A path of
+aqyecu's is a link into it in a document and "aqyecu's …" in a comment;
+keep new ones so. The rules as they stood before the split: `git show
+9eff23b:CLAUDE.md`.
 
 ---
 

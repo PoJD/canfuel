@@ -22,8 +22,8 @@ the MFD15 ten channels of its own. What that took is
 dashboard.
 
 The pure C core — frame decoding, the fuel arithmetic, the transmitted frames
-and the EEPROM buffer — is compiled with gcc and checked against seven real
-logs from a vehicle, with no hardware involved. Those numbers can be trusted as
+and the EEPROM buffer — is compiled with gcc and checked against real logs
+from a vehicle (`test/fixtures/`), with no hardware involved. Those numbers can be trusted as
 far as the logs go.
 
 The hardware half — the ECAN driver, the millisecond timer, the A/D, the
@@ -150,9 +150,7 @@ two, so the reference and the code that gets flashed cannot drift apart.
 and install it, what it decodes and transmits, why the code is shaped the way
 it is. The car's own engine — what is still wrong with it and how it is being
 found, the engine ECU's image tools, every recorded drive — moved to its own
-repository, [`aqyecu`](https://github.com/PoJD/aqyecu), on 17/12/2026; a
-`docs/engine-health/…` or `ecu/…` path anywhere in this repository — or a
-capture or tool that is named here and is not here — means that path there.
+repository, [`aqyecu`](https://github.com/PoJD/aqyecu), on 17/12/2026.
 
 | File | Contents |
 |---|---|
@@ -181,7 +179,8 @@ and `mcp2562-datasheet.pdf` (DS20005167C). The reasoning is in `CLAUDE.md`.
 ```
 src/     firmware — pure C core, HAL kept strictly separate
 test/    host tests through gcc, plus fixtures and a stub xc.h
-tools/   canlog.py, replay.py and their tests
+tools/   the capture parser, the reference decoder, the idle oracle, the
+         recorder, the flashing wrapper and the build's checks, with tests
 mplab/   the device build: a plain Makefile and an MPLAB X project
 ```
 
@@ -204,7 +203,7 @@ the idle oracle from this repository's `tools/` (a checkout beside its own),
 and this repository's tests keep a small frozen set of its captures in
 `test/fixtures/`.
 
-**The one coupling that can bite** is the layout of frames 0x600 and 0x601:
+**The one coupling that can bite** is the layout of frames 0x600–0x607:
 `docs/firmware/frames.md` defines it and `mfd15/tri/S-AQY.TRI` consumes it. Change it
 here and it must change there in the same breath — getting it wrong produces no
 error at all, just plausible wrong numbers on the display.
