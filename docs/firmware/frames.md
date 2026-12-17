@@ -419,8 +419,8 @@ both sides, the same samples, the same clock, nothing to round.
 **Added 22/11/2026 at the owner's request**, and not JP1-gated, like 0x604.
 The measurement the engine-health investigation turns on — cylinder 3 short
 of the others at every warm idle, and its swell
-(`docs/engine-health/open.md` S1) — came only from a capture through
-`tools/cylscan.py`. This is that reading, live, cut down to what the PIC
+([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1) — came only from a capture through
+[`tools/cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py). This is that reading, live, cut down to what the PIC
 carries.
 
 | Byte | Name | Unit | Notes |
@@ -458,7 +458,7 @@ firing order 1-3-4-2.
 
 ⚠ **The names are this car's convention, not cylinder identification.**
 Nothing on this bus carries camshaft phase (*Trap 6*). "The strongest slot is
-cylinder 2" held at every injector cut in the corpus (`cylscan.py`); if a
+cylinder 2" held at every injector cut in the corpus ([`cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)); if a
 repair changed which cylinder is strongest, every name would shift with it,
 and `CylNamed` clear says a block could not tell.
 
@@ -473,7 +473,7 @@ nothing about the converter. If the name is wrong it is two slots off,
 which swaps 2 with 3 and 1 with 4 and leaves the four values themselves
 as they are: 3 is then one of the two middle readings, and the strong one
 is 1 or 4. On the car the flag cleared on every block photographed with
-3 at −2 to −4.5 % (23/11; `docs/engine-health/open.md` S1).
+3 at −2 to −4.5 % (23/11; [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1).
 
 **How far it is trusted.** `tools/idledips.py`, `cylinders()`, is the oracle,
 line for line; `replay.py --host-build` holds the C to it **exactly** on every
@@ -487,7 +487,7 @@ reads cylinder 3 at −14.5 %, 2 at +9.5, 4 at +4.0 and 1 at +1.5.
 drives with warm stops of 25–40 minutes read off the display, block by block —
 3 the weakest at every warm block, 4 at the cold start and briefly early in a
 warm stop, `CylNamed` set in all but a few blocks, 0x603's error counters at 0
-throughout (`docs/engine-health/open.md` S1, the display table).
+throughout ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1, the display table).
 
 ## 0x606 and 0x607 @ 1 s — this drive's warm idles, and the previous drive's
 
@@ -496,7 +496,7 @@ numbers per drive that can be reported and compared, without a capture. A
 **drive is one power-up** of the converter, one ignition cycle; an engine
 restart inside it does not start a new one. Everything is taken over the
 drive's **warm** settled standing idle: the 0x604 gate and settle rule with
-the oil at 85 °C or more (`HIST_WARM_OIL_C100`, `cylscan.py`'s warm).
+the oil at 85 °C or more (`HIST_WARM_OIL_C100`, [`cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)'s warm).
 0x606 is this drive, live; 0x607 is the previous drive, as the EEPROM held
 it at power-up. One layout:
 
@@ -759,7 +759,7 @@ hot day reads lower and a frosty one higher — physics, not an error in the
 scale, and **not** something to chase with `TORQUE_TRIM_PCT`. And the car was
 chipped when the scale was set, so its true ratings were not the stock ones;
 the remap changed fuel and advance only at the highest load (less fuel, more
-advance; `docs/engine-health/open.md` H14), which is the top of the plateau.
+advance; [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) H14), which is the top of the plateau.
 Returning the ECU to standard would make the premise true by construction, and
 then wants one held pull to check the plateau. **It was returned on 3/11/2026**
 (`42_stockmap_drive_z1`): in 3rd and 4th from 4000 rpm up the full-throttle
@@ -802,15 +802,15 @@ efficiencies with the *commanded* lambda — `mfd15/docs/sensors.md` §8 says on
 "air mass per stroke with corrections for ignition advance and lambda", and no
 Bosch document for this ECU is held here. Against "it cannot see combustion":
 misfire detection works off crank speed per cylinder and demonstrably runs
-(`docs/engine-health/open.md`, S3).
+([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md), S3).
 
 **Working conclusion, at the strength the evidence allows:** these channels are
 much closer to an air meter dressed as a torque gauge than to a dynamometer,
 and on an unhealthy engine they most likely over-read. That makes no difference
 on a healthy one — it is the quantity the ECU steers the car with.
 
-**Checked against the car's own acceleration, 12/11/2026** (`python
-tools/drivescan.py --pulls`): 76 full-throttle pulls in 3rd and 4th
+**Checked against the car's own acceleration, 12/11/2026** ([`python tools/drivescan.py
+--pulls`](https://github.com/PoJD/aqyecu/blob/main/tools/drivescan.py)): 76 full-throttle pulls in 3rd and 4th
 over fourteen drives, each second's acceleration turned into crank
 torque against b7 less the drag line at 1.06 Nm/bit. The car's mass is
 the registration certificate's mass in running order, 1,303 kg (with a

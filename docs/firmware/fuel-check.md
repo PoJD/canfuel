@@ -5,7 +5,7 @@ litres delivered at the pump against odometer kilometres.** What the
 car's pump history is, what it can and cannot check, which changes to the
 car a comparison must not span, and how to take the check properly.
 
-*Moved here from `docs/engine-health/vehicle-history.md` on 4/10/2026,
+*Moved here from [`docs/engine-health/vehicle-history.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vehicle-history.md) on 4/10/2026,
 when that file became the car's service book alone. The parts and dates
 these sections argue from are still there.*
 
@@ -43,7 +43,7 @@ when it cannot yet be divided by anything.
 ⚠ **It is not a consumption figure and must not be turned into one.** Neither
 the odometer at this fill nor the state of the tank at the previous one was
 noted, so the two things the ratio needs are both missing. The ~450 km of the trip
-is owner-reported (`docs/engine-health/vehicle-history.md`, *Distance and
+is owner-reported ([`docs/engine-health/vehicle-history.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vehicle-history.md), *Distance and
 use*) and would give 9.8 l/100 km — **which is arithmetic, not a
 measurement**, and it sits in the upper half of a table whose own spread is
 45 %. Do not add it as a row.
@@ -64,7 +64,7 @@ worth taking.
 
 **51.47 litres, off the pump, filled to full** (*owner*), into a tank the
 display read at **1.1 L**; the first fill without the Liqui Moly cleaner
-after its tank (`docs/engine-health/plan.md` item 5). **The odometer read
+after its tank ([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md) item 5). **The odometer read
 about 154,200 km** shortly after, and the instrument cluster's trip was
 zeroed at the pump, so **the cluster's trip carries this tank's
 kilometres** to the next full fill without anybody needing the odometer
@@ -91,8 +91,8 @@ In this tank so far:
   drive's fuel.
 - **23/10/2026, a part fill: 3.11 l** off the pump at **154,501 km**,
   the cluster's trip at **289.4 km**, the display reading **23.5 L**
-  before it (*owner*, `docs/engine-health/photos/odometer-2026-10-23.jpg`).
-  It went in after **325 ml of BG 44K** (`docs/engine-health/plan.md`
+  before it (*owner*, [`docs/engine-health/photos/odometer-2026-10-23.jpg`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/photos/odometer-2026-10-23.jpg)).
+  It went in after **325 ml of BG 44K** ([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md)
   item 6a), which burns as fuel and is in no pump's litres. **The
   converter's trip reset at it all the same**: that evening the display
   read **`TripDist` 98.7 km, `FuelAvg` 11.1**, about the day's driving
@@ -121,9 +121,9 @@ resolution. Over a tankful it becomes a percentage worth reading.
 **50.88 litres of Orlen Verva 100, off the pump**, at **154,755 km**,
 the cluster's trip at **543.5 km** (the last digit half-lit; .9 is
 possible and moves nothing below), after the second can of BG 44K
-(`docs/engine-health/plan.md` item 6a). Read before the nozzle went in
-(`docs/engine-health/photos/mfd-2026-10-24-before-fill.jpg`,
-`docs/engine-health/photos/odometer-2026-10-24.jpg`): **`FuelAvg` 9.7,
+([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md) item 6a). Read before the nozzle went in
+([`docs/engine-health/photos/mfd-2026-10-24-before-fill.jpg`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/photos/mfd-2026-10-24-before-fill.jpg),
+[`docs/engine-health/photos/odometer-2026-10-24.jpg`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/photos/odometer-2026-10-24.jpg)): **`FuelAvg` 9.7,
 `TripDist` 256, `FuelTank` 0.4, Range 4** (*owner*: 0.7 L left). Both
 the cluster's trip and the converter's were zeroed at it (*owner*). The
 pump receipt is not kept here: the photograph shows the owner.
@@ -154,7 +154,7 @@ say *(derived)*:
   display's rounding). That leaves **29.2 l for the first 289.4 km, 10.1
   l/100 km** — the cold 19/10 drive across Prague, `39`, `40` with its
   long warm stops, and the end of the Liqui Moly tank's habits. The
-  previous tank read 10.3 on the display (`docs/engine-health/idle-log.md`,
+  previous tank read 10.3 on the display ([`docs/engine-health/idle-log.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/idle-log.md),
   17/10). **Plausible, and not a test**: a converter reading 5 % low
   would move the same litres into the first half and stay just as
   plausible.
@@ -170,7 +170,7 @@ remap. One tank, so the step-5 caution applies.
 
 **The next tank is the clean one**: the cluster's trip and the
 display's both start at this brim, no capture is planned
-(`docs/engine-health/plan.md` item 6), and the 44K can (0.325 l) went in
+([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md) item 6), and the 44K can (0.325 l) went in
 before the fuel again. **Read at the next full fill, before the nozzle**:
 the cluster's trip, `TripDist`, `FuelAvg`, the odometer; then the
 litres, filled to the click. A captured drive or one with the MFD out in
@@ -186,12 +186,12 @@ not reach (it closed 29/10); the split fell in the next one.
 ### The fill of 2026-10-29 — the 24/10 tank closed
 
 **50.16 litres, off the pump**, at **155,193 km**, the second 44K tank
-run out (`docs/engine-health/plan.md`). Read before the nozzle went in
-(`docs/engine-health/photos/mfd-2026-10-29-before-fill.jpg`,
-`docs/engine-health/photos/odometer-2026-10-29.jpg`): **`FuelAvg` 11.2,
+run out ([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md)). Read before the nozzle went in
+([`docs/engine-health/photos/mfd-2026-10-29-before-fill.jpg`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/photos/mfd-2026-10-29-before-fill.jpg),
+[`docs/engine-health/photos/odometer-2026-10-29.jpg`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/photos/odometer-2026-10-29.jpg)): **`FuelAvg` 11.2,
 `TripDist` 443.3, `FuelTank` 2.2, Range 19**. **The cluster's trip read
 151.4 km, not the tank's distance**: the battery disconnect of 27/10
-zeroed it at about 155,042 km (`docs/engine-health/vehicle-history.md`),
+zeroed it at about 155,042 km ([`docs/engine-health/vehicle-history.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vehicle-history.md)),
 so the distance comes from the odometer (the last of several disconnects,
 with the 055 reset, *owner*). The fuel was OMV MaxxMotion 100plus, filled
 to the first click as always (*owner*).
@@ -241,18 +241,18 @@ missed reset — fuel added is not fuel burnt, so the average since 29/10
 stays right — and `Range` reads the level live.
 
 **3/11, the four figures before the map** (at the tuner;
-`docs/engine-health/photos/mfd-2026-11-03-before-map.jpg`,
-`docs/engine-health/photos/odometer-2026-11-03.jpg`): **`FuelAvg` 11.7,
+[`docs/engine-health/photos/mfd-2026-11-03-before-map.jpg`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/photos/mfd-2026-11-03-before-map.jpg),
+[`docs/engine-health/photos/odometer-2026-11-03.jpg`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/photos/odometer-2026-11-03.jpg)): **`FuelAvg` 11.7,
 `TripDist` 166.2 km, `FuelTank` 43.0 l, `Range` 367; the odometer
 155,357 km, the cluster's trip 164.1 km** (zeroed at the fill of 29/10,
 which was at 155,193: 164 km). The tank is split here: 166.2 km on the
 remap, the rest on the stock map. **What the split can show**: the remap
 took fuel away only at high speed and the highest load, about 3–5 %
-(`docs/engine-health/open.md` H14), so the two halves differ by the
+([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) H14), so the two halves differ by the
 share of full-throttle driving and not otherwise; for the converter's
 check against the pump the split changes nothing.
 
-**3/11, two drives with the MFD out, captured** (`docs/engine-health/plan.md`
+**3/11, two drives with the MFD out, captured** ([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md)
 5a and 5b; the MFD back in afterwards, *owner*): they are missing from
 `TripDist` and `TripFuel` and **are added at the next full fill**, off
 each capture's own 0x1A0 and 0x480 by `tools/replay.py` (the last row's
@@ -273,7 +273,7 @@ the MFD in**, so the converter has it.
 
 **8/11: 4.76 l of Orlen Efecta 95 on reserve**, at **155,691 km**, the
 cluster's trip 335.8 (zeroed at about 155,355 on 3/11, so not this
-tank's distance; `docs/engine-health/vehicle-history.md`), to reach an
+tank's distance; [`docs/engine-health/vehicle-history.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vehicle-history.md)), to reach an
 OMV and fill to the click there (*owner*). Read before the nozzle
 (album, 10:38): **`TripDist` 418.4 km**; `FuelAvg` hidden by glare.
 **The odometer's distance since the brim of 29/10: 498 km**, of which
@@ -399,13 +399,13 @@ with the battery off, which also resets the ECU's adaptations:
 | 23/9 | injectors and fuel filter; battery disconnected | `19`–`23` (old MAF) |
 | 24/9 | MAF; battery disconnected again, adaptations from zero | `24` onwards |
 | 26/9 | battery out for the coil-harness measurements; adaptations from zero again. Back in 29/9, throttle adapted (098, *ADP OK*) on the old part | — |
-| 1–2/10 | the valve cover and throttle job (`docs/engine-health/idle-log.md`); battery disconnected, adaptations from zero | `25`–`26` (session A) |
+| 1–2/10 | the valve cover and throttle job ([`docs/engine-health/idle-log.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/idle-log.md)); battery disconnected, adaptations from zero | `25`–`26` (session A) |
 | 4/10 | the right cover gasket; battery disconnected, 098, adaptations from zero | `27`–`29` (sessions A and B) |
 
 **Rule: no fuel calibration and no tank-to-tank comparison spans one of these
 lines.** For consumption, only the state after 24/9/2026 counts, and the first
 few hundred kilometres after it are the adaptations settling (group 032,
-`docs/engine-health/open.md` S9). The pump history above is all from before the first line.
+[`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S9). The pump history above is all from before the first line.
 
 ### The two figures measure different things, and the difference has a name
 
@@ -422,7 +422,7 @@ width until the mixture is right, and the counter follows the pulse width. The
 residual does not vanish, it moves into the **fuel trims** — which is why
 the adaptations of group 032 are the first place to look (**−4.7 % at idle
 against +1.6 % at part load** before the repair; the large rich trim after it
-turned out to be the MAF, `docs/engine-health/refuted.md` C2) if a tank-to-tank check comes out with a
+turned out to be the MAF, [`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md) C2) if a tank-to-tank check comes out with a
 consistent offset rather than scatter.
 
 ### Which parts are old enough to bias the result
@@ -455,7 +455,7 @@ ECU what happened is the two oxygen sensors, nine years old**, which have
 spent those years behind a converter that was burning through. That was where to look next, and the fork was what read it: any `not OK` from VCDS blocks 034, 036 or 037 would have been a
 **second** failure of an already-replaced sensor. **All three reported OK on
 24/9/2026**, so the sensors are not what keeps the idle misfiring
-(`docs/engine-health/refuted.md` C5).
+([`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md) C5).
 
 ⚠ **The fuel lines are the one thing on the delivery row that stays old**, and
 they are named rather than passed over: they run the length of the car, they

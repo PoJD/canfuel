@@ -15,12 +15,12 @@ fixture again and refuses a summary that no longer matches.
 
 Since 17/12/2026 the recordings of the car live in
 `github.com/PoJD/aqyecu`, `test/fixtures/` — every capture, every VCDS log
-(`vcds/`), and the table that documents each one. **This directory keeps the
+([`vcds/`](https://github.com/PoJD/aqyecu/tree/main/test/fixtures/vcds/)), and the table that documents each one. **This directory keeps the
 captures the firmware's own tests and `docs/firmware/` name, and gains no
 more**: `01`–`20`, `24`, `31`, `35`, `50`, `54`, `59` and `idle.txt`. A new
 capture goes to aqyecu, never here. Sections below that speak of a capture
 or a VCDS log that is not in this directory (`25` and `26`, the
-`vcds/*.csv` beside the six holds) are kept for what they settled about the
+[`vcds/*.csv`](https://github.com/PoJD/aqyecu/tree/main/test/fixtures/vcds) beside the six holds) are kept for what they settled about the
 decoder; the files are aqyecu's, under the same names.
 
 ## ⚠ Read this before using any timestamp
@@ -68,8 +68,8 @@ stands. It is duration, average flow and distance that need a clock.
 | `24_mafswap_drive_z1.txt` | slcan+Z1, **filtered** | 643,763 | ✅ adapter | **after the MAF swap**: a start at 27 °C of coolant and 30 °C of oil, driving, a 73–84 °C oil idle, more driving with pulls, hot idle. 30 min | 27.0–100.5 °C |
 | `31_step4_drive_z1.txt` | slcan+Z1, **filtered** | 971,497 | ✅ adapter | **`plan.md` steps 3.1, 3.4 and 3.5, one drive**, the first after the new plugs and leads, adaptations kept: ignition on, a cold start, the brake servo held twice on the cold idle (0x1A0 b1 bit 3 marks the pedal), a short cold stop, the stop at 81–84 °C, a stationary rev to ~2,900 rpm, the hot stop at 96–97 °C, **injectors cut 1, 4, 4, 1 for 47–73 s each**, the drive home with two hot stops, engine off. Filtered after the capture. 45 min | 10.5–100.5 °C |
 | `35_item5_drive_z1.txt` | slcan+Z1, **filtered** | 1,161,782 | ✅ adapter | **`plan.md` item 5, the first drive across town**, one hour, capture started about 07:11:38 local: a drive to a fuel station, ignition off at the pump at about 1078 s (owner's call, 07:29:36), refuelled, ignition on about 1470 s (07:36:08, new VCDS session), engine running and away about 1485 s (07:36:23). Electrical load: blower and seat heating on from the start, glass heating for a while after the start, heated mirrors at times, headlights throughout (as in every recent capture). A/C on except two windows: off about 1880–2093 s (07:43–07:46:31) and from about 2780 s (07:57:58); seat heating off about 3407 s (08:08:25). All times are when the owner's message arrived, so they lag the event by up to a minute; align on b7 at idle, not on the clock. **Owner's notes, unanalysed**: few idle dips while the A/C and the electrical load were on, which he puts down to the higher MAF and load; idle calm with the A/C on, and still subjectively calm with only blower and lights; dip readings glimpsed occasionally of 12, 13, 14, 17, 24 and 36 (the last about 3194 s, 08:04:52) -- a sample, not a list, and the source and unit to be confirmed. Filtered after the capture | — |
-| `50_queue_drive_z1.txt` | slcan+Z1, **filtered** | 1,501,064 | ✅ adapter | **`docs/engine-health/plan.md` 6q, the captured queue drive**, 12/11 about 16:19–17:29 local, the MFD out, the A/C off, the everyday state: fault memory empty before, between every log and after; 032/055 before −7.0 / +8.6 %, −0.93 g/s, after −4.7 / +6.3 %, −0.97 g/s. VCDS `vcds/vcds-step6q-*`: A 014 004 003 16:21:07–16:33:56, B 003 16:34:50–16:55:42, C 001 16:56:42–17:10:46, D 014 17:11:49–17:11:52 (cut: the last stop came), the last stop (about 17:11–17:25:30, slightly uphill) 003 17:12:46–17:17:23, 001 17:19:06–17:23:09, 004 055 014 17:24:09–17:25:33; then a short drive to the garage. 6p's phone at the tailpipe through the stop, three recordings (17:16:13, 17:20:20, 17:22:57; not kept here), the first set by the door's shut at 17:16:23 and the third by the last of three shuts at 17:22:59; an exhaust puff heard about 17:20 (*owner*). The whole capture is on the release `raw-captures` as `2026-11-12_queue_drive_unfiltered_z1.txt.gz`. Read: `docs/engine-health/open.md` S1, *The queue drive, and what the ECU sees through a swell*. ⚠ The standing logs do not set themselves against the capture by engine speed; the capture starts at 16:19:07.5 by the two driving logs (A +119.42 s, B +942.46 s) and the others go by their header's clock (`docs/engine-health/vcds.md`). The engine stops with the key on at 4146.5 s: 0x1A0 b1 reads 0x43 for 1.6 s | — |
-| `54_8z_first_drive_z1.txt` | slcan+Z1, **filtered** | 1,446,058 | ✅ adapter | **`docs/engine-health/plan.md` 8z and 8x, the first start and drive on the new lower manifold gasket with injectors 2 and 3 swapped**, 17/11 about 06:24–07:32 local, the MFD out, the A/C off, the everyday state; started before the ignition and stopped at the house with the engine running, after the adaptations, not at engine off; odometer 156,204–156,243 km (0x520). The fault memory empty before and after every log; 032/055 before 0.0 / 0.0 %, 0.00 g/s (after the battery and 098), at the end −6.3 / +7.8 %, −1.16 g/s. **The first crank caught to 703 rpm and died (130.0–133.5 s); the second started the engine at 137.5 s** (oil cold; as after every time the rail has been out, *the owner*); a cold idle and a drive with warm cuts from 4,000–5,600 rpm (06:43–06:54) to **the warm stop 1,810–2,460 s (06:54–07:05)**, the parking brake on; the engine off about 30 s and restarted at 2,497 s; the pulls (to 6,314 rpm and 169 km/h, about 07:08–07:17); **the second stop 3,186–3,624 s (07:17:35–07:24:50)**; home, about a minute at the house. **Aligned to VCDS's clock by engine speed: the capture starts 06:24:28.5** (four logs agree to the second); the key-off was under a minute, so the clock is whole. VCDS `vcds/vcds-step8z-*`: 032 055 before, **001 032 070 from the start in two parts** (the ECU dropping at the crank; 070's purge check ran once at 06:35:55, `TEV OK`), 014 032 070 06:46:07–07:02:21 through the warm stop, 014 020 033 for the pulls in two parts (the engine restart between), 014 001 003 home, 032 055 at the end. **014 read zero from the start until 07:13:11**, through the warm stop with recognition on (fresh adaptations, `docs/engine-health/refuted.md` C19), and counted from then. The engine lamp lit only with the engine stopped (0–140.2 s with the failed crank, 2,496.1–2,500.0 s). The whole capture is on the release `raw-captures` as `2026-11-17_8z_first_drive_unfiltered_z1.txt.gz`. Read: `docs/engine-health/open.md` S1, H3, H7 | — |
+| `50_queue_drive_z1.txt` | slcan+Z1, **filtered** | 1,501,064 | ✅ adapter | **[`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md) 6q, the captured queue drive**, 12/11 about 16:19–17:29 local, the MFD out, the A/C off, the everyday state: fault memory empty before, between every log and after; 032/055 before −7.0 / +8.6 %, −0.93 g/s, after −4.7 / +6.3 %, −0.97 g/s. VCDS [`vcds/vcds-step6q-*`](https://github.com/PoJD/aqyecu/tree/main/test/fixtures/vcds): A 014 004 003 16:21:07–16:33:56, B 003 16:34:50–16:55:42, C 001 16:56:42–17:10:46, D 014 17:11:49–17:11:52 (cut: the last stop came), the last stop (about 17:11–17:25:30, slightly uphill) 003 17:12:46–17:17:23, 001 17:19:06–17:23:09, 004 055 014 17:24:09–17:25:33; then a short drive to the garage. 6p's phone at the tailpipe through the stop, three recordings (17:16:13, 17:20:20, 17:22:57; not kept here), the first set by the door's shut at 17:16:23 and the third by the last of three shuts at 17:22:59; an exhaust puff heard about 17:20 (*owner*). The whole capture is on the release `raw-captures` as `2026-11-12_queue_drive_unfiltered_z1.txt.gz`. Read: [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1, *The queue drive, and what the ECU sees through a swell*. ⚠ The standing logs do not set themselves against the capture by engine speed; the capture starts at 16:19:07.5 by the two driving logs (A +119.42 s, B +942.46 s) and the others go by their header's clock ([`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md)). The engine stops with the key on at 4146.5 s: 0x1A0 b1 reads 0x43 for 1.6 s | — |
+| `54_8z_first_drive_z1.txt` | slcan+Z1, **filtered** | 1,446,058 | ✅ adapter | **[`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md) 8z and 8x, the first start and drive on the new lower manifold gasket with injectors 2 and 3 swapped**, 17/11 about 06:24–07:32 local, the MFD out, the A/C off, the everyday state; started before the ignition and stopped at the house with the engine running, after the adaptations, not at engine off; odometer 156,204–156,243 km (0x520). The fault memory empty before and after every log; 032/055 before 0.0 / 0.0 %, 0.00 g/s (after the battery and 098), at the end −6.3 / +7.8 %, −1.16 g/s. **The first crank caught to 703 rpm and died (130.0–133.5 s); the second started the engine at 137.5 s** (oil cold; as after every time the rail has been out, *the owner*); a cold idle and a drive with warm cuts from 4,000–5,600 rpm (06:43–06:54) to **the warm stop 1,810–2,460 s (06:54–07:05)**, the parking brake on; the engine off about 30 s and restarted at 2,497 s; the pulls (to 6,314 rpm and 169 km/h, about 07:08–07:17); **the second stop 3,186–3,624 s (07:17:35–07:24:50)**; home, about a minute at the house. **Aligned to VCDS's clock by engine speed: the capture starts 06:24:28.5** (four logs agree to the second); the key-off was under a minute, so the clock is whole. VCDS [`vcds/vcds-step8z-*`](https://github.com/PoJD/aqyecu/tree/main/test/fixtures/vcds): 032 055 before, **001 032 070 from the start in two parts** (the ECU dropping at the crank; 070's purge check ran once at 06:35:55, `TEV OK`), 014 032 070 06:46:07–07:02:21 through the warm stop, 014 020 033 for the pulls in two parts (the engine restart between), 014 001 003 home, 032 055 at the end. **014 read zero from the start until 07:13:11**, through the warm stop with recognition on (fresh adaptations, [`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md) C19), and counted from then. The engine lamp lit only with the engine stopped (0–140.2 s with the failed crank, 2,496.1–2,500.0 s). The whole capture is on the release `raw-captures` as `2026-11-17_8z_first_drive_unfiltered_z1.txt.gz`. Read: [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1, H3, H7 | — |
 | `59_8f_home_drive_end_z1.txt` | slcan+Z1, **filtered** | 139,076 | ✅ adapter | **The rest of `58`**: the capture restarted when the first stopped at the hour; **it starts 23:26:51.4 on VCDS's clock** (by engine speed against the drive log of `58`), about 4 s after `58` ends; the end of the warm stop to 295 s (23:31:46) and about 1½ minutes of the drive home, killed while driving (the last minutes home unrecorded; `C\r` not sent, the adapter unplugged by the owner). Odometer 157,034 km. Its stop is not named on its own (the strongest slot 1.0 rpm clear: the floor as even as `58`'s end). The whole capture is on the release `raw-captures` as `2026-12-01_8f_home_drive_part2_unfiltered_z1.txt.gz`. Read with `58` | — |
 | `idle.txt` | slcan | 1,136 | none | short idle, colder engine | 68.25 °C |
 
@@ -137,11 +137,11 @@ air conditioning, which raises load and fuel flow and would push the rate up.
 wrong** — different load, different engine speed, and one has the compressor
 running. It answers a question about broadcast rate, and that is all.
 
-## The six VCDS holds — `11` to `16`, and `vcds/vcds-01-002-003.csv`
+## The six VCDS holds — `11` to `16`, and [`vcds/vcds-01-002-003.csv`](https://github.com/PoJD/aqyecu/blob/main/test/fixtures/vcds/vcds-01-002-003.csv)
 
 Recorded in one session, stationary, in neutral, engine warm, with
 **VCDS logging measuring groups 002 and 003 continuously** while each CAN
-capture was taken, matched on engine speed as `docs/engine-health/vcds.md`
+capture was taken, matched on engine speed as [`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md)
 describes.
 
 | Hold | rpm (CAN) | sd | 0x280 b7 | 0x288 b5 | 0x288 b6 |
@@ -224,7 +224,7 @@ an alternator load and part of the same spread.
 ## `17_drive_property_z1.txt` — the wide one
 
 Six minutes on private land, with diagnostic logging throughout
-(`vcds/vcds-ride-002-003.csv`). First gear only — the land is too short for
+([`vcds/vcds-ride-002-003.csv`](https://github.com/PoJD/aqyecu/blob/main/test/fixtures/vcds/vcds-ride-002-003.csv)). First gear only — the land is too short for
 second — so it is repeated hard pull-aways alternating with **coasting in gear
 off the throttle**, which is where the low-load half of the range comes from.
 
@@ -408,7 +408,7 @@ display — so **there are no 0x600–0x603 frames in it and that is correct.**
 **It is the only recording of the engine below 85 °C of oil before the
 repair** — `19` and `24` start cold too, after it — and it cannot be made again — it was taken the week the injectors, plugs and leads were
 replaced, precisely because a bad cold start stops existing afterwards. What it
-was for and what came out of it is `docs/engine-health/open.md`, S1, S3 and S7;
+was for and what came out of it is [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md), S1, S3 and S7;
 the full account is in `git show 7c69883:docs/engine-health.md`.
 
 **It is also the first fixture that exercises trap 2 for real.** Every other log
@@ -427,9 +427,9 @@ reference exactly, which is the thing that path exists to guarantee.
   only two frames in the whole corpus where `0x5D0` byte 0 is not zero**, and
   there is a third unexplained event at 97.107 s in `0x0C2`. All of it is in
   `docs/firmware/can-decoding.md`; none of it is being worked on.
-- **A diagnostic session that fell over.** `vcds/vcds-coldstart-aborted-014-055.csv`
+- **A diagnostic session that fell over.** [`vcds/vcds-coldstart-aborted-014-055.csv`](https://github.com/PoJD/aqyecu/blob/main/test/fixtures/vcds/vcds-coldstart-aborted-014-055.csv)
   is 4.2 s long and ends during cranking, with VCDS reporting that the ECU had
-  disconnected. `vcds/vcds-coldstart-014-055.csv` is the restart, and it begins
+  disconnected. [`vcds/vcds-coldstart-014-055.csv`](https://github.com/PoJD/aqyecu/blob/main/test/fixtures/vcds/vcds-coldstart-014-055.csv) is the restart, and it begins
   **129.3 s into this log** — so the start itself has no diagnostic data beside
   it. The offset was found by fitting engine speed between the two recordings,
   to 19.1 rpm rms against the VCDS log's own 10 rpm quantisation.
@@ -440,8 +440,8 @@ reference exactly, which is the thing that path exists to guarantee.
 towards**, taken with new plugs, leads, injectors and fuel filter fitted, and
 then the same afternoon with a new MAF. The findings live in the permanent
 documents: the torque scale in `docs/firmware/can-decoding.md` question 8, 0x200 in
-*IDs present on the bus*, the engine in `docs/engine-health/open.md` and
-`docs/engine-health/refuted.md`.
+*IDs present on the bus*, the engine in [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) and
+[`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md).
 
 **`19`, `24` and `25`–`31` are filtered** to the six identifiers the firmware accepts —
 0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480 — to keep an hour of driving to a size
@@ -482,8 +482,8 @@ what they say about the oil scale are `docs/firmware/can-decoding.md` question 1
 ## `25` and `26` — session A, one session in two files
 
 **The session after the valve cover and throttle job**, 3/10/2026: the
-test `docs/engine-health/plan.md` set, with the findings in
-`docs/engine-health/open.md` S3 and S10. **It is two files because the
+test [`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md) set, with the findings in
+[`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S3 and S10. **It is two files because the
 capture was restarted once**, about 17 minutes in, during the in-band
 stop. The adapter's clock restarts with each capture, so the gap between
 them — about a second — is not in the data and the two do not

@@ -892,7 +892,7 @@ static int32_t cyl_mul(int32_t v, uint16_t k)
                    : (int32_t)mul_u32_u16((uint32_t)v, k);
 }
 
-/* One cylinder's byte: invert() in tools/cylscan.py over the four values in
+/* One cylinder's byte: invert() in aqyecu's tools/cylscan.py over the four values in
  * firing order, starting at index k, in half per cents of a stroke, offset
  * to CYL_RAW_MEAN and saturated to 0-254. */
 static uint8_t cyl_out(const int32_t *f, uint8_t k)
@@ -1042,7 +1042,7 @@ static void cyl_anchor(health_t *h, uint16_t rpm_q4)
 
 /* One gated 0x280 frame of SETTLED idle. dt_ms is the time since the
  * previous gated frame, zero for the first; changed says the speed field
- * differs from the frame before. track() in tools/cylscan.py, causal. */
+ * differs from the frame before. track() in aqyecu's tools/cylscan.py, causal. */
 static void cyl_frame(health_t *h, uint16_t rpm_q4, uint32_t dt_ms, bool changed)
 {
     uint8_t m;

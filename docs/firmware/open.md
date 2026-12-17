@@ -16,4 +16,4 @@ here with the next number, 13.
 
 ---
 
-The engine's own faults are not here; they are `docs/engine-health/open.md`.
+The engine's own faults are not here; they are [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md).

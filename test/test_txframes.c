@@ -594,8 +594,8 @@ static void test_cyl_reads_unknown_before_a_block_and_on_a_quiet_bus(void)
 }
 
 /* End to end off the first drive on the new gasket, `54`: cylinder 3 the
- * weakest when the log ends, as tools/cylscan.py names it at every warm stop
- * of that drive (docs/engine-health/open.md S1). */
+ * weakest when the log ends, as aqyecu's tools/cylscan.py names it at every warm stop
+ * of that drive (aqyecu's docs/engine-health/open.md S1). */
 static void test_cylinder_three_on_the_wire(void)
 {
     replay_result_t r;

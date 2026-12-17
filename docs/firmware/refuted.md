@@ -21,8 +21,8 @@ rather than deleting it.
 
 **The engine itself has its own register**: hypotheses about the car's idle,
 misfires and knock control that were settled against are in
-`docs/engine-health/refuted.md`, beside the open investigation in
-`docs/engine-health/open.md`.
+[`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md), beside the open investigation in
+[`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md).
 
 ---
 
@@ -376,7 +376,7 @@ periodic 0x280 and 0x288, and nothing new appears around any 0x200
 0x01 is a TP 2.0 channel request addressed to the engine (*general*: VW TP 2.0
 as publicly described, not checked against a VW specification); an ECU that
 spoke TP 2.0 would answer on 0x201. VCDS then reaches this ECU over **K-line
-with KWP-1281** (`docs/engine-health/vcds.md`, *Turbo*), at the 3.35 blocks a
+with KWP-1281** ([`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md), *Turbo*), at the 3.35 blocks a
 second that protocol allows. So 0x200 is VCDS asking whether the engine
 speaks CAN diagnostics, getting no answer, and falling back.
 

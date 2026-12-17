@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Count transient dips of engine speed against its own one-second median.
 
-This is the measurement behind S1 and S3 in docs/engine-health/open.md. It
+This is the measurement behind S1 and S3 in aqyecu's docs/engine-health/open.md. It
 exists as a tool rather than as a number typed into prose because the first
 pass at it was an ad-hoc script that was not kept, and a later reconstruction
 of it disagreed with the published counts by two events -- small, but nobody
@@ -32,7 +32,7 @@ Three instruments, and why there are three
 a PIC18F25K80 could answer live -- a first-order baseline, a latch, an idle
 gate -- and is the one whose numbers the before-repair prediction was written
 against (12.1 and 11.6 a minute cold and at 85 C of oil, predicted ~0 after;
-the repair did not reach it, docs/engine-health/refuted.md A1).
+the repair did not reach it, aqyecu's docs/engine-health/refuted.md A1).
 
 `roughness()` does not count at all. It GRADES the idle, because a count past
 a threshold has no resolution below the threshold and a repaired engine reads
@@ -177,7 +177,7 @@ def dips(rpm, threshold, t_from=None, t_to=None):
 def depths(rpm, threshold, t_from=None, t_to=None):
     """The depth of every dip, deepest first. The counts say how often the
     engine stumbles; this says how hard, which is what the energy argument in
-    docs/engine-health/open.md (S1) is written against."""
+    aqyecu's docs/engine-health/open.md (S1) is written against."""
     ev, span = dips(rpm, threshold, t_from, t_to)
     return sorted((d for _, d in ev), reverse=True), span
 
@@ -581,11 +581,12 @@ def misfires(gated, t_from=None, t_to=None, trip_rpm=TRIP_RPM,
 # --- each cylinder's share, 0x605 --------------------------------------------
 #
 # Cyl1-Cyl4, CylWeak and CylBlocks on 0x605 (docs/firmware/frames.md), added
-# 22/11/2026 at the owner's request: tools/cylscan.py's reading of each
+# 22/11/2026 at the owner's request: aqyecu's tools/cylscan.py's reading of each
 # cylinder's share of a standing idle, cut down to what the firmware can carry
 # and made causal. src/config.h, 0x605, argues every constant; they are copied
 # here, and aqyecu's tools/test_idledips_cylscan.py holds this against
-# cylscan.deviation() on the captures (cylscan.py is that repository's). This is the oracle replay.py --host-build diffs compute.c against.
+# cylscan.deviation() on the captures (cylscan.py is that repository's).
+# This is the oracle replay.py --host-build diffs compute.c against.
 
 CYL_STROKE_PH = 120000     # rpm_q4 x ms in one stroke
 CYL_HALF_PH = 60000
@@ -1150,7 +1151,7 @@ def slot_means(run):
     ``sd_true`` is the unbiased one and is the figure to quote: the variance
     between the slot means minus the variance the noise puts there,
     ``var(means) - mean(SE^2)``, floored at zero and square-rooted. It is what
-    the rough-against-smooth comparison in docs/engine-health/refuted.md A5 rests on.
+    the rough-against-smooth comparison in aqyecu's docs/engine-health/refuted.md A5 rests on.
     """
     d = _detrend(run)
     slots = [[] for _ in range(4)]

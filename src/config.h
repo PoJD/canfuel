@@ -262,8 +262,8 @@
 
 /* EACH CYLINDER'S SHARE OF THE IDLE, LIVE. Added 22/11/2026 at the owner's
  * request: the measurement the engine-health investigation turns on --
- * cylinder 3's deficit and its swell (docs/engine-health/open.md S1) -- was
- * available only from a capture through tools/cylscan.py. This is that
+ * cylinder 3's deficit and its swell (aqyecu's docs/engine-health/open.md S1) -- was
+ * available only from a capture through aqyecu's tools/cylscan.py. This is that
  * reading, cut down to what a PIC18 can carry, at a standing idle only.
  *
  * WHAT IT DOES. Every change of 0x280's engine speed is one 180-degree window,
@@ -282,7 +282,7 @@
  *
  * ⚠ THE NAMES ARE A CONVENTION OF THIS CAR, not cylinder identification.
  * Nothing on this bus carries camshaft phase. "The strongest slot is
- * cylinder 2" held at every injector cut in the corpus (tools/cylscan.py);
+ * cylinder 2" held at every injector cut in the corpus (aqyecu's tools/cylscan.py);
  * CYL_FLAG_NAMED says whether this block's strongest stood CYL_NAME_MARGIN
  * clear of the next. A block that was not named still carries the four
  * values under the same rule, and the flag says how far to trust them.
@@ -321,7 +321,7 @@
  *                     a stop in a queue and long enough to hold cylinder 3's
  *                     floor to about a per cent.
  *
- * And the three carried over from tools/cylscan.py, where each is measured:
+ * And the three carried over from aqyecu's tools/cylscan.py, where each is measured:
  *
  *   CYL_WHEEL_Q16     WHEEL_ALT, 0.00217 of engine speed, x 2**16 = 142.
  *   CYL_K0..CYL_K3    the inverse of OWN_SHARE = 0.77, the stroke's loss in
@@ -380,7 +380,7 @@
  *
  * DECISIONS, the owner's of 22/11/2026: a MEAN, not a median (a sum and a
  * count, no values kept); the current drive and the one before, not more.
- * Mine: warm is oil at 85 C, tools/cylscan.py's WARM_OIL_C, so a drive's
+ * Mine: warm is oil at 85 C, aqyecu's tools/cylscan.py's WARM_OIL_C, so a drive's
  * figure and a capture's warm runs mean the same thing.
  *
  * THE RECORD, HIST_RECORD_BYTES at HIST_BASE_ADDR, two slots HIST_SLOT_BYTES

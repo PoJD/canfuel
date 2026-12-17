@@ -7,7 +7,7 @@ would take and where it stands. One that is built moves out of this file into
 the document that describes it; one that is declined stays here, marked, with
 the reason, so it is not proposed twice.
 
-The engine's own investigation is `docs/engine-health/`; this file is about
+The engine's own investigation is [`docs/engine-health/`](https://github.com/PoJD/aqyecu/tree/main/docs/engine-health/); this file is about
 the converter, the display and the board.
 
 ---
@@ -56,23 +56,23 @@ rows in the TRI file, nothing more:
 - **A wideband lambda controller with an analog output.** Lambda is not on
   the bus (`can-decoding.md`, *What is NOT on the bus*), so this would be the
   first live view of the mixture — the engine-health questions about the
-  mixture and the probes (`docs/engine-health/open.md`, S19; H11, settled 1/12, in `refuted.md` C32). It
+  mixture and the probes ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md), S19; H11, settled 1/12, in `refuted.md` C32). It
   needs a sensor boss in the exhaust.
 - **A fuel pressure sender, 0–5 V, on the rail.** The rail pressure is
-  to be measured once with a gauge (`docs/engine-health/open.md`, *Kept for
+  to be measured once with a gauge ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md), *Kept for
   later*, 8u); live,
   it would show whether it moves when the idle stumbles (H7).
 
 Worth doing only if those questions are still open after the timing belt
-(`docs/engine-health/plan.md`, Step 1).
+([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md), Step 1).
 
 ## Proposed, firmware only
 
 - **A ring of the last drives' summaries in EEPROM, read out over CAN**
   (*the owner*, 29/11/2026, proposed by Claude; not started). 0x606/0x607
   keep this drive and the one before; the owner photographs the display
-  after each drive so that `tools/displaylog.py` can compare drives before
-  and after a change on the car (`docs/engine-health/plan.md`, *After a
+  after each drive so that [`tools/displaylog.py`](https://github.com/PoJD/aqyecu/blob/main/tools/displaylog.py) can compare drives before
+  and after a change on the car ([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md), *After a
   change*). Kept on the converter instead: about thirty drives' records
   (warm idle minutes, health, misfires, the weakest cylinder and its
   deficit, a drive counter), written once at a drive's end, and sent on a
@@ -89,16 +89,16 @@ Worth doing only if those questions are still open after the timing belt
 - **0x605's names held to the pair the wheel gives** (proposed 15/12/2026
   by Claude; not started). 0x605 names the cylinders by the convention
   that the strongest slot is 2. On the owner's fuel-factor images
-  (`docs/engine-health/open.md` S1, *The fuel factor series, read by
+  ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1, *The fuel factor series, read by
   pair*) that stopped holding: on `78` the strongest slot jumped between
   the two slots of pair 2/3 in a quarter of the half minutes (1 and 4
   shown the other way round) and once fell on a slot of 1/4 (every name
   one slot over). The crank wheel's own alternation names the pair
-  (1/4 or 2/3) on the overrun fuel cut before a stop (`tools/pairscan.py`),
+  (1/4 or 2/3) on the overrun fuel cut before a stop ([`tools/pairscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/pairscan.py)),
   so the firmware could keep the name's pair fixed from it and choose
   only within the pair — a 90° slip no longer possible, the 360° one
   still a convention. What it would take: the alternation measured on
-  the overrun (about 0.22 % of engine speed, `tools/cylscan.py`
+  the overrun (about 0.22 % of engine speed, [`tools/cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)
   `WHEEL_ALT`), held into the stop, a twin in `idledips.py`, and the
   tests. On the original image the convention holds; worth it only if
   an image that moves fuel between cylinders stays.
@@ -131,15 +131,15 @@ Worth doing only if those questions are still open after the timing belt
   - **For the cloud session to settle on data first**: whether a
     block's parity sums tell the pair safely at all — the margin, over
     every capture's warm blocks and every injector cut that named the
-    cylinders (`cylscan.py`), on the original image and on the fuel
-    series — against the overrun's alternation (`tools/pairscan.py`,
+    cylinders ([`cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)), on the original image and on the fuel
+    series — against the overrun's alternation ([`tools/pairscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/pairscan.py),
     the previous entry), which names the pair without the idle's own
     combustion. If neither is safe, pairs alone with the flag
     retired.
   - **Settled on data, 15/12/2026 evening** (the cloud, on `80`): **the
     parity sums are not safe on the image this is for.** Over the
     longest warm stop of every capture whose pairs a name can be put
-    to — the overrun's alternation (`pairscan.py`, 24 captures) or the
+    to — the overrun's alternation ([`pairscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/pairscan.py), 24 captures) or the
     owner's cut (`80`) — in `CYL_BLOCK_STROKES` blocks, the mean step
     of 2/3's slots less 1/4's: on the original image and on `fuel3`,
     `fuel13`, `fuel34` (23 captures, `27`–`78`) above zero in all but 7
@@ -168,7 +168,7 @@ Worth doing only if those questions are still open after the timing belt
     version in byte 7 raised — (`frames.md`, *the coupling*). Twins: `idledips.py`'s
     `_cyl_finish()` and `compute.c`'s `cyl_finish()`, with
     `test_txframes.c` and `replay.py --host-build` holding them.
-  - **Already done on the laptop**: `tools/minutetable.py` prints the
+  - **Already done on the laptop**: [`tools/minutetable.py`](https://github.com/PoJD/aqyecu/blob/main/tools/minutetable.py) prints the
     pair sums 1+4 and 2+3 for every unnamed block, and for every block
     with `--pairs` (used from the `fuel134b` drive on).
 
@@ -181,7 +181,7 @@ Worth doing only if those questions are still open after the timing belt
   one for a Hall sensor, a capture timer, and a tap on the wiring to the ECU
   that cannot load the signal the engine runs on. A new revision of the
   frozen board; the oscilloscope work on G28 and G40 planned in
-  `docs/engine-health/open.md` (*Kept for later*, 6r) would show what such an input has to
+  [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) (*Kept for later*, 6r) would show what such an input has to
   take.
 - **K-line, to read VCDS block 014 without VCDS.** Settled that it cannot be
   done over CAN (`refuted.md` B13), which says what the K-line route would

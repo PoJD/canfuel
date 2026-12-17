@@ -262,7 +262,7 @@ class SegmentRate(unittest.TestCase):
 
     That is what makes a dip in it a per-cylinder quantity rather than a
     smoothed one -- 180 deg is one power stroke -- and it is the measurement
-    docs/engine-health/open.md (S1) argues the energy budget of one lost power
+    aqyecu's docs/engine-health/open.md (S1) argues the energy budget of one lost power
     stroke from. Asserted as a band rather than a figure: what has to survive is that
     the interval tracks the engine and not the 10 ms frame period.
 
@@ -600,7 +600,7 @@ class PerCylinderStructure(unittest.TestCase):
 
     def test_the_line_is_in_the_smooth_log_too(self):
         """THE conclusion. If this ever fails one way, the line has become a
-        fault signature and docs/engine-health/refuted.md A5 is wrong; if it fails the other,
+        fault signature and aqyecu's docs/engine-health/refuted.md A5 is wrong; if it fails the other,
         the method has stopped finding what it found."""
         rough = period_power(self.runs("09_idle_60s_z1.txt"), 0.25)[0]
         smooth = period_power(self.runs("11_idle_noac_z1.txt"), 0.25)[0]
@@ -814,7 +814,7 @@ class HealthAgainstTheFixtures(unittest.TestCase):
 
     def test_the_two_recorded_cold_starts_are_the_ones_in_the_docs(self):
         """1.24 s against 0.83 s of cranking, 140 against 118 rpm lost: the
-        numbers docs/engine-health/open.md (S7) quotes, to the resolution of the byte."""
+        numbers aqyecu's docs/engine-health/open.md (S7) quotes, to the resolution of the byte."""
         cold = health_summary(os.path.join(FIXTURES, "18_coldstart_z1.txt"))
         fixed = health_summary(os.path.join(FIXTURES, "19_postfix_drive_z1.txt"))
         self.assertAlmostEqual(cold["start_crank"] * 0.032, 1.24, delta=0.032)

@@ -47,9 +47,9 @@ over, and in 20 on purpose, as the test proposed below. Every other log with
 VCDS attached and logging has none. So it is VCDS opening a session, not the
 car. **Confirmed on the unfiltered captures of 10/11/2026** (release
 `raw-captures`, `2026-11-10_step8d_*`; the filtered `47`–`48` drop it):
-0x200 at every session `tools/vcds_log.py` opened, 16–22 s before the
+0x200 at every session [`tools/vcds_log.py`](https://github.com/PoJD/aqyecu/blob/main/tools/vcds_log.py) opened, 16–22 s before the
 time stamped in its file, and once at a session opened by hand — so a
-capture dates each VCDS connection, which `docs/engine-health/open.md`
+capture dates each VCDS connection, which [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md)
 used to time a fault-memory clear. The firmware's six hardware filters do not accept it and nothing needs
 it; `test_0x200_is_a_one_off_too` pins where it appears.
 
@@ -348,7 +348,7 @@ every 180° and each 180° window contains exactly one power stroke, start to
 finish. So each value the ECU publishes is the crank's mean speed **across one
 cylinder's contribution**, and the step to the next value is how much one
 cylinder's contribution differed from the one before it. That is what makes
-the step a per-cylinder quantity and what lets `docs/engine-health/open.md` (S1) put a
+the step a per-cylinder quantity and what lets [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) (S1) put a
 dip depth into an energy budget at all.
 
 ⚠ **"Once per 180°" and "once per firing event" are the same interval on this
@@ -376,7 +376,7 @@ frequencies at 0.1–1.5× and a shuffled null at about 1×.
 ⚠ **That is not a found fault, and reading it as one is the trap.** The
 smoothest recording this car has produced carries it as strongly as the
 roughest does, so it is **ordinary cylinder-to-cylinder variation**.
-`docs/engine-health/refuted.md` A5 has the numbers, the conclusion that a
+[`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md) A5 has the numbers, the conclusion that a
 single bad cylinder is ruled out, and the limit that matters most:
 **four equally bad cylinders leave no period at all**, so that hypothesis can
 be neither confirmed nor refuted this way.
@@ -403,7 +403,7 @@ no one bad cylinder — happens to survive, for entirely different reasons.
 ### The idle grade on 0x604, from a raw frame to the byte
 
 **So that the number can be checked rather than trusted.** `docs/firmware/frames.md`
-says what the bytes of 0x604 mean and `docs/engine-health/open.md` (S1) what they
+says what the bytes of 0x604 mean and [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) (S1) what they
 read on this engine now; this is the chain between a raw 0x280 frame and the byte on the
 wire, on a real capture. Every figure below was printed by re-running
 `roughness()` in `tools/idledips.py` over `09_idle_60s_z1.txt` and recording
@@ -493,7 +493,7 @@ not make the idle smooth.
 
 
 **Third, two things ride on that value, measured on this car 12/11/2026**
-(`tools/cylscan.py`; argued in `docs/engine-health/open.md`, *The count
+([`tools/cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py); argued in [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md), *The count
 that does not slip, the wheel, and the spread*). **Successive values
 alternate by 0.217 % of engine speed** — 1.7 rpm at idle, 4 rpm at
 1,850 — high for the strokes of cylinders 2 and 3, low for 1 and 4,
@@ -512,7 +512,7 @@ a difference between cylinders.
 ## VCDS measuring blocks
 
 The blocks this project reads through VCDS, their specifications, and how to
-record them beside a bus capture are in `docs/engine-health/vcds.md`. None of
+record them beside a bus capture are in [`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md). None of
 it is on the bus; the firmware uses none of it. What the decoding took from
 VCDS is recorded where it was used: injection time as 0x288 b6 (question 3),
 the load reference in `frames.md`, and the absence of any oil temperature in
@@ -591,7 +591,7 @@ injection time; 0x320 b2 fuel; 0x420 b3 oil; 0x480 b2–b3 fuel counter;
 | 0x288 b2 bit 3 | **A/C on** (`MO2_Sta_Klima`) | `11` all `0x10`, `12` all `0x18`; on `47` exactly the owner's A/C stretches |
 | 0x288 b2 bit 4 | set whenever the engine runs (`MO2_Sta_No_Bet`?) | 0 only at the crank; meaning *not known* |
 | 0x288 b3 | **road speed as the ECU has it**, about 1.3 km/h a bit | b3 × 1.31 against 0x1A0's speed over `47` (0.3 % at 46–67 km/h); the dbc puts flags here — this ECU does not |
-| **0x288 b5** | **the idle speed target, × 10 rpm** (`MO2_LL_Solldz`) | 90 cold → 80 → 79 → **78 warm**, the engine 15–25 rpm above it (`18`, `41`, `47`); 78 = 780 rpm = VCDS's idle adaptation 128 (`docs/engine-health/vcds.md`); rises off idle to a ceiling of 152 — **question 3 answered** |
+| **0x288 b5** | **the idle speed target, × 10 rpm** (`MO2_LL_Solldz`) | 90 cold → 80 → 79 → **78 warm**, the engine 15–25 rpm above it (`18`, `41`, `47`); 78 = 780 rpm = VCDS's idle adaptation 128 ([`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md)); rises off idle to a ceiling of 152 — **question 3 answered** |
 | 0x320 b0 bit 0 | driver's door open | the doors row above |
 | 0x320 b0 bit 2 | **oil pressure present** (`Oeldruck`) — **a switch's state, not a pressure** | 0 with the ignition on, 4 from the first firing (`47`, 16:21:36); bit 3, the dbc's dynamic oil-pressure warning, never set; no byte carries a pressure value |
 | 0x320 b1 bit 1 | **parking brake** (`Bremsinfo`) | on parked at work and from the warm stop to driving off (`47`) |
@@ -602,10 +602,10 @@ injection time; 0x320 b2 fuel; 0x420 b3 oil; 0x480 b2–b3 fuel counter;
 | 0x420 b0 bit 1 | oil temperature in error | with the engine off, beside b3 = 0xFF |
 | 0x420 b4 | coolant as the cluster shows it (× 0.75 − 48) | follows 0x288 b1 |
 | 0x420 b5 | **the dash dimmer, %: the lights** (`Klemme 58d`) | 0 parked; 93–95 from 16:22:08 on `47`, the lights switched on after the start |
-| 0x480 b1 bit 3 | **the engine lamp (MIL)** | on with the ignition, off seconds after the start, **on again 2–5 s into every injector cut** (`31`, `41`, `43`, `44`) and until the clear (`46`), and with the engine stopped and the ignition left on (`26`, `33`, `37`, `39`). **Lit with the engine running through every capture of early August** (`01`–`07`, 153,029–153,031 km) — **P0411, a secondary-air hose torn off in the heater work, cleared on 11/8 at 16:39** (the owner's VCDS photograph; `docs/engine-health/vehicle-history.md`) — and out in every capture after it (`09`–`17`, 153,032 km); no other lit lamp with the engine running in any capture since |
+| 0x480 b1 bit 3 | **the engine lamp (MIL)** | on with the ignition, off seconds after the start, **on again 2–5 s into every injector cut** (`31`, `41`, `43`, `44`) and until the clear (`46`), and with the engine stopped and the ignition left on (`26`, `33`, `37`, `39`). **Lit with the engine running through every capture of early August** (`01`–`07`, 153,029–153,031 km) — **P0411, a secondary-air hose torn off in the heater work, cleared on 11/8 at 16:39** (the owner's VCDS photograph; [`docs/engine-health/vehicle-history.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vehicle-history.md)) — and out in every capture after it (`09`–`17`, 153,032 km); no other lit lamp with the engine running in any capture since |
 | 0x480 b1 bit 5 | **the ECU cutting the A/C compressor** (`MO5_KlimaKompr`) | at every crank and through basic settings (`48`, `20`); the A/C came on the moment it ended |
 | 0x488 b3 | the dbc's **altitude correction** (`Hoeheninfo`, × 0.00787) | 0x8D nearly always, 0 with the engine off; its 32 one-frame drops to 0x8C on `47` (17:29–17:35) are a slow factor stepping between two values, which the name explains and a fault would not (*reasoned*; not checked against an altitude) — *this said "around the ECU flagging P0137" until the survey* |
-| 0x520 b5–b7 | **the odometer, km** (`Kilometerstand`, 20 bits) | 153,029–153,033 in August, 153,569 on 24/9, **155,834 → 155,853 on 10/11** — the owner's figures in the same range (`docs/engine-health/vehicle-history.md`) |
+| 0x520 b5–b7 | **the odometer, km** (`Kilometerstand`, 20 bits) | 153,029–153,033 in August, 153,569 on 24/9, **155,834 → 155,853 on 10/11** — the owner's figures in the same range ([`docs/engine-health/vehicle-history.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vehicle-history.md)) |
 | 0x520 b2 | key information (`Schluesselinfo`) | 3 always |
 | 0x5D0 b0 bit 1 | **the powertrain bus in diagnosis** | one frame with each 0x200, VCDS opening a session |
 | 0x1A0 b1 bit 3 | **the brake pedal** (`BR1_Lichtschalt`) | Trap 1's `0x48`; on in every slowing to a stop of `47` |
@@ -693,7 +693,7 @@ are kept apart on purpose: the first says what the answer is, the second
 says there is no answer and none is wanted.
 
 The engine's own faults are not in this register at all; they are
-`docs/engine-health/open.md`.
+[`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md).
 
 ---
 
@@ -750,7 +750,7 @@ survey of every byte on the bus, *The bus byte by byte*): **b5 is the
 idle speed target in tens of rpm**, opendbc's `MO2_LL_Solldz` checked on
 this car — 90 at a cold start (the engine at 926 rpm), 80, 79 and **78
 warm** (the engine 795 rpm), and 78 is the 780 rpm of VCDS's idle
-adaptation 128 (`docs/engine-health/vcds.md`). Off idle it rises with
+adaptation 128 ([`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md)). Off idle it rises with
 the engine to a ceiling of 152 — the "pins at 152" below, a target and
 not an advance; "78 to 126 within 900–1100 rpm" is the target moving at
 a crawl and after a lift. *Until then this sat under "Never resolved but
@@ -769,8 +769,8 @@ b6 came out of it decoded, which is a genuine result. b5 is exhausted in the
 sense that matters: all three candidates anyone had are refuted, and there is
 no fourth to test. Another session would be a fishing trip, not an experiment.
 
-The session happened, recorded as `docs/engine-health/vcds.md` describes;
-`test/fixtures/11`–`16` and `test/fixtures/vcds/` are the data.
+The session happened, recorded as [`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md) describes;
+`test/fixtures/11`–`16` and [`test/fixtures/vcds/`](https://github.com/PoJD/aqyecu/tree/main/test/fixtures/vcds/) are the data.
 
 **b6 is injection time.** Across six holds:
 
@@ -788,7 +788,7 @@ it fits `b5 = 4.22 x advance + 82`; from 1838 rpm upwards it sits on exactly
 true at once and only one of them is explained.
 
 **That hypothesis was tested the same afternoon and is refuted.**
-`17_drive_property_z1.txt` and `vcds/vcds-ride-002-003.csv` are six minutes of
+`17_drive_property_z1.txt` and [`vcds/vcds-ride-002-003.csv`](https://github.com/PoJD/aqyecu/blob/main/test/fixtures/vcds/vcds-ride-002-003.csv) are six minutes of
 driving on private land, engine speed 537–4986, b7 from 7 to 185, throttle from
 closed to 85°. Above 1900 rpm:
 
@@ -1118,7 +1118,7 @@ known when warm — which is the question.
    60 °C, emissivity not recorded), sat 16 °C below the channel and is **not
    trusted** (*owner*, 15/10/2026). Optional.
 3. **VCDS cannot do it**: this ECU has no oil temperature in any block
-   (`docs/engine-health/vcds.md`). Do not spend a session looking.
+   ([`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md)). Do not spend a session looking.
 
 
 ### 11. ~~`IdleHealth` does not follow VCDS group 014 — what should it measure?~~ — **closed 8/11/2026 at the owner's decision: `IdleHealth` stays as it is, `Misfires` beside it**
@@ -1133,7 +1133,7 @@ measures as the bus allows**.
 
 Every standing stop of 60 s and more, oil above 57 °C, in the four
 captures that have a 014 log beside them, 014 aligned on engine speed
-(the method of `docs/engine-health/open.md` S3). Candidate grades from
+(the method of [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S3). Candidate grades from
 0x280, each over the whole stop:
 
 | log | oil | 014 a minute | `IdleHealth` | dips a minute (`dips_cheap`) | one slow firing ≥ 6 / 8 / 12 rpm, a minute | mean second difference, rpm |
@@ -1175,7 +1175,7 @@ first stop has no 014 beside it and is left out.
   ECU. Twelve stops is a small sample, but nothing is even close.
 - **Why** (*reasoned*): the ECU times the crank per cylinder off its own
   sensor, against thresholds that move with load — which is why 014
-  changed its ruler when the MAF did (`docs/engine-health/refuted.md`
+  changed its ruler when the MAF did ([`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md)
   A11), and why `19` reads the roughest idle on record with 014 at zero.
   0x280 carries one recomputed speed per 180° (`can-decoding.md` trap 5);
   whatever the ECU sees in a single firing does not survive into it.
@@ -1184,7 +1184,7 @@ first stop has no 014 beside it and is left out.
   feels.** At the hot stop `IdleHealth` went 146 → 84 → 62 → **60** from
   `19` to 4/10 and the dip count 22 → 11 → 15 → **5.6**; 4/10's hot stop
   is the smoothest since August by both, which is what the owner felt
-  (August's one hot hold, 22 s, graded 48; `docs/engine-health/idle-log.md`,
+  (August's one hot hold, 22 s, graded 48; [`docs/engine-health/idle-log.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/idle-log.md),
   4/10, *`IdleHealth` against its own 100*). They
   also follow **oil temperature** more than anything else: the middle
   band reads 105–125 on most days.
@@ -1214,7 +1214,7 @@ VCDS 014 stays the instrument.
 *Owner's decision, 4/10/2026, evening:* **nothing in the firmware
 changes.** Matching 014 is not a goal worth having: the owner has often
 felt an unsettled idle with 014 at zero, the ECU evidently counts little
-or nothing before its adaptations settle (`docs/engine-health/refuted.md`
+or nothing before its adaptations settle ([`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md)
 C19), and much else goes into it. 014 is most likely built to catch a
 **real, regular misfire** and would show one plainly; what it shows at a
 merely rough idle is an undocumented by-product. `IdleHealth` grades the
@@ -1227,7 +1227,7 @@ The evidence behind it, all from 4/10/2026:
   minute; the dip count read 9.2 / 18.5 / 11.3 / 7.8 / 20.3 and
   `IdleHealth` 135 / 156 / 120 / 143 / 90. Neither follows 014.
 - **The adapted stops only** (the eight where 055's learned value had
-  passed about −0.93, `docs/engine-health/refuted.md` C19): rank correlation with 014 — `IdleHealth`
+  passed about −0.93, [`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md) C19): rank correlation with 014 — `IdleHealth`
   −0.62, the dip count −0.05, one slow firing ≥ 6 / 8 / 12 rpm −0.50 /
   −0.29 / +0.51 (the last on two non-zero stops out of eight), second
   difference −0.38, **oil temperature +0.68**.
@@ -1250,7 +1250,7 @@ reason it was wanted.
 #### Next: a deliberate misfire
 
 *Owner's proposal, 4/10/2026. **Brought forward on 9/10/2026** (owner's
-decision): it is now `docs/engine-health/plan.md` step 3.5, cylinders 1 and 4
+decision): it is now [`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md) step 3.5, cylinders 1 and 4
 in turn on up to three days, where it also names the cylinder the dips
 keep to;
 this was "not before `plan.md` is empty".* A known, regular misfire, so that both instruments can be read
@@ -1272,7 +1272,7 @@ shape of the table above appears every second revolution; and what
 different scale or anchor, that is decided from this test, not before.
 
 **Run once, 10/10/2026** (`test/fixtures/31_step4_drive_z1.txt`, with
-`vcds/vcds-step5-014-055-003.csv`; cylinders 1, 4, 4, 1 at 97 °C of oil,
+[`vcds/vcds-step5-014-055-003.csv`](https://github.com/PoJD/aqyecu/blob/main/test/fixtures/vcds/vcds-step5-014-055-003.csv); cylinders 1, 4, 4, 1 at 97 °C of oil,
 each cut 47–73 s rather than a minute, the owner's call while 014 read
 high). What it gave:
 
@@ -1280,13 +1280,13 @@ high). What it gave:
   times a minute, median 474–528, peaks 1,152–1,188 — against 12–96 on an
   ordinary idle. About 200 misfires a minute did not make 200 changes a
   minute, so neither its rate of change nor its size is a misfire rate.
-  *Re-read 3/11 with a second cut* (`vcds/vcds-step5b-warm-014-055-003.csv`):
+  *Re-read 3/11 with a second cut* ([`vcds/vcds-step5b-warm-014-055-003.csv`](https://github.com/PoJD/aqyecu/blob/main/test/fixtures/vcds/vcds-step5b-warm-014-055-003.csv)):
   in both logs the field climbs by 72 a sample (0.9 s) and starts again
   near 1,188 — a sawtooth, so the 60 changes a minute are the sample
   rate and the climb per sample is a rate: about 12 for each missing
   combustion of the dead cylinder.
 - **On 0x280**: the dead cylinder's slot sits **20–23 rpm** below the
-  other three, every stroke, for the whole cut (`cutscan.py --scan`).
+  other three, every stroke, for the whole cut ([`cutscan.py --scan`](https://github.com/PoJD/aqyecu/blob/main/tools/cutscan.py)).
   So a single missing combustion at idle is about a 20 rpm step — the
   size the ordinary idle dips already are.
 - **The grade** (`idledips.py --roughness --windows 30`) over windows
@@ -1300,10 +1300,10 @@ no scale or anchor (the closing note at the end of this question).
 
 *The owner's question:* from the seat, when no jerk is felt 014 mostly
 counts nothing — is there an `IdleHealth` below which 014 is silent (his
-guess 45–50)? `tools/s3align.py --windows` (`--window-s 30` as well),
+guess 45–50)? [`tools/s3align.py --windows`](https://github.com/PoJD/aqyecu/blob/main/tools/s3align.py) (`--window-s 30` as well),
 now with `40` and `39` paired and 014's own load field read, over
 stretches of continuous standing idle rather than whole stops, oil ≥ 85 °C,
-**`18` and `19` left out** (the old MAF, `docs/engine-health/refuted.md`
+**`18` and `19` left out** (the old MAF, [`docs/engine-health/refuted.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/refuted.md)
 A11; `19` also came a day after a battery disconnect):
 
 - **No threshold at an ordinary load.** Since the battery stayed
@@ -1340,7 +1340,7 @@ looser, measured all the time without a settling window, and if it could,
 driving too. **`IdleHealth` stays as it is**; the estimate took IdleRough's
 byte and StartHealth's (`frames.md`, layout 2). Measured the same day over
 every capture with a 014 log beside it (now `24`–`43`, `41`–`43` added; the
-scripts were *ad hoc* and are not kept — `s3align.py` holds the pairing):
+scripts were *ad hoc* and are not kept — [`s3align.py`](https://github.com/PoJD/aqyecu/blob/main/tools/s3align.py) holds the pairing):
 
 - **Per event, deeper dips are counted more often.** Of the dips at a warm
   standing idle, a 014 rise followed within 1.5 s after 17 % of those of
@@ -1365,10 +1365,10 @@ scripts were *ad hoc* and are not kept — `s3align.py` holds the pairing):
   capture. 014 is silent with the A/C on (S3) and so, nearly, is this. On
   the old MAF (`19`, `20`, 24/9) the A/C did not calm it: 20–26 a minute.
   **014's own window is 200 crank revolutions** (about 15 s at idle, 12
-  per misfire; `docs/engine-health/vcds.md`, measured 5/11), so a minute
+  per misfire; [`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md), measured 5/11), so a minute
   holds about four of its windows. **On the display, 5/11** (two short drives, the A/C switched on, *owner*): 2–10 —
   with no b7 to say whether the compressor was running
-  (`docs/engine-health/open.md` S3, for context).
+  ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S3, for context).
 - **Driving: not counted.** At 1,200 rpm and more 014 rose 16 times in all
   the logs; every detector tried read tens to hundreds of dips a minute of
   noise there, and in gear the car's inertia hides a missed stroke.

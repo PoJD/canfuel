@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does this engine stop injecting when the car is driving it, and when?
 
-This is the analysis behind entry C1 of docs/engine-health/refuted.md (the
+This is the analysis behind entry C1 of aqyecu's docs/engine-health/refuted.md (the
 ECU cuts fuel on a cold overrun too), and behind the 72 cuts of the
 post-repair drive. It exists as a
 tool for the same reason tools/b7scan.py does: the figures it prints decide
