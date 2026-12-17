@@ -507,11 +507,12 @@ class Shaped(unittest.TestCase):
         self.assertEqual(m59img.verify(self.orig, img, 0, recipe=name), [])
         self.assertTrue(m59img.verify(self.orig, base, 0, recipe=name))
 
-    def test_wot_moves_twenty_cells_of_the_spark_map_and_nothing_else(self):
+    def test_wot_moves_nineteen_cells_of_the_spark_map_and_nothing_else(self):
         # plan.md Part 2, *The spark at the top*: rows 4,600-6,520 rpm,
-        # columns 110-140, at most four steps (3 deg), on either fuel
+        # each on the columns its pulls read (120-150 to 5,600 rpm,
+        # 110-140 above), at most four steps (3 deg), on either fuel
         d = m59img.SPARK_MAP_DATA
-        self.assertEqual(len(m59img.WOT_CELLS), 20)
+        self.assertEqual(len(m59img.WOT_CELLS), 19)
         for kept in ("fuel34b-adv8-swing6-throttle-gate",
                      "fuel134-adv8-swing6-throttle-gate"):
             base, _ = m59img.shaped(self.orig, kept)
@@ -519,9 +520,13 @@ class Shaped(unittest.TestCase):
             differ = [a for a in range(len(img)) if img[a] != base[a]
                       and not m59img.BALANCE[0] <= a < m59img.BALANCE[1]]
             self.assertEqual(differ, sorted(m59img.WOT_CELLS))
-            self.assertTrue(all(d + 16 * 11 + 9 <= a <= d + 16 * 15 + 12
-                                for a in differ))
-            self.assertEqual({a % 16 - d % 16 for a in differ}, {9, 10, 11, 12})
+            cols = {}
+            for a in differ:
+                cols.setdefault((a - d) // 16, []).append((a - d) % 16)
+            # rows 11-15 are 4,600-6,520 rpm; columns 9-13 load 110-150
+            self.assertEqual(cols, {11: [10, 11, 12], 12: [10, 11, 12, 13],
+                                    13: [10, 11, 12, 13], 14: [9, 10, 11, 12],
+                                    15: [9, 10, 11, 12]})
             steps = [img[a] - base[a] for a in differ]
             self.assertEqual((min(steps), max(steps)), (1, 4))
             self.sums_kept(img)
@@ -531,13 +536,43 @@ class Shaped(unittest.TestCase):
                 m59img.verify(self.orig, base, 0, recipe=kept + "-wot"))
 
     def test_wot_keeps_each_row_falling_with_load(self):
-        # more load never asks for more spark: 100 .. 150 after the steps
-        for rpm, (olds, steps) in m59img.WOT_STEPS.items():
-            new = [o + s for o, s in zip(olds, steps)]
+        # more load never asks for more spark: each row's new cells
+        # between the original's cells either side of them (read off the
+        # original, 17/12: the column before the row's first and the one
+        # after its last)
+        beside = {4600: (65, 56), 5000: (66, 55), 5600: (69, 56),
+                  6200: (78, 65), 6520: (81, 68)}
+        for rpm, (loads, olds, steps) in m59img.WOT_STEPS.items():
+            left, right = beside[rpm]
+            new = [left] + [o + s for o, s in zip(olds, steps)] + [right]
             self.assertEqual(new, sorted(new, reverse=True), rpm)
-        # and 5,000 rpm reads 68 at load 100 and 57 at 150 either side
-        self.assertLessEqual(m59img.WOT_STEPS[5000][0][0] + 2, 68)
-        self.assertGreaterEqual(m59img.WOT_STEPS[5000][0][3] + 2, 57)
+            at = [m59img.SPARK_MAP_LOAD.index(x) for x in loads]
+            self.assertEqual(at, list(range(at[0], at[0] + len(at))), rpm)
+
+    def test_wot_stands_where_the_pulls_read_the_map(self):
+        # `85`'s pulls by 003's air (plan.md, *The spark at the top*):
+        # the load `A6` at the middle of each band, and what the corner
+        # adds there in steps -- four (3 deg) at 5,000-5,600 rpm on
+        # 130-140, about two at 6,200 rpm on 121
+        d = m59img.SPARK_MAP_DATA
+        img, _ = m59img.shaped(self.orig,
+                               "fuel34b-adv8-swing6-throttle-gate-wot")
+
+        def added(rpm, load):
+            r = d + 16 * m59img.SPARK_MAP_RPM.index(rpm)
+            i = max(k for k, v in enumerate(m59img.SPARK_MAP_LOAD)
+                    if v <= load)
+            lo, hi = m59img.SPARK_MAP_LOAD[i], m59img.SPARK_MAP_LOAD[i + 1]
+            f = (load - lo) / (hi - lo)
+            return ((1 - f) * (img[r + i] - self.orig[r + i])
+                    + f * (img[r + i + 1] - self.orig[r + i + 1]))
+
+        self.assertEqual(added(5000, 137), 4.0)
+        self.assertEqual(added(5600, 132), 4.0)
+        self.assertEqual(added(4600, 140), 2.0)
+        self.assertAlmostEqual(added(6200, 121), 2.0, places=6)
+        self.assertEqual(added(4600, 150), 0.0)
+        self.assertEqual(added(4000, 145), 0.0)
 
     def test_the_throttle_fit_refuses_a_table_that_is_not_the_model(self):
         other = bytearray(self.orig)

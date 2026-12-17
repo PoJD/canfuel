@@ -41,7 +41,7 @@ bytes on 0x604 are one of the instruments (`docs/firmware/frames.md`).
 
 ---
 
-## Where it stands — 17 December 2026 (**`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
+## Where it stands — 17 December 2026 (**`image` read**, the first drive on `fuel134-adv8-swing6-throttle.bin`: the swing's gauge met at 0.78 %, 006.4 from −10.2 to −1.6 %, every pull high, 2 not worse by the rule and still the weak one at −12 %; **014 read zero because a write forgets the crank wheel** — misfire detection read in the code, its load gate at the idle to go into the next image; **the pulls after the fit**: more fuel and a richer mixture, the spark 3.5–5° later at the true load; **the four cylinders read against their fuel as one model**, and the next image proposed on it — the factor on 3 and 4 at 134 with the gate; **17/12 evening, the owner: that image is the next step, with the spark's full-throttle corner in it and 020 read after it — built as `fuel34b-adv8-swing6-throttle-gate-wot`; S8, the top end, reopened; the cylinders named from block 202 from now on**; **17/12 night, the audit's A011 answered before the write, all six findings accepted in their facts: the pulls stand at load 137–141 and not 120–128, so the corner as built gives about half of the spark back below 6,000 rpm; 202's names are bound to their run and nothing after `75` is named by its strongest stroke; the rules for the fuel, the spark and the gate made exhaustive — and the owner keeps the spark's corner in this image against the audit's advice to try it apart; then, on his word and before the write, the corner moved onto the columns of load the pulls read — +2.25 / +3.0 / +2.9 / +1.5° by band, 218 cells, `e16cf98e…3d82`**; the state of 16/12, every step of that day, is `git show ca2afc4:docs/engine-health/open.md`)
 
 *What was done and measured, day by day, is `idle-log.md`; each result
 is in the evidence of its symptom and hypotheses below. This section
@@ -61,8 +61,8 @@ under load (8/12). **S26, the squeal from the engine bay, closed
 top end, closed 4/10 and reopened 17/12** (*the owner*: the pulls
 less willing above about 5,000 rpm since the throttle model's fit;
 the spark there 3.5–5° later at the true load — the next image gives
-about half of it back below 6,000 rpm, as built, and 020 is read on
-it).
+2.2–3° of it back, its corner moved onto the load the pulls have, and
+020 is read on it).
 **Hypotheses settled** (`refuted.md` §C): H3 (C28),
 H9, H10, H11 (C32), H14 (C23, C33), H15, H16 (C30), H17, H19, H21
 (C31), **H24, the timing belt (C34, 8/12)**, and the forms C25 (the
@@ -376,9 +376,9 @@ H12 became a symptom, S30 (*the owner*, 2/12).
   later.
 - **The top end**: **S8** the pulls less willing above about 5,000
   rpm since the throttle model's fit (reopened 17/12) — the spark
-  3.5–5° later at the true load; the next image gives about half of
-  it back below 6,000 rpm (the pulls stand at load 137–141, past the
-  columns its corner was set for; S8) and 020 is read on it.
+  3.5–5° later at the true load; the next image gives 2.2–3° of it
+  back (its corner moved onto the load the pulls have, 137–141 to
+  5,500 rpm, *the owner*, 17/12 night; S8) and 020 is read on it.
 - **The mixture**: S19 P0172 once, and 032's split — **ranked in
   `lambda-adaptation.md`**: the idle cell −4 to −9 % on every settled
   reading before the garage, −0.8 to −2.3 on the five since its
@@ -858,17 +858,22 @@ order is kept; the review's odds moved with it (`roi-plan.md`).
 **Next** (`plan.md`; *the owner*: only confirmed steps, 12/12):
 **the next image, `fuel34b-adv8-swing6-throttle-gate-wot`**
 (*the owner*, 17/12 evening; `plan.md` Part 1, *Next*; built and
-verified at the desk, 219 cells): the image in the ECU with **the
+verified at the desk, 218 cells, SHA-256 `e16cf98e…3d82`): the image in the ECU with **the
 fuel factor on 3 and 4 alone at 134** — after the loop 3 and 4
 +2.3 %, 1 and 2 −2.3 %, the pairs fed alike as on `78` at three
 fifths of its step, 3 above today's +1.8 % — **misfire detection's
-load gate at 26**, and **the spark's full-throttle corner**: twenty
-cells of the main spark map, up to 3° at 4,600–6,520 rpm and load
-110–140 — **at the load the pulls really have (`A6` 137–141 to 5,500
-rpm, not 120–128) that is +1.1 / +2.0 / +2.4 / +1.6° at 4,500 / 5,000 /
-5,500 / 6,000 rpm and over, about half of the way back to `81`'s
-spark below 6,000 rpm; left as built** (17/12 night, the audit's
-A011.2; `plan.md` Part 2, *The spark at the top*). **The audit
+load gate at 26**, and **the spark's full-throttle corner**: nineteen
+cells of the main spark map, up to 3° at 4,600–6,520 rpm, **each row
+on the columns of load its own pulls read** (120–150 to 5,600 rpm,
+110–140 above; `A6` stands at 137–141 to 5,500 rpm and at 121 above
+6,000, not at the 120–128 the corner was first laid out for — the
+audit's A011.2) — **+2.25 / +3.0 / +2.9 / +1.5° at 4,500 / 5,000 /
+5,500 / 6,000 rpm and over: `81`'s spark to 5,500 rpm and 2° under it
+above. Moved there on the owner's word, 17/12 night, before the
+write** (as first built it gave +1.1 / +2.0 / +2.4 / +1.6° and was
+left so for a few hours as the cautious half; the audit asked that
+the cells not be raised; `plan.md` Part 2, *The spark at the top*).
+**The audit
 (A011.3) advises the fuel split and the gate first and the corner
 apart; the owner keeps it in this image** (17/12 night) — with it
 cylinder 1 loses its factor at full load too (about 3 % of its fuel
@@ -3762,13 +3767,15 @@ like S4 it stands outside it; H23's entry carries the reading.
 
 **What is done about it** (*the owner*, 17/12 evening; `plan.md` Part
 1, *Next*, Part 2, *The spark at the top*): the next image raises
-twenty cells of the main spark map — up to 3° at 4,600–6,520 rpm and
-load 110–140; **at the pulls' own load, `A6` 137–141 to 5,500 rpm,
-they add +1.1 / +2.0 / +2.4 / +1.6° by band, about half of `81`'s
-spark back below 6,000 rpm and all of it above** (17/12 night, the
-audit's A011.2; *as first written*: "`81`'s spark to 5,500 rpm and
-2° under it above", for a load of 120–128 the pulls do not have) —
-left as built, a first step half the size, and
+nineteen cells of the main spark map — up to 3° at 4,600–6,520 rpm,
+each row on the columns of load its pulls read; **at the pulls' own
+load, `A6` 137–141 to 5,500 rpm and 121 above 6,000, they add +2.25 /
++3.0 / +2.9 / +1.5° by band: `81`'s spark to 5,500 rpm and 2° under
+it above** (*the owner*, 17/12 night, before the write: the corner
+moved onto those columns; *as first built*, on the columns 110–140
+for a load of 120–128 the pulls do not have, it gave +1.1 / +2.0 /
++2.4 / +1.6° — the audit's A011.2 — and the audit asked that it be
+left so) — and
 **020 is logged through its pulls**, because on the capped days the
 knock control was taking that advance back from 4 and 2 above 5,300
 rpm (S4). The rule it is read by is written there before the write.
@@ -6161,7 +6168,8 @@ on every VCDS log that holds a load field and 003, the code *read* in
   state). *Reasoned*: the fit took nothing away — it ended a state
   that happened to favour the top end. **17/12 evening** (*the
   owner*): a symptom — **S8 reopened** — and the spark there goes
-  back about half of the way in the next image, read on 020 (`plan.md`
+  back 2.2–3° in the next image (the corner moved onto the pulls'
+  load, 17/12 night), read on 020 (`plan.md`
   Part 2, *The spark at the top*). **Where the pulls stand on the
   map** (17/12 night, the audit's A011.2): `A6` 140 / 137 / 132 / 121
   at 4,500 / 5,000 / 5,500 / 6,000 rpm and over, by 003's air and by

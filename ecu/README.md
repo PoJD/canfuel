@@ -829,18 +829,21 @@ spark map at that load is later.**
   fills, said as it reads.
 - **What is done about it** (*the owner*, 17/12 evening; `plan.md`
   Part 2, *The spark at the top*): **the spark's full-throttle corner,
-  `m59img.WOT_STEPS`** — twenty cells of the main map at `0x0B72C`
-  (data `0x0B750`; rows 720…6,520 rpm, columns load 20…180), rows
-  4,600 / 5,000 / 5,600 / 6,200 / 6,520 rpm by columns 110 / 120 /
-  130 / 140: +1 +2 +2 +1 steps on the first and the last two rows,
-  +2 +4 +4 +2 on the two between. *As first written: "at the pulls'
-  load that is `81`'s spark to 5,500 rpm and 2° under it above"* —
-  **the pulls do not stand at load 120–128** (the audit's A011.2):
-  `A6` is 140 at 4,500–5,000 rpm, 137 at 5,000–5,500, 132 at
-  5,500–6,000 and 121 above, by 003's air and by 014.2 × the cap ×
-  the factor alike, so the cells add **+1.1 / +2.0 / +2.4 / +1.6°**
-  there — about half of what `81` ran over `85` below 6,000 rpm. Left
-  as built (the plan, *The spark at the top*). **003.4 at full
+  `m59img.WOT_STEPS`** — nineteen cells of the main map at `0x0B72C`
+  (data `0x0B750`; rows 720…6,520 rpm, columns load 20…180), **each
+  row on the columns its own pulls read**: 4,600 rpm +1 +2 +2 on
+  120 / 130 / 140; 5,000 and 5,600 rpm +2 +4 +4 +2 on 120 / 130 /
+  140 / 150; 6,200 and 6,520 rpm +1 +2 +2 +1 on 110 / 120 / 130 / 140.
+  **The pulls do not stand at load 120–128**, as the corner was first
+  laid out for (all five rows on 110–140; the audit's A011.2): `A6`
+  is 140 at 4,500–5,000 rpm, 137 at 5,000–5,500, 132 at 5,500–6,000
+  and 121 above, by 003's air and by 014.2 × the cap × the factor
+  alike. There the first layout added +1.1 / +2.0 / +2.4 / +1.6°,
+  about half of what `81` ran over `85` below 6,000 rpm; **moved
+  (*the owner*, 17/12 night, before any write) the cells add +2.25 /
+  +3.0 / +2.9 / +1.5°** — `81`'s spark to 5,500 rpm and 2° under it
+  above — and +0.25° at 4,000–4,500 rpm (0.75 at most; the cell at
+  4,600 rpm and load 150 is left for that). **003.4 at full
   throttle is this map alone**: 0.75 × the map at (engine speed,
   `A6`) less 22.0°, 0.63° rms over `85`'s 362 samples from 3,000 rpm.
   **The code can blend a second map in** — `0x20F99`–`0x20FD4`: slot
@@ -852,12 +855,14 @@ spark map at that load is later.**
   map's share at full throttle is nil** (−0.01 on `85`, within ±0.1
   on `alt2`, `alt3` and 10/12's two), so neither is what the pulls
   run on. Every row still falls
-  with load; the columns from 150, which the 2018 remap raised by up
-  to 4 steps from 2,000 rpm and no pull reaches, are left. Built
-  17/12 on both fuels: `fuel34b-adv8-swing6-throttle-gate-wot`, 219
-  cells, SHA-256 `f9f57f23…d5fc`, and
-  `fuel134-adv8-swing6-throttle-gate-wot`, 219 cells,
-  `feed2440…4f7b`. 020 is logged through the first drive's pulls —
+  with load; the columns from 160, which no pull reaches, are left
+  (the 2018 remap raised the columns from 150 by up to 4 steps from
+  2,000 rpm without ever running them). Built
+  17/12 night on both fuels: `fuel34b-adv8-swing6-throttle-gate-wot`,
+  218 cells, SHA-256 `e16cf98e…3d82`, and
+  `fuel134-adv8-swing6-throttle-gate-wot`, 218 cells,
+  `768c2be3…c1e7` (*the first layout's images, never written:*
+  219 cells, `f9f57f23…d5fc` and `feed2440…4f7b`). 020 is logged through the first drive's pulls —
   the knock control's retard, cylinder 4's above all (S4).
 
 ### A factor for each cylinder — fits the loop's own bytes; a design, not built

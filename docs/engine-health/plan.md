@@ -22,12 +22,15 @@ The plan as it stood before that, every item with its full steps:
 ## Next — the image `fuel34b-adv8-swing6-throttle-gate-wot`
 
 Confirmed by the owner, 17/12 evening, and again that night after the
-audit's A011: the spark's full-throttle corner stays in this image;
-no further drive on the image in the ECU is asked for first.
+audit's A011: the spark's full-throttle corner stays in this image —
+**and on his word after that, moved onto the columns of load the
+pulls read** (Part 2, *The spark at the top*); no further drive on
+the image in the ECU is asked for first.
 1. **Build and verify on the laptop** (`--recipe
-   fuel34b-adv8-swing6-throttle-gate-wot`, 219 cells from the
-   original, SHA-256 `f9f57f23…d5fc`), the write over the image in
-   the ECU, 098 by hand.
+   fuel34b-adv8-swing6-throttle-gate-wot`, **218 cells from the
+   original, SHA-256 `e16cf98e…3d82`** — *not* `f9f57f23…d5fc`, the
+   corner as first built, which was never written), the write over
+   the image in the ECU, 098 by hand.
 2. **Before the start: 032 055 204 for 20 s and the fault memory.**
 3. **The captured drive by the protocol. On the way out VCDS 014 003
    204** and **the crank wheel relearned**: in 4th or 5th from about
@@ -381,7 +384,7 @@ prediction above stays as first written, and its ranges stand):
   left out, as on `85`.
 
 **The step** is Part 1's *Next*, on `…-wot` — this image with the
-spark map's twenty cells (219 cells, SHA-256 `f9f57f23…d5fc`). **Its
+spark map's nineteen cells (218 cells, SHA-256 `e16cf98e…3d82`). **Its
 `--expect` is the one above with `--record
 "fuel34b-adv8-swing6-throttle-gate-wot"`**: the spark's corner is
 read on the pulls and on 020, which no figure of the warm stop
@@ -2338,25 +2341,37 @@ knocks later (*general*). 020 was never logged with the load deep on
 the cap in its last weeks, nor on the fitted model.
 
 **The cells** (`m59img.WOT_STEPS`; the main spark map `0x0B72C`,
-engine speed × load `A6`, 0.75° a step; *as first written, "the pulls
-stand at load 120–128" — they do not, below*):
+engine speed × load `A6`, 0.75° a step) — **as moved 17/12 night on
+the owner's word, before the write: each row's steps on the columns
+its own pulls read** (*The load the pulls stand at*, below):
 
-| rpm row | load 110 | 120 | 130 | 140 |
-|---|---|---|---|---|
-| 4,600 | 65 → 66 | 62 → 64 | 59 → 61 | 57 → 58 |
-| 5,000 | 66 → 68 | 63 → 67 | 60 → 64 | 58 → 60 |
-| 5,600 | 69 → 71 | 66 → 70 | 62 → 66 | 59 → 61 |
-| 6,200 | 75 → 76 | 73 → 75 | 71 → 73 | 68 → 69 |
-| 6,520 | 79 → 80 | 76 → 78 | 74 → 76 | 71 → 72 |
+| rpm row | load 110 | 120 | 130 | 140 | 150 |
+|---|---|---|---|---|---|
+| 4,600 | 65 | 62 → 63 | 59 → 61 | 57 → 59 | 56 |
+| 5,000 | 66 | 63 → 65 | 60 → 64 | 58 → 62 | 57 → 59 |
+| 5,600 | 69 | 66 → 68 | 62 → 66 | 59 → 63 | 58 → 60 |
+| 6,200 | 75 → 76 | 73 → 75 | 71 → 73 | 68 → 69 | 65 |
+| 6,520 | 79 → 80 | 76 → 78 | 74 → 76 | 71 → 72 | 68 |
 
-Twenty cells, at most four steps (3°). **Left alone**: the rows under
-4,600 rpm (4's retard at 3,000–4,700 is there on every drive, and the
-row at 4,000 fades the change out below 4,600); the columns to load
-100, which the capped days read and which stay as they ran; the
-columns from 150, which no pull reaches and the 2018 remap raised
-without ever running them. Every row still falls with load. **A
-decision** on eight 020 logs; the "little more" is the second step,
-taken on what 020 reads, not now.
+Nineteen cells, at most four steps (3°). **Why by row**: `85`'s pulls
+stand at `A6` 138–143 at 4,500–5,000 rpm, 135–139 at 5,000–5,500,
+127–135 at 5,500–6,000 and **117–125 above 6,000** (the tenth to the
+ninetieth of each band's samples) — so the three rows to 5,600 rpm
+go one column to the right and the two above stay where they were:
+moved with the rest they would have given 0.9° above 6,000 rpm in
+place of 1.5. **Left alone**: the rows under 4,600 rpm (4's retard at
+3,000–4,700 is there on every drive, and the row at 4,000 fades the
+change out below 4,600); **the cell at 4,600 rpm and load 150** —
+nothing above 4,700 rpm needs it, and it is what the pulls read at
+4,000–4,500 (`A6` 141–147), S4's band; the columns from 160, which no
+pull reaches. Every row still falls with load. **A decision** on
+eight 020 logs, none of them on the fitted model; the "little more"
+is the second step, taken on what 020 reads, not now.
+
+*As first built* (17/12 evening; 219 cells, `f9f57f23…d5fc`, never
+written): all five rows on the columns 110–140, steps 1 2 2 1 at
+4,600, 6,200 and 6,520 rpm and 2 4 4 2 at 5,000 and 5,600 — laid out
+for "the pulls stand at load 120–128", which they do not.
 
 **The load the pulls stand at, and what the cells give there —
 corrected 17/12 night, before the write** (the audit's A011.2,
@@ -2375,41 +2390,51 @@ code can blend in (`0x0B986`, slot `0x0448`, by the weight `D08D`,
 `0x20F99`–`0x20FD4`) carries no weight there — fitted, its share is
 −0.01 on `85` and within ±0.1 on `alt2`, `alt3` and the two logs of
 10/12 — and the three-by-three map of slot `0x0454` (the branch at
-`0x20F85`) is not what those samples show. **What the twenty cells
-give at the loads the pulls have** (each 003 sample at 80° or more,
-the new map less the old at its speed and `A6`):
+`0x20F85`) is not what those samples show. **What the cells give at
+the loads the pulls have** (each 003 sample at 80° or more, the new
+map less the old at its speed and `A6`) — the corner as first built,
+then as moved:
 
-| rpm | samples | `A6` | 003.4 on `85` | the cells add | as first written |
-|---|---|---|---|---|---|
-| 4,000–4,500 | 19 | 144.5 | 18.8° | +0.1° | — |
-| 4,500–5,000 | 113 | 140.4 | 21.8° | **+1.1°** (0.3–2.9) | +2.2° |
-| 5,000–5,500 | 133 | 136.9 | 22.5° | **+2.0°** (1.5–2.4) | +3.0° |
-| 5,500–6,000 | 60 | 131.8 | 24.4° | **+2.4°** (2.1–2.8) | +3.0° |
-| above 6,000 | 27 | 121.3 | 32.3° | **+1.6°** (1.2–2.0) | +1.5° |
+| rpm | samples | `A6` | 003.4 on `85` | as first built | **as moved** | meant |
+|---|---|---|---|---|---|---|
+| 4,000–4,500 | 19 | 144.5 | 18.8° | +0.1° | **+0.25°** (0–0.75) | — |
+| 4,500–5,000 | 113 | 140.4 | 21.8° | +1.1° (0.3–2.9) | **+2.25°** (0.7–2.9) | +2.2° |
+| 5,000–5,500 | 133 | 136.9 | 22.5° | +2.0° (1.5–2.4) | **+3.0°** (every sample) | +3.0° |
+| 5,500–6,000 | 60 | 131.8 | 24.4° | +2.4° (2.1–2.8) | **+2.9°** (1.8–3.0) | +3.0° |
+| above 6,000 | 27 | 121.3 | 32.3° | +1.6° (1.2–2.0) | **+1.5°** (1.2–1.75) | +1.5° |
 
-**So the image gives back about half of what `81` ran over `85`
-below 6,000 rpm** (+2.2 / +3.4 / +5.2°) **and all of it above** —
-not "`81`'s spark to 5,500 rpm" as first written. **The cells are
-left as built** (a decision, 17/12 night; the image's SHA-256 is
-unchanged): a first step half the size is the cautious half on an
-image that also takes the fuel factor off cylinder 1 (below), and the
-audit's own request is that the cells are not raised to make the
-first forecast true. **Moving the corner to the columns the pulls
-read (130–150) is the second step's question**, on what 020 says —
-or his word before the write.
+**As first built the image gave back about half of what `81` ran
+over `85` below 6,000 rpm** (+2.2 / +3.4 / +5.2°) and all of it
+above, and the cells were left so that night — a first step half the
+size, the cautious half on an image that also takes the fuel factor
+off cylinder 1 (below), and the audit's own request was that the
+cells are not raised to make the first forecast true. **The owner,
+the same night, before the write: move the corner onto the columns
+the pulls read.** So the image now gives what was meant from the
+start — **`81`'s spark to 5,500 rpm and 2° under it above**, 3° at
+most — and the audit's request is declined with his word
+(`audit-responses.md`, A011.2). **What that costs, said once**: this
+is the spark that stood at the knock limit on 4 and 2 above 5,300 rpm
+on the capped days (S4), now on a richer mixture that nobody has
+read 020 on, in the image that takes 1's fuel factor away; there is
+no cautious half left in the first step, so the rule below and the
+ear are the whole guard, and "back by half" is the first answer to
+anything it reads.
 
-**Predicted before the write — as revised 17/12 night** (003.4 at
-full throttle, each sample against 0.75 × the new map at its speed
-and `A6` less 22.0°, the difference being what the knock control
-took): the bands' medians, at `85`'s loads, **21.8 → 22.9°, 22.5 →
-24.5°, 24.4 → 26.9°, 32.3 → 33.9°**, each within a step (0.75°) and
-less the retard; under 4,500 rpm unmoved to 0.4°. *As first written*:
-24 / 25.5 / 27.4 / 33.8°. **020, by the bus' throttle** (below),
-above 4,700 rpm: 4 retarding in a quarter to a half of the samples, 2
-in under a third, 3 in under a tenth, **1 in under a fifth**; the
-four's mean retard summed **1–4 °CA** (*as first written*: 1.5–5, 1
-in under a tenth — the step is smaller, and 1 loses its factor).
-**The pulls** by the acceleration 1–2.5 % over `85`'s above 5,000 rpm
+**Predicted before the write — for the corner as moved, 17/12 night**
+(003.4 at full throttle, each sample against 0.75 × the new map at
+its speed and `A6` less 22.0°, the difference being what the knock
+control took): the bands' medians, at `85`'s loads, **21.8 → 24.0°,
+22.5 → 25.5°, 24.4 → 27.3°, 32.3 → 33.8°**, each within a step
+(0.75°) and less the retard; at 4,000–4,500 rpm 18.8 → 19.1°, under
+4,000 unmoved. (*For the corner as first built*: 22.9 / 24.5 / 26.9 /
+33.9°.) **020, by the bus' throttle** (below), above 4,700 rpm: 4
+retarding in a third to a half of the samples, 2 in under a third, 3
+in under a tenth, **1 in under a fifth** (1 loses its factor); the
+four's mean retard summed **1.5–5 °CA**, under the capped days' worst
+(*for the corner as first built*: 4 in a quarter to a half, 1–4
+summed). **The pulls** by the acceleration 2–3 % over `85`'s above
+5,000 rpm
 (*general*: about 1 % of torque a degree this far under the best
 spark) — **under what the bus can tell apart**, so the torque is
 said as it reads and is not the gauge; `wot_b7` and the air a stroke
@@ -2473,14 +2498,14 @@ before the write** — A011.3, A011.4):
   logs 020 with its pulls before anything else. **Two captured
   drives on end without a reading and the corner goes back to the
   map's own** — it is not kept unread.
-- **The second step** — the rest of the way, one or two steps more,
-  in the cells the pulls read — only when two drives have read 1.5
+- **The second step** — the "little more", one or two steps on the
+  same cells — only when two drives have read 1.5
   °CA or under summed with every band read, and on his word.
 - **Whatever it reads, 4's retard below 4,700 rpm is S4's**, not this
   map's, unless it grows against the eight drives of S4's table.
 
 **Fuel and spark, decided apart** (A011.3: the fuel's fall-back
-carries the same twenty cells, so going back to it undoes nothing of
+carries the same nineteen cells, so going back to it undoes nothing of
 the spark). The warm stop reads the fuel (*`fuel34b`*, "How it is
 scored") and the pulls read the spark, and each picks its own half of
 the next image:
@@ -2488,7 +2513,7 @@ the next image:
 | the fuel \ the spark | stays | back by half | not read |
 |---|---|---|---|
 | **stays** | this image stays | `fuel34b…gate` + half the corner | this image, 020 first on the next drive |
-| **against** | `fuel134-adv8-swing6-throttle-gate-wot` (`feed2440…4f7b`) | `fuel134…gate` + half the corner | `fuel134-adv8-swing6-throttle-gate-wot`, 020 first |
+| **against** | `fuel134-adv8-swing6-throttle-gate-wot` (`768c2be3…c1e7`) | `fuel134…gate` + half the corner | `fuel134-adv8-swing6-throttle-gate-wot`, 020 first |
 | **undecided** | this image, the stop repeated with a cut | `fuel34b…gate` + half the corner, the stop repeated | this image, both repeated |
 
 The half-corner recipes are built when one is called for; the two

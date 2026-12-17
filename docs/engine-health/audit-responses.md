@@ -48,7 +48,7 @@ maintainer decides; a disputed finding keeps both views until he does.
 | A010.4 | accepted | 17/12/2026 | `open.md` S1 *`alt2` and `alt3` read*; `plan.md` Part 2 *The throttle model's fit* (the idle air's line) |
 | A010.5 | accepted | 17/12/2026 | `open.md` S1 *`alt2` and `alt3` read*; `lambda-adaptation.md` *The readings* |
 | A011.1 | accepted | 17/12/2026 | `tools/cylscan.py` (`RULE_UNTIL`, `NAMED_202`, `Run.name_by_stroke`), `tools/name202.py` (`--bind`, the halves, the wheel's pair), `tools/drivescan.py` (`_name_by_202`), `tools/weakcontext.py` (`align_runs`), `tools/test_cylscan.py`, `tools/test_name202.py`, `tools/test_pairscan.py`; `captures.csv` and `cylinders-share.csv` rows `76`–`85` and both figures; `plan.md` Part 1 *Next*, *202 in place of the cut* (both parts); `open.md` *Naming the cylinder*; `vcds.md` *202, 203, 204* |
-| A011.2 | accepted; the second map's weight measured, nil | 17/12/2026 | `plan.md` Part 2 *The spark at the top*; `ecu/README.md` *Full throttle on the fitted model*; `ecu/m59img.py` (comment); `open.md` *Where it stands*, *Next*, S8, H23 *The pulls after the fit* |
+| A011.2 | accepted; the second map's weight measured, nil; **"do not raise the cells" declined by the owner the same night — the corner moved onto the pulls' columns** | 17/12/2026 | `plan.md` Part 2 *The spark at the top*; `ecu/README.md` *Full throttle on the fitted model*; `ecu/m59img.py` (`WOT_STEPS`, by row), `ecu/test_m59img.py`; `open.md` *Where it stands*, *Next*, S8, H23 *The pulls after the fit* |
 | A011.3 | the facts accepted; **the recommendation to try the spark apart declined by the owner** | 17/12/2026 | `plan.md` Part 1 *Next*, Part 2 *The spark at the top* (*Cylinder 1 at full load*, the rule, *Fuel and spark, decided apart*); `ecu/README.md` (the fuel factor) |
 | A011.4 | accepted | 17/12/2026 | `plan.md` Part 1 *Next* (two pulls to 6,300), Part 2 *The spark at the top* (the samples, the bands); `test/fixtures/README.md` (`85`'s offset) |
 | A011.5 | accepted | 17/12/2026 | `plan.md` Part 1 *Next* (204 before the stop), Part 2 *Misfire detection's load gate*; `ecu/README.md` *Misfire detection*; `vcds.md` *202, 203, 204*; `test/fixtures/README.md` |
@@ -1240,6 +1240,37 @@ Moving the corner to the columns the pulls read is the second
 step's question, or the owner's word before the write. *Not known*:
 what drives `D08D` (written at `0x1971E` from `D08A` over `D08C`).
 
+**Amended the same night, before the write — the review's last
+sentence ("do not increase the cells to make the earlier prediction
+come true") declined by the owner**: *"move the corner to the columns
+130–150 before the write"*. **Done as he asked, by row** (`m59img.
+WOT_STEPS`; `plan.md`, *The cells*): the rows at 4,600, 5,000 and
+5,600 rpm carry their steps on the columns 120–150, where their
+pulls stand (`A6` 138–143, 135–139, 127–135, the tenth to the
+ninetieth of each band), and the rows at 6,200 and 6,520 rpm keep
+110–140, where theirs do (117–125) — all five moved would have given
+0.9° above 6,000 rpm. The cell at 4,600 rpm and load 150 is left:
+it is what the pulls read at 4,000–4,500 rpm, S4's band. **Checked
+on `85`'s samples as before**: the new map less the old **+2.25 /
++3.00 / +2.88 / +1.51°** at 4,500–5,000 / 5,000–5,500 / 5,500–6,000 /
+above 6,000 rpm (ranges 0.71–2.85, 3.00, 1.77–3.00, 1.18–1.75), and
++0.25° at 4,000–4,500 (0–0.75; +0.13 as first built), nothing under
+4,000. **Nineteen cells; the image is 218 cells, SHA-256
+`e16cf98e…3d82`, and the fall-back `768c2be3…c1e7`** — the review's
+published `f9f57f23…d5fc` and `feed2440…4f7b` are the first layout,
+never written. The review's own `A011.py`, run unchanged and
+read-only on the tree as it now stands, prints the two new hashes
+and, by its own interpolation, **+2.25 / +3.00 / +2.88 / +1.51°**
+over 112, 134, 60 and 28 samples. **Kept as a disagreement**: the review holds that
+a forecast found wrong is revised, not rescued by a larger change;
+*ours* was the same for the first step, on other grounds (half the
+step as the cautious half); *the owner's* is that the corner was
+always meant to give the capped days' spark back at the load the
+pulls have, that it was laid on the wrong columns by our mistake,
+and that the mistake is what gets corrected. The forecast, the 020
+prediction and the cost are rewritten for it in `plan.md`; the rule
+it is read by is unchanged.
+
 ### A011.3 — Separate the fuel mask from the spark decision: **the facts accepted; the recommendation declined by the owner**
 
 **Checked**: `m59img.table` on the original and the two images — the
@@ -1285,6 +1316,20 @@ with both views**:
 - *What the decision costs*: if 1 retards, the cause stays open
   between the two until one of them is taken back. The rule takes
   the spark back first.
+- **Amended the same night** (the corner moved onto the pulls'
+  columns on the owner's word, A011.2): **the first of our four
+  points no longer holds.** The image now gives the capped days'
+  spark back to 5,500 rpm and 2° under it above — 2.25–3° where the
+  first layout gave 1.1–2.5 — so it is no longer "under what the
+  capped days ran" below 5,500 rpm, and the first step has no
+  cautious half in it. The other three stand as measured. What is
+  left is the review's point at full size: the spark that stood at
+  the knock limit on 4 and 2 above 5,300 rpm, on a mixture nobody
+  has read 020 on, in the image that takes 1's factor away. The
+  owner decides with that written in `plan.md` (*The spark at the
+  top*, "What that costs"); the rule's "back by half" is the first
+  answer to anything 020 reads, and a pull is lifted at the first
+  pinking heard.
 
 ### A011.4 — Full-load sample selection changes the verdict: **accepted**
 
