@@ -115,6 +115,19 @@ what the drives store after that is read at every session.
    change*, the swing's rule); a richer mean and a three-level fuel
    factor stay behind it (Part 2, *The three, and their order*).
 
+## With the next image written for another reason — misfire detection's load gate at idle
+
+Agreed by the owner, 17/12 at the car (Part 2, *Misfire detection's
+load gate*):
+1. **The detection's minimum load lowered at 800 and 1,000 rpm, 30 and
+   32 → 26**, the rest of the curve (`0x9376`, slot `0x0098`) unchanged —
+   in the recipe of the next image that goes to the car anyway, **never
+   written on its own** (every write forgets the crank wheel).
+2. After the write, before the drive is read: **the crank wheel
+   relearned on the overrun** — in 4th or 5th from about 2,700 to under
+   1,500 rpm, no pedal, no clutch, no brake, until block 204 field 1
+   reads other than `00000000` (VCDS 014 203 204 on the way).
+
 ## Later, no date — `first3`
 
 A captured drive with nothing changed, VCDS 014 003 020, a few
@@ -2069,6 +2082,43 @@ reach an exhaust valve's, so nothing moving would not read against
 H1 — Stage 2 is what cleans a stem and feels its guide. **With 1 and 2 soaked as
 well** the list-A form of H13 adds `common-@H13` (`open.md` A2). 032,
 055 and the full-throttle air are watched, predicted by nothing.
+
+## Misfire detection's load gate — why, and how it is read
+
+*Read on the laptop, 17/12 at night, from the original image with
+`ecu/m96dis.py`; the cloud checks it against the code and adds it to
+`ecu/README.md`.*
+
+- **Why 014 read zero all of `image`'s first drive**: misfire detection
+  needs the crank wheel learnt, and a write forgets it. Learning
+  (`0x21960`–`0x21C2F`) runs only on the overrun fuel cut, between
+  1,520 and 2,520 rpm, with engine speed falling slowly (about
+  70 rpm/s at 1,520, 150 at 2,000), the first 8 cycles of each overrun
+  not counted; about 380 accepted cycles are needed. Until then the
+  roughness threshold is the coarse map of slot `0x0096` (10 at idle,
+  16 at 2,000, 44 at 4,000) instead of slot `0x009A` + `0x009C` (4 at
+  idle): a dead cylinder at a warm idle reads about 7 rebuilt from the
+  bus, under 10, so **the cut of 4 that night stored no P0300/P0304** —
+  every earlier cut did. 204.1 turned from `00000000` at 01:29:47 on
+  the way home, and 014 counted its first 12 at 01:38:24.
+- **VCDS blocks 202–204** (found in the selector table that night;
+  group n is row n of `0x81B6`): **202** the last roughness of each
+  cylinder, 1 to 4; **203** the wheel's residual and its bands;
+  **204.1** the learning state's bits. 015/016 select nothing on this
+  ECU (the owner's check stands).
+- **The load gate** (`0x219EA`, `CBD0` from the curve of slot `0x0098`
+  at `0x9376`): detection is on only with `A6` at or above 30 at
+  800 rpm, 32 at 1,000. After the throttle fit the warm idle sits at
+  `A6` 27–33, so detection drops out for whole minutes (014.4
+  `deaktiv.` below about 19.5 % in 014.2); at the car on 17/12 it
+  needed blower 3 and the rear window heater to stay on.
+- **Expected after the change**: 014.4 `aktivováno` through nearly all
+  of a warm stop in the everyday state; 014's rate per active minute
+  within the range of the drives before, *not* a step up — a step up
+  of more than half would say the lower load admits false counts, and
+  the gate goes back. `--expect` keys written by the cloud from this.
+- **Not changed**: the threshold maps, the weight, the code; nothing
+  the engine does.
 
 ## After a change — why, and how it is read
 
