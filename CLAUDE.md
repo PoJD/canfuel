@@ -479,6 +479,9 @@ oracle of 0x604–0x606 and the `IdleHealth` scale), `replay.py` and
 - **A module's `FIXTURES` is replaced by aqyecu's own directory** when it is
   loaded there, so nothing in the eight may freeze a path derived from
   `FIXTURES` at import other than `fixturesummary.SUMMARY`.
+- **Each of the eight that is a command ends in `if __name__ ==
+  "__main__":` calling `main()` and nothing else** — aqyecu runs the source
+  under its module name and calls `main()` itself, after the directory.
 - `tools/test_canlog.py`, `test_coastscan.py` and `test_fixturesummary.py`
   exist in both repositories: here over the frozen set, there over the
   corpus, where each capture adds its line. `idledips.py`'s cylinder
