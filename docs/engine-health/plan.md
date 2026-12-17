@@ -79,7 +79,14 @@ store a fault of its own, read as that; 006.4 starts at −10.2 %.
 8. **The next morning, from a cold start: a second captured drive**,
    the capture from the ignition, **VCDS 014 006 003**, as the day
    gives — no pulls and no stop asked for; **this drive judges the
-   factor standing still**, on 006.4 itself. (If the night's drive
+   factor standing still**, on 006.4 itself. **Before the start,
+   cold: 032 055 204 for 20 s and the fault memory** (`--groups 032
+   055 204 --seconds 20`). **If 204.1 reads `00000000`**, the crank
+   wheel is relearned on the way before 014 is read: in 4th or 5th from
+   about 2,700 to under 1,500 rpm, no pedal, no clutch, no brake, a few
+   times, until it reads otherwise (Part 2, *Misfire detection's load
+   gate*: whether the owner's clearing of the codes at 01:59 on 17/12
+   forgot it is not known). (If the night's drive
    leaves the swing "not shown", the cloud says so before the morning:
    then 014 033 003 and the warm stop instead, and the 006 drive is
    still owed after it.)
