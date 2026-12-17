@@ -1920,10 +1920,12 @@ static void test_the_settle_delay_restarts_on_an_excursion(void)
     TT_EQ(c.health.idle_ms, 0u);
 }
 
-/* An unconverged grade reads HEALTHY, because the filter starts from zero at
- * every start -- so the index is withheld until IDLE_CONVERGE_S of settled
- * idle, and the raw byte until anything at all has been graded. */
-static void test_an_unconverged_grade_is_not_published(void)
+/* A grade of too few steps is not published (the owner, 18/12: a figure in
+ * about 5 s, not 30). The grade starts as a plain sum, so the first figure
+ * it publishes, at IDLE_FIRST_STEPS steps, is already at the idle's level --
+ * the old filter from zero read a third of it at one time constant and was
+ * withheld for 30 s for that reason. */
+static void test_the_grade_is_published_at_its_level_after_its_first_steps(void)
 {
     compute_t c;
     decode_state_t st;
@@ -1934,15 +1936,25 @@ static void test_an_unconverged_grade_is_not_published(void)
     TT_EQ(compute_idle_health(&c), HEALTH_UNKNOWN);
     TT_EQ(compute_idle_s(&c), 0u);
 
-    /* IDLE_SETTLE_MS of settling, then just short of convergence. */
-    idle_for(&c, &st, &now, IDLE_SETTLE_MS + IDLE_CONVERGE_S * 1000u - 100u,
-             800u, 8u, 3u);
-    TT_TRUE(compute_idle_rough(&c) != HEALTH_UNKNOWN);
+    /* Settled, but a change every 30 ms gives under IDLE_FIRST_STEPS. */
+    idle_for(&c, &st, &now, IDLE_SETTLE_MS + 3000u, 800u, 8u, 3u);
+    TT_TRUE(c.health.rough_n > 0u && c.health.rough_n < IDLE_FIRST_STEPS);
+    TT_EQ(compute_idle_rough(&c), HEALTH_UNKNOWN);
     TT_EQ(compute_idle_health(&c), HEALTH_UNKNOWN);
 
-    idle_for(&c, &st, &now, 200u, 800u, 8u, 3u);
+    /* A second more: known, and at once at the level of 8 rpm less the
+     * 3 rpm deadband, 160 in 1/32 rpm -- the level the filter holds after
+     * a minute (test_a_repeated_value_is_not_a_step). */
+    idle_for(&c, &st, &now, 1000u, 800u, 8u, 3u);
+    TT_TRUE(c.health.rough_n >= IDLE_FIRST_STEPS);
+    TT_NEAR(compute_idle_rough(&c), 160u, 2u);
     TT_TRUE(compute_idle_health(&c) != HEALTH_UNKNOWN);
-    TT_EQ(compute_idle_s(&c), IDLE_CONVERGE_S);
+    TT_TRUE(compute_idle_s(&c) < 6u);
+
+    /* Through the gear change at 2**ROUGH_SHIFT and on: the level holds. */
+    idle_for(&c, &st, &now, 20000u, 800u, 8u, 3u);
+    TT_EQ(c.health.rough_n, 1u << ROUGH_SHIFT);
+    TT_NEAR(compute_idle_rough(&c), 160u, 2u);
 }
 
 static void test_the_index_puts_the_old_engine_at_a_hundred(void)
@@ -1950,7 +1962,8 @@ static void test_the_index_puts_the_old_engine_at_a_hundred(void)
     compute_t c;
 
     compute_init(&c);
-    c.health.idle_ms = IDLE_CONVERGE_S * 1000u;
+    c.health.idle_ms = 60000u;
+    c.health.rough_n = 1u << ROUGH_SHIFT;
     c.health.rough_acc = (uint32_t)IDLE_ROUGH_100 << ROUGH_OUT_SHIFT;
     TT_EQ(compute_idle_health(&c), 100u);
 
@@ -2078,9 +2091,9 @@ static void test_the_fixtures_grade_exactly_as_the_oracle(void)
         uint32_t rough, crank, dip, clt;
     } want[] = {
         { "09_idle_60s_z1.txt",       72u, 255u, 255u, 255u },
-        { "11_idle_noac_z1.txt",      31u, 255u, 255u, 255u },
-        { "12_idle_ac_z1.txt",        19u, 255u, 255u, 255u },
-        { "17_drive_property_z1.txt", 21u, 255u, 255u, 255u },
+        { "11_idle_noac_z1.txt",      35u, 255u, 255u, 255u },
+        { "12_idle_ac_z1.txt",        23u, 255u, 255u, 255u },
+        { "17_drive_property_z1.txt", 44u, 255u, 255u, 255u },
         { "18_coldstart_z1.txt",      85u,  38u, 141u,  66u },
         { "19_postfix_drive_z1.txt",  94u,  26u, 118u,  62u },
         { "24_mafswap_drive_z1.txt",  54u,  27u,   0u,  77u },
@@ -2091,7 +2104,9 @@ static void test_the_fixtures_grade_exactly_as_the_oracle(void)
         replay_result_t r;
 
         TT_TRUE(replay_log(want[i].name, &r));
-        TT_EQ(r.cp.health.rough_acc >> ROUGH_OUT_SHIFT, want[i].rough);
+        TT_EQ(((r.cp.health.rough_n < (1u << ROUGH_SHIFT))
+               ? r.cp.health.rough_acc << 1 : r.cp.health.rough_acc)
+              >> ROUGH_OUT_SHIFT, want[i].rough);
         TT_EQ(r.cp.health.start_crank, want[i].crank);
         TT_EQ(r.cp.health.start_dip, want[i].dip);
         TT_EQ(r.cp.health.start_clt, want[i].clt);
@@ -2161,7 +2176,7 @@ int main(void)
     TT_RUN(test_steps_inside_the_deadband_grade_zero);
     TT_RUN(test_the_gate_is_the_torque_rules_gate);
     TT_RUN(test_the_settle_delay_restarts_on_an_excursion);
-    TT_RUN(test_an_unconverged_grade_is_not_published);
+    TT_RUN(test_the_grade_is_published_at_its_level_after_its_first_steps);
     TT_RUN(test_the_index_puts_the_old_engine_at_a_hundred);
     TT_RUN(test_a_new_start_clears_the_grade);
     TT_RUN(test_a_start_seen_from_rest_is_measured);

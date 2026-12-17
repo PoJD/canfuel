@@ -329,9 +329,11 @@ the chain from a raw 0x280 frame to this byte, worked on a real capture.
   delay. A fixed delay grades the tail of every descent from driving speed.
 - **The grade belongs to one engine start.** It is cleared when the next start
   begins, not when the car drives off, so every idle of one journey feeds one
-  number — and it is withheld (255) until `IDLE_CONVERGE_S`, 30 s, of settled
-  idle has been graded, because a filter that starts at zero reads *healthy*
-  until it has converged.
+  number — and it is withheld (255) until `IDLE_FIRST_STEPS`, 128 steps
+  (about 5 s), have been graded. Since 18/12 the grade starts as a plain
+  mean and only then becomes its filter, so its first figure is already at
+  the idle's level; until then a filter from zero read *healthy* and was
+  withheld for 30 s (`config.h`, *IDLE_FIRST_STEPS*, has the measurement).
 
 **100 is 2.00 rpm, and the old engine measured 2.12.** `IDLE_ROUGH_100` is 64
 counts because 100/64 is a multiply by 25 and a shift where 100/68 is a

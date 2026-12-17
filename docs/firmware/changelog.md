@@ -52,6 +52,21 @@ Changes since 2.0. **Minor: the TRI is unchanged**; every byte of 0x605 to
 0x607 is where it was, and means what it meant but for how a cylinder is
 named.
 
+### IdleHealth from about 5 s of idle, not 30 (18/12/2026)
+
+The owner's request: the first stop of a start showed IdleHealth only after
+half a minute. `config.h`, *IDLE_FIRST_STEPS*, explains it.
+
+- **The grade starts as a plain mean**: its first 128 steps are summed,
+  the next to 256 go through the filter of half the length, then its own
+  filter as before. It reads the idle's level from its first known step,
+  where the filter from zero read healthy and was withheld 30 s.
+- **IdleHealth and 0x606's DrvHealth samples are known from 128 steps**,
+  about 4.8 s of warm idle. Measured over 128 warm stops of aqyecu's
+  corpus: the first figure is a median 9 points off the stop's minute (30 s
+  ago 5), the same as before from about 40 s.
+- `IDLE_CONVERGE_S` is gone; `replay.py --host-build` gains `idle_steps`.
+
 ### The cylinders named by the camshaft's mark, at every idling stroke (18/12/2026)
 
 The owner's request: name the cylinders from the bus alone, now that the

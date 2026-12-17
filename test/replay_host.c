@@ -87,8 +87,11 @@ int main(int argc, char **argv)
          * grade as the accumulator carries it, the idle clock in ms. Only a
          * timestamped log has them, as only such a log is graded. */
         if (r.timestamped) {
-            printf("idle_rough=%lu\n",
-                   (unsigned long)(r.cp.health.rough_acc >> ROUGH_OUT_SHIFT));
+            printf("idle_rough=%lu\n", (unsigned long)(
+                   ((r.cp.health.rough_n < (1u << ROUGH_SHIFT))
+                    ? r.cp.health.rough_acc << 1 : r.cp.health.rough_acc)
+                   >> ROUGH_OUT_SHIFT));
+            printf("idle_steps=%u\n", r.cp.health.rough_n);
             printf("idle_ms=%lu\n", (unsigned long)r.cp.health.idle_ms);
             printf("misf_window=%u\n", r.cp.health.misf_sum);
             printf("misf_total=%u\n", r.cp.health.misf_total);

@@ -410,6 +410,7 @@ TOLERANCE = {
     # the same samples on the same clock, so there is nothing to round.
     # tools/idledips.py is the oracle here, not this file.
     "idle_rough":  (0, 0.0),
+    "idle_steps":  (0, 0.0),
     "idle_ms":     (0, 0.0),
     "misf_window": (0, 0.0),
     "misf_total":  (0, 0.0),

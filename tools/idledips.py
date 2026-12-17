@@ -424,6 +424,30 @@ ROUGH_OUT_SHIFT = 5      # accumulator >> 5 is the reported unit, 1/32 rpm
 #: docs/firmware/optimisation.md section 11.
 IDLE_ROUGH_100 = 64
 IDLE_INDEX_MAX = 200     # above 100 means worse than the engine was; clamp here
+#: src/config.h, the same name: the grade starts as a plain sum of this many
+#: steps, then the filter of half the length, then its own (the owner, 18/12)
+IDLE_FIRST_STEPS = 128
+
+
+def rough_step(acc, n, step, shift=ROUGH_SHIFT):
+    """One step of the grade's accumulator, compute.c's gears: (acc, n)."""
+    full = 1 << shift
+    if n < full // 2:
+        acc += step
+    elif n < full:
+        acc += step - (acc >> (shift - 1))
+    else:
+        acc += step - (acc >> shift)
+    if n < full:
+        n += 1
+        if n == full:
+            acc <<= 1
+    return acc, n
+
+
+def rough_scaled(acc, n, shift=ROUGH_SHIFT):
+    """The accumulator on the scale of 2**shift steps."""
+    return acc << 1 if n < (1 << shift) else acc
 
 
 def roughness(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM,
@@ -449,7 +473,7 @@ def roughness(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM,
     prev_rpm = None
     prev_t = None
     idle_s = 0.0
-    acc = 0
+    acc = n_acc = 0
     steps = []
     for t, rpm_q4, throttle, speed_mmh in gated:
         if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
@@ -474,7 +498,7 @@ def roughness(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM,
                 if step < 0:
                     step = 0
                 steps.append(step)
-                acc += step - (acc >> shift)
+                acc, n_acc = rough_step(acc, n_acc, step, shift)
             prev_t = t
         if prev_rpm is None or rpm_q4 != prev_rpm:
             prev_rpm = rpm_q4
@@ -482,7 +506,7 @@ def roughness(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM,
             prev_t = t
         base += rpm_q4 - baseline
     mean_rpm = (sum(steps) / len(steps) / 4.0) if steps else 0.0
-    return mean_rpm, acc >> ROUGH_OUT_SHIFT, len(steps), idle_s
+    return mean_rpm, rough_scaled(acc, n_acc, shift) >> ROUGH_OUT_SHIFT, len(steps), idle_s
 
 
 # --- the misfire estimate ---------------------------------------------------
@@ -960,7 +984,6 @@ def last_start_s(frames):
 # the parts against roughness(), misfires() and cylinders().
 
 HIST_WARM_OIL_C = 85             # src/config.h HIST_WARM_OIL_C100 / 100
-IDLE_CONVERGE_S = 30             # src/config.h, the same name
 
 
 def drive_summary(frames):
@@ -972,7 +995,7 @@ def drive_summary(frames):
     phase = _UNKNOWN
     in_gate = False
     base = idle_since = prev_ms = prev_rpm = None
-    rough = idle_ms = 0
+    rough = rough_n = idle_ms = 0
     next_ms = 1000
     armed = True
     warm_ms = hsum = hn = misf = 0
@@ -998,7 +1021,7 @@ def drive_summary(frames):
             phase = _RUNNING
         elif phase == _STOPPED:
             phase = _RUNNING
-            rough = idle_ms = 0
+            rough = rough_n = idle_ms = 0
             next_ms = 1000
             armed = True
             cyl.drop()
@@ -1026,9 +1049,9 @@ def drive_summary(frames):
                     warm_ms += now - prev_ms
             if idle_ms >= next_ms:
                 next_ms += 1000
-                if warm and idle_ms >= IDLE_CONVERGE_S * 1000:
-                    hsum += min((min(rough >> ROUGH_OUT_SHIFT, 254) * 25) >> 4,
-                                IDLE_INDEX_MAX)
+                if warm and rough_n >= IDLE_FIRST_STEPS:
+                    hsum += min((min(rough_scaled(rough, rough_n) >> ROUGH_OUT_SHIFT,
+                                     254) * 25) >> 4, IDLE_INDEX_MAX)
                     hn += 1
             if armed and baseline >= rq + trip:
                 armed = False
@@ -1038,7 +1061,7 @@ def drive_summary(frames):
                 armed = True
             if prev_rpm is not None and rq != prev_rpm:
                 step = max(abs(rq - prev_rpm) - ROUGH_DEADBAND_RPM * 4, 0)
-                rough += step - (rough >> ROUGH_SHIFT)
+                rough, rough_n = rough_step(rough, rough_n, step)
         prev_ms = now
         if prev_rpm is None or rq != prev_rpm:
             prev_rpm = rq
@@ -1080,11 +1103,12 @@ def health_summary(path):
         return {}
     gated = series(path)[3]
     t0 = last_start_s(frames)
-    _, counts, _, idle_s = roughness(gated, t_from=t0)
+    _, counts, steps, idle_s = roughness(gated, t_from=t0)
     wsum, total, _ = misfires(gated, t_from=t0)
     crank, dip, clt = start_fields(frames)
     dev, weak, blocks, named = cylinders(gated, t_from=t0)
-    return {"idle_rough": counts, "idle_ms": round(idle_s * 1000.0),
+    return {"idle_rough": counts, "idle_steps": min(steps, 1 << ROUGH_SHIFT),
+            "idle_ms": round(idle_s * 1000.0),
             "misf_window": wsum, "misf_total": total,
             "start_crank": crank, "start_dip": dip, "start_clt": clt,
             "cyl1": dev[0], "cyl2": dev[1], "cyl3": dev[2], "cyl4": dev[3],

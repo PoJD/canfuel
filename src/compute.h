@@ -68,6 +68,7 @@ typedef struct {
 typedef struct {
     /* --- the idle grade ------------------------------------------------- */
     uint32_t rough_acc;         /* quarter-rpm steps << ROUGH_SHIFT          */
+    uint16_t rough_n;           /* steps graded this start, stops at 256     */
     uint32_t base;              /* idle baseline, quarter rpm << IDLE_BASE_SHIFT */
     uint32_t idle_since_ms;     /* the settle delay runs from here           */
     uint32_t prev_ms;           /* previous gated frame, for the idle clock  */

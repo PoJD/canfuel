@@ -425,6 +425,7 @@ static void test_the_health_bytes_stay_in_shape(void)
         c.have_data = true;
         c.last_data_ms = 1000u;
         c.health.rough_acc = rnd_upto(1ul << 24);
+        c.health.rough_n = (uint16_t)rnd_upto(1ul << ROUGH_SHIFT);
         c.health.idle_ms = rnd_upto(3600000ul);
         /* Reachable: at most one event per excursion, a few a second. */
         c.health.misf_sum = (uint16_t)rnd_upto(MISF_WINDOW_S * 10u);

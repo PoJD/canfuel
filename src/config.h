@@ -138,7 +138,7 @@
  * version, so a later re-anchoring costs no layout change.
  *
  *   b0  IdleHealth   0-200, 100 = the engine before the repair.
- *                    255 = not converged (IdleSec below IDLE_CONVERGE_S)
+ *                    255 = not known (under IDLE_FIRST_STEPS graded)
  *   b1  Misfires     dips of IDLE_TRIP_RPM in the last MISF_WINDOW_S s of
  *                    settled idle, saturating at 254. 255 = no settled idle
  *                    yet this start
@@ -202,13 +202,26 @@
 #define IDLE_TRIP_RPM           20u
 #define IDLE_SETTLE_MS          3000u
 
-/* IdleHealth reads 255 until this much settled idle has been graded since the
- * engine started. A DECISION: the grade's filter spans 2**ROUGH_SHIFT firing
- * events, about 9.7 s of warm idle, so it is 95 % converged after three of
- * those, about 29 s. The alternative was one time constant, which publishes a
- * grade still a third short of its value -- and an unconverged grade reads
- * HEALTHY, because the filter starts from zero at every start. */
-#define IDLE_CONVERGE_S         30u
+/* THE GRADE'S FIRST SECONDS (the owner, 18/12/2026: "ideally 5 s"; until
+ * then IdleHealth waited IDLE_CONVERGE_S = 30 s, because a filter that starts
+ * from zero reads HEALTHY until it has converged). The filter now starts as a
+ * plain mean, which reads the right level from its first step and only gets
+ * quieter: the first IDLE_FIRST_STEPS steps of a start are summed, the next
+ * as far as 2**ROUGH_SHIFT go through the filter of half the length (shift
+ * ROUGH_SHIFT - 1, read doubled), and at 2**ROUGH_SHIFT the accumulator is
+ * doubled into the grade's own filter -- shifts by constants only. IdleHealth
+ * and 0x606's samples are known from IDLE_FIRST_STEPS steps, about 4.8 s of
+ * warm idle. MEASURED (aqyecu's corpus, 128 warm stops of a minute or more,
+ * 57 captures, against the minute's mean, a stop grading 45-101): at 5 s a
+ * median 9 and a 90th percentile 28 points out, at 20 s 8 and 17, from about
+ * 40 s 5 and 12 as before; the old filter published 5 and 11 at 30 s. A
+ * DECISION: a noisier first figure over none for half a minute; the first
+ * seconds of a stop read some 10 % rougher than its minute, which the bus
+ * shows too. tools/idledips.py roughness() is the oracle. */
+#define IDLE_FIRST_STEPS        128u
+#if IDLE_FIRST_STEPS != (1u << (ROUGH_SHIFT - 1u))
+#error "IDLE_FIRST_STEPS must be half of 2**ROUGH_SHIFT: the gears are shifts."
+#endif
 
 /* THE MISFIRE ESTIMATE, b1 and b3 (layout 2, 4/11/2026, the owner's request:
  * replacing IdleRough, which only restated IdleHealth, and the never-used
@@ -421,7 +434,7 @@
  *
  *   IdleS     seconds of warm settled idle, saturating at 65535
  *   Health    the mean of IdleHealth, sampled once per second of warm
- *             settled idle once the grade has converged (IDLE_CONVERGE_S)
+ *             settled idle once the grade is known (IDLE_FIRST_STEPS)
  *   Misf      the misfire estimate's events (0x604's Misfires) per minute
  *             of warm idle, 0.1 units: MisfAvg's arithmetic, warm only
  *   Weak      the mean of the weakest cylinder's 0x605 byte over the blocks

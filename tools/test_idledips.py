@@ -352,6 +352,19 @@ class Roughness(unittest.TestCase):
              IDLE_ROUGH_100, IDLE_INDEX_MAX),
             (3, 8, 5, 64, 200))
 
+    def test_the_first_steps_read_the_level_at_once(self):
+        """The owner, 18/12: a figure in about 5 s. The gears give the
+        level of a steady idle from the first known step, where the old
+        filter from zero read a third of it at one time constant."""
+        from idledips import rough_step, rough_scaled, IDLE_FIRST_STEPS
+        acc = n = 0
+        for k in range(1, 2000):
+            acc, n = rough_step(acc, n, 20)
+            if k >= IDLE_FIRST_STEPS:
+                self.assertAlmostEqual(rough_scaled(acc, n), 20 << ROUGH_SHIFT,
+                                       delta=20 << (ROUGH_SHIFT - 5), msg=k)
+        self.assertEqual(n, 1 << ROUGH_SHIFT)
+
     def test_a_perfectly_steady_idle_grades_zero(self):
         mean_rpm, counts, n, idle_s = roughness(gated(30.0))
         self.assertEqual((mean_rpm, counts), (0.0, 0))
@@ -798,9 +811,9 @@ class HealthAgainstTheFixtures(unittest.TestCase):
 
     WANT = {
         "09_idle_60s_z1.txt":       (72, 255, 255, 255),
-        "11_idle_noac_z1.txt":      (31, 255, 255, 255),
-        "12_idle_ac_z1.txt":        (19, 255, 255, 255),
-        "17_drive_property_z1.txt": (21, 255, 255, 255),
+        "11_idle_noac_z1.txt":      (35, 255, 255, 255),
+        "12_idle_ac_z1.txt":        (23, 255, 255, 255),
+        "17_drive_property_z1.txt": (44, 255, 255, 255),
         "18_coldstart_z1.txt":      (85, 38, 141, 66),
         "19_postfix_drive_z1.txt":  (94, 26, 118, 62),
         "24_mafswap_drive_z1.txt":  (54, 27, 0, 77),
@@ -903,7 +916,7 @@ class DriveSummary(unittest.TestCase):
         import idledips as i
         d = _config_defines()
         self.assertEqual(int(d["HIST_WARM_OIL_C100"]), i.HIST_WARM_OIL_C * 100)
-        self.assertEqual(int(d["IDLE_CONVERGE_S"]), i.IDLE_CONVERGE_S)
+        self.assertEqual(int(d["IDLE_FIRST_STEPS"]), i.IDLE_FIRST_STEPS)
 
     def test_a_cold_drive_knows_nothing(self):
         import canlog

@@ -1244,6 +1244,14 @@ static void cyl_track(health_t *h, const decode_state_t *st, uint32_t now_ms)
     }
 }
 
+/* The grade on the scale of 2**ROUGH_SHIFT steps: the half-length gear is
+ * read doubled (config.h, IDLE_FIRST_STEPS). */
+static uint32_t rough_scaled(const health_t *h)
+{
+    return (h->rough_n < (1u << ROUGH_SHIFT)) ? (h->rough_acc << 1)
+                                               : h->rough_acc;
+}
+
 /* THE IDLE GRADE. roughness() in tools/idledips.py, line for line, and the
  * order of the lines matters as much as their content -- the host diff holds
  * the two to the same byte over every timestamped fixture. config.h, 0x604,
@@ -1310,8 +1318,8 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
             /* 0x606: one sample of IdleHealth per warm second, once the
              * grade has converged -- compute_idle_health()'s arithmetic on
              * the grade as it stands before this frame's step. */
-            if (h->hist_warm && h->idle_ms >= (uint32_t)IDLE_CONVERGE_S * 1000u) {
-                uint16_t idx = (uint16_t)(((uint16_t)sat_u8(h->rough_acc >> ROUGH_OUT_SHIFT)
+            if (h->hist_warm && h->rough_n >= IDLE_FIRST_STEPS) {
+                uint16_t idx = (uint16_t)(((uint16_t)sat_u8(rough_scaled(h) >> ROUGH_OUT_SHIFT)
                                            * 25u) >> 4);
                 h->hist_health_sum += (idx > IDLE_INDEX_MAX) ? IDLE_INDEX_MAX : idx;
                 if (h->hist_health_n < 0xFFFFu) {
@@ -1345,7 +1353,22 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
                           : (uint16_t)(h->prev_rpm_q4 - rpm_q4);
             uint16_t step = (diff > ROUGH_DEADBAND_RPM * 4u)
                           ? (uint16_t)(diff - ROUGH_DEADBAND_RPM * 4u) : 0u;
-            h->rough_acc = h->rough_acc + step - (h->rough_acc >> ROUGH_SHIFT);
+            /* The gears (config.h, IDLE_FIRST_STEPS): a sum, the filter of
+             * half the length, the grade's own -- shifts by constants. */
+            if (h->rough_n < IDLE_FIRST_STEPS) {
+                h->rough_acc += step;
+            } else if (h->rough_n < (1u << ROUGH_SHIFT)) {
+                h->rough_acc = h->rough_acc + step
+                             - (h->rough_acc >> (ROUGH_SHIFT - 1u));
+            } else {
+                h->rough_acc = h->rough_acc + step - (h->rough_acc >> ROUGH_SHIFT);
+            }
+            if (h->rough_n < (1u << ROUGH_SHIFT)) {
+                h->rough_n++;
+                if (h->rough_n == (1u << ROUGH_SHIFT)) {
+                    h->rough_acc <<= 1;
+                }
+            }
         }
     }
     h->prev_ms = now_ms;
@@ -1392,6 +1415,7 @@ static void start_watch(health_t *h, const decode_state_t *st, uint32_t now_ms)
         h->start_dip = HEALTH_UNKNOWN;
         h->start_clt = HEALTH_UNKNOWN;
         h->rough_acc = 0u;
+        h->rough_n = 0u;
         h->idle_ms = 0u;
         misf_clear(h);
         cyl_clear(h);
@@ -1439,19 +1463,20 @@ void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms)
 
 uint8_t compute_idle_rough(const compute_t *c)
 {
-    /* Nothing graded yet this start reads "not known", never zero: zero is a
-     * perfectly smooth engine, the one wrong answer that would be believed. */
-    if (c->health.idle_ms == 0u) {
+    /* Too little graded yet this start reads "not known", never zero: zero
+     * is a perfectly smooth engine, the one wrong answer that would be
+     * believed. A sum of fewer than IDLE_FIRST_STEPS steps is not a grade. */
+    if (c->health.rough_n < IDLE_FIRST_STEPS) {
         return (uint8_t)HEALTH_UNKNOWN;
     }
-    return sat_u8(c->health.rough_acc >> ROUGH_OUT_SHIFT);
+    return sat_u8(rough_scaled(&c->health) >> ROUGH_OUT_SHIFT);
 }
 
 uint8_t compute_idle_health(const compute_t *c)
 {
     uint16_t idx;
 
-    if (c->health.idle_ms < (uint32_t)IDLE_CONVERGE_S * 1000u) {
+    if (c->health.rough_n < IDLE_FIRST_STEPS) {
         return (uint8_t)HEALTH_UNKNOWN;
     }
     /* 100/64 is 25/16: a uint8 x uint8 product and a shift, no division.
