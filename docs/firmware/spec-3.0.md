@@ -122,8 +122,9 @@ count yet, and those seconds are not in any mean"). A second is a
 **counting second** when every page 0 of it had **bit 7, detection
 counting (014.4), and bit 6, band 1 of the crank wheel learnt**: with
 the band unlearnt the ECU's idle threshold is 10 instead of 4–5 (aqyecu's
-`ecu/README.md`, *Misfire detection*), so it counts in name only — a
-dead cylinder and little else. Only counting seconds enter a window, a
+`ecu/README.md`, *Misfire detection*), so it counts in name only: a
+dead cylinder reads about 7 at a warm idle, under that threshold — `85`'s
+cut of injector 4 stored P1240 alone, no P0300 and no P0304. Only counting seconds enter a window, a
 sum or a mean; the rest are left out, not counted as zero.
 
 - **Live**: each cylinder's misfires **in its last 60 counting seconds
