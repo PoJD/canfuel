@@ -166,7 +166,7 @@ display). 16-bit fields big endian, as 0x601's Torque. Flags byte: bits
 | **0x606** misfires | 1 s, slot 14 | b0–3 Misf1–Misf4 in the last 60 s of idle · b4–7 DrvMisf1–4, the drive's sums |
 | **0x607** knock | 1 s, slot 18 | b0 PullRetard (0.75 °CA) · b1 PullCyl · b2 DrvRetard · b3 DrvRetCyl · b4 Knocks · b5–6 free · b7 flags: PullNow, Live |
 | **0x608** lambda | **100 ms, slots ≡ 3 mod 4** | b0–1 Lambda (signed, the controller's word less 0x8000) · b2 Front · b3 Rear · b4 Adapt1 (032.1) · b5 Adapt2 (032.2) · b6 Altitude (006.4, 128 = 1.0) · b7 flags: Live |
-| **0x609** this drive | 1 s, slot 34 | b0 IdleMin, warm idle in minutes · b1 Health · b2 Misf, 0.1 a minute of warm idle · b3 WeakCyl · b4 WeakBy · b5 Adapt1 · b6 Adapt2 at the drive's end · b7 flags: Stored, Live |
+| **0x609** this drive | 1 s, slot 34 | b0 IdleMin, warm idle in minutes · b1 Health · b2 Misf, 0.1 a minute of warm idle · b3 Knocks, the drive's · b4 WeakBy · b5 Adapt1 · b6 Adapt2 at the drive's end · b7: bits 1–0 Stored, Live, **bits 4–2 WeakCyl** (1–4, 0 not known), bits 7–5 the layout version |
 | **0x60A** previous drive | 1 s, slot 38 | 0x609's layout, from EEPROM |
 | — EEPROM writes | slots 22 and 26 | unchanged |
 
@@ -176,8 +176,8 @@ together (`config.h`'s rule). Slots ≡ 0, 1, 3 mod 4 carry the three
 the two EEPROM writes — all ten used. Bus load ~38 frames a second.
 No unit on the bus sends 0x608–0x60A (aqyecu's identifier list).
 
-**The EEPROM drive record**: IdleS (2), Health, Misf, WeakCyl, WeakBy,
-032.1, 032.2 — eight bytes under the CRC, in the slots of 16 at 768.
+**The EEPROM drive record**: IdleS (2), Health, Misf, Knocks, WeakCyl,
+WeakBy, 032.1, 032.2 — nine bytes under the CRC, in the slots of 16 at 768.
 The first power-up on 3.0 finds no previous drive: the 2.x record does not pass the new check, as 3.0 already decided.
 
 ## 5. Program memory
@@ -206,14 +206,12 @@ would make it moot.
 
 ## 7. Open questions — and what the drive must give
 
-**Open for the owner, no drive needed**
+**Settled with the owner, 18/12 night** (nothing open without a drive)
 
-- **O1.** 0x60A carries no previous drive's knocks (no byte left).
-  Acceptable, or drop something else (IdleMin to IdleS, …)?
-  *Proposed*: WeakCyl (1–4) moves into the flags byte, bits 4–2, as
-  0x605 b6 carried two nibbles in the first cut; b3 becomes Knocks, on
-  0x609 and 0x60A alike, and in the EEPROM record.
-- *Settled*: the altitude factor and `A6` stay in the frames (0x608 b6,
+- WeakCyl in the flags byte of 0x609 and 0x60A, bits 4–2, so that b3
+  carries the drive's Knocks on both — the previous drive's knocks kept
+  (the owner: "splitting the bytes is fine").
+- The altitude factor and `A6` stay in the frames (0x608 b6,
   0x604 b5), nobody watching them yet (the owner, 18/12 night); knocks
   through the whole drive, the retard figures only in a pull (above).
 
