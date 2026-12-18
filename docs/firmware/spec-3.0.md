@@ -116,12 +116,33 @@ possible; a dead cylinder's counter wrapping inside 1,000 revolutions
 undercounts, and the lamp says so anyway). A lost frame loses nothing:
 the counter carries it.
 
-- **Live**: each cylinder's misfires **in the last 60 s of idle** (a
-  sliding window of seconds, as Misfires is today).
-- **The drive**: each cylinder's sum over the whole drive, whenever the
-  ECU counts (it counts only with detection on, status bit 7).
-- **The drive's record**: misfires a minute of warm idle, all four,
-  0.1 a minute (`MisfAvg`'s arithmetic).
+**Counted only while the ECU really counts — "not known" otherwise**
+(the owner, 18/12 night: "0 is really 0, −1 means the ECU does not
+count yet, and those seconds are not in any mean"). A second is a
+**counting second** when every page 0 of it had **bit 7, detection
+counting (014.4), and bit 6, band 1 of the crank wheel learnt**: with
+the band unlearnt the ECU's idle threshold is 10 instead of 4–5 (aqyecu's
+`ecu/README.md`, *Misfire detection*), so it counts in name only — a
+dead cylinder and little else. Only counting seconds enter a window, a
+sum or a mean; the rest are left out, not counted as zero.
+
+- **Live**: each cylinder's misfires **in its last 60 counting seconds
+  of idle** (a sliding window, as Misfires is today); **−1 while the
+  second now is not a counting one**, so a figure on the display is
+  always one the ECU is counting under at that moment. 0x604's MisfIdle
+  the same for the four.
+- **The drive**: each cylinder's sum over the drive's counting seconds,
+  pull or idle or anything between; −1 until the drive's first counting
+  second, then the sum, held while the ECU does not count.
+- **The drive's record**: misfires a minute of **counting** warm idle,
+  all four, 0.1 a minute (`MisfAvg`'s arithmetic); −1 with under a
+  minute of it.
+- *Measured, and why the −1 will be seen* (aqyecu's `open.md` S3): on
+  the images with the load gate (`72`–`85`) detection counted for only
+  31–74 % of a warm stop — it stops counting when the idle's load
+  falls under the gate (`A6` 30 at 800 rpm); the gate goes to 26 in the
+  next image. And every write of the flash forgets band 1 until the
+  overruns teach it again (Q5).
 
 **Knock retard** — the ECU's four, page 2, 0.75 °CA a step, by cylinder.
 
@@ -161,7 +182,7 @@ display). 16-bit fields big endian, as 0x601's Torque. Flags byte: bits
 | **0x601** engine | 100 ms, ≡ 1 | unchanged |
 | **0x602** trip | 1 s, slot 2 | unchanged |
 | **0x603** diagnostics, JP1 only | 1 s, **slot 30** (was 3) | unchanged, but byte 5 (or a free one) the 0x6B0 frames lost in the last second, saturating |
-| **0x604** idle | 1 s, slot 6 | b0 IdleHealth · b1 IdleSec · b2 MisfIdle, the four's misfires in the last 60 s of idle · b3 CylWeak 1–4 · b4 WeakBy, 0.02 · b5 Load, `A6`, the last second's mean · b6 free · b7 flags: IdleNow, Live, Band1 (the wheel learnt), Counting (detection on) |
+| **0x604** idle | 1 s, slot 6 | b0 IdleHealth · b1 IdleSec · b2 MisfIdle, the four's misfires in the last 60 s of idle · b3 CylWeak 1–4 · b4 WeakBy, 0.02 · b5 Load, `A6`, the last second's mean · b6 free · b7 flags: IdleNow, Live, Band1 (the wheel learnt), Counting (detection on), MisfValid (a counting second: both) |
 | **0x605** roughness | 1 s, slot 10 | b0–1 Rough1 · b2–3 Rough2 · b4–5 Rough3 · b6–7 Rough4: hundredths, signed, the last second's mean — **in the order 1, 2, 3, 4** |
 | **0x606** misfires | 1 s, slot 14 | b0–3 Misf1–Misf4 in the last 60 s of idle · b4–7 DrvMisf1–4, the drive's sums |
 | **0x607** knock | 1 s, slot 18 | b0 PullRetard (0.75 °CA) · b1 PullCyl · b2 DrvRetard · b3 DrvRetCyl · b4 Knocks · b5–6 free · b7 flags: PullNow, Live |
