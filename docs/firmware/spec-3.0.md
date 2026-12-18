@@ -102,7 +102,7 @@ owner; this is aqyecu's proposal E3):
   1,150 rpm, standing or crawling; **and band 1 learnt** (status bit 6;
   Q5 decides whether the condition stays). **Not** bit 7, detection
   counting: the roughness means the same whether the ECU counts or not
-  (a decision, the owner's 18/12 night, unless Q5 shows the ECU stops
+  (a decision of the desk, 18/12 night, put to the owner; unless Q5 shows the ECU stops
   evaluating it with detection off).
 - **CylWeak** (live): over the last 60 s of idle, each cylinder's mean
   roughness; the cylinder with the highest is the weakest. **WeakBy**:
