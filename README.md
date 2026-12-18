@@ -1,30 +1,69 @@
 # canfuel
 
 A fuel consumption converter for VW PQ34 cars with the AQY engine
-(2.0 l / 85 kW).
+(2.0 l / 85 kW) — and, grown out of it, an engine-health instrument.
 
-It reads the powertrain CAN bus, computes instantaneous and average
-consumption, range, torque and power, and sends them back onto the bus in
-frames of its own, which an aftermarket multi-function display shows as
-ordinary sensors. *(Developed and verified on a 2.0 AQY with a CANchecked
-MFD15 Gen2 display; the signal decoding is specific to that powertrain bus,
-the rest is not.)*
+It listens to the powertrain CAN bus, works out what the car never shows —
+consumption, range, torque and power, how evenly the engine idles, what each
+cylinder gives, whether the knock control took spark back in a pull — and
+sends it back onto the bus in eight frames of its own, 0x600–0x607, which an
+aftermarket multi-function display shows as ordinary sensors. Nothing is
+wired to the engine and nothing is asked of the ECU: every figure comes from
+frames the car already sends. *(Developed and verified on a 2.0 AQY with a
+CANchecked MFD15 Gen2 display; the signal decoding is specific to that
+powertrain bus, the rest is not.)*
 
 Physically it sits behind the display, powered by 5 V taken straight from it.
 
+## What it shows
+
+Every row below is a sensor of its own in the display's TRI file
+([`mfd15`](https://github.com/PoJD/mfd15), `docs/sensors.md` there says how
+each one reads). [`docs/firmware/frames.md`](docs/firmware/frames.md) has
+the layout and the reasoning behind every figure.
+
+| Frame | What the display gets |
+|---|---|
+| **0x600** fuel, 10× a second | **FuelNow** (l/100 km moving, l/h standing — one gauge), **FuelAvg** since the last fill, **FuelTank** damped so it stops sloshing, **Range** |
+| **0x601** engine, 10× a second | **Torque** and **Power** as a driver reads them — zero standing, the signed net figure with the pedal pressed, engine braking only with the pedal at rest (the rule of 2/12/2026); **Pedal**; fuel **Flow**; **VddConv**, the converter's own 5 V |
+| **0x602** trip, every second | fuel and distance since the last fill — the accumulators the average is made of, kept across ignition-off in EEPROM |
+| **0x603** CAN health, only with JP1 | both CAN error counters, the bus state, why the PIC last reset — for whoever has the dashboard open |
+| **0x604** the idle and the start | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer), known about 5 s into a stop; **Misfires**, an estimate of the ECU's misfire counter over the last minute of idle, and **MisfAvg** over the start; how the engine started: **StartCrank**, **StartDip**, **StartClt** |
+| **0x605** the cylinders | **Cyl1–Cyl4**, what each cylinder gives at idle against the four's mean, named by the camshaft's mark read off the frames' timing; **CylWeak**; and, from version 3.0, **PullRetard** and **DrvRetard** — the spark the knock control took back in the last full-throttle pull and the largest of the drive |
+| **0x606** this drive | the drive's warm idle: minutes, mean IdleHealth, misfires a minute, the weakest cylinder and by how much; from 3.0 **DrvKnocks**, how often the knock control stepped in |
+| **0x607** the previous drive | the same for the drive before, read back from EEPROM, so two drives can be set side by side at the first stop |
+
+What else it does on its own:
+
+- **The average resets itself at the pump** — when the tank gauge rises
+  four litres or more at a standstill — with no button and no switching
+  licence ([`docs/firmware/refuel-reset.md`](docs/firmware/refuel-reset.md)).
+- **Nothing is lost at ignition-off**: the trip accumulators and the
+  previous drive's summary live in the PIC's EEPROM, spread over a ring so
+  the wear is too, and never written in the middle of a pull.
+- **"Not known" is one thing everywhere**: a figure under its row's range
+  (−1 on most) — never a zero, which is always a real reading.
+- **A quiet bus is quiet on the display**: everything that depends on the
+  car reads zero or "not known", never a stale figure.
+
 ## Status
 
-**It is installed in a car and working.**
+**It is installed in a car and working**, at version 2.1 (18/12/2026);
+**3.0** — the knock control's retard and the one "not known" — is cut and
+waits to be flashed together with its TRI.
+[`docs/firmware/changelog.md`](docs/firmware/changelog.md) says what every
+version put in the car, and what the next one will.
 
-It sits behind the display in the air vent, reads the vehicle's bus and feeds
-the MFD15 ten channels of its own. What that took is
-[`docs/firmware/install.md`](docs/firmware/install.md), in order, from three clones to a closed
-dashboard.
+It sits behind the display in the air vent and reads the vehicle's bus. What
+that took is [`docs/firmware/install.md`](docs/firmware/install.md), in
+order, from three clones to a closed dashboard.
 
-The pure C core — frame decoding, the fuel arithmetic, the transmitted frames
+The pure C core — frame decoding, the arithmetic, the transmitted frames
 and the EEPROM buffer — is compiled with gcc and checked against real logs
-from a vehicle (`test/fixtures/`), with no hardware involved. Those numbers can be trusted as
-far as the logs go.
+from the car (`test/fixtures/`), with no hardware involved; the idle,
+cylinder and knock figures are held bit for bit against a Python oracle
+that reads the same captures (`replay.py --host-build`). Those numbers can
+be trusted as far as the logs go.
 
 The hardware half — the ECAN driver, the millisecond timer, the A/D, the
 EEPROM and the scheduler — is written against the datasheet and **compiled for
@@ -55,10 +94,12 @@ and `src/config.h`, and checked in CI. Do not edit by hand.
 <!-- checkdocs:end build-size -->
 
 The CPU side is in [`docs/firmware/timing.md`](docs/firmware/timing.md), which costs every
-function out of the assembly listing: a typical scheduler pass is 49–134 µs,
-the worst pass without an EEPROM write is 6.5 ms against a 10 ms slot, and the
-whole firmware uses about a sixth of the CPU. `python tools/cycles.py` prints
-it and CI fails if a budget is blown.
+function out of the assembly listing: the worst pass without an EEPROM write
+fits several times over in what the receive FIFO can hold, the EEPROM write
+is far inside the watchdog, and most of the CPU is idle. `python
+tools/cycles.py` prints the figures and CI fails if a budget is blown.
+**Program memory is all but full** (the table above): a new feature pays for
+itself in bytes ([`docs/firmware/optimisation.md`](docs/firmware/optimisation.md)).
 
 **What has actually run, and what is still only counted.** The 500 kbps bit
 timing was datasheet arithmetic; it now has hours on a bench bus at 357 frames
@@ -71,10 +112,13 @@ reset has fired on real fuel from a jerrycan.
 [`docs/firmware/timing.md`](docs/firmware/timing.md) costs every function out of the assembly
 listing XC8 generates; nothing has put a scope on it. The margins are large
 enough that this is a stated limitation rather than a worry — the busiest
-transmit slot uses 2.4 ms of its 25 — but it is not a measurement.
+transmit slot uses about a tenth of its 25 ms — but it is not a measurement.
 
 **The calibration is done**: the engine's drag torque is fitted on oil at
 101–106 °C, where the engine runs (`docs/firmware/can-decoding.md` question 7).
+The idle grade, the cylinder figures and the knock rule were each built on
+captures from the car and checked against VCDS
+([`aqyecu`](https://github.com/PoJD/aqyecu) keeps the corpus and the reading).
 
 **[`docs/firmware/install.md`](docs/firmware/install.md) is the procedure** — the whole path from
 three clones to a working device, in the order it has to happen, with each step
