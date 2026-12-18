@@ -628,7 +628,9 @@ path pulses, b7 = `0x80 | 43` pulses per revolution; 0x5D0 b1–b5 and
 **What the dbc names otherwise, from this car's data**: **0x280 b6 is
 `mechanisches Motor-Verlustmoment`**, the engine's own friction torque,
 and **b7 `Fahrerwunschmoment`**, the torque the driver asks for, with
-b1 and b4 the inner torque with and without interventions. This file
+b1 and b4 the inner torque with and without interventions (what the two
+are in this ECU's code, and what their difference carries at full
+throttle: *The knock control's retard on 0x280*, below). This file
 has called b6 *engine load* and b7 *indicated torque*: **b7's 1.06
 Nm/bit and the drag line were measured, not named** (question 8,
 `frames.md`), so nothing in `src/` changes; the names are recorded so
@@ -707,6 +709,79 @@ converter's own reading of it (`tools/idledips.py`, `CylTrack`, the C's
 oracle) held one name from stop to stop on every capture: no slip of the
 count, 92 % of the idling time named, the first figure a median 1.3 s
 into a stop.
+
+## The knock control's retard on 0x280: b4 − b1, frame by frame (18/12/2026)
+
+*The owner's* question: can an approximation of VCDS block 020 — the spark
+the knock control takes back — be had from the bus alone, in the
+full-throttle pulls? **It can, for the engine as a whole.** A first look
+the same day said no (`ideas.md`, until this section): it read the *mean*
+of b4 − b1 through a pull and found half a bit. The mean is the wrong
+reading.
+
+**What the two bytes are**, read in the ECU's code (aqyecu's
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md), *The torque bytes of 0x280*): both are one torque
+map's value times an efficiency of the spark, a curve on how far the spark
+stands after the ECU's own optimum. **b4 takes the map's spark with the
+four cylinders' mean knock retard; b1 the spark of the cylinder the ECU
+has just computed — its own retard in it.** b1 is rewritten at every
+ignition and 0x280 leaves every 10 ms off the ECU's clock (*The camshaft's
+mark*), so a frame carries whichever cylinder came last:
+
+```
+b4 − b1 through a pull, one cylinder at 4.5 °CA:   0 0 0 5 0 0 3 0 0 0 5 0 …
+```
+
+**One cylinder's retard is on about one frame in four, at its full size**,
+and the frames between read nought, or a bit or two the other way (the
+mean in b4 holds a quarter of that retard, the other cylinders none). The
+half bit was that, averaged.
+
+- **How much a retard reads** depends on where the map's spark stands on
+  the ECU's curve — flat at its optimum, cut off before it. Against the
+  020 logs of aqyecu's captures `86`, `87` and `88` (the ECU images of
+  17/12/2026): **about one bit a degree at 4,700–5,900 rpm** (3.0 °CA
+  reads 3, 4.5 reads 5, 1.5 reads 2); above 6,000 rpm less (3 to 5 °CA
+  read 2, once nothing).
+- **What else is on the difference at full throttle**: nought in 99.7–100
+  % of the frames at 3,600–5,900 rpm while 020 reads zero; **two bits on
+  every cylinder alike**, in runs, at some engine speeds (about 3,000–
+  3,400, 4,750–5,000 and from 6,000 rpm on one image); 41–46 on the rev
+  limiter; 40 to 110 in a gear change or under the traction control; and
+  the tip-in's own retard for the first second. Away from full throttle
+  it carries the spark's reserve (2 at every warm idle) and every
+  intervention, and is not read.
+- **So a knock is told by its shape, not its level**: a frame standing
+  two bits or more over *both* its neighbours is one cylinder's own
+  retard — what all four share is on neighbouring frames alike. A single
+  retarded cylinder gives such a spike on 15–25 % of a pull's frames; the
+  shared two bits, coming in runs, on under 5 %.
+- **Pull by pull against 020** (aqyecu's [`tools/knockbus.py`](https://github.com/PoJD/aqyecu/blob/main/tools/knockbus.py)` --vcds`,
+  which counts as the converter could: the throttle byte at 205 or more
+  for a second, then spikes on a leaky count; 46 pulls beside a 020 log
+  on `86`, `87`, `88`): **a knock found in 12 of the 13 pulls where 020
+  shows 1.4 °CA or more, in none of the 33 where 020 stays at zero.** The
+  one missed is 3.0 °CA at 6,250 rpm. A second knock on the same cylinder
+  is seen as the spike growing; a second cylinder knocking beside the
+  first is not told apart, so a count of knocks is a floor.
+- **Where it is blind.** **On the original calibration nothing shows
+  above about 5,900 rpm** (aqyecu's `49`, `55`: three cylinders at 3–4.5
+  °CA in 020 and b1 is b4 in every frame; 6 of `55`'s 11 knocked pulls
+  found, the five missed all knocking at the top only) — *reasoned*: the
+  spark there stands before the ECU's optimum, where the curve is held
+  at its top. An image that moves the spark map moves what a degree
+  reads, and where it reads at all.
+- **No cylinder is named.** No byte says which cylinder a frame carries,
+  and the camshaft's mark does not reach these speeds (0x605's lock lets
+  go above `CYL_LOCK_MAX_Q4`).
+- **What the bus has that a 020 log has not**: every frame, where a log
+  of three groups samples each 0.9 s — a retard that came and went
+  between two samples is seen here (`88`'s last pull: 1.5 °CA in 020,
+  four bits and two knocks on the bus).
+
+**For the firmware**: nothing consumes b1 or b4 yet; what the converter
+could show from them, and what it would cost, is `ideas.md`, *Proposed,
+firmware only*.
 
 ## What is NOT on the bus
 

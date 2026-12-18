@@ -48,33 +48,6 @@ the converter, the display and the board.
 
 ## Declined
 
-### Not done: the knock control's retard from the bus, in place of VCDS 020
-
-*Looked into at the owner's request and not built, 18/12/2026: the data do
-not carry it.* The question was a counterpart of `Misfires` for VCDS block
-020 (the retard after a knock, by cylinder).
-
-- **By cylinder: no.** No byte names a cylinder (`can-decoding.md`, *The
-  camshaft's mark*), and the knocks of this engine are at 4,700 rpm and over,
-  where 0x280's 10 ms frame cannot see one stroke from the next
-  (`CYL_LOCK_MAX_Q4`).
-- **For the whole engine: a trace, too faint to use.** 0x280 b4 − b1 (the
-  inner torque without, less with, interventions; `can-decoding.md`, *The bus
-  byte by byte*) does carry the spark: 2 at every warm idle (the idle's spark
-  reserve). Around the 11 clean first knocks at full throttle in aqyecu's
-  `49`, `55`, `86`, `87` and `88`, set against their 020 logs by engine speed,
-  it went from 0.00 in the 2 s before to **0.4–0.6 of a bit** for 1–4 s after
-  and back as the retard was given back. **Pull by pull it does not tell a
-  knocked pull from a clean one**: over 86 pulls (30 with a 020 rise) the
-  mean of b4 − b1 (clipped 0–5) was 0.40 knocked against 0.42 clean, an AUC
-  of 0.60; its level moves between pulls and between ECU images (0.05–0.45
-  with no retard) by more than a knock moves it. Interventions (a shift, the
-  traction control) put 40 and more on it.
-- **And the room is not there**: program space 97.4 % used (`README.md`).
-
-Scratch scripts, not kept; VCDS 020 stays the instrument (aqyecu's
-`tools/knockscan.py`).
-
 ### Not done: the engine lamp on 0x604
 
 *Declined by the owner, 22/11/2026.* The lamp's state (0x480 b1 bit 3,
@@ -104,6 +77,57 @@ Worth doing only if those questions are still open after the timing belt
 ([`docs/engine-health/plan.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/plan.md), Step 1).
 
 ## Proposed, firmware only
+
+- **The knock control's retard through a pull, from 0x280 alone** (*the
+  owner*, 18/12/2026: an approximation of VCDS block 020 without VCDS, in
+  the full-throttle pulls; **proposed, not built — his decision**).
+  **This stood under *Declined* for a morning** (`d4a4ea8`): the first
+  look averaged 0x280's b4 − b1 over a pull, found half a bit and an AUC
+  of 0.60 pull by pull, and concluded the data did not carry it. The
+  average was the mistake: the ECU puts **each cylinder's own retard on
+  about one frame in four, at its full size** (`can-decoding.md`, *The
+  knock control's retard on 0x280*; read in the ECU's code, aqyecu's
+  [`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md), *The torque bytes of 0x280*).
+  - **What it would show.** With the pedal on the floor for a second (the
+    throttle byte at 205 or more), every 0x280 frame: a *spike* is a
+    frame whose b4 − b1 stands two bits or more over both neighbours'; a
+    leaky count of spikes says a retard is present; then
+    **`PullRetard`** — the largest spike of the pull now running or last
+    finished, in bits: about °CA at 4,700–5,900 rpm, an under-reading
+    above; 0 a pull with nothing found, 255 no pull yet — and
+    **`Knocks`** — the knocks of the drive's pulls (a retard appearing,
+    or its spike growing by two bits), a floor; 255 no pull yet. The
+    bytes are there: byte 6 of 0x605 and byte 6 of 0x606 / 0x607 are
+    reserved (`frames.md`), and the drive record's slot in the EEPROM
+    has room for a tenth byte.
+  - **How well it reads**, against the 020 logs of aqyecu's `86`, `87`,
+    `88` (46 pulls; aqyecu's [`tools/knockbus.py`](https://github.com/PoJD/aqyecu/blob/main/tools/knockbus.py), the same rule in Python):
+    a knock in 12 of the 13 pulls 020 shows 1.4 °CA or more in, in none
+    of the 33 where 020 stays at zero.
+  - **What it cannot do**: name the cylinder; give degrees other than by
+    that rule of thumb; count two cylinders knocking together as two;
+    see anything above about 5,900 rpm on the original calibration, or
+    reliably at the very top of an image whose spark stands at the ECU's
+    optimum there (the one miss: 3.0 °CA at 6,250 rpm). **What a degree
+    reads moves with the spark map**, so a figure compares drives on one
+    image, and 020 stays the instrument for degrees and cylinders
+    (aqyecu's `tools/knockscan.py`).
+  - **What it would take — the room, measured.** A prototype on version
+    2.1 (18/12/2026, a scratch copy under XC8 v4.00, not kept; its C
+    gives `knockbus.py`'s knocks frame for frame on `55`, `86` and `88`)
+    with both figures and the EEPROM byte: **636 bytes, of the 838
+    that version 2.1 leaves free**, with the detector working on a copy
+    of its eight bytes of state; 498 with `PullRetard` alone — and
+    1,002, which does not fit, written as the other trackers are,
+    through the state's pointer. So nothing has to be cut, and about
+    200 bytes are left after it. Beyond the room:
+    b1 and b4 decoded (`decode.c`), the constants in `config.h`, the
+    oracle in `tools/idledips.py` beside 0x604's and its twin tests, the
+    struct copy in `tools/cycles.py`'s tables and `timing.md`, the layout
+    of 0x605 and of 0x606 / 0x607 changed with `mfd15`'s TRI in the same
+    breath, and the drive record grown to ten bytes — the nine-byte
+    record on the car then fails its CRC once, and 0x607 reads "not
+    stored" until the first drive is written.
 
 - **A ring of the last drives' summaries in EEPROM, read out over CAN**
   (*the owner*, 29/11/2026, proposed by Claude; not started). 0x606/0x607
