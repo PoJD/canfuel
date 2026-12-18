@@ -128,10 +128,13 @@ the counter carries it.
 - **PullRetard and PullCyl**: the largest retard of any cylinder through
   the pull running or the last one, and which cylinder; a pull as since
   3.0 (`KNOCK_PULL_THROTTLE`).
-- **DrvRetard and DrvRetCyl**: the same, the largest of the drive.
+- **DrvRetard and DrvRetCyl**: the same, the largest of the drive's
+  pulls — **the retard figures are read only in a pull** (the owner,
+  18/12 night).
 - **Knocks**: the drive's knocks — a rise of any cylinder's retard is
-  one knock (one step of the ECU: 3.0 or 4.5 °CA, four or six counts).
-  Counted through the whole drive, not only the pulls (open, O3).
+  one knock (one step of the ECU: 3.0 or 4.5 °CA, four or six counts),
+  **counted through the whole drive**, pull or not (the owner, 18/12
+  night).
 
 **Lambda** (the owner: live, but not livelier than the fuel figures — 10
 a second): the controller's word as the mean of its values in the last
@@ -158,11 +161,11 @@ display). 16-bit fields big endian, as 0x601's Torque. Flags byte: bits
 | **0x601** engine | 100 ms, ≡ 1 | unchanged |
 | **0x602** trip | 1 s, slot 2 | unchanged |
 | **0x603** diagnostics, JP1 only | 1 s, **slot 30** (was 3) | unchanged, but byte 5 (or a free one) the 0x6B0 frames lost in the last second, saturating |
-| **0x604** idle | 1 s, slot 6 | b0 IdleHealth · b1 IdleSec · b2 MisfIdle, the four's misfires in the last 60 s of idle · b3 CylWeak 1–4 · b4 WeakBy, 0.02 · b5–6 free · b7 flags: IdleNow, Live, Band1 (the wheel learnt), Counting (detection on) |
+| **0x604** idle | 1 s, slot 6 | b0 IdleHealth · b1 IdleSec · b2 MisfIdle, the four's misfires in the last 60 s of idle · b3 CylWeak 1–4 · b4 WeakBy, 0.02 · b5 Load, `A6`, the last second's mean · b6 free · b7 flags: IdleNow, Live, Band1 (the wheel learnt), Counting (detection on) |
 | **0x605** roughness | 1 s, slot 10 | b0–1 Rough1 · b2–3 Rough2 · b4–5 Rough3 · b6–7 Rough4: hundredths, signed, the last second's mean — **in the order 1, 2, 3, 4** |
 | **0x606** misfires | 1 s, slot 14 | b0–3 Misf1–Misf4 in the last 60 s of idle · b4–7 DrvMisf1–4, the drive's sums |
 | **0x607** knock | 1 s, slot 18 | b0 PullRetard (0.75 °CA) · b1 PullCyl · b2 DrvRetard · b3 DrvRetCyl · b4 Knocks · b5–6 free · b7 flags: PullNow, Live |
-| **0x608** lambda | **100 ms, slots ≡ 3 mod 4** | b0–1 Lambda (signed, the controller's word less 0x8000) · b2 Front · b3 Rear · b4 Adapt1 (032.1) · b5 Adapt2 (032.2) · b6 free · b7 flags: Live |
+| **0x608** lambda | **100 ms, slots ≡ 3 mod 4** | b0–1 Lambda (signed, the controller's word less 0x8000) · b2 Front · b3 Rear · b4 Adapt1 (032.1) · b5 Adapt2 (032.2) · b6 Altitude (006.4, 128 = 1.0) · b7 flags: Live |
 | **0x609** this drive | 1 s, slot 34 | b0 IdleMin, warm idle in minutes · b1 Health · b2 Misf, 0.1 a minute of warm idle · b3 WeakCyl · b4 WeakBy · b5 Adapt1 · b6 Adapt2 at the drive's end · b7 flags: Stored, Live |
 | **0x60A** previous drive | 1 s, slot 38 | 0x609's layout, from EEPROM |
 | — EEPROM writes | slots 22 and 26 | unchanged |
@@ -207,10 +210,12 @@ would make it moot.
 
 - **O1.** 0x60A carries no previous drive's knocks (no byte left).
   Acceptable, or drop something else (IdleMin to IdleS, …)?
-- **O2.** The altitude factor (006.4) and `A6` are in the frame: show
-  them (0x608 b6 is free), or not?
-- **O3.** Knocks through the whole drive (the ECU's retard happens at
-  part load too), or only the pulls as since 3.0?
+  *Proposed*: WeakCyl (1–4) moves into the flags byte, bits 4–2, as
+  0x605 b6 carried two nibbles in the first cut; b3 becomes Knocks, on
+  0x609 and 0x60A alike, and in the EEPROM record.
+- *Settled*: the altitude factor and `A6` stay in the frames (0x608 b6,
+  0x604 b5), nobody watching them yet (the owner, 18/12 night); knocks
+  through the whole drive, the retard figures only in a pull (above).
 
 **Open until a captured drive with the frame running** (Q*n*: what it
 settles, and the part of the drive it needs)
