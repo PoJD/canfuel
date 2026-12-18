@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 3.0 | `1ed1c07` | `0c4e18a` | not yet |
 | 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
 | 2.0 | `25226b7` | `06bbba3` | 2/12/2026 |
 | 1.2 | `32a8ff4` | `cb390a1` | 22/11/2026 |
@@ -49,9 +50,18 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
+Nothing since 3.0.
+
+---
+
+## 3.0 — cut 18/12/2026, not flashed yet
+
 Changes since 2.1. **Major: the TRI changes with it** — four rows appended
-(`PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks`); every row that was
-there reads what it read.
+(`PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks`; mfd15 `0c4e18a`); every
+row that was there reads what it read. **Either may go in first**: 3.0 leaves
+every byte the old TRI reads where it was, and on 2.1 the new rows read "not
+known" (15, 15, 255, 255). The flash is the usual one, `python tools/flash.py
+--power-from-programmer --preserve-eeprom`; the trip record survives it.
 
 ### The knock control's retard through a full-throttle pull (18/12/2026)
 

@@ -84,7 +84,9 @@ threshold the device carries had to be dug out of the git log
 
 **What the repository holds that the car does not** is
 `git log <the last row's commit>.. -- src mplab/Makefile`; anything it lists
-is in no converter yet. Nothing since 2.1 (18/12/2026).
+is in no converter yet. **Version 3.0** (`1ed1c07`, cut 18/12/2026): the
+knock control's retard through a pull, with mfd15's TRI `0c4e18a`
+(`changelog.md`, *3.0*).
 
 The oil scale moved to `raw − 60` in `decode.c` on 15/10 with no flash of
 its own; the display reads oil off 0x420 itself.
