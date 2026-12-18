@@ -29,9 +29,15 @@ What 3.0 brought and stays: the one "not known" (`WIRE_BIAS`) and no
 EEPROM write in a pull; its retard from b4 − b1 is replaced (§1).
 
 ⚠ **Precondition**: 0x6B0 as written on 18/12 is sent only with the
-engine stopped (aqyecu's `89_wot3tel`); its fix is being worked on. If
-the fix changes the frame's layout or timing, this specification follows
-`m59tel.LAYOUT`, not the other way round.
+engine stopped (aqyecu's `89_wot3tel`). **Its fix is built, `…-wot3-tel2`**
+(aqyecu's `ecu/README.md`, *The fix*; its write a step of aqyecu's
+`plan.md`): **the layout unchanged**; with the engine running the frame
+is sent at the start of the ECU's next 10 ms pass — about 4.5 ms after
+the burst at an idle, right behind the burst above about 5,500 rpm —
+and page 0's last byte then reads 0, or 192 and over in a pass the ECU
+started early. Where the frame stands against the burst is nothing to
+this receiver (§2). This specification follows `m59tel.LAYOUT`, not the
+other way round.
 
 ---
 
@@ -57,23 +63,55 @@ v4.00, 32,594 of 32,768 bytes): an estimate within some tens of bytes.
 ## 2. Receiving 0x6B0
 
 - **A seventh hardware filter**, 0x6B0 (`k_rx_ids`; Mode 2 has sixteen).
-  About 100 frames a second more into the FIFO: ~457 a second against
-  357, the FIFO's eight buffers ~17.5 ms of traffic against 22.4. The
-  worst pass shrinks at the same time, since 0x280 no longer drives the
-  stroke tracker (`timing.md` and `cycles.py`'s budgets are recounted
-  on the build).
+  About 100 frames a second more into the FIFO. **The traffic is
+  counted on the bus, not on the captures** (aqyecu's `proposals.md`,
+  F2, 18/12 night): `timing.md`'s 357 a second and 22.4 ms are the
+  captures' rates, and the USBtin drops three quarters of 0x480 and a
+  fifth of 0x288, which the ECU sends with every 0x280. Rebuilt on
+  aqyecu's `88`: **about 445 to 470 accepted frames a second today, the
+  eight buffers 17 to 18 ms; with 0x6B0 about 540 to 570, 14 to 15 ms**
+  (*this section had 457 and 17.5*). What loses a frame is nine
+  arriving inside one pass: with 0x6B0 within 6.2 ms at the least,
+  within 7.5 ms in one moment in a thousand, within 9.0 ms in one in a
+  hundred. **So the requirement on the build: the worst pass outside an
+  EEPROM write, at the limit of what can coincide, under 6 ms**
+  (3.0's are 7.7 ms ordinary and 11.7 ms at the limit; at 11.7 ms a
+  frame would go from 16 to 27 % of the moments such a pass could
+  start at). The pass shrinks with this version, since 0x280 no longer
+  drives the stroke tracker; **`timing.md`'s rates, its FIFO row and
+  its table of what a write loses are recounted on the bus's traffic,
+  and `cycles.py`'s budgets on the build** — if the limit pass does
+  not come under, what is cut to get there is decided before the
+  seventh filter goes in.
+- **A burst costs nothing**: the module fills the FIFO in hardware
+  whatever the loop is doing (`timing.md`, *What is actually lost, and
+  when*), so the ECU's three accepted frames back to back and 0x6B0
+  behind them are four of eight. "The third of a burst lost" is the
+  USBtin's (`frames.md`, *The frames are spaced out*), not this
+  receiver's.
+- **An EEPROM write loses three or four frames of 0x6B0**, about one of
+  each page (the loop stands 40–48 ms, the FIFO holds 14 to 15): the
+  trip record at most three times a minute, the drive record every
+  five minutes, neither in a pull. Every figure must take that gap:
+  the roughness's one-second mean and the lambda's 100 ms mean are
+  made of the frames that came (never of an assumed count), the misfire
+  counts and the retards are states, read from the next frame.
 - **Decoding** (`decode.c`, pure): b0 the ECU's burst counter, 0–15; its
   two low bits the page. Page 0: roughness of cylinders 1 and 3 (signed
   words, low byte first), the status byte (bits 1–0 the cylinder
   counter, 5–3 the batch, 6 the crank wheel's band 1 learnt, 7 misfire
-  detection counting), the load `A6`, the time in the pass. Page 1:
+  detection **not** counting — 014.4 "deaktiv.", corrected on `89`),
+  the load `A6`, the time in the pass. Page 1:
   roughness of 4 and 2, the altitude factor, 032.1, 032.2. Page 2: the
   retards of cylinders 1, 3, 4, 2, the lambda controller (word), the
   front probe. Page 3: the misfire counts of 1, 3, 4, 2 (low bytes), the
   lambda controller, the rear probe. **The fields are named by
   `m59tel.LAYOUT`'s cylinder, never by position.**
 - **A lost frame** is a step of b0 other than one mod 16; counted (a
-  debug figure, below), never filled in.
+  debug figure, below), never filled in. **It is the first count of
+  what this receiver loses that the car has ever given**: apart from
+  the writes' three or four it should stand still, and a step outside
+  a write is the FIFO overflowing in an ordinary pass.
 - **Not known**: no 0x6B0 for `TEL_TIMEOUT_MS` (500 ms, a decision: a
   page is due every 40 ms) makes every figure from it "not known" — the
   engine off, an ECU without the frame, bus-off. Nothing falls back on
@@ -122,8 +160,8 @@ the counter carries it.
 **Counted only while the ECU really counts — "not known" otherwise**
 (the owner, 18/12 night: "0 is really 0, −1 means the ECU does not
 count yet, and those seconds are not in any mean"). A second is a
-**counting second** when every page 0 of it had **bit 7, detection
-counting (014.4), and bit 6, band 1 of the crank wheel learnt**: with
+**counting second** when every page 0 of it had **bit 7 clear —
+detection counting (014.4); the bit set says "not counting" — and bit 6, band 1 of the crank wheel learnt**: with
 the band unlearnt the ECU's idle threshold is 10 instead of 4–5 (aqyecu's
 `ecu/README.md`, *Misfire detection*), so it counts in name only: a
 dead cylinder reads about 7 at a warm idle, under that threshold — `85`'s
@@ -252,6 +290,7 @@ settles, and the part of the drive it needs)
 | Q5 | band 1: how soon after the flash it is learnt, the roughness before and after — whether the summaries need the bit | status bit 6 against the roughness; and whether the roughness still changes while bit 7 is clear | **the first overruns** from about 2,500 rpm in 3rd or 4th, slowing gently, early in the drive |
 | Q6 | the misfire counts against 014, by cylinder; the clear every 1,000 revolutions as read | the counts' rises against 014's | the warm stop with **014** |
 | Q7 | the four retards against 020 and `knockbus.py`; a knock's step in counts | `ecuframe.py --vcds`, `knockbus.py` | **the pulls with 020** |
+| Q9 | what this receiver loses: nothing outside the EEPROM writes, three or four frames at each | the 0x603 lost count with JP1, photographed at the start and the end of a drive on the MFD; `UNHEALTHY` clear | any drive on the converter, the capture not needed |
 | Q8 | the lambda controller at 20 ms: is a 100 ms mean the right smoothing | the capture | any warm driving and the stop |
 
 **So the drive is the protocol drive** (aqyecu's `plan.md`, *The
