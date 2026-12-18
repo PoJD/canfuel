@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 3.0 | `1ed1c07` | `0c4e18a` | not yet |
+| 3.0 | `1790789` | `bb6454c` | not yet |
 | 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
 | 2.0 | `25226b7` | `06bbba3` | 2/12/2026 |
 | 1.2 | `32a8ff4` | `cb390a1` | 22/11/2026 |
@@ -42,6 +42,11 @@ version; a cut version's commit never moves.
 in the commit that makes it.** To check that nothing is missing:
 `git log <the newest version's commit>.. -- src mplab/Makefile`.
 
+**3.0 was cut twice, at the owner's word** (18/12/2026): one "not known" on
+0x604–0x607 and no EEPROM write in a pull went into it before it had been
+flashed, and its row moved from `1ed1c07` / `0c4e18a` to the commits above.
+A version that is in the car is never re-cut.
+
 **When a version goes into the car**, its row gets the date, and its section
 the hex hash from the `flashed:` line, the same line as the row in
 `flashing.md`'s table.
@@ -54,7 +59,7 @@ Nothing since 3.0.
 
 ---
 
-## 3.0 — cut 18/12/2026, not flashed yet
+## 3.0 — cut 18/12/2026 and re-cut the same day, not flashed yet
 
 Changes since 2.1. **Major: the TRI changes with it** — four rows appended
 (`PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks`; mfd15 `0c4e18a`) and
