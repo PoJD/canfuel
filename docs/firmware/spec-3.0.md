@@ -100,7 +100,10 @@ owner; this is aqyecu's proposal E3):
 
 - *Idle* is today's 0x605 gate: pedal at rest, engine speed at or under
   1,150 rpm, standing or crawling; **and band 1 learnt** (status bit 6;
-  Q5 decides whether the condition stays).
+  Q5 decides whether the condition stays). **Not** bit 7, detection
+  counting: the roughness means the same whether the ECU counts or not
+  (a decision, the owner's 18/12 night, unless Q5 shows the ECU stops
+  evaluating it with detection off).
 - **CylWeak** (live): over the last 60 s of idle, each cylinder's mean
   roughness; the cylinder with the highest is the weakest. **WeakBy**:
   its mean less the four's, 0.02 a step (0–5.08).
@@ -246,7 +249,7 @@ settles, and the part of the drive it needs)
 | Q2 | the scales: is VCDS's 202 the word / 256 × 1.8? 033, 036, 032, 006 as `m59tel.SCALE` says? | `ecuframe.py --vcds` | the standing check, plan Part 1 step 6 (202 033 036, then 006 032 204) |
 | Q3 | how many frames are lost in the pulls, when the ECU's pass runs over 10 ms | `ecuframe.py` | **the pulls**: three to five in 3rd or 4th to ~5,500 rpm |
 | Q4 | the one-second roughness: its scatter at a warm idle; what idle, a crawl, driving and the overrun look like — the display's ranges | the capture | a **warm stop of five minutes or more**, oil ≥ 85 °C; ordinary driving; overruns |
-| Q5 | band 1: how soon after the flash it is learnt, the roughness before and after — whether the summaries need the bit | status bit 6 against the roughness | **the first overruns** from about 2,500 rpm in 3rd or 4th, slowing gently, early in the drive |
+| Q5 | band 1: how soon after the flash it is learnt, the roughness before and after — whether the summaries need the bit | status bit 6 against the roughness; and whether the roughness still changes while bit 7 is clear | **the first overruns** from about 2,500 rpm in 3rd or 4th, slowing gently, early in the drive |
 | Q6 | the misfire counts against 014, by cylinder; the clear every 1,000 revolutions as read | the counts' rises against 014's | the warm stop with **014** |
 | Q7 | the four retards against 020 and `knockbus.py`; a knock's step in counts | `ecuframe.py --vcds`, `knockbus.py` | **the pulls with 020** |
 | Q8 | the lambda controller at 20 ms: is a 100 ms mean the right smoothing | the capture | any warm driving and the stop |
