@@ -112,6 +112,21 @@ v4.00, 32,594 of 32,768 bytes): an estimate within some tens of bytes.
   what this receiver loses that the car has ever given**: apart from
   the writes' three or four it should stand still, and a step outside
   a write is the FIFO overflowing in an ordinary pass.
+- **What is put on the display is wider than this frame** (*the
+  maintainer*, 18/12/2026: a count of lost frames on the diagnostic
+  page, and of the ECU's existing frames too). None of 0x280, 0x320 and
+  0x420 carries a counter, 0x288's and 0x480's b0 only turn through four
+  values nobody has named, and 0x1A0's b7 is a counter by the dbc alone
+  (`can-decoding.md`) — but the receiver itself knows: the FIFO's
+  overflow flag (`hal_can_overflow()`, read every pass) is set when a
+  frame of **any** accepted identifier found no buffer. **0x603's
+  RxLost counts those passes** since power-up, saturating at 255,
+  **outside an EEPROM write only** — a write overflows by design, up to
+  three times a minute, and would fill the byte in a drive. It counts
+  passes, not frames: one overflow may have cost several. It should
+  read 0 for good; any other figure is a finding. 0x6B0's own steps
+  stay a count inside the decoder, the check of this one at the desk
+  (`replay.py`), not a second figure on the wire.
 - **Not known**: no 0x6B0 for `TEL_TIMEOUT_MS` (500 ms, a decision: a
   page is due every 40 ms) makes every figure from it "not known" — the
   engine off, an ECU without the frame, bus-off. Nothing falls back on
@@ -223,7 +238,7 @@ display). 16-bit fields big endian, as 0x601's Torque. Flags byte: bits
 | **0x600** fuel | 100 ms, slots ≡ 0 mod 4 | unchanged |
 | **0x601** engine | 100 ms, ≡ 1 | unchanged |
 | **0x602** trip | 1 s, slot 2 | unchanged |
-| **0x603** diagnostics, JP1 only | 1 s, **slot 30** (was 3) | unchanged, but byte 5 (or a free one) the 0x6B0 frames lost in the last second, saturating |
+| **0x603** diagnostics, JP1 only | 1 s, **slot 30** (was 3) | unchanged but **byte 2: RxLost in place of ComStat** — the passes since power-up in which the receive FIFO overflowed outside an EEPROM write, any identifier, saturating at 255. ComStat's bits repeat the two error counters' thresholds, and `UNHEALTHY` keeps what came and went; bus-off while it lasts is no longer shown. The TRI's ComStat row becomes RxLost |
 | **0x604** idle | 1 s, slot 6 | b0 IdleHealth · b1 IdleSec · b2 MisfIdle, the four's misfires in the last 60 s of idle · b3 CylWeak 1–4 · b4 WeakBy, 0.02 · b5 Load, `A6`, the last second's mean · b6 free · b7 flags: IdleNow, Live, Band1 (the wheel learnt), Counting (detection on), MisfValid (a counting second: both) |
 | **0x605** roughness | 1 s, slot 10 | b0–1 Rough1 · b2–3 Rough2 · b4–5 Rough3 · b6–7 Rough4: hundredths, signed, the last second's mean — **in the order 1, 2, 3, 4** |
 | **0x606** misfires | 1 s, slot 14 | b0–3 Misf1–Misf4 in the last 60 s of idle · b4–7 DrvMisf1–4, the drive's sums |
@@ -290,7 +305,7 @@ settles, and the part of the drive it needs)
 | Q5 | band 1: how soon after the flash it is learnt, the roughness before and after — whether the summaries need the bit | status bit 6 against the roughness; and whether the roughness still changes while bit 7 is clear | **the first overruns** from about 2,500 rpm in 3rd or 4th, slowing gently, early in the drive |
 | Q6 | the misfire counts against 014, by cylinder; the clear every 1,000 revolutions as read | the counts' rises against 014's | the warm stop with **014** |
 | Q7 | the four retards against 020 and `knockbus.py`; a knock's step in counts | `ecuframe.py --vcds`, `knockbus.py` | **the pulls with 020** |
-| Q9 | what this receiver loses: nothing outside the EEPROM writes, three or four frames at each | the 0x603 lost count with JP1, photographed at the start and the end of a drive on the MFD; `UNHEALTHY` clear | any drive on the converter, the capture not needed |
+| Q9 | what this receiver loses: nothing outside the EEPROM writes, three or four frames at each | 0x603's RxLost with JP1, photographed at the end of a drive on the MFD: 0, `UNHEALTHY` clear; the writes' frames from 0x6B0's steps at the desk | any drive on the converter, the capture not needed |
 | Q8 | the lambda controller at 20 ms: is a 100 ms mean the right smoothing | the capture | any warm driving and the stop |
 
 **So the drive is the protocol drive** (aqyecu's `plan.md`, *The
@@ -305,4 +320,4 @@ with overruns and three pulls under 014 003 020, and five minutes warm
 standing under 014 202 032.
 
 **Not answerable by a drive before the build**: what the converter's own
-receiver loses of 0x6B0 — the 0x603 count with JP1, after the build.
+receiver loses — 0x603's RxLost with JP1, after the build.
