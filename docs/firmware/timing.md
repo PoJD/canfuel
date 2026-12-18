@@ -69,6 +69,12 @@ Trip counts used, all from the source and all worst case:
 
 ## What each piece costs
 
+⚠ **This table is from before 0x605 to 0x607 and the torque rule** and is
+kept for the shape of the argument; `python tools/cycles.py` prints every
+function's cost in the build as it stands, and the budgets that matter now —
+one received frame, each slot, the worst pass — are in *The answer: where the
+margin is* and *The budgets CI enforces*, which are current.
+
 Worst case, including everything it calls. `___lldiv` appears in ten places and
 is the single most expensive thing in the arithmetic — 1,026 cycles, 257 µs,
 every time a 32-bit division is written in the core.
@@ -222,16 +228,16 @@ rather than a late frame.
 
 | What | Limit | Where we are | Margin |
 |---|---|---|---|
-| **ECAN receive FIFO** | 8 buffers = 22.4 ms of traffic | worst pass 6.52 ms = 2.3 frames | **3.4×** |
-| **watchdog** (`WDTPS` 512) | 2.048 s | longest possible pass 54.5 ms | 37× |
+| **ECAN receive FIFO** | 8 buffers = 22.4 ms of traffic | worst ordinary pass 7.7 ms, 11.7 ms at the limit of what can coincide | **2.9×, 1.9×** |
+| **watchdog** (`WDTPS` 512) | 2.048 s | longest possible pass ~58 ms | 35× |
 | **fuel counter**, mod 32768 µl | 0.68 l/s during any blind gap | ~0.003 l/s at full throttle | 200× |
 | **flow bucket** (`uint16` µl and ms) | 65,535 each | ≤ 1,250 ms and ~3,750 µl | 17× |
 | **`total_mm`** | wraps at 4,295 km | reset at `TRIP_MAX_MM` = 2,000 km | 2.1× |
 | **`total_ul`** | wraps at 4,295 l | reset at `TRIP_MAX_UL` = 400 l | 10.7× |
 | **EEPROM endurance** (D120, 100 K min) | 64 slots × 100 K = 6.4 M writes | 3 writes/min | **4.1 years of engine-on time**, ~97 calendar at 1 h/day |
 | **transmit buffers** | 3 | 2 frames per 100 ms, ~230 µs each | 200× |
-| **program memory** | 32,768 B | 12,986 B | 39.6 % used |
-| **RAM** | 3,649 B | 339 B | 9.3 % used |
+| **program memory** | 32,768 B | `README.md`'s generated block | all but full: the wall that matters now |
+| **RAM** | 3,649 B | `README.md`'s generated block | about a fifth used |
 | **`now_ms`** | wraps after 49.7 days | unreachable: the board is on switched 12 V | — |
 
 Two of those rows are not margins but decisions, and both were taken on
@@ -248,7 +254,8 @@ but a detected refuelling, and a failed tank sender would otherwise walk
 | | Cycles | Time |
 |---|---|---|
 | `hal_sys_watchdog_clear` + `hal_sys_millis` | 26 | 7 µs |
-| FIFO drain, 8 frames, one of them 0x480 | 8,345 | 2.09 ms |
+| FIFO drain, 8 frames, two of them 0x280 and one 0x480 | 33,800 | 8.45 ms |
+| FIFO drain as an ordinary worst pass finds it: one 0x280, one 0x480, two more | 17,960 | 4.49 ms |
 | `compute_tick`, moving, no tank sample | 1,684 | 421 µs |
 | `compute_tick`, standing, with the tank sample | 2,574 | 0.64 ms |
 
@@ -326,22 +333,33 @@ Two things follow from the arrangement rather than from the arithmetic:
 
 ## The answer: where the margin is
 
-Stacking every worst case that can genuinely land in the same pass:
+Stacking every worst case that can genuinely land in the same pass
+(recounted for version 3.0, 18/12/2026, from `tools/cycles.py` on its build):
 
 ```
-FIFO drain (8 frames)            2.09 ms
-compute_tick, with the tank      0.64 ms
-the worst single slot (slot 0)   2.40 ms
-                                --------
-worst pass without an EEPROM write      5.13 ms
-plus an EEPROM write, 3x a minute      ~51.4 ms
+                                 ordinary     at the limit
+FIFO drain                        4.49 ms       8.45 ms   (1 or 2 x 0x280, each 3.35 ms bound)
+compute_tick, with the tank       0.66 ms       0.66 ms
+the worst single slot (slot 10)   2.57 ms       2.57 ms
+                                 --------      --------
+worst pass without an EEPROM write  7.7 ms       11.7 ms
+the EEPROM pass (slot 22's write)                ~58 ms
 ```
+
+**The receive path is what moved.** 0x605's stroke count (22/11), the torque
+rule (2/12), the camshaft's mark and the knock figures (18/12) each sit on
+every 0x280, and the bound on one such frame is now 3.35 ms where the whole
+drain of eight frames was 2.09 ms before them. It is a bound with every arm
+of every branch taken at once, which no frame does — the torque's publish
+runs on moving frames where the idle grade and the start watch return at
+their gates — and 0x280 arrives every 10.6 ms, so two in one drain needs a
+pass that was itself long. The *at the limit* column assumes it anyway.
 
 **Only one slot can land in a pass, and that is why this got shorter rather
 than longer.** The fast and slow slots used to coincide once a second and
 their costs stacked; now the scheduler runs at most one of five branches per
 pass. Spacing the frames out for the receiver's sake took the worst pass from
-6.52 ms to 5.13 ms as a side effect.
+6.52 ms to 5.13 ms as a side effect, before the receive path grew.
 
 Every figure here comes from `tools/cycles.py` against a real build. **The same
 pass measured 18.72 ms before the optimisation work**, all of it on
@@ -359,20 +377,24 @@ like:
 | the flow ring -> four buckets | 7.18 ms |
 | the 30 km range window -> a filter | 6.73 ms |
 | two of our own divisors -> shifts | 6.50 ms |
-| the trip caps, two compares per step | **6.52 ms** |
+| the trip caps, two compares per step | 6.52 ms |
+| one slot a pass | 5.13 ms |
+| 0x605 to 0x607, the torque rule, the mark, the knock figures (version 3.0) | **7.7 ms** (11.7 at the limit) |
 
 What changed and why is `docs/firmware/optimisation.md`.
 
 Against the two deadlines:
 
-- **The 100 ms transmit cadence.** A 6.52 ms pass leaves a **15× margin**,
-  where before the optimisation it left 5.3×. The EEPROM pass leaves
-  1.8×, so 0x600 and 0x601 arrive up to 56 ms late three times a minute and the
+- **The 100 ms transmit cadence.** A 7.7 ms pass leaves a **13× margin**
+  (8.5× at the limit), where before the optimisation it left 5.3×. The
+  EEPROM pass leaves 1.7×, so 0x600 and 0x601 arrive up to 58 ms late three
+  times a minute and the
   display sees a gap of about 156 ms instead of 100 ms. Nothing reads a period,
   so this is invisible.
 - **`RX_POLL_MS`, the 10 ms the FIFO must not fall behind by.** The worst
-  non-EEPROM pass is **6.52 ms and fits inside it**, which it never did
-  before — it was 18.72 ms, then 11.67, then 8.21. That was always survivable, because
+  ordinary pass is **7.7 ms and fits inside it**; at the limit, 11.7 ms, it
+  does not, as it did not before the optimisation — it was 18.72 ms, then
+  11.67, then 8.21, then 6.52. That was always survivable, because
   the constant is a conservative statement of intent and the FIFO's depth is
   the real limit: eight buffers against 3.58 frames per 10 ms is **22 ms of
   blindness before anything is lost**. It is simply no longer a number that
@@ -429,15 +451,17 @@ the two are comparable.
 
 | | before | now | the FIFO holds |
 |---|---|---|---|
-| worst pass, no EEPROM write | 18.72 ms | **6.52 ms** | 22 ms |
-| headroom before anything is dropped | 3.3 ms | **15.5 ms** | |
-| worst pass **with** the write | 66.72 ms | **54.52 ms** | |
+| worst pass, no EEPROM write | 18.72 ms | **7.7 ms** (11.7 at the limit) | 22 ms |
+| headroom before anything is dropped | 3.3 ms | **14.7 ms** (10.7) | |
+| worst pass **with** the write | 66.72 ms | **~58 ms** | |
 
 **Outside the EEPROM write, nothing is dropped in either version** — that is
-what the 22 ms buys. What changed is the margin: it was 3.3 ms and is now
-15.5 ms, nearly five times as much. That matters more than the milliseconds, because
+what the 22 ms buys. What changed is the margin: it was 3.3 ms, reached
+15.5 ms at the end of the optimisation, and the receive path of version 3.0
+gave a third of that back. That matters more than the milliseconds, because
 the old worst case needed an unlucky tank ring to reach and would have been
-within one bad coincidence of the limit.
+within one bad coincidence of the limit; the new one needs two 0x280 frames
+and every arm of every branch in both.
 
 **During the write, both versions drop frames**, because the ~48 ms of D122
 dominates everything the CPU does. At the measured idle rate of 357 frames a
@@ -469,7 +493,7 @@ the FIFO starts each one empty.
 
 **The worst second** is the one in which both write: the trip record's ~12
 frames lost as tabled above, then the drive record's — a worst pass of about
-36 + 6.5 = 42.5 ms against the FIFO's 22 ms, ~15 frames arriving and ~7 of
+40 + 8 = 48 ms against the FIFO's 22 ms, ~17 frames arriving and ~9 of
 them lost, about two of them 0x280. About 19 frames in that second, against
 357; it happens at most once in five minutes, and at most every twentieth trip
 write. What each loss costs is the list below, and for 0x605 a lost 0x280 is
@@ -494,14 +518,28 @@ None of that costs anything, which is the analysis already written out in
   is over;
 - **everything else** — rpm, tank, temperatures — is a last-known-value that is
   48 ms stale, against a tank float that sloshes by nine litres and a coolant
-  temperature that moves in minutes.
+  temperature that moves in minutes; the torque filter steps on the time since
+  the last 0x280, so a gap is a longer step, not a wrong one;
+- **the knock figures would not have been free**, and so they are not
+  exposed: they take neighbouring 0x280 frames for neighbours, and a frame lost
+  inside a pull can lose a knock or make one. Simulated on seven drives of
+  aqyecu's corpus with the writes at 80 phases each, a drive read one knock
+  more or fewer at a few phases and DrvRetard once two bits high. **Since
+  version 3.0 neither record is written while the pedal is on the floor**
+  (`main.c`, `PULL_RUNNING`): the save waits for the lift, a few seconds at
+  most, and `test_scheduler.c` holds the figures under the writes to the
+  replay's, bit for bit;
+- **the idle's figures** (IdleHealth, Misfires, the cylinders) do see the
+  gap at a standing idle, where the writes are not held: a lost 0x280 is at
+  worst a stroke filled with a step of zero, and `test_scheduler.c` holds the
+  cylinder frame within two per cent of a stroke of the uninterrupted replay.
 
 `main.c` then clears the overflow flag, because an overflow we caused
 deliberately, three times a minute, is not a fault worth putting on an LED.
 
-The **ordinary** worst pass, 6.52 ms, is inside the 22 ms the FIFO holds, so
-outside the EEPROM write nothing is dropped at all — and it is
-also inside `RX_POLL_MS`, which it had never been.
+The **ordinary** worst pass, 7.7 ms, and the worst at the limit, 11.7 ms, are
+inside the 22 ms the FIFO holds, so outside the EEPROM write nothing is
+dropped at all; the ordinary one is also inside `RX_POLL_MS`.
 
 ---
 
@@ -635,9 +673,9 @@ any of these goes over its ceiling:
 | slot 1: 0x601 | 0.20 ms | 0.5 ms |
 | slot 2: the trip totals and 0x602 | 0.40 ms | 1.2 ms |
 | slot 3: 0x603 | 0.20 ms | 0.6 ms |
-| slot 10: a figure and 0x605 | 2.55 ms | 3.6 ms |
-| slot 14: the drive's figures and 0x606 | 1.29 ms | 2.0 ms |
-| slot 18: 0x607 | 0.24 ms | 0.6 ms |
+| slot 10: a figure and 0x605 | 2.57 ms | 3.6 ms |
+| slot 14: the drive's figures and 0x606 | 1.32 ms | 2.0 ms |
+| slot 18: 0x607 | 0.27 ms | 0.6 ms |
 | slot 26: `hist_save`, excluding the EEPROM write | 2.11 ms | 3.0 ms |
 | slot 22: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
 

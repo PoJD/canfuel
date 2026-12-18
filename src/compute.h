@@ -113,7 +113,8 @@ typedef struct {
     uint8_t  cyl_done_n;        /* making, its sub-blocks and the name it   */
     uint8_t  cyl_done_late;     /* had, waiting for the 0x605 slot          */
     bool     cyl_pending;
-    uint8_t  cyl_dev[4];        /* the last figure, cylinders 1-4, as sent  */
+    uint8_t  cyl_dev[4];        /* the last figure, cylinders 1-4; ⚠ one    */
+                                /* memset clears these and cyl_weak         */
     uint8_t  cyl_weak;          /* 1-4, HEALTH_UNKNOWN before a figure      */
     uint8_t  cyl_blocks;        /* figures this start, saturating           */
 
@@ -141,7 +142,8 @@ typedef struct {
 } health_t;
 
 /* One drive's warm idles, as 0x606 and 0x607 carry them and as the EEPROM
- * keeps them (persist.h); config.h, 0x606, has the units. 255 = not known. */
+ * keeps them (persist.h); config.h, 0x606, has the units. 255 = not known.
+ * ⚠ health to knocks are filled with one memset: keep them together. */
 typedef struct {
     uint16_t idle_s;
     uint8_t  health;

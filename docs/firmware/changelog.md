@@ -57,10 +57,11 @@ Nothing since 3.0.
 ## 3.0 — cut 18/12/2026, not flashed yet
 
 Changes since 2.1. **Major: the TRI changes with it** — four rows appended
-(`PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks`; mfd15 `0c4e18a`); every
-row that was there reads what it read. **Either may go in first**: 3.0 leaves
-every byte the old TRI reads where it was, and on 2.1 the new rows read "not
-known" (15, 15, 255, 255). The flash is the usual one, `python tools/flash.py
+(`PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks`; mfd15 `0c4e18a`) and
+the offset of every row of 0x604 to 0x607 moved by one unit (*One "not
+known"*, below). **The two go in together**: the TRI of 2.1 on 3.0 reads
+every figure of those frames one high, and the TRI of 3.0 on 2.1 one low,
+"not known" as 254. The flash is the usual one, `python tools/flash.py
 --power-from-programmer --preserve-eeprom`; the trip record survives it.
 
 ### The knock control's retard through a full-throttle pull (18/12/2026)
@@ -80,14 +81,41 @@ spark back in that pull — on the display, from the bus alone. `frames.md`,
   drive's, from the EEPROM. A floor: two cylinders knocking together are
   one.
 - **A pull is the pedal on the floor for a second**; the figures read
-  "not known" (15, 15 and 255) until the drive's first pull has been read.
+  "not known" (−1) until the drive's first pull has been read.
 - **The drive record in the EEPROM is ten bytes, not nine.** The record
   2.1 left is not read: **after this flash the previous-drive rows read
   "not known" until the first drive on 3.0 has written its record** (the
   owner's decision: no code for it). The trip record is untouched.
-- 0x605's and 0x606/0x607's layout version goes from 1 to 2. Bytes 0–5 and
-  7 of all three are as they were.
-- Program memory is all but full after it (`optimisation.md` §12).
+- 0x605's and 0x606/0x607's layout version goes from 1 to 2, 0x604's
+  from 2 to 3.
+- **No EEPROM write while the pedal is on the floor** (the owner's request,
+  18/12/2026). Either record blocks the loop for 40–48 ms and the receive
+  FIFO loses about three 0x280 frames behind it; the knock figures take
+  neighbouring frames for neighbours, so a write inside a pull could lose a
+  knock or make one (simulated on seven drives of aqyecu's corpus: one knock
+  more or fewer at a few phases, DrvRetard once two bits high). Both writes
+  now wait for the pedal to lift, a few seconds at most; `main.c`,
+  `PULL_RUNNING`; `test_the_knock_figures_survive_the_eeprom_writes`.
+- Program memory is all but full after it (`optimisation.md` §12); the
+  "not known" fills became `memset`s, which paid for this section's code
+  and more.
+
+### One "not known" on 0x604 to 0x607 (18/12/2026)
+
+The owner's request: the display had 255 for "not known" on most rows,
++63.5 on the cylinders and 15 on the new nibbles — too many to keep in the
+head. **Every figure byte of 0x604 to 0x607 is now sent one up, and 0 is
+"not known"**; the TRI takes the unit off again. On the display **−1 is
+"not known" on every row that cannot go below zero** (−1.0 on the rows in
+tenths, −1.00 s on StartCrank), and the row's lowest figure on the two
+signed in earnest — **−64.5 % on the deviations, −51 °C on StartClt**. A
+quiet bus is now zero in every byte of every frame. Inside the firmware and
+in the EEPROM nothing moved. `frames.md`, *Not known on 0x604 to 0x607*;
+`config.h`, `WIRE_BIAS`.
+
+- MisfAvg, DrvMisf and PrvMisf saturate at 24.5 a minute instead of 25.4;
+  StartCrank reads 8 ms low, a quarter of its step, and saturates at
+  7.17 s instead of 8.1; IdleSec at 254 s instead of 255.
 
 ---
 

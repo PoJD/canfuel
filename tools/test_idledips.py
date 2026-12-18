@@ -246,7 +246,7 @@ class Misfires(unittest.TestCase):
         self.assertEqual(int(d["MISF_WINDOW_S"]), MISF_WINDOW_S)
         self.assertEqual(int(d["MISF_AVG_SCALE"]), MISF_AVG_SCALE)
         self.assertEqual(int(d["MISF_TOTAL_MAX"]), MISF_TOTAL_MAX)
-        self.assertEqual(int(d["HEALTH_LAYOUT_VERSION"]), 2)
+        self.assertEqual(int(d["HEALTH_LAYOUT_VERSION"]), 3)
 
 
 class Depths(unittest.TestCase):

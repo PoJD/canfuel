@@ -317,9 +317,10 @@ design. **0x604** (idle grade, misfire estimate, the start) and **0x605**
 (each cylinder's share at a standing idle, 22/11/2026; since version 3.0 its
 byte 6 the knock control's retard through a full-throttle pull, two nibbles)
 and **0x606/0x607** (this drive's and the previous drive's warm idles, and
-their knocks) are **not** behind JP1, and their "not known" is 255, never 0
-(15 in a nibble). The coupling to `kicad` is the pin table above,
-one-way and frozen.
+their knocks) are **not** behind JP1, and their "not known" is 0 on the wire,
+every figure sent one up (version 3.0, `config.h` `WIRE_BIAS`): the display
+reads −1, a row's lowest figure where it is signed; never a reading of 0.
+The coupling to `kicad` is the pin table above, one-way and frozen.
 
 Useful check on the display: FuelCntRaw (the raw ECU counter) rising while
 FuelNow is nonsense means the fault is in this firmware's arithmetic.

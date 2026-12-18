@@ -42,6 +42,23 @@ static hist_record_t  prev_drive;
 static bool           prev_stored;
 static tx_values_t    tx;
 
+/* NO EEPROM WRITE WHILE THE PEDAL IS ON THE FLOOR (version 3.0, the owner's
+ * request, 18/12/2026). Either write blocks the loop for 40-48 ms and the FIFO
+ * loses about three 0x280 frames behind it (docs/firmware/timing.md, *What is
+ * actually lost*); the knock figures take neighbouring frames for
+ * neighbours, so a lost frame can lose a knock or make one. Simulated on
+ * seven drives of aqyecu's corpus with the writes at 80 phases each, a drive
+ * read one knock more or fewer at a few phases and DrvRetard once two bits
+ * high. Holding the writes for the length of a pull costs nothing: both
+ * savers are asked again a second later and keep their own rules.
+ *
+ * The throttle byte is the last 0x280 said; it is not cleared when the bus
+ * goes quiet. A bus lost with the pedal floored holds the writes until it
+ * comes back, and there is nothing new to write while it is quiet: a
+ * decision, against a call to compute_data_live() for a case the car does
+ * not produce. */
+#define PULL_RUNNING()  (st.throttle >= (uint8_t)KNOCK_PULL_THROTTLE)
+
 /* --- the LEDs ------------------------------------------------------------ */
 
 /* Both are dark unless the DBG_EN jumper is fitted -- hal_sys enforces that,
@@ -386,9 +403,11 @@ int main(void)
                  * the block causes is forgiven the same way. */
                 hist_record_t now_drive;
 
-                compute_hist(&cp, &now_drive);
-                if (hist_save(&hs, &now_drive, now)) {
-                    pardon_overflow = true;
+                if (!PULL_RUNNING()) {
+                    compute_hist(&cp, &now_drive);
+                    if (hist_save(&hs, &now_drive, now)) {
+                        pardon_overflow = true;
+                    }
                 }
             } else if (slot == (uint8_t)TX_SLOT_PERSIST) {
                 rec.total_ul          = cp.total_ul;
@@ -432,7 +451,7 @@ int main(void)
                  * pardon_overflow defers it to just after the next drain, and
                  * the bench found the difference -- at 610 frames a second the
                  * latch fired anyway. */
-                if (persist_save(&ps, &rec, now)) {
+                if (!PULL_RUNNING() && persist_save(&ps, &rec, now)) {
                     pardon_overflow = true;
                 }
             }

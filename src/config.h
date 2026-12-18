@@ -142,7 +142,7 @@
  *   b1  Misfires     dips of IDLE_TRIP_RPM in the last MISF_WINDOW_S s of
  *                    settled idle, saturating at 254. 255 = no settled idle
  *                    yet this start
- *   b2  IdleSec      settled idle this start, seconds, saturating at 255
+ *   b2  IdleSec      settled idle this start, seconds, saturating at 254
  *   b3  MisfAvg      the start's dips per minute of settled idle, 0.1 units,
  *                    saturating at 254. 255 = under a second of idle
  *   b4  StartCrank   first turn to first firing, 32 ms units, saturating 254
@@ -153,15 +153,41 @@
  *   b4-b6 read 255 when the start was not seen from a standstill, when it is
  *   still being measured, or -- b6 only -- when no 0x288 had arrived.
  *
- * ⚠ **255 IS "NOT KNOWN" EVERYWHERE, AND ZERO NEVER IS.** A grade of zero is
- * a perfectly smooth engine, the one wrong answer that will be believed, so
- * every field that is not known yet publishes 255 rather than zero -- and so
- * does the whole frame while the bus is quiet, where the other frames go to
- * zero. The raw fields saturate at 254 to keep 255 unambiguous. */
-#define HEALTH_LAYOUT_VERSION   2u     /* 2 since 4/11/2026: b1, b3 */
+ * ⚠ **255 IS "NOT KNOWN" EVERYWHERE INSIDE, AND ZERO NEVER IS.** A grade of
+ * zero is a perfectly smooth engine, the one wrong answer that will be
+ * believed, so every field that is not known yet holds 255 rather than zero,
+ * and the raw fields saturate at 254 to keep 255 unambiguous. On the wire
+ * the same field is one up and "not known" is 0 (WIRE_BIAS, below), so the
+ * whole frame is zero while the bus is quiet, as the other frames are. */
+#define HEALTH_LAYOUT_VERSION   3u     /* 2 since 4/11/2026: b1, b3; 3 since
+                                          version 3.0: the wire bias below */
 #define HEALTH_VERSION_SHIFT    5u
 #define HEALTH_UNKNOWN          255u
 #define HEALTH_SAT              254u
+
+/* ON THE WIRE, "NOT KNOWN" IS ZERO, AND EVERY READING IS ONE UP (version 3.0;
+ * the owner's decision, 18/12/2026). Inside the firmware a figure of 0x604 to
+ * 0x607 is what is said above -- HEALTH_UNKNOWN where not known, its reading
+ * saturating at HEALTH_SAT -- and the EEPROM keeps it so. txframes.c adds
+ * WIRE_BIAS to every such byte as it assembles the frame, and the TRI takes
+ * one unit off again: 255 wraps to 0, so every "not known" on the display is
+ * the row's lowest figure -- -1 on every row that cannot go below zero, -64.5
+ * on the deviations, -51 on StartClt -- and a quiet bus, zero in every byte
+ * of every frame, reads "not known" on these rows too. Before, the owner had
+ * to remember 255 on most rows, +63.5 on the cylinders and 15 on the nibbles.
+ *
+ * A row scaled in tenths cannot reach -1 with one unit, so it is biased by
+ * ten (MisfAvg, Misf): its reading saturates at 24.5 a minute instead of
+ * 25.4, which no idle without an injector unplugged has come near. StartCrank
+ * in 32 ms units is biased by 31, the whole units in a second: with the TRI's
+ * offset of -1 s, "not known" reads -1.00 and every reading 8 ms low, a
+ * quarter of its own step; saturating at 7.17 s instead of 8.1. The nibbles
+ * of 0x605 b6 are biased one each, 15 wrapping to 0. IdleS (0x606/0x607
+ * b0-b1) is a duration that is always known, zero on a quiet bus, and is
+ * sent as it is; so are the flags. */
+#define WIRE_BIAS               1u
+#define WIRE_BIAS_TENTHS        10u
+#define WIRE_BIAS_CRANK         31u
 
 #define HEALTH_FLAG_IDLING      0x01u   /* settled idle now: the grade steps  */
 #define HEALTH_FLAG_START_SEEN  0x02u   /* this start was watched from rest   */
@@ -338,8 +364,9 @@
  *          free, not because it is a cylinder's
  *   b7     CYL_FLAG_* in bits 4-0, CYL_LAYOUT_VERSION in bits 7-5
  *
- * 255 is "not known" in every byte, as on 0x604: before the first figure of
- * a start, and on a quiet bus. A figure is HELD until the next one or the
+ * 255 is "not known" in every byte, as on 0x604 -- 0 on the wire, every
+ * figure one up (WIRE_BIAS): before the first figure of a start, and on a
+ * quiet bus. A figure is HELD until the next one or the
  * next start, so the display keeps the last idle's reading through the
  * drive that follows. CYL_FLAG_NAMED says a name is held NOW: without it no
  * figure is made, so it tells a live reading from a held one. A figure is
@@ -444,7 +471,8 @@
  *             that finished warm, same units: shown = raw x 0.5 - 64 %
  *   WeakCyl   the cylinder that was the weakest in most of those blocks
  *
- * 255 is "not known" in each, as on 0x604. 0x606 is this drive's, live,
+ * 255 is "not known" in each, as on 0x604 -- 0 on the wire, every figure one
+ * up, Misf ten (WIRE_BIAS). 0x606 is this drive's, live,
  * FROM ZERO AT EVERY POWER-UP and never seeded from the EEPROM (the owner,
  * 22/11/2026); 0x607 is the previous drive's, as the EEPROM held it at
  * power-up. The two
@@ -553,7 +581,8 @@
  *                          0x607 b6 is the previous drive's
  *
  * NOT KNOWN is all ones, as everywhere: 15 in a nibble and 255 in Knocks,
- * until the drive's first pull has been read, and on a quiet bus. A drive
+ * until the drive's first pull has been read, and on a quiet bus; on the
+ * wire every nibble and Knocks are one up and "not known" is 0 (WIRE_BIAS). A drive
  * is one power-up, as for 0x606.
  *
  * WHAT A BIT IS. The torque that cylinder loses on the ECU's own curve of
@@ -600,7 +629,7 @@
  *                        forgotten when the count has run out, 64 frames
  *                        after the last spike at most.
  *   KNOCK_STEP           2: the ECU takes 3.0 or 4.5 degCA a knock.
- *   KNOCK_NIBBLE_MAX     14: 15 is "not known". The ECU's own ceiling is
+ *   KNOCK_NIBBLE_MAX     14: 15 is "not known" (0 on the wire, WIRE_BIAS). The ECU's own ceiling is
  *                        15 degCA a cylinder.
  *   KNOCK_COUNT_MAX      254: 255 is "not known". */
 #define KNOCK_PULL_THROTTLE     205u

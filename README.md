@@ -40,7 +40,7 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,630 B | 32,768 B | 99.6 % | the firmware itself |
+| Program space | 32,594 B | 32,768 B | 99.5 % | the firmware itself |
 | Data space | 742 B | 3,649 B | 20.3 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler

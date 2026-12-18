@@ -330,6 +330,30 @@ static void test_the_cylinder_frame_survives_the_scheduler(void)
     }
 }
 
+/* The knock figures read b4 - b1 frame against neighbouring frame, so a
+ * frame lost behind an EEPROM write inside a pull can lose a knock or make
+ * one: on seven drives of aqyecu's corpus, with the writes at 80 phases
+ * each, a few phases read one knock more or fewer. main.c holds both writes
+ * while the pedal is on the floor (PULL_RUNNING), and with that the figures
+ * under the scheduler, writes and all, are the replay's to the bit: `24`,
+ * two knocks and a seven-bit retard, and `31`, every pull clean. */
+static void sched_check_knocks(const char *log)
+{
+    sched_result_t s = run(log, 1, true);
+    replay_result_t r;
+
+    TT_TRUE(replay_log(log, &r));
+    TT_TRUE(s.frames_lost > 0u);
+    TT_EQ(s.cp.knock.knocks, r.cp.knock.knocks);
+    TT_EQ(compute_knock_retard(&s.cp), compute_knock_retard(&r.cp));
+}
+
+static void test_the_knock_figures_survive_the_eeprom_writes(void)
+{
+    sched_check_knocks("24_mafswap_drive_z1.txt");
+    sched_check_knocks("31_step4_drive_z1.txt");
+}
+
 /* 0x607 shows what the EEPROM held at power-up, so every record written
  * is what a drive ending there would leave. On 30/11 the drive home, a warm
  * restart, had half a minute of warm idle; its record was written at the
@@ -392,6 +416,7 @@ int main(void)
     TT_RUN(test_a_pass_with_no_time_in_it_changes_nothing);
     TT_RUN(test_never_two_frames_in_one_pass);
     TT_RUN(test_the_cylinder_frame_survives_the_scheduler);
+    TT_RUN(test_the_knock_figures_survive_the_eeprom_writes);
     TT_RUN(test_no_drive_record_is_written_before_it_says_something);
     TT_RUN(test_a_silent_bus_reaches_the_eeprom_not_at_all);
     return TT_SUMMARY();

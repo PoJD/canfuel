@@ -46,7 +46,9 @@ typedef struct {
     uint8_t  diag_reset_cause;  /* RESET_CAUSE_* in config.h               */
     uint8_t  diag_tx_fail;      /* hal_can_send() refusals, saturating     */
     uint16_t diag_uptime_s;     /* seconds since power-up, saturating      */
-    /* 0x604 -- engine health, HEALTH_UNKNOWN (255) wherever not known    */
+    /* 0x604 -- engine health, HEALTH_UNKNOWN (255) wherever not known;
+     * the wire's bias is added in txframes_health() (config.h, WIRE_BIAS).
+     * ⚠ idle to clt are cleared with one memset: keep them together.     */
     uint8_t  health_idle;       /* IdleHealth, 0-200                       */
     uint8_t  health_misf;       /* Misfires, the last minute of idle       */
     uint8_t  health_misf_avg;   /* MisfAvg, 0.1 a minute                   */
@@ -55,7 +57,9 @@ typedef struct {
     uint8_t  health_dip;        /* StartDip, rpm                           */
     uint8_t  health_clt;        /* StartClt, C + 50                        */
     uint8_t  health_flags;      /* HEALTH_FLAG_* in config.h               */
-    /* 0x605 -- each cylinder's share, HEALTH_UNKNOWN (255) where not known */
+    /* 0x605 -- each cylinder's share, HEALTH_UNKNOWN (255) where not known;
+     * the wire's bias is added in txframes_cyl() (config.h, WIRE_BIAS).
+     * ⚠ cyl_dev to cyl_blocks are cleared with one memset: keep them so.  */
     uint8_t  cyl_dev[4];        /* Cyl1-Cyl4, 0.5 % of a stroke, 128 = mean */
     uint8_t  cyl_weak;          /* CylWeak, 1-4                            */
     uint8_t  cyl_blocks;        /* CylBlocks, this start                   */

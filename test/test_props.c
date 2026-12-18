@@ -432,11 +432,12 @@ static void test_the_health_bytes_stay_in_shape(void)
         c.health.misf_total = (uint16_t)rnd_upto(MISF_TOTAL_MAX);
         txframes_gather_health(&v, &c, 1000u);
         txframes_health(&v, f);
-        TT_TRUE(f[0] <= IDLE_INDEX_MAX || f[0] == HEALTH_UNKNOWN);
-        TT_TRUE(f[1] <= HEALTH_SAT || f[1] == HEALTH_UNKNOWN);
-        TT_TRUE(f[3] <= HEALTH_SAT || f[3] == HEALTH_UNKNOWN);
-        TT_EQ(f[1] == HEALTH_UNKNOWN, c.health.idle_ms == 0u);
-        TT_EQ(f[3] == HEALTH_UNKNOWN, c.health.idle_ms < 1000u);
+        /* On the wire: 0 is "not known", a reading is one up -- ten up in
+         * the tenths of MisfAvg (config.h, WIRE_BIAS). */
+        TT_TRUE(f[0] == 0u || f[0] - WIRE_BIAS <= IDLE_INDEX_MAX);
+        TT_TRUE(f[3] == 0u || f[3] >= WIRE_BIAS_TENTHS);
+        TT_EQ(f[1] == 0u, c.health.idle_ms == 0u);
+        TT_EQ(f[3] == 0u, c.health.idle_ms < 1000u);
     }
 
     compute_init(&c);

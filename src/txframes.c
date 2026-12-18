@@ -20,6 +20,28 @@ static void put_be32(uint8_t *p, uint32_t v)
     p[3] = (uint8_t)(v & 0xFFu);
 }
 
+/* 0x604-0x607 onto the wire (config.h, WIRE_BIAS): every figure byte from
+ * `p` on, `n` of them, one up. "Not known", 255, wraps to 0 and a reading
+ * saturated at 254 becomes 255, so the increment needs no test of its own. */
+static void wire_bias(uint8_t *p, uint8_t n)
+{
+    while (n != 0u) {
+        (*p)++;
+        p++;
+        n--;
+    }
+}
+
+/* A row in tenths or in 32 ms units, already one up: `more` up again,
+ * saturating at 255, with "not known" left at 0. */
+static uint8_t wire_more(uint8_t w, uint8_t more)
+{
+    if (w != 0u) {
+        w = (w > (uint8_t)(255u - more)) ? 255u : (uint8_t)(w + more);
+    }
+    return w;
+}
+
 /* ! THE MOST EXPENSIVE FUNCTION IN THE FIRMWARE: 6.4 ms, almost all of it nine
  * ! 32-bit divisions at 1,026 cycles each. Read docs/firmware/optimisation.md before
  * ! adding a getter here, and prefer arranging the arithmetic so a division
@@ -118,13 +140,7 @@ void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms)
     uint8_t flags = 0u;
 
     if (!compute_data_live(c, now_ms)) {
-        v->health_idle   = HEALTH_UNKNOWN;
-        v->health_misf   = HEALTH_UNKNOWN;
-        v->health_misf_avg = HEALTH_UNKNOWN;
-        v->health_idle_s = HEALTH_UNKNOWN;
-        v->health_crank  = HEALTH_UNKNOWN;
-        v->health_dip    = HEALTH_UNKNOWN;
-        v->health_clt    = HEALTH_UNKNOWN;
+        memset(&v->health_idle, HEALTH_UNKNOWN, 7u);   /* idle to clt */
         v->health_flags  = 0u;
         return;
     }
@@ -150,12 +166,7 @@ void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms)
 void txframes_gather_cyl(tx_values_t *v, const compute_t *c, uint32_t now_ms)
 {
     if (!compute_data_live(c, now_ms)) {
-        v->cyl_dev[0] = HEALTH_UNKNOWN;
-        v->cyl_dev[1] = HEALTH_UNKNOWN;
-        v->cyl_dev[2] = HEALTH_UNKNOWN;
-        v->cyl_dev[3] = HEALTH_UNKNOWN;
-        v->cyl_weak   = HEALTH_UNKNOWN;
-        v->cyl_blocks = HEALTH_UNKNOWN;
+        memset(v->cyl_dev, HEALTH_UNKNOWN, 6u);       /* dev to blocks */
         v->knock_retard = HEALTH_UNKNOWN;
         v->cyl_flags  = 0u;
         return;
@@ -175,11 +186,7 @@ void txframes_gather_cyl(tx_values_t *v, const compute_t *c, uint32_t now_ms)
 static void hist_quiet(tx_values_t *v)
 {
     v->hist.idle_s   = 0u;
-    v->hist.health   = HEALTH_UNKNOWN;
-    v->hist.misf     = HEALTH_UNKNOWN;
-    v->hist.weak     = HEALTH_UNKNOWN;
-    v->hist.weak_cyl = HEALTH_UNKNOWN;
-    v->hist.knocks   = HEALTH_UNKNOWN;
+    memset(&v->hist.health, HEALTH_UNKNOWN, 5u);   /* health to knocks */
     v->hist_flags    = 0u;
 }
 
@@ -231,6 +238,9 @@ void txframes_health(const tx_values_t *v, uint8_t *out)
     out[4] = v->health_crank;
     out[5] = v->health_dip;
     out[6] = v->health_clt;
+    wire_bias(out, 7u);
+    out[3] = wire_more(out[3], (uint8_t)(WIRE_BIAS_TENTHS - WIRE_BIAS));
+    out[4] = wire_more(out[4], (uint8_t)(WIRE_BIAS_CRANK - WIRE_BIAS));
     out[7] = (uint8_t)((v->health_flags & 0x1Fu) |
                        (HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
 }
@@ -243,7 +253,10 @@ void txframes_cyl(const tx_values_t *v, uint8_t *out)
     out[3] = v->cyl_dev[3];
     out[4] = v->cyl_weak;
     out[5] = v->cyl_blocks;
-    out[6] = v->knock_retard;           /* PullRetard, DrvRetard */
+    wire_bias(out, 6u);
+    /* PullRetard, DrvRetard: one up in each nibble, 15 wrapping to 0. */
+    out[6] = (uint8_t)(((v->knock_retard + 0x01u) & 0x0Fu) |
+                       ((v->knock_retard + 0x10u) & 0xF0u));
     out[7] = (uint8_t)((v->cyl_flags & 0x1Fu) |
                        (CYL_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
 }
@@ -257,6 +270,8 @@ void txframes_hist(const tx_values_t *v, uint8_t *out)
     out[4] = v->hist.weak;
     out[5] = v->hist.weak_cyl;
     out[6] = v->hist.knocks;
+    wire_bias(out + 2, 5u);
+    out[3] = wire_more(out[3], (uint8_t)(WIRE_BIAS_TENTHS - WIRE_BIAS));
     out[7] = (uint8_t)((v->hist_flags & 0x1Fu) |
                        (HIST_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
 }

@@ -880,11 +880,7 @@ static void cyl_clear(health_t *h)
 {
     cyl_drop(h);
     h->cyl_have_prev = false;
-    h->cyl_dev[0] = HEALTH_UNKNOWN;
-    h->cyl_dev[1] = HEALTH_UNKNOWN;
-    h->cyl_dev[2] = HEALTH_UNKNOWN;
-    h->cyl_dev[3] = HEALTH_UNKNOWN;
-    h->cyl_weak = HEALTH_UNKNOWN;
+    memset(h->cyl_dev, HEALTH_UNKNOWN, 5u);        /* dev[4], weak */
     h->cyl_blocks = 0u;
     h->cyl_pending = false;
 }
@@ -1602,7 +1598,8 @@ uint8_t compute_idle_s(const compute_t *c)
 {
     uint32_t s = div_const(c->health.idle_ms, DIVC_1000);
 
-    return (s > 255u) ? 255u : (uint8_t)s;
+    /* 254, not 255: the wire adds one (config.h, WIRE_BIAS). */
+    return (s > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)s;
 }
 
 uint8_t compute_misfires(const compute_t *c)

@@ -92,6 +92,8 @@ LOOPS = {
     "_persist_load":     [("PERSIST_SLOTS", None,     "start-up only")],
     "_hal_can_receive":  [(None, 8,                   "bytes in a frame")],
     "_tx_load":          [(None, 8,                   "dlc, and ours is always 8")],
+    # Version 3.0: 0x604-0x607's figure bytes one up, config.h WIRE_BIAS.
+    "_wire_bias":        [(None, 7,                   "0x604's seven figure bytes, the most of the three frames")],
     "_slot_read":        [("PERSIST_RECORD_BYTES", None, "")],
     "_slot_write":       [("PERSIST_RECORD_BYTES", None, "")],
     "_persist_crc16":    [(None, 10,                  "CRC_OFFSET bytes"),

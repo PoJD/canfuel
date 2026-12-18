@@ -245,6 +245,33 @@ the numbers stay plausible. The uptime beside it makes the restart visible and
 this byte says whether it was the watchdog or the car's supply — different
 faults with different fixes.
 
+## Not known on 0x604 to 0x607 — zero on the wire, every figure one up
+
+**Since version 3.0 (the owner's decision, 18/12/2026) every figure byte of
+0x604 to 0x607 is sent one up, and "not known" is 0**; the TRI takes the
+unit off again (initOffset −1 in raw units). So on the display:
+
+- **every row that cannot go below zero reads −1 when not known**: the
+  counts, the grades, the seconds, CylWeak and WeakCyl, the nibbles of
+  0x605 b6, Knocks;
+- **the rows in tenths** (MisfAvg, DrvMisf, PrvMisf) are sent ten up and
+  read −1.0, saturating at 24.5 a minute instead of 25.4; **StartCrank**,
+  in 32 ms units, is sent 31 up and reads −1.00 s, every reading 8 ms low
+  — a quarter of its own step — saturating at 7.17 s instead of 8.1;
+- **the rows that are signed in earnest read their lowest figure**: the
+  deviations (Cyl1–Cyl4, DrvWeak, PrvWeak) −64.5 %, StartClt −51 °C.
+
+The rule to keep in the head is one: **a figure under the row's possible
+range is "not known"**. A quiet bus is zero in every byte of every frame,
+0x600 to 0x607 alike. IdleS (0x606/0x607 b0–b1) is a duration that is
+always known and is sent as it is; the flags are flags. Inside the
+firmware nothing moved — 255 is still "not known" in the core and the
+EEPROM, the readings still saturate at 254 — and `txframes.c` adds the
+bias as it assembles a frame (`src/config.h`, `WIRE_BIAS`). Before it the
+owner had to remember 255 on most rows, +63.5 on the cylinders and 15 on
+the nibbles. In the tables below the units are the readings', before the
+bias.
+
 ## 0x604 @ 1 s — engine health: the idle grade, the misfire estimate and the start
 
 **Not JP1-gated.** An ordinary frame like 0x600–0x602, transmitted whenever the
@@ -256,7 +283,7 @@ while this is for a closed one.
 |---|---|---|---|
 | 0 | IdleHealth | 0–200 | 100 = the engine before the repair. **255 = not converged** |
 | 1 | Misfires | count | dips of 20 rpm and more in the **last 60 s of settled idle**, saturating at 254. 255 = no settled idle yet this start. *Layout 2*; was IdleRough |
-| 2 | IdleSec | s | settled idle graded this start, saturating at 255 |
+| 2 | IdleSec | s | settled idle graded this start, saturating at 254 |
 | 3 | MisfAvg | 0.1 / min | the start's dips per minute of settled idle, rounded, saturating at 254 (25.4). 255 = under 1 s of idle. *Layout 2*; was StartHealth, reserved |
 | 4 | StartCrank | 32 ms | first turn of the crank to first firing, saturating at 254 (8.1 s) |
 | 5 | StartDip | rpm | first-firing speed minus the lowest in the 2 s after it, saturating at 254 |
@@ -267,7 +294,7 @@ while this is for a closed one.
 |---|---|---|
 | `IdleNow` | 0 | settled idle right now: the grade is being stepped |
 | `StartSeen` | 1 | this start was watched from a standstill, so bytes 4–6 describe it |
-| `HealthLive` | 2 | frames are arriving; with it clear, every other byte reads 255 |
+| `HealthLive` | 2 | frames are arriving; with it clear, every other byte reads "not known" |
 
 **A trend instrument, not a fault detector.** It needs to move when the engine
 moves and sit still when it does not, so that plugs or an injector going off
@@ -275,12 +302,12 @@ can be *seen* over months. It will never say *what* is wrong: **the bus carries
 the trend, a capture carries the diagnosis.** `tools/idledips.py` is where the
 diagnosis lives.
 
-**255 means "not known" in every byte, and zero never does.** A grade of zero
-is a perfectly smooth engine and a crank of zero is a perfect start — the wrong
-answers that would be believed. So every field that is not known yet publishes
-255, the raw fields saturate at 254 to keep it unambiguous, and **on a quiet
-bus the whole frame goes to 255 where the other frames go to zero**: each goes
-to the value that cannot be mistaken for a reading.
+**"Not known" is never a reading of zero.** A grade of zero is a perfectly
+smooth engine and a crank of zero is a perfect start — the wrong answers that
+would be believed. So every field that is not known yet publishes "not known"
+(255 inside, 0 on the wire, −1 on the display), the raw fields saturate at
+254 to keep it unambiguous, and **on a quiet bus the whole frame reads "not
+known"**: each goes to the value that cannot be mistaken for a reading.
 
 ⚠ **Built before a healthy idle was ever recorded, and that was a decision.**
 The design said nothing would be built until a healthy grade separated from a
@@ -435,14 +462,14 @@ had free (*The knock control's retard through a pull*, below).
 | 0–3 | Cyl1–Cyl4 | 0.5 % of a stroke, 128 = the four's mean | the cylinder's deviation, `raw × 0.5 − 64` %; saturates at 0 and 254 |
 | 4 | CylWeak | 1–4 | the weakest of the four |
 | 5 | CylBlocks | count | figures made since the start, saturating at 254 |
-| 6, bits 3–0 | PullRetard | bits of 0x280's b4 − b1, 0–14 | the largest retard of the pull now running, or of the last one; 0 = that pull was clean; 15 = not known |
-| 6, bits 7–4 | DrvRetard | the same | the largest of the drive; 15 = not known |
+| 6, bits 3–0 | PullRetard | bits of 0x280's b4 − b1, 0–14 | the largest retard of the pull now running, or of the last one; 0 = that pull was clean; −1 = not known |
+| 6, bits 7–4 | DrvRetard | the same | the largest of the drive; −1 = not known |
 | 7 | flags, layout version | | bits 4–0 `CYL_FLAG_*`, bits 7–5 `CYL_LAYOUT_VERSION` (2; 1 until byte 6 was given its meaning) |
 
 | Flag | Bit | Meaning |
 |---|---|---|
 | `CylNamed` | 0 | the camshaft's mark holds a name now; without it no new figure is made, and the bytes are the last one held |
-| — | 2 | frames are arriving; with it clear every other byte reads 255 (no TRI row: `HealthLive` on 0x604 says the same) |
+| — | 2 | frames are arriving; with it clear every other byte reads "not known" (no TRI row: `HealthLive` on 0x604 says the same) |
 
 **How it is computed** (`src/config.h`, 0x605, has every constant and why;
 `compute.c`, `cyl_track()`, on every 0x280 frame):
@@ -475,9 +502,9 @@ had free (*The knock control's retard through a pull*, below).
 - **A figure is held** until the next figure or the next start, so the
   display keeps the last idle's reading through the driving after it;
   `CylNamed` clear tells a held reading from a live one.
-- **255 is "not known"**, as on 0x604: before the first figure of a start
-  and on a quiet bus. On the display the four cylinder rows then read +63.5.
-  Byte 6 keeps its own time: 255 — 15 in both rows — until the drive's
+- **"Not known"** as on 0x604: before the first figure of a start and on a
+  quiet bus. On the display the four cylinder rows then read −64.5 and
+  CylWeak −1. Byte 6 keeps its own time: −1 in both rows until the drive's
   first pull has been read, whatever the idle's bytes hold.
 - ⚠ **A young figure is rough**: after one sub-block it rests on sixteen
   strokes a cylinder and moves by several per cent; it settles as the sum
@@ -575,7 +602,7 @@ read, so it is there to look at when the road allows.
   and puts back after a gear change is counted like a fresh one if it
   outlasts the pull's first second (`50`: one such, of 24 bits). It
   saturates at 254.
-- **A drive is one power-up**, as on 0x606. All three read 255 — "not
+- **A drive is one power-up**, as on 0x606. All three read −1 — "not
   known" — until its first pull has been read; a drive with pulls and no
   knock reads 0, 0 and 0.
 - **No cylinder is named**, and where the bus does not carry a retard the
@@ -621,8 +648,8 @@ it at power-up. One layout:
 | 6 | Knocks | count | the knock control's retards through the drive's full-throttle pulls, saturating at 254 (version 3.0; *The knock control's retard through a pull*, above) — the one byte here that is not about the idle, nor only the warm engine |
 | 7 | flags, layout version | | bit 0 `HIST_FLAG_STORED` (0x607: a record was found), bit 2 live; bits 7–5 `HIST_LAYOUT_VERSION` (2; 1 until byte 6 was given its meaning) |
 
-255 is "not known" in bytes 2–6, IdleS is 0, as on 0x604; a quiet bus
-publishes the same.
+"Not known" in bytes 2–6 as on 0x604 (−1, −1.0 on Misf, −64.5 on Weak),
+IdleS is 0; a quiet bus publishes the same.
 
 **The EEPROM record** (`src/config.h`, 0x606; `persist.h`): ten bytes
 (nine until version 3.0, when `Knocks` came in under the CRC) in
@@ -1153,7 +1180,7 @@ of 2/12/2026 answers.
 | Situation | Behaviour |
 |---|---|
 | flow is 0 | FuelNow 0.0 |
-| data source lost for > 500 ms | every bus-derived value zero, VddConv unchanged; 0x604 all 255 |
+| data source lost for > 500 ms | every bus-derived value zero, VddConv unchanged; 0x604–0x607 "not known", zero on the wire |
 | engine stopped (rpm 0 or counter 0) | flow zero, not frozen at its last reading |
 | distance < 100 m | FuelAvg 0.0 |
 | no kilometre completed yet | Range uses the 9 l/100 km the basis opens at |

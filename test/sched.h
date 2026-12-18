@@ -275,7 +275,10 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 hist_record_t d;
 
                 compute_hist(&r->cp, &d);
-                if (hist_save(&hs, &d, now)) {
+                /* No write while the pedal is on the floor (main.c,
+                 * PULL_RUNNING). */
+                if (r->st.throttle < (uint8_t)KNOCK_PULL_THROTTLE &&
+                    hist_save(&hs, &d, now)) {
                     if (r->hist_writes == 0u) {
                         r->hist_first = d;
                         r->hist_first_write_ms = now - first;
@@ -307,8 +310,12 @@ static inline bool sched_run(const char *name, sched_opts_t o,
              * because the engine does not stop at the same instant the write
              * does. Without this guard the harness manufactures that case at
              * the end of every log and the test measures the fixture's
-             * length rather than the firmware. */
+             * length rather than the firmware.
+             *
+             * And none while the pedal is on the floor, as main.c holds it
+             * (PULL_RUNNING): the knock figures read neighbouring frames. */
             if (slot == (uint8_t)TX_SLOT_PERSIST + 1u && o.eeprom_writes &&
+                r->st.throttle < (uint8_t)KNOCK_PULL_THROTTLE &&
                 (uint32_t)(last - now) > (uint32_t)SCHED_EEPROM_BLOCK_MS + 1000u &&
                 (uint32_t)(now - last_write) >= (uint32_t)PERSIST_INTERVAL_MS) {
                 last_write = now;

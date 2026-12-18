@@ -229,11 +229,7 @@ bool persist_save(persist_t *p, const persist_record_t *rec, uint32_t now_ms)
 static void hist_unknown(hist_record_t *r)
 {
     r->idle_s = 0u;
-    r->health = HEALTH_UNKNOWN;
-    r->misf = HEALTH_UNKNOWN;
-    r->weak = HEALTH_UNKNOWN;
-    r->weak_cyl = HEALTH_UNKNOWN;
-    r->knocks = HEALTH_UNKNOWN;
+    memset(&r->health, HEALTH_UNKNOWN, 5u);        /* health to knocks */
 }
 
 static void hist_slot_read(const persist_backend_t *be, uint8_t slot, uint8_t *buf)
