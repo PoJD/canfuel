@@ -280,7 +280,7 @@ would make it moot.
   clear of the misfire counter, no frame, the band unlearnt).
 - `test_txframes.c` pins every offset against the new TRI.
 - On the car: each figure beside VCDS once (202, 014, 020, 033, 036,
-  032), the 0x603 lost count with JP1.
+  032), 0x603's RxLost with JP1.
 
 ## 7. Open questions — and what the drive must give
 
