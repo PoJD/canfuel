@@ -48,6 +48,33 @@ the converter, the display and the board.
 
 ## Declined
 
+### Not done: the knock control's retard from the bus, in place of VCDS 020
+
+*Looked into at the owner's request and not built, 18/12/2026: the data do
+not carry it.* The question was a counterpart of `Misfires` for VCDS block
+020 (the retard after a knock, by cylinder).
+
+- **By cylinder: no.** No byte names a cylinder (`can-decoding.md`, *The
+  camshaft's mark*), and the knocks of this engine are at 4,700 rpm and over,
+  where 0x280's 10 ms frame cannot see one stroke from the next
+  (`CYL_LOCK_MAX_Q4`).
+- **For the whole engine: a trace, too faint to use.** 0x280 b4 − b1 (the
+  inner torque without, less with, interventions; `can-decoding.md`, *The bus
+  byte by byte*) does carry the spark: 2 at every warm idle (the idle's spark
+  reserve). Around the 11 clean first knocks at full throttle in aqyecu's
+  `49`, `55`, `86`, `87` and `88`, set against their 020 logs by engine speed,
+  it went from 0.00 in the 2 s before to **0.4–0.6 of a bit** for 1–4 s after
+  and back as the retard was given back. **Pull by pull it does not tell a
+  knocked pull from a clean one**: over 86 pulls (30 with a 020 rise) the
+  mean of b4 − b1 (clipped 0–5) was 0.40 knocked against 0.42 clean, an AUC
+  of 0.60; its level moves between pulls and between ECU images (0.05–0.45
+  with no retard) by more than a knock moves it. Interventions (a shift, the
+  traction control) put 40 and more on it.
+- **And the room is not there**: program space 97.4 % used (`README.md`).
+
+Scratch scripts, not kept; VCDS 020 stays the instrument (aqyecu's
+`tools/knockscan.py`).
+
 ### Not done: the engine lamp on 0x604
 
 *Declined by the owner, 22/11/2026.* The lamp's state (0x480 b1 bit 3,
