@@ -494,6 +494,22 @@ show**: those figures are on the adapter's clock; the converter stamps a
 frame with the main-loop pass that polled it, which is noise of a pass's
 length on the mark's 0.9 ms. How much margin that costs is not known until
 it runs — `CylNamed` staying clear at a long idle is how it would show.
+**On the car from 18/12/2026** (version 2.1, the owner's photographs):
+named at every standing stop; in a crawl in gear `CylNamed` often clear,
+and figures to −13 and +21 % for a few seconds. **Both are the design, not
+the converter's clock** — the oracle, which has none of the converter's
+timing, does the same on aqyecu's corpus (`09`–`88`, a scratch script, not
+kept): of the idling strokes a figure may use, **95 % named standing, 73 %
+in a crawl**; no round of the mark ever contradicted a held name; of the
+514 times a held name was let go, 444 were the engine leaving 500–2,400
+rpm while rolling (`CYL_LOCK_MAX_Q4`: above it the 10 ms frame no longer
+shows every stroke, so the count cannot be carried), and the name is then
+learnt from nothing — one round, `CYL_MARK_ROUND` spans a slot under
+1,800 rpm, about ten seconds. So a crawl just after driving is unnamed,
+and its first figures are young: on `76`–`88` the first figure after a
+name was found stood a median 4 % (p90 9–10 %, at worst 36 %) of a stroke
+from the twelfth on its largest cylinder, standing and crawling alike; a
+crawl shows more of them only because it finds a name more often.
 **On the car from 22/11/2026** (the strongest-slot build): two drives with
 warm stops of 25–40 minutes read off the display, block by block — 3 the
 weakest at every warm block, 0x603's error counters at 0 throughout
