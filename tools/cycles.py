@@ -442,8 +442,8 @@ def budgets(words, calls, loops, constants):
     slot_health = (cost("_txframes_gather_health") + cost("_txframes_health")
                    + cost("_hal_can_send"))
 
-    # Once in about 19 s of idle a block waits, and compute_cyl_update() makes
-    # it four deviations here; every other second it is one test.
+    # About every 2.5 s of idling a sub-block waits, and compute_cyl_update()
+    # makes it four deviations here; otherwise it is one test.
     slot_cyl = (cost("_compute_cyl_update") + cost("_txframes_gather_cyl")
                 + cost("_txframes_cyl") + cost("_hal_can_send"))
 

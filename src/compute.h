@@ -121,7 +121,7 @@ typedef struct {
     /* --- the drive's warm idles, 0x606 ----------------------------------
      * Per power-up: an engine restart clears none of it. */
     uint32_t hist_warm_ms;      /* warm settled idle                         */
-    uint32_t hist_health_sum;   /* IdleHealth, once a warm converged second  */
+    uint32_t hist_health_sum;   /* IdleHealth, a warm second once it is known */
     uint16_t hist_health_n;
     uint16_t hist_misf;         /* misfire-estimate events while warm        */
     uint32_t hist_weak_sum;     /* the weakest cylinder's byte, warm figures */
@@ -289,7 +289,8 @@ void compute_tick(compute_t *c, const decode_state_t *st, uint32_t now_ms);
  * loop is the copy of the knock state in and out (compute.c, knock_step()). */
 void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
-/* The health frame's bytes, in wire units, HEALTH_UNKNOWN where not known.
+/* The health frame's bytes before the wire bias (txframes.c adds WIRE_BIAS),
+ * HEALTH_UNKNOWN where not known.
  * Called once a second from the health slot, so the one division by 1000 in
  * the idle seconds costs nothing that matters. */
 uint8_t compute_idle_rough(const compute_t *c);     /* 1/32 rpm            */
@@ -298,14 +299,15 @@ uint8_t compute_idle_s(const compute_t *c);         /* seconds, saturating */
 uint8_t compute_misfires(const compute_t *c);       /* last minute of idle */
 uint8_t compute_misf_avg(const compute_t *c);       /* 0.1 a minute        */
 
-/* A full block waiting since the last call becomes the four deviations.
+/* A sub-block waiting since the last call becomes the four deviations.
  * Called from the 0x605 slot, once a second, and NOT from the receive path:
  * it is the one piece of the cylinder frame that costs milliseconds, and a
- * block fills once in about 19 s. A no-op when nothing is waiting. */
+ * figure waits about every 2.5 s of idling (CYL_SUB_STROKES). A no-op when
+ * nothing is waiting. */
 void compute_cyl_update(compute_t *c);
 
-/* This drive's warm idles so far, and its knocks, in wire units. config.h,
- * 0x606. */
+/* This drive's warm idles so far, and its knocks, before the wire bias
+ * (txframes.c) -- the EEPROM record's units. config.h, 0x606. */
 void compute_hist(const compute_t *c, hist_record_t *out);
 
 /* 0x605 b6: PullRetard in the low nibble, DrvRetard in the high, each

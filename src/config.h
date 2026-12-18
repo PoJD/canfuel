@@ -350,9 +350,10 @@
  * figure in a queue, and the owner's choice (18/12/2026).
  *
  * ⚠ THE CONVERTER'S TIMESTAMP IS ITS MAIN LOOP'S PASS, not the adapter's
- * clock the mark was measured with (span sd 1.35 ms in the captures). What
- * that costs the mark is not known until it runs in the car; CYL_FLAG_NAMED
- * staying 0 at a long idle is how it would show.
+ * clock the mark was measured with (span sd 1.35 ms in the captures). In
+ * the car (2.1, 18/12/2026) it cost nothing visible: named at every standing
+ * stop; in a crawl CYL_FLAG_NAMED is often 0, and the oracle, which has no
+ * such clock, does the same (docs/firmware/frames.md, 0x605).
  *
  *   b0-b3  Cyl1-Cyl4  deviation, 0.5 % of a stroke, 128 = the mean:
  *                     shown = raw x 0.5 - 64. Saturates at 0 and 254.
@@ -459,17 +460,19 @@
  * compared without a capture. A drive is one power-up of the converter, i.e.
  * one ignition cycle; an engine restart inside it does not start a new one.
  *
- * Over the settled standing idle of the drive with the oil at or above
- * HIST_WARM_OIL_C100 -- the 0x604 gate and settle rule, warm:
+ * With the oil at or above HIST_WARM_OIL_C100: IdleS, Health and Misf over
+ * the drive's settled standing idle (the 0x604 gate and settle rule, warm),
+ * Weak and WeakCyl over every warm 0x605 figure, crawling ones included
+ * (version 2.1), and Knocks over the drive's pulls, warm or not:
  *
  *   IdleS     seconds of warm settled idle, saturating at 65535
  *   Health    the mean of IdleHealth, sampled once per second of warm
  *             settled idle once the grade is known (IDLE_FIRST_STEPS)
  *   Misf      the misfire estimate's events (0x604's Misfires) per minute
  *             of warm idle, 0.1 units: MisfAvg's arithmetic, warm only
- *   Weak      the mean of the weakest cylinder's 0x605 byte over the blocks
- *             that finished warm, same units: shown = raw x 0.5 - 64 %
- *   WeakCyl   the cylinder that was the weakest in most of those blocks
+ *   Weak      the mean of the weakest cylinder's 0x605 byte over the
+ *             figures made warm, same units: shown = raw x 0.5 - 64.5 %
+ *   WeakCyl   the cylinder that was the weakest in most of those figures
  *
  * 255 is "not known" in each, as on 0x604 -- 0 on the wire, every figure one
  * up, Misf ten (WIRE_BIAS). 0x606 is this drive's, live,
@@ -507,7 +510,7 @@
  *
  * WRITTEN AT MOST ONCE IN HIST_INTERVAL_MS, ONLY WHEN IT CHANGED, AND NEVER
  * BEFORE IT SAYS SOMETHING: not before HIST_MIN_IDLE_S of warm idle and a
- * converged Health. A drive with less leaves the previous drive's record in
+ * known Health. A drive with less leaves the previous drive's record in
  * place, so 0x607 shows the last drive that had one. The first write that
  * qualifies may come at once. DECISION, 2/12/2026: until then the first
  * write came at the first warm second, and the next five minutes later; a

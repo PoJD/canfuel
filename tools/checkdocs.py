@@ -255,10 +255,11 @@ def render_block(stats):
 
     out += ["", "The **data EEPROM is not in that table**, because the compiler"]
     out.append("would report it as empty: the hex initialises none of it. It is written")
-    out.append(f"at run time, and `persist.c` uses **{ring:,} of "
+    out.append(f"at run time: the trip ring of `persist.c` uses **{ring:,} of "
                + (f"{eeprom_total:,}" if eeprom_total else "the") + " bytes** —")
-    out.append(f"{slots} slots of {record}, rewritten in turn so the wear is spread. The"
-               " rest is")
+    out.append(f"{slots} slots of {record}, rewritten in turn so the wear is spread —")
+    out.append(f"and the drive record of 0x606/0x607 two slots of {CFG['HIST_SLOT_BYTES']}"
+               f" from {CFG['HIST_BASE_ADDR']}. The rest is")
     out.append("deliberately left free. See [`src/persist.h`](src/persist.h).")
     out += [
         "",

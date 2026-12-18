@@ -372,7 +372,7 @@ int main(void)
                 }
             } else if (slot == (uint8_t)TX_SLOT_CYL) {
                 /* 0x605, each cylinder's share. Like 0x604, not behind the
-                 * jumper and once a second. A block of idle that filled
+                 * jumper and once a second. A sub-block of idle that filled
                  * since the last pass is made into the four deviations here,
                  * not on the frame that filled it: compute.h says why. */
                 compute_cyl_update(&cp);

@@ -8,7 +8,11 @@ what IPECMD actually prints. Read that file before changing anything here.
     python tools/flash.py                      # normal build, then flash it
     python tools/flash.py --mode loopback      # step 6
     python tools/flash.py --mode listen-only   # steps 7.4 and 8
-    python tools/flash.py --preserve-eeprom    # ...and keep the persist ring
+    python tools/flash.py --power-from-programmer --preserve-eeprom
+                                               # the usual command: the PICkit
+                                               # powers the board (in the car
+                                               # with the ignition off), and
+                                               # the persist ring is kept
     python tools/flash.py --identify           # asks, writes nothing, keeps it running
     python tools/flash.py --read-eeprom FILE   # dump the ring, change nothing
     python tools/flash.py --dry-run            # print the commands, run none
@@ -533,9 +537,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--power-from-programmer", metavar="VOLTS", nargs="?",
                     const=PROGRAMMER_VDD, default=None,
                     help="-W<VOLTS> on every call (default %s): the PICkit "
-                         "powers the board. Only for a bare board with NO other "
-                         "supply and nothing else connected; the rail is "
-                         "dropped again at the end" % PROGRAMMER_VDD)
+                         "powers the board, the usual way: in the car with the "
+                         "ignition off, or bare on the desk -- never while "
+                         "another supply feeds it; the rail is dropped again "
+                         "at the end" % PROGRAMMER_VDD)
     ap.add_argument("--device", default=DEVICE)
     ap.add_argument("--tool", default=TOOL)
     ap.add_argument("--dry-run", action="store_true")

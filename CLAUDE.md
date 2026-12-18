@@ -169,6 +169,7 @@ if (persist_load(&ps, &hal_eeprom_backend, &rec))
     compute_restore(&cp, rec.total_ul, rec.total_mm,
                     rec.tank_stable_l, rec.tank_stable_valid);
 /* a virgin EEPROM returns false: correct, not an error */
+prev_stored = hist_load(&hs, &hal_eeprom_backend, &prev);   /* 0x607's drive */
 
 /* every received frame */
 decode_frame(&st, id, data, dlc);
@@ -194,19 +195,24 @@ if (hal_sys_debug_enabled()) {          /* 0x603 only with JP1 */
 }
 txframes_gather_health(&tx, &cp, now_ms);   /* 0x604 always */
 txframes_health(&tx, buf); hal_can_send(CAN_ID_TX_HEALTH, buf, TXFRAME_DLC);
+compute_cyl_update(&cp);                    /* a waiting sub-block, ~2.5 s */
 txframes_gather_cyl(&tx, &cp, now_ms);      /* 0x605 always */
 txframes_cyl(&tx, buf);    hal_can_send(CAN_ID_TX_CYL, buf, TXFRAME_DLC);
 txframes_gather_drive(&tx, &cp, now_ms);    /* 0x606 this drive */
 txframes_hist(&tx, buf);   hal_can_send(CAN_ID_TX_DRIVE, buf, TXFRAME_DLC);
 txframes_gather_prev(&tx, &cp, &prev, stored, now_ms);  /* 0x607 */
 txframes_hist(&tx, buf);   hal_can_send(CAN_ID_TX_PREV, buf, TXFRAME_DLC);
-compute_hist(&cp, &drv); hist_save(&hs, &drv, now_ms);  /* own slot */
-persist_save(&ps, &rec, now_ms);            /* decides itself whether to write */
+if (!PULL_RUNNING()) {                      /* no EEPROM write in a pull */
+    compute_hist(&cp, &drv); hist_save(&hs, &drv, now_ms);  /* own slot */
+    persist_save(&ps, &rec, now_ms);        /* decides itself whether to write */
+}
 ```
 
 `persist_save()` carries the `PERSIST_INTERVAL_MS` rule (20 s, so at most
 three times a minute), the only-on-change rule and the refusal to store an
-empty record: call it every second and let it say no. `main.c` must **not**
+empty record: call it every second and let it say no — except during a
+full-throttle pull (`PULL_RUNNING()`, `main.c`), when neither write runs, so
+the blocking write cannot lose the knock figures' frames (version 3.0). `main.c` must **not**
 clear the trip on refuelling, zero values on a quiet bus, or clamp to the
 display's range — the core does all three. `now_ms` is free-running and may
 wrap; never reset or clamp it. Read `hal_sys_millis()` once per pass and hand
@@ -314,7 +320,8 @@ error. `test/test_txframes.c` pins every offset against the TRI file. Every
 field on the wire is coupled, 0x602 and 0x603 included. **0x603** (CAN
 health) is sent only with JP1, so it reads zero in a closed dashboard by
 design. **0x604** (idle grade, misfire estimate, the start) and **0x605**
-(each cylinder's share at a standing idle, 22/11/2026; since version 3.0 its
+(each cylinder's share at idle, standing or crawling, named by the
+camshaft's mark since 2.1; since version 3.0 its
 byte 6 the knock control's retard through a full-throttle pull, two nibbles)
 and **0x606/0x607** (this drive's and the previous drive's warm idles, and
 their knocks) are **not** behind JP1, and their "not known" is 0 on the wire,

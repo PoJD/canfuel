@@ -406,7 +406,8 @@ static void test_an_empty_core_is_all_zeroes(void)
     TT_EQ(v.vdd_c, 503);                    /* ours, not the bus's */
 }
 
-/* 0x604. Every byte is either inside its range or exactly 255, "not known" --
+/* 0x604. Every byte on the wire is either inside its range or exactly 0,
+ * "not known" (WIRE_BIAS) --
  * never anything else, for any accumulator a start could reach. And a random
  * stream of engine frames, including engine-off and gate flapping, may take
  * the detector through any order of phases without leaving that shape. */

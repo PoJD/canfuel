@@ -42,8 +42,8 @@ the converter, the display and the board.
   [a queue, `50`](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking,
   `62`](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html) — `docs/firmware/torquesim/`, remade by
   `python tools/torquesim.py test/fixtures/50_queue_drive_z1.txt --start 690
-  --out docs/firmware/torquesim/queue.html` (and `62` from 1140 s,
-  `drive.html`) whenever a knob moves; a knob that moves moves in
+  --out docs/firmware/torquesim/queue.html` (and aqyecu's `62`, which this
+  repository's frozen set does not keep, from 1140 s, `drive.html`) whenever a knob moves; a knob that moves moves in
   `config.h` and in `torquesim.py`'s `FW` with it.
 
 - **The knock control's retard through a pull, from 0x280 alone** — the
@@ -125,7 +125,8 @@ Worth doing only if those questions are still open after the timing belt
 - **The crank and cam sensors (G28, G40) read directly.** The way the ECU
   itself detects misfire: every tooth of the crank wheel timed, and the cam
   sensor naming the cylinders, where 0x605 has one engine speed per 180° and
-  names them by a convention. It needs an input for an inductive sensor and
+  names them by the timing of 0x280's frames (the camshaft's mark, version
+  2.1). It needs an input for an inductive sensor and
   one for a Hall sensor, a capture timer, and a tap on the wiring to the ECU
   that cannot load the signal the engine runs on. A new revision of the
   frozen board; the oscilloscope work on G28 and G40 planned in

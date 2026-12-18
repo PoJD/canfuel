@@ -84,8 +84,9 @@ hex rather than assumed.
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written
-at run time, and `persist.c` uses **768 of 1,024 bytes** —
-64 slots of 12, rewritten in turn so the wear is spread. The rest is
+at run time: the trip ring of `persist.c` uses **768 of 1,024 bytes** —
+64 slots of 12, rewritten in turn so the wear is spread —
+and the drive record of 0x606/0x607 two slots of 16 from 768. The rest is
 deliberately left free. See [`src/persist.h`](src/persist.h).
 
 Written by `python tools/checkdocs.py --write` from XC8's memory summary

@@ -1316,7 +1316,7 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
             }
             h->misf_bucket[h->misf_idx] = 0u;
             /* 0x606: one sample of IdleHealth per warm second, once the
-             * grade has converged -- compute_idle_health()'s arithmetic on
+             * grade is known (IDLE_FIRST_STEPS) -- compute_idle_health()'s arithmetic on
              * the grade as it stands before this frame's step. */
             if (h->hist_warm && h->rough_n >= IDLE_FIRST_STEPS) {
                 uint16_t idx = (uint16_t)(((uint16_t)sat_u8(rough_scaled(h) >> ROUGH_OUT_SHIFT)
@@ -1406,8 +1406,8 @@ static void start_watch(health_t *h, const decode_state_t *st, uint32_t now_ms)
 
     if (h->start_phase == HEALTH_START_STOPPED) {
         /* A new start. Everything about the last one goes, including the
-         * grade: an unconverged grade reads healthy, and this is where the
-         * convergence clock has to start again from. */
+         * grade: it belongs to one start, and its first IDLE_FIRST_STEPS
+         * steps count from here (config.h). */
         h->start_phase = HEALTH_START_CRANKING;
         h->start_seen = true;
         h->start_ms = now_ms;

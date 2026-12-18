@@ -281,7 +281,7 @@ while this is for a closed one.
 
 | Byte | Name | Unit | Notes |
 |---|---|---|---|
-| 0 | IdleHealth | 0–200 | 100 = the engine before the repair. **255 = not converged** |
+| 0 | IdleHealth | 0–200 | 100 = the engine before the repair. **255 = not known yet**: under `IDLE_FIRST_STEPS` steps (about 5 s) graded this start |
 | 1 | Misfires | count | dips of 20 rpm and more in the **last 60 s of settled idle**, saturating at 254. 255 = no settled idle yet this start. *Layout 2*; was IdleRough |
 | 2 | IdleSec | s | settled idle graded this start, saturating at 254 |
 | 3 | MisfAvg | 0.1 / min | the start's dips per minute of settled idle, rounded, saturating at 254 (25.4). 255 = under 1 s of idle. *Layout 2*; was StartHealth, reserved |
@@ -325,7 +325,7 @@ What the display shows on day one, from the grade over the recordings so far:
 |---|---|
 | warm idle, oil 76–84 °C, new MAF | 73–100 |
 | hot idle, oil 96–99 °C, new MAF | 68–121 |
-| August's hot idle, before any work: one 22 s hold (`11`); 29 in the A/C-on hold beside it (`12`). The device itself would still read 255 after 22 s | 48 |
+| August's hot idle, before any work: one 22 s hold (`11`); 29 in the A/C-on hold beside it (`12`). The device reads from about 5 s of such a hold (30 s before version 2.1) | 48 |
 
 ⚠ **The index is comparable only at comparable temperature.** The grade is not
 monotonic through a warm-up — it falls and then climbs — so a before/after
@@ -525,9 +525,8 @@ did there (cylinder 2 the strongest, 3 the weakest;
 `test_the_mark_names_the_cylinders_on_the_wire`). **What only the car can
 show**: those figures are on the adapter's clock; the converter stamps a
 frame with the main-loop pass that polled it, which is noise of a pass's
-length on the mark's 0.9 ms. How much margin that costs is not known until
-it runs — `CylNamed` staying clear at a long idle is how it would show.
-**On the car from 18/12/2026** (version 2.1, the owner's photographs):
+length on the mark's 0.9 ms; `CylNamed` staying clear at a long idle is how
+it would show. **On the car from 18/12/2026** (version 2.1, the owner's photographs):
 named at every standing stop; in a crawl in gear `CylNamed` often clear,
 and figures to −13 and +21 % for a few seconds. **Both are the design, not
 the converter's clock** — the oracle, which has none of the converter's
@@ -632,16 +631,18 @@ Not on the car yet.
 **Added 22/11/2026 at the owner's request**, not JP1-gated: a handful of
 numbers per drive that can be reported and compared, without a capture. A
 **drive is one power-up** of the converter, one ignition cycle; an engine
-restart inside it does not start a new one. Everything is taken over the
-drive's **warm** settled standing idle: the 0x604 gate and settle rule with
-the oil at 85 °C or more (`HIST_WARM_OIL_C100`, [`cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)'s warm).
+restart inside it does not start a new one. IdleS, Health and Misf are
+taken over the drive's **warm** settled standing idle, Weak and WeakCyl over
+every warm 0x605 figure, crawling ones included (version 2.1), Knocks over
+the drive's pulls: warm is the 0x604 gate and settle rule with the oil at
+85 °C or more (`HIST_WARM_OIL_C100`, [`cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)'s warm).
 0x606 is this drive, live; 0x607 is the previous drive, as the EEPROM held
 it at power-up. One layout:
 
 | Byte | Name | Unit | Notes |
 |---|---|---|---|
 | 0–1 | IdleS | s, big endian | warm settled idle of the drive, saturating at 65535 |
-| 2 | Health | 0–200 | the mean of IdleHealth, one sample a second of warm idle once the grade has converged |
+| 2 | Health | 0–200 | the mean of IdleHealth, one sample a second of warm idle once the grade is known (`IDLE_FIRST_STEPS`) |
 | 3 | Misf | 0.1 / min | the misfire estimate's events per minute of warm idle, `MisfAvg`'s arithmetic |
 | 4 | Weak | 0.5 %, 128 = the mean | the mean of the weakest cylinder's 0x605 byte over the figures made warm (before 18/12/2026: the blocks) |
 | 5 | WeakCyl | 1–4 | the cylinder weakest in most of those figures |
@@ -657,7 +658,7 @@ two alternating slots at 768, in the 256 bytes the trip ring leaves free,
 each with a sequence number and a CRC-16, so a write torn by the ignition
 leaves the other slot. **Written at most once in five minutes, only when it
 changed, and not before it says something** (`HIST_MIN_IDLE_S` of warm idle
-and a converged Health): a drive with less leaves the last one that had them,
+and a known Health): a drive with less leaves the last one that had them,
 which is then what 0x607 shows. Until 2/12/2026 the first write came at the
 first warm second; the owner's drive home of 30/11, a warm restart with half a
 minute of warm idle, left that second over the drive before it, and 0x607
@@ -748,7 +749,7 @@ higher value would behave unpredictably.
 past 99.9, so it would be clipped on every normal pull-away. At 4 km/h that
 boundary only arrives at 4 l/h.
 
-The constants `FUELNOW_LH_BELOW_KMH` and `FUELNOW_CLAMP` belong in `config.h`.
+The constants are `FUELNOW_LH_BELOW_MMH` and `FUELNOW_CLAMP_D` in `config.h`.
 
 When speed is invalid (the gate in 0x1A0 b1, see `can-decoding.md`), l/h is
 sent — without a trustworthy speed, l/100 km is meaningless.

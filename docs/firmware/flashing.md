@@ -124,10 +124,12 @@ does, rather than hard-coding an install path with a version number in it.
 - **`-M` programmes and implicitly verifies.** §17.6: *"The Verify with (/M)
   operation implicitly performs a Verify when it completes the programming
   portion."* A separate `-Y` afterwards is free, not required.
-- **`-W` only for a bare board, at 4.5 V** — the section *Powering a bare
-  board from the programmer*, below. What follows was the original reasoning
-  for never, and it still holds for a board with its own supply. The board has its
-  own 5 V supply, so the flag buys nothing, and *Readme for PICkit 3.htm*
+- **`-W4.5` is the default, with no other supply on the board** (the owner,
+  18/12/2026: in the car with the ignition off, or bare on the desk;
+  `flash.py --power-from-programmer`) — the section *Powering a bare board
+  from the programmer*, below. What follows was the original reasoning for
+  never, and it still holds for a board fed by another supply: there the
+  flag buys nothing, and *Readme for PICkit 3.htm*
   §8.3.2 records a silicon issue on the PIC18F45K20/46K20 family that appears
   only with *"power from programmer"* — a different part, but a risk with no
   upside. See the hazard below.
