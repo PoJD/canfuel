@@ -333,6 +333,144 @@ class CheapDetectorAgainstTheFixtures(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+class KnockControl(unittest.TestCase):
+    """0x605 b6 and 0x606 b6: KnockTrack is compute.c's oracle for the knock
+    control's retard through a pull. The twin is test/test_compute.c -- the
+    same frames, the same numbers; aqyecu's tools/test_knockbus.py holds
+    KnockTrack against knockbus.py, the measurement it was cut down from."""
+
+    def setUp(self):
+        import idledips as i
+        self.i = i
+        self.k = i.KnockTrack()
+
+    def flat(self, n, d=0, throttle=218):
+        for _ in range(n):
+            self.k.frame(throttle, 150, 150 + d)
+
+    def rounds(self, n, bits):
+        """n rounds of four frames, one of them `bits` over the other
+        three, and a last frame that closes the last spike."""
+        for _ in range(n):
+            self.flat(3)
+            self.flat(1, bits)
+        self.flat(1)
+
+    def read(self):
+        return self.k.retard_byte(), self.k.knocks
+
+    def test_the_firmware_carries_these_constants(self):
+        d = _config_defines()
+        for name in ("KNOCK_PULL_THROTTLE", "KNOCK_HOLD_FRAMES", "KNOCK_D_BIAS",
+                     "KNOCK_D_SPAN", "KNOCK_SPIKE", "KNOCK_GAIN", "KNOCK_CEIL",
+                     "KNOCK_PRESENT", "KNOCK_STEP", "KNOCK_NIBBLE_MAX",
+                     "KNOCK_COUNT_MAX"):
+            self.assertEqual(int(d[name]), getattr(self.i, name), name)
+        self.assertEqual(int(d["HEALTH_UNKNOWN"]), self.i.KNOCK_UNKNOWN)
+        self.assertEqual(int(d["CYL_LAYOUT_VERSION"]), 2)
+        self.assertEqual(int(d["HIST_LAYOUT_VERSION"]), 2)
+
+    def test_unknown_until_a_pull_is_read(self):
+        self.assertEqual(self.read(), (255, 255))
+        self.flat(500, throttle=self.i.KNOCK_PULL_THROTTLE - 1)
+        self.assertEqual(self.read(), (255, 255))
+        self.flat(self.i.KNOCK_HOLD_FRAMES - 1)
+        self.assertEqual(self.read(), (255, 255))
+        self.flat(1)
+        self.assertEqual(self.read(), (0, 0))
+        self.flat(2000)
+        self.assertEqual(self.read(), (0, 0))
+
+    def test_a_knock_is_counted_once_with_its_size(self):
+        self.flat(self.i.KNOCK_HOLD_FRAMES)
+        self.rounds(4, 5)
+        self.assertEqual(self.read(), (0, 0))
+        self.rounds(2, 5)
+        self.assertEqual(self.read(), (0x55, 1))
+        self.rounds(50, 5)
+        self.rounds(10, 4)
+        self.rounds(10, 3)
+        self.rounds(10, 2)
+        self.assertEqual(self.read(), (0x55, 1))
+        self.flat(self.i.KNOCK_CEIL)
+        self.rounds(5, 3)
+        self.assertEqual(self.read(), (0x55, 2))
+
+    def test_a_larger_retard_on_top_is_another_knock(self):
+        self.flat(self.i.KNOCK_HOLD_FRAMES)
+        self.rounds(6, 3)
+        self.assertEqual(self.k.knocks, 1)
+        self.rounds(3, 4)
+        self.assertEqual(self.read(), (0x44, 1))
+        self.rounds(3, 5)
+        self.assertEqual(self.k.knocks, 2)
+        self.rounds(3, 6)
+        self.assertEqual(self.k.knocks, 2)
+        self.rounds(3, 7)
+        self.assertEqual(self.read(), (0x77, 3))
+
+    def test_what_is_not_a_knock(self):
+        i = self.i
+        self.flat(i.KNOCK_HOLD_FRAMES)
+        self.rounds(2, 9)
+        self.flat(200)
+        self.flat(500, 6)
+        self.flat(500, -4)
+        self.rounds(100, 1)
+        for d in (i.KNOCK_D_SPAN - i.KNOCK_D_BIAS + 1, -i.KNOCK_D_BIAS - 1):
+            for _ in range(100):
+                self.flat(3)
+                self.flat(1, d)
+        self.assertEqual(self.read(), (0, 0))
+        self.rounds(5, i.KNOCK_D_SPAN - i.KNOCK_D_BIAS)
+        self.assertEqual(self.read(), (0xEE, 1))
+
+    def test_the_first_second_and_a_lift_are_not_read(self):
+        i = self.i
+        self.rounds(24, 8)
+        self.flat(3)
+        self.assertEqual(self.read(), (0, 0))
+        self.rounds(4, 8)
+        self.flat(1, throttle=i.KNOCK_PULL_THROTTLE - 1)
+        self.flat(i.KNOCK_HOLD_FRAMES)
+        self.rounds(4, 8)
+        self.assertEqual(self.read(), (0, 0))
+
+    def test_pull_retard_is_the_pull_and_drv_retard_the_drive(self):
+        i = self.i
+        self.flat(i.KNOCK_HOLD_FRAMES)
+        self.rounds(5, 6)
+        self.assertEqual(self.read(), (0x66, 1))
+        self.flat(5000, throttle=60)
+        self.assertEqual(self.read(), (0x66, 1))
+        self.flat(i.KNOCK_HOLD_FRAMES - 1)
+        self.assertEqual(self.read(), (0x66, 1))
+        self.flat(1)
+        self.assertEqual(self.read(), (0x60, 1))
+        self.rounds(5, 2)
+        self.assertEqual(self.read(), (0x62, 2))
+
+    def test_the_count_saturates_short_of_unknown(self):
+        i = self.i
+        for _ in range(i.KNOCK_COUNT_MAX + 20):
+            self.flat(i.KNOCK_HOLD_FRAMES)
+            self.rounds(5, 3)
+            self.flat(1, throttle=60)
+        self.assertEqual(self.read(), (0x33, i.KNOCK_COUNT_MAX))
+
+    def test_the_fixtures(self):
+        """The numbers test/test_compute.c holds the C core to."""
+        import canlog
+        for name, want in (("18_coldstart_z1.txt", (0xFF, 255)),
+                           ("19_postfix_drive_z1.txt", (0xE4, 15)),
+                           ("24_mafswap_drive_z1.txt", (0x70, 2)),
+                           ("31_step4_drive_z1.txt", (0x00, 0)),
+                           ("50_queue_drive_z1.txt", (0xEE, 1)),
+                           ("54_8z_first_drive_z1.txt", (0xEE, 33))):
+            frames = canlog.parse_file(os.path.join(FIXTURES, name))
+            self.assertEqual(self.i.knock_summary(frames), want, name)
+
+
 if __name__ == "__main__":
     unittest.main()
 

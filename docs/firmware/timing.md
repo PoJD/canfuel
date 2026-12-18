@@ -151,10 +151,11 @@ of which 26.4 are 0x480); the rest are the scheduler's own constants.
 | slot 22: `persist_save` deciding not to write | 625 | 1 | 625 | 0.02 % |
 | slot 26: the drive's figures again and `hist_save` deciding, **upper bound** | 8,050 | 1 | 8,050 | 0.20 % |
 | the EEPROM write, amortised over its interval | 192,000 | 1 per 20 s | 9,600 | 0.24 % |
-| the drive record's write, nine bytes, amortised | 144,000 | 1 per 300 s | 480 | 0.01 % |
+| the drive record's write, ten bytes, amortised | 160,000 | 1 per 300 s | 533 | 0.01 % |
+| the knock figures on every 0x280 (version 3.0): `knock_step()`, its state copied in and out and the detector between, **upper bound** | 237 | 93.9 | 22,254 | 0.56 % |
 | the tank sample | 890 | 1 | 890 | 0.02 % |
 | the range basis, one completed km at 100 km/h | 553 | 1 per 36 s | 15 | 0.00 % |
-| **total** | | | **1,113,148** | **27.8 %** |
+| **total** | | | **1,135,455** | **28.4 %** |
 
 **Nearly three quarters of the machine is idle** — it was four fifths before
 0x605 to 0x607, whose stroke count on every 0x280 is most of the difference —
@@ -458,8 +459,8 @@ is dominated by the EEPROM and no amount of arithmetic will change that.
 ### Two EEPROM writes, and why they never add up to one longer gap
 
 Since 22/11/2026 there are two records: the trip record in slot 22 (twelve
-bytes, the ~48 ms above) and the drive record of 0x606/0x607 in slot 26 (nine
-bytes, ~36 ms, at most once in five minutes). **They cannot run back to back.**
+bytes, the ~48 ms above) and the drive record of 0x606/0x607 in slot 26 (ten
+bytes since version 3.0, ~40 ms, at most once in five minutes). **They cannot run back to back.**
 `main.c` serves at most one slot a pass, each write is the whole of its slot,
 and the slot clock is missed rather than caught up, so after the trip write
 the loop drains the FIFO and serves slots 23, 24 and 25 — 75 ms of ordinary
@@ -628,16 +629,16 @@ any of these goes over its ceiling:
 
 | Budget | Now | Ceiling |
 |---|---|---|
-| one received frame, decoded and accumulated | 3.24 ms | 3.6 ms |
+| one received frame, decoded and accumulated | 3.35 ms | 3.6 ms |
 | `compute_tick`, worst case | 0.66 ms | 1.0 ms |
 | slot 0: the A/D, the gather and 0x600 | 2.15 ms | 3.6 ms |
 | slot 1: 0x601 | 0.20 ms | 0.5 ms |
 | slot 2: the trip totals and 0x602 | 0.40 ms | 1.2 ms |
 | slot 3: 0x603 | 0.20 ms | 0.6 ms |
-| slot 10: a figure and 0x605 | 2.53 ms | 3.6 ms |
-| slot 14: the drive's figures and 0x606 | 1.28 ms | 2.0 ms |
+| slot 10: a figure and 0x605 | 2.55 ms | 3.6 ms |
+| slot 14: the drive's figures and 0x606 | 1.29 ms | 2.0 ms |
 | slot 18: 0x607 | 0.24 ms | 0.6 ms |
-| slot 26: `hist_save`, excluding the EEPROM write | 2.02 ms | 3.0 ms |
+| slot 26: `hist_save`, excluding the EEPROM write | 2.11 ms | 3.0 ms |
 | slot 22: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
 
 **The cylinder frame (22/11/2026) raised the receive ceiling from 1.0 to
@@ -655,9 +656,10 @@ in slot 10, at most once a second.
 The drive summary of 0x606/0x607 added a little more to the same path —
 a warm second's `IdleHealth` sample and three sums — and its divisions run
 in slots 14 and 26, once a second. **The drive record's EEPROM write** is
-nine bytes at 4 ms typical (DS39977C D122), 36 ms of blocked receive, at most
+ten bytes at 4 ms typical (DS39977C D122), 40 ms of blocked receive, at most
 once in five minutes, in slot 26, which sends nothing: the trip record's
-argument, a quarter shorter and fifteen times rarer.
+argument, a sixth shorter and fifteen times rarer. (Nine bytes and 36 ms
+until version 3.0, when `Knocks` joined the record.)
 
 **The torque rule of 2/12/2026 raised the receive ceiling from 1.5 to
 3.6 ms, and that is intended.** Its filter has to see every 0x280 — the
@@ -668,9 +670,20 @@ ms (`TORQUE_PUBLISH_MS`), one 0x280 in 25, and carries the three constant
 divisions (Nm, the power, kW). The frames that do publish are moving-car
 frames, on which the idle grade and the start watch, the other two large
 pieces of the same path, return at their gates; so the figure is an upper
-bound twice over. Against the FIFO it is still small: 2.55 ms is under one
+bound twice over. Against the FIFO it is still small: 2.55 ms was under one
 frame of traffic at 357 a second, and eight buffers hold 22 ms. The ceiling
-follows the rule below, about 1.4x over the count.
+followed the rule below, about 1.4x over the count as it then stood.
+
+**The camshaft's mark (18/12/2026) and the knock figures (version 3.0, the
+same day) used that margin up, and the ceiling was not raised**: the bound
+is 3.35 ms of the 3.6. The knock figures are `knock_step()` on every 0x280 —
+the nine bytes of its state copied to a working copy and back, and between
+them a detector of a few compares, 237 cycles with every arm counted
+(`optimisation.md`, *State through a pointer*, for why the copy). The bound
+is now over one frame of traffic, which it may be: it is paid on 0x280
+alone, 94 of the 357 frames a second, the other three in four cost 0.2 ms,
+and no frame takes every arm at once. **The next thing added to this path
+has to make room in it or argue for a higher ceiling here.**
 
 **The ceilings sit about 1.5x above what the code costs today**, and they have
 come down as the algorithms underneath them got cheaper: 1.4 -> 1.0, 1.7 -> 1.0

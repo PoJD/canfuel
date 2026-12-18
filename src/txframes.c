@@ -156,6 +156,7 @@ void txframes_gather_cyl(tx_values_t *v, const compute_t *c, uint32_t now_ms)
         v->cyl_dev[3] = HEALTH_UNKNOWN;
         v->cyl_weak   = HEALTH_UNKNOWN;
         v->cyl_blocks = HEALTH_UNKNOWN;
+        v->knock_retard = HEALTH_UNKNOWN;
         v->cyl_flags  = 0u;
         return;
     }
@@ -166,6 +167,7 @@ void txframes_gather_cyl(tx_values_t *v, const compute_t *c, uint32_t now_ms)
     v->cyl_dev[3] = compute_cyl_dev(c, 4u);
     v->cyl_weak   = compute_cyl_weak(c);
     v->cyl_blocks = compute_cyl_blocks(c);
+    v->knock_retard = compute_knock_retard(c);
     v->cyl_flags  = (uint8_t)(CYL_FLAG_DATA_LIVE |
                               (compute_cyl_named(c) ? CYL_FLAG_NAMED : 0u));
 }
@@ -177,6 +179,7 @@ static void hist_quiet(tx_values_t *v)
     v->hist.misf     = HEALTH_UNKNOWN;
     v->hist.weak     = HEALTH_UNKNOWN;
     v->hist.weak_cyl = HEALTH_UNKNOWN;
+    v->hist.knocks   = HEALTH_UNKNOWN;
     v->hist_flags    = 0u;
 }
 
@@ -240,7 +243,7 @@ void txframes_cyl(const tx_values_t *v, uint8_t *out)
     out[3] = v->cyl_dev[3];
     out[4] = v->cyl_weak;
     out[5] = v->cyl_blocks;
-    out[6] = HEALTH_UNKNOWN;            /* reserved */
+    out[6] = v->knock_retard;           /* PullRetard, DrvRetard */
     out[7] = (uint8_t)((v->cyl_flags & 0x1Fu) |
                        (CYL_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
 }
@@ -253,7 +256,7 @@ void txframes_hist(const tx_values_t *v, uint8_t *out)
     out[3] = v->hist.misf;
     out[4] = v->hist.weak;
     out[5] = v->hist.weak_cyl;
-    out[6] = HEALTH_UNKNOWN;            /* reserved */
+    out[6] = v->hist.knocks;
     out[7] = (uint8_t)((v->hist_flags & 0x1Fu) |
                        (HIST_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
 }

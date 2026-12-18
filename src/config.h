@@ -332,7 +332,10 @@
  *                     shown = raw x 0.5 - 64. Saturates at 0 and 254.
  *   b4     CylWeak    the weakest of the four, 1-4
  *   b5     CylBlocks  figures made this start, saturating at 254
- *   b6     reserved, 255
+ *   b6     the knock control's retard, two nibbles (below, "the knock
+ *          control's retard"): PullRetard low, DrvRetard high. Layout 2;
+ *          reserved, 255, in layout 1 -- it is here because the byte was
+ *          free, not because it is a cylinder's
  *   b7     CYL_FLAG_* in bits 4-0, CYL_LAYOUT_VERSION in bits 7-5
  *
  * 255 is "not known" in every byte, as on 0x604: before the first figure of
@@ -418,7 +421,7 @@
 #define CYL_K3                  105u     /* negative */
 #define CYL_RAW_MEAN            128L     /* the byte for a cylinder at the mean */
 
-#define CYL_LAYOUT_VERSION      1u
+#define CYL_LAYOUT_VERSION      2u
 #define CYL_FLAG_NAMED          0x01u   /* the mark holds a name now            */
 #define CYL_FLAG_DATA_LIVE      0x04u   /* frames are arriving right now        */
 
@@ -448,7 +451,9 @@
  * frames have the same layout:
  *
  *   b0-b1  IdleS, big endian     b2  Health     b3  Misf
- *   b4     Weak                  b5  WeakCyl    b6  reserved, 255
+ *   b4     Weak                  b5  WeakCyl    b6  Knocks (layout 2; the
+ *                                               knock control's retard,
+ *                                               below; reserved before)
  *   b7     HIST_FLAG_* in bits 4-0, HIST_LAYOUT_VERSION in bits 7-5
  *
  * DECISIONS, the owner's of 22/11/2026: a MEAN, not a median (a sum and a
@@ -461,7 +466,16 @@
  * other intact; the sequence number says which is newer. In the 256 bytes the
  * trip ring leaves free (persist.h):
  *
- *   0-1 IdleS   2 Health   3 Misf   4 Weak   5 WeakCyl   6 seq   7-8 CRC-16
+ *   0-1 IdleS   2 Health   3 Misf   4 Weak   5 WeakCyl   6 seq   7 Knocks
+ *   8-9 CRC-16
+ *
+ * TEN BYTES SINCE VERSION 3.0 (18/12/2026), nine before: Knocks came in
+ * under the CRC. A nine-byte record fails the ten-byte check -- its CRC's
+ * low byte is read as Knocks and its high byte, with a byte never written,
+ * as the CRC; only two of the 65,536 CRC values pass -- so the first
+ * power-up on 3.0 finds no previous drive and 0x607 says so until this
+ * drive's record is written. The owner's decision, the same day: no code
+ * spent on reading the old record for one drive.
  *
  * WRITTEN AT MOST ONCE IN HIST_INTERVAL_MS, ONLY WHEN IT CHANGED, AND NEVER
  * BEFORE IT SAYS SOMETHING: not before HIST_MIN_IDLE_S of warm idle and a
@@ -488,10 +502,118 @@
 #define HIST_MIN_IDLE_S         60u     /* a minute of warm idle, at least   */
 #define HIST_BASE_ADDR          768u
 #define HIST_SLOT_BYTES         16u
-#define HIST_RECORD_BYTES       9u
-#define HIST_LAYOUT_VERSION     1u
+#define HIST_RECORD_BYTES       10u
+#define HIST_LAYOUT_VERSION     2u
 #define HIST_FLAG_DATA_LIVE     0x04u   /* frames are arriving right now     */
 #define HIST_FLAG_STORED        0x01u   /* 0x607: a record was found         */
+
+/* --- the knock control's retard through a pull: 0x605 b6, 0x606 b6 ------ */
+
+/* AN APPROXIMATION OF VCDS BLOCK 020, FROM 0x280 ALONE. The owner's request,
+ * 18/12/2026: the spark the ECU's knock control takes back in a
+ * full-throttle pull, without a laptop. docs/firmware/can-decoding.md, "The
+ * knock control's retard on 0x280", has what the bus carries and how it was
+ * measured; frames.md what the display shows.
+ *
+ * WHAT THE BUS CARRIES. 0x280 b1 and b4 are one torque, at two sparks: b4 at
+ * the map's spark with the four cylinders' mean knock retard, b1 at the spark
+ * of the cylinder the ECU computed last, its own retard in it. A frame
+ * carries whichever cylinder came last, so ONE CYLINDER'S RETARD STANDS ON
+ * ABOUT ONE FRAME IN FOUR, AT ITS FULL SIZE, and the frames between read
+ * nothing, or a bit or two the other way:
+ *
+ *     b4 - b1:   0 0 0 5 0 0 3 0 0 0 5 0 ...      one cylinder at 4.5 degCA
+ *
+ * WHAT IT DOES, on every 0x280 frame (knock_frame() in compute.c; KnockTrack
+ * in tools/idledips.py is the oracle, line for line):
+ *
+ *  1. THE PULL. The throttle byte at KNOCK_PULL_THROTTLE or more; read from
+ *     KNOCK_HOLD_FRAMES after it got there. Under it everything but the
+ *     figures is cleared.
+ *  2. THE DIFFERENCE, b4 - b1 + KNOCK_D_BIAS in one byte; a frame where it is
+ *     over KNOCK_D_SPAN is not the knock control's and breaks the run of
+ *     neighbours.
+ *  3. A SPIKE: the frame before this one stood KNOCK_SPIKE bits or more over
+ *     both its neighbours. That is one cylinder's own retard by
+ *     construction -- what all four share is on neighbouring frames alike.
+ *  4. THE LEAKY COUNT: KNOCK_GAIN up at a spike, one down at every frame
+ *     read, never over KNOCK_CEIL. A RETARD IS PRESENT with the count at
+ *     KNOCK_PRESENT or more.
+ *  5. THE FIGURES, while one is present: the spike's size, in bits, into the
+ *     pull's largest and the drive's largest; and A KNOCK counted when a
+ *     retard becomes present, and again whenever a spike stands KNOCK_STEP
+ *     bits or more over the size the last knock was counted at.
+ *
+ *   0x605 b6, low nibble   PullRetard  the largest spike of the pull now
+ *                          running or last finished, bits; 0 = read, nothing
+ *                          found; saturates at KNOCK_NIBBLE_MAX
+ *   0x605 b6, high nibble  DrvRetard   the largest of the drive, the same
+ *   0x606 b6               Knocks      the drive's knocks, saturating at
+ *                          KNOCK_COUNT_MAX; kept in the drive record, so
+ *                          0x607 b6 is the previous drive's
+ *
+ * NOT KNOWN is all ones, as everywhere: 15 in a nibble and 255 in Knocks,
+ * until the drive's first pull has been read, and on a quiet bus. A drive
+ * is one power-up, as for 0x606.
+ *
+ * WHAT A BIT IS. The torque that cylinder loses on the ECU's own curve of
+ * spark efficiency, so its worth in degrees moves with where the map's spark
+ * stands on that curve. On the ECU images of 17/12/2026, against 020:
+ * ABOUT ONE BIT A DEGREE AT 4,700-5,900 RPM (3.0 degCA reads 3, 4.5 reads
+ * 5), less above 6,000 (3 to 5 degCA read 2, once nothing). NOT CONVERTED TO
+ * DEGREES -- a decision, the owner's and mine, 18/12/2026: it would take the
+ * image's own spark line and the ECU's curve in here, and above 6,000 rpm
+ * the retard is under the byte's resolution whatever is multiplied.
+ *
+ * WHAT IT IS NOT. No cylinder is named (no byte says which a frame carries,
+ * and the camshaft's mark lets go above CYL_LOCK_MAX_Q4). Knocks is A FLOOR:
+ * a second cylinder knocking under the first's retard only makes spikes
+ * more often, and a knock that brings a retard back to where it stood is
+ * not told from its holding. And it counts RETARDS, NOT BANGS: one the ECU
+ * had stored and puts back after a gear change is counted like a fresh one
+ * if it outlasts KNOCK_HOLD_FRAMES. Blind where the map's spark stands
+ * before the ECU's optimum (the original calibration above about 5,900 rpm).
+ *
+ * The constants are DECISIONS, each against the 020 logs of aqyecu's
+ * captures 86, 87 and 88 (46 pulls: a knock found in 12 of the 13 that 020
+ * shows 1.4 degCA or more in, in none of the 33 where 020 stays at zero;
+ * aqyecu's tools/knockbus.py --vcds is the same rule):
+ *
+ *   KNOCK_PULL_THROTTLE  205: the pedal on the floor reads 217-218; away
+ *                        from it the difference carries the spark's reserve
+ *                        and every intervention.
+ *   KNOCK_HOLD_FRAMES    100, about a second: the tip-in's own retard and
+ *                        the torque's build-up are over.
+ *   KNOCK_D_BIAS, KNOCK_D_SPAN   b4 - b1 from -8 to 30 is read. The rev
+ *                        limiter puts 41-46 on it, a gear change and the
+ *                        traction control 40 to 110; a cylinder without a
+ *                        retard reads a bit or two under the mean's. The
+ *                        bias keeps the byte unsigned.
+ *   KNOCK_SPIKE          2: the bytes' own rounding is two bits, and comes
+ *                        in runs, on neighbouring frames alike.
+ *   KNOCK_GAIN, KNOCK_CEIL, KNOCK_PRESENT   8, 64, 24: one retarded cylinder
+ *                        spikes on 15-25 % of a pull's frames and the count
+ *                        climbs; the stray spikes of a rounding run (under
+ *                        5 %) leak away. Four spikes on alternate frames,
+ *                        or five at one frame in four, make a retard
+ *                        present; the size its knock was counted at is
+ *                        forgotten when the count has run out, 64 frames
+ *                        after the last spike at most.
+ *   KNOCK_STEP           2: the ECU takes 3.0 or 4.5 degCA a knock.
+ *   KNOCK_NIBBLE_MAX     14: 15 is "not known". The ECU's own ceiling is
+ *                        15 degCA a cylinder.
+ *   KNOCK_COUNT_MAX      254: 255 is "not known". */
+#define KNOCK_PULL_THROTTLE     205u
+#define KNOCK_HOLD_FRAMES       100u
+#define KNOCK_D_BIAS            8u
+#define KNOCK_D_SPAN            38u     /* b4 - b1 from -8 to 30             */
+#define KNOCK_SPIKE             2u
+#define KNOCK_GAIN              8u
+#define KNOCK_CEIL              64u
+#define KNOCK_PRESENT           24u
+#define KNOCK_STEP              2u
+#define KNOCK_NIBBLE_MAX        14u
+#define KNOCK_COUNT_MAX         254u
 
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 

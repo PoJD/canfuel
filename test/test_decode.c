@@ -41,6 +41,9 @@ static void test_torque_and_throttle(void)
     feed(&st, CAN_ID_ENGINE, "0123900c25261725");
     TT_EQ(st.throttle, 0x26);
     TT_EQ(st.torque_ind_cnm, 0x25 * TORQUE_CNM_PER_BIT);
+    /* The two torque bytes the knock figures are read from: b1 and b4. */
+    TT_EQ(st.trq_now, 0x23);
+    TT_EQ(st.trq_ref, 0x25);
 }
 
 static void test_clt(void)

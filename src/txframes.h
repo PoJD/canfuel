@@ -59,8 +59,9 @@ typedef struct {
     uint8_t  cyl_dev[4];        /* Cyl1-Cyl4, 0.5 % of a stroke, 128 = mean */
     uint8_t  cyl_weak;          /* CylWeak, 1-4                            */
     uint8_t  cyl_blocks;        /* CylBlocks, this start                   */
+    uint8_t  knock_retard;      /* b6: PullRetard low nibble, DrvRetard high */
     uint8_t  cyl_flags;         /* CYL_FLAG_* in config.h                  */
-    /* 0x606 and 0x607 -- a drive's warm idles, one at a time             */
+    /* 0x606 and 0x607 -- a drive's warm idles and its knocks, one at a time */
     hist_record_t hist;
     uint8_t  hist_flags;        /* HIST_FLAG_* in config.h                 */
 } tx_values_t;

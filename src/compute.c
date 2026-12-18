@@ -319,6 +319,10 @@ void compute_init(compute_t *c)
     c->health.start_clt   = HEALTH_UNKNOWN;
     misf_clear(&c->health);
     cyl_clear(&c->health);
+    /* No pull read yet: the three figures are not known, not nought. */
+    c->knock.pull_bits = HEALTH_UNKNOWN;
+    c->knock.drv_bits  = HEALTH_UNKNOWN;
+    c->knock.knocks    = HEALTH_UNKNOWN;
 }
 
 void compute_reset_trip(compute_t *c)
@@ -1449,6 +1453,113 @@ static void start_watch(health_t *h, const decode_state_t *st, uint32_t now_ms)
     }
 }
 
+/* --- the knock control's retard through a pull ---------------------------
+ *
+ * config.h, "the knock control's retard", has the rule and every constant;
+ * KnockTrack in tools/idledips.py is its oracle, line for line.
+ *
+ * THE STATE IS WORKED ON IN A COPY, AND THAT IS ABOUT PROGRAM SPACE. XC8
+ * reaches a field through a pointer by loading FSR for every access, and
+ * this function touches its nine bytes some forty times: written like the
+ * trackers above, straight through k, it took 1,002 bytes of the 838 the
+ * part had left (a prototype on version 2.1, 18/12/2026); on a copy at a
+ * fixed address, 636 with both copies paid for. kw holds nothing between
+ * two calls -- the state is compute_t's, as all of the core's is.
+ * docs/firmware/optimisation.md, "State through a pointer". */
+static knock_t kw;
+
+static void knock_frame(uint8_t throttle, uint8_t d)
+{
+    uint8_t m, s;
+
+    if (throttle < KNOCK_PULL_THROTTLE) {
+        kw.held = 0u;
+        kw.n_hist = 0u;
+        kw.count = 0u;
+        kw.held_bits = 0u;
+        return;
+    }
+    if (kw.held < KNOCK_HOLD_FRAMES) {
+        kw.held++;
+        if (kw.held == KNOCK_HOLD_FRAMES) {
+            /* A pull is being read from here: its figure starts at nought,
+             * and the drive's two are known from its first one on. */
+            kw.pull_bits = 0u;
+            if (kw.knocks == (uint8_t)HEALTH_UNKNOWN) {
+                kw.knocks = 0u;
+                kw.drv_bits = 0u;
+            }
+        }
+        return;
+    }
+    if (d > KNOCK_D_SPAN) {
+        /* The limiter, a gear change, the traction control: not the knock
+         * control's, and no neighbour to the frames either side of it. */
+        kw.n_hist = 0u;
+        return;
+    }
+    if (kw.n_hist == 2u) {
+        m = (kw.d2 > d) ? kw.d2 : d;
+        if (kw.d1 >= (uint8_t)(m + KNOCK_SPIKE)) {
+            s = (uint8_t)(kw.d1 - m);
+            kw.count = (uint8_t)(kw.count + KNOCK_GAIN);
+            if (kw.count > KNOCK_CEIL) {
+                kw.count = KNOCK_CEIL;
+            }
+            if (kw.count >= KNOCK_PRESENT) {
+                if (kw.held_bits == 0u ||
+                    s >= (uint8_t)(kw.held_bits + KNOCK_STEP)) {
+                    kw.held_bits = s;
+                    if (kw.knocks < KNOCK_COUNT_MAX) {
+                        kw.knocks++;
+                    }
+                }
+                /* The two figures are kept as they are sent, a nibble
+                 * each; the knock above was counted on the whole size. */
+                if (s > KNOCK_NIBBLE_MAX) {
+                    s = KNOCK_NIBBLE_MAX;
+                }
+                if (s > kw.pull_bits) {
+                    kw.pull_bits = s;
+                }
+                if (s > kw.drv_bits) {
+                    kw.drv_bits = s;
+                }
+            }
+        }
+    } else {
+        kw.n_hist++;
+    }
+    kw.d2 = kw.d1;
+    kw.d1 = d;
+    if (kw.count != 0u) {
+        kw.count--;
+        if (kw.count == 0u) {
+            kw.held_bits = 0u;
+        }
+    }
+}
+
+static void knock_step(knock_t *k, const decode_state_t *st)
+{
+    kw = *k;
+    /* b4 - b1 + KNOCK_D_BIAS in one byte: -8 to 30 becomes 0 to 38 and
+     * everything else lands above KNOCK_D_SPAN, bar a difference of 248 and
+     * more, which needs b4 at the byte's ceiling and b1 near nought -- no
+     * frame at full throttle has had it, and the oracle wraps the same way. */
+    knock_frame(st->throttle,
+                (uint8_t)(st->trq_ref - st->trq_now + KNOCK_D_BIAS));
+    *k = kw;
+}
+
+uint8_t compute_knock_retard(const compute_t *c)
+{
+    /* Each is at most KNOCK_NIBBLE_MAX once a pull has been read, and both
+     * are HEALTH_UNKNOWN before: all ones then, 15 in each nibble, with no
+     * test for it. */
+    return (uint8_t)((uint8_t)(c->knock.drv_bits << 4) | c->knock.pull_bits);
+}
+
 void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms)
 {
     /* The start first: a new start clears the grade. The frame that began it
@@ -1459,6 +1570,7 @@ void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms)
     cyl_track(&c->health, st, now_ms);
     idle_grade(&c->health, st, now_ms);
     torque_step(&c->tq, st, now_ms);
+    knock_step(&c->knock, st);
 }
 
 uint8_t compute_idle_rough(const compute_t *c)
@@ -1538,6 +1650,7 @@ void compute_hist(const compute_t *c, hist_record_t *out)
     if (h->hist_weak_count[2] > h->hist_weak_count[q]) { q = 2u; }
     if (h->hist_weak_count[3] > h->hist_weak_count[q]) { q = 3u; }
     out->weak_cyl = (h->hist_weak_n == 0u) ? (uint8_t)HEALTH_UNKNOWN : (uint8_t)(q + 1u);
+    out->knocks = c->knock.knocks;
 }
 
 uint8_t compute_cyl_dev(const compute_t *c, uint8_t cyl)

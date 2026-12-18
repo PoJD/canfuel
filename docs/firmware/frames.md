@@ -425,15 +425,19 @@ of the others at every warm idle, and its swell
 [`tools/cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py). This is that reading, live, cut down to what the PIC
 carries. **Rebuilt 18/12/2026** (the owner's request): the cylinders are
 named by the camshaft's mark, and a figure comes at every idling stroke,
-the car standing or crawling in a queue.
+the car standing or crawling in a queue. **Byte 6 since version 3.0
+(layout 2, 18/12/2026)** is not about the idle at all: it is the knock
+control's retard through the full-throttle pulls, in the byte this frame
+had free (*The knock control's retard through a pull*, below).
 
 | Byte | Name | Unit | Notes |
 |---|---|---|---|
 | 0–3 | Cyl1–Cyl4 | 0.5 % of a stroke, 128 = the four's mean | the cylinder's deviation, `raw × 0.5 − 64` %; saturates at 0 and 254 |
 | 4 | CylWeak | 1–4 | the weakest of the four |
 | 5 | CylBlocks | count | figures made since the start, saturating at 254 |
-| 6 | — | | reserved, 255 |
-| 7 | flags, layout version | | bits 4–0 `CYL_FLAG_*`, bits 7–5 `CYL_LAYOUT_VERSION` (1) |
+| 6, bits 3–0 | PullRetard | bits of 0x280's b4 − b1, 0–14 | the largest retard of the pull now running, or of the last one; 0 = that pull was clean; 15 = not known |
+| 6, bits 7–4 | DrvRetard | the same | the largest of the drive; 15 = not known |
+| 7 | flags, layout version | | bits 4–0 `CYL_FLAG_*`, bits 7–5 `CYL_LAYOUT_VERSION` (2; 1 until byte 6 was given its meaning) |
 
 | Flag | Bit | Meaning |
 |---|---|---|
@@ -473,6 +477,8 @@ the car standing or crawling in a queue.
   `CylNamed` clear tells a held reading from a live one.
 - **255 is "not known"**, as on 0x604: before the first figure of a start
   and on a quiet bus. On the display the four cylinder rows then read +63.5.
+  Byte 6 keeps its own time: 255 — 15 in both rows — until the drive's
+  first pull has been read, whatever the idle's bytes hold.
 - ⚠ **A young figure is rough**: after one sub-block it rests on sixteen
   strokes a cylinder and moves by several per cent; it settles as the sum
   fills. That is the price of a figure in a queue (the owner's choice).
@@ -515,6 +521,85 @@ warm stops of 25–40 minutes read off the display, block by block — 3 the
 weakest at every warm block, 0x603's error counters at 0 throughout
 ([`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) S1, the display table).
 
+### The knock control's retard through a pull — 0x605 byte 6, and Knocks on 0x606 (version 3.0, 18/12/2026)
+
+**Added at the owner's request**: VCDS block 020's question — did the
+knock control take spark back in that pull — answered on the display,
+from 0x280 alone. What the two torque bytes are, and how far the reading
+was checked against 020, is `can-decoding.md`, *The knock control's
+retard on 0x280*; `src/config.h`, "the knock control's retard", has every
+constant and why; `compute.c`, `knock_frame()`, is the rule, run on every
+0x280 frame.
+
+| Sensor | Where | What it reads |
+|---|---|---|
+| `PullRetard` | 0x605 b6, low nibble | the largest retard found in the pull now running or, between pulls, in the last one |
+| `DrvRetard` | 0x605 b6, high nibble | the largest of the drive |
+| `DrvKnocks` | 0x606 b6 | how many times in the drive a retard appeared or grew |
+| `PrvKnocks` | 0x607 b6 | the previous drive's `DrvKnocks`, from the EEPROM |
+
+**How the owner reads it: 0 is a clean pull, and any other figure is
+spark taken back.** After a pull `PullRetard` stays until the next pull is
+read, so it is there to look at when the road allows.
+
+- **A pull** is the throttle byte at `KNOCK_PULL_THROTTLE` or more (the
+  pedal on the floor reads 217–218) for `KNOCK_HOLD_FRAMES` frames, a
+  second: the tip-in's own retard is in that second and is not read. From
+  there every frame is, until the pedal lifts. `PullRetard` goes to 0
+  when a pull starts being read, not when the pedal goes down.
+- **A spike** is a frame whose b4 − b1 stands `KNOCK_SPIKE` bits or more
+  over both its neighbours': one cylinder's own retard, which the ECU
+  puts on about one frame in four. What all four cylinders share stands
+  on neighbouring frames alike and is no spike. A difference outside
+  −8…30 is a rev limiter, a gear change or the traction control, and is
+  dropped with its neighbours.
+- **A retard is present** when spikes come often enough: a count goes up
+  by `KNOCK_GAIN` at a spike and down by one at every frame read, and
+  from `KNOCK_PRESENT` the spikes are believed — about five in twenty
+  frames. A lone spike or two is not.
+- **The size** is the spike itself, in bits of the torque byte, the
+  largest kept. **Bits, not degrees** (*the owner*: bits will do): degrees
+  would need the image's spark map and the ECU's efficiency curve in the
+  converter. On the ECU images of 17/12/2026 it is **about one bit a
+  degree at 4,700–5,900 rpm** and less above 6,000; on the original
+  calibration the same engine speed read more bits for a retard (aqyecu's
+  `54`: one cylinder climbing through 6, 8, 16, 18 and 22 bits in under a
+  second at 5,000–5,400 rpm), because its spark stood further down the
+  curve. A nibble holds 0–14; a larger spike reads 14.
+- **A knock is counted** when a retard becomes present, and again when a
+  spike stands `KNOCK_STEP` bits or more over the size the last one was
+  counted at — the same cylinder knocking again before its retard has
+  decayed. When the count has run out the next is a new one.
+  **`Knocks` is a floor, and it counts retards, not bangs**: two
+  cylinders knocking together are one; and a retard the ECU had stored
+  and puts back after a gear change is counted like a fresh one if it
+  outlasts the pull's first second (`50`: one such, of 24 bits). It
+  saturates at 254.
+- **A drive is one power-up**, as on 0x606. All three read 255 — "not
+  known" — until its first pull has been read; a drive with pulls and no
+  knock reads 0, 0 and 0.
+- **No cylinder is named**, and where the bus does not carry a retard the
+  figure cannot either: above about 5,900 rpm on the original
+  calibration, and at the very top of the range under-read on the images
+  of 17/12/2026 (`can-decoding.md`). 020 stays the instrument for degrees
+  and cylinders.
+- **`Knocks` rides in the drive record**, so the record's rule is its
+  rule: a drive with under a minute of warm idle leaves no record, and
+  its knocks are not kept for 0x607.
+
+**How far it is trusted.** `tools/idledips.py`, `KnockTrack`, is the
+oracle, line for line, and `replay.py --host-build` holds the C to it
+**exactly** on every timestamped fixture; aqyecu's `tools/test_knockbus.py`
+holds `KnockTrack` to [`tools/knockbus.py`](https://github.com/PoJD/aqyecu/blob/main/tools/knockbus.py), the measurement it was cut down
+from, whose knocks were set against 020 pull by pull: found in 12 of the
+13 pulls where 020 shows 1.4 °CA or more, in none of the 33 where 020
+stays at zero (aqyecu's `86`, `87`, `88`). The fixtures here: `24` two
+knocks, the largest 7 bits, its last pull clean; `31` three clean pulls;
+`54` thirty-three (`test_the_knock_control_on_the_wire`,
+`test_the_fixtures_knock_exactly_as_the_oracle`). **What only the car can
+show**: the figures beside a 020 log of the same drive, off the display.
+Not on the car yet.
+
 ## 0x606 and 0x607 @ 1 s — this drive's warm idles, and the previous drive's
 
 **Added 22/11/2026 at the owner's request**, not JP1-gated: a handful of
@@ -533,13 +618,14 @@ it at power-up. One layout:
 | 3 | Misf | 0.1 / min | the misfire estimate's events per minute of warm idle, `MisfAvg`'s arithmetic |
 | 4 | Weak | 0.5 %, 128 = the mean | the mean of the weakest cylinder's 0x605 byte over the figures made warm (before 18/12/2026: the blocks) |
 | 5 | WeakCyl | 1–4 | the cylinder weakest in most of those figures |
-| 6 | — | | reserved, 255 |
-| 7 | flags, layout version | | bit 0 `HIST_FLAG_STORED` (0x607: a record was found), bit 2 live; bits 7–5 `HIST_LAYOUT_VERSION` (1) |
+| 6 | Knocks | count | the knock control's retards through the drive's full-throttle pulls, saturating at 254 (version 3.0; *The knock control's retard through a pull*, above) — the one byte here that is not about the idle, nor only the warm engine |
+| 7 | flags, layout version | | bit 0 `HIST_FLAG_STORED` (0x607: a record was found), bit 2 live; bits 7–5 `HIST_LAYOUT_VERSION` (2; 1 until byte 6 was given its meaning) |
 
-255 is "not known" in bytes 2–5, IdleS is 0, as on 0x604; a quiet bus
+255 is "not known" in bytes 2–6, IdleS is 0, as on 0x604; a quiet bus
 publishes the same.
 
-**The EEPROM record** (`src/config.h`, 0x606; `persist.h`): nine bytes in
+**The EEPROM record** (`src/config.h`, 0x606; `persist.h`): ten bytes
+(nine until version 3.0, when `Knocks` came in under the CRC) in
 two alternating slots at 768, in the 256 bytes the trip ring leaves free,
 each with a sequence number and a CRC-16, so a write torn by the ignition
 leaves the other slot. **Written at most once in five minutes, only when it
@@ -551,8 +637,17 @@ minute of warm idle, left that second over the drive before it, and 0x607
 read 255 / 0.0 / not known at the next power-up (`src/config.h`, 0x606, has
 the decision; `test_no_drive_record_is_written_before_it_says_something`). Up to five minutes of a drive
 can miss the EEPROM at ignition-off; for a summary that is the design. The
-write blocks for nine bytes' worth of EEPROM cycles in slot 26, which sends
+write blocks for ten bytes' worth of EEPROM cycles in slot 26, which sends
 nothing, as the trip record's slot 22 does.
+
+⚠ **The first power-up on version 3.0 finds no previous drive**: the
+nine-byte record version 2.x left does not pass the ten-byte check, so
+`PrvStored` is clear and 0x607's figures read "not known" until the first
+drive on 3.0 has written its record. The owner's decision (18/12/2026): no
+code to read the old record for the sake of one drive
+(`test_a_record_of_the_layout_before_3_0_is_not_a_previous_drive`). Two of
+the old record's 65,536 possible checksums would pass, and show that drive
+once with a `PrvKnocks` of 74 or 165; nothing is done about that either.
 
 **Decisions** (the owner's, 22/11/2026): a mean, not a median — a sum and a
 count, no values kept — and this drive and the one before, no more.

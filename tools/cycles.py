@@ -137,12 +137,20 @@ LOOPS = {
     # 0x606/0x607. A warm second's IdleHealth sample takes the grade to
     # 1/32 rpm as compute_idle_health() does; the drive record is
     # HIST_RECORD_BYTES read or written a byte at a time, and the copy of it
-    # kept for "only on change" is the six bytes of hist_record_t.
+    # kept for "only on change" is the seven bytes of hist_record_t (six
+    # until Knocks joined it, version 3.0).
     "_idle_grade":           [("ROUGH_OUT_SHIFT", None,   "rotate, a warm second's IdleHealth sample")],
     "_hist_slot_read":       [("HIST_RECORD_BYTES", None, "")],
     "_hist_save":            [("HIST_RECORD_BYTES", None, "the record, a byte a write"),
-                              (None, 6,                   "the record kept for only-on-change")],
-    "_txframes_gather_prev": [(None, 6,                   "the previous drive's record copied")],
+                              (None, 7,                   "the record kept for only-on-change")],
+    "_txframes_gather_prev": [(None, 7,                   "the previous drive's record copied")],
+    # 0x605 b6, 0x606 b6: the knock figures. Once every 0x280 frame the nine
+    # bytes of knock_t are copied to a file-static working copy and back --
+    # the copy is what the detector costs in time, and what makes it fit
+    # (docs/firmware/optimisation.md, "State through a pointer"). The
+    # detector between the two is straight-line code.
+    "_knock_step":           [(None, 9,                   "knock_t to the working copy"),
+                              (None, 9,                   "and back")],
 }
 
 # Loops that spin waiting for a peripheral, not for the CPU. Their duration is
@@ -196,7 +204,7 @@ NOT_LOOPS = {
     # what is left is the phase correction's >> CYL_PLL_SHIFT (4), a rotate on
     # a 32-bit value in each of two branches, about 30 cycles a change.
     "_cyl_track",
-    # Start-up only, once: two six-byte record copies after reading the two
+    # Start-up only, once: two seven-byte record copies after reading the two
     # slots, which hist_slot_read() costs.
     "_hist_load",
     "_can_set_filter",

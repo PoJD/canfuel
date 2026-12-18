@@ -2079,6 +2079,292 @@ static void test_a_stall_and_a_missing_coolant(void)
     TT_EQ(c.health.start_dip, HEALTH_SAT);          /* 451 lost, saturated */
 }
 
+/* --- the knock control's retard through a pull: 0x605 b6, 0x606 b6 ------ */
+
+/* One 0x280 frame of a pull, through decode_frame() as the car sends it:
+ * 5,000 rpm, the throttle byte, b1 = 150 and b4 = 150 + d. The twin is
+ * tools/test_idledips.py, KnockControl: the same frames, the same numbers. */
+static void knock_in(compute_t *c, decode_state_t *st, uint32_t *now,
+                     uint8_t throttle, int d)
+{
+    uint8_t f[8] = { 0u, 150u, 0x20u, 0x4Eu, 0u, 0u, 0u, 0u };
+
+    f[4] = (uint8_t)(150 + d);
+    f[5] = throttle;
+    (void)decode_frame(st, CAN_ID_ENGINE, f, 8u);
+    compute_on_engine(c, st, *now);
+    *now += 10u;
+}
+
+/* n frames with the pedal on the floor and b4 - b1 = d throughout. */
+static void knock_flat(compute_t *c, decode_state_t *st, uint32_t *now,
+                       unsigned n, int d)
+{
+    while (n--) {
+        knock_in(c, st, now, 218u, d);
+    }
+}
+
+/* n rounds of four frames, one of them `bits` over the other three: one
+ * cylinder's spark behind the others', the shape a knock retard has on the
+ * bus (docs/firmware/can-decoding.md, "The knock control's retard on
+ * 0x280"). A last frame after the rounds closes the last spike. */
+static void knock_rounds(compute_t *c, decode_state_t *st, uint32_t *now,
+                         unsigned n, int bits)
+{
+    while (n--) {
+        knock_flat(c, st, now, 3u, 0);
+        knock_in(c, st, now, 218u, bits);
+    }
+    knock_in(c, st, now, 218u, 0);
+}
+
+static uint8_t knocks_of(const compute_t *c)
+{
+    hist_record_t h;
+    compute_hist(c, &h);
+    return h.knocks;
+}
+
+/* "Not known" until the first pull of the drive has been read, which is a
+ * second of full throttle; from then a clean drive reads zero, and zero is
+ * what the owner reads as clean. */
+static void test_the_knock_figures_are_unknown_until_a_pull_is_read(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+
+    compute_init(&c);
+    decode_init(&st);
+    TT_EQ(compute_knock_retard(&c), HEALTH_UNKNOWN);
+    TT_EQ(knocks_of(&c), HEALTH_UNKNOWN);
+
+    /* Part throttle never starts a pull. */
+    while (now < 5000u) {
+        knock_in(&c, &st, &now, KNOCK_PULL_THROTTLE - 1u, 0);
+    }
+    TT_EQ(compute_knock_retard(&c), HEALTH_UNKNOWN);
+
+    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES - 1u, 0);
+    TT_EQ(compute_knock_retard(&c), HEALTH_UNKNOWN);
+    TT_EQ(knocks_of(&c), HEALTH_UNKNOWN);
+    knock_flat(&c, &st, &now, 1u, 0);
+    TT_EQ(compute_knock_retard(&c), 0u);
+    TT_EQ(knocks_of(&c), 0u);
+
+    knock_flat(&c, &st, &now, 2000u, 0);
+    TT_EQ(compute_knock_retard(&c), 0u);
+    TT_EQ(knocks_of(&c), 0u);
+}
+
+/* A retard is present once its spikes have come often enough -- the fifth
+ * of five rounds of four in a row -- and is one knock however long it then
+ * lasts and decays; after it has run out, the next is another. */
+static void test_a_knock_in_a_pull_is_counted_once_with_its_size(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+
+    compute_init(&c);
+    decode_init(&st);
+    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
+
+    knock_rounds(&c, &st, &now, 4u, 5);
+    TT_EQ(compute_knock_retard(&c), 0u);        /* four spikes: not yet */
+    TT_EQ(knocks_of(&c), 0u);
+    knock_rounds(&c, &st, &now, 2u, 5);
+    TT_EQ(compute_knock_retard(&c), 0x55u);
+    TT_EQ(knocks_of(&c), 1u);
+
+    /* It stays, then decays a bit at a time: still the one knock. */
+    knock_rounds(&c, &st, &now, 50u, 5);
+    knock_rounds(&c, &st, &now, 10u, 4);
+    knock_rounds(&c, &st, &now, 10u, 3);
+    knock_rounds(&c, &st, &now, 10u, 2);
+    TT_EQ(compute_knock_retard(&c), 0x55u);
+    TT_EQ(knocks_of(&c), 1u);
+
+    /* Gone for longer than the count holds, then a second, smaller one. */
+    knock_flat(&c, &st, &now, KNOCK_CEIL, 0);
+    knock_rounds(&c, &st, &now, 5u, 3);
+    TT_EQ(compute_knock_retard(&c), 0x55u);     /* the largest stays    */
+    TT_EQ(knocks_of(&c), 2u);
+}
+
+/* A knock on top of a retard still decaying shows as the spike growing:
+ * KNOCK_STEP bits over the size the last was counted at is another knock,
+ * one bit is the same one. */
+static void test_a_larger_retard_on_top_is_another_knock(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+
+    compute_init(&c);
+    decode_init(&st);
+    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
+    knock_rounds(&c, &st, &now, 6u, 3);
+    TT_EQ(knocks_of(&c), 1u);
+    knock_rounds(&c, &st, &now, 3u, 4);
+    TT_EQ(knocks_of(&c), 1u);
+    TT_EQ(compute_knock_retard(&c), 0x44u);
+    knock_rounds(&c, &st, &now, 3u, 5);
+    TT_EQ(knocks_of(&c), 2u);
+    knock_rounds(&c, &st, &now, 3u, 6);
+    TT_EQ(knocks_of(&c), 2u);                   /* 6 < 5 + KNOCK_STEP   */
+    knock_rounds(&c, &st, &now, 3u, 7);
+    TT_EQ(knocks_of(&c), 3u);
+    TT_EQ(compute_knock_retard(&c), 0x77u);
+}
+
+/* What is not a knock: a spike or two alone, a difference that stands on
+ * every frame (the four's mean retard against the spark of all four alike),
+ * one bit of ripple, and a difference outside what a retard can be -- which
+ * also takes its neighbours out. */
+static void test_what_is_not_a_knock(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+    unsigned i;
+
+    compute_init(&c);
+    decode_init(&st);
+    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
+
+    knock_rounds(&c, &st, &now, 2u, 9);         /* two spikes            */
+    knock_flat(&c, &st, &now, 200u, 0);
+    knock_flat(&c, &st, &now, 500u, 6);         /* a standing difference */
+    knock_flat(&c, &st, &now, 500u, -4);
+    knock_rounds(&c, &st, &now, 100u, 1);       /* one bit of ripple     */
+    for (i = 0; i < 100u; i++) {                /* out of range above    */
+        knock_flat(&c, &st, &now, 3u, 0);
+        knock_in(&c, &st, &now, 218u, (int)(KNOCK_D_SPAN - KNOCK_D_BIAS) + 1);
+    }
+    for (i = 0; i < 100u; i++) {                /* and below             */
+        knock_flat(&c, &st, &now, 3u, 0);
+        knock_in(&c, &st, &now, 218u, -(int)KNOCK_D_BIAS - 1);
+    }
+    TT_EQ(compute_knock_retard(&c), 0u);
+    TT_EQ(knocks_of(&c), 0u);
+
+    /* The edges of the range are read. */
+    knock_rounds(&c, &st, &now, 5u, (int)(KNOCK_D_SPAN - KNOCK_D_BIAS));
+    TT_EQ(knocks_of(&c), 1u);
+    TT_EQ(compute_knock_retard(&c), 0xEEu);     /* 30 bits: saturated    */
+}
+
+/* The first second of a pull is not read -- the tip-in, where the stored
+ * retard is put back -- and lifting the pedal ends the pull: the next one
+ * waits its second again and starts its count from nothing. */
+static void test_the_first_second_and_a_lift_are_not_read(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+
+    compute_init(&c);
+    decode_init(&st);
+    knock_rounds(&c, &st, &now, 24u, 8);        /* 97 frames, all in the hold */
+    knock_flat(&c, &st, &now, 3u, 0);
+    TT_EQ(compute_knock_retard(&c), 0u);
+    TT_EQ(knocks_of(&c), 0u);
+
+    /* Four rounds, a lift of one frame, four rounds: eight spikes that are
+     * not five in one pull. */
+    knock_rounds(&c, &st, &now, 4u, 8);
+    knock_in(&c, &st, &now, KNOCK_PULL_THROTTLE - 1u, 0);
+    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
+    knock_rounds(&c, &st, &now, 4u, 8);
+    TT_EQ(compute_knock_retard(&c), 0u);
+    TT_EQ(knocks_of(&c), 0u);
+}
+
+/* PullRetard is the pull now running or last finished and starts from zero
+ * when the next is read; DrvRetard and Knocks are the drive's. */
+static void test_pull_retard_is_the_pull_and_drv_retard_the_drive(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+
+    compute_init(&c);
+    decode_init(&st);
+    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
+    knock_rounds(&c, &st, &now, 5u, 6);
+    TT_EQ(compute_knock_retard(&c), 0x66u);
+
+    /* Off the pedal: the last pull's figure is held ... */
+    while (now < 60000u) {
+        knock_in(&c, &st, &now, 60u, 0);
+    }
+    TT_EQ(compute_knock_retard(&c), 0x66u);
+
+    /* ... through the next pull's first second, and cleared when it is read. */
+    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES - 1u, 0);
+    TT_EQ(compute_knock_retard(&c), 0x66u);
+    knock_flat(&c, &st, &now, 1u, 0);
+    TT_EQ(compute_knock_retard(&c), 0x60u);
+    knock_rounds(&c, &st, &now, 5u, 2);
+    TT_EQ(compute_knock_retard(&c), 0x62u);
+    TT_EQ(knocks_of(&c), 2u);
+}
+
+/* Knocks stops at KNOCK_COUNT_MAX and never wraps into "not known". */
+static void test_the_knock_count_saturates_short_of_unknown(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 0u;
+    unsigned i;
+
+    compute_init(&c);
+    decode_init(&st);
+    for (i = 0; i < KNOCK_COUNT_MAX + 20u; i++) {
+        knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
+        knock_rounds(&c, &st, &now, 5u, 3);
+        knock_in(&c, &st, &now, 60u, 0);
+        if (i == 99u) {
+            TT_EQ(knocks_of(&c), 100u);
+        }
+    }
+    TT_EQ(knocks_of(&c), KNOCK_COUNT_MAX);
+    TT_EQ(compute_knock_retard(&c), 0x33u);
+}
+
+/* The fixtures with pulls, against the oracle: tools/idledips.py's
+ * knock_summary(), whose twin test is KnockControl in tools/test_idledips.py;
+ * the host diff checks every other timestamped log. `19` and `54` are drives
+ * on the 2018 remap with knocks in most pulls, `24` has one pull with a
+ * retard and `31` three clean ones, `50` a single retard of over 14 bits
+ * that stayed after a gear change, and `18` never saw the pedal on the
+ * floor. */
+static void test_the_fixtures_knock_exactly_as_the_oracle(void)
+{
+    static const struct {
+        const char *name;
+        uint8_t retard, knocks;
+    } want[] = {
+        { "18_coldstart_z1.txt",      0xFFu, 255u },
+        { "19_postfix_drive_z1.txt",  0xE4u,  15u },
+        { "24_mafswap_drive_z1.txt",  0x70u,   2u },
+        { "31_step4_drive_z1.txt",    0x00u,   0u },
+        { "50_queue_drive_z1.txt",    0xEEu,   1u },
+        { "54_8z_first_drive_z1.txt", 0xEEu,  33u },
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof want / sizeof want[0]; i++) {
+        replay_result_t r;
+
+        TT_TRUE(replay_log(want[i].name, &r));
+        TT_EQ(compute_knock_retard(&r.cp), want[i].retard);
+        TT_EQ(knocks_of(&r.cp), want[i].knocks);
+    }
+}
+
 /* The fixtures, against the oracle. The same numbers as
  * tools/test_idledips.py's HealthAgainstTheFixtures, which is the twin; the
  * host diff checks every other timestamped log. 18 is the start that nearly
@@ -2183,6 +2469,14 @@ int main(void)
     TT_RUN(test_a_start_not_seen_from_rest_is_not_published);
     TT_RUN(test_a_stall_and_a_missing_coolant);
     TT_RUN(test_the_fixtures_grade_exactly_as_the_oracle);
+    TT_RUN(test_the_knock_figures_are_unknown_until_a_pull_is_read);
+    TT_RUN(test_a_knock_in_a_pull_is_counted_once_with_its_size);
+    TT_RUN(test_a_larger_retard_on_top_is_another_knock);
+    TT_RUN(test_what_is_not_a_knock);
+    TT_RUN(test_the_first_second_and_a_lift_are_not_read);
+    TT_RUN(test_pull_retard_is_the_pull_and_drv_retard_the_drive);
+    TT_RUN(test_the_knock_count_saturates_short_of_unknown);
+    TT_RUN(test_the_fixtures_knock_exactly_as_the_oracle);
     TT_RUN(test_cranking_is_not_torque);
     TT_RUN(test_the_torque_trim_is_off_by_default);
     TT_RUN(test_the_trim_percent_converts_to_256ths);

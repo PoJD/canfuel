@@ -492,6 +492,76 @@ static void test_the_health_bytes_stay_in_shape(void)
 }
 
 
+/* 0x605 b6 and 0x606 b6. Whatever 0x280 carries -- any pair of torque bytes,
+ * the pedal on the floor for any length and lifted at any frame -- the two
+ * nibbles are 0 to KNOCK_NIBBLE_MAX or both 15, the pull's never over the
+ * drive's, Knocks is 255 exactly while they are and never 255 afterwards,
+ * neither the drive's figure nor the count ever falls, and no retard is
+ * published that was not counted as a knock. Through decode_frame(), so
+ * every state is one the bus can produce. */
+static void test_the_knock_bytes_stay_in_shape(void)
+{
+    compute_t c;
+    decode_state_t st;
+    hist_record_t h;
+    uint32_t now = 1000u;
+    uint8_t last_knocks = HEALTH_UNKNOWN, last_drv = 0u;
+    uint32_t pulls = 0u;
+    long i;
+
+    compute_init(&c);
+    decode_init(&st);
+    for (i = 0; i < 400000; i++) {
+        uint8_t f[8] = { 0u, 0u, 0x20u, 0x4Eu, 0u, 0u, 0u, 0u };
+        uint32_t pick = rnd_upto(999u);
+        uint8_t b, lo, hi;
+
+        /* Mostly a pull with a bit or two between the bytes, sometimes a
+         * spike of any size, rarely a lift; one frame in fifty anything. */
+        f[1] = (uint8_t)(100u + rnd_upto(3u));
+        f[4] = (uint8_t)(f[1] + rnd_upto(2u) + (rnd_upto(9u) < 2u ? rnd_upto(40u) : 0u));
+        f[5] = (uint8_t)(pick < 4u ? rnd_upto(204u) : 205u + rnd_upto(50u));
+        if (rnd_upto(49u) == 0u) {
+            f[1] = (uint8_t)rnd_upto(255u);
+            f[4] = (uint8_t)rnd_upto(255u);
+        }
+        now += 1u + rnd_upto(20u);
+        TT_TRUE(decode_frame(&st, CAN_ID_ENGINE, f, 8u));
+        compute_on_engine(&c, &st, now);
+
+        b = compute_knock_retard(&c);
+        lo = (uint8_t)(b & 0x0Fu);
+        hi = (uint8_t)(b >> 4);
+        compute_hist(&c, &h);
+        TT_EQ(b == HEALTH_UNKNOWN, h.knocks == HEALTH_UNKNOWN);
+        if (b != HEALTH_UNKNOWN) {
+            TT_TRUE(lo <= KNOCK_NIBBLE_MAX && hi <= KNOCK_NIBBLE_MAX);
+            TT_TRUE(lo <= hi);
+            TT_TRUE(h.knocks <= KNOCK_COUNT_MAX);
+            TT_TRUE(hi >= last_drv);
+            TT_TRUE(last_knocks == HEALTH_UNKNOWN || h.knocks >= last_knocks);
+            TT_TRUE(hi == 0u || h.knocks != 0u);
+            if (lo == 0u && hi != 0u) {
+                pulls++;
+            }
+            last_drv = hi;
+            last_knocks = h.knocks;
+        } else {
+            TT_EQ(last_knocks, HEALTH_UNKNOWN);
+        }
+        TT_TRUE(c.knock.count <= KNOCK_CEIL);
+        TT_TRUE(c.knock.held <= KNOCK_HOLD_FRAMES);
+        TT_TRUE(c.knock.n_hist <= 2u);
+    }
+    /* The stream did reach what it is about: knocks counted to the
+     * ceiling, a saturated nibble, and pulls that started clean after one
+     * that was not. */
+    TT_EQ(last_knocks, KNOCK_COUNT_MAX);
+    TT_EQ(last_drv, KNOCK_NIBBLE_MAX);
+    TT_TRUE(pulls > 0u);
+}
+
+
 int main(void)
 {
     printf("test_props\n");
@@ -503,5 +573,6 @@ int main(void)
     TT_RUN(test_an_invalid_speed_never_invents_distance);
     TT_RUN(test_an_empty_core_is_all_zeroes);
     TT_RUN(test_the_health_bytes_stay_in_shape);
+    TT_RUN(test_the_knock_bytes_stay_in_shape);
     return TT_SUMMARY();
 }

@@ -1089,6 +1089,94 @@ def drive_summary(frames):
             q + 1 if wn else 255)
 
 
+# --- the knock control's retard through a pull: 0x605 b6, 0x606 b6 --------
+#
+# compute.c's knock_frame(), line for line; src/config.h, "the knock control's
+# retard", has the rule and why each constant is what it is, and
+# docs/firmware/can-decoding.md, "The knock control's retard on 0x280", what
+# the two bytes are. aqyecu's tools/knockbus.py is the same rule with the
+# pulls and the knocks listed one by one, beside a VCDS 020 log; its
+# test_knockbus.py holds the two against each other on that corpus.
+
+KNOCK_PULL_THROTTLE = 205   # the pedal on the floor (217-218 there)
+KNOCK_HOLD_FRAMES = 100     # about a second of it before a pull is read
+KNOCK_D_BIAS = 8            # b4 - b1 from -8 ...
+KNOCK_D_SPAN = 38           # ... to 30, in one unsigned byte
+KNOCK_SPIKE = 2             # a frame this far over both neighbours
+KNOCK_GAIN = 8              # the leaky count: up at a spike, one down a frame,
+KNOCK_CEIL = 64             # never over this,
+KNOCK_PRESENT = 24          # and a retard present from here
+KNOCK_STEP = 2              # a spike this far over the last knock's is another
+KNOCK_NIBBLE_MAX = 14       # PullRetard and DrvRetard saturate here; 15 = not known
+KNOCK_COUNT_MAX = 254       # Knocks saturates here; 255 = not known
+KNOCK_UNKNOWN = 255
+
+
+class KnockTrack:
+    """The converter's reading of 0x280's b4 - b1 through the pulls.
+
+    `frame()` once for every 0x280 frame, in order. `pull_bits` is the
+    largest spike of the pull now running or last finished, `drv_bits` the
+    log's, `knocks` its knocks: all KNOCK_UNKNOWN until a pull has been
+    read. `retard_byte()` is 0x605 b6.
+    """
+
+    def __init__(self):
+        self.held = self.n_hist = self.d1 = self.d2 = 0
+        self.count = self.held_bits = 0
+        self.pull_bits = self.drv_bits = self.knocks = KNOCK_UNKNOWN
+
+    def frame(self, throttle, b1, b4):
+        if throttle < KNOCK_PULL_THROTTLE:
+            self.held = self.n_hist = self.count = self.held_bits = 0
+            return
+        if self.held < KNOCK_HOLD_FRAMES:
+            self.held += 1
+            if self.held == KNOCK_HOLD_FRAMES:
+                self.pull_bits = 0
+                if self.knocks == KNOCK_UNKNOWN:
+                    self.knocks = self.drv_bits = 0
+            return
+        d = (b4 - b1 + KNOCK_D_BIAS) & 0xFF     # one byte, as the C has it
+        if d > KNOCK_D_SPAN:
+            self.n_hist = 0
+            return
+        if self.n_hist == 2:
+            m = max(self.d2, d)
+            if self.d1 >= m + KNOCK_SPIKE:
+                s = self.d1 - m
+                self.count = min(self.count + KNOCK_GAIN, KNOCK_CEIL)
+                if self.count >= KNOCK_PRESENT:
+                    if self.held_bits == 0 or s >= self.held_bits + KNOCK_STEP:
+                        self.held_bits = s
+                        if self.knocks < KNOCK_COUNT_MAX:
+                            self.knocks += 1
+                    s = min(s, KNOCK_NIBBLE_MAX)
+                    self.pull_bits = max(self.pull_bits, s)
+                    self.drv_bits = max(self.drv_bits, s)
+        else:
+            self.n_hist += 1
+        self.d2, self.d1 = self.d1, d
+        if self.count:
+            self.count -= 1
+            if not self.count:
+                self.held_bits = 0
+
+    def retard_byte(self):
+        """0x605 b6: DrvRetard in the high nibble, PullRetard in the low;
+        255 while neither is known."""
+        return ((self.drv_bits << 4) & 0xF0) | self.pull_bits
+
+
+def knock_summary(frames):
+    """(0x605 b6, Knocks) at the end of the log, from its 0x280 frames."""
+    k = KnockTrack()
+    for f in frames:
+        if f.can_id == 0x280 and len(f.data) >= 8:
+            k.frame(f.data[5], f.data[1], f.data[4])
+    return k.retard_byte(), k.knocks
+
+
 def health_summary(path):
     """What `replay.py --host-build` compares against test/build/replay_host.
 
@@ -1114,7 +1202,8 @@ def health_summary(path):
             "cyl1": dev[0], "cyl2": dev[1], "cyl3": dev[2], "cyl4": dev[3],
             "cyl_weak": weak, "cyl_blocks": blocks, "cyl_named": int(named),
             **dict(zip(("drv_idle_s", "drv_health", "drv_misf", "drv_weak",
-                        "drv_weak_cyl"), drive_summary(frames)))}
+                        "drv_weak_cyl"), drive_summary(frames))),
+            **dict(zip(("knock_retard", "drv_knocks"), knock_summary(frames)))}
 
 
 # --- per-cylinder structure ------------------------------------------------

@@ -113,6 +113,8 @@ int main(int argc, char **argv)
                 printf("drv_misf=%u\n", h.misf);
                 printf("drv_weak=%u\n", h.weak);
                 printf("drv_weak_cyl=%u\n", h.weak_cyl);
+                printf("drv_knocks=%u\n", h.knocks);
+                printf("knock_retard=%u\n", compute_knock_retard(&r.cp));
             }
         }
 

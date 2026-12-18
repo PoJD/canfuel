@@ -40,8 +40,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 31,930 B | 32,768 B | 97.4 % | the firmware itself |
-| Data space | 717 B | 3,649 B | 19.6 % | RAM |
+| Program space | 32,630 B | 32,768 B | 99.6 % | the firmware itself |
+| Data space | 742 B | 3,649 B | 20.3 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written
@@ -157,7 +157,7 @@ repository, [`aqyecu`](https://github.com/PoJD/aqyecu), on 17/12/2026.
 | **`docs/firmware/install.md`** | **from three clones to a working device — start here if you are building one** |
 | `docs/firmware/can-decoding.md` | signal table, the traps, verified values, and the answered and parked questions |
 | **`docs/firmware/changelog.md`** | **release notes: what each flash put in the car, and what the next one will** |
-| `docs/firmware/frames.md` | layout of frames 0x600–0x607, FuelNow, Range, torque, the diagnostic, engine-health, cylinder and drive frames |
+| `docs/firmware/frames.md` | layout of frames 0x600–0x607, FuelNow, Range, torque, the diagnostic, engine-health, cylinder and drive frames, the knock control's retard through a pull |
 | `docs/firmware/torquesim/` | **Torque, Power and the pedal on the display, the old gate against the rule of 2/12/2026 — simulations to play in the browser**: [a queue](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html); `tools/torquesim.py` makes them, `docs/firmware/frames.md` has the rule |
 | `docs/firmware/refuel-reset.md` | resetting the average on refuelling, and the tank audit |
 | `docs/firmware/timing.md` | what every part costs in cycles, and the margins |

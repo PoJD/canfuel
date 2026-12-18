@@ -561,6 +561,57 @@ constant we picked is a constant we can pick to be a power of two.
 | worst pass through the loop | 6.73 ms | **6.50 ms** |
 | program memory | 12,996 B | 12,916 B |
 
+## 12. State through a pointer: the knock detector, 1,002 bytes → 636
+
+Version 3.0's knock figures (`frames.md`, *The knock control's retard
+through a pull*) arrived with 838 bytes of program memory free, and this
+is about bytes, not cycles.
+
+The detector is a few compares over the one-byte fields of `knock_t`
+(nine as built, eight in the prototype), which lives in `compute_t` like
+every other tracker's state and is reached through the `compute_t *`
+every function of the core takes. Written the way the other trackers are
+— `k->count`, `k->held_bits` — **a prototype of it was 1,002 bytes and
+did not link.** On a PIC18 a field behind a pointer is an indirect
+access: the pointer goes into an FSR and the offset is added, at every
+one, and the function touches its bytes some forty times. A file-static
+variable is one direct, banked instruction.
+
+So `knock_step()` copies the state into a file-static `knock_t`, runs
+the detector on that, and copies it back:
+
+```c
+static knock_t kw;
+...
+kw = *k;
+knock_frame(st->throttle, d);
+*k = kw;
+```
+
+**636 bytes for the same prototype, the same result bit for bit** — two
+copies of the state a frame bought 366 bytes. Measured on scratch copies of
+version 2.1 under XC8 v4.00; the detector as built, with its two nibbles,
+its byte in two frames and in the EEPROM record, added 700 bytes in all
+(31,930 → 32,630).
+
+- **What it costs in time**: the two copies, about half of
+  `knock_step()`'s 237 cycles on every 0x280 (`timing.md`, *The guard
+  rail*). `tools/cycles.py` has them as its two loops.
+- **What it costs in kind**: `knock_frame()` is not re-entrant. Nothing
+  calls it but `compute_on_engine()`, from the main loop, never from an
+  interrupt; the state proper stays in `compute_t`, so the host's tests
+  and `replay_host`, which keep many, are unaffected.
+- **Not taken: the state itself file-static**, outside `compute_t`. It
+  measured about 120 bytes smaller again, and would have made
+  `compute_init()` no longer the whole of the core's state — every test
+  that builds a second `compute_t` would share one detector.
+- **Worth knowing for the next tracker**, not worth redoing the old ones
+  for: `cyl_track()` and `idle_grade()` are written through the pointer
+  and work; rewriting them to win bytes is a change to verified code for
+  room nobody has asked for. **The room left is the generated figure in
+  `README.md`**; a feature larger than that has to make room first, and
+  this is the first place to look.
+
 ## What is left
 
 **`txframes_gather` is still the largest item at 1.88 ms**, and what is in it

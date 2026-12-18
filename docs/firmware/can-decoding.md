@@ -779,9 +779,11 @@ half bit was that, averaged.
   between two samples is seen here (`88`'s last pull: 1.5 °CA in 020,
   four bits and two knocks on the bus).
 
-**For the firmware**: nothing consumes b1 or b4 yet; what the converter
-could show from them, and what it would cost, is `ideas.md`, *Proposed,
-firmware only*.
+**For the firmware**: since version 3.0 the converter reads b1 and b4
+(`decode.c`, `trq_now` and `trq_ref`) and runs this rule on every 0x280
+frame; what it shows is `PullRetard`, `DrvRetard` and `Knocks`
+(`frames.md`, *The knock control's retard through a pull*). The rule's
+constants are `KNOCK_*` in `config.h`, the same as `knockbus.py`'s.
 
 ## What is NOT on the bus
 

@@ -431,6 +431,10 @@ TOLERANCE = {
     "drv_misf":     (0, 0.0),
     "drv_weak":     (0, 0.0),
     "drv_weak_cyl": (0, 0.0),
+    # The knock control's retard through the pulls, 0x605 b6 and 0x606 b6:
+    # idledips.knock_summary(), every 0x280 frame of the log.
+    "knock_retard": (0, 0.0),
+    "drv_knocks":   (0, 0.0),
     # 0x601 after every 0x280 (torquesim.torque_summary()): a hash of the
     # whole stream, so one frame's difference anywhere in a log is a mismatch.
     "tq_hash":      (0, 0.0),

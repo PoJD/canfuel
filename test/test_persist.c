@@ -385,6 +385,7 @@ static hist_record_t drive(uint16_t s, uint8_t health)
     r.misf = 71u;
     r.weak = 104u;
     r.weak_cyl = 3u;
+    r.knocks = 12u;
     return r;
 }
 
@@ -398,6 +399,7 @@ static void test_a_virgin_part_has_no_previous_drive(void)
     TT_EQ(prev.idle_s, 0u);
     TT_EQ(prev.health, HEALTH_UNKNOWN);
     TT_EQ(prev.weak_cyl, HEALTH_UNKNOWN);
+    TT_EQ(prev.knocks, HEALTH_UNKNOWN);
 }
 
 static void test_a_drive_survives_the_next_power_up(void)
@@ -414,6 +416,76 @@ static void test_a_drive_survives_the_next_power_up(void)
     TT_EQ(prev.misf, 71u);
     TT_EQ(prev.weak, 104u);
     TT_EQ(prev.weak_cyl, 3u);
+    TT_EQ(prev.knocks, 12u);
+
+    /* The record on the part, byte for byte (config.h, 0x606): little
+     * endian, the sequence number at 6, Knocks at 7, the CRC over the eight
+     * before it. */
+    TT_EQ(HIST_RECORD_BYTES, 10u);
+    TT_EQ(full[HIST_BASE_ADDR + 0u], 1356u & 0xFFu);
+    TT_EQ(full[HIST_BASE_ADDR + 1u], 1356u >> 8);
+    TT_EQ(full[HIST_BASE_ADDR + 5u], 3u);
+    TT_EQ(full[HIST_BASE_ADDR + 7u], 12u);
+    TT_EQ((uint16_t)(full[HIST_BASE_ADDR + 8u] |
+                     ((uint16_t)full[HIST_BASE_ADDR + 9u] << 8)),
+          persist_crc16(&full[HIST_BASE_ADDR], 8u));
+    TT_EQ(full[HIST_BASE_ADDR + 10u], 0xFFu);   /* and not a byte more */
+}
+
+/* Knocks is part of the record: a drive whose knocks alone moved is a
+ * changed record, by the interval's rule like any other. */
+static void test_the_knocks_alone_are_a_change(void)
+{
+    hist_store_t h;
+    hist_record_t prev, d = drive(100u, 70u);
+
+    full_erase();
+    (void)hist_load(&h, &full_be, &prev);
+    TT_TRUE(hist_save(&h, &d, 0u));
+    TT_FALSE(hist_save(&h, &d, HIST_INTERVAL_MS));          /* unchanged */
+    d.knocks = 13u;
+    TT_TRUE(hist_save(&h, &d, HIST_INTERVAL_MS));
+    d.knocks = 14u;
+    TT_FALSE(hist_save(&h, &d, 2u * HIST_INTERVAL_MS - 1u)); /* the interval */
+    TT_TRUE(hist_load(&h, &full_be, &prev));
+    TT_EQ(prev.knocks, 13u);
+}
+
+/* The record version 2.x wrote was nine bytes: the same six, the sequence
+ * number, and the CRC over those seven at 7-8, byte 9 never written. It is
+ * not read by 3.0 -- the owner's decision, 18/12/2026: no code for it -- so
+ * the first power-up after the flash finds no previous drive rather than a
+ * Knocks made of half a checksum, and the first record of the new layout
+ * replaces it. */
+static void test_a_record_of_the_layout_before_3_0_is_not_a_previous_drive(void)
+{
+    hist_store_t h;
+    hist_record_t prev, d = drive(200u, 70u);
+    uint8_t old[9] = { 0x4Cu, 0x05u, 67u, 71u, 104u, 3u, 0u, 0u, 0u };
+    uint16_t crc = persist_crc16(old, 7u);
+    uint8_t slot, i;
+
+    old[7] = (uint8_t)(crc & 0xFFu);
+    old[8] = (uint8_t)(crc >> 8);
+    full_erase();
+    for (slot = 0; slot < 2u; slot++) {
+        old[6] = slot;
+        crc = persist_crc16(old, 7u);
+        old[7] = (uint8_t)(crc & 0xFFu);
+        old[8] = (uint8_t)(crc >> 8);
+        for (i = 0; i < 9u; i++) {
+            full[HIST_BASE_ADDR + slot * HIST_SLOT_BYTES + i] = old[i];
+        }
+    }
+    TT_FALSE(hist_load(&h, &full_be, &prev));
+    TT_EQ(prev.idle_s, 0u);
+    TT_EQ(prev.health, HEALTH_UNKNOWN);
+    TT_EQ(prev.knocks, HEALTH_UNKNOWN);
+
+    TT_TRUE(hist_save(&h, &d, 0u));
+    TT_TRUE(hist_load(&h, &full_be, &prev));
+    TT_EQ(prev.idle_s, 200u);
+    TT_EQ(prev.knocks, 12u);
 }
 
 static void test_an_empty_drive_is_never_written(void)
@@ -517,6 +589,8 @@ int main(void)
     TT_RUN(test_a_known_tank_level_is_enough_to_be_saved);
     TT_RUN(test_a_virgin_part_has_no_previous_drive);
     TT_RUN(test_a_drive_survives_the_next_power_up);
+    TT_RUN(test_the_knocks_alone_are_a_change);
+    TT_RUN(test_a_record_of_the_layout_before_3_0_is_not_a_previous_drive);
     TT_RUN(test_an_empty_drive_is_never_written);
     TT_RUN(test_a_drive_too_short_to_say_anything_is_not_written);
     TT_RUN(test_five_minutes_between_writes_and_only_on_change);

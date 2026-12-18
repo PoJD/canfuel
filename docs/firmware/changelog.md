@@ -49,7 +49,35 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing since 2.1.
+Changes since 2.1. **Major: the TRI changes with it** — four rows appended
+(`PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks`); every row that was
+there reads what it read.
+
+### The knock control's retard through a full-throttle pull (18/12/2026)
+
+The owner's request: VCDS block 020's question — did the knock control take
+spark back in that pull — on the display, from the bus alone. `frames.md`,
+*The knock control's retard through a pull*, explains it.
+
+- **`PullRetard`** (0x605 byte 6, low nibble): the largest retard found in
+  the pull now running, or in the last one — **0 is a clean pull, any other
+  figure is spark taken back**. In bits of 0x280's torque bytes, about one
+  a degree at 4,700–5,900 rpm on the ECU images of 17/12/2026; 14 is "14 or
+  more".
+- **`DrvRetard`** (the same byte, high nibble): the largest of the drive.
+- **`DrvKnocks`** (0x606 byte 6) counts how many times in the drive a
+  retard appeared or grew; **`PrvKnocks`** (0x607 byte 6) is the previous
+  drive's, from the EEPROM. A floor: two cylinders knocking together are
+  one.
+- **A pull is the pedal on the floor for a second**; the figures read
+  "not known" (15, 15 and 255) until the drive's first pull has been read.
+- **The drive record in the EEPROM is ten bytes, not nine.** The record
+  2.1 left is not read: **after this flash the previous-drive rows read
+  "not known" until the first drive on 3.0 has written its record** (the
+  owner's decision: no code for it). The trip record is untouched.
+- 0x605's and 0x606/0x607's layout version goes from 1 to 2. Bytes 0–5 and
+  7 of all three are as they were.
+- Program memory is all but full after it (`optimisation.md` §12).
 
 ---
 

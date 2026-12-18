@@ -293,8 +293,11 @@ silicon.** The timing budget is counted out of the listing, not measured
 correctness rule (USBtin dropped the third of a burst); it is why the EEPROM
 write sits in a slot that transmits nothing. **Distance is integrated on
 `DIST_TICK_MS` with the remainder carried**, a correctness rule no fixture
-can show (`optimisation.md` §6). **Neither multiplication nor division uses
-XC8's helpers** (`fastmul.h`, `divconst.h`); **never add a divisor by hand** —
+can show (`optimisation.md` §6). **Program memory is all but full**
+(`README.md`'s generated block): state reached through a pointer costs
+bytes, and a tracker that touches its state many times works on a
+file-static copy (`optimisation.md` §12). **Neither multiplication nor
+division uses XC8's helpers** (`fastmul.h`, `divconst.h`); **never add a divisor by hand** —
 `tools/divconst.py` derives and proves it; a divisor should be one the
 physics forces. **`docs/firmware/optimisation.md` is required reading before
 changing any loop or arithmetic in `src/`.** `tools/cycles.py --check` gates
@@ -311,9 +314,11 @@ error. `test/test_txframes.c` pins every offset against the TRI file. Every
 field on the wire is coupled, 0x602 and 0x603 included. **0x603** (CAN
 health) is sent only with JP1, so it reads zero in a closed dashboard by
 design. **0x604** (idle grade, misfire estimate, the start) and **0x605**
-(each cylinder's share at a standing idle, 22/11/2026) and **0x606/0x607**
-(this drive's and the previous drive's warm idles) are **not** behind JP1,
-and their "not known" is 255, never 0. The coupling to `kicad` is the pin table above,
+(each cylinder's share at a standing idle, 22/11/2026; since version 3.0 its
+byte 6 the knock control's retard through a full-throttle pull, two nibbles)
+and **0x606/0x607** (this drive's and the previous drive's warm idles, and
+their knocks) are **not** behind JP1, and their "not known" is 255, never 0
+(15 in a nibble). The coupling to `kicad` is the pin table above,
 one-way and frozen.
 
 Useful check on the display: FuelCntRaw (the raw ECU counter) rising while
@@ -330,7 +335,10 @@ FuelAvg is zero below 100 m; **a frame that never arrived is not a reading of
 zero** (`tank_valid`); **0x280's engine speed changes once per 180° of crank**,
 so anything counted over frames rather than changes is weighted by engine
 speed — and no byte identifies the cylinder (**the frames' timing does**:
-*The camshaft's mark*, which names 0x605's cylinders).
+*The camshaft's mark*, which names 0x605's cylinders); **the knock control's
+retard is b4 − b1 of 0x280 standing over both neighbouring frames, never its
+mean** (*The knock control's retard on 0x280*; the mean had it declined for a
+morning).
 
 **The torque calibration** (`frames.md`, `can-decoding.md` questions 7–8,
 `config.h`): `TORQUE_CNM_PER_BIT` (1.06) and the drag line are **one

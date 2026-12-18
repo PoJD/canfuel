@@ -15,7 +15,8 @@
  *   compute_tick()     called on the scheduler tick: integrates distance and
  *                      samples the tank
  *   compute_on_engine() called for every 0x280: grades the idle and watches
- *                      the start, for the health frame 0x604
+ *                      the start, for the health frame 0x604, and reads the
+ *                      knock control's retard through a pull
  *
  * Everything else is a getter that converts the accumulators into the unit a
  * frame wants. They are cheap and stateless, so main.c can call them straight
@@ -147,7 +148,27 @@ typedef struct {
     uint8_t  misf;
     uint8_t  weak;
     uint8_t  weak_cyl;
+    uint8_t  knocks;            /* the drive's knocks in its pulls (knock_t) */
 } hist_record_t;
+
+/* The knock control's retard through a full-throttle pull, for 0x605 b6 and
+ * 0x606 b6 (config.h, "the knock control's retard"). Per power-up, like the
+ * drive's warm idles: an engine restart clears none of it, and none of it is
+ * persisted from here -- Knocks goes into the drive record with the rest.
+ * KnockTrack in tools/idledips.py is the oracle, field for field. */
+typedef struct {
+    uint8_t  held;              /* frames of full throttle, to KNOCK_HOLD_FRAMES */
+    uint8_t  n_hist;            /* differences held in d1, d2: 0-2            */
+    uint8_t  d1;                /* b4 - b1 + KNOCK_D_BIAS, the frame before   */
+    uint8_t  d2;                /* and the one before that                    */
+    uint8_t  count;             /* the leaky count of spikes                  */
+    uint8_t  held_bits;         /* the spike the last knock was counted at;
+                                 * 0 = no retard present                      */
+    uint8_t  pull_bits;         /* this pull's largest spike, to KNOCK_NIBBLE_MAX */
+    uint8_t  drv_bits;          /* the drive's, the same                      */
+    uint8_t  knocks;            /* the drive's knocks. All three are
+                                 * HEALTH_UNKNOWN until a pull has been read  */
+} knock_t;
 
 /* Torque, Power and the pedal as 0x601 carries them (config.h, the gate of
  * 2/12/2026). Stepped on every 0x280 by compute_on_engine(); none of it is
@@ -231,6 +252,7 @@ typedef struct {
     /* --- engine health, for 0x604 --------------------------------------- */
     health_t health;
     torque_t tq;
+    knock_t  knock;
 } compute_t;
 
 /* Empty accumulators, nothing known yet. */
@@ -258,9 +280,11 @@ void compute_on_fuel(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 void compute_tick(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
 /* One 0x280 frame, already folded into st. Steps the idle grade on a change of
- * the engine-speed field and runs the start detector; see config.h, 0x604.
- * now_ms is the same free-running clock the other two take. No loop, no
- * division and no multiplication beyond a shift -- it runs 94 times a second. */
+ * the engine-speed field, runs the start detector and reads the knock
+ * control's retard off the two torque bytes; see config.h, 0x604.
+ * now_ms is the same free-running clock the other two take. No division and
+ * no multiplication beyond a shift -- it runs 94 times a second; the one
+ * loop is the copy of the knock state in and out (compute.c, knock_step()). */
 void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
 /* The health frame's bytes, in wire units, HEALTH_UNKNOWN where not known.
@@ -278,8 +302,14 @@ uint8_t compute_misf_avg(const compute_t *c);       /* 0.1 a minute        */
  * block fills once in about 19 s. A no-op when nothing is waiting. */
 void compute_cyl_update(compute_t *c);
 
-/* This drive's warm idles so far, in wire units. config.h, 0x606. */
+/* This drive's warm idles so far, and its knocks, in wire units. config.h,
+ * 0x606. */
 void compute_hist(const compute_t *c, hist_record_t *out);
+
+/* 0x605 b6: PullRetard in the low nibble, DrvRetard in the high, each
+ * saturating at KNOCK_NIBBLE_MAX; HEALTH_UNKNOWN before the drive's first
+ * pull has been read. config.h, "the knock control's retard". */
+uint8_t compute_knock_retard(const compute_t *c);
 
 /* The cylinder frame's bytes, held from the last finished block of this
  * start; HEALTH_UNKNOWN before the first. cyl is 1-4. config.h, 0x605. */

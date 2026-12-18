@@ -22,6 +22,10 @@ typedef struct {
     uint16_t rpm_q4;            /* 0.25 rpm                                 */
     uint16_t torque_ind_cnm;    /* 0.01 Nm, indicated, drag not yet removed */
     uint8_t  throttle;          /* raw, 38 = rest position                  */
+    uint8_t  trq_now;           /* 0x280 b1, raw: the torque at the spark of
+                                 * the cylinder the ECU computed last        */
+    uint8_t  trq_ref;           /* 0x280 b4, raw: the same at the map's spark
+                                 * with the four's mean knock retard         */
 
     /* Road speed, from 0x1A0. The value is only updated while the gate in
      * byte 1 passes, so a stale reading survives the init ramp instead of
