@@ -136,8 +136,15 @@ block, included only by `main.c`, `hal_can.c`, `hal_sys.c`. Constants belong in
   `flashing.md`, `changelog.md` (release notes, versions `MAJOR.MINOR` — MAJOR when the
   TRI must change with it — mapped to commits in its own table, **no git
   tags**; *Next*, which every change to the hex extends in the same commit),
-  `fuel-check.md`, `refuted.md`, `open.md`, `ideas.md`
-  (extensions proposed, built or declined), `datasheets/`.
+  `fuel-check.md`, `refuted.md`, `open.md`, `datasheets/`.
+- **What could be built next is not kept here** (*the maintainer*,
+  18/12/2026): `ideas.md` was merged into aqyecu's
+  [`docs/proposals.md`](https://github.com/PoJD/aqyecu/blob/main/docs/proposals.md),
+  the one list for the car, the ECU, the tools, this firmware and the
+  board. **A new idea for the converter goes there, never into a file
+  here**; what was built is in `changelog.md` and `frames.md`, what was
+  settled against in `refuted.md`. The file as it stood: `git show
+  696e748:docs/firmware/ideas.md`.
 
 A one-shot procedure that has been followed is deleted; `git log` keeps it.
 

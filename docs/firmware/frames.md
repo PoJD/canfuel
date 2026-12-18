@@ -1073,6 +1073,11 @@ zero below 500 rpm, where the starter turns the engine and b7 reads 191–192.
 
 Set by the owner on 2/12/2026 and tuned in simulation before it went into
 `src/` (`tools/torquesim.py`; the two pages are linked from `README.md`).
+The pages are remade whenever a knob moves — and a knob moves in `config.h`
+and in `torquesim.py`'s `FW` together: `python tools/torquesim.py
+test/fixtures/50_queue_drive_z1.txt --start 690 --out
+docs/firmware/torquesim/queue.html`, and `drive.html` from aqyecu's capture
+`62` (not in this repository's frozen set) with `--start 1140`.
 **The rule is a fixed requirement, not a calibration**; the tests that hold it
 are fixed in the code (`test_compute.c`, *The rule of 2/12/2026*), never in the
 test. `src/config.h`, *The driving gate*, carries every constant and why.

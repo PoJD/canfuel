@@ -72,8 +72,8 @@
  * Detecting the shutdown in advance is the only thing that would remove the
  * loss entirely, and it cannot be done in firmware alone: the board would have
  * to sense its own supply falling and hold itself up long enough to finish a
- * record. That is a hardware answer and it is written up as a possible
- * revision B in the kicad repository, not here.
+ * record. That is a hardware answer; no new board is planned (18/12/2026),
+ * and what one would carry is in aqyecu's docs/proposals.md, A new board.
  *
  * Record, 12 bytes, little endian:
  *

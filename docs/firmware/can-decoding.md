@@ -715,7 +715,8 @@ into a stop.
 *The owner's* question: can an approximation of VCDS block 020 — the spark
 the knock control takes back — be had from the bus alone, in the
 full-throttle pulls? **It can, for the engine as a whole.** A first look
-the same day said no (`ideas.md`, until this section): it read the *mean*
+the same day said no (`ideas.md` as it then stood, `git show
+d4a4ea8:docs/firmware/ideas.md`): it read the *mean*
 of b4 − b1 through a pull and found half a bit. The mean is the wrong
 reading.
 
