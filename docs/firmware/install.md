@@ -1232,10 +1232,10 @@ bus, so watch it for a few minutes rather than a few seconds.
 
 ## 10. Check it against the raw counter
 
-The useful check once it is live, and it needs no instruments:
+The useful check once it is live:
 
-**Compare `FuelNow` against `FuelCntRaw` on the display.** `FuelCntRaw` is the
-ECU's counter with no conversion applied at all — it comes straight off 0x480.
+**Compare `FuelNow` against the ECU's raw counter**, 0x480 b2–3, in a USBtin
+capture (`tools/canlog.py --dump --id 0x480`); the display has no row for it.
 So if it rises while `FuelNow` shows nonsense, the fault is in **this
 firmware's arithmetic** rather than in its input. If neither moves, the fault is
 upstream of us.
@@ -1372,9 +1372,8 @@ wrong with the speed or throttle decoding, not with the calibration.
 **The tank was the other one, and it is closed — as a decision, not as a
 measurement.** 6 L from a jerrycan into a nearly empty tank settled at 5 L on
 `FuelTank`. That is the sender and not this firmware: `compute_tank_d()` is the
-damped 0x320 b2 and nothing else, no calibration of any kind, which `TankL`
-beside `FuelTank` on the display confirms in one glance because `TankL` is the
-raw byte. **Correcting a float's nonlinearity from one point taken near empty —
+damped 0x320 b2 and nothing else, no calibration of any kind, which `TankL`,
+the raw byte, confirmed beside `FuelTank` on the display while it had a row. **Correcting a float's nonlinearity from one point taken near empty —
 the least informative place on the curve — would be fitting noise.** So there
 is nothing to run here and nothing to plan; if a correction is ever wanted it
 needs a spread of known quantities across the range, which is a different and

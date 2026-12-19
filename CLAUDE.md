@@ -344,8 +344,9 @@ wire, every unsigned figure sent one up, 0x8000 on the signed words
 range; never a reading of 0. Without 0x6B0 every figure of it is "not
 known". The coupling to `kicad` is the pin table above, one-way and frozen.
 
-Useful check on the display: FuelCntRaw (the raw ECU counter) rising while
-FuelNow is nonsense means the fault is in this firmware's arithmetic.
+The display has 63 rows at most, so not every field sent has one (mfd15's
+`docs/sensors.md`, *Overview*). Useful check: the raw ECU counter (0x480 b2–3,
+in a capture) rising while FuelNow is nonsense means the fault is in this firmware's arithmetic.
 
 ---
 

@@ -574,7 +574,7 @@ same drive read 33.4 l/100 km out of the EEPROM ring earlier in its life, on
 fault, and the yellow is a gauge scale rather than a warning.** Leave the
 30.00: it is the right top of scale for a car that drives, and a display
 configured for the yard would be wrong on the road. `install.md` step 10's
-check — FuelNow against FuelCntRaw — is the one that separates a wrong number
+check — FuelNow against the raw counter — is the one that separates a wrong number
 from an unusual one.
 
 ---
