@@ -32,7 +32,7 @@
  *   0609;0;6;1 DrvAdapt2   0609;0;7;1 DrvWeakCyl (shift 2, mask 001C)
  *   060A: not sent since 4.0 (the previous drive, 0x609's layout)
  *   060B;0;0;2 Air  060B;0;2;1 Plate  060B;0;3;1 Spark (inverted)
- *   060B;0;4;1 IAT  060B;0;5;1 Faults  060B;0;6;1 EcuVolt
+ *   060B;0;4;1 IAT  060B;0;5;2 Fault (the P-code)  060B;0;7;1 EcuVolt
  *
  * 0x604 to 0x60A put an unsigned figure on the wire one up, "not known" as
  * 0, and the TRI takes the unit off again: initOffset -1 step on every row,
@@ -754,6 +754,16 @@ static void feed2(decode_state_t *st, uint8_t b0, uint8_t b1, uint8_t b2,
     TT_TRUE(decode_frame(st, CAN_ID_TEL2, d, 8u));
 }
 
+/* A fault page of 0x6B1: n records, b2 the record and part, b3-b4 the code. */
+static void feed_fault(decode_state_t *st, uint8_t n, uint8_t rec,
+                       uint8_t hi, uint8_t lo)
+{
+    uint8_t d[8] = { 0x15, 0, 0, 0, 0, 0, 0, 0 };
+
+    d[1] = n; d[2] = rec; d[3] = hi; d[4] = lo;
+    TT_TRUE(decode_frame(st, CAN_ID_TEL2, d, 8u));
+}
+
 /* Live: a 0x480 and a 0x6B0 through the core, at t. */
 static void live_at(compute_t *c, decode_state_t *st, uint32_t t)
 {
@@ -768,8 +778,8 @@ static void live_at(compute_t *c, decode_state_t *st, uint32_t t)
 
 /* mfd15's rows of 0x60B: Air 060B;0;0;2 (x 0.06938, -0.06938), Plate
  * 060B;0;2;1 (x 0.434, -0.434), Spark 060B;0;3;1 (x 0.75, -119.25: the byte
- * inverted), IAT 060B;0;4;1 (x 1.5, -49.5), Faults 060B;0;5;1 (-1),
- * EcuVolt 060B;0;6;1 (x 0.07, -0.07).
+ * inverted), IAT 060B;0;4;1 (x 1.5, -49.5), Fault 060B;0;5;2 (-1),
+ * EcuVolt 060B;0;7;1 (x 0.07, -0.07).
  * The values are a standing idle's and a full-throttle pull's as VCDS 003
  * and 004 show them: 3.12 g/s is 45 counts, 100 g/s 1441. */
 static void test_air_frame_offsets(void)
@@ -783,7 +793,7 @@ static void test_air_frame_offsets(void)
     live_at(&c, &st, 1000u);
     feed2(&st, 0x10u, 0xA1u, 0x05u, 0x00u, 0xC4u, 0x42u);  /* page 0 */
     feed2(&st, 0x11u, 0x00u, 0x00u, 0x77u, 0x00u, 0x00u);  /* page 1 */
-    feed2(&st, 0x15u, 0x02u, 0x00u, 0x00u, 0x00u, 0x00u);  /* page 5 */
+    feed_fault(&st, 2u, 0x00u, 0x12u, 0x40u);  /* page 5: P1240, record 0 */
     txframes_air(&c, &st, 1000u, out);
 
     TT_EQ(be16(out + 0), 0x05A1u + 1u);    /* Air 1441 counts, one up       */
@@ -791,10 +801,8 @@ static void test_air_frame_offsets(void)
     TT_EQ(out[3], 255u - 0x42u);           /* Spark inverted: 0x42 is 22.5  */
     TT_EQ(0.75 * out[3] - 119.25, 0.75 * (96 - 0x42));
     TT_EQ(out[4], (0x77u >> 1) + 1u);      /* IAT, the ECU's own step       */
-    TT_EQ(out[5], 3u);                     /* two faults, one up            */
-    TT_EQ(out[6], 0xB1u + 1u);             /* EcuVolt: 177 counts, 12.39 V  */
-    TT_EQ(out[7] & 0x1Fu, AIR_FLAG_LIVE);
-    TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, HEALTH_LAYOUT_VERSION);
+    TT_EQ(be16(out + 5), 1240u + 1u);      /* Fault P1240, one up           */
+    TT_EQ(out[7], 0xB1u + 1u);             /* EcuVolt: 177 counts, 12.39 V  */
 
     /* Page 4 is page 0 again; pages 2, 3, 6, 7 leave every cell. */
     feed2(&st, 0x14u, 0x2Du, 0x00u, 0x00u, 0x0Bu, 0x60u);
@@ -807,8 +815,8 @@ static void test_air_frame_offsets(void)
     TT_EQ(out[2], 0x0Bu + 1u);
     TT_EQ(out[3], 255u - 0x60u);
     TT_EQ(out[4], (0x77u >> 1) + 1u);
-    TT_EQ(out[5], 3u);
-    TT_EQ(out[6], 0xB2u);                  /* the supply stands too        */
+    TT_EQ(be16(out + 5), 1241u);
+    TT_EQ(out[7], 0xB2u);                  /* the supply stands too        */
 
     /* A short frame is refused and changes nothing. */
     {
@@ -833,17 +841,15 @@ static void test_air_frame_reads_not_known(void)
     decode_init(&st);
     compute_init(&c);
     txframes_air(&c, &st, 1000u, out);
-    for (i = 0; i < 7u; i++) {
+    for (i = 0; i < TXFRAME_DLC; i++) {
         TT_EQ(out[i], 0u);
     }
-    TT_EQ(out[7] & 0x1Fu, 0u);
 
     live_at(&c, &st, 1000u);
     txframes_air(&c, &st, 1000u, out);         /* -tel2: 0x6B0 alone       */
-    for (i = 0; i < 7u; i++) {
+    for (i = 0; i < TXFRAME_DLC; i++) {
         TT_EQ(out[i], 0u);
     }
-    TT_EQ(out[7] & 0x1Fu, AIR_FLAG_LIVE);
 
     feed2(&st, 0x11u, 0x00u, 0x00u, 0x77u, 0x00u, 0x00u);  /* page 1 only */
     txframes_air(&c, &st, 1000u, out);
@@ -851,14 +857,68 @@ static void test_air_frame_reads_not_known(void)
     TT_EQ(out[2], 0u);
     TT_EQ(out[3], 0u);
     TT_TRUE(out[4] != 0u);
-    TT_EQ(out[5], 0u);
-    TT_TRUE(out[6] != 0u);
+    TT_EQ(be16(out + 5), 0u);
+    TT_TRUE(out[7] != 0u);
 
     txframes_air(&c, &st, 1000u + TEL_TIMEOUT_MS + 1u, out);
-    for (i = 0; i < 7u; i++) {
+    for (i = 0; i < TXFRAME_DLC; i++) {
         TT_EQ(out[i], 0u);
     }
-    TT_EQ(out[7] & 0x1Fu, 0u);
+}
+
+/* The fault code (config.h, "Fault"): 0 with the memory empty; with three
+ * records each code stands FAULT_HOLD_PAGES pages from the frame that
+ * brought it, then the next record's is waited for, and round again -- in
+ * the order and the parts aqyecu's 92 has them (P1240, P0300, P0304). A
+ * record's other parts, and another record's code, change nothing. */
+static void test_air_frame_walks_the_faults(void)
+{
+    decode_state_t st;
+    compute_t c;
+    uint8_t out[TXFRAME_DLC];
+    static const uint8_t code[3][2] = { { 0x12, 0x40 }, { 0x03, 0x00 }, { 0x03, 0x04 } };
+    static const uint16_t shown[3] = { 1240u, 300u, 304u };
+    uint16_t page = 0u, since = 0u, changes = 0u, last = 0u;
+    uint8_t rec, part;
+
+    decode_init(&st);
+    compute_init(&c);
+    live_at(&c, &st, 1000u);
+    feed_fault(&st, 0u, 0xFFu, 0x00u, 0x00u);  /* empty: 0, one up */
+    txframes_air(&c, &st, 1000u, out);
+    TT_EQ(be16(out + 5), 1u);
+
+    /* Three records, three parts each, round and round, as the ECU sends. */
+    for (page = 0u; page < 600u; page++) {
+        rec = (uint8_t)((page / 3u) % 3u);
+        part = (uint8_t)(page % 3u);
+        if (part == 0u) {
+            feed_fault(&st, 3u, rec, code[rec][0], code[rec][1]);
+        } else {
+            feed_fault(&st, 3u, (uint8_t)(rec | (part << 6)), 0xFEu, 0xFEu);
+        }
+        txframes_air(&c, &st, 1000u, out);
+        if (be16(out + 5) != last) {
+            if (last != 0u) {
+                TT_TRUE(since >= FAULT_HOLD_PAGES);
+                TT_TRUE(since <= FAULT_HOLD_PAGES + 9u);
+                /* the next record's, in turn */
+                TT_EQ(be16(out + 5) - 1u, shown[(changes) % 3u]);
+            } else {
+                TT_EQ(be16(out + 5) - 1u, shown[0]);
+            }
+            last = be16(out + 5);
+            changes++;
+            since = 0u;
+        }
+        since++;
+    }
+    TT_TRUE(changes >= 12u);
+
+    /* Cleared: 0 at once. */
+    feed_fault(&st, 0u, 0xFFu, 0x01u, 0x00u);
+    txframes_air(&c, &st, 1000u, out);
+    TT_EQ(be16(out + 5), 1u);
 }
 
 /* End to end off `91`, the first drive on an image that sends the ECU's
@@ -975,6 +1035,7 @@ int main(void)
     TT_RUN(test_drive_frames_read_unknown_on_a_quiet_bus);
     TT_RUN(test_air_frame_offsets);
     TT_RUN(test_air_frame_reads_not_known);
+    TT_RUN(test_air_frame_walks_the_faults);
     TT_RUN(test_the_drive_on_the_wire);
     TT_RUN(test_the_wire_bias_at_its_edges);
     return TT_SUMMARY();

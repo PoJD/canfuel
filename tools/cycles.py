@@ -147,6 +147,7 @@ LOOPS = {
     "_tel_weak":             [(None, 3,                   "cylinders 2-4 against the first")],
     "_txframes_gather_rough": [(None, 4,                  "the four cylinders")],
     "_txframes_gather_misf": [(None, 4,                   "the four cylinders")],
+    "_txframes_air":         [(None, 4,                   "the fault code's four BCD digits")],
     "_memcpy":               [(None, 8,                   "at most a frame")],
 }
 

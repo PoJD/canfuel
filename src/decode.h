@@ -58,11 +58,20 @@ typedef struct {
     uint8_t  tel[8];
 
     /* The cells of its second frame, 0x6B1, that 0x60B carries, in 0x60B's
-     * order and before the wire's bias: the air's high and low byte, the
-     * plate, the spark, the intake air >> 1, the faults, the supply
-     * (config.h, "the ECU's second frame"). 0, "not known", until its page
-     * came. */
-    uint8_t  tel2[7];
+     * order and already with the wire's bias: the air's high and low byte,
+     * the plate, the spark, the intake air >> 1, two bytes left 0 for the
+     * fault code (txframes.c makes it of fault_bcd), the supply (config.h, "the ECU's second frame"). 0, "not
+     * known", until its page came. */
+    uint8_t  tel2[8];
+
+    /* The fault code shown (config.h, "Fault"): which record of the fault
+     * memory, from 0, and the fault pages since its code was taken
+     * (FAULT_WAITING while it is waited for). */
+    uint8_t  fault_want;
+    uint8_t  fault_hold;
+    /* Its P-code as the ECU sends it, BCD (P1240 is 0x1240); 0 with the
+     * memory empty, FAULT_NOT_KNOWN until the fault page came. */
+    uint16_t fault_bcd;
 
     /* 0x6B1's page 1, b1-b2: the ECU's cap on the load (its word 0xCA92),
      * which turns 0x604's Load into VCDS's per cent (config.h, "Load").

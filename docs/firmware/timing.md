@@ -228,7 +228,7 @@ rather than a late frame.
 
 | What | Limit | Where we are | Margin |
 |---|---|---|---|
-| **ECAN receive FIFO** | 8 buffers = 22.4 ms of the captures' traffic; about 14–15 ms on the bus with 0x6B0 (aqyecu's `proposals.md`, F2) | worst ordinary pass 7.4 ms, 10.7 ms at the limit of what can coincide | **about 2×, 1.4×** |
+| **ECAN receive FIFO** | 8 buffers = 22.4 ms of the captures' traffic; about 14–15 ms on the bus with 0x6B0 (aqyecu's `proposals.md`, F2) | worst ordinary pass 7.9 ms, 11.5 ms at the limit of what can coincide | **about 2×, 1.4×** |
 | **watchdog** (`WDTPS` 512) | 2.048 s | longest possible pass ~58 ms | 35× |
 | **fuel counter**, mod 32768 µl | 0.68 l/s during any blind gap | ~0.003 l/s at full throttle | 200× |
 | **flow bucket** (`uint16` µl and ms) | 65,535 each | ≤ 1,250 ms and ~3,750 µl | 17× |
@@ -402,14 +402,14 @@ What changed and why is `docs/firmware/optimisation.md`.
 
 Against the two deadlines:
 
-- **The 100 ms transmit cadence.** A 7.4 ms pass leaves a **13× margin**
-  (9× at the limit), where before the optimisation it left 5.3×. The
+- **The 100 ms transmit cadence.** A 7.9 ms pass leaves a **12× margin**
+  (8× at the limit), where before the optimisation it left 5.3×. The
   EEPROM pass leaves 1.7×, so 0x600 and 0x601 arrive up to 58 ms late three
   times a minute and the
   display sees a gap of about 156 ms instead of 100 ms. Nothing reads a period,
   so this is invisible.
 - **`RX_POLL_MS`, the 10 ms the FIFO must not fall behind by.** The worst
-  ordinary pass is **7.4 ms and fits inside it**; at the limit, 10.7 ms, it
+  ordinary pass is **7.9 ms and fits inside it**; at the limit, 11.5 ms, it
   does not, as it did not before the optimisation — it was 18.72 ms, then
   11.67, then 8.21, then 6.52. That was always survivable, because
   the constant is a conservative statement of intent and the FIFO's depth is
@@ -674,24 +674,24 @@ any of these goes over its ceiling:
 
 | Budget | Now | Ceiling |
 |---|---|---|
-| one received frame, decoded and accumulated | 1.79 ms | 3.6 ms |
+| one received frame, decoded and accumulated | 1.84 ms | 3.6 ms |
 | `compute_tick`, worst case | 0.66 ms | 1.0 ms |
 | slots ≡ 0 mod 5: the A/D, the gather and 0x600 | 2.15 ms | 3.6 ms |
 | slots ≡ 1 mod 5: 0x601 | 0.20 ms | 0.5 ms |
 | slots ≡ 3 mod 5: the tenth's lambda and 0x608 | 0.93 ms | 1.5 ms |
-| slots ≡ 4 mod 5: 0x60B | 0.27 ms | 0.5 ms |
+| slots ≡ 4 mod 5: 0x60B | 0.34 ms | 0.5 ms |
 | slot 2: the trip totals and 0x602 | 0.40 ms | 1.2 ms |
-| slot 7: the ECU frame's second and 0x604 | 2.92 ms | 4.0 ms |
+| slot 7: the ECU frame's second and 0x604 | 3.10 ms | 4.0 ms |
 | slot 12: the weakest cylinder and 0x605 | 0.65 ms | 1.2 ms |
 | slot 17: 0x606 | 0.45 ms | 1.5 ms |
 | slot 22: 0x607 | 0.32 ms | 1.0 ms |
 | slot 27: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
 | slot 37: 0x603 | 0.20 ms | 0.6 ms |
 | slot 42: the drive's figures and 0x609 | 1.47 ms | 2.0 ms |
-| the worst ordinary pass, no EEPROM write | 7.53 ms | 8.0 ms |
-| the worst pass at the limit, no EEPROM write | 10.96 ms | 12.0 ms |
+| the worst ordinary pass, no EEPROM write | 7.90 ms | 8.0 ms |
+| the worst pass at the limit, no EEPROM write | 11.51 ms | 12.0 ms |
 
-(Version 4.0 as built on 19/12/2026, not yet cut; `python tools/cycles.py` prints the same from
+(Version 4.0 as cut on 19/12/2026, with the fault code on 0x60B; `python tools/cycles.py` prints the same from
 the build. The paragraphs below are the history of the receive ceiling:
 the stroke count they argue for left with version 3.0, and the receive
 path is now the torque rule's and the ECU frame's.)

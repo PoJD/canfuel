@@ -339,7 +339,7 @@ knock control's retard in a pull and the knocks, **0x608** lambda, the
 probes and 032 ten times a second, **0x609** this drive's warm idles
 (0x60A the previous drive's until 3.0); **since 4.0 0x60B reads the ECU's
 second frame 0x6B1** (an image ending in `-tel3`): the air, the plate, the
-spark, the intake air, the fault records and the ECU's supply voltage, ten
+spark, the intake air, a fault's code and the ECU's supply voltage, ten
 a second. None is behind JP1; "not known" is 0 on the
 wire, every unsigned figure sent one up, 0x8000 on the signed words
 (`config.h` `WIRE_BIAS`): the display reads a figure under the row's

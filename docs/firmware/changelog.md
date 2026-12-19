@@ -66,9 +66,11 @@ Nothing yet.
 ## 4.0 — cut 19/12/2026, not yet flashed
 
 Cut at the owner's word on 19/12/2026, the evening the ECU image `…-tel3`
-went into the car (aqyecu's `92`–`94`). Changes since 3.0. **Major: the TRI
-changes with it** — mfd15's `tri/S-AQY.TRI` at `d689a91`, seven rows in the
-places of seven (Air, Plate, Spark, IAT, Faults, EcuVolt on 0x60B; the
+went into the car (aqyecu's `92`–`94`), and re-cut the same evening
+with the fault code in the count's place, before anything was flashed.
+Changes since 3.0. **Major: the TRI
+changes with it** — mfd15's `tri/S-AQY.TRI` (the commit in *Versions*), seven rows in the
+places of seven (Air, Plate, Spark, IAT, Fault, EcuVolt on 0x60B; the
 display's own GearCalc) and Lambda and Front at one decimal; the pages in
 mfd15's `docs/pages.md`, *With converter firmware 4.0*. **The two go in
 together**, and **the ECU must run an image that sends 0x6B1 too**
@@ -79,14 +81,14 @@ together**, and **the ECU must run an image that sends 0x6B1 too**
 ### The ECU's second frame, 0x6B1, onto the display as 0x60B (19/12/2026)
 
 The owner wants the MAF's air mass on the display, with the throttle plate,
-the spark, the intake air, the fault count and the ECU's own supply voltage
+the spark, the intake air, the fault memory and the ECU's own supply voltage
 of the ECU's second frame (aqyecu's `…-tel3`). The display cannot read 0x6B1
 itself — it is paged by b0 — so the converter takes six cells by page and sends them as **0x60B**
 (`frames.md`, *0x60B*):
 
 - **0x6B1 accepted in hardware**, an eighth filter (DS39977C Register 27-45,
   `RXFCON0 = 0xFF`); `decode_frame()` keeps the six cells already as the
-  wire wants them — the air one up as a word, the plate, the faults and the
+  wire wants them — the air one up as a word, the plate and the
   supply one up, the intake air `>> 1` and one up, **the spark inverted** — and
   `txframes_air()` sends them, all "not known" while 0x6B0 is not live.
   No mean: the last received, ten a second.
@@ -105,6 +107,20 @@ itself — it is paged by b0 — so the converter takes six cells by page and se
   0x609, this drive, is unchanged; its flags' bit 0 (Stored) is now always
   0. The EEPROM holds the trip ring alone; the old record's sixteen bytes
   at 768 are left as they are and never read.
+
+### The fault code on the display, 0x60B b5–b6 (19/12/2026)
+
+The owner wants to see which fault the ECU has filed without connecting
+VCDS: the record count told only that there was one. **0x60B's b5–b6 carry
+a record's P-code as a number without its P** (P0300 is 300, P1240 1240; 0
+the memory empty; "not known" 0 on the wire), each record's in turn for
+3.0 s (`FAULT_HOLD_PAGES`) when there are several (`frames.md`, *0x60B*).
+The count is gone with it, and so is the frame's flags byte: b7 is the
+supply now, and every byte of 0x60B is 0 while not known. The code is
+taken in `decode_frame()` and made a number in `txframes_air()`, off the
+receive path: there the worst ordinary pass came to 8.12 ms over its
+8.0 ms ceiling, here 7.90 (`timing.md`). The TRI's Faults row became
+Fault, a word at b5, its warning and pop-up as before; EcuVolt moved to b7.
 
 ### The ECU's load in VCDS's per cent, 0x604 b5 (19/12/2026)
 

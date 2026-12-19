@@ -31,7 +31,7 @@ the layout and the reasoning behind every figure.
 | **0x604** the idle and the start | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer), known about 5 s into a stop; **Misfires**, an estimate of the ECU's misfire counter over the last minute of idle, and **MisfAvg** over the start; how the engine started: **StartCrank**, **StartDip**, **StartClt** |
 | **0x605** the cylinders | **Cyl1–Cyl4**, what each cylinder gives at idle against the four's mean, named by the camshaft's mark read off the frames' timing; **CylWeak**; and, from version 3.0, **PullRetard** and **DrvRetard** — the spark the knock control took back in the last full-throttle pull and the largest of the drive |
 | **0x606** this drive | the drive's warm idle: minutes, mean IdleHealth, misfires a minute, the weakest cylinder and by how much; from 3.0 **DrvKnocks**, how often the knock control stepped in |
-| **0x60B** the ECU's second frame, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Faults** in the ECU's fault memory and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel3`, which the display cannot read itself |
+| **0x60B** the ECU's second frame, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel3`, which the display cannot read itself |
 
 What else it does on its own:
 
@@ -80,8 +80,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 31,432 B | 32,768 B | 95.9 % | the firmware itself |
-| Data space | 1,396 B | 3,649 B | 38.3 % | RAM |
+| Program space | 31,914 B | 32,768 B | 97.4 % | the firmware itself |
+| Data space | 1,401 B | 3,649 B | 38.4 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written

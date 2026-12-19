@@ -40,7 +40,7 @@
 #define CAN_ID_TX_DRIVE         0x609u  /*   1 s  this drive                */
 /* 0x60A, the previous drive, is sent no more since 4.0 (the display had no
  * row for it, and the bytes paid for 0x60B); its record is still written. */
-#define CAN_ID_TX_AIR           0x60Bu  /* 100 ms air, plate, spark, intake, faults */
+#define CAN_ID_TX_AIR           0x60Bu  /* 100 ms air, plate, spark, intake, fault, supply */
 
 /* --- the diagnostic frame, 0x603 ---------------------------------------- */
 
@@ -411,7 +411,8 @@
 
 /* WHAT ARRIVES (aqyecu's ecu/m59tel.py, LAYOUT2; an image whose recipe ends
  * in -tel3): eight bytes right behind each 0x6B0, b0 that frame's b0, its
- * low three bits the page. Six cells are taken and nothing is computed:
+ * low three bits the page. Six cells are taken and only the fault code is
+ * computed:
  *
  *   pages 0, 4  b1-b2 the air (003.2), a word, low byte first; b5 the
  *               throttle plate (003.3); b6 the last cylinder's ignition
@@ -419,7 +420,10 @@
  *   page 1      b4 the intake air (004.4), taken >> 1 (below); b3 the
  *               ECU's supply voltage (004.2, 0.07 V a count; the owner,
  *               19/12/2026: the voltage the ECU sees, on the display)
- *   page 5      b1 the records in the fault memory, 0 to 30
+ *   page 5      b1 the records in the fault memory, 0 to 30; b2 which
+ *               record this frame shows (bits 5-0) and which of its three
+ *               parts (bits 7-6), 255 with none; in part 0 b3-b4 its P-code,
+ *               BCD, the high byte first (P1240 is 12 40)
  *
  * decode.c keeps them as the wire wants them (decode_state_t.tel2, 255 and
  * 0xFFFF "not known" until the page has come once); txframes.c puts them
@@ -442,9 +446,32 @@
  * Every cell is the last one received, sent ten times a second: the ECU
  * sends the air, the plate and the spark every 40 ms, so a mean over 100 ms
  * would be two or three values -- not worth the code. A DECISION; a tile too
- * restless to read is the reason to revisit it. */
+ * restless to read is the reason to revisit it.
+ *
+ * 0x60B HAS NO FLAG BYTE, unlike 0x604 to 0x609: its eight bytes are the
+ * cells, every one 0 while not known, so a Live bit would say nothing a
+ * byte does not (version 4.0, re-cut for the fault code: b7 is the supply).
+ *
+ * FAULT (the owner, 19/12/2026: which fault, without VCDS). The display
+ * shows numbers, and every one of the 99 codes this ECU can file is P0 or
+ * P1 and four decimal digits (aqyecu's tools/faultwords.py), so the code
+ * goes out as the number without its P -- P0300 is 300, P1240 1240 --
+ * a word, one up: 0 not known, 1 the memory empty. With more than one
+ * record the code walks through them: each stands FAULT_HOLD_PAGES pages
+ * of the fault memory from the frame that brought it, then the next
+ * record's is waited for -- a record's code comes once in three of its
+ * pages, the record after it three pages on, so a full memory of thirty
+ * takes 90 pages (7.2 s) round. Page 5 comes every 80 ms (measured, the
+ * median on aqyecu's 92), so 38 pages are 3.0 s: long enough to read a
+ * four-digit number, short enough that three faults come round in ten.
+ * A DECISION. The count of records went with it: how many there are is
+ * read by watching the codes go round. A record whose entry has no code
+ * in the ECU's table sends 0 (aqyecu's LAYOUT2) and reads as 0 here --
+ * none of the 99 entries has none. */
 #define TEL2_PAGE_MASK          0x07u
-#define AIR_FLAG_LIVE           0x02u   /* Live: the ECU's frame is arriving */
+#define FAULT_HOLD_PAGES        38u     /* 3.0 s of fault pages at 80 ms     */
+#define FAULT_WAITING           255u    /* the next record's code awaited    */
+#define FAULT_NOT_KNOWN         0xFFFFu /* decode_state_t.fault_bcd, no page */
 
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 

@@ -471,7 +471,7 @@ all but full (`changelog.md`, 4.0).
 **Warm** is oil at `HIST_WARM_OIL_C100` and over, as before. 032 is the
 last received.
 
-## 0x60B @ 100 ms — the ECU's second frame: air, plate, spark, intake, faults, supply
+## 0x60B @ 100 ms — the ECU's second frame: air, plate, spark, intake, fault code, supply
 
 **From version 4.0 the converter reads the ECU's second frame 0x6B1 as
 well** (an image whose recipe ends in `-tel3`; aqyecu's
@@ -480,8 +480,8 @@ well** (an image whose recipe ends in `-tel3`; aqyecu's
 sends right behind each 0x6B0, paged by the low three bits of b0, so b1–b7
 mean something else from one frame to the next and **the display cannot
 read it itself**: a TRI row has no way to pick a page. The converter takes
-six cells by page and computes nothing (`config.h`, *the ECU's second
-frame*; `decode.c`):
+six cells by page and computes only the fault code (`config.h`, *the ECU's
+second frame* and *Fault*; `decode.c`, `txframes_air()`):
 
 | Byte | Name | From 0x6B1 | On the wire | The TRI |
 |---|---|---|---|---|
@@ -489,12 +489,26 @@ frame*; `decode.c`):
 | 2 | Plate | pages 0, 4, b5: the throttle plate (003.3) | one up | × 0.434 °, offset −0.434 |
 | 3 | Spark | pages 0, 4, b6: the last cylinder's ignition byte (003.4) | **inverted**, 255 − v | × 0.75 °BTDC, offset −119.25 |
 | 4 | IAT | page 1, b4: the intake air (004.4) | **v >> 1**, one up | × 1.5 °C, offset −49.5 |
-| 5 | Faults | page 5, b1: the records in the fault memory, 0–30 | one up | offset −1 |
-| 6 | EcuVolt | page 1, b3: the ECU's supply voltage (004.2) | one up | × 0.07 V, offset −0.07 |
-| 7 | flags, layout version | | bit 1 Live | |
+| 5–6 | Fault | page 5: a record's P-code (part 0's b3–b4, BCD), as the number without its P — P0300 is 300, P1240 1240; 0 with the memory empty; with more than one record each in turn, about 3 s | the word one up | offset −1 |
+| 7 | EcuVolt | page 1, b3: the ECU's supply voltage (004.2) | one up | × 0.07 V, offset −0.07 |
+
+**No flags byte** (unlike 0x604 to 0x609): all eight bytes are cells, and
+every one is 0 while not known, so a Live bit would say nothing more.
+
+**Fault** (the owner, 19/12/2026: which fault, without VCDS): the display
+shows numbers, and every one of the 99 codes this ECU can file is P0 or P1
+and four decimal digits (aqyecu's `tools/faultwords.py` puts each into
+words). The ECU sends its fault memory record by record on page 5, each in
+three parts (aqyecu's `LAYOUT2[5]`, `FAULT_PARTS`); the converter takes the
+code of one record, holds it `FAULT_HOLD_PAGES` fault pages (3.0 s) from
+the frame that brought it, then waits for the next record's and so round
+— three faults come round in about ten seconds, a full memory of thirty in
+about a minute and a half. How many there are is read by watching them go
+round; the count of 3.0's Faults went with it. On aqyecu's `92` it shows
+1240, 300 and 304 in turn (P1240, P0300, P0304).
 
 - **Every cell is the last received**: the ECU sends the air, the plate and
-  the spark every 40 ms, the intake air, the supply and the faults every
+  the spark every 40 ms, the intake air, the supply and the fault pages every
   80 ms; ten a
   second is what the display shows, like 0x600 and 0x608, and a mean over
   100 ms would be two or three values (a decision: a tile too restless to

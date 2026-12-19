@@ -60,6 +60,9 @@ void decode_init(decode_state_t *st)
 
     memset(st->tel2, 0, sizeof st->tel2);
     st->tel2_cap = 0u;
+    st->fault_want = 0u;
+    st->fault_hold = FAULT_WAITING;
+    st->fault_bcd = FAULT_NOT_KNOWN;
 }
 
 uint16_t decode_rpm(const decode_state_t *st)
@@ -162,6 +165,7 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
          * left. */
         uint8_t *t = st->tel2;
         uint16_t air;
+        uint8_t n;
 
         if (dlc < 8) {
             return false;
@@ -177,11 +181,34 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
             break;
         case 1u:
             t[4] = (uint8_t)((data[4] >> 1) + 1u);  /* the intake air  */
-            t[6] = (uint8_t)(data[3] + 1u);     /* the supply (4.0)    */
+            t[7] = (uint8_t)(data[3] + 1u);     /* the supply          */
             st->tel2_cap = u16le(data, 1);      /* the load's cap      */
             break;
-        case 5u:
-            t[5] = (uint8_t)(data[1] + 1u);     /* the fault records   */
+        case 5u:                                /* the fault memory    */
+            n = data[1];
+            if (n == 0u) {                      /* empty: code 0       */
+                st->fault_want = 0u;
+                st->fault_hold = FAULT_WAITING;
+                st->fault_bcd = 0u;
+                break;
+            }
+            /* The code shown stands FAULT_HOLD_PAGES pages, then the next
+             * record's is waited for, however long its turn takes. */
+            if (st->fault_hold != FAULT_WAITING &&
+                ++st->fault_hold >= FAULT_HOLD_PAGES) {
+                st->fault_hold = FAULT_WAITING;
+                st->fault_want++;
+            }
+            if (st->fault_want >= n) {
+                st->fault_want = 0u;
+            }
+            /* b2 is the record and its part (bits 7-6, 0 the code's) */
+            if (data[2] == st->fault_want) {
+                st->fault_bcd = (uint16_t)(((uint16_t)data[3] << 8) | data[4]);
+                if (st->fault_hold == FAULT_WAITING) {
+                    st->fault_hold = 0u;
+                }
+            }
             break;
         default:
             break;
