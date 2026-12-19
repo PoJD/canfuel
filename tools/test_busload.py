@@ -28,7 +28,7 @@ class TestBits(unittest.TestCase):
 
     def test_converter_schedule_from_config(self):
         rates = busload.converter_rates()
-        self.assertEqual(rates["always"], 37)   # 3 x 10 Hz + 0x602, 0x604-0x607, 0x609, 0x60A
+        self.assertEqual(rates["always"], 46)   # 4 x 10 Hz + 0x602, 0x604-0x607, 0x609
         self.assertEqual(rates["jp1"], 1)
 
 
@@ -36,7 +36,7 @@ class TestCapture(unittest.TestCase):
     def test_idle_capture(self):
         m = busload.measure(str(FIXTURES / "09_idle_60s_z1.txt"))
         self.assertTrue(15 < busload.pct(m["car_bps"]) < 18)
-        self.assertTrue(0.7 < busload.pct(m["conv_bps"]) < 1.0)   # 37 frames a second
+        self.assertTrue(1.0 < busload.pct(m["conv_bps"]) < 1.3)   # 46 frames a second
 
     def test_bursts(self):
         b = busload.bursts(str(FIXTURES / "09_idle_60s_z1.txt"))

@@ -3,7 +3,7 @@
 A fuel consumption converter for VW PQ34 cars with the AQY engine (2.0 l /
 85 kW), developed and verified on a 2.0 AQY. It reads the powertrain CAN bus
 (500 kbps), computes consumption, range, torque and power, and sends them back
-onto the bus in frames 0x600–0x60A. A CANchecked MFD15 Gen2 display renders
+onto the bus in frames 0x600–0x609 and 0x60B. A CANchecked MFD15 Gen2 display renders
 them from its own TRI file (repo `mfd15`). MCU: PIC18F25K80, 16 MHz, XC8. The
 board lives in the `kicad` repo.
 
@@ -176,13 +176,13 @@ if (persist_load(&ps, &hal_eeprom_backend, &rec))
     compute_restore(&cp, rec.total_ul, rec.total_mm,
                     rec.tank_stable_l, rec.tank_stable_valid);
 /* a virgin EEPROM returns false: correct, not an error */
-prev_stored = hist_load(&hs, &hal_eeprom_backend, &prev);   /* 0x60A's drive */
 
 /* every received frame */
 decode_frame(&st, id, data, dlc);
 if (id == CAN_ID_FUEL)        compute_on_fuel(&cp, &st, now_ms);
 else if (id == CAN_ID_ENGINE) compute_on_engine(&cp, &st, now_ms);
 else if (id == CAN_ID_TEL)    compute_on_tel(&cp, &st, now_ms);   /* 0x6B0 */
+/* 0x6B1 (4.0): decode_frame() alone keeps its five cells for 0x60B */
 
 /* every pass: distance, tank, refuelling */
 compute_tick(&cp, &st, now_ms);
@@ -190,7 +190,9 @@ compute_tick(&cp, &st, now_ms);
 /* every 100 ms */
 txframes_gather(&tx, &cp, &st, hal_sys_vdd_c(), now_ms);
 txframes_fuel(&tx, buf);   hal_can_send(CAN_ID_TX_FUEL,   buf, TXFRAME_DLC);
+/* each 20 ms slot of the tenth its own (TX_SUBS): 0x601, then 0x608, 0x60B (4.0) */
 txframes_engine(&tx, buf); hal_can_send(CAN_ID_TX_ENGINE, buf, TXFRAME_DLC);
+txframes_air(&cp, &st, now_ms, buf); hal_can_send(CAN_ID_TX_AIR, buf, TXFRAME_DLC);
 
 /* every second */
 txframes_gather_trip(&tx, &cp, now_ms);
@@ -201,28 +203,25 @@ if (hal_sys_debug_enabled()) {          /* 0x603 only with JP1 */
                          tx_fail, uptime_s);
     txframes_diag(&tx, buf); hal_can_send(CAN_ID_TX_DIAG, buf, TXFRAME_DLC);
 }
-compute_tel_second(&cp, &st);               /* slot 6: the ECU frame's second */
+compute_tel_second(&cp, &st);               /* slot 7: the ECU frame's second */
 txframes_gather_health(&tx, &cp, now_ms);   /* 0x604 always */
 txframes_health(&tx, buf); hal_can_send(CAN_ID_TX_HEALTH, buf, TXFRAME_DLC);
-compute_tel_weak(&cp);                      /* slot 10 */
+compute_tel_weak(&cp);                      /* slot 12 */
 txframes_gather_rough(&tx, &cp, now_ms);    /* 0x605 */
 txframes_rough(&tx, buf);  hal_can_send(CAN_ID_TX_ROUGH, buf, TXFRAME_DLC);
 /* 0x606 misf, 0x607 knock alike; 0x608 every 100 ms after
  * compute_tel_lambda(&cp) */
 txframes_gather_drive(&tx, &cp, now_ms);    /* 0x609 this drive */
 txframes_hist(&tx, buf);   hal_can_send(CAN_ID_TX_DRIVE, buf, TXFRAME_DLC);
-txframes_gather_prev(&tx, &cp, &prev, stored, now_ms);  /* 0x60A */
-txframes_hist(&tx, buf);   hal_can_send(CAN_ID_TX_PREV, buf, TXFRAME_DLC);
-if (!PULL_RUNNING()) {                      /* no EEPROM write in a pull */
-    compute_hist(&cp, &drv); hist_save(&hs, &drv, now_ms);  /* own slot */
+if (!PULL_RUNNING())                        /* no EEPROM write in a pull */
     persist_save(&ps, &rec, now_ms);        /* decides itself whether to write */
-}
+/* 0x60A, the previous drive from the EEPROM, until 3.0; gone with 4.0 */
 ```
 
 `persist_save()` carries the `PERSIST_INTERVAL_MS` rule (20 s, so at most
 three times a minute), the only-on-change rule and the refusal to store an
 empty record: call it every second and let it say no — except during a
-full-throttle pull (`PULL_RUNNING()`, `main.c`), when neither write runs, so
+full-throttle pull (`PULL_RUNNING()`, `main.c`), when it does not run, so
 the blocking write cannot lose the knock figures' pages (version 3.0). `main.c` must **not**
 clear the trip on refuelling, zero values on a quiet bus, or clamp to the
 display's range — the core does all three. `now_ms` is free-running and may
@@ -294,8 +293,8 @@ to a specification without opening the PDF.
   (`VDD_NUMERATOR_C`); read a mean, never one frame.
 - **Timer2 makes the millisecond** with no remainder; the clock is read
   atomically, restoring rather than forcing `GIE`.
-- **EEPROM**: the ring uses 0..767, the drive record (0x609/0x60A) two
-  slots from 768; D120's 100 K is the limit, **D124 is not
+- **EEPROM**: the ring uses 0..767 and nothing else is written since 4.0
+  (the drive record of 0x60A was two slots from 768); D120's 100 K is the limit, **D124 is not
   a ceiling** (`config.h`, `persist.h`). **One deliberate deviation**:
   `hal_eeprom_write()` restores `GIE` the instant `WR` is set instead of
   holding it across the 4 ms poll (`hal_sys.c` argues why), and never clears
@@ -306,7 +305,7 @@ real part; the configuration words are **read back out of the hex**
 (`CONFIG3H = 0x89`, CANMX set); 500 kbps has run on the bench and on the
 car's bus. **Compiling proves nothing about order, timing or value on
 silicon.** The timing budget is counted out of the listing, not measured
-(`timing.md`). **One frame leaves every 25 ms and never two together** — a
+(`timing.md`). **One frame leaves every 20 ms (25 ms to 3.0) and never two together** — a
 correctness rule (USBtin dropped the third of a burst); it is why the EEPROM
 write sits in a slot that transmits nothing. **Distance is integrated on
 `DIST_TICK_MS` with the remainder carried**, a correctness rule no fixture
@@ -324,25 +323,27 @@ every backward branch.
 
 ## The coupling to `mfd15` and `kicad`
 
-**The layout of all eleven frames, 0x600–0x60A**, defined in
+**The layout of all eleven frames, 0x600–0x609 and 0x60B**, defined in
 `docs/firmware/frames.md` and read by `mfd15/tri/S-AQY.TRI`, **changes there in
 the same breath as here** — a mismatch shows plausible wrong numbers, not an
 error. `test/test_txframes.c` pins every offset against the TRI file, and
 mfd15's `tools/test_validate_tri.py` the same table from its side. Every
 field on the wire is coupled, 0x602 and 0x603 included. **0x603** (CAN
 health, b2 RxLost since 3.0) is sent only with JP1, so it reads zero in a
-closed dashboard by design. **Since version 3.0 0x604 to 0x60A read the
+closed dashboard by design. **Since version 3.0 0x604 to 0x609 read the
 engine ECU's own frame 0x6B0** (sent by an ECU image ending in `-tel2`;
 *The ECU's own frame* in `frames.md`): **0x604** the idle (IdleHealth from
 0x280, the ECU's misfires and roughest cylinder), **0x605** each cylinder's
 roughness (VCDS 202), **0x606** the misfires by cylinder, **0x607** the
 knock control's retard in a pull and the knocks, **0x608** lambda, the
-probes and 032 ten times a second, **0x609/0x60A** this drive's and the
-previous drive's warm idles. None is behind JP1; "not known" is 0 on the
+probes and 032 ten times a second, **0x609** this drive's warm idles
+(0x60A the previous drive's until 3.0); **since 4.0 0x60B reads the ECU's
+second frame 0x6B1** (an image ending in `-tel3`): the air, the plate, the
+spark, the intake air and the fault records, ten a second. None is behind JP1; "not known" is 0 on the
 wire, every unsigned figure sent one up, 0x8000 on the signed words
 (`config.h` `WIRE_BIAS`): the display reads a figure under the row's
 range; never a reading of 0. Without 0x6B0 every figure of it is "not
-known". The coupling to `kicad` is the pin table above, one-way and frozen.
+known", and without 0x6B1 every figure of 0x60B. The coupling to `kicad` is the pin table above, one-way and frozen.
 
 The display has 63 rows at most, so not every field sent has one (mfd15's
 `docs/sensors.md`, *Overview*). Useful check: the raw ECU counter (0x480 b2–3,

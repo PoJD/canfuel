@@ -30,7 +30,9 @@
  *   0609;0;0;1 DrvIdleMin  0609;0;1;1 DrvHealth  0609;0;2;1 DrvMisf (x 0.1)
  *   0609;0;3;1 DrvKnocks   0609;0;4;1 DrvWeakBy  0609;0;5;1 DrvAdapt1
  *   0609;0;6;1 DrvAdapt2   0609;0;7;1 DrvWeakCyl (shift 2, mask 001C)
- *   060A: the same eight as Prv*
+ *   060A: not sent since 4.0 (the previous drive, 0x609's layout)
+ *   060B;0;0;2 Air  060B;0;2;1 Plate  060B;0;3;1 Spark (inverted)
+ *   060B;0;4;1 IAT  060B;0;5;1 Faults
  *
  * 0x604 to 0x60A put an unsigned figure on the wire one up, "not known" as
  * 0, and the TRI takes the unit off again: initOffset -1 step on every row,
@@ -685,7 +687,8 @@ static void test_lambda_frame_offsets(void)
     TT_EQ(LAMBDA_FLAG_LIVE, 0x02u);
 }
 
-/* 0x609 and 0x60A share one layout, pinned against the TRI rows above. */
+/* 0x609, pinned against the TRI rows above (0x60A, the previous drive in
+ * the same layout, is sent no more since 4.0). */
 static void test_drive_frame_offsets(void)
 {
     tx_values_t v;
@@ -700,7 +703,7 @@ static void test_drive_frame_offsets(void)
     v.hist.adapt1 = 122u;
     v.hist.adapt2 = 135u;
     v.hist.weak_cyl = 3u;
-    v.hist_flags = HIST_FLAG_DATA_LIVE | HIST_FLAG_STORED;
+    v.hist_flags = HIST_FLAG_DATA_LIVE;
     txframes_hist(&v, out);
 
     TT_EQ(out[0], 22u);                 /* IdleMin, whole minutes  */
@@ -710,7 +713,7 @@ static void test_drive_frame_offsets(void)
     TT_EQ(out[4], 0x13u);               /* WeakBy                  */
     TT_EQ(out[5], 123u);
     TT_EQ(out[6], 136u);
-    TT_EQ(out[7] & 0x03u, HIST_FLAG_STORED | HIST_FLAG_DATA_LIVE);
+    TT_EQ(out[7] & 0x03u, HIST_FLAG_DATA_LIVE);
     TT_EQ((out[7] & 0x1Cu) >> 2, 3u);   /* WeakCyl, not biased     */
     TT_EQ(HIST_WEAKCYL_SHIFT, 2u);
     TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, HIST_LAYOUT_VERSION);
@@ -725,19 +728,10 @@ static void test_drive_frames_read_unknown_on_a_quiet_bus(void)
 {
     compute_t c;
     tx_values_t v;
-    hist_record_t prev;
     uint8_t out[TXFRAME_DLC];
     size_t i;
 
     compute_init(&c);
-    prev.idle_s = 500u;
-    prev.health = 60u;
-    prev.misf = 50u;
-    prev.knocks = 7u;
-    prev.weak_cyl = 3u;
-    prev.weak_by = 9u;
-    prev.adapt1 = 120u;
-    prev.adapt2 = 130u;
     memset(&v, 0, sizeof v);
     txframes_gather_drive(&v, &c, 10u * DATA_TIMEOUT_MS);
     txframes_hist(&v, out);
@@ -745,8 +739,118 @@ static void test_drive_frames_read_unknown_on_a_quiet_bus(void)
         TT_EQ(out[i], 0u);
     }
     TT_EQ(out[7] & 0x1Fu, 0u);
-    txframes_gather_prev(&v, &c, &prev, true, 10u * DATA_TIMEOUT_MS);
-    txframes_hist(&v, out);
+}
+
+/* --- 0x60B, the ECU's second frame (version 4.0) ------------------------ */
+
+/* A frame of 0x6B1 through decode_frame(), as main.c hands it on. */
+static void feed2(decode_state_t *st, uint8_t b0, uint8_t b1, uint8_t b2,
+                  uint8_t b4, uint8_t b5, uint8_t b6)
+{
+    uint8_t d[8] = { 0 };
+
+    d[0] = b0; d[1] = b1; d[2] = b2; d[4] = b4; d[5] = b5; d[6] = b6;
+    TT_TRUE(decode_frame(st, CAN_ID_TEL2, d, 8u));
+}
+
+/* Live: a 0x480 and a 0x6B0 through the core, at t. */
+static void live_at(compute_t *c, decode_state_t *st, uint32_t t)
+{
+    static const uint8_t fuel[4] = { 0x00, 0x00, 0x10, 0x00 };
+    static const uint8_t tel[8] = { 0x00, 0, 0, 0, 0, 0x40, 0, 0 };
+
+    TT_TRUE(decode_frame(st, CAN_ID_FUEL, fuel, 4u));
+    compute_on_fuel(c, st, t);
+    TT_TRUE(decode_frame(st, CAN_ID_TEL, tel, 8u));
+    compute_on_tel(c, st, t);
+}
+
+/* mfd15's rows of 0x60B: Air 060B;0;0;2 (x 0.06938, -0.06938), Plate
+ * 060B;0;2;1 (x 0.434, -0.434), Spark 060B;0;3;1 (x 0.75, -119.25: the byte
+ * inverted), IAT 060B;0;4;1 (x 1.5, -49.5), Faults 060B;0;5;1 (-1).
+ * The values are a standing idle's and a full-throttle pull's as VCDS 003
+ * and 004 show them: 3.12 g/s is 45 counts, 100 g/s 1441. */
+static void test_air_frame_offsets(void)
+{
+    decode_state_t st;
+    compute_t c;
+    uint8_t out[TXFRAME_DLC];
+
+    decode_init(&st);
+    compute_init(&c);
+    live_at(&c, &st, 1000u);
+    feed2(&st, 0x10u, 0xA1u, 0x05u, 0x00u, 0xC4u, 0x42u);  /* page 0 */
+    feed2(&st, 0x11u, 0x00u, 0x00u, 0x77u, 0x00u, 0x00u);  /* page 1 */
+    feed2(&st, 0x15u, 0x02u, 0x00u, 0x00u, 0x00u, 0x00u);  /* page 5 */
+    txframes_air(&c, &st, 1000u, out);
+
+    TT_EQ(be16(out + 0), 0x05A1u + 1u);    /* Air 1441 counts, one up       */
+    TT_EQ(out[2], 0xC4u + 1u);             /* Plate                         */
+    TT_EQ(out[3], 255u - 0x42u);           /* Spark inverted: 0x42 is 22.5  */
+    TT_EQ(0.75 * out[3] - 119.25, 0.75 * (96 - 0x42));
+    TT_EQ(out[4], (0x77u >> 1) + 1u);      /* IAT, the ECU's own step       */
+    TT_EQ(out[5], 3u);                     /* two faults, one up            */
+    TT_EQ(out[6], 0u);                     /* free                          */
+    TT_EQ(out[7] & 0x1Fu, AIR_FLAG_LIVE);
+    TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, HEALTH_LAYOUT_VERSION);
+
+    /* Page 4 is page 0 again; pages 2, 3, 6, 7 leave every cell. */
+    feed2(&st, 0x14u, 0x2Du, 0x00u, 0x00u, 0x0Bu, 0x60u);
+    feed2(&st, 0x12u, 0xEEu, 0xEEu, 0xEEu, 0xEEu, 0xEEu);
+    feed2(&st, 0x13u, 0xEEu, 0xEEu, 0xEEu, 0xEEu, 0xEEu);
+    feed2(&st, 0x16u, 0xEEu, 0xEEu, 0xEEu, 0xEEu, 0xEEu);
+    feed2(&st, 0x17u, 0xEEu, 0xEEu, 0xEEu, 0xEEu, 0xEEu);
+    txframes_air(&c, &st, 1000u, out);
+    TT_EQ(be16(out + 0), 45u + 1u);
+    TT_EQ(out[2], 0x0Bu + 1u);
+    TT_EQ(out[3], 255u - 0x60u);
+    TT_EQ(out[4], (0x77u >> 1) + 1u);
+    TT_EQ(out[5], 3u);
+
+    /* A short frame is refused and changes nothing. */
+    {
+        uint8_t d[8] = { 0x10, 0x99, 0x99, 0, 0, 0x99, 0x99, 0 };
+        TT_FALSE(decode_frame(&st, CAN_ID_TEL2, d, 7u));
+        txframes_air(&c, &st, 1000u, out);
+        TT_EQ(be16(out + 0), 46u);
+    }
+}
+
+/* Not known: before a page came, every cell of it; and every byte once 0x6B0
+ * is quiet, though 0x6B1's cells stand -- the second frame comes only behind
+ * the first. An image that sends 0x6B0 alone (`-tel2`) reads not known
+ * throughout. */
+static void test_air_frame_reads_not_known(void)
+{
+    decode_state_t st;
+    compute_t c;
+    uint8_t out[TXFRAME_DLC];
+    size_t i;
+
+    decode_init(&st);
+    compute_init(&c);
+    txframes_air(&c, &st, 1000u, out);
+    for (i = 0; i < 7u; i++) {
+        TT_EQ(out[i], 0u);
+    }
+    TT_EQ(out[7] & 0x1Fu, 0u);
+
+    live_at(&c, &st, 1000u);
+    txframes_air(&c, &st, 1000u, out);         /* -tel2: 0x6B0 alone       */
+    for (i = 0; i < 7u; i++) {
+        TT_EQ(out[i], 0u);
+    }
+    TT_EQ(out[7] & 0x1Fu, AIR_FLAG_LIVE);
+
+    feed2(&st, 0x11u, 0x00u, 0x00u, 0x77u, 0x00u, 0x00u);  /* page 1 only */
+    txframes_air(&c, &st, 1000u, out);
+    TT_EQ(be16(out + 0), 0u);
+    TT_EQ(out[2], 0u);
+    TT_EQ(out[3], 0u);
+    TT_TRUE(out[4] != 0u);
+    TT_EQ(out[5], 0u);
+
+    txframes_air(&c, &st, 1000u + TEL_TIMEOUT_MS + 1u, out);
     for (i = 0; i < 7u; i++) {
         TT_EQ(out[i], 0u);
     }
@@ -865,6 +969,8 @@ int main(void)
     TT_RUN(test_lambda_frame_offsets);
     TT_RUN(test_drive_frame_offsets);
     TT_RUN(test_drive_frames_read_unknown_on_a_quiet_bus);
+    TT_RUN(test_air_frame_offsets);
+    TT_RUN(test_air_frame_reads_not_known);
     TT_RUN(test_the_drive_on_the_wire);
     TT_RUN(test_the_wire_bias_at_its_edges);
     return TT_SUMMARY();

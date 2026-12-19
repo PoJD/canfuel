@@ -216,8 +216,9 @@ static hal_can_mode_t g_mode = HAL_CAN_MODE_NORMAL;
 
 /* --- receive filters ------------------------------------------------------ */
 
-/* The seven identifiers from config.h, in filter order (0x6B0, the ECU's own
- * frame, the seventh since version 3.0; Mode 2 has sixteen filters). Every one of them is
+/* The eight identifiers from config.h, in filter order (0x6B0, the ECU's own
+ * frame, the seventh since version 3.0, 0x6B1 its second the eighth since
+ * 4.0; Mode 2 has sixteen filters). Every one of them is
  * consumed by decode.c; an identifier that is merely interesting does not
  * belong here, because a filter is a hardware resource and a decoded field
  * nobody reads is dead weight. 0x5A0 (lateral acceleration) was here until
@@ -230,13 +231,14 @@ static const uint16_t k_rx_ids[] = {
     CAN_ID_TANK,        /* 0x320 */
     CAN_ID_OIL,         /* 0x420 */
     CAN_ID_FUEL,        /* 0x480 */
-    CAN_ID_TEL          /* 0x6B0 */
+    CAN_ID_TEL,         /* 0x6B0 */
+    CAN_ID_TEL2         /* 0x6B1 */
 };
 
 #define RX_FILTER_COUNT     (sizeof(k_rx_ids) / sizeof(k_rx_ids[0]))
 
 /* Fourteen identifiers are broadcast periodically on this bus and we wanted six
- * of them (seven since 0x6B0), so the filtering is worth doing in hardware rather than in
+ * of them (eight since 0x6B1), so the filtering is worth doing in hardware rather than in
  * decode_frame(): measured on the _z1 fixtures the bus carries 682-727 frames
  * a second and the six we keep are 357 of them, so the hardware throws away
  * slightly more than half the FIFO pressure and half the bus reads.
@@ -294,6 +296,7 @@ static void can_set_filter(uint8_t index, uint16_t id)
     case 4u: RXF4SIDH = sidh; RXF4SIDL = sidl; break;
     case 5u: RXF5SIDH = sidh; RXF5SIDL = sidl; break;
     case 6u: RXF6SIDH = sidh; RXF6SIDL = sidl; break;
+    case 7u: RXF7SIDH = sidh; RXF7SIDL = sidl; break;
     default: break;
     }
 }
@@ -385,8 +388,10 @@ bool hal_can_init(hal_can_mode_t mode)
     RXFBCON2 = 0x00u;
     RXFBCON3 = 0x00u;
 
-    /* DS39977C Register 27-45: enable filters 0-6, disable 7-15. */
-    RXFCON0 = 0x7Fu;
+    /* DS39977C Register 27-45: enable filters 0-7 (RXF7EN..RXF0EN), disable
+     * 8-15. Filter 7 is on mask 0 and RXB0 by MSEL1's FIL7 and RXFBCON3's
+     * F7BP written as nought above (Registers 27-49, 27-47). */
+    RXFCON0 = 0xFFu;
     RXFCON1 = 0x00u;
 
     /* Every buffer empty and accepting per the filters. RXM1 = 0 in each

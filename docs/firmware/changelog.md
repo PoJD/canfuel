@@ -58,7 +58,40 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing since 3.0.
+**To be 4.0** (a new frame for the display: MAJOR by the rule above). On a
+branch until the ECU image `…-tel3` has been checked in the car (the owner,
+19/12/2026); mfd15's TRI with Air, Plate, Spark, IAT, Faults and Gear goes
+with it, on the branch of the same name there.
+
+### The ECU's second frame, 0x6B1, onto the display as 0x60B (19/12/2026)
+
+The owner wants the MAF's air mass on the display, with the throttle plate,
+the spark, the intake air and the fault count of the ECU's second frame
+(aqyecu's `…-tel3`). The display cannot read 0x6B1 itself — it is paged by
+b0 — so the converter takes five cells by page and sends them as **0x60B**
+(`frames.md`, *0x60B*):
+
+- **0x6B1 accepted in hardware**, an eighth filter (DS39977C Register 27-45,
+  `RXFCON0 = 0xFF`); `decode_frame()` keeps the five cells already as the
+  wire wants them — the air one up as a word, the plate and the faults one
+  up, the intake air `>> 1` and one up, **the spark inverted** — and
+  `txframes_air()` sends them, all "not known" while 0x6B0 is not live.
+  No mean: the last received, ten a second.
+- **The transmit slot is 20 ms, fifty a second, from this version** (25 ms,
+  forty, before): every slot of the old schedule was taken, and the owner
+  chose a narrower slot (19/12/2026) over sending 0x601 and 0x60B by turns
+  at five a second each. 0x600, 0x601, 0x608 and 0x60B each go ten times a
+  second in a fifth of the slots (`TX_SUBS`); the once-a-second frames
+  keep their order in the fifth that is left, 0x604 at 140 ms instead of
+  150. Still one frame a slot, never two.
+- **0x60A, the previous drive, is sent no more, and its EEPROM record is
+  gone** (`hist_load()`, `hist_save()`, the old slot 26's write): the display had no
+  row for it after the 63-row cut, and the frame and the record together
+  are what paid for this in program memory — the build had 126 bytes free,
+  and 0x6B1 and 0x60B alone cost about 640 before they were made smaller.
+  0x609, this drive, is unchanged; its flags' bit 0 (Stored) is now always
+  0. The EEPROM holds the trip ring alone; the old record's sixteen bytes
+  at 768 are left as they are and never read.
 
 ---
 

@@ -6,7 +6,7 @@ A fuel consumption converter for VW PQ34 cars with the AQY engine
 It listens to the powertrain CAN bus, works out what the car never shows —
 consumption, range, torque and power, how evenly the engine idles, what each
 cylinder gives, whether the knock control took spark back in a pull — and
-sends it back onto the bus in eleven frames of its own, 0x600–0x60A, which an
+sends it back onto the bus in eleven frames of its own, 0x600–0x609 and 0x60B, which an
 aftermarket multi-function display shows as ordinary sensors. Nothing is
 wired to the engine and nothing is asked of the ECU: every figure comes from
 frames the car already sends. *(Developed and verified on a 2.0 AQY with a
@@ -31,16 +31,17 @@ the layout and the reasoning behind every figure.
 | **0x604** the idle and the start | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer), known about 5 s into a stop; **Misfires**, an estimate of the ECU's misfire counter over the last minute of idle, and **MisfAvg** over the start; how the engine started: **StartCrank**, **StartDip**, **StartClt** |
 | **0x605** the cylinders | **Cyl1–Cyl4**, what each cylinder gives at idle against the four's mean, named by the camshaft's mark read off the frames' timing; **CylWeak**; and, from version 3.0, **PullRetard** and **DrvRetard** — the spark the knock control took back in the last full-throttle pull and the largest of the drive |
 | **0x606** this drive | the drive's warm idle: minutes, mean IdleHealth, misfires a minute, the weakest cylinder and by how much; from 3.0 **DrvKnocks**, how often the knock control stepped in |
-| **0x607** the previous drive | the same for the drive before, read back from EEPROM, so two drives can be set side by side at the first stop |
+| **0x60B** the ECU's second frame, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**) and the **Faults** in the ECU's fault memory — from an ECU image ending in `-tel3`, which the display cannot read itself |
 
 What else it does on its own:
 
 - **The average resets itself at the pump** — when the tank gauge rises
   four litres or more at a standstill — with no button and no switching
   licence ([`docs/firmware/refuel-reset.md`](docs/firmware/refuel-reset.md)).
-- **Nothing is lost at ignition-off**: the trip accumulators and the
-  previous drive's summary live in the PIC's EEPROM, spread over a ring so
-  the wear is too, and never written in the middle of a pull.
+- **Nothing is lost at ignition-off**: the trip accumulators live in the
+  PIC's EEPROM, spread over a ring so the wear is too, and never written in
+  the middle of a pull (the previous drive's summary, 0x60A, was kept there
+  too until version 3.0).
 - **"Not known" is one thing everywhere**: a figure under its row's range
   (−1 on most) — never a zero, which is always a real reading.
 - **A quiet bus is quiet on the display**: everything that depends on the
@@ -79,14 +80,14 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,642 B | 32,768 B | 99.6 % | the firmware itself |
-| Data space | 1,423 B | 3,649 B | 39.0 % | RAM |
+| Program space | 31,194 B | 32,768 B | 95.2 % | the firmware itself |
+| Data space | 1,393 B | 3,649 B | 38.2 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written
 at run time: the trip ring of `persist.c` uses **768 of 1,024 bytes** —
-64 slots of 12, rewritten in turn so the wear is spread —
-and the drive record of 0x606/0x607 two slots of 16 from 768. The rest is
+64 slots of 12, rewritten in turn so the wear is spread;
+nothing else is written there since version 4.0. The rest is
 deliberately left free. See [`src/persist.h`](src/persist.h).
 
 Written by `python tools/checkdocs.py --write` from XC8's memory summary
@@ -113,7 +114,7 @@ reset has fired on real fuel from a jerrycan.
 [`docs/firmware/timing.md`](docs/firmware/timing.md) costs every function out of the assembly
 listing XC8 generates; nothing has put a scope on it. The margins are large
 enough that this is a stated limitation rather than a worry — the busiest
-transmit slot uses about a tenth of its 25 ms — but it is not a measurement.
+transmit slot uses about a sixth of its 20 ms — but it is not a measurement.
 
 **The calibration is done**: the engine's drag torque is fitted on oil at
 101–106 °C, where the engine runs (`docs/firmware/can-decoding.md` question 7).
@@ -202,7 +203,7 @@ repository, [`aqyecu`](https://github.com/PoJD/aqyecu), on 17/12/2026.
 | **`docs/firmware/install.md`** | **from three clones to a working device — start here if you are building one** |
 | `docs/firmware/can-decoding.md` | signal table, the traps, verified values, and the answered and parked questions |
 | **`docs/firmware/changelog.md`** | **release notes: what each flash put in the car, and what the next one will** |
-| `docs/firmware/frames.md` | layout of frames 0x600–0x60A, FuelNow, Range, torque, the diagnostic frame, the ECU frame 0x6B0 and what 0x604–0x60A read from it, the drive frames, the knock control's retard through a pull |
+| `docs/firmware/frames.md` | layout of frames 0x600–0x60B, FuelNow, Range, torque, the diagnostic frame, the ECU frames 0x6B0 and 0x6B1 and what 0x604–0x60B read from them, the drive frame, the knock control's retard through a pull |
 | `docs/firmware/torquesim/` | **Torque, Power and the pedal on the display, the old gate against the rule of 2/12/2026 — simulations to play in the browser**: [a queue](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html); `tools/torquesim.py` makes them, `docs/firmware/frames.md` has the rule |
 | `docs/firmware/refuel-reset.md` | resetting the average on refuelling, and the tank audit |
 | `docs/firmware/timing.md` | what every part costs in cycles, and the margins |
@@ -248,7 +249,7 @@ the idle oracle from this repository's `tools/` (a checkout beside its own),
 and this repository's tests keep a small frozen set of its captures in
 `test/fixtures/`.
 
-**The one coupling that can bite** is the layout of frames 0x600–0x60A:
+**The one coupling that can bite** is the layout of frames 0x600–0x60B:
 `docs/firmware/frames.md` defines it and `mfd15/tri/S-AQY.TRI` consumes it. Change it
 here and it must change there in the same breath — getting it wrong produces no
 error at all, just plausible wrong numbers on the display.

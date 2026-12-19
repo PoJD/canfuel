@@ -1295,9 +1295,9 @@ int16_t compute_tel_rough(const compute_t *c, uint8_t cyl)
     return c->tel.rough[(cyl - 1u) & 3u];
 }
 
-/* The window's weakest cylinder, once a second in a slot of its own (slot
- * 10, main.c): out of slot 6, where the second closes, so that the two do
- * not stack in one pass. 0x604 carries the one of the second before. */
+/* The window's weakest cylinder, once a second in a slot of its own
+ * (TX_SLOT_ROUGH, main.c): out of TX_SLOT_HEALTH, where the second closes,
+ * so that the two do not stack in one pass. 0x604 carries the one of the second before. */
 void compute_tel_weak(compute_t *c)
 {
     tel_weak(c->tel.rwsum, c->tel.rw_n, &c->tel.weak_cyl, &c->tel.weak_by);

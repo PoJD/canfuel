@@ -175,9 +175,9 @@ static void test_no_refuelling_under_the_scheduler(void)
 static void test_every_gather_stays_inside_the_gauges(void)
 {
     /* A one millisecond tick rather than ten, because the transmit slot is
-     * 25 ms and a missed slot is dropped rather than caught up: a ten
-     * millisecond tick lands the slot every thirty and quietly costs a fifth
-     * of the gathers. The device passes every ~100 us, so one is the honest
+     * 20 ms (25 until version 4.0) and a missed slot is dropped rather than
+     * caught up: a coarse tick lands the slot late and quietly costs
+     * gathers. The device passes every ~100 us, so one is the honest
      * end of the range to check the gauges at. */
     sched_result_t r = run(DRIVE, 1, false);
 
@@ -308,13 +308,19 @@ static void test_a_silent_bus_reaches_the_eeprom_not_at_all(void)
  * Rates are checked alongside it because the cheap way to pass the first half
  * is to stop sending things. */
 /* The ECU's frame the way main.c drives it: added on every pass, its second
- * closed in slot 6 on the device's clock and its tenth in every slot three
- * of four, and the EEPROM write blinding the receiver every
+ * closed in TX_SLOT_HEALTH on the device's clock and its tenth in every
+ * TX_SUB_LAMBDA slot, and the EEPROM write blinding the receiver every
  * PERSIST_INTERVAL_MS -- except while the pedal is on the floor
  * (PULL_RUNNING), since the knocks read neighbouring pages. On `91`, the
  * first drive on an image that sends the frame running, the knocks and the
  * pulls' retard are the replay's to the bit, the weakest cylinder the same,
- * and the drive's misfires within one of it. */
+ * the drive's misfires within one of it, and each cylinder's within two.
+ * Two because a second's misfires count only if the whole second counted,
+ * so where the second closes moves a few across that edge: the replay's own
+ * cylinder 1 reads 6, 4 or 4 as its second is started 0, 200 or 600 ms
+ * later on the same log (measured 19/12/2026, version 4.0's 20 ms slots,
+ * when the device's phase gave 4). It is the phase, not a frame lost: the
+ * scheduler read the same with and without the EEPROM writes. */
 static void test_the_ecu_frame_survives_the_scheduler(void)
 {
     sched_result_t s = run("91_wot3tel2b_z1.txt", 1, true);
@@ -333,35 +339,9 @@ static void test_the_ecu_frame_survives_the_scheduler(void)
     TT_NEAR(hs_.misf, hr.misf, 1u);
     for (cyl = 1u; cyl <= 4u; cyl++) {
         TT_NEAR(compute_tel_drv_misf(&s.cp, cyl),
-                compute_tel_drv_misf(&r.cp, cyl), 1u);
+                compute_tel_drv_misf(&r.cp, cyl), 2u);
     }
     TT_TRUE(s.sends_by[SCHED_TX_LAMBDA] > s.sends_by[SCHED_TX_FUEL] - 2u);
-}
-
-/* 0x60A shows what the EEPROM held at power-up, so every record written
- * is what a drive ending there would leave. On 30/11 the drive home, a warm
- * restart, had half a minute of warm idle; its record was written at the
- * first warm second, before IdleHealth had a grade (it converges on the
- * drive's whole idle), the next not due for five minutes, and on 2/12 0x607 (0x60A since 3.0)
- * showed 255 / 0.0 / not known in place of the drive before it. No record
- * may go to the EEPROM before HIST_MIN_IDLE_S of warm idle with a grade
- * (config.h, 0x609). Driven through decode_frame(), compute_*() and
- * compute_hist() as main.c does: `59` is a warm restart, as 30/11's was,
- * `54` a drive whose warm idle follows a cold one. */
-static void sched_check_hist(const char *log)
-{
-    sched_result_t s = run(log, 1, true);
-
-    TT_TRUE(s.hist_writes > 0u);
-    TT_EQ(s.hist_writes_ungraded, 0u);
-    TT_TRUE(s.hist_first.health != (uint8_t)HEALTH_UNKNOWN);
-    TT_TRUE(s.hist_first.idle_s >= (uint16_t)HIST_MIN_IDLE_S);
-}
-
-static void test_no_drive_record_is_written_before_it_says_something(void)
-{
-    sched_check_hist("59_8f_home_drive_end_z1.txt");
-    sched_check_hist("54_8z_first_drive_z1.txt");
 }
 
 static void test_never_two_frames_in_one_pass(void)
@@ -371,11 +351,12 @@ static void test_never_two_frames_in_one_pass(void)
 
     TT_EQ(r.two_in_one_pass, 0u);
 
-    /* Every frame the schedule owes, within the slack a 25 ms slot and a
-     * blocking EEPROM write leave. Ten a second for the two fast ones, one a
-     * second for the three slow ones. */
+    /* Every frame the schedule owes, within the slack a 20 ms slot and a
+     * blocking EEPROM write leave. Ten a second for the four fast ones
+     * (0x60B since version 4.0), one a second for the slow ones. */
     TT_TRUE(r.sends_by[SCHED_TX_FUEL]   > seconds * 9u);
     TT_TRUE(r.sends_by[SCHED_TX_ENGINE] > seconds * 9u);
+    TT_TRUE(r.sends_by[SCHED_TX_AIR]    > seconds * 9u);
     TT_TRUE(r.sends_by[SCHED_TX_TRIP]   > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_DIAG]   > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_HEALTH] > seconds - 2u);
@@ -384,7 +365,6 @@ static void test_never_two_frames_in_one_pass(void)
     TT_TRUE(r.sends_by[SCHED_TX_KNOCK]  > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_LAMBDA] > seconds * 9u);
     TT_TRUE(r.sends_by[SCHED_TX_DRIVE]  > seconds - 2u);
-    TT_TRUE(r.sends_by[SCHED_TX_PREV]   > seconds - 2u);
 
     /* And the gap that the whole arrangement exists to create. One slot, less
      * whatever the tick quantises away. */
@@ -403,7 +383,6 @@ int main(void)
     TT_RUN(test_a_pass_with_no_time_in_it_changes_nothing);
     TT_RUN(test_never_two_frames_in_one_pass);
     TT_RUN(test_the_ecu_frame_survives_the_scheduler);
-    TT_RUN(test_no_drive_record_is_written_before_it_says_something);
     TT_RUN(test_a_silent_bus_reaches_the_eeprom_not_at_all);
     return TT_SUMMARY();
 }

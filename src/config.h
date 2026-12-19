@@ -25,6 +25,7 @@
 #define CAN_ID_OIL              0x420u  /* oil temperature                  */
 #define CAN_ID_FUEL             0x480u  /* the fuel counter; no fixed period */
 #define CAN_ID_TEL              0x6B0u  /* the ECU's own frame, image ...-tel2 */
+#define CAN_ID_TEL2             0x6B1u  /* its second frame, image ...-tel3 */
 
 /* Outgoing, ours. Free on this bus -- see docs/firmware/frames.md. */
 #define CAN_ID_TX_FUEL          0x600u  /* 100 ms */
@@ -37,7 +38,9 @@
 #define CAN_ID_TX_KNOCK         0x607u  /*   1 s  knock                     */
 #define CAN_ID_TX_LAMBDA        0x608u  /* 100 ms lambda                    */
 #define CAN_ID_TX_DRIVE         0x609u  /*   1 s  this drive                */
-#define CAN_ID_TX_PREV          0x60Au  /*   1 s  the previous drive        */
+/* 0x60A, the previous drive, is sent no more since 4.0 (the display had no
+ * row for it, and the bytes paid for 0x60B); its record is still written. */
+#define CAN_ID_TX_AIR           0x60Bu  /* 100 ms air, plate, spark, intake, faults */
 
 /* --- the diagnostic frame, 0x603 ---------------------------------------- */
 
@@ -134,7 +137,7 @@
  * used to estimate from 0x280's timing -- the stroke share, the dips as
  * misfires, the knock retard from b4 - b1, the start -- is gone; IdleHealth
  * stays, graded from 0x280 as before. docs/firmware/frames.md has the
- * layouts of 0x604 to 0x60A and what each figure means.
+ * layouts of 0x604 to 0x609 and 0x60B and what each figure means.
  *
  *   b0  IdleHealth   0-200, 100 = the engine before the repair
  *   b1  IdleSec      settled idle this start, seconds
@@ -160,8 +163,8 @@
 
 /* ON THE WIRE, "NOT KNOWN" IS ZERO, AND EVERY READING IS ONE UP (version 3.0;
  * the owner's decision, 18/12/2026). Inside the firmware a figure byte of
- * 0x604 to 0x60A is what is said above -- HEALTH_UNKNOWN where not known,
- * its reading saturating at HEALTH_SAT -- and the EEPROM keeps it so.
+ * 0x604 to 0x609 is what is said above -- HEALTH_UNKNOWN where not known,
+ * its reading saturating at HEALTH_SAT.
  * txframes.c adds WIRE_BIAS to every such byte as it assembles the frame,
  * and the TRI takes one unit off again: 255 wraps to 0, so every "not known"
  * on the display is the row's lowest figure, and a quiet bus, zero in every
@@ -171,7 +174,7 @@
  * ten (the drive's Misf): its reading saturates at 24.5 a minute. A signed
  * 16-bit figure (Rough1-4, Lambda) is not biased: its "not known" is 0x8000,
  * TEL_S16_UNKNOWN, the row's lowest figure, and a reading stops one above.
- * IdleMin (0x609/0x60A b0) is a duration that is always known, zero on a
+ * IdleMin (0x609 b0) is a duration that is always known, zero on a
  * quiet bus, and is sent as it is; so are the flags. */
 #define WIRE_BIAS               1u
 #define WIRE_BIAS_TENTHS        10u
@@ -335,7 +338,7 @@
 #define TEL_ROUGH_N_MAX         255u     /* values a second, a cylinder     */
 #define MISF_AVG_SCALE          600u    /* 0.1 events a minute: 60 s x 10    */
 
-/* --- the drive's record, 0x609 and 0x60A, and its EEPROM slots --------- */
+/* --- the drive's summary, 0x609 ------------------------------------------ */
 
 /* A SUMMARY OF EVERY DRIVE. The owner's request, 22/11/2026, re-cut with
  * version 3.0 on the ECU's frame: a handful of numbers per drive that he
@@ -348,51 +351,32 @@
  *             wire IdleMin, whole minutes
  *   Health    the mean of IdleHealth, sampled once per second of warm
  *             settled idle once the grade is known (IDLE_FIRST_STEPS)
- *   Misf      misfires a minute of counting warm idle, all four, 0.1 units
+ *   Misf      misfires a minute of counting warm idle, all four, 0.1 units;
+ *             not known under HIST_MIN_IDLE_S of it
  *   Knocks    the drive's knocks (0x607)
  *   WeakCyl   the cylinder with the highest mean roughness over the drive's
  *             warm idle seconds, and WeakBy its mean less the four's
  *   Adapt1/2  032.1 and 032.2 as last received, centred on 128
  *
  * 255 is "not known" in each, 0 on the wire. 0x609 is this drive's, live,
- * FROM ZERO AT EVERY POWER-UP (the owner, 22/11/2026); 0x60A the previous
- * drive's, as the EEPROM held it at power-up. The two frames have one
- * layout (docs/firmware/frames.md):
+ * FROM ZERO AT EVERY POWER-UP (the owner, 22/11/2026)
+ * (docs/firmware/frames.md):
  *
  *   b0  IdleMin   b1  Health   b2  Misf   b3  Knocks   b4  WeakBy
  *   b5  Adapt1    b6  Adapt2
- *   b7  bit 0 Stored, bit 1 Live, bits 4-2 WeakCyl (1-4, 0 not known),
+ *   b7  bit 1 Live, bits 4-2 WeakCyl (1-4, 0 not known),
  *       bits 7-5 HIST_LAYOUT_VERSION
  *
- * THE RECORD, HIST_RECORD_BYTES at HIST_BASE_ADDR, two slots HIST_SLOT_BYTES
- * apart, written alternately so that a write torn by the ignition leaves the
- * other intact; the sequence number says which is newer:
- *
- *   0-1 IdleS   2 Health   3 Misf   4 Knocks   5 WeakCyl   6 seq
- *   7 WeakBy    8 Adapt1   9 Adapt2   10-11 CRC-16
- *
- * TWELVE BYTES SINCE THE RE-CUT 3.0, ten before: a 2.x record fails the
- * twelve-byte check, so the first power-up on 3.0 finds no previous drive
- * and 0x60A says so until this drive's record is written (the owner's
- * decision, 18/12/2026: no code spent on reading the old record).
- *
- * WRITTEN AT MOST ONCE IN HIST_INTERVAL_MS, ONLY WHEN IT CHANGED, AND NEVER
- * BEFORE IT SAYS SOMETHING: not before HIST_MIN_IDLE_S of warm idle and a
- * known Health; a drive with less leaves the previous drive's record in
- * place. Endurance: the data EEPROM is specified for 100 K erase/write
- * cycles a byte minimum (DS39977C Table 31-1, D120); two slots at one write
- * in five minutes is 200 K writes, over 16,000 hours of the converter
- * powered. A write is HIST_RECORD_BYTES x 4 ms typical (D122) of blocking,
- * in a slot of its own that sends nothing, as the trip record's is, and
- * never in a pull. */
+ * THE PREVIOUS DRIVE IS KEPT NO MORE (version 4.0). Until then the summary
+ * was written to the EEPROM (two slots of sixteen bytes from 768, at most
+ * once in five minutes) and sent at the next power-up as 0x60A, in 0x609's
+ * layout. The display had no row for 0x60A (the 63-row limit, mfd15's
+ * docs/sensors.md), and the record's code was what paid for 0x6B1 and
+ * 0x60B in a program memory that was all but full: `git show
+ * 3be0b4a:src/persist.c`, version 3.0's, has it. */
 #define HIST_WARM_OIL_C100      8500    /* oil at 85 C                       */
-#define HIST_INTERVAL_MS        300000UL /* five minutes                     */
 #define HIST_MIN_IDLE_S         60u     /* a minute of warm idle, at least   */
-#define HIST_BASE_ADDR          768u
-#define HIST_SLOT_BYTES         16u
-#define HIST_RECORD_BYTES       12u
 #define HIST_LAYOUT_VERSION     1u
-#define HIST_FLAG_STORED        0x01u   /* 0x60A: a record was found         */
 #define HIST_FLAG_DATA_LIVE     0x02u   /* frames are arriving right now     */
 #define HIST_WEAKCYL_SHIFT      2u
 
@@ -408,6 +392,42 @@
 #define KNOCK_FLAG_PULL         0x01u   /* PullNow: a pull is being read     */
 #define KNOCK_FLAG_LIVE         0x02u   /* Live: the ECU's frame is arriving */
 #define LAMBDA_FLAG_LIVE        0x02u   /* Live: the ECU's frame is arriving */
+
+/* --- the ECU's second frame, 0x6B1, and 0x60B (version 4.0) ------------- */
+
+/* WHAT ARRIVES (aqyecu's ecu/m59tel.py, LAYOUT2; an image whose recipe ends
+ * in -tel3): eight bytes right behind each 0x6B0, b0 that frame's b0, its
+ * low three bits the page. Five cells are taken and nothing is computed:
+ *
+ *   pages 0, 4  b1-b2 the air (003.2), a word, low byte first; b5 the
+ *               throttle plate (003.3); b6 the last cylinder's ignition
+ *               byte (003.4)
+ *   page 1      b4 the intake air (004.4), taken >> 1 (below)
+ *   page 5      b1 the records in the fault memory, 0 to 30
+ *
+ * decode.c keeps them as the wire wants them (decode_state_t.tel2, 255 and
+ * 0xFFFF "not known" until the page has come once); txframes.c puts them
+ * on 0x60B. NOT KNOWN as everywhere from 0x604 on: 0 on the wire, every
+ * figure one up -- the air as a word, so 0xFFFF goes out as 0 -- and
+ * everything not known while 0x6B0 is not live (TEL_TIMEOUT_MS): the
+ * second frame comes only behind the first.
+ *
+ * TWO DECISIONS, each so that the display needs only a positive multiplier
+ * and an offset (no file of CANchecked's shows a negative initCalc):
+ *   - THE INTAKE AIR goes out >> 1, the ECU's own step (VCDS: 1.5 degC x
+ *     ((v >> 1) - 32)); the TRI's shift cannot do it after the bias.
+ *   - THE SPARK goes out INVERTED, 255 - v, and not one up: the ECU's
+ *     0.75 x (96 - v) degBTDC falls as the byte rises. Inverted, "not known"
+ *     (255) is 0 by itself, and the TRI reads 0.75 x w - 119.25.
+ * A cell at 255 (the air at 0xFFFF) reads "not known": none of them can
+ * reach it (the plate's 110 deg, an intake of 142 degC, a spark of -119 deg).
+ *
+ * Every cell is the last one received, sent ten times a second: the ECU
+ * sends the air, the plate and the spark every 40 ms, so a mean over 100 ms
+ * would be two or three values -- not worth the code. A DECISION; a tile too
+ * restless to read is the reason to revisit it. */
+#define TEL2_PAGE_MASK          0x07u
+#define AIR_FLAG_LIVE           0x02u   /* Live: the ECU's frame is arriving */
 
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 
@@ -540,39 +560,63 @@
  * the dashboard is closed, and because every future bench measurement would
  * otherwise carry a hole exactly where one of our frames lands third.
  *
- * So the scheduler emits AT MOST ONE FRAME PER SLOT and the slot is 25 ms:
+ * So the scheduler emits AT MOST ONE FRAME PER SLOT. The slot is 20 ms since
+ * version 4.0 (25 ms until then, forty a second): a fourth frame at ten a
+ * second, 0x60B, needed a fifth of the slots, and 0x601 was not to slow
+ * down (the owner, 19/12/2026). Twenty milliseconds apart is still some
+ * eighty frames' time between two of ours, so the third-in-a-burst loss
+ * above cannot arise; the rule is one frame a slot, not the slot's width.
+ * TX_SUB counts the slots of each tenth, 0 to TX_SUBS - 1, beside the slot
+ * itself (no division: fifty is ten fives):
  *
- *   slot & 3 == 0   0x600, ten times a second
- *   slot & 3 == 1   0x601, ten times a second, 25 ms behind it
- *   slot & 3 == 3   0x608, ten times a second (version 3.0)
+ *   sub 0           0x600, ten times a second
+ *   sub 1           0x601, ten times a second, 20 ms behind it
+ *   sub 2           the once-a-second slots, by slot number, below
+ *   sub 3           0x608, ten times a second (version 3.0)
+ *   sub 4           0x60B, ten times a second (version 4.0)
+ *
  *   slot == 2       0x602, once a second
- *   slot == 6       the ECU frame's second closed, then 0x604
- *   slot == 10      0x605, once a second
- *   slot == 14      0x606, once a second
- *   slot == 18      0x607, once a second
- *   slot == 22      the EEPROM slot, 550 ms, in a slot that sends nothing
- *   slot == 26      the drive summary's EEPROM slot, 650 ms, the same way
- *   slot == 30      0x603, once a second (with JP1 fitted; slot 3 before
- *                   3.0, which 0x608 took)
- *   slot == 34      0x609, once a second
- *   slot == 38      0x60A, once a second
+ *   slot == 7       the ECU frame's second closed, then 0x604
+ *   slot == 12      0x605, once a second
+ *   slot == 17      0x606, once a second
+ *   slot == 22      0x607, once a second
+ *   slot == 27      the EEPROM slot, 540 ms, in a slot that sends nothing
+ *   slot == 32      free (the drive record's EEPROM slot until 4.0)
+ *   slot == 37      0x603, once a second (with JP1 fitted)
+ *   slot == 42      0x609, once a second
+ *   slot == 47      free (0x60A until 4.0)
  *
- * The ten slots = 2 mod 4 carry the eight 1 s frames and the two EEPROM
- * writes -- all ten used. */
-#define TX_SLOT_MS              25      /* one frame per slot, never two      */
-#define TX_SLOTS_PER_SEC        40      /* 40 x 25 ms = one second            */
-#define TX_SLOT_TRIP            2       /* 0x602 at 50 ms                     */
-#define TX_SLOT_DIAG            30      /* 0x603 at 750 ms; (30 & 3) == 2     */
-#define TX_SLOT_HEALTH          6       /* 0x604 at 150 ms; (6 & 3) == 2      */
-#define TX_SLOT_ROUGH           10      /* 0x605 at 250 ms                    */
-#define TX_SLOT_MISF            14      /* 0x606 at 350 ms                    */
-#define TX_SLOT_KNOCK           18      /* 0x607 at 450 ms                    */
-#define TX_SLOT_DRIVE           34      /* 0x609 at 850 ms                    */
-#define TX_SLOT_PREV            38      /* 0x60A at 950 ms                    */
-#define TX_SLOT_HIST            26      /* 650 ms, and sends nothing          */
-#define TX_SLOT_PERSIST         22      /* 550 ms, and sends nothing          */
+ * The ten slots of sub 2 carry the seven 1 s frames and the EEPROM write;
+ * two are free. Until 4.0 these were slots 2, 6 ... 38 of forty, in the
+ * same order, and the fast frames slot & 3. */
+#define TX_SLOT_MS              20      /* one frame per slot, never two      */
+#define TX_SLOTS_PER_SEC        50      /* 50 x 20 ms = one second            */
+#define TX_SUBS                 5       /* slots in each tenth of a second    */
+#define TX_SUB_FUEL             0       /* 0x600                              */
+#define TX_SUB_ENGINE           1       /* 0x601                              */
+#define TX_SUB_SLOW             2       /* the once-a-second slots below      */
+#define TX_SUB_LAMBDA           3       /* 0x608                              */
+#define TX_SUB_AIR              4       /* 0x60B                              */
+#define TX_SLOT_TRIP            2       /* 0x602 at 40 ms                     */
+#define TX_SLOT_HEALTH          7       /* 0x604 at 140 ms                    */
+#define TX_SLOT_ROUGH           12      /* 0x605 at 240 ms                    */
+#define TX_SLOT_MISF            17      /* 0x606 at 340 ms                    */
+#define TX_SLOT_KNOCK           22      /* 0x607 at 440 ms                    */
+#define TX_SLOT_PERSIST         27      /* 540 ms, and sends nothing          */
+#define TX_SLOT_DIAG            37      /* 0x603 at 740 ms                    */
+#define TX_SLOT_DRIVE           42      /* 0x609 at 840 ms                    */
 
-#define TX_FAST_MS              100     /* 0x600 and 0x601, four slots apart  */
+#if TX_SLOT_MS * TX_SLOTS_PER_SEC != 1000 || TX_SLOTS_PER_SEC % TX_SUBS != 0
+#error "The slots must make one second, in whole tenths."
+#endif
+#if TX_SLOT_TRIP % TX_SUBS != TX_SUB_SLOW || TX_SLOT_HEALTH % TX_SUBS != TX_SUB_SLOW || \
+    TX_SLOT_ROUGH % TX_SUBS != TX_SUB_SLOW || TX_SLOT_MISF % TX_SUBS != TX_SUB_SLOW || \
+    TX_SLOT_KNOCK % TX_SUBS != TX_SUB_SLOW || TX_SLOT_PERSIST % TX_SUBS != TX_SUB_SLOW || \
+    TX_SLOT_DIAG % TX_SUBS != TX_SUB_SLOW || TX_SLOT_DRIVE % TX_SUBS != TX_SUB_SLOW
+#error "A once-a-second slot is not one of sub 2's."
+#endif
+
+#define TX_FAST_MS              100     /* 0x600, 0x601, 0x608, 0x60B         */
 #define TX_SLOW_MS              1000    /* 0x602-0x604 and the EEPROM slot    */
 #define RX_POLL_MS              10      /* scheduler slot that drains the CAN */
 

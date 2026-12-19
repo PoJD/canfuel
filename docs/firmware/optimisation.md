@@ -292,7 +292,7 @@ function — `-Werror=unused-function` turns that into a build failure.
 
 ⚠ **The budget tables in this file name the scheduler that existed when each
 measurement was taken**, and "the 100 ms slot" and "the 1 s slot" are two of
-those names. The scheduler now runs five slots of 25 ms with one frame in each
+those names. The scheduler now runs slots of 20 ms (version 4.0) with one frame in each
 -- `docs/firmware/timing.md` has the current shape and `src/config.h` says why it
 changed. The before/after pairs below are left as they were measured: a record
 of what one change bought is not improved by being rewritten against a later

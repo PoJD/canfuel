@@ -233,17 +233,6 @@ void txframes_gather_drive(tx_values_t *v, const compute_t *c, uint32_t now_ms)
     v->hist_flags = HIST_FLAG_DATA_LIVE;
 }
 
-void txframes_gather_prev(tx_values_t *v, const compute_t *c,
-                          const hist_record_t *prev, bool stored, uint32_t now_ms)
-{
-    if (!compute_data_live(c, now_ms)) {
-        hist_quiet(v);
-        return;
-    }
-    v->hist = *prev;
-    v->hist_flags = (uint8_t)(HIST_FLAG_DATA_LIVE | (stored ? HIST_FLAG_STORED : 0u));
-}
-
 void txframes_trip(const tx_values_t *v, uint8_t *out)
 {
     put_be32(out + 0, v->trip_ml);
@@ -330,4 +319,18 @@ void txframes_hist(const tx_values_t *v, uint8_t *out)
     out[7] = layout((uint8_t)((v->hist_flags & 0x03u) |
                               ((v->hist.weak_cyl <= 4u) ? (uint8_t)(v->hist.weak_cyl << HIST_WEAKCYL_SHIFT)
                                                         : 0u)));
+}
+
+/* 0x60B (config.h, "the ECU's second frame"): decode.c keeps the cells as
+ * the wire wants them, so this only says whether they are live -- 0,
+ * "not known", in every byte unless 0x6B0 is. */
+void txframes_air(const compute_t *c, const decode_state_t *st,
+                  uint32_t now_ms, uint8_t *out)
+{
+    memset(out, 0, TXFRAME_DLC);
+    if (compute_data_live(c, now_ms) && compute_tel_live(c, now_ms)) {
+        memcpy(out, st->tel2, 6u);
+        out[7] = AIR_FLAG_LIVE;
+    }
+    out[7] = layout(out[7]);
 }

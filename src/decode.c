@@ -4,6 +4,8 @@
  * of them was measured on the car, not taken from a database.
  */
 
+#include <string.h>
+
 #include "decode.h"
 #include "fastmul.h"
 #include "config.h"
@@ -55,6 +57,8 @@ void decode_init(decode_state_t *st)
 
     st->fuel_counter = 0;
     st->fuel_counter_valid = false;
+
+    memset(st->tel2, 0, sizeof st->tel2);
 }
 
 uint16_t decode_rpm(const decode_state_t *st)
@@ -150,6 +154,37 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         st->tel[4] = data[4]; st->tel[5] = data[5];
         st->tel[6] = data[6]; st->tel[7] = data[7];
         return true;
+
+    case CAN_ID_TEL2: {
+        /* By page, and already as 0x60B carries them (config.h, "the ECU's
+         * second frame"); a page with none of the five is accepted and
+         * left. */
+        uint8_t *t = st->tel2;
+        uint16_t air;
+
+        if (dlc < 8) {
+            return false;
+        }
+        switch (data[0] & TEL2_PAGE_MASK) {
+        case 0u:
+        case 4u:                                /* 003 */
+            air = (uint16_t)(u16le(data, 1) + 1u);
+            t[0] = (uint8_t)(air >> 8);
+            t[1] = (uint8_t)air;
+            t[2] = (uint8_t)(data[5] + 1u);     /* the plate           */
+            t[3] = (uint8_t)~data[6];           /* the spark, inverted */
+            break;
+        case 1u:
+            t[4] = (uint8_t)((data[4] >> 1) + 1u);  /* the intake air  */
+            break;
+        case 5u:
+            t[5] = (uint8_t)(data[1] + 1u);     /* the fault records   */
+            break;
+        default:
+            break;
+        }
+        return true;
+    }
 
     default:
         return false;

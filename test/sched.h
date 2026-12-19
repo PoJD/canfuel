@@ -88,38 +88,15 @@ typedef struct {
     /* The transmit schedule, which is a correctness property of its own --
      * see the header comment and config.h. */
     size_t         sends;           /* frames the schedule would have sent   */
-    size_t         sends_by[11];    /* 0x600 to 0x60A                         */
+    size_t         sends_by[11];    /* 0x600 to 0x609 and 0x60B, by SCHED_TX_* */
     size_t         two_in_one_pass; /* MUST stay zero                        */
     uint32_t       min_send_gap_ms; /* the closest two frames ever came      */
     uint32_t       last_send_ms;
-    /* The drive record (0x609/0x60A) as main.c keeps it: compute_hist() and
-     * hist_save() in slot 26, on an EEPROM in RAM. What a power-off at any
-     * moment would leave for 0x607 is the last record written. */
-    size_t         hist_writes;
-    size_t         hist_writes_ungraded;    /* Health still 255 when written */
-    uint32_t       hist_first_write_ms;     /* from the recording's start    */
-    hist_record_t  hist_first;
 } sched_result_t;
-
-static uint8_t sched_hist_cell[HIST_BASE_ADDR + 2u * HIST_SLOT_BYTES];
-
-static uint8_t sched_hist_read(uint16_t addr, void *ctx)
-{
-    (void)ctx;
-    return addr < sizeof sched_hist_cell ? sched_hist_cell[addr] : 0xFFu;
-}
-
-static void sched_hist_write(uint16_t addr, uint8_t value, void *ctx)
-{
-    (void)ctx;
-    if (addr < sizeof sched_hist_cell) {
-        sched_hist_cell[addr] = value;
-    }
-}
 
 enum { SCHED_TX_FUEL = 0, SCHED_TX_ENGINE, SCHED_TX_TRIP, SCHED_TX_DIAG,
        SCHED_TX_HEALTH, SCHED_TX_ROUGH, SCHED_TX_MISF, SCHED_TX_KNOCK,
-       SCHED_TX_LAMBDA, SCHED_TX_DRIVE, SCHED_TX_PREV };
+       SCHED_TX_LAMBDA, SCHED_TX_DRIVE, SCHED_TX_AIR };
 
 /* One frame leaves the scheduler. `in_pass' counts the frames this pass has
  * already emitted, so the second one is the finding rather than the gap that
@@ -176,13 +153,11 @@ static inline bool sched_run(const char *name, sched_opts_t o,
     uint32_t now, first, last;
     uint32_t last_slot, last_write;
     uint8_t  slot = 0u;
+    uint8_t  sub = 0u;
     uint32_t blocked_until = 0;
     uint32_t jseed = 0x2545F491u;
     bool     shadow_have = false;
     uint16_t shadow_prev = 0;
-    persist_backend_t hist_be;
-    hist_store_t hs;
-    hist_record_t hist_prev;
 
     if (!log_load(name, &lf, true)) {
         return false;
@@ -195,11 +170,6 @@ static inline bool sched_run(const char *name, sched_opts_t o,
     memset(r, 0, sizeof *r);
     decode_init(&r->st);
     compute_init(&r->cp);
-    memset(sched_hist_cell, 0xFF, sizeof sched_hist_cell);
-    hist_be.read = sched_hist_read;
-    hist_be.write = sched_hist_write;
-    hist_be.ctx = NULL;
-    (void)hist_load(&hs, &hist_be, &hist_prev);
 
     first = (uint32_t)lf.frames[0].ts_ms;
     last  = (uint32_t)lf.frames[lf.count - 1].ts_ms;
@@ -242,7 +212,7 @@ static inline bool sched_run(const char *name, sched_opts_t o,
 
             last_slot = now;
 
-            if ((slot & 0x03u) == 0u) {
+            if (sub == (uint8_t)TX_SUB_FUEL) {
                 txframes_gather(&r->tx, &r->cp, &r->st, 503, now);
                 r->gathers++;
                 if (r->tx.fuel_now_d > r->max_fuel_now_d) {
@@ -255,9 +225,11 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                     r->max_range_km = r->tx.range_km;
                 }
                 sched_sent(r, SCHED_TX_FUEL, now, &in_pass);
-            } else if ((slot & 0x03u) == 1u) {
+            } else if (sub == (uint8_t)TX_SUB_ENGINE) {
                 sched_sent(r, SCHED_TX_ENGINE, now, &in_pass);
-            } else if ((slot & 0x03u) == 3u) {
+            } else if (sub == (uint8_t)TX_SUB_AIR) {
+                sched_sent(r, SCHED_TX_AIR, now, &in_pass);
+            } else if (sub == (uint8_t)TX_SUB_LAMBDA) {
                 compute_tel_lambda(&r->cp);
                 txframes_gather_lambda(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_LAMBDA, now, &in_pass);
@@ -283,30 +255,15 @@ static inline bool sched_run(const char *name, sched_opts_t o,
             } else if (slot == (uint8_t)TX_SLOT_DRIVE) {
                 txframes_gather_drive(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_DRIVE, now, &in_pass);
-            } else if (slot == (uint8_t)TX_SLOT_PREV) {
-                sched_sent(r, SCHED_TX_PREV, now, &in_pass);
-            } else if (slot == (uint8_t)TX_SLOT_HIST) {
-                hist_record_t d;
-
-                compute_hist(&r->cp, &d);
-                /* No write while the pedal is on the floor (main.c,
-                 * PULL_RUNNING). */
-                if (r->st.throttle < (uint8_t)KNOCK_PULL_THROTTLE &&
-                    hist_save(&hs, &d, now)) {
-                    if (r->hist_writes == 0u) {
-                        r->hist_first = d;
-                        r->hist_first_write_ms = now - first;
-                    }
-                    r->hist_writes++;
-                    if (d.health == (uint8_t)HEALTH_UNKNOWN) {
-                        r->hist_writes_ungraded++;
-                    }
-                }
             }
 
             slot++;
             if (slot >= (uint8_t)TX_SLOTS_PER_SEC) {
                 slot = 0u;
+            }
+            sub++;
+            if (sub >= (uint8_t)TX_SUBS) {
+                sub = 0u;
             }
 
             /* persist_save() decides for itself, every PERSIST_INTERVAL_MS.

@@ -46,7 +46,7 @@ typedef struct {
     uint8_t  diag_reset_cause;  /* RESET_CAUSE_* in config.h               */
     uint8_t  diag_tx_fail;      /* hal_can_send() refusals, saturating     */
     uint16_t diag_uptime_s;     /* seconds since power-up, saturating      */
-    /* 0x604 to 0x60A, HEALTH_UNKNOWN (TEL_S16_UNKNOWN on the signed ones)
+    /* 0x604 to 0x609, HEALTH_UNKNOWN (TEL_S16_UNKNOWN on the signed ones)
      * wherever not known; the wire's bias is added as each frame is
      * assembled (config.h, WIRE_BIAS). One at a time: each gather fills
      * only its own frame's fields. */
@@ -67,7 +67,7 @@ typedef struct {
     uint8_t  lam[5];            /*       Front, Rear, Adapt1, Adapt2,
                                  *       Altitude                          */
     uint8_t  lambda_flags;      /*       LAMBDA_FLAG_*                     */
-    /* 0x609 and 0x60A -- a drive, one at a time */
+    /* 0x609 -- the drive (0x60A, the previous one, until 3.0) */
     hist_record_t hist;
     uint8_t  hist_flags;        /* HIST_FLAG_* in config.h                 */
 } tx_values_t;
@@ -100,7 +100,7 @@ void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
                           uint8_t reset_cause, uint8_t tx_fail,
                           uint16_t uptime_s);
 
-/* The gathers of 0x604 to 0x60A, out of the core. Call each immediately
+/* The gathers of 0x604 to 0x609, out of the core. Call each immediately
  * before its frame's assembly. ⚠ **A quiet bus publishes "not known" in
  * every field** -- 0 on the wire, the opposite of a reading -- and so does
  * a quiet ECU frame in every field made of it (compute_tel_live()). */
@@ -110,13 +110,10 @@ void txframes_gather_misf(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_knock(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_lambda(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 
-/* 0x609, this drive, and 0x60A, the previous drive's as the EEPROM held it
- * at power-up (stored false: none). Call each immediately before
- * txframes_hist(); a quiet bus publishes "not known" everywhere and IdleMin
- * 0. config.h, "the drive's record". */
+/* 0x609, this drive. Call immediately before txframes_hist(); a quiet bus
+ * publishes "not known" everywhere and IdleMin 0. config.h, "the drive's
+ * summary". */
 void txframes_gather_drive(tx_values_t *v, const compute_t *c, uint32_t now_ms);
-void txframes_gather_prev(tx_values_t *v, const compute_t *c,
-                          const hist_record_t *prev, bool stored, uint32_t now_ms);
 
 /* Each writes exactly TXFRAME_DLC bytes. */
 void txframes_fuel(const tx_values_t *v, uint8_t *out);     /* 0x600, 100 ms */
@@ -128,6 +125,10 @@ void txframes_rough(const tx_values_t *v, uint8_t *out);    /* 0x605, 1 s    */
 void txframes_misf(const tx_values_t *v, uint8_t *out);     /* 0x606, 1 s    */
 void txframes_knock(const tx_values_t *v, uint8_t *out);    /* 0x607, 1 s    */
 void txframes_lambda(const tx_values_t *v, uint8_t *out);   /* 0x608, 100 ms */
-void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x609, 0x60A  */
+void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x609, 1 s    */
+/* 0x60B, 100 ms: the ECU's second frame's cells, gathered and written at
+ * once (config.h, "the ECU's second frame"). */
+void txframes_air(const compute_t *c, const decode_state_t *st,
+                  uint32_t now_ms, uint8_t *out);
 
 #endif /* TXFRAMES_H */

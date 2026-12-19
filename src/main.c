@@ -11,8 +11,8 @@
  *
  *    every pass   drain the CAN receive FIFO, offer the clock to the core
  *                 (which integrates distance on its own DIST_TICK_MS step)
- *    every 25 ms  one transmit slot, and AT MOST ONE FRAME in it -- 0x600
- *                 to 0x60A, and the two EEPROM writes in slots that send
+ *    every 20 ms  one transmit slot, and AT MOST ONE FRAME in it -- 0x600
+ *                 to 0x609 and 0x60B, and the EEPROM write in a slot that sends
  *                 nothing.
  *                 config.h has the measurement that forced that.
  */
@@ -34,24 +34,18 @@
 static decode_state_t st;
 static compute_t      cp;
 static persist_t      ps;
-static hist_store_t   hs;
-/* The previous drive's record, as the EEPROM held it at power-up, for
- * 0x60A. Read once; this drive's own record replaces it in the EEPROM, not
- * here. */
-static hist_record_t  prev_drive;
-static bool           prev_stored;
 static tx_values_t    tx;
 
 /* NO EEPROM WRITE WHILE THE PEDAL IS ON THE FLOOR (version 3.0, the owner's
- * request, 18/12/2026). Either write blocks the loop for 40-48 ms and the FIFO
+ * request, 18/12/2026; two writes until 4.0, the trip's alone since). It blocks the loop for 40-48 ms and the FIFO
  * loses frames behind it (docs/firmware/timing.md, *What is actually
  * lost*): three or four of 0x6B0, about one of each page. The retards are
  * states and the next frame has them, but the pull's largest could stand on
  * exactly the frame lost; 3.0's knock reading from 0x280 lost or made
  * knocks so (simulated on seven drives of aqyecu's corpus). It stays with the
  * re-cut, at the owner's word. Holding the writes for the length of a pull
- * costs nothing: both
- * savers are asked again a second later and keep their own rules.
+ * costs nothing: the saver is asked again a second later and keeps its
+ * own rules.
  *
  * The throttle byte is the last 0x280 said; it is not cleared when the bus
  * goes quiet. A bus lost with the pedal floored holds the writes until it
@@ -183,6 +177,7 @@ int main(void)
     uint32_t now;
     uint32_t last_slot;
     uint8_t  slot = 0u;
+    uint8_t  sub = 0u;          /* slot % TX_SUBS, counted, not divided */
     uint16_t vdd_c;
     uint16_t uptime_s = 0u;
     uint8_t  phase = 0u;
@@ -206,10 +201,6 @@ int main(void)
         compute_restore(&cp, rec.total_ul, rec.total_mm,
                         rec.tank_stable_l, rec.tank_stable_valid);
     }
-
-    /* The previous drive, or nothing on a part that has never had a warm
-     * idle: 0x607 then says so with HIST_FLAG_STORED clear. */
-    prev_stored = hist_load(&hs, &hal_eeprom_backend, &prev_drive);
 
     /* CAN_START_MODE is HAL_CAN_MODE_NORMAL unless the build said otherwise;
      * see config.h. A silent build still receives, still decodes and still
@@ -291,14 +282,14 @@ int main(void)
         if ((uint32_t)(now - last_slot) >= (uint32_t)TX_SLOT_MS) {
             last_slot = now;
 
-            if ((slot & 0x03u) == 0u) {
+            if (sub == (uint8_t)TX_SUB_FUEL) {
                 phase++;
 
                 vdd_c = hal_sys_vdd_c();
 
                 /* One gather feeds all four frames. 0x601 goes out one slot
                  * later and 0x602 two, so the oldest thing on the wire is
-                 * 75 ms behind this -- made of accumulators that move in
+                 * 40 ms behind this -- made of accumulators that move in
                  * seconds. */
                 txframes_gather(&tx, &cp, &st, vdd_c, now);
 
@@ -323,12 +314,18 @@ int main(void)
 
                 leds_update(can_ok, compute_data_live(&cp, now),
                             unhealthy_hold > 0u, phase);
-            } else if ((slot & 0x03u) == 1u) {
+            } else if (sub == (uint8_t)TX_SUB_ENGINE) {
                 txframes_engine(&tx, buf);
                 if (!hal_can_send(CAN_ID_TX_ENGINE, buf, TXFRAME_DLC)) {
                     tx_fail_count();
                 }
-            } else if ((slot & 0x03u) == 3u) {
+            } else if (sub == (uint8_t)TX_SUB_AIR) {
+                /* 0x60B, the ECU's second frame's cells (version 4.0). */
+                txframes_air(&cp, &st, now, buf);
+                if (!hal_can_send(CAN_ID_TX_AIR, buf, TXFRAME_DLC)) {
+                    tx_fail_count();
+                }
+            } else if (sub == (uint8_t)TX_SUB_LAMBDA) {
                 /* 0x608, lambda, ten times a second (version 3.0): the
                  * controller's mean since the last one. */
                 compute_tel_lambda(&cp);
@@ -428,27 +425,6 @@ int main(void)
                 if (!hal_can_send(CAN_ID_TX_DRIVE, buf, TXFRAME_DLC)) {
                     tx_fail_count();
                 }
-            } else if (slot == (uint8_t)TX_SLOT_PREV) {
-                /* 0x60A, the previous drive's, from the EEPROM. */
-                txframes_gather_prev(&tx, &cp, &prev_drive, prev_stored, now);
-                txframes_hist(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_PREV, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
-            } else if (slot == (uint8_t)TX_SLOT_HIST) {
-                /* The drive's record, in a slot that sends nothing, for the
-                 * trip record's reason (slot 22): the write blocks for
-                 * HIST_RECORD_BYTES x 4 ms. hist_save() keeps the five-minute
-                 * rule and refuses an unchanged or empty record. The overflow
-                 * the block causes is forgiven the same way. */
-                hist_record_t now_drive;
-
-                if (!PULL_RUNNING()) {
-                    compute_hist(&cp, &now_drive);
-                    if (hist_save(&hs, &now_drive, now)) {
-                        pardon_overflow = true;
-                    }
-                }
             } else if (slot == (uint8_t)TX_SLOT_PERSIST) {
                 rec.total_ul          = cp.total_ul;
                 rec.total_mm          = cp.total_mm;
@@ -499,6 +475,10 @@ int main(void)
             slot++;
             if (slot >= (uint8_t)TX_SLOTS_PER_SEC) {
                 slot = 0u;
+            }
+            sub++;
+            if (sub >= (uint8_t)TX_SUBS) {
+                sub = 0u;
             }
         }
     }

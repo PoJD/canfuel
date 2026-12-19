@@ -348,18 +348,19 @@ class TestFixtureContent(unittest.TestCase):
         self.assertEqual(frame.data, bytes.fromhex("3cfe"))
 
     def test_target_ids_are_free(self):
-        """0x600-0x60A must not be on the bus -- the converter wants them.
+        """0x600-0x60B must not be on the bus -- the converter wants them.
 
         0x603 joined the range with the diagnostic frame, 0x604 with the
         health frame, 0x605 with the cylinder frame and 0x606/0x607 with the drive
-        frames, 0x608-0x60A with version 3.0, and each has to be checked for
+        frames, 0x608-0x60A with version 3.0, 0x60B with 4.0 (0x60A is sent
+        no more, and stays checked), and each has to be checked for
         the same reason as the
         first three: transmitting on an identifier the car already uses does
         not fail, it corrupts. Only the whole-bus logs can say so; the
         filtered ones pass trivially.
         """
         for name in self.facts:
-            collisions = {i for i in self.ids(name) if 0x600 <= i <= 0x60A}
+            collisions = {i for i in self.ids(name) if 0x600 <= i <= 0x60B}
             self.assertEqual(collisions, set(), f"{name}: IDs already taken")
 
     def test_dlc_is_stable_per_id(self):

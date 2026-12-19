@@ -77,8 +77,8 @@ typedef struct {
                                  * KNOCK_HOLD_FRAMES                        */
 } health_t;
 
-/* One drive, as 0x609 and 0x60A carry it and as the EEPROM keeps it
- * (persist.h); config.h, "the drive's record", has the units. 255 = not
+/* One drive, as 0x609 carries it (and 0x60A and the EEPROM did until
+ * version 3.0); config.h, "the drive's summary", has the units. 255 = not
  * known. ⚠ health to adapt2 are filled with one memset: keep them
  * together. */
 typedef struct {
@@ -295,7 +295,7 @@ uint8_t compute_idle_s(const compute_t *c);         /* seconds, saturating */
  * bias; HEALTH_UNKNOWN (TEL_S16_UNKNOWN on the signed ones) where not known.
  * cyl is 1-4. Read only while compute_tel_live(); txframes.c sees to it. */
 int16_t compute_tel_rough(const compute_t *c, uint8_t cyl);   /* 0.01      */
-void    compute_tel_weak(compute_t *c);       /* slot 10, after the second */
+void    compute_tel_weak(compute_t *c);       /* TX_SLOT_ROUGH, after the second */
 uint8_t compute_tel_weak_cyl(const compute_t *c);             /* 1-4       */
 uint8_t compute_tel_weak_by(const compute_t *c);              /* 0.02      */
 uint8_t compute_tel_misf(const compute_t *c, uint8_t cyl);    /* last 60 s */
@@ -303,10 +303,10 @@ uint8_t compute_tel_misf_idle(const compute_t *c);            /* the four  */
 uint8_t compute_tel_drv_misf(const compute_t *c, uint8_t cyl);
 
 /* This drive so far, before the wire bias (txframes.c) -- the EEPROM
- * record's units. config.h, "the drive's record". */
+ * record's units. config.h, "the drive's summary". */
 void compute_hist(const compute_t *c, hist_record_t *out);
 
-/* IdleMin on 0x609 and 0x60A: whole minutes of the record's seconds,
+/* IdleMin on 0x609: whole minutes of the record's seconds,
  * saturating at 255. */
 uint8_t compute_idle_min(uint16_t idle_s);
 

@@ -125,22 +125,16 @@ LOOPS = {
     # division. The index inlines the rough byte, so it carries the same loop.
     "_compute_idle_rough":   [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
     "_compute_idle_health":  [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
-    # 0x606/0x607. A warm second's IdleHealth sample takes the grade to
-    # 1/32 rpm as compute_idle_health() does; the drive record is
-    # HIST_RECORD_BYTES read or written a byte at a time, and the copy of it
-    # kept for "only on change" is the seven bytes of hist_record_t (six
-    # until Knocks joined it, version 3.0).
+    # 0x609. A warm second's IdleHealth sample takes the grade to 1/32 rpm
+    # as compute_idle_health() does. (The drive record's EEPROM loops went
+    # with 0x60A, version 4.0.)
     "_idle_grade":           [("ROUGH_OUT_SHIFT", None,   "rotate, a warm second's IdleHealth sample")],
-    "_hist_slot_read":       [("HIST_RECORD_BYTES", None, "")],
-    "_hist_save":            [("HIST_RECORD_BYTES", None, "the record, a byte a write"),
-                              (None, 7,                   "the record kept for only-on-change")],
-    "_txframes_gather_prev": [(None, 7,                   "the previous drive's record copied")],
     # Version 3.0, the ECU's own frame 0x6B0. compute_on_tel runs on every
     # one and holds two four-cylinder loops in different arms of its switch
     # (page 2's retards, page 3's misfire counters): the listing's widest
     # backward span is the switch itself, so the whole function is costed
     # four times over -- an overcount, since a frame runs one arm, and the
-    # safe side of one. compute_tel_second, once a second in slot 6: four
+    # safe side of one. compute_tel_second, once a second in slot 7: four
     # loops over the cylinders one after the other (the means, the roughness
     # window, the drive's misfires, the misfire window). tel_weak compares
     # three cylinders with the first; the gathers of 0x605 and 0x606 walk
@@ -203,9 +197,6 @@ NOT_LOOPS = {
     # makes it byte moves -- compute.c says so.)
     "_compute_torque_target_cnm",
     "_pedal_step",
-    # Start-up only, once: two seven-byte record copies after reading the two
-    # slots, which hist_slot_read() costs.
-    "_hist_load",
     "_can_set_filter",
     # hal_can_send searches three transmit buffers and the search is three
     # explicit ifs, not a loop. Its backward branches are XC8 merging the
@@ -234,24 +225,23 @@ BUDGETS = {
     # the ECU's frame in as a third kind, costed with its overcount above.
     "rx_frame": ("one received frame, decoded and accumulated", 3600.0),
     "compute_tick": ("compute_tick, worst case (with the tank sample)", 1000.0),
-    # The transmit slots. Each is TX_SLOT_MS = 25 ms wide and holds one frame,
+    # The transmit slots. Each is TX_SLOT_MS = 20 ms wide (25 ms until 4.0) and holds one frame,
     # so the ceilings are about what the work costs rather than about the slot:
     # the binding constraint is the receive FIFO, not the slot, and docs/firmware/timing.md
     # says why. A budget that suddenly needs raising means a slot grew a second
     # job, which is the thing the whole arrangement forbids.
-    "slot_fuel":    ("slots = 0 mod 4: the A/D, the gather and 0x600", 3600.0),
-    "slot_engine":  ("slots = 1 mod 4: 0x601", 500.0),
-    "slot_lambda":  ("slots = 3 mod 4: the tenth's lambda and 0x608", 1500.0),
+    "slot_fuel":    ("slots = 0 mod 5: the A/D, the gather and 0x600", 3600.0),
+    "slot_engine":  ("slots = 1 mod 5: 0x601", 500.0),
+    "slot_lambda":  ("slots = 3 mod 5: the tenth's lambda and 0x608", 1500.0),
+    "slot_air":     ("slots = 4 mod 5: 0x60B", 500.0),
     "slot_trip":    ("slot 2: the trip totals and 0x602", 1200.0),
-    "slot_health":  ("slot 6: the ECU frame's second and 0x604", 4000.0),
-    "slot_rough":   ("slot 10: the weakest cylinder and 0x605", 1200.0),
-    "slot_misf":    ("slot 14: 0x606", 1500.0),
-    "slot_knock":   ("slot 18: 0x607", 1000.0),
-    "slot_persist": ("slot 22: persist_save, excluding the EEPROM write", 1200.0),
-    "slot_hist":    ("slot 26: hist_save, excluding the EEPROM write", 3000.0),
-    "slot_diag":    ("slot 30: 0x603", 600.0),
-    "slot_drive":   ("slot 34: the drive's figures and 0x609", 2000.0),
-    "slot_prev":    ("slot 38: 0x60A", 600.0),
+    "slot_health":  ("slot 7: the ECU frame's second and 0x604", 4000.0),
+    "slot_rough":   ("slot 12: the weakest cylinder and 0x605", 1200.0),
+    "slot_misf":    ("slot 17: 0x606", 1500.0),
+    "slot_knock":   ("slot 22: 0x607", 1000.0),
+    "slot_persist": ("slot 27: persist_save, excluding the EEPROM write", 1200.0),
+    "slot_diag":    ("slot 37: 0x603", 600.0),
+    "slot_drive":   ("slot 42: the drive's figures and 0x609", 2000.0),
     # The worst pass outside an EEPROM write (docs/firmware/timing.md, *The
     # answer: where the margin is*): the dearest slot, compute_tick with the
     # tank sample and a FIFO drain -- ordinary, one frame of each kind the
@@ -427,7 +417,7 @@ def budgets(words, calls, loops, constants):
 
     # ONE SLOT, ONE FRAME -- see src/config.h. Every slot is TX_SLOT_MS apart
     # and sends at most one frame, so these are separate budgets rather than
-    # one lump, and each is measured against the same 25 ms.
+    # one lump, and each is measured against the same 20 ms slot.
     send = cost("_hal_can_send")
     slot_fuel = (
         cost("_hal_sys_vdd_c")
@@ -437,7 +427,9 @@ def budgets(words, calls, loops, constants):
         + send
         + cost("_leds_update")
     )
+    # 0x601 and 0x60B each have a slot of their own (version 4.0, 20 ms).
     slot_engine = cost("_txframes_engine") + send
+    slot_air = cost("_txframes_air") + send
     slot_lambda = (cost("_compute_tel_lambda") + cost("_txframes_gather_lambda")
                    + cost("_txframes_lambda") + send)
     # txframes_gather_trip is the two divisions by 1000 that would otherwise sit
@@ -451,21 +443,17 @@ def budgets(words, calls, loops, constants):
                    + 3 * (cost("_div_round") + cost("_mul_u32_u16") + 8)
                    + cost("_txframes_gather_health")
                    + cost("_txframes_health") + send)
-    # The window's weakest cylinder for the next 0x604, out of slot 6.
+    # The window's weakest cylinder for the next 0x604, out of slot 7.
     slot_rough = (cost("_compute_tel_weak") + cost("_txframes_gather_rough")
                   + cost("_txframes_rough") + send)
     slot_misf = cost("_txframes_gather_misf") + cost("_txframes_misf") + send
     slot_knock = cost("_txframes_gather_knock") + cost("_txframes_knock") + send
     slot_drive = cost("_txframes_gather_drive") + cost("_txframes_hist") + send
-    slot_prev = cost("_txframes_gather_prev") + cost("_txframes_hist") + send
-    # The same figures again and the decision whether to write; the write
-    # itself is EEPROM time, analysed in docs/firmware/timing.md.
-    slot_hist = cost("_compute_hist") + cost("_hist_save")
     slot_persist = cost("_persist_save")
 
-    slots = (slot_fuel, slot_engine, slot_lambda, slot_trip, slot_diag,
+    slots = (slot_fuel, slot_engine, slot_lambda, slot_air, slot_trip, slot_diag,
              slot_health, slot_rough, slot_misf, slot_knock, slot_drive,
-             slot_prev, slot_hist, slot_persist)
+             slot_persist)
     rest = cost("_compute_tick") + max(slots)
     pass_ordinary = rx_engine + rx_tel + rx_fuel + rx_base + rest
     pass_limit = 2 * rx_engine + 2 * rx_tel + rx_fuel + 3 * rx_base + rest
@@ -476,16 +464,15 @@ def budgets(words, calls, loops, constants):
         "slot_fuel": slot_fuel,
         "slot_engine": slot_engine,
         "slot_lambda": slot_lambda,
+        "slot_air": slot_air,
         "slot_trip": slot_trip,
         "slot_health": slot_health,
         "slot_rough": slot_rough,
         "slot_misf": slot_misf,
         "slot_knock": slot_knock,
         "slot_persist": slot_persist,
-        "slot_hist": slot_hist,
         "slot_diag": slot_diag,
         "slot_drive": slot_drive,
-        "slot_prev": slot_prev,
         "pass_ordinary": pass_ordinary,
         "pass_limit": pass_limit,
     }

@@ -13,10 +13,10 @@ included) and inserting a stuff bit after every five equal ones. Load is that
 total over the capture's span, against 500,000 bit/s.
 
 The converter's own frames are not in any capture (the MFD and the USBtin are
-one or the other), so they are added from the schedule: two fast frames each
-at `TX_SLOTS_PER_SEC / 4` a second, 0x608 as often since version 3.0, 0x602,
-0x604 to 0x607, 0x609 and 0x60A once a second, and 0x603 once a second only
-with JP1 (`src/config.h`, *timing*). Their stuffing is the
+one or the other), so they are added from the schedule: four fast frames
+(0x600, 0x601, 0x608 since version 3.0 and 0x60B since 4.0) each at
+`TX_SLOTS_PER_SEC / TX_SUBS` a second, 0x602, 0x604 to 0x607 and 0x609 once
+a second, and 0x603 once a second only with JP1 (`src/config.h`, *timing*). Their stuffing is the
 mean of the capture's own 8-byte frames; the worst case is printed beside it.
 
 Only a capture with every identifier says anything: the later fixtures are
@@ -99,16 +99,16 @@ def worst_stuff(dlc: int) -> int:
     return (34 + 8 * dlc - 1) // 4
 
 
-# The once-a-second frames sent without JP1: 0x602, 0x604 to 0x607, 0x609
-# and 0x60A.
+# The once-a-second frames sent without JP1: 0x602, 0x604 to 0x607 and
+# 0x609 (0x60A was sent until version 3.0).
 SLOW_ALWAYS = ("TX_SLOT_TRIP", "TX_SLOT_HEALTH", "TX_SLOT_ROUGH",
-               "TX_SLOT_MISF", "TX_SLOT_KNOCK", "TX_SLOT_DRIVE", "TX_SLOT_PREV")
-# The fast frames: 0x600, 0x601 and, since version 3.0, 0x608.
-FAST_FRAMES = 3
+               "TX_SLOT_MISF", "TX_SLOT_KNOCK", "TX_SLOT_DRIVE")
+# The fast frames: 0x600, 0x601, 0x608 (version 3.0) and 0x60B (4.0).
+FAST_FRAMES = 4
 
 
 def converter_rates() -> dict[str, float]:
-    fast = config_int("TX_SLOTS_PER_SEC") / 4
+    fast = config_int("TX_SLOTS_PER_SEC") / config_int("TX_SUBS")
     for name in SLOW_ALWAYS:                 # each must still be a slot
         config_int(name)
     return {"always": FAST_FRAMES * fast + len(SLOW_ALWAYS), "jp1": 1}

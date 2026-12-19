@@ -1,7 +1,8 @@
 # Frames transmitted by the converter
 
-Eleven frames of our own on free IDs. Every whole-bus log confirms that
-nobody else uses 0x600–0x60A (`test_target_ids_are_free`).
+Eleven frames of our own on free IDs, 0x600 to 0x609 and 0x60B (0x60A, the
+previous drive, until version 3.0). Every whole-bus log confirms that
+nobody else uses 0x600–0x60B (`test_target_ids_are_free`).
 
 **Everything is big endian**, unsigned but for Torque, Rough1–4 and Lambda. The car uses little endian, we use big
 endian — deliberately, so the two cannot be confused, and the MFD15 handles
@@ -32,7 +33,8 @@ both (the Format column in the TRI file, 0 = big endian).
 both unsigned in tenths; the owner asked for whole numbers, engine braking
 below zero and the pedal as a sensor of its own, and the pedal took the byte
 Power no longer needs. Torque, Power and the pedal change at most four times a
-second whatever 0x601's own period (*Torque and Power*, below).
+second whatever 0x601's own period (*Torque and Power*, below), which is
+100 ms.
 
 Flow is carried separately in 0x601 even when FuelNow is currently sending
 l/100 km, so the display can show the instantaneous flow whatever unit FuelNow
@@ -251,7 +253,7 @@ the numbers stay plausible. The uptime beside it makes the restart visible and
 this byte says whether it was the watchdog or the car's supply — different
 faults with different fixes.
 
-## Not known on 0x604 to 0x60A — zero on the wire, every figure one up
+## Not known on 0x604 to 0x60B — zero on the wire, every figure one up
 
 **Since version 3.0 (the owner's decision, 18/12/2026) every unsigned figure
 byte of 0x604 to 0x60A is sent one up, and "not known" is 0**; the TRI takes
@@ -266,7 +268,9 @@ in every unsigned byte of every frame. IdleSec and IdleMin are durations,
 always known; WeakCyl in the flags byte of 0x609/0x60A is 1–4 and 0 when
 not known; the flags are flags. Inside the firmware 255 is still "not
 known" and the readings saturate at 254; `txframes.c` adds the bias as it
-assembles a frame (`src/config.h`, `WIRE_BIAS`). In the tables below the
+assembles a frame (`src/config.h`, `WIRE_BIAS`). **0x60B** (4.0) keeps the
+same rule — its Spark the one byte sent inverted rather than one up, where
+"not known" is 0 all the same (*0x60B*, below). In the tables below the
 units are the readings', before the bias.
 
 ## The ECU's own frame, 0x6B0 — what 0x604 to 0x60A read since version 3.0
@@ -290,9 +294,10 @@ before.
 - **A frame is live for `TEL_TIMEOUT_MS`** (500 ms) after the last; a
   frame the receiver never saw is counted by the ECU's own counter in b0,
   and lost frames are simply missing from the sums — a mean over what came.
-- **A second closes in slot 6** (`compute_tel_second()`), before 0x604, so
-  0x604 to 0x607 and 0x609 read the same second. The lambda mean closes
-  every 100 ms in the slots ≡ 3 mod 4, before 0x608; a tenth with no value
+- **A second closes in slot 7** (`compute_tel_second()`; slot 6 of 25 ms
+  until 4.0), before 0x604, so 0x604 to 0x607 and 0x609 read the same
+  second. The lambda mean closes every 100 ms in the slots ≡ 3 mod 5,
+  before 0x608; a tenth with no value
   keeps the last mean (an EEPROM write can take a whole one).
 - **A counting second** is one in which page 0 came and every page 0 had
   b5 bit 7 clear (the ECU's misfire detection on, 014.4) and bit 6 set (the
@@ -439,13 +444,17 @@ knock.
 | 6 | Altitude | 1/128 | the altitude factor (006.4), 128 = 1.0 |
 | 7 | flags, layout version | | bit 1 Live |
 
-**Ten a second, in the slots ≡ 3 mod 4** — live, but no livelier than the
+**Ten a second, in the slots ≡ 3 mod 5** — live, but no livelier than the
 fuel figures (the owner). Raw ECU units; the TRI scales them.
 
-## 0x609 and 0x60A @ 1 s — this drive, and the previous drive
+## 0x609 @ 1 s — this drive
 
-**One layout for both**: 0x609 is this drive so far, 0x60A the drive before
-it, read from the EEPROM at power-up.
+0x609 is this drive so far, from nought at every power-up. **Until version
+3.0 0x60A carried the drive before it in the same layout**, read from the
+EEPROM at power-up; the display had no row for it after the 63-row cut
+(mfd15's `docs/sensors.md`), and **4.0 sends it no more and keeps no record**
+— the record's code paid for 0x6B1 and 0x60B in a program memory that was
+all but full (`changelog.md`, 4.0).
 
 | Byte | Name | Unit | Notes |
 |---|---|---|---|
@@ -456,28 +465,69 @@ it, read from the EEPROM at power-up.
 | 4 | WeakBy | 0.02 | the drive's roughest cylinder over its warm idling seconds, its mean less the four's |
 | 5 | Adapt1 | raw + 128 | 032.1 at the drive's end |
 | 6 | Adapt2 | raw | 032.2 at the drive's end |
-| 7 | flags | | bit 0 Stored (0x60A: a record was found), bit 1 Live, **bits 4–2 WeakCyl** (1–4, 0 not known), bits 7–5 `HIST_LAYOUT_VERSION` (1) |
+| 7 | flags | | bit 0 0 (0x60A's Stored until 3.0), bit 1 Live, **bits 4–2 WeakCyl** (1–4, 0 not known), bits 7–5 `HIST_LAYOUT_VERSION` (1) |
 
-**Warm** is oil at `HIST_WARM_OIL_C100` and over, as before. **The record**
-is written in slot 26 at most every five minutes and only on a change
-(`persist.c`, `hist_save()`), never in a pull — so 032 at the drive's end
-can be up to five minutes old; 032 moves slowly. **The EEPROM record**
-(`HIST_RECORD_BYTES`, 12): IdleS (2), Health, Misf, Knocks, WeakCyl, a
-sequence byte, WeakBy, 032.1, 032.2 and a CRC-16 over the ten before it,
-two slots from address 768. **The first power-up on 3.0 finds no previous
-drive**: a 2.x record does not pass the new check (0x60A reads "not
-known", Stored clear) — the first drive on 3.0 is the first 0x60A shows.
+**Warm** is oil at `HIST_WARM_OIL_C100` and over, as before. 032 is the
+last received.
+
+## 0x60B @ 100 ms — the ECU's second frame: air, plate, spark, intake, faults
+
+**From version 4.0 the converter reads the ECU's second frame 0x6B1 as
+well** (an image whose recipe ends in `-tel3`; aqyecu's
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+*A second frame, 0x6B1*, and `LAYOUT2` in aqyecu's `ecu/m59tel.py`). It
+sends right behind each 0x6B0, paged by the low three bits of b0, so b1–b7
+mean something else from one frame to the next and **the display cannot
+read it itself**: a TRI row has no way to pick a page. The converter takes
+five cells by page and computes nothing (`config.h`, *the ECU's second
+frame*; `decode.c`):
+
+| Byte | Name | From 0x6B1 | On the wire | The TRI |
+|---|---|---|---|---|
+| 0–1 | Air | pages 0, 4, b1–b2, low byte first: the air (003.2) | the word one up | × 0.06938 g/s, offset −0.06938 |
+| 2 | Plate | pages 0, 4, b5: the throttle plate (003.3) | one up | × 0.434 °, offset −0.434 |
+| 3 | Spark | pages 0, 4, b6: the last cylinder's ignition byte (003.4) | **inverted**, 255 − v | × 0.75 °BTDC, offset −119.25 |
+| 4 | IAT | page 1, b4: the intake air (004.4) | **v >> 1**, one up | × 1.5 °C, offset −49.5 |
+| 5 | Faults | page 5, b1: the records in the fault memory, 0–30 | one up | offset −1 |
+| 6 | — | | free, 0 | |
+| 7 | flags, layout version | | bit 1 Live | |
+
+- **Every cell is the last received**: the ECU sends the air, the plate and
+  the spark every 40 ms, the intake air and the faults every 80 ms; ten a
+  second is what the display shows, like 0x600 and 0x608, and a mean over
+  100 ms would be two or three values (a decision: a tile too restless to
+  read is the reason to revisit it — the TRI's decimals first, as Lambda
+  and Front went to one place, 19/12/2026).
+- **Not known** is 0, as everywhere from 0x604 on: a cell before its page
+  first came, and every byte while 0x6B0 is not live (`TEL_TIMEOUT_MS`) —
+  the second frame comes only behind the first. An image that sends 0x6B0
+  alone (`-tel2`) reads not known throughout.
+- **The spark goes out inverted and the intake air halved, by decision**, so
+  that the display needs a positive multiplier alone (no file of
+  CANchecked's shows a negative one): the ECU's 0.75 × (96 − v) °BTDC falls
+  as its byte rises, and inverted, "not known" (255) is 0 by itself; the
+  intake air's ECU step is v >> 1, which the TRI's shift cannot take after
+  the bias. A cell at 255 (the air at 0xFFFF) reads not known; none can
+  reach it.
+- **The air's scale**: the cell × 25 / 2 as a KWP word, its high byte ×
+  1.421 g/s and its low over 182 (aqyecu's `m59tel.SCALE2`), 0.06938 g/s a
+  count within a third of a per cent from 3 g/s up — what VCDS's 003.2
+  shows.
 
 ## The frames are spaced out, and it is not tidiness
 
-**One frame leaves every 25 ms and never two together.** Forty slots a
-second: 0x600 in every slot ≡ 0 mod 4, 0x601 in ≡ 1 and, since version 3.0,
-0x608 in ≡ 3 — all three at 10 Hz. The ten slots ≡ 2 mod 4 carry the
-once-a-second frames and the two EEPROM writes: 0x602 at 50 ms (slot 2),
-0x604 at 150 (6), 0x605 at 250 (10), 0x606 at 350 (14), 0x607 at 450 (18),
-the trip record's write at 550 (22) and the drive record's at 650 (26),
-which send nothing, 0x603 at 750 (30), 0x609 at 850 (34) and 0x60A at 950
-(38). All ten are used.
+**One frame leaves every 20 ms and never two together** (25 ms until
+version 4.0). Fifty slots a second, counted in fives (`TX_SUBS`): 0x600 in
+every slot ≡ 0 mod 5, 0x601 in ≡ 1, 0x608 (version 3.0) in ≡ 3 and 0x60B
+(4.0) in ≡ 4, all four at 10 Hz. The ten slots ≡ 2 mod 5 carry the
+once-a-second frames and the EEPROM write: 0x602 at 40 ms (slot 2),
+0x604 at 140 (7), 0x605 at 240 (12), 0x606 at 340 (17), 0x607 at 440 (22),
+the trip record's write at 540 (27), which sends nothing, 0x603 at 740
+(37) and 0x609 at 840 (42). Slots 32 and 47 are free (the drive record's
+write and 0x60A until 4.0). The slot went from 25 to 20 ms so that 0x60B
+could have ten a second without slowing 0x601 (the owner, 19/12/2026);
+twenty milliseconds is still some eighty frames' time between two of
+ours.
 
 **It is bought with a bench measurement, not with reasoning.** The frames used
 to go out in two bursts, 0x600 and 0x601 back to back and 0x602 and 0x603
@@ -966,7 +1016,7 @@ of 2/12/2026 answers.
 | Situation | Behaviour |
 |---|---|
 | flow is 0 | FuelNow 0.0 |
-| data source lost for > 500 ms | every bus-derived value zero, VddConv unchanged; 0x604–0x60A "not known", zero on the wire (0x8000 on the signed words) |
+| data source lost for > 500 ms | every bus-derived value zero, VddConv unchanged; 0x604–0x609 and 0x60B "not known", zero on the wire (0x8000 on the signed words) |
 | engine stopped (rpm 0 or counter 0) | flow zero, not frozen at its last reading |
 | distance < 100 m | FuelAvg 0.0 |
 | no kilometre completed yet | Range uses the 9 l/100 km the basis opens at |
