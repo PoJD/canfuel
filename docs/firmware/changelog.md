@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 3.0 | `3be0b4a` | `69a90ac` | not yet |
+| 3.0 | `3be0b4a` | `69a90ac` | 19/12/2026 |
 | 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
 | 2.0 | `25226b7` | `06bbba3` | 2/12/2026 |
 | 1.2 | `32a8ff4` | `cb390a1` | 22/11/2026 |
@@ -62,7 +62,10 @@ Nothing since 3.0.
 
 ---
 
-## 3.0 — cut 18/12/2026, re-cut the same day and on 19/12/2026, not flashed yet
+## 3.0 — flashed 19/12/2026
+
+Hex SHA-256 `ee2110cd26fe11f20aff00a2ff5b0f3c37b5bcadbd30f6b951c99a13794a476b`.
+Cut 18/12/2026, re-cut the same day and on 19/12/2026.
 
 Changes since 2.1. **Major: the TRI changes with it, laid out anew** (81
 rows in a logical order: the car, the display, then 0x600 to 0x60A in

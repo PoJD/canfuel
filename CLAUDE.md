@@ -455,7 +455,10 @@ purpose.
 (`docs/firmware/flashing.md`): **`-OL` on every programming command**;
 **the PICkit powers the board (`-W4.5`) and that is the default**
 (*the maintainer*, 18/12/2026): in the car with the ignition off, or bare on
-the desk — never while another supply feeds it. The command is
+the desk — never while another supply feeds it. **The board is in the car
+when it is flashed, unless he says otherwise** (*the maintainer*,
+19/12/2026): record it so in `flashing.md`'s table, without asking. The
+command is
 `python tools/flash.py --power-from-programmer --preserve-eeprom`; a run that
 reports the board unpowered gets `--power-from-programmer`, not a request to
 power it. The

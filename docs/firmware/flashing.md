@@ -81,12 +81,11 @@ threshold the device carries had to be dug out of the git log
 | 2026-11-22 | `32a8ff4` | normal, `--preserve-eeprom`, `--power-from-programmer` (the board out of the car, unpowered) | `8c9d5e2155c46b2360e2c8858d0d34fd78b31c4691acfe593d56789efaf80f6b` | `flash.py`'s `flashed:` line, read off the owner's photograph; `PASS`. 0x605 (the cylinders), 0x606/0x607 (the drive record), board 2's `VDD_NUMERATOR_C`. On the display straight after: VddConv 5.00, the trip, average and tank as before the flash, 0x605-0x607 at "not known" |
 | 2026-12-02 | `9701046` (version 2.0, firmware of `25226b7`) | normal, `--preserve-eeprom`, `--power-from-programmer` (the board in its place in the car) | `36fc19822aaf25a6ce16840aeb284526d01551b44c3d5f3d39d43160a9ba7eaa` | `flash.py`'s `flashed:` line, read off the owner's photograph of 23:19; `PASS`, and its `released from reset` check is printed only on the `--preserve-eeprom` path. The torque rule of 2/12/2026 with 0x601's new layout, and the drive record written only after a minute of warm idle |
 | 2026-12-18 | `596597a` (version 2.1) | normal, `--preserve-eeprom`, `--power-from-programmer` (the board in the car, ignition off) | `4d394f101f46bbbe9035536077ac140ae8b109db94e1665f633a7b695689caa5` | `flash.py`'s `flashed:` line; `PASS`, EEData read back identical. 0x605's cylinders named by the camshaft's mark at every idling stroke, IdleHealth from about 5 s of idle |
+| 2026-12-19 | `4b40289` (version 3.0, firmware of `3be0b4a`) | normal, `--preserve-eeprom`, `--power-from-programmer` (the board in the car) | `ee2110cd26fe11f20aff00a2ff5b0f3c37b5bcadbd30f6b951c99a13794a476b` | `flash.py`'s `flashed:` line; `PASS`, EEData read back identical. 0x604 to 0x60A read the ECU's own frame 0x6B0, 0x603 b2 is RxLost; needs mfd15's TRI `69a90ac` |
 
 **What the repository holds that the car does not** is
 `git log <the last row's commit>.. -- src mplab/Makefile`; anything it lists
-is in no converter yet. **Version 3.0** (`1ed1c07`, cut 18/12/2026): the
-knock control's retard through a pull, with mfd15's TRI `0c4e18a`
-(`changelog.md`, *3.0*).
+is in no converter yet.
 
 The oil scale moved to `raw − 60` in `decode.c` on 15/10 with no flash of
 its own; the display reads oil off 0x420 itself.
