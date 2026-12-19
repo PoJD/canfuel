@@ -347,3 +347,12 @@ void txframes_air(const compute_t *c, const decode_state_t *st,
         }
     }
 }
+
+/* 0x6B8 (config.h, "the fault memory cleared by the pedal"). */
+void txframes_clear(uint8_t *out)
+{
+    static const uint8_t key[TXFRAME_DLC] =
+        { 'C', 'L', 'R', 'F', 'A', 'U', 'L', 'T' };
+
+    memcpy(out, key, TXFRAME_DLC);
+}

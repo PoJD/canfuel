@@ -320,9 +320,19 @@ int main(void)
                     tx_fail_count();
                 }
             } else if (sub == (uint8_t)TX_SUB_AIR) {
-                /* 0x60B, the ECU's second frame's cells (version 4.0). */
-                txframes_air(&cp, &st, now, buf);
-                if (!hal_can_send(CAN_ID_TX_AIR, buf, TXFRAME_DLC)) {
+                /* 0x60B, the ECU's second frame's cells (version 4.0) --
+                 * or, the one time the pedal has asked for it, the clearing
+                 * of the fault memory in its place (4.1): still one frame a
+                 * slot, and a 0x60B missed is a tenth of a second. */
+                uint16_t id = CAN_ID_TX_AIR;
+
+                if (compute_clear_step(&cp, &st, now)) {
+                    id = CAN_ID_TX_CLEAR;
+                    txframes_clear(buf);
+                } else {
+                    txframes_air(&cp, &st, now, buf);
+                }
+                if (!hal_can_send(id, buf, TXFRAME_DLC)) {
                     tx_fail_count();
                 }
             } else if (sub == (uint8_t)TX_SUB_LAMBDA) {

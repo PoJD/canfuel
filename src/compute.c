@@ -1372,3 +1372,36 @@ void compute_hist(const compute_t *c, hist_record_t *out)
     out->adapt1 = t->adapt1;
     out->adapt2 = t->adapt2;
 }
+
+bool compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms)
+{
+    uint8_t n = c->clear_n;
+
+    if (st->rpm_q4 != 0u || st->fault_bcd == 0u ||
+        st->fault_bcd == FAULT_NOT_KNOWN ||
+        !compute_data_live(c, now_ms) || !compute_tel_live(c, now_ms)) {
+        /* Down until seen up: a pedal already on the floor when the gate
+         * opens is not a press. */
+        c->clear_n = 0u;
+        c->clear_down = true;
+        return false;
+    }
+    if (n != 0u && ++c->clear_ticks > (uint8_t)CLEAR_WINDOW_TICKS) {
+        n = 0u;
+    }
+    if (st->throttle <= (uint8_t)CLEAR_PEDAL_UP) {
+        c->clear_down = false;
+    } else if (st->throttle >= (uint8_t)CLEAR_PEDAL_DOWN && !c->clear_down) {
+        c->clear_down = true;
+        if (n == 0u) {
+            c->clear_ticks = 0u;
+        }
+        n++;
+        if (n >= (uint8_t)CLEAR_PRESSES) {
+            c->clear_n = 0u;
+            return true;
+        }
+    }
+    c->clear_n = n;
+    return false;
+}

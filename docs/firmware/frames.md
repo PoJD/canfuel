@@ -2,7 +2,9 @@
 
 Eleven frames of our own on free IDs, 0x600 to 0x609 and 0x60B (0x60A, the
 previous drive, until version 3.0). Every whole-bus log confirms that
-nobody else uses 0x600–0x60B (`test_target_ids_are_free`).
+nobody else uses 0x600–0x60B (`test_target_ids_are_free`). A twelfth,
+**0x6B8**, is no figure but a command to the engine ECU, sent once when the
+driver asks for it with the pedal (*0x6B8*, below).
 
 **Everything is big endian**, unsigned but for Torque, Rough1–4 and Lambda. The car uses little endian, we use big
 endian — deliberately, so the two cannot be confused, and the MFD15 handles
@@ -532,6 +534,36 @@ round; the count of 3.0's Faults went with it. On aqyecu's `92` it shows
   1.421 g/s and its low over 182 (aqyecu's `m59tel.SCALE2`), 0.06938 g/s a
   count within a third of a per cent from 3 g/s up — what VCDS's 003.2
   shows.
+
+## 0x6B8, once — the fault memory cleared by the pedal
+
+**From version 4.1** (the owner, 19/12/2026: a fault cleared without
+VCDS). **With the ignition on and the engine stopped, the accelerator to
+the floor three times, released between, within seven seconds**: the
+converter sends one frame, `43 4C 52 46 41 55 4C 54` ("CLRFAULT"), in the
+place of one 0x60B, and an ECU image whose recipe ends in `-tel3` runs its
+own clearing on it (aqyecu's
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+*The fault memory cleared over CAN*).
+
+⚠ **It clears what VCDS's 05 clears: the lambda adaptations (Adapt1 and
+Adapt2 to 0), the readiness and the misfire counters with the faults.**
+Read Adapt1 and Adapt2 off the display first.
+
+- **The acknowledgement is `Fault` going to 0.** Nothing is repeated by
+  itself; if `Fault` stands, the gesture is made again.
+- **It is sent only with a fault in the memory.** With `Fault` at 0 the
+  gesture does nothing: it would only throw the adaptations away (a
+  decision). Nor without 0x6B0 arriving, nor before the fault page was
+  read, nor at any engine speed but 0 — and the ECU itself looks at the
+  frame only before the start.
+- **Pressed is 0x280 b5 at 200 or above, released 45 or below**
+  (`CLEAR_PEDAL_DOWN`, `CLEAR_PEDAL_UP`): a pedal hovering between is one
+  press, and one already down when the conditions come true is none.
+  Measured with the engine stopped (aqyecu, 19/12/2026): the floor reads
+  221, the rest 35, and three presses without hurry take 4.3 s.
+- The pedal is looked at ten times a second (`compute_clear_step()`), so a
+  press has to stay on the floor for a tenth of a second.
 
 ## The frames are spaced out, and it is not tidiness
 

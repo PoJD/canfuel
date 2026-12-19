@@ -239,6 +239,11 @@ typedef struct {
     health_t health;
     torque_t tq;
     tel_t    tel;
+
+    /* --- the clearing gesture (config.h, 0x6B8) ------------------------- */
+    uint8_t  clear_n;           /* presses so far, 0 none                   */
+    uint8_t  clear_ticks;       /* tenths of a second since the first       */
+    bool     clear_down;        /* the pedal has not come back up           */
 } compute_t;
 
 /* Empty accumulators, nothing known yet. */
@@ -284,6 +289,11 @@ void compute_tel_lambda(compute_t *c);
 /* True while 0x6B0 arrives: none for TEL_TIMEOUT_MS makes every figure from
  * it "not known". */
 bool compute_tel_live(const compute_t *c, uint32_t now_ms);
+
+/* The clearing gesture, once every 100 ms, from 0x60B's slot: true once, when
+ * the last press completes it, and the caller sends 0x6B8 (config.h, "the
+ * fault memory cleared by the pedal"). */
+bool compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
 /* The health frame's IdleHealth and IdleSec, before the wire bias
  * (txframes.c adds WIRE_BIAS), HEALTH_UNKNOWN where not known. */

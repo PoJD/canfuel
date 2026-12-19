@@ -33,6 +33,11 @@ the layout and the reasoning behind every figure.
 | **0x606** this drive | the drive's warm idle: minutes, mean IdleHealth, misfires a minute, the weakest cylinder and by how much; from 3.0 **DrvKnocks**, how often the knock control stepped in |
 | **0x60B** the ECU's second frame, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel3`, which the display cannot read itself |
 
+**It can also clear the ECU's fault memory** (4.1): the ignition on, the
+engine stopped, the accelerator to the floor three times within seven
+seconds — the adaptations go with the faults
+([`frames.md`](docs/firmware/frames.md), *0x6B8*).
+
 What else it does on its own:
 
 - **The average resets itself at the pump** — when the tank gauge rises
@@ -80,8 +85,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 31,914 B | 32,768 B | 97.4 % | the firmware itself |
-| Data space | 1,401 B | 3,649 B | 38.4 % | RAM |
+| Program space | 32,396 B | 32,768 B | 98.9 % | the firmware itself |
+| Data space | 1,406 B | 3,649 B | 38.5 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written

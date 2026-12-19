@@ -473,6 +473,35 @@
 #define FAULT_WAITING           255u    /* the next record's code awaited    */
 #define FAULT_NOT_KNOWN         0xFFFFu /* decode_state_t.fault_bcd, no page */
 
+/* --- the fault memory cleared by the pedal, 0x6B8 (version 4.1) --------- */
+
+/* THE GESTURE (the owner, 19/12/2026: a fault cleared without VCDS). The
+ * ignition on, the engine stopped, a fault in the memory: the accelerator to
+ * the floor CLEAR_PRESSES times, released between, all within
+ * CLEAR_WINDOW_TICKS of the first -- and ONE frame goes out, "CLRFAULT" on
+ * 0x6B8, on which an ECU image ending in -tel3 runs its own clearing
+ * (aqyecu's ecu/README.md, *The fault memory cleared over CAN*). IT CLEARS
+ * WHAT VCDS's 05 CLEARS: the lambda adaptations, the readiness and the
+ * misfire counters with the faults. Fault on the display going to 0 is the
+ * acknowledgement; nothing is sent again by itself.
+ *
+ * The only frame of ours that commands another unit, so it is gated four
+ * ways (compute_clear_step()): 0x280 says engine speed 0, 0x6B0 is arriving,
+ * the fault page has been read, and it HOLDS A RECORD -- with the memory
+ * empty the gesture would only throw the adaptations away. The ECU has a
+ * gate of its own: it looks at the frame only before the start.
+ *
+ * MEASURED (19/12/2026, the owner's car, the engine stopped): three presses
+ * without hurry, b5 221 at the floor for 0.8 s each, 35 between them, 4.3 s
+ * from the first to the last release. Hence 200 for pressed, 45 for
+ * released, and DECISIONS: three presses, and seven seconds rather than
+ * five. Looked at once in a tenth of a second, in 0x60B's slot. */
+#define CAN_ID_TX_CLEAR         0x6B8u
+#define CLEAR_PEDAL_DOWN        200u
+#define CLEAR_PEDAL_UP          45u
+#define CLEAR_PRESSES           3u
+#define CLEAR_WINDOW_TICKS      70u     /* 7 s, in 0x60B's tenths            */
+
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 
 /* One of the HAL_CAN_MODE_* names from hal_can.h, which is where the three

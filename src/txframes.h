@@ -126,6 +126,8 @@ void txframes_misf(const tx_values_t *v, uint8_t *out);     /* 0x606, 1 s    */
 void txframes_knock(const tx_values_t *v, uint8_t *out);    /* 0x607, 1 s    */
 void txframes_lambda(const tx_values_t *v, uint8_t *out);   /* 0x608, 100 ms */
 void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x609, 1 s    */
+/* 0x6B8, once, when compute_clear_step() says so: "CLRFAULT". */
+void txframes_clear(uint8_t *out);
 /* 0x60B, 100 ms: the ECU's second frame's cells, gathered and written at
  * once (config.h, "the ECU's second frame"). */
 void txframes_air(const compute_t *c, const decode_state_t *st,

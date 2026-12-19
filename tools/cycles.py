@@ -198,6 +198,8 @@ NOT_LOOPS = {
     # makes it byte moves -- compute.c says so.)
     "_compute_torque_target_cnm",
     "_pedal_step",
+    # compute_clear_step's backward goto jumps to its shared `return 0'.
+    "_compute_clear_step",
     "_can_set_filter",
     # hal_can_send searches three transmit buffers and the search is three
     # explicit ifs, not a loop. Its backward branches are XC8 merging the
@@ -430,7 +432,9 @@ def budgets(words, calls, loops, constants):
     )
     # 0x601 and 0x60B each have a slot of their own (version 4.0, 20 ms).
     slot_engine = cost("_txframes_engine") + send
-    slot_air = cost("_txframes_air") + send
+    # The clearing gesture (4.1) is looked at in 0x60B's; its frame goes out in
+    # 0x60B's place and costs less than it, so the dearer of the two is counted.
+    slot_air = cost("_compute_clear_step") + cost("_txframes_air") + send
     slot_lambda = (cost("_compute_tel_lambda") + cost("_txframes_gather_lambda")
                    + cost("_txframes_lambda") + send)
     # txframes_gather_trip is the two divisions by 1000 that would otherwise sit

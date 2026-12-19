@@ -161,7 +161,8 @@ of which 26.4 are 0x480); the rest are the scheduler's own constants.
 | the range basis, one completed km at 100 km/h | 553 | 1 per 36 s | 15 | 0.00 % |
 | 0x6B1 accepted (version 4.0), costed as any frame: the ECU sends it every 40 ms | 784 | 25 | 19,600 | 0.49 % |
 | 0x60B (version 4.0) | 1,080 | 10 | 10,800 | 0.27 % |
-| **total** | | | **1,157,272** | **28.9 %** |
+| the clearing gesture (version 4.1), **upper bound** | about 400 | 10 | 4,000 | 0.10 % |
+| **total** | | | **1,161,272** | **29.0 %** |
 
 **Nearly three quarters of the machine is idle** — it was four fifths before
 0x605 to 0x607, whose stroke count on every 0x280 is most of the difference —
@@ -678,20 +679,20 @@ any of these goes over its ceiling:
 | `compute_tick`, worst case | 0.66 ms | 1.0 ms |
 | slots ≡ 0 mod 5: the A/D, the gather and 0x600 | 2.15 ms | 3.6 ms |
 | slots ≡ 1 mod 5: 0x601 | 0.20 ms | 0.5 ms |
-| slots ≡ 3 mod 5: the tenth's lambda and 0x608 | 0.93 ms | 1.5 ms |
-| slots ≡ 4 mod 5: 0x60B | 0.34 ms | 0.5 ms |
+| slots ≡ 3 mod 5: the tenth's lambda and 0x608 | 0.95 ms | 1.5 ms |
+| slots ≡ 4 mod 5: the clearing gesture and 0x60B (or 0x6B8) | 0.44 ms | 0.5 ms |
 | slot 2: the trip totals and 0x602 | 0.40 ms | 1.2 ms |
 | slot 7: the ECU frame's second and 0x604 | 3.10 ms | 4.0 ms |
 | slot 12: the weakest cylinder and 0x605 | 0.65 ms | 1.2 ms |
-| slot 17: 0x606 | 0.45 ms | 1.5 ms |
-| slot 22: 0x607 | 0.32 ms | 1.0 ms |
+| slot 17: 0x606 | 0.49 ms | 1.5 ms |
+| slot 22: 0x607 | 0.35 ms | 1.0 ms |
 | slot 27: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
 | slot 37: 0x603 | 0.20 ms | 0.6 ms |
 | slot 42: the drive's figures and 0x609 | 1.47 ms | 2.0 ms |
 | the worst ordinary pass, no EEPROM write | 7.90 ms | 8.0 ms |
 | the worst pass at the limit, no EEPROM write | 11.51 ms | 12.0 ms |
 
-(Version 4.0 as cut on 19/12/2026, with the fault code on 0x60B; `python tools/cycles.py` prints the same from
+(Version 4.1 as cut on 19/12/2026; `python tools/cycles.py` prints the same from
 the build. The paragraphs below are the history of the receive ceiling:
 the stroke count they argue for left with version 3.0, and the receive
 path is now the torque rule's and the ECU frame's.)

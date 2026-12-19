@@ -12,6 +12,7 @@
 #include "persist.h"
 #include "replay_core.h"
 #include "tt.h"
+#include "txframes.h"
 
 /* A bus state that says: engine running, counter reads this. */
 static decode_state_t running(uint16_t counter, uint16_t rpm)
@@ -2418,6 +2419,123 @@ static void test_the_fixtures_grade_exactly_as_the_oracle(void)
     }
 }
 
+/* The clearing gesture (config.h, 0x6B8), driven by frames as the car sends
+ * them: 0x280 with b5 the pedal, 0x480, 0x6B0 and 0x6B1's fault page, for
+ * `tenths' of a second. Returns how often it asked for the frame. */
+static unsigned clear_hold(compute_t *c, decode_state_t *st, uint32_t *now,
+                           uint8_t pedal, uint16_t rpm_q4, uint8_t records,
+                           bool tel, unsigned tenths)
+{
+    unsigned fired = 0u;
+
+    while (tenths-- != 0u) {
+        uint8_t e[8] = {0u}, f[8] = {0u}, t[8] = {0u}, p[8] = {5u};
+
+        e[2] = (uint8_t)rpm_q4;
+        e[3] = (uint8_t)(rpm_q4 >> 8);
+        e[5] = pedal;
+        p[1] = records;
+        p[3] = records ? 0x12u : 0u;
+        p[4] = records ? 0x40u : 0u;
+        *now += 100u;
+        TT_TRUE(decode_frame(st, CAN_ID_ENGINE, e, 8u));
+        compute_on_engine(c, st, *now);
+        TT_TRUE(decode_frame(st, CAN_ID_FUEL, f, 8u));
+        compute_on_fuel(c, st, *now);
+        if (tel) {
+            TT_TRUE(decode_frame(st, CAN_ID_TEL, t, 8u));
+            compute_on_tel(c, st, *now);
+            TT_TRUE(decode_frame(st, CAN_ID_TEL2, p, 8u));
+        }
+        fired += compute_clear_step(c, st, *now) ? 1u : 0u;
+    }
+    return fired;
+}
+
+/* `n' presses, `down' tenths at `peak' and `up' at rest. */
+static unsigned clear_presses(unsigned n, uint8_t peak, unsigned down,
+                              unsigned up, uint16_t rpm_q4, uint8_t records,
+                              bool tel)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    unsigned fired;
+
+    compute_init(&c);
+    decode_init(&st);
+    fired = clear_hold(&c, &st, &now, 35u, rpm_q4, records, tel, 10u);
+    while (n-- != 0u) {
+        fired += clear_hold(&c, &st, &now, peak, rpm_q4, records, tel, down);
+        fired += clear_hold(&c, &st, &now, 35u, rpm_q4, records, tel, up);
+    }
+    return fired;
+}
+
+static void test_three_presses_ask_for_the_clearing_once(void)
+{
+    uint8_t out[8];
+
+    /* the car's own rhythm, 19/12/2026: 0.8 s at 221, 0.8 s off it */
+    TT_EQ(clear_presses(3u, 221u, 8u, 8u, 0u, 1u, true), 1u);
+    TT_EQ(clear_presses(3u, 200u, 1u, 1u, 0u, 3u, true), 1u);
+    TT_EQ(clear_presses(5u, 221u, 8u, 8u, 0u, 1u, true), 1u);
+    TT_EQ(clear_presses(6u, 221u, 4u, 4u, 0u, 1u, true), 2u);
+
+    txframes_clear(out);
+    TT_TRUE(memcmp(out, "CLRFAULT", 8u) == 0);
+}
+
+static void test_nothing_else_asks_for_the_clearing(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    unsigned fired = 0u;
+
+    TT_EQ(clear_presses(2u, 221u, 8u, 8u, 0u, 1u, true), 0u);
+    TT_EQ(clear_presses(9u, 199u, 4u, 4u, 0u, 1u, true), 0u);  /* not the floor */
+    TT_EQ(clear_presses(9u, 221u, 20u, 20u, 0u, 1u, true), 0u); /* too slow     */
+    TT_EQ(clear_presses(9u, 221u, 4u, 4u, 4u, 1u, true), 0u);  /* 1 rpm         */
+    TT_EQ(clear_presses(9u, 221u, 4u, 4u, 0u, 0u, true), 0u);  /* no fault      */
+    TT_EQ(clear_presses(9u, 221u, 4u, 4u, 0u, 1u, false), 0u); /* no ECU frame  */
+
+    /* The edge of the window: the third press on the seventieth tenth after
+     * the first asks, on the seventy-first starts afresh. */
+    compute_init(&c);
+    decode_init(&st);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 2u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 67u);
+    TT_EQ(fired, 0u);
+    TT_EQ(clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u), 1u);
+    compute_init(&c);
+    decode_init(&st);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 2u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 68u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
+    TT_EQ(fired, 0u);
+
+    /* A pedal hovering between the two thresholds is one press, and one held
+     * down as the gate opens is none. */
+    compute_init(&c);
+    decode_init(&st);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 0u, true, 3u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 3u);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 46u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 1u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
+    TT_EQ(fired, 0u);
+}
+
 int main(void)
 {
     printf("test_compute\n");
@@ -2495,6 +2613,8 @@ int main(void)
     TT_RUN(test_lambda_is_the_tenths_mean);
     TT_RUN(test_the_drives_misfires_a_minute);
     TT_RUN(test_the_first_drive_with_the_frame);
+    TT_RUN(test_three_presses_ask_for_the_clearing_once);
+    TT_RUN(test_nothing_else_asks_for_the_clearing);
     TT_RUN(test_cranking_is_not_torque);
     TT_RUN(test_the_torque_trim_is_off_by_default);
     TT_RUN(test_the_trim_percent_converts_to_256ths);
