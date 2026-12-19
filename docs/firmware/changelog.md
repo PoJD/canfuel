@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 4.0 | `53ae2a3` | `d689a91` | not yet |
 | 3.0 | `3be0b4a` | `763c5c0` | 19/12/2026 |
 | 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
 | 2.0 | `25226b7` | `06bbba3` | 2/12/2026 |
@@ -58,10 +59,22 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-**To be 4.0** (a new frame for the display: MAJOR by the rule above). On
-`main` since the ECU image `…-tel3` went into the car (aqyecu's `92`–`94`,
-19/12/2026), not yet flashed; mfd15's TRI with Air, Plate, Spark, IAT,
-Faults, EcuVolt and GearCalc goes with it.
+Nothing yet.
+
+---
+
+## 4.0 — cut 19/12/2026, not yet flashed
+
+Cut at the owner's word on 19/12/2026, the evening the ECU image `…-tel3`
+went into the car (aqyecu's `92`–`94`). Changes since 3.0. **Major: the TRI
+changes with it** — mfd15's `tri/S-AQY.TRI` at `d689a91`, seven rows in the
+places of seven (Air, Plate, Spark, IAT, Faults, EcuVolt on 0x60B; the
+display's own GearCalc) and Lambda and Front at one decimal; the pages in
+mfd15's `docs/pages.md`, *With converter firmware 4.0*. **The two go in
+together**, and **the ECU must run an image that sends 0x6B1 too**
+(`…-tel3`): on `…-tel2`, 0x60B and Load read "not known", the rest as in
+3.0. The flash is the usual one, `python tools/flash.py
+--power-from-programmer --preserve-eeprom`; the trip record survives it.
 
 ### The ECU's second frame, 0x6B1, onto the display as 0x60B (19/12/2026)
 
