@@ -240,15 +240,6 @@ class Misfires(unittest.TestCase):
         h = health_summary(os.path.join(FIXTURES, "18_coldstart_z1.txt"))
         self.assertEqual((h["misf_window"], h["misf_total"]), (14, 59))
 
-    def test_the_firmware_carries_the_same_constants(self):
-        d = _config_defines()
-        self.assertEqual(int(d["MISF_REARM_RPM"]), REARM_RPM)
-        self.assertEqual(int(d["MISF_WINDOW_S"]), MISF_WINDOW_S)
-        self.assertEqual(int(d["MISF_AVG_SCALE"]), MISF_AVG_SCALE)
-        self.assertEqual(int(d["MISF_TOTAL_MAX"]), MISF_TOTAL_MAX)
-        self.assertEqual(int(d["HEALTH_LAYOUT_VERSION"]), 3)
-
-
 class Depths(unittest.TestCase):
     def test_depths_are_the_same_events_deepest_first(self):
         log = series(30.0, events=((5.0, 0.1, 40.0), (12.0, 0.1, 22.0)))
@@ -358,17 +349,6 @@ class KnockControl(unittest.TestCase):
 
     def read(self):
         return self.k.retard_byte(), self.k.knocks
-
-    def test_the_firmware_carries_these_constants(self):
-        d = _config_defines()
-        for name in ("KNOCK_PULL_THROTTLE", "KNOCK_HOLD_FRAMES", "KNOCK_D_BIAS",
-                     "KNOCK_D_SPAN", "KNOCK_SPIKE", "KNOCK_GAIN", "KNOCK_CEIL",
-                     "KNOCK_PRESENT", "KNOCK_STEP", "KNOCK_NIBBLE_MAX",
-                     "KNOCK_COUNT_MAX"):
-            self.assertEqual(int(d[name]), getattr(self.i, name), name)
-        self.assertEqual(int(d["HEALTH_UNKNOWN"]), self.i.KNOCK_UNKNOWN)
-        self.assertEqual(int(d["CYL_LAYOUT_VERSION"]), 2)
-        self.assertEqual(int(d["HIST_LAYOUT_VERSION"]), 2)
 
     def test_unknown_until_a_pull_is_read(self):
         self.assertEqual(self.read(), (255, 255))
@@ -889,15 +869,6 @@ class TheFirmwareCarriesTheseConstants(unittest.TestCase):
         self.assertEqual(int(d["STANDSTILL_MMH"]), GATE_SPEED_MMH)
         self.assertEqual(int(d["THROTTLE_REST"]), GATE_THROTTLE)
 
-    def test_the_start(self):
-        d = _config_defines()
-        self.assertEqual(int(d["START_FIRED_RPM"]), START_FIRED_RPM)
-        self.assertEqual(int(d["START_DIP_MS"]), START_DIP_MS)
-        self.assertEqual(int(d["START_CRANK_SHIFT"]), START_CRANK_SHIFT)
-        self.assertEqual(int(d["HEALTH_UNKNOWN"]), START_INVALID)
-        self.assertEqual(int(d["HEALTH_SAT"]), START_SAT)
-
-
 def _engine(t_ms, rpm):
     q4 = int(rpm * 4)
     return Frame(t_ms, 0x280, bytes([0, 0, q4 & 0xFF, q4 >> 8, 0, 38, 0, 0]))
@@ -982,22 +953,6 @@ class Cylinders(unittest.TestCase):
     meaning the same oil temperature) went with it:
     `tools/test_idledips_cylscan.py` there."""
 
-    def test_the_firmware_carries_these_constants(self):
-        import idledips as i
-        d = _config_defines()
-        for name in ("CYL_STROKE_PH", "CYL_HALF_PH", "CYL_PLL_SHIFT",
-                     "CYL_MAX_DT_MS", "CYL_MAX_SKIP", "CYL_STEP_CLAMP_Q4",
-                     "CYL_LOCK_MIN_Q4", "CYL_LOCK_MAX_Q4", "CYL_MARK_MAX_Q4",
-                     "CYL_IDLE_MAX_Q4", "CYL_QUIET_STROKES",
-                     "CYL_SUB_STROKES", "CYL_ACC_SUBS", "CYL_MARK_LOST_MS",
-                     "CYL_MARK_ROUND", "CYL_MARK_FLOOR_MS",
-                     "CYL_MARK_SLOPE_MS", "CYL_MARK_LIMIT", "CYL_NO_NAME",
-                     "CYL_WHEEL_Q16"):
-            self.assertEqual(int(d[name]), getattr(i, name), name)
-        self.assertEqual(
-            (int(d["CYL_K0"]), -int(d["CYL_K1"]), int(d["CYL_K2"]),
-             -int(d["CYL_K3"])), i.CYL_K)
-
     def test_nothing_is_known_before_a_figure(self):
         import idledips as i
         dev, weak, blocks, named = i.cylinders([])
@@ -1068,3 +1023,25 @@ class DriveSummary(unittest.TestCase):
         import idledips as i
         frames = canlog.parse_file(os.path.join(FIXTURES, "54_8z_first_drive_z1.txt"))
         self.assertEqual(i.drive_summary(frames), (1356, 67, 71, 103, 3))
+
+
+class TheEcusFrame(unittest.TestCase):
+    """Version 3.0's figures from the ECU's own frame 0x6B0 -- the twin of
+    test/test_compute.c's and test_txframes.c's, on the one capture of the
+    frozen set that carries it. `replay.py --host-build` holds the two
+    walks to the bit; this pins the numbers."""
+
+    def test_the_first_drive_with_the_frame(self):
+        import canlog
+        import idledips as i
+        s = i.tel_summary(canlog.parse_file(os.path.join(FIXTURES, "91_wot3tel2b_z1.txt")))
+        self.assertEqual((s["tel_knocks"], s["tel_drv_ret"], s["tel_drv_cyl"]), (13, 6, 2))
+        self.assertEqual((s["drv_misf"], s["drv_weak_cyl"], s["drv_weak_by"]), (9, 4, 12))
+        self.assertEqual((s["drv_adapt1"], s["drv_adapt2"]), (122, 135))
+        self.assertEqual(s["tel_seconds"], 2053)
+
+    def test_no_frame_no_figure(self):
+        import canlog
+        import idledips as i
+        s = i.tel_summary(canlog.parse_file(os.path.join(FIXTURES, "54_8z_first_drive_z1.txt")))
+        self.assertEqual((s["tel_knocks"], s["drv_misf"], s["drv_weak_cyl"]), (255, 255, 255))

@@ -3,7 +3,7 @@
 A fuel consumption converter for VW PQ34 cars with the AQY engine (2.0 l /
 85 kW), developed and verified on a 2.0 AQY. It reads the powertrain CAN bus
 (500 kbps), computes consumption, range, torque and power, and sends them back
-onto the bus in frames 0x600–0x607. A CANchecked MFD15 Gen2 display renders
+onto the bus in frames 0x600–0x60A. A CANchecked MFD15 Gen2 display renders
 them from its own TRI file (repo `mfd15`). MCU: PIC18F25K80, 16 MHz, XC8. The
 board lives in the `kicad` repo.
 
@@ -176,12 +176,13 @@ if (persist_load(&ps, &hal_eeprom_backend, &rec))
     compute_restore(&cp, rec.total_ul, rec.total_mm,
                     rec.tank_stable_l, rec.tank_stable_valid);
 /* a virgin EEPROM returns false: correct, not an error */
-prev_stored = hist_load(&hs, &hal_eeprom_backend, &prev);   /* 0x607's drive */
+prev_stored = hist_load(&hs, &hal_eeprom_backend, &prev);   /* 0x60A's drive */
 
 /* every received frame */
 decode_frame(&st, id, data, dlc);
 if (id == CAN_ID_FUEL)        compute_on_fuel(&cp, &st, now_ms);
 else if (id == CAN_ID_ENGINE) compute_on_engine(&cp, &st, now_ms);
+else if (id == CAN_ID_TEL)    compute_on_tel(&cp, &st, now_ms);   /* 0x6B0 */
 
 /* every pass: distance, tank, refuelling */
 compute_tick(&cp, &st, now_ms);
@@ -196,18 +197,21 @@ txframes_gather_trip(&tx, &cp, now_ms);
 txframes_trip(&tx, buf);   hal_can_send(CAN_ID_TX_TRIP, buf, TXFRAME_DLC);
 if (hal_sys_debug_enabled()) {          /* 0x603 only with JP1 */
     txframes_gather_diag(&tx, hal_can_rx_errors(), hal_can_tx_errors(),
-                         hal_can_status(), flags, hal_sys_reset_cause(),
+                         rx_lost, flags, hal_sys_reset_cause(),
                          tx_fail, uptime_s);
     txframes_diag(&tx, buf); hal_can_send(CAN_ID_TX_DIAG, buf, TXFRAME_DLC);
 }
+compute_tel_second(&cp, &st);               /* slot 6: the ECU frame's second */
 txframes_gather_health(&tx, &cp, now_ms);   /* 0x604 always */
 txframes_health(&tx, buf); hal_can_send(CAN_ID_TX_HEALTH, buf, TXFRAME_DLC);
-compute_cyl_update(&cp);                    /* a waiting sub-block, ~2.5 s */
-txframes_gather_cyl(&tx, &cp, now_ms);      /* 0x605 always */
-txframes_cyl(&tx, buf);    hal_can_send(CAN_ID_TX_CYL, buf, TXFRAME_DLC);
-txframes_gather_drive(&tx, &cp, now_ms);    /* 0x606 this drive */
+compute_tel_weak(&cp);                      /* slot 10 */
+txframes_gather_rough(&tx, &cp, now_ms);    /* 0x605 */
+txframes_rough(&tx, buf);  hal_can_send(CAN_ID_TX_ROUGH, buf, TXFRAME_DLC);
+/* 0x606 misf, 0x607 knock alike; 0x608 every 100 ms after
+ * compute_tel_lambda(&cp) */
+txframes_gather_drive(&tx, &cp, now_ms);    /* 0x609 this drive */
 txframes_hist(&tx, buf);   hal_can_send(CAN_ID_TX_DRIVE, buf, TXFRAME_DLC);
-txframes_gather_prev(&tx, &cp, &prev, stored, now_ms);  /* 0x607 */
+txframes_gather_prev(&tx, &cp, &prev, stored, now_ms);  /* 0x60A */
 txframes_hist(&tx, buf);   hal_can_send(CAN_ID_TX_PREV, buf, TXFRAME_DLC);
 if (!PULL_RUNNING()) {                      /* no EEPROM write in a pull */
     compute_hist(&cp, &drv); hist_save(&hs, &drv, now_ms);  /* own slot */
@@ -219,7 +223,7 @@ if (!PULL_RUNNING()) {                      /* no EEPROM write in a pull */
 three times a minute), the only-on-change rule and the refusal to store an
 empty record: call it every second and let it say no — except during a
 full-throttle pull (`PULL_RUNNING()`, `main.c`), when neither write runs, so
-the blocking write cannot lose the knock figures' frames (version 3.0). `main.c` must **not**
+the blocking write cannot lose the knock figures' pages (version 3.0). `main.c` must **not**
 clear the trip on refuelling, zero values on a quiet bus, or clamp to the
 display's range — the core does all three. `now_ms` is free-running and may
 wrap; never reset or clamp it. Read `hal_sys_millis()` once per pass and hand
@@ -290,7 +294,7 @@ to a specification without opening the PDF.
   (`VDD_NUMERATOR_C`); read a mean, never one frame.
 - **Timer2 makes the millisecond** with no remainder; the clock is read
   atomically, restoring rather than forcing `GIE`.
-- **EEPROM**: the ring uses 0..767, the drive record (0x606/0x607) two
+- **EEPROM**: the ring uses 0..767, the drive record (0x609/0x60A) two
   slots from 768; D120's 100 K is the limit, **D124 is not
   a ceiling** (`config.h`, `persist.h`). **One deliberate deviation**:
   `hal_eeprom_write()` restores `GIE` the instant `WR` is set instead of
@@ -320,21 +324,25 @@ every backward branch.
 
 ## The coupling to `mfd15` and `kicad`
 
-**The layout of all eight frames, 0x600–0x607**, defined in
+**The layout of all eleven frames, 0x600–0x60A**, defined in
 `docs/firmware/frames.md` and read by `mfd15/tri/S-AQY.TRI`, **changes there in
 the same breath as here** — a mismatch shows plausible wrong numbers, not an
-error. `test/test_txframes.c` pins every offset against the TRI file. Every
+error. `test/test_txframes.c` pins every offset against the TRI file, and
+mfd15's `tools/test_validate_tri.py` the same table from its side. Every
 field on the wire is coupled, 0x602 and 0x603 included. **0x603** (CAN
-health) is sent only with JP1, so it reads zero in a closed dashboard by
-design. **0x604** (idle grade, misfire estimate, the start) and **0x605**
-(each cylinder's share at idle, standing or crawling, named by the
-camshaft's mark since 2.1; since version 3.0 its
-byte 6 the knock control's retard through a full-throttle pull, two nibbles)
-and **0x606/0x607** (this drive's and the previous drive's warm idles, and
-their knocks) are **not** behind JP1, and their "not known" is 0 on the wire,
-every figure sent one up (version 3.0, `config.h` `WIRE_BIAS`): the display
-reads −1, a row's lowest figure where it is signed; never a reading of 0.
-The coupling to `kicad` is the pin table above, one-way and frozen.
+health, b2 RxLost since 3.0) is sent only with JP1, so it reads zero in a
+closed dashboard by design. **Since version 3.0 0x604 to 0x60A read the
+engine ECU's own frame 0x6B0** (sent by an ECU image ending in `-tel2`;
+*The ECU's own frame* in `frames.md`): **0x604** the idle (IdleHealth from
+0x280, the ECU's misfires and roughest cylinder), **0x605** each cylinder's
+roughness (VCDS 202), **0x606** the misfires by cylinder, **0x607** the
+knock control's retard in a pull and the knocks, **0x608** lambda, the
+probes and 032 ten times a second, **0x609/0x60A** this drive's and the
+previous drive's warm idles. None is behind JP1; "not known" is 0 on the
+wire, every unsigned figure sent one up, 0x8000 on the signed words
+(`config.h` `WIRE_BIAS`): the display reads a figure under the row's
+range; never a reading of 0. Without 0x6B0 every figure of it is "not
+known". The coupling to `kicad` is the pin table above, one-way and frozen.
 
 Useful check on the display: FuelCntRaw (the raw ECU counter) rising while
 FuelNow is nonsense means the fault is in this firmware's arithmetic.
@@ -493,7 +501,7 @@ CI is already red, copy XC8's summary from the job log into
 firmware (*the maintainer*, 17/12/2026): its `tools/sibling.py` compiles
 them from a checkout of this repository beside its own. **Eight modules are
 that interface** — `canlog.py` (the parser, `--states`), `idledips.py` (the
-oracle of 0x604–0x606 and the `IdleHealth` scale), `replay.py` and
+oracle of IdleHealth and the drive's warm idle, the `IdleHealth` scale, and since 3.0 `tel_summary()`, the twin of what 0x604–0x60A read from 0x6B0), `replay.py` and
 `torquesim.py`, `usbtin_capture.py`, `coastscan.py`, `fixturesummary.py`,
 `fixturecache.py`. Consequences here:
 

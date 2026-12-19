@@ -98,6 +98,7 @@ static uint32_t mulhi_u32(uint32_t x, uint32_t m)
  * divisor here should be one the physics forces -- 1000 and 3600 and 95500
  * are; a constant we picked is a constant we can pick again. */
 #define DIVC_10         0xCCCCCCCDul, 3u
+#define DIVC_60         0x04444445ul, 0u   /* the drive's seconds to minutes; a uint16 */
 #define DIVC_100        0x51EB851Ful, 5u
 #define DIVC_1000       0x4189374Cul, 8u
 #define DIVC_3600       0x91A2B3C5ul, 11u

@@ -20,7 +20,7 @@ static void put_be32(uint8_t *p, uint32_t v)
     p[3] = (uint8_t)(v & 0xFFu);
 }
 
-/* 0x604-0x607 onto the wire (config.h, WIRE_BIAS): every figure byte from
+/* 0x604-0x60A onto the wire (config.h, WIRE_BIAS): every figure byte from
  * `p` on, `n` of them, one up. "Not known", 255, wraps to 0 and a reading
  * saturated at 254 becomes 255, so the increment needs no test of its own. */
 static void wire_bias(uint8_t *p, uint8_t n)
@@ -32,8 +32,8 @@ static void wire_bias(uint8_t *p, uint8_t n)
     }
 }
 
-/* A row in tenths or in 32 ms units, already one up: `more` up again,
- * saturating at 255, with "not known" left at 0. */
+/* A row in tenths, already one up: `more` up again, saturating at 255,
+ * with "not known" left at 0. */
 static uint8_t wire_more(uint8_t w, uint8_t more)
 {
     if (w != 0u) {
@@ -122,14 +122,14 @@ void txframes_engine(const tx_values_t *v, uint8_t *out)
 }
 
 void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
-                          uint8_t can_status, uint8_t flags,
+                          uint8_t rx_lost, uint8_t flags,
                           uint8_t reset_cause, uint8_t tx_fail,
                           uint16_t uptime_s)
 {
     /* No compute_data_live() gate here, deliberately -- see txframes.h. */
     v->diag_rx_err      = rx_err;
     v->diag_tx_err      = tx_err;
-    v->diag_can_status  = can_status;
+    v->diag_rx_lost     = rx_lost;
     v->diag_flags       = flags;
     v->diag_reset_cause = reset_cause;
     v->diag_tx_fail     = tx_fail;
@@ -138,56 +138,88 @@ void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
 
 void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms)
 {
-    uint8_t flags = 0u;
-
+    memset(&v->health_idle, HEALTH_UNKNOWN, 6u);    /* idle to load */
+    v->health_flags = 0u;
     if (!compute_data_live(c, now_ms)) {
-        memset(&v->health_idle, HEALTH_UNKNOWN, 7u);   /* idle to clt */
-        v->health_flags  = 0u;
         return;
     }
-
     v->health_idle   = compute_idle_health(c);
-    v->health_misf   = compute_misfires(c);
-    v->health_misf_avg = compute_misf_avg(c);
     v->health_idle_s = compute_idle_s(c);
-    v->health_crank  = c->health.start_crank;
-    v->health_dip    = c->health.start_dip;
-    v->health_clt    = c->health.start_clt;
-
-    if (c->health.idling) {
-        flags |= HEALTH_FLAG_IDLING;
+    v->health_flags  = (uint8_t)(HEALTH_FLAG_DATA_LIVE |
+                                 (c->health.idling ? HEALTH_FLAG_IDLING : 0u));
+    if (!compute_tel_live(c, now_ms)) {
+        return;
     }
-    if (c->health.start_seen) {
-        flags |= HEALTH_FLAG_START_SEEN;
-    }
-    flags |= HEALTH_FLAG_DATA_LIVE;
-    v->health_flags = flags;
+    v->health_misf     = compute_tel_misf_idle(c);
+    v->health_weak_cyl = compute_tel_weak_cyl(c);
+    v->health_weak_by  = compute_tel_weak_by(c);
+    v->health_load     = c->tel.load;
+    v->health_flags   |= c->tel.sec_flags;
 }
 
-void txframes_gather_cyl(tx_values_t *v, const compute_t *c, uint32_t now_ms)
+void txframes_gather_rough(tx_values_t *v, const compute_t *c, uint32_t now_ms)
 {
-    if (!compute_data_live(c, now_ms)) {
-        memset(v->cyl_dev, HEALTH_UNKNOWN, 6u);       /* dev to blocks */
-        v->knock_retard = HEALTH_UNKNOWN;
-        v->cyl_flags  = 0u;
+    uint8_t i;
+    bool live = compute_data_live(c, now_ms) && compute_tel_live(c, now_ms);
+
+    for (i = 0u; i < 4u; i++) {
+        v->rough[i] = live ? compute_tel_rough(c, (uint8_t)(i + 1u))
+                           : (int16_t)TEL_S16_UNKNOWN;
+    }
+}
+
+void txframes_gather_misf(tx_values_t *v, const compute_t *c, uint32_t now_ms)
+{
+    uint8_t i;
+    bool live = compute_data_live(c, now_ms) && compute_tel_live(c, now_ms);
+
+    for (i = 0u; i < 4u; i++) {
+        v->misf[i] = live ? compute_tel_misf(c, (uint8_t)(i + 1u)) : (uint8_t)HEALTH_UNKNOWN;
+        v->drv_misf[i] = live ? compute_tel_drv_misf(c, (uint8_t)(i + 1u))
+                              : (uint8_t)HEALTH_UNKNOWN;
+    }
+}
+
+void txframes_gather_knock(tx_values_t *v, const compute_t *c, uint32_t now_ms)
+{
+    const tel_t *t = &c->tel;
+
+    memset(v->knock, HEALTH_UNKNOWN, 5u);
+    v->knock_flags = 0u;
+    if (!compute_data_live(c, now_ms) || !compute_tel_live(c, now_ms)) {
         return;
     }
+    v->knock[0] = t->pull_ret;
+    v->knock[1] = t->pull_cyl;
+    v->knock[2] = t->drv_ret;
+    v->knock[3] = t->drv_cyl;
+    v->knock[4] = t->knocks;
+    v->knock_flags = (uint8_t)(KNOCK_FLAG_LIVE | (t->pull_now ? KNOCK_FLAG_PULL : 0u));
+}
 
-    v->cyl_dev[0] = compute_cyl_dev(c, 1u);
-    v->cyl_dev[1] = compute_cyl_dev(c, 2u);
-    v->cyl_dev[2] = compute_cyl_dev(c, 3u);
-    v->cyl_dev[3] = compute_cyl_dev(c, 4u);
-    v->cyl_weak   = compute_cyl_weak(c);
-    v->cyl_blocks = compute_cyl_blocks(c);
-    v->knock_retard = compute_knock_retard(c);
-    v->cyl_flags  = (uint8_t)(CYL_FLAG_DATA_LIVE |
-                              (compute_cyl_named(c) ? CYL_FLAG_NAMED : 0u));
+void txframes_gather_lambda(tx_values_t *v, const compute_t *c, uint32_t now_ms)
+{
+    const tel_t *t = &c->tel;
+
+    v->lambda = (int16_t)TEL_S16_UNKNOWN;
+    memset(v->lam, HEALTH_UNKNOWN, 5u);
+    v->lambda_flags = 0u;
+    if (!compute_data_live(c, now_ms) || !compute_tel_live(c, now_ms)) {
+        return;
+    }
+    v->lambda = t->lambda;
+    v->lam[0] = t->front;
+    v->lam[1] = t->rear;
+    v->lam[2] = t->adapt1;
+    v->lam[3] = t->adapt2;
+    v->lam[4] = t->altitude;
+    v->lambda_flags = LAMBDA_FLAG_LIVE;
 }
 
 static void hist_quiet(tx_values_t *v)
 {
     v->hist.idle_s   = 0u;
-    memset(&v->hist.health, HEALTH_UNKNOWN, 5u);   /* health to knocks */
+    memset(&v->hist.health, HEALTH_UNKNOWN, 7u);   /* health to adapt2 */
     v->hist_flags    = 0u;
 }
 
@@ -222,7 +254,7 @@ void txframes_diag(const tx_values_t *v, uint8_t *out)
 {
     out[0] = v->diag_rx_err;
     out[1] = v->diag_tx_err;
-    out[2] = v->diag_can_status;
+    out[2] = v->diag_rx_lost;
     out[3] = v->diag_flags;
     out[4] = (uint8_t)((v->diag_reset_cause & DIAG_RESET_CAUSE_MASK) |
                        (DIAG_LAYOUT_VERSION << DIAG_VERSION_SHIFT));
@@ -230,49 +262,72 @@ void txframes_diag(const tx_values_t *v, uint8_t *out)
     put_be16(out + 6, v->diag_uptime_s);
 }
 
+static uint8_t layout(uint8_t flags)
+{
+    return (uint8_t)((flags & 0x1Fu) | (HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
+}
+
 void txframes_health(const tx_values_t *v, uint8_t *out)
 {
     out[0] = v->health_idle;
-    out[1] = v->health_misf;
-    out[2] = v->health_idle_s;
-    out[3] = v->health_misf_avg;
-    out[4] = v->health_crank;
-    out[5] = v->health_dip;
-    out[6] = v->health_clt;
+    out[1] = v->health_idle_s;
+    out[2] = v->health_misf;
+    out[3] = v->health_weak_cyl;
+    out[4] = v->health_weak_by;
+    out[5] = v->health_load;
+    out[6] = HEALTH_UNKNOWN;                        /* free: 0 on the wire */
     wire_bias(out, 7u);
-    out[3] = wire_more(out[3], (uint8_t)(WIRE_BIAS_TENTHS - WIRE_BIAS));
-    out[4] = wire_more(out[4], (uint8_t)(WIRE_BIAS_CRANK - WIRE_BIAS));
-    out[7] = (uint8_t)((v->health_flags & 0x1Fu) |
-                       (HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
+    out[7] = layout(v->health_flags);
 }
 
-void txframes_cyl(const tx_values_t *v, uint8_t *out)
+/* Signed 16-bit figures are not biased: "not known" is 0x8000 itself. */
+void txframes_rough(const tx_values_t *v, uint8_t *out)
 {
-    out[0] = v->cyl_dev[0];
-    out[1] = v->cyl_dev[1];
-    out[2] = v->cyl_dev[2];
-    out[3] = v->cyl_dev[3];
-    out[4] = v->cyl_weak;
-    out[5] = v->cyl_blocks;
-    wire_bias(out, 6u);
-    /* PullRetard, DrvRetard: one up in each nibble, 15 wrapping to 0. */
-    out[6] = (uint8_t)(((v->knock_retard + 0x01u) & 0x0Fu) |
-                       ((v->knock_retard + 0x10u) & 0xF0u));
-    out[7] = (uint8_t)((v->cyl_flags & 0x1Fu) |
-                       (CYL_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
+    put_be16(out + 0, (uint16_t)v->rough[0]);
+    put_be16(out + 2, (uint16_t)v->rough[1]);
+    put_be16(out + 4, (uint16_t)v->rough[2]);
+    put_be16(out + 6, (uint16_t)v->rough[3]);
+}
+
+void txframes_misf(const tx_values_t *v, uint8_t *out)
+{
+    memcpy(out, v->misf, 4u);
+    memcpy(out + 4, v->drv_misf, 4u);
+    wire_bias(out, 8u);
+}
+
+void txframes_knock(const tx_values_t *v, uint8_t *out)
+{
+    memcpy(out, v->knock, 5u);
+    out[5] = HEALTH_UNKNOWN;                        /* free: 0 on the wire */
+    out[6] = HEALTH_UNKNOWN;
+    wire_bias(out, 7u);
+    out[7] = layout(v->knock_flags);
+}
+
+void txframes_lambda(const tx_values_t *v, uint8_t *out)
+{
+    put_be16(out, (uint16_t)v->lambda);
+    memcpy(out + 2, v->lam, 5u);
+    wire_bias(out + 2, 5u);
+    out[7] = layout(v->lambda_flags);
 }
 
 void txframes_hist(const tx_values_t *v, uint8_t *out)
 {
-    out[0] = (uint8_t)(v->hist.idle_s >> 8);
-    out[1] = (uint8_t)(v->hist.idle_s & 0xFFu);
-    out[2] = v->hist.health;
-    out[3] = v->hist.misf;
-    out[4] = v->hist.weak;
-    out[5] = v->hist.weak_cyl;
-    out[6] = v->hist.knocks;
-    wire_bias(out + 2, 5u);
-    out[3] = wire_more(out[3], (uint8_t)(WIRE_BIAS_TENTHS - WIRE_BIAS));
-    out[7] = (uint8_t)((v->hist_flags & 0x1Fu) |
-                       (HIST_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
+    /* IdleMin: whole minutes, sent as they are -- a duration is always
+     * known. */
+    out[0] = compute_idle_min(v->hist.idle_s);
+    out[1] = v->hist.health;
+    out[2] = v->hist.misf;
+    out[3] = v->hist.knocks;
+    out[4] = v->hist.weak_by;
+    out[5] = v->hist.adapt1;
+    out[6] = v->hist.adapt2;
+    wire_bias(out + 1, 6u);
+    out[2] = wire_more(out[2], (uint8_t)(WIRE_BIAS_TENTHS - WIRE_BIAS));
+    /* WeakCyl 1-4 in bits 4-2, 0 when not known. */
+    out[7] = layout((uint8_t)((v->hist_flags & 0x03u) |
+                              ((v->hist.weak_cyl <= 4u) ? (uint8_t)(v->hist.weak_cyl << HIST_WEAKCYL_SHIFT)
+                                                        : 0u)));
 }

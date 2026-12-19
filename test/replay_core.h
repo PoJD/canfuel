@@ -38,6 +38,11 @@ typedef struct {
     uint32_t       tq_moves;
     int16_t        tq_min, tq_max, kw_min, kw_max, tq_last;
     uint8_t        pedal_max;
+    /* What 0x604 to 0x608 would carry, folded the same way after every
+     * close of a second and of a tenth (replay_tel()); idledips.py,
+     * tel_summary(), folds the same from TelTrack. */
+    uint32_t       tel_hash;
+    uint32_t       tel_seconds;
 } replay_result_t;
 
 static inline uint32_t replay_fnv(uint32_t h, uint8_t b)
@@ -65,6 +70,50 @@ static inline void replay_torque(replay_result_t *r)
     if (pd > r->pedal_max) { r->pedal_max = pd; }
 }
 
+/* The figures of the ECU's frame after a close, into the hash: every
+ * signed figure as two bytes, every other as one, in a fixed order. */
+static inline void replay_tel(replay_result_t *r, bool second)
+{
+    const tel_t *t = &r->cp.tel;
+    hist_record_t h;
+    uint8_t i;
+    uint32_t x = r->tel_hash;
+
+    if (second) {
+        for (i = 1; i <= 4; i++) {
+            int16_t v = compute_tel_rough(&r->cp, i);
+            x = replay_fnv(x, (uint8_t)((uint16_t)v >> 8));
+            x = replay_fnv(x, (uint8_t)v);
+            x = replay_fnv(x, compute_tel_misf(&r->cp, i));
+            x = replay_fnv(x, compute_tel_drv_misf(&r->cp, i));
+        }
+        x = replay_fnv(x, compute_tel_misf_idle(&r->cp));
+        x = replay_fnv(x, compute_tel_weak_cyl(&r->cp));
+        x = replay_fnv(x, compute_tel_weak_by(&r->cp));
+        x = replay_fnv(x, t->load);
+        x = replay_fnv(x, t->sec_flags);
+        x = replay_fnv(x, t->pull_ret);
+        x = replay_fnv(x, t->pull_cyl);
+        x = replay_fnv(x, t->drv_ret);
+        x = replay_fnv(x, t->drv_cyl);
+        x = replay_fnv(x, t->knocks);
+        compute_hist(&r->cp, &h);
+        x = replay_fnv(x, h.misf);
+        x = replay_fnv(x, h.weak_cyl);
+        x = replay_fnv(x, h.weak_by);
+        r->tel_seconds++;
+    } else {
+        x = replay_fnv(x, (uint8_t)((uint16_t)t->lambda >> 8));
+        x = replay_fnv(x, (uint8_t)t->lambda);
+        x = replay_fnv(x, t->front);
+        x = replay_fnv(x, t->rear);
+        x = replay_fnv(x, t->adapt1);
+        x = replay_fnv(x, t->adapt2);
+        x = replay_fnv(x, t->altitude);
+    }
+    r->tel_hash = x;
+}
+
 /* Synthetic clock for the five oldest fixtures, which carry no timestamps at
  * all: n * 49.5 ms, rounded to whole milliseconds because that is the
  * resolution the firmware's timer has.
@@ -88,6 +137,8 @@ static inline bool replay_log(const char *name, replay_result_t *r)
     size_t i;
     uint32_t n480 = 0;
     uint32_t first_ms = 0, last_ms = 0;
+    uint32_t next_sec = 0, next_lam = 0;
+    bool have_clock = false;
 
     if (!log_load(name, &lf, true)) {
         return false;
@@ -104,6 +155,8 @@ static inline bool replay_log(const char *name, replay_result_t *r)
     r->tq_moves = 0;
     r->tq_min = r->tq_max = r->kw_min = r->kw_max = r->tq_last = 0;
     r->pedal_max = 0;
+    r->tel_hash = 2166136261u;
+    r->tel_seconds = 0;
 
     for (i = 0; i < lf.count; i++) {
         const log_frame_t *f = &lf.frames[i];
@@ -111,20 +164,42 @@ static inline bool replay_log(const char *name, replay_result_t *r)
         uint32_t trip_ul, trip_mm;
         uint32_t refuels;
 
+        /* The ECU frame's second and tenth, closed on the log's clock
+         * before the frame that passes them -- main.c closes them in their
+         * slots; test_scheduler.c drives those. tools/idledips.py,
+         * tel_summary(), keeps the same clock. */
+        if (r->timestamped) {
+            uint32_t ts = (uint32_t)f->ts_ms;
+            if (!have_clock) {
+                next_sec = ts + 1000u;
+                next_lam = ts + 100u;
+                have_clock = true;
+            }
+            if (ts >= next_sec) {
+                compute_tel_second(&r->cp, &r->st);
+                compute_tel_weak(&r->cp);
+                replay_tel(r, true);
+                next_sec = ts + 1000u;
+            }
+            if (ts >= next_lam) {
+                compute_tel_lambda(&r->cp);
+                replay_tel(r, false);
+                next_lam = ts + 100u;
+            }
+        }
+
         decode_frame(&r->st, f->can_id, f->data, f->dlc);
 
-        /* The health frame's grade and start detector, on every 0x280, the
-         * way main.c calls them. Only on a log with real time: the settle
-         * delay and the crank clock are durations, and a synthesised clock
-         * would grade the synthesis. tools/idledips.py skips the same logs. */
+        /* The health frame's grade, on every 0x280, the way main.c calls it.
+         * Only on a log with real time: the settle delay is a duration, and
+         * a synthesised clock would grade the synthesis. tools/idledips.py
+         * skips the same logs. */
         if (f->can_id == CAN_ID_ENGINE && r->timestamped) {
             compute_on_engine(&r->cp, &r->st, (uint32_t)f->ts_ms);
-            /* A filled block is finished at once here, where main.c does it
-             * in the next 0x605 slot: the oracle finishes it at once, and
-             * nothing else reads it in between. test_scheduler.c drives the
-             * slot the way main.c does. */
-            compute_cyl_update(&r->cp);
             replay_torque(r);
+        }
+        if (f->can_id == CAN_ID_TEL && r->timestamped && f->dlc >= 8) {
+            compute_on_tel(&r->cp, &r->st, (uint32_t)f->ts_ms);
         }
 
         if (f->can_id != CAN_ID_FUEL) {

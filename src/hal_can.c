@@ -216,7 +216,8 @@ static hal_can_mode_t g_mode = HAL_CAN_MODE_NORMAL;
 
 /* --- receive filters ------------------------------------------------------ */
 
-/* The six identifiers from config.h, in filter order. Every one of them is
+/* The seven identifiers from config.h, in filter order (0x6B0, the ECU's own
+ * frame, the seventh since version 3.0; Mode 2 has sixteen filters). Every one of them is
  * consumed by decode.c; an identifier that is merely interesting does not
  * belong here, because a filter is a hardware resource and a decoded field
  * nobody reads is dead weight. 0x5A0 (lateral acceleration) was here until
@@ -228,13 +229,14 @@ static const uint16_t k_rx_ids[] = {
     CAN_ID_COOLANT,     /* 0x288 */
     CAN_ID_TANK,        /* 0x320 */
     CAN_ID_OIL,         /* 0x420 */
-    CAN_ID_FUEL         /* 0x480 */
+    CAN_ID_FUEL,        /* 0x480 */
+    CAN_ID_TEL          /* 0x6B0 */
 };
 
 #define RX_FILTER_COUNT     (sizeof(k_rx_ids) / sizeof(k_rx_ids[0]))
 
-/* Fourteen identifiers are broadcast periodically on this bus and we want six
- * of them, so the filtering is worth doing in hardware rather than in
+/* Fourteen identifiers are broadcast periodically on this bus and we wanted six
+ * of them (seven since 0x6B0), so the filtering is worth doing in hardware rather than in
  * decode_frame(): measured on the _z1 fixtures the bus carries 682-727 frames
  * a second and the six we keep are 357 of them, so the hardware throws away
  * slightly more than half the FIFO pressure and half the bus reads.
@@ -564,21 +566,6 @@ uint8_t hal_can_rx_errors(void)
 uint8_t hal_can_tx_errors(void)
 {
     return TXERRCNT;
-}
-
-uint8_t hal_can_status(void)
-{
-    /* COMSTAT with the two bits that are not error states masked off: bit 7 is
-     * FIFOEMPTY and bit 6 is RXBnOVFL, which hal_can_overflow() owns because
-     * reading it there clears it. What is left is DS39977C Register 27-4 bits
-     * 5-0 -- TXBO, TXBP, RXBP, TXWARN, RXWARN, EWARN -- all read-only, all
-     * derived by the module from the two error counters, and all of them
-     * things no amount of staring at an LED will tell you apart.
-     *
-     * Passed through raw rather than translated into flags of our own. It is a
-     * hardware register with a datasheet; re-encoding it would only add a
-     * table that can disagree with the silicon. */
-    return (uint8_t)(COMSTAT & 0x3Fu);
 }
 
 bool hal_can_overflow(void)

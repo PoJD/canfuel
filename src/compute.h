@@ -14,9 +14,12 @@
  *                      question 1.
  *   compute_tick()     called on the scheduler tick: integrates distance and
  *                      samples the tank
- *   compute_on_engine() called for every 0x280: grades the idle and watches
- *                      the start, for the health frame 0x604, and reads the
- *                      knock control's retard through a pull
+ *   compute_on_engine() called for every 0x280: grades the idle for the
+ *                      health frame 0x604, and watches the pedal for a pull
+ *   compute_on_tel()   called for every 0x6B0, the ECU's own frame: the
+ *                      roughness, the misfires, the knock retard, lambda;
+ *                      compute_tel_second() closes their second and
+ *                      compute_tel_lambda() their tenth
  *
  * Everything else is a getter that converts the accumulators into the unit a
  * frame wants. They are cheap and stateless, so main.c can call them straight
@@ -40,32 +43,11 @@ typedef struct {
     uint16_t ms;                /* over this long             */
 } flow_bucket_t;
 
-/* The camshaft's mark (config.h, 0x605): the spans of each slot summed
- * over rounds. A struct of its own so that it is cleared in one memset. */
-typedef struct {
-    uint16_t total[4];          /* ms, the rounds so far and the open one    */
-    uint16_t need;              /* CYL_MARK_SLOPE_MS for each finished round */
-    uint8_t  cnt[4];            /* spans in the open round, per slot         */
-    uint8_t  full;              /* slots that have their CYL_MARK_ROUND      */
-    uint8_t  rounds;
-} cyl_mark_t;
-
-/* The cylinders' running mean: a sub-block being summed and the sum of up
- * to CYL_ACC_SUBS of them. [4] of acc is engine speed's. */
-typedef struct {
-    uint32_t acc[5];
-    uint32_t sub[5];            /* steps, offset by CYL_STEP_CLAMP_Q4; wider
-                                 * than they need, so that one loop folds
-                                 * the five                                  */
-    uint8_t  sub_n;
-    uint8_t  n;                 /* sub-blocks in acc, up to CYL_ACC_SUBS     */
-} cyl_acc_t;
-
-/* The engine-health state behind 0x604. None of it is persisted and none of
- * it is cleared by a refuelling: it describes the current engine start, and
- * compute_on_engine() clears it itself when the next one begins. Every field
- * mirrors a variable of roughness() or start_fields() in tools/idledips.py,
- * which are its oracles -- replay.py --host-build diffs the two exactly. */
+/* The engine-health state behind 0x604's IdleHealth and IdleSec, and the
+ * drive's warm idle. None of it is persisted and none of it is cleared by a
+ * refuelling. Every field mirrors a variable of roughness() or
+ * drive_summary() in tools/idledips.py, which are its oracles --
+ * replay.py --host-build diffs the two exactly. */
 typedef struct {
     /* --- the idle grade ------------------------------------------------- */
     uint32_t rough_acc;         /* quarter-rpm steps << ROUGH_SHIFT          */
@@ -74,103 +56,105 @@ typedef struct {
     uint32_t idle_since_ms;     /* the settle delay runs from here           */
     uint32_t prev_ms;           /* previous gated frame, for the idle clock  */
     uint32_t idle_ms;           /* settled idle graded this start            */
+    uint32_t next_ms;           /* idle_ms at which a warm second is sampled */
     uint16_t prev_rpm_q4;       /* the last VALUE of the field, not frame    */
     bool     in_gate;           /* base and idle_since_ms mean something     */
     bool     have_prev_ms;
     bool     have_prev_rpm;
     bool     idling;            /* settled on the last frame                 */
+    uint8_t  start_phase;       /* HEALTH_START_* in compute.c: a new start
+                                 * clears the grade                         */
 
-    /* --- the misfire estimate, misfires() in idledips.py ---------------- */
-    uint8_t  misf_bucket[MISF_WINDOW_S]; /* events per second of idle      */
-    uint32_t misf_next_ms;      /* idle_ms at which the window steps on      */
-    uint16_t misf_sum;          /* the window's total                        */
-    uint16_t misf_total;        /* this start, saturating at MISF_TOTAL_MAX  */
-    uint8_t  misf_idx;          /* the bucket being filled                   */
-    uint8_t  misf_filled;       /* buckets stepped into since the start      */
-    bool     misf_armed;        /* the next dip may count                    */
-
-    /* --- each cylinder's share, CylTrack in idledips.py, for 0x605 ------- */
-    uint32_t cyl_ph;            /* crank phase, CYL_HALF_PH = on a stroke   */
-    uint32_t cyl_prev_ms;       /* the 0x280 frame before this one          */
-    uint16_t cyl_prev_rpm;
-    bool     cyl_have_prev;
-    uint16_t cyl_r_prev;        /* the stroke before the current one        */
-    uint16_t cyl_r_cur;         /* the current stroke, not yet committed    */
-    uint8_t  cyl_slot;          /* the current stroke's slot, 0-3           */
-    uint8_t  cyl_lock;          /* 0 none, 1 one stroke, 2 a step to commit */
-    uint8_t  cyl_quiet;         /* idling strokes in a row, saturating      */
-    bool     cyl_warm;          /* the oil at the last idling stroke         */
-    /* the camshaft's mark */
-    uint16_t cyl_span_t0;       /* now_ms, low word, at the open span's start */
-    uint8_t  cyl_span_frames;
-    uint8_t  cyl_span_slot;
-    bool     cyl_span_open;
-    cyl_mark_t cyl_mark;
-    uint8_t  cyl_name;          /* the late slot, cylinder 4's; CYL_NO_NAME */
-    /* the running mean */
-    cyl_acc_t cyl_acc;
-    uint32_t cyl_done[5];       /* cyl_acc.acc as it was at a figure's      */
-    uint8_t  cyl_done_n;        /* making, its sub-blocks and the name it   */
-    uint8_t  cyl_done_late;     /* had, waiting for the 0x605 slot          */
-    bool     cyl_pending;
-    uint8_t  cyl_dev[4];        /* the last figure, cylinders 1-4; ⚠ one    */
-                                /* memset clears these and cyl_weak         */
-    uint8_t  cyl_weak;          /* 1-4, HEALTH_UNKNOWN before a figure      */
-    uint8_t  cyl_blocks;        /* figures this start, saturating           */
-
-    /* --- the drive's warm idles, 0x606 ----------------------------------
+    /* --- the drive's warm idles, 0x609 ----------------------------------
      * Per power-up: an engine restart clears none of it. */
     uint32_t hist_warm_ms;      /* warm settled idle                         */
     uint32_t hist_health_sum;   /* IdleHealth, a warm second once it is known */
     uint16_t hist_health_n;
-    uint16_t hist_misf;         /* misfire-estimate events while warm        */
-    uint32_t hist_weak_sum;     /* the weakest cylinder's byte, warm figures */
-    uint16_t hist_weak_n;
-    uint16_t hist_weak_count[4];
     bool     hist_warm;         /* this frame is warm                        */
-    bool     cyl_done_warm;     /* the waiting figure was summed warm        */
 
-    /* --- the start ------------------------------------------------------ */
-    uint8_t  start_phase;       /* HEALTH_START_* in compute.c               */
-    bool     start_seen;        /* the current start was watched from rest   */
-    uint32_t start_ms;          /* first turn, then first firing             */
-    uint16_t fire_rpm;
-    uint16_t low_rpm;
-    uint8_t  start_crank;       /* the three fields as they go on the wire,  */
-    uint8_t  start_dip;         /* HEALTH_UNKNOWN until measured             */
-    uint8_t  start_clt;
+    /* --- a pull, for 0x607 ----------------------------------------------- */
+    uint8_t  pull_held;         /* 0x280 frames at full throttle, to
+                                 * KNOCK_HOLD_FRAMES                        */
 } health_t;
 
-/* One drive's warm idles, as 0x606 and 0x607 carry them and as the EEPROM
- * keeps them (persist.h); config.h, 0x606, has the units. 255 = not known.
- * ⚠ health to knocks are filled with one memset: keep them together. */
+/* One drive, as 0x609 and 0x60A carry it and as the EEPROM keeps it
+ * (persist.h); config.h, "the drive's record", has the units. 255 = not
+ * known. ⚠ health to adapt2 are filled with one memset: keep them
+ * together. */
 typedef struct {
     uint16_t idle_s;
     uint8_t  health;
     uint8_t  misf;
-    uint8_t  weak;
+    uint8_t  knocks;
     uint8_t  weak_cyl;
-    uint8_t  knocks;            /* the drive's knocks in its pulls (knock_t) */
+    uint8_t  weak_by;
+    uint8_t  adapt1;            /* 032.1 centred on 128                       */
+    uint8_t  adapt2;            /* 032.2, 128 = 0 %                           */
 } hist_record_t;
 
-/* The knock control's retard through a full-throttle pull, for 0x605 b6 and
- * 0x606 b6 (config.h, "the knock control's retard"). Per power-up, like the
- * drive's warm idles: an engine restart clears none of it, and none of it is
- * persisted from here -- Knocks goes into the drive record with the rest.
- * KnockTrack in tools/idledips.py is the oracle, field for field. */
+/* The ECU's own frame, 0x6B0, and everything made of it (config.h, "the
+ * ECU's own frame"). Per power-up. TelTrack in tools/idledips.py is the
+ * oracle, field for field. Cylinders are indexed 0-3 for cylinders 1-4. */
 typedef struct {
-    uint8_t  held;              /* frames of full throttle, to KNOCK_HOLD_FRAMES */
-    uint8_t  n_hist;            /* differences held in d1, d2: 0-2            */
-    uint8_t  d1;                /* b4 - b1 + KNOCK_D_BIAS, the frame before   */
-    uint8_t  d2;                /* and the one before that                    */
-    uint8_t  count;             /* the leaky count of spikes                  */
-    uint8_t  held_bits;         /* the spike the last knock was counted at;
-                                 * 0 = no retard present                      */
-    uint8_t  pull_bits;         /* this pull's largest spike, to KNOCK_NIBBLE_MAX */
-    uint8_t  drv_bits;          /* the drive's, the same                      */
-    uint8_t  knocks;            /* the drive's knocks. All three are
-                                 * HEALTH_UNKNOWN until a pull has been read  */
-} knock_t;
+    /* --- the frames ------------------------------------------------------ */
+    uint32_t last_ms;           /* the last 0x6B0                            */
+    uint16_t lost;              /* steps of b0 other than one, mod 16        */
+    uint8_t  prev_b0;
+    bool     seen;              /* a 0x6B0 since power-up                    */
+    uint8_t  status;            /* page 0's status byte, the last            */
+
+    /* --- the second being made ------------------------------------------ */
+    int32_t  rsum[4];           /* roughness words received                  */
+    uint8_t  rn[4];
+    uint16_t load_sum;
+    uint8_t  load_n;
+    uint8_t  p0;                /* page 0 frames, saturating                 */
+    bool     not_idle;          /* a page 0 outside the idle gate            */
+    bool     not_count;         /* a page 0 not counting, or band 1 unlearnt */
+    bool     not_band;          /* a page 0 with band 1 unlearnt             */
+    uint8_t  pend[4];           /* misfires risen in it, saturating          */
+
+    /* --- the last second ------------------------------------------------- */
+    int16_t  rough[4];          /* 0.01, TEL_S16_UNKNOWN                     */
+    uint8_t  load;              /* HEALTH_UNKNOWN                            */
+    uint8_t  sec_flags;         /* HEALTH_FLAG_BAND1, _COUNTING, _MISF_VALID */
+
+    /* --- the idle window, CylWeak and WeakBy ----------------------------- */
+    int16_t  rwin[TEL_WINDOW_S][4];
+    int32_t  rwsum[4];
+    uint8_t  rw_idx, rw_n;
+    /* --- the misfire window ---------------------------------------------- */
+    uint8_t  mwin[TEL_WINDOW_S][4];
+    uint16_t mwsum[4];
+    uint8_t  mw_idx, mw_n;
+    uint8_t  mprev[4];
+    bool     mhave;
+
+    /* --- the drive ------------------------------------------------------- */
+    uint16_t drv_misf[4];
+    bool     drv_counted;       /* a counting second this drive              */
+    int32_t  dw_sum[4];         /* warm idle seconds' roughness              */
+    uint16_t dw_n;
+    uint16_t warm_cnt_s;        /* counting warm idle seconds                */
+    uint16_t warm_misf;         /* their misfires, the four                  */
+
+    /* --- knock ----------------------------------------------------------- */
+    uint8_t  rprev[4];
+    bool     rhave;
+    uint8_t  knocks;            /* HEALTH_UNKNOWN before the first page 2    */
+    uint8_t  pull_ret, pull_cyl;/* HEALTH_UNKNOWN before the first pull      */
+    uint8_t  drv_ret, drv_cyl;
+    bool     pull_now;          /* a pull is being read                      */
+
+    /* --- lambda ---------------------------------------------------------- */
+    int32_t  lsum;
+    uint8_t  ln;
+    int16_t  lambda;            /* the controller less 0x8000, TEL_S16_UNKNOWN */
+    uint8_t  front, rear;       /* the probes, raw; HEALTH_UNKNOWN            */
+    uint8_t  altitude;          /* 006.4, 128 = 1.0                           */
+    uint8_t  adapt1, adapt2;    /* 032.1 + 128, 032.2                         */
+    uint8_t  weak_cyl, weak_by; /* the window's, compute_tel_weak()           */
+} tel_t;
 
 /* Torque, Power and the pedal as 0x601 carries them (config.h, the gate of
  * 2/12/2026). Stepped on every 0x280 by compute_on_engine(); none of it is
@@ -254,7 +238,7 @@ typedef struct {
     /* --- engine health, for 0x604 --------------------------------------- */
     health_t health;
     torque_t tq;
-    knock_t  knock;
+    tel_t    tel;
 } compute_t;
 
 /* Empty accumulators, nothing known yet. */
@@ -281,46 +265,50 @@ void compute_on_fuel(compute_t *c, const decode_state_t *st, uint32_t now_ms);
  * tank once a second. Safe to call as often as you like. */
 void compute_tick(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
-/* One 0x280 frame, already folded into st. Steps the idle grade on a change of
- * the engine-speed field, runs the start detector and reads the knock
- * control's retard off the two torque bytes; see config.h, 0x604.
- * now_ms is the same free-running clock the other two take. No division and
- * no multiplication beyond a shift -- it runs 94 times a second; the one
- * loop is the copy of the knock state in and out (compute.c, knock_step()). */
+/* One 0x280 frame, already folded into st. Steps the idle grade on a change
+ * of the engine-speed field and watches the pedal for a pull; see config.h,
+ * 0x604. now_ms is the same free-running clock the other two take. */
 void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
-/* The health frame's bytes before the wire bias (txframes.c adds WIRE_BIAS),
- * HEALTH_UNKNOWN where not known.
- * Called once a second from the health slot, so the one division by 1000 in
- * the idle seconds costs nothing that matters. */
+/* One 0x6B0 frame, already copied into st->tel. Cheap: it only adds into
+ * the second being made (config.h, "the ECU's own frame"). */
+void compute_on_tel(compute_t *c, const decode_state_t *st, uint32_t now_ms);
+
+/* The second being made closes: its means, its windows, the drive's sums.
+ * Once a second, from the 0x604 slot; the oil comes from st. */
+void compute_tel_second(compute_t *c, const decode_state_t *st);
+
+/* The lambda controller's mean since the last call; from the 0x608 slot. */
+void compute_tel_lambda(compute_t *c);
+
+/* True while 0x6B0 arrives: none for TEL_TIMEOUT_MS makes every figure from
+ * it "not known". */
+bool compute_tel_live(const compute_t *c, uint32_t now_ms);
+
+/* The health frame's IdleHealth and IdleSec, before the wire bias
+ * (txframes.c adds WIRE_BIAS), HEALTH_UNKNOWN where not known. */
 uint8_t compute_idle_rough(const compute_t *c);     /* 1/32 rpm            */
 uint8_t compute_idle_health(const compute_t *c);    /* 0-200, 100 = before */
 uint8_t compute_idle_s(const compute_t *c);         /* seconds, saturating */
-uint8_t compute_misfires(const compute_t *c);       /* last minute of idle */
-uint8_t compute_misf_avg(const compute_t *c);       /* 0.1 a minute        */
 
-/* A sub-block waiting since the last call becomes the four deviations.
- * Called from the 0x605 slot, once a second, and NOT from the receive path:
- * it is the one piece of the cylinder frame that costs milliseconds, and a
- * figure waits about every 2.5 s of idling (CYL_SUB_STROKES). A no-op when
- * nothing is waiting. */
-void compute_cyl_update(compute_t *c);
+/* The figures of the ECU's frame, as the frames carry them before the wire
+ * bias; HEALTH_UNKNOWN (TEL_S16_UNKNOWN on the signed ones) where not known.
+ * cyl is 1-4. Read only while compute_tel_live(); txframes.c sees to it. */
+int16_t compute_tel_rough(const compute_t *c, uint8_t cyl);   /* 0.01      */
+void    compute_tel_weak(compute_t *c);       /* slot 10, after the second */
+uint8_t compute_tel_weak_cyl(const compute_t *c);             /* 1-4       */
+uint8_t compute_tel_weak_by(const compute_t *c);              /* 0.02      */
+uint8_t compute_tel_misf(const compute_t *c, uint8_t cyl);    /* last 60 s */
+uint8_t compute_tel_misf_idle(const compute_t *c);            /* the four  */
+uint8_t compute_tel_drv_misf(const compute_t *c, uint8_t cyl);
 
-/* This drive's warm idles so far, and its knocks, before the wire bias
- * (txframes.c) -- the EEPROM record's units. config.h, 0x606. */
+/* This drive so far, before the wire bias (txframes.c) -- the EEPROM
+ * record's units. config.h, "the drive's record". */
 void compute_hist(const compute_t *c, hist_record_t *out);
 
-/* 0x605 b6: PullRetard in the low nibble, DrvRetard in the high, each
- * saturating at KNOCK_NIBBLE_MAX; HEALTH_UNKNOWN before the drive's first
- * pull has been read. config.h, "the knock control's retard". */
-uint8_t compute_knock_retard(const compute_t *c);
-
-/* The cylinder frame's bytes, held from the last finished block of this
- * start; HEALTH_UNKNOWN before the first. cyl is 1-4. config.h, 0x605. */
-uint8_t compute_cyl_dev(const compute_t *c, uint8_t cyl); /* 0.5 %, 128 = mean */
-uint8_t compute_cyl_weak(const compute_t *c);       /* 1-4                 */
-uint8_t compute_cyl_blocks(const compute_t *c);     /* figures this start  */
-bool    compute_cyl_named(const compute_t *c);
+/* IdleMin on 0x609 and 0x60A: whole minutes of the record's seconds,
+ * saturating at 255. */
+uint8_t compute_idle_min(uint16_t idle_s);
 
 /* False once the bus has gone quiet for longer than DATA_TIMEOUT_MS. The
  * transmitted frames then go to zero rather than freezing at their last

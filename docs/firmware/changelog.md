@@ -42,10 +42,13 @@ version; a cut version's commit never moves.
 in the commit that makes it.** To check that nothing is missing:
 `git log <the newest version's commit>.. -- src mplab/Makefile`.
 
-**3.0 was cut twice, at the owner's word** (18/12/2026): one "not known" on
-0x604–0x607 and no EEPROM write in a pull went into it before it had been
-flashed, and its row moved from `1ed1c07` / `0c4e18a` to the commits above.
-A version that is in the car is never re-cut.
+**3.0 was cut three times, at the owner's word**: twice on 18/12/2026 (one
+"not known" on 0x604–0x607 and no EEPROM write in a pull went into it before
+it had been flashed; `1ed1c07` / `0c4e18a`, then `1790789` / `bb6454c`), and
+again on 19/12/2026 with the ECU's own frame 0x6B0 in place of the
+estimates from 0x280 (its specification, now *3.0* below; "it stays version
+3.0", the owner, 18/12 night: neither earlier cut went into the car or the
+MFD). A version that is in the car is never re-cut.
 
 **When a version goes into the car**, its row gets the date, and its section
 the hex hash from the `flashed:` line, the same line as the row in
@@ -59,68 +62,78 @@ Nothing since 3.0.
 
 ---
 
-## 3.0 — cut 18/12/2026 and re-cut the same day, not flashed yet
+## 3.0 — cut 18/12/2026, re-cut the same day and on 19/12/2026, not flashed yet
 
-Changes since 2.1. **Major: the TRI changes with it** — four rows appended
-(`PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks`; mfd15 `0c4e18a`) and
-the offset of every row of 0x604 to 0x607 moved by one unit (*One "not
-known"*, below). **The two go in together**: the TRI of 2.1 on 3.0 reads
-every figure of those frames one high, and the TRI of 3.0 on 2.1 one low,
-"not known" as 254. The flash is the usual one, `python tools/flash.py
---power-from-programmer --preserve-eeprom`; the trip record survives it.
+Changes since 2.1. **Major: the TRI changes with it, laid out anew** (81
+rows in a logical order: the car, the display, then 0x600 to 0x60A in
+order; the owner redraws the pages; mfd15's `tri/S-AQY.TRI`). **The two go
+in together**, and **the ECU must run an image that sends 0x6B0 with the
+engine running** (`…-tel2`, in the car since 19/12/2026): on any other,
+everything 0x6B0 feeds reads "not known". The flash is the usual one,
+`python tools/flash.py --power-from-programmer --preserve-eeprom`; the trip
+record survives it, the previous drive does not (below).
 
-### The knock control's retard through a full-throttle pull (18/12/2026)
+### The ECU's own frame, 0x6B0, in place of the estimates from 0x280 (19/12/2026)
 
-The owner's request: VCDS block 020's question — did the knock control take
-spark back in that pull — on the display, from the bus alone. `frames.md`,
-*The knock control's retard through a pull*, explains it.
+The owner's specification (`docs/firmware/spec-3.0.md` of 18/12/2026,
+deleted with this cut; `git log -- docs/firmware/spec-3.0.md` finds it): where the engine ECU sends a
+figure the converter estimated, read the ECU's. `frames.md`, *The ECU's own
+frame, 0x6B0*, and the sections of every frame below it.
 
-- **`PullRetard`** (0x605 byte 6, low nibble): the largest retard found in
-  the pull now running, or in the last one — **0 is a clean pull, any other
-  figure is spark taken back**. In bits of 0x280's torque bytes, about one
-  a degree at 4,700–5,900 rpm on the ECU images of 17/12/2026; 14 is "14 or
-  more".
-- **`DrvRetard`** (the same byte, high nibble): the largest of the drive.
-- **`DrvKnocks`** (0x606 byte 6) counts how many times in the drive a
-  retard appeared or grew; **`PrvKnocks`** (0x607 byte 6) is the previous
-  drive's, from the EEPROM. A floor: two cylinders knocking together are
-  one.
-- **A pull is the pedal on the floor for a second**; the figures read
-  "not known" (−1) until the drive's first pull has been read.
-- **The drive record in the EEPROM is ten bytes, not nine.** The record
-  2.1 left is not read: **after this flash the previous-drive rows read
-  "not known" until the first drive on 3.0 has written its record** (the
-  owner's decision: no code for it). The trip record is untouched.
-- 0x605's and 0x606/0x607's layout version goes from 1 to 2, 0x604's
-  from 2 to 3.
-- **No EEPROM write while the pedal is on the floor** (the owner's request,
-  18/12/2026). Either record blocks the loop for 40–48 ms and the receive
-  FIFO loses about three 0x280 frames behind it; the knock figures take
-  neighbouring frames for neighbours, so a write inside a pull could lose a
-  knock or make one (simulated on seven drives of aqyecu's corpus: one knock
-  more or fewer at a few phases, DrvRetard once two bits high). Both writes
-  now wait for the pedal to lift, a few seconds at most; `main.c`,
-  `PULL_RUNNING`; `test_the_knock_figures_survive_the_eeprom_writes`.
-- Program memory is all but full after it (`optimisation.md` §12); the
-  "not known" fills became `memset`s, which paid for this section's code
-  and more.
+- **A seventh receive filter, 0x6B0**, about a hundred frames a second
+  more. Its counter counts the frames this receiver never saw.
+- **0x604, the idle**: IdleHealth and IdleSec as before; **MisfIdle** (the
+  ECU's misfires, the last 60 idling seconds), **CylWeak** and **WeakBy**
+  (the roughest cylinder over them, by the ECU's roughness), **Load**
+  (`A6`), and the flags Band1, Counting, MisfValid.
+- **0x605**: **Rough1–Rough4**, each cylinder's roughness evaluation (VCDS
+  202), the last second's mean, signed hundredths, in the order 1–4.
+- **0x606**: **Misf1–Misf4** (the last 60 idling seconds) and
+  **DrvMisf1–DrvMisf4** (the drive), by cylinder.
+- **0x607**: **PullRetard, PullCyl, DrvRetard, DrvRetCyl** — the knock
+  control's largest retard in a pull, by cylinder, 0.75 °CA a step — and
+  **Knocks**, every rise of a cylinder's retard through the drive.
+- **0x608, new, ten a second**: the lambda controller (the mean of its
+  last 100 ms), both probes, 032.1, 032.2, the altitude factor.
+- **0x609 and 0x60A, new IDs** for this drive and the previous one: IdleMin,
+  Health, Misf (the ECU's misfires a minute of warm idle), Knocks, WeakBy,
+  032.1 and 032.2 at the drive's end, WeakCyl in the flags byte.
+- **0x603 byte 2 is RxLost** in place of COMSTAT: the passes in which the
+  receive FIFO overflowed outside an EEPROM write. Layout version 2.
+- **What left**: the stroke share and its whole tracker, the camshaft's
+  mark, the start (StartCrank, StartDip, StartClt, StartSeen), the dips as
+  misfires (Misfires, MisfAvg, the drive's Misf from dips), the retard
+  from 0x280's b4 − b1, CylBlocks, CylNamed.
+- **The schedule**: 0x603 moves to slot 30; 0x608 takes the slots ≡ 3 mod
+  4; 0x609 slot 34, 0x60A slot 38. All forty slots are used.
+- **The drive record in the EEPROM is twelve bytes**, and the record of
+  2.x is not read: **after this flash the previous-drive rows read "not
+  known" until the first drive on 3.0 has written its record**.
+- **Program memory stays all but full** (`README.md`'s block): the code
+  out was about as large as the code in. **The worst pass outside an
+  EEPROM write is 7.4 ms ordinary and 10.7 ms at the limit** by
+  `tools/cycles.py`, against 7.7 and 11.7 for 3.0 as first cut; **the
+  specification asked for under 6 ms at the limit, and this build is not
+  there** (`timing.md`, *The answer*). A frame lost to it is counted
+  (RxLost; 0x6B0's own counter).
+- Verified on aqyecu's `91`, copied into the frozen set: 13 knocks, the
+  drive's largest retard 4.5 °CA on cylinder 2, as VCDS 020 had it.
 
-### One "not known" on 0x604 to 0x607 (18/12/2026)
+### No EEPROM write while the pedal is on the floor (18/12/2026)
 
-The owner's request: the display had 255 for "not known" on most rows,
-+63.5 on the cylinders and 15 on the new nibbles — too many to keep in the
-head. **Every figure byte of 0x604 to 0x607 is now sent one up, and 0 is
-"not known"**; the TRI takes the unit off again. On the display **−1 is
-"not known" on every row that cannot go below zero** (−1.0 on the rows in
-tenths, −1.00 s on StartCrank), and the row's lowest figure on the two
-signed in earnest — **−64.5 % on the deviations, −51 °C on StartClt**. A
-quiet bus is now zero in every byte of every frame. Inside the firmware and
-in the EEPROM nothing moved. `frames.md`, *Not known on 0x604 to 0x607*;
-`config.h`, `WIRE_BIAS`.
+The owner's request. Either record blocks the loop for 40–48 ms and the
+receive FIFO loses frames behind it; a page of 0x6B0 lost inside a pull
+could lose a knock. Both writes wait for the pedal to lift, a few seconds
+at most; `main.c`, `PULL_RUNNING`.
 
-- MisfAvg, DrvMisf and PrvMisf saturate at 24.5 a minute instead of 25.4;
-  StartCrank reads 8 ms low, a quarter of its step, and saturates at
-  7.17 s instead of 8.1; IdleSec at 254 s instead of 255.
+### One "not known" on 0x604 to 0x60A (18/12/2026)
+
+The owner's request: the display had 255 for "not known" on most rows —
+too many to keep in the head. **Every unsigned figure byte of 0x604 to
+0x60A is sent one up, and 0 is "not known"**; the TRI takes the unit off
+again. On the display a figure under the row's range is "not known"; the
+signed words read 0x8000, their lowest figure. `frames.md`, *Not known on
+0x604 to 0x60A*; `config.h`, `WIRE_BIAS`.
 
 ---
 

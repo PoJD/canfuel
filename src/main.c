@@ -12,7 +12,7 @@
  *    every pass   drain the CAN receive FIFO, offer the clock to the core
  *                 (which integrates distance on its own DIST_TICK_MS step)
  *    every 25 ms  one transmit slot, and AT MOST ONE FRAME in it -- 0x600
- *                 to 0x607, and the two EEPROM writes in slots that send
+ *                 to 0x60A, and the two EEPROM writes in slots that send
  *                 nothing.
  *                 config.h has the measurement that forced that.
  */
@@ -35,8 +35,8 @@ static decode_state_t st;
 static compute_t      cp;
 static persist_t      ps;
 static hist_store_t   hs;
-/* The previous drive's warm idles, as the EEPROM held them at power-up, for
- * 0x607. Read once; this drive's own record replaces it in the EEPROM, not
+/* The previous drive's record, as the EEPROM held it at power-up, for
+ * 0x60A. Read once; this drive's own record replaces it in the EEPROM, not
  * here. */
 static hist_record_t  prev_drive;
 static bool           prev_stored;
@@ -44,12 +44,13 @@ static tx_values_t    tx;
 
 /* NO EEPROM WRITE WHILE THE PEDAL IS ON THE FLOOR (version 3.0, the owner's
  * request, 18/12/2026). Either write blocks the loop for 40-48 ms and the FIFO
- * loses about three 0x280 frames behind it (docs/firmware/timing.md, *What is
- * actually lost*); the knock figures take neighbouring frames for
- * neighbours, so a lost frame can lose a knock or make one. Simulated on
- * seven drives of aqyecu's corpus with the writes at 80 phases each, a drive
- * read one knock more or fewer at a few phases and DrvRetard once two bits
- * high. Holding the writes for the length of a pull costs nothing: both
+ * loses frames behind it (docs/firmware/timing.md, *What is actually
+ * lost*): three or four of 0x6B0, about one of each page. The retards are
+ * states and the next frame has them, but the pull's largest could stand on
+ * exactly the frame lost; 3.0's knock reading from 0x280 lost or made
+ * knocks so (simulated on seven drives of aqyecu's corpus). It stays with the
+ * re-cut, at the owner's word. Holding the writes for the length of a pull
+ * costs nothing: both
  * savers are asked again a second later and keep their own rules.
  *
  * The throttle byte is the last 0x280 said; it is not cleared when the bus
@@ -125,6 +126,14 @@ static uint8_t tx_fail = 0u;
  * the next pass, AFTER the drain has emptied the FIFO. An arriving frame
  * cannot overflow an empty FIFO, so there is no window left. */
 static bool pardon_overflow = false;
+
+/* RxLost, 0x603 b2 (version 3.0): the passes since power-up in which the
+ * receive FIFO overflowed outside an EEPROM write, saturating. A write
+ * overflows it by design and is pardoned above; anything else is a frame of
+ * the car's this receiver never saw, and should never happen. overflow_seen
+ * carries the same instant to the LED and UNHEALTHY in slot 0. */
+static uint8_t rx_lost = 0u;
+static bool    overflow_seen = false;
 
 static void tx_fail_count(void)
 {
@@ -237,10 +246,15 @@ int main(void)
                     if (frame.id == CAN_ID_FUEL) {
                         compute_on_fuel(&cp, &st, now);
                     } else if (frame.id == CAN_ID_ENGINE) {
-                        /* The idle grade and the start, for 0x604. Every
-                         * frame, because the grade steps on a CHANGE of the
-                         * speed field and a skipped frame can hide one. */
+                        /* The idle grade, for 0x604, and the pedal for a
+                         * pull. Every frame, because the grade steps on a
+                         * CHANGE of the speed field and a skipped frame can
+                         * hide one. */
                         compute_on_engine(&cp, &st, now);
+                    } else if (frame.id == CAN_ID_TEL) {
+                        /* The ECU's own frame: only adds; the second and
+                         * the tenth are closed in their slots. */
+                        compute_on_tel(&cp, &st, now);
                     }
                 }
             }
@@ -249,10 +263,13 @@ int main(void)
         /* The FIFO is empty now, so this is the one moment an overflow the
          * EEPROM write caused can be cleared without the next frame setting it
          * straight back. */
-        if (pardon_overflow) {
-            (void)hal_can_overflow();
-            pardon_overflow = false;
+        if (hal_can_overflow() && !pardon_overflow) {
+            overflow_seen = true;
+            if (rx_lost < 0xFFu) {
+                rx_lost++;
+            }
         }
+        pardon_overflow = false;
 
         /* Integrates distance and samples the tank once a second. Safe to call
          * as often as we like, and it is called on every pass so that neither
@@ -295,10 +312,11 @@ int main(void)
                  * hal_can_overflow() clears it as it reports it -- so it is
                  * stretched by the hold below into something a person can
                  * actually see on an LED. */
-                if (hal_can_overflow() ||
+                if (overflow_seen ||
                     hal_can_rx_errors() != 0u || hal_can_tx_errors() != 0u) {
                     unhealthy = true;
                     unhealthy_hold = DIAG_UNHEALTHY_HOLD;
+                    overflow_seen = false;
                 } else if (unhealthy_hold > 0u) {
                     unhealthy_hold--;
                 }
@@ -308,6 +326,15 @@ int main(void)
             } else if ((slot & 0x03u) == 1u) {
                 txframes_engine(&tx, buf);
                 if (!hal_can_send(CAN_ID_TX_ENGINE, buf, TXFRAME_DLC)) {
+                    tx_fail_count();
+                }
+            } else if ((slot & 0x03u) == 3u) {
+                /* 0x608, lambda, ten times a second (version 3.0): the
+                 * controller's mean since the last one. */
+                compute_tel_lambda(&cp);
+                txframes_gather_lambda(&tx, &cp, now);
+                txframes_lambda(&tx, buf);
+                if (!hal_can_send(CAN_ID_TX_LAMBDA, buf, TXFRAME_DLC)) {
                     tx_fail_count();
                 }
             } else if (slot == (uint8_t)TX_SLOT_TRIP) {
@@ -347,7 +374,7 @@ int main(void)
                     txframes_gather_diag(&tx,
                                          hal_can_rx_errors(),
                                          hal_can_tx_errors(),
-                                         hal_can_status(),
+                                         rx_lost,
                                          diag_flags(can_ok, unhealthy,
                                                     unhealthy_hold > 0u,
                                                     persist_ok,
@@ -362,34 +389,47 @@ int main(void)
                 }
             } else if (slot == (uint8_t)TX_SLOT_HEALTH) {
                 /* 0x604, the engine-health frame. NOT behind the jumper, the
-                 * opposite of 0x603 two slots up: it is for a closed
-                 * dashboard. Gathered here and not with the fast frames, for
-                 * the trip frame's reason -- once a second is its rate. */
+                 * opposite of 0x603: it is for a closed dashboard. The ECU
+                 * frame's second closes here first, once a second, so that
+                 * 0x604 to 0x607 and 0x609 all read the same second. */
+                compute_tel_second(&cp, &st);
                 txframes_gather_health(&tx, &cp, now);
                 txframes_health(&tx, buf);
                 if (!hal_can_send(CAN_ID_TX_HEALTH, buf, TXFRAME_DLC)) {
                     tx_fail_count();
                 }
-            } else if (slot == (uint8_t)TX_SLOT_CYL) {
-                /* 0x605, each cylinder's share. Like 0x604, not behind the
-                 * jumper and once a second. A sub-block of idle that filled
-                 * since the last pass is made into the four deviations here,
-                 * not on the frame that filled it: compute.h says why. */
-                compute_cyl_update(&cp);
-                txframes_gather_cyl(&tx, &cp, now);
-                txframes_cyl(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_CYL, buf, TXFRAME_DLC)) {
+            } else if (slot == (uint8_t)TX_SLOT_ROUGH) {
+                /* 0x605, each cylinder's roughness, the last second's;
+                 * and the window's weakest cylinder for the next 0x604. */
+                compute_tel_weak(&cp);
+                txframes_gather_rough(&tx, &cp, now);
+                txframes_rough(&tx, buf);
+                if (!hal_can_send(CAN_ID_TX_ROUGH, buf, TXFRAME_DLC)) {
+                    tx_fail_count();
+                }
+            } else if (slot == (uint8_t)TX_SLOT_MISF) {
+                /* 0x606, the misfires: the last minute of idle, the drive. */
+                txframes_gather_misf(&tx, &cp, now);
+                txframes_misf(&tx, buf);
+                if (!hal_can_send(CAN_ID_TX_MISF, buf, TXFRAME_DLC)) {
+                    tx_fail_count();
+                }
+            } else if (slot == (uint8_t)TX_SLOT_KNOCK) {
+                /* 0x607, the knock control's retard and the knocks. */
+                txframes_gather_knock(&tx, &cp, now);
+                txframes_knock(&tx, buf);
+                if (!hal_can_send(CAN_ID_TX_KNOCK, buf, TXFRAME_DLC)) {
                     tx_fail_count();
                 }
             } else if (slot == (uint8_t)TX_SLOT_DRIVE) {
-                /* 0x606, this drive's warm idles so far. */
+                /* 0x609, this drive so far. */
                 txframes_gather_drive(&tx, &cp, now);
                 txframes_hist(&tx, buf);
                 if (!hal_can_send(CAN_ID_TX_DRIVE, buf, TXFRAME_DLC)) {
                     tx_fail_count();
                 }
             } else if (slot == (uint8_t)TX_SLOT_PREV) {
-                /* 0x607, the previous drive's, from the EEPROM. */
+                /* 0x60A, the previous drive's, from the EEPROM. */
                 txframes_gather_prev(&tx, &cp, &prev_drive, prev_stored, now);
                 txframes_hist(&tx, buf);
                 if (!hal_can_send(CAN_ID_TX_PREV, buf, TXFRAME_DLC)) {

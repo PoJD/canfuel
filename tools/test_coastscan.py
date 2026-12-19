@@ -154,7 +154,7 @@ class AgainstTheFixtures(unittest.TestCase):
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 303)
+        self.assertEqual(self.total, 333)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -162,7 +162,8 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "35_item5_drive_z1.txt": 32,
                                         "50_queue_drive_z1.txt": 60,
                                         "54_8z_first_drive_z1.txt": 67,
-                                        "59_8f_home_drive_end_z1.txt": 2})
+                                        "59_8f_home_drive_end_z1.txt": 2,
+                                        "91_wot3tel2b_z1.txt": 30})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """Never at once: 17's four sat at 1.2-1.3 s, which once read as a

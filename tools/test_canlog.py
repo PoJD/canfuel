@@ -229,12 +229,17 @@ class TestFixtureContent(unittest.TestCase):
     FILTERED = {"19_postfix_drive_z1.txt", "24_mafswap_drive_z1.txt",
                 "31_step4_drive_z1.txt", "35_item5_drive_z1.txt",
                 "50_queue_drive_z1.txt", "54_8z_first_drive_z1.txt",
-                "59_8f_home_drive_end_z1.txt"}
+                "59_8f_home_drive_end_z1.txt", "91_wot3tel2b_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; docs/firmware/can-decoding.md, *The bus
     #: byte by byte*). Fixtures cut before it carry the six alone.
     KEPT_FROM_10_11 = {0x520}
+    #: From the first capture on an image that sends it (aqyecu's
+    #: ecu/m59img.py, a recipe ending in `-tel` or `-tel2`) the filter keeps
+    #: the ECU's own frame as well, which the firmware reads from version
+    #: 3.0: `91` is the one here.
+    KEPT_WITH_THE_ECUS_FRAME = {0x6B0}
 
     #: The last few milliseconds of 20, as the ignition goes off and the bus
     #: dies under the capture: 0x000, 0x058, 0x078 and a 29-bit 0x143B7BA, all
@@ -258,7 +263,9 @@ class TestFixtureContent(unittest.TestCase):
             seen = self.ids(name, without_switch_off=True)
             if name in self.FILTERED:
                 self.assertIn(seen, (self.ACCEPTED_IDS,
-                                     self.ACCEPTED_IDS | self.KEPT_FROM_10_11), name)
+                                     self.ACCEPTED_IDS | self.KEPT_FROM_10_11,
+                                     self.ACCEPTED_IDS | self.KEPT_FROM_10_11
+                                     | self.KEPT_WITH_THE_ECUS_FRAME), name)
                 continue
             unexpected = seen - self.REGULAR_IDS - self.ONE_SHOT_IDS
             self.assertEqual(unexpected, set(), f"{name}: unknown IDs")
@@ -341,17 +348,18 @@ class TestFixtureContent(unittest.TestCase):
         self.assertEqual(frame.data, bytes.fromhex("3cfe"))
 
     def test_target_ids_are_free(self):
-        """0x600-0x607 must not be on the bus -- the converter wants them.
+        """0x600-0x60A must not be on the bus -- the converter wants them.
 
         0x603 joined the range with the diagnostic frame, 0x604 with the
         health frame, 0x605 with the cylinder frame and 0x606/0x607 with the drive
-        frames, and each has to be checked for the same reason as the
+        frames, 0x608-0x60A with version 3.0, and each has to be checked for
+        the same reason as the
         first three: transmitting on an identifier the car already uses does
         not fail, it corrupts. Only the whole-bus logs can say so; the
         filtered ones pass trivially.
         """
         for name in self.facts:
-            collisions = {i for i in self.ids(name) if 0x600 <= i <= 0x607}
+            collisions = {i for i in self.ids(name) if 0x600 <= i <= 0x60A}
             self.assertEqual(collisions, set(), f"{name}: IDs already taken")
 
     def test_dlc_is_stable_per_id(self):
@@ -576,7 +584,8 @@ class TestFixtureContent(unittest.TestCase):
                     "54_8z_first_drive_z1.txt",
                     "56_8e_rear_probe_drive_z1.txt",
                     "60_8ae_drive_z1.txt", "66_step2_z1.txt",
-                    "67_stagez4_z1.txt", "82_alt1_z1.txt")
+                    "67_stagez4_z1.txt", "82_alt1_z1.txt",
+                    "91_wot3tel2b_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

@@ -1177,6 +1177,349 @@ def knock_summary(frames):
     return k.retard_byte(), k.knocks
 
 
+# --- the ECU's own frame, 0x6B0: 0x604 to 0x609 since version 3.0 -------
+#
+# compute.c's compute_on_tel(), compute_tel_second() and
+# compute_tel_lambda(), line for line; src/config.h, "the ECU's own frame",
+# has every rule. replay.py --host-build holds the two to the bit through
+# tel_summary()'s hash.
+
+TEL_IDLE_MIN_Q4 = 2000          # 500 rpm
+TEL_IDLE_MAX_Q4 = 4600          # 1150 rpm
+TEL_WINDOW_S = 60
+TEL_WEAK_MIN_S = 10
+TEL_STATUS_BAND1 = 0x40
+TEL_STATUS_NOCOUNT = 0x80
+TEL_S16_UNKNOWN = -32768
+TEL_S16_MIN = -32767
+TEL_ROUGH_N_MAX = 255
+TEL_TIMEOUT_MS = 500
+TEL_POS = (0, 2, 3, 1)          # pages 2 and 3: positions 1-4 are cylinders 1, 3, 4, 2
+FLAG_BAND1, FLAG_COUNTING, FLAG_MISF_VALID = 0x04, 0x08, 0x10
+UNKNOWN = 255
+SAT = 254
+
+
+def _div_round(num, den):
+    return 0 if den == 0 else (num + den // 2) // den
+
+
+def _div_round_s(num, den):
+    return -_div_round(-num, den) if num < 0 else _div_round(num, den)
+
+
+def _sat(v):
+    return SAT if v > SAT else v
+
+
+def _weak(sums, n):
+    """(cylinder 1-4, WeakBy in 0.02) of four sums of n seconds' means."""
+    if n < TEL_WEAK_MIN_S:
+        return UNKNOWN, UNKNOWN
+    total = sum(sums)
+    q = 0
+    for i in (1, 2, 3):
+        if sums[i] > sums[q]:
+            q = i
+    return q + 1, _sat(_div_round(4 * sums[q] - total, n << 3))
+
+
+class TelTrack:
+    """The converter's reading of the ECU's own frame, 0x6B0.
+
+    `engine(throttle)` for every 0x280 (the pull), `frame(data, ts,
+    throttle, rpm_q4)` for every 0x6B0, `second(oil_c100)` once a second and
+    `lambda_close()` ten times a second, in the order the firmware runs
+    them. Every attribute is compute.c's tel_t field of the same name;
+    cylinders 0-3 are cylinders 1-4.
+    """
+
+    def __init__(self):
+        self.last_ms = 0
+        self.lost = 0
+        self.prev_b0 = 0
+        self.seen = False
+        self.status = 0
+        self._open()
+        self.rough = [TEL_S16_UNKNOWN] * 4
+        self.load = UNKNOWN
+        self.sec_flags = 0
+        self.rwin = [[0] * 4 for _ in range(TEL_WINDOW_S)]
+        self.rwsum = [0] * 4
+        self.rw_idx = self.rw_n = 0
+        self.mwin = [[0] * 4 for _ in range(TEL_WINDOW_S)]
+        self.mwsum = [0] * 4
+        self.mw_idx = self.mw_n = 0
+        self.mprev = [0] * 4
+        self.mhave = False
+        self.drv_misf = [0] * 4
+        self.drv_counted = False
+        self.dw_sum = [0] * 4
+        self.dw_n = 0
+        self.warm_cnt_s = 0
+        self.warm_misf = 0
+        self.rprev = [0] * 4
+        self.rhave = False
+        self.knocks = UNKNOWN
+        self.pull_ret = self.pull_cyl = self.drv_ret = self.drv_cyl = UNKNOWN
+        self.pull_now = False
+        self.pull_held = 0
+        self.lsum = self.ln = 0
+        self.lam = TEL_S16_UNKNOWN
+        self.front = self.rear = self.altitude = UNKNOWN
+        self.adapt1 = self.adapt2 = UNKNOWN
+
+    def _open(self):
+        self.rsum = [0] * 4
+        self.rn = [0] * 4
+        self.load_sum = self.load_n = self.p0 = 0
+        self.not_idle = self.not_count = self.not_band = False
+        self.pend = [0] * 4
+
+    def engine(self, throttle):
+        """compute.c's pull_watch()."""
+        if throttle < KNOCK_PULL_THROTTLE:
+            self.pull_held = 0
+            self.pull_now = False
+        elif self.pull_held < KNOCK_HOLD_FRAMES:
+            self.pull_held += 1
+            if self.pull_held == KNOCK_HOLD_FRAMES:
+                self.pull_now = True
+                self.pull_ret = 0
+                self.pull_cyl = UNKNOWN
+                if self.drv_ret == UNKNOWN:
+                    self.drv_ret = 0
+
+    def _rough_add(self, i, lo, hi):
+        if self.rn[i] < TEL_ROUGH_N_MAX:
+            v = lo | (hi << 8)
+            self.rsum[i] += v - 0x10000 if v >= 0x8000 else v
+            self.rn[i] += 1
+
+    def _lambda_add(self, d):
+        if self.ln < 255:
+            self.lsum += (d[5] | (d[6] << 8)) - 32768
+            self.ln += 1
+
+    def frame(self, d, ts, throttle, rpm_q4):
+        if self.seen and ((d[0] - self.prev_b0) & 0x0F) != 1 and self.lost < 0xFFFF:
+            self.lost += 1
+        self.prev_b0 = d[0]
+        self.seen = True
+        self.last_ms = ts
+        page = d[0] & 3
+        if page == 0:
+            self._rough_add(0, d[1], d[2])
+            self._rough_add(2, d[3], d[4])
+            self.status = d[5]
+            self.p0 = min(self.p0 + 1, 255)
+            if throttle > GATE_THROTTLE or rpm_q4 < TEL_IDLE_MIN_Q4 or rpm_q4 > TEL_IDLE_MAX_Q4:
+                self.not_idle = True
+            if not d[5] & TEL_STATUS_BAND1:
+                self.not_band = True
+            if d[5] & TEL_STATUS_NOCOUNT:
+                self.not_count = True
+            if self.load_n < 255:
+                self.load_sum += d[6]
+                self.load_n += 1
+        elif page == 1:
+            self._rough_add(3, d[1], d[2])
+            self._rough_add(1, d[3], d[4])
+            self.altitude = _sat(d[5])
+            self.adapt1 = _sat(d[6] ^ 0x80)
+            self.adapt2 = _sat(d[7])
+        elif page == 2:
+            for p in range(4):
+                i = TEL_POS[p]
+                v = _sat(d[p + 1])
+                if self.rhave and v > self.rprev[i] and self.knocks < KNOCK_COUNT_MAX:
+                    self.knocks += 1
+                self.rprev[i] = v
+                if self.pull_now:
+                    if v > self.pull_ret:
+                        self.pull_ret, self.pull_cyl = v, i + 1
+                    if v > self.drv_ret:
+                        self.drv_ret, self.drv_cyl = v, i + 1
+            if not self.rhave:
+                self.rhave = True
+                self.knocks = 0
+            self._lambda_add(d)
+            self.front = _sat(d[7])
+        else:
+            for p in range(4):
+                i = TEL_POS[p]
+                v = d[p + 1]
+                if self.mhave:
+                    v = v - self.mprev[i] if v >= self.mprev[i] else v
+                    self.pend[i] = min(self.pend[i] + v, 255)
+                self.mprev[i] = d[p + 1]
+            self.mhave = True
+            self._lambda_add(d)
+            self.rear = _sat(d[7])
+
+    def second(self, oil_c100):
+        warm = oil_c100 is not None and oil_c100 >= HIST_WARM_OIL_C * 100
+        band = self.p0 != 0 and not self.not_band
+        counting = self.p0 != 0 and not self.not_count
+        valid = band and counting
+        idle = band and not self.not_idle
+        all4 = True
+        for i in range(4):
+            if self.rn[i] == 0:
+                self.rough[i] = TEL_S16_UNKNOWN
+                all4 = False
+            else:
+                mag = abs(self.rsum[i])
+                m = min(_div_round(mag * 100, self.rn[i] << 8), 32767)
+                self.rough[i] = -m if self.rsum[i] < 0 else m
+        self.load = UNKNOWN if self.load_n == 0 else _sat(_div_round(self.load_sum, self.load_n))
+        self.sec_flags = ((FLAG_BAND1 if band else 0) | (FLAG_COUNTING if counting else 0)
+                          | (FLAG_MISF_VALID if valid else 0))
+        if idle and all4:
+            for i in range(4):
+                if self.rw_n >= TEL_WINDOW_S:
+                    self.rwsum[i] -= self.rwin[self.rw_idx][i]
+                self.rwin[self.rw_idx][i] = self.rough[i]
+                self.rwsum[i] += self.rough[i]
+                if warm:
+                    self.dw_sum[i] += self.rough[i]
+            self.rw_n = min(self.rw_n + 1, TEL_WINDOW_S)
+            self.rw_idx = (self.rw_idx + 1) % TEL_WINDOW_S
+            if warm and self.dw_n < 0xFFFF:
+                self.dw_n += 1
+        if valid:
+            self.drv_counted = True
+            sum4 = 0
+            for i in range(4):
+                self.drv_misf[i] = min(self.drv_misf[i] + self.pend[i], 0xFFFF)
+                sum4 += self.pend[i]
+            if idle:
+                for i in range(4):
+                    if self.mw_n >= TEL_WINDOW_S:
+                        self.mwsum[i] -= self.mwin[self.mw_idx][i]
+                    self.mwin[self.mw_idx][i] = self.pend[i]
+                    self.mwsum[i] += self.pend[i]
+                self.mw_n = min(self.mw_n + 1, TEL_WINDOW_S)
+                self.mw_idx = (self.mw_idx + 1) % TEL_WINDOW_S
+                if warm and self.warm_cnt_s < 0xFFFF:
+                    self.warm_cnt_s += 1
+                    self.warm_misf = min(self.warm_misf + sum4, 0xFFFF)
+        self._open()
+
+    def lambda_close(self):
+        if self.ln:
+            self.lam = max(_div_round_s(self.lsum, self.ln), TEL_S16_MIN)
+            self.lsum = self.ln = 0
+
+    # --- the getters, compute.c's of the same names -------------------------
+    def weak(self):
+        return _weak(self.rwsum, self.rw_n)
+
+    def misf_known(self):
+        return bool(self.sec_flags & FLAG_MISF_VALID) and self.mw_n != 0
+
+    def misf(self, i):
+        return _sat(self.mwsum[i]) if self.misf_known() else UNKNOWN
+
+    def misf_idle(self):
+        return _sat(sum(self.mwsum)) if self.misf_known() else UNKNOWN
+
+    def drv(self, i):
+        return _sat(self.drv_misf[i]) if self.drv_counted else UNKNOWN
+
+    def hist(self):
+        """(misf, weak_cyl, weak_by, adapt1, adapt2, knocks) of the record."""
+        misf = (UNKNOWN if self.warm_cnt_s < HIST_MIN_IDLE_S
+                else _sat(_div_round(self.warm_misf * MISF_AVG_SCALE, self.warm_cnt_s)))
+        wc, wb = _weak(self.dw_sum, self.dw_n)
+        return misf, wc, wb, self.adapt1, self.adapt2, self.knocks
+
+
+HIST_MIN_IDLE_S = 60            # src/config.h
+
+
+def _fnv(h, b):
+    return ((h ^ (b & 0xFF)) * 16777619) & 0xFFFFFFFF
+
+
+def tel_summary(frames):
+    """replay_core.h's walk over a timestamped log: the hash of every close
+    and the figures at the end, as test/build/replay_host prints them."""
+    t = TelTrack()
+    throttle = rpm_q4 = 0
+    oil = None
+    h = 2166136261
+    secs = 0
+    next_sec = next_lam = None
+    for f in frames:
+        if f.ts_ms is None:
+            return {}
+        ts = f.ts_ms
+        if next_sec is None:
+            next_sec, next_lam = ts + 1000, ts + 100
+        if ts >= next_sec:
+            t.second(oil)
+            for i in range(4):
+                v = t.rough[i] & 0xFFFF
+                h = _fnv(h, v >> 8)
+                h = _fnv(h, v)
+                h = _fnv(h, t.misf(i))
+                h = _fnv(h, t.drv(i))
+            h = _fnv(h, t.misf_idle())
+            for b in t.weak():
+                h = _fnv(h, b)
+            for b in (t.load, t.sec_flags, t.pull_ret, t.pull_cyl, t.drv_ret,
+                      t.drv_cyl, t.knocks):
+                h = _fnv(h, b)
+            misf, wc, wb = t.hist()[:3]
+            for b in (misf, wc, wb):
+                h = _fnv(h, b)
+            secs += 1
+            next_sec = ts + 1000
+        if ts >= next_lam:
+            t.lambda_close()
+            v = t.lam & 0xFFFF
+            h = _fnv(h, v >> 8)
+            h = _fnv(h, v)
+            for b in (t.front, t.rear, t.adapt1, t.adapt2, t.altitude):
+                h = _fnv(h, b)
+            next_lam = ts + 100
+        d = f.data
+        if f.can_id == 0x280 and len(d) >= 8:
+            rpm_q4 = d[2] | (d[3] << 8)
+            throttle = d[5]
+            t.engine(throttle)
+        elif f.can_id == 0x420 and len(d) >= 4:
+            oil = None if d[3] == 0xFF else (d[3] - 60) * 100
+        elif f.can_id == 0x6B0 and len(d) >= 8:
+            t.frame(d, ts, throttle, rpm_q4)
+    misf, wc, wb, a1, a2, kn = t.hist()
+    return {"tel_hash": h, "tel_seconds": secs, "tel_lost": t.lost,
+            "tel_knocks": t.knocks, "tel_drv_ret": t.drv_ret,
+            "tel_drv_cyl": t.drv_cyl, "drv_misf": misf, "drv_knocks": kn,
+            "drv_weak_cyl": wc, "drv_weak_by": wb,
+            "drv_adapt1": a1, "drv_adapt2": a2}
+
+
+def firmware_summary(path):
+    """What `replay.py --host-build` compares against test/build/replay_host
+    since version 3.0: IdleHealth's grade and the drive's warm idle from
+    0x280 (roughness(), drive_summary()), and everything of the ECU's frame
+    (tel_summary()). Empty for a log with no timestamps."""
+    frames = canlog.parse_file(path, fix_doubled=os.path.basename(path).startswith("02"))
+    if not frames or frames[0].ts_ms is None:
+        return {}
+    gated = series(path)[3]
+    t0 = last_start_s(frames)
+    _, counts, steps, idle_s = roughness(gated, t_from=t0)
+    idle, health = drive_summary(frames)[:2]
+    out = {"idle_rough": counts, "idle_steps": min(steps, 1 << ROUGH_SHIFT),
+           "idle_ms": round(idle_s * 1000.0),
+           "drv_idle_s": idle, "drv_health": health}
+    out.update(tel_summary(frames))
+    return out
+
+
 def health_summary(path):
     """What `replay.py --host-build` compares against test/build/replay_host.
 

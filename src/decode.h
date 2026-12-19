@@ -22,10 +22,6 @@ typedef struct {
     uint16_t rpm_q4;            /* 0.25 rpm                                 */
     uint16_t torque_ind_cnm;    /* 0.01 Nm, indicated, drag not yet removed */
     uint8_t  throttle;          /* raw, 38 = rest position                  */
-    uint8_t  trq_now;           /* 0x280 b1, raw: the torque at the spark of
-                                 * the cylinder the ECU computed last        */
-    uint8_t  trq_ref;           /* 0x280 b4, raw: the same at the map's spark
-                                 * with the four's mean knock retard         */
 
     /* Road speed, from 0x1A0. The value is only updated while the gate in
      * byte 1 passes, so a stale reading survives the init ramp instead of
@@ -54,6 +50,12 @@ typedef struct {
     /* The fuel counter, from 0x480 b2-b3, already masked to 15 bits. */
     uint16_t fuel_counter;
     bool     fuel_counter_valid; /* false until the first 0x480 arrives     */
+
+    /* The ECU's own frame, 0x6B0, as it came: eight bytes, b0 the ECU's
+     * burst counter and page (config.h, "the ECU's own frame"). Copied, not
+     * decoded: compute_on_tel() reads it by page, at once, and nothing
+     * else does. */
+    uint8_t  tel[8];
 } decode_state_t;
 
 /* Zero state: no readings yet, speed invalid, temperatures invalid. */

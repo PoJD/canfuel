@@ -41,9 +41,18 @@ static void test_torque_and_throttle(void)
     feed(&st, CAN_ID_ENGINE, "0123900c25261725");
     TT_EQ(st.throttle, 0x26);
     TT_EQ(st.torque_ind_cnm, 0x25 * TORQUE_CNM_PER_BIT);
-    /* The two torque bytes the knock figures are read from: b1 and b4. */
-    TT_EQ(st.trq_now, 0x23);
-    TT_EQ(st.trq_ref, 0x25);
+}
+
+/* 0x6B0, the ECU's own frame: copied as it came, and refused short. */
+static void test_the_ecu_frame_is_copied(void)
+{
+    decode_state_t st;
+    const uint8_t f[8] = { 0x80, 0x11, 0x50, 0x1B, 0xDF, 0xF7, 0x4F, 0xB8 };
+    decode_init(&st);
+    TT_TRUE(decode_frame(&st, CAN_ID_TEL, f, 8u));
+    TT_EQ(st.tel[0], 0x80);
+    TT_EQ(st.tel[7], 0xB8);
+    TT_FALSE(decode_frame(&st, CAN_ID_TEL, f, 7u));
 }
 
 static void test_clt(void)
@@ -280,6 +289,7 @@ int main(void)
     printf("test_decode\n");
     TT_RUN(test_rpm);
     TT_RUN(test_torque_and_throttle);
+    TT_RUN(test_the_ecu_frame_is_copied);
     TT_RUN(test_clt);
     TT_RUN(test_clt_error_value);
     TT_RUN(test_oil_scale);

@@ -93,29 +93,24 @@ int main(int argc, char **argv)
                    >> ROUGH_OUT_SHIFT));
             printf("idle_steps=%u\n", r.cp.health.rough_n);
             printf("idle_ms=%lu\n", (unsigned long)r.cp.health.idle_ms);
-            printf("misf_window=%u\n", r.cp.health.misf_sum);
-            printf("misf_total=%u\n", r.cp.health.misf_total);
-            printf("start_crank=%u\n", r.cp.health.start_crank);
-            printf("start_dip=%u\n", r.cp.health.start_dip);
-            printf("start_clt=%u\n", r.cp.health.start_clt);
-            printf("cyl1=%u\n", compute_cyl_dev(&r.cp, 1u));
-            printf("cyl2=%u\n", compute_cyl_dev(&r.cp, 2u));
-            printf("cyl3=%u\n", compute_cyl_dev(&r.cp, 3u));
-            printf("cyl4=%u\n", compute_cyl_dev(&r.cp, 4u));
-            printf("cyl_weak=%u\n", compute_cyl_weak(&r.cp));
-            printf("cyl_blocks=%u\n", compute_cyl_blocks(&r.cp));
-            printf("cyl_named=%d\n", compute_cyl_named(&r.cp) ? 1 : 0);
             {
                 hist_record_t h;
                 compute_hist(&r.cp, &h);
                 printf("drv_idle_s=%u\n", h.idle_s);
                 printf("drv_health=%u\n", h.health);
                 printf("drv_misf=%u\n", h.misf);
-                printf("drv_weak=%u\n", h.weak);
-                printf("drv_weak_cyl=%u\n", h.weak_cyl);
                 printf("drv_knocks=%u\n", h.knocks);
-                printf("knock_retard=%u\n", compute_knock_retard(&r.cp));
+                printf("drv_weak_cyl=%u\n", h.weak_cyl);
+                printf("drv_weak_by=%u\n", h.weak_by);
+                printf("drv_adapt1=%u\n", h.adapt1);
+                printf("drv_adapt2=%u\n", h.adapt2);
             }
+            printf("tel_hash=%lu\n", (unsigned long)r.tel_hash);
+            printf("tel_seconds=%lu\n", (unsigned long)r.tel_seconds);
+            printf("tel_lost=%u\n", r.cp.tel.lost);
+            printf("tel_knocks=%u\n", r.cp.tel.knocks);
+            printf("tel_drv_ret=%u\n", r.cp.tel.drv_ret);
+            printf("tel_drv_cyl=%u\n", r.cp.tel.drv_cyl);
         }
 
         /* The bytes as they would leave the transceiver, so a mismatch in the

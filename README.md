@@ -6,7 +6,7 @@ A fuel consumption converter for VW PQ34 cars with the AQY engine
 It listens to the powertrain CAN bus, works out what the car never shows —
 consumption, range, torque and power, how evenly the engine idles, what each
 cylinder gives, whether the knock control took spark back in a pull — and
-sends it back onto the bus in eight frames of its own, 0x600–0x607, which an
+sends it back onto the bus in eleven frames of its own, 0x600–0x60A, which an
 aftermarket multi-function display shows as ordinary sensors. Nothing is
 wired to the engine and nothing is asked of the ECU: every figure comes from
 frames the car already sends. *(Developed and verified on a 2.0 AQY with a
@@ -79,8 +79,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,594 B | 32,768 B | 99.5 % | the firmware itself |
-| Data space | 742 B | 3,649 B | 20.3 % | RAM |
+| Program space | 32,642 B | 32,768 B | 99.6 % | the firmware itself |
+| Data space | 1,423 B | 3,649 B | 39.0 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written
@@ -202,7 +202,7 @@ repository, [`aqyecu`](https://github.com/PoJD/aqyecu), on 17/12/2026.
 | **`docs/firmware/install.md`** | **from three clones to a working device — start here if you are building one** |
 | `docs/firmware/can-decoding.md` | signal table, the traps, verified values, and the answered and parked questions |
 | **`docs/firmware/changelog.md`** | **release notes: what each flash put in the car, and what the next one will** |
-| `docs/firmware/frames.md` | layout of frames 0x600–0x607, FuelNow, Range, torque, the diagnostic, engine-health, cylinder and drive frames, the knock control's retard through a pull |
+| `docs/firmware/frames.md` | layout of frames 0x600–0x60A, FuelNow, Range, torque, the diagnostic frame, the ECU frame 0x6B0 and what 0x604–0x60A read from it, the drive frames, the knock control's retard through a pull |
 | `docs/firmware/torquesim/` | **Torque, Power and the pedal on the display, the old gate against the rule of 2/12/2026 — simulations to play in the browser**: [a queue](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html); `tools/torquesim.py` makes them, `docs/firmware/frames.md` has the rule |
 | `docs/firmware/refuel-reset.md` | resetting the average on refuelling, and the tank audit |
 | `docs/firmware/timing.md` | what every part costs in cycles, and the margins |
@@ -248,7 +248,7 @@ the idle oracle from this repository's `tools/` (a checkout beside its own),
 and this repository's tests keep a small frozen set of its captures in
 `test/fixtures/`.
 
-**The one coupling that can bite** is the layout of frames 0x600–0x607:
+**The one coupling that can bite** is the layout of frames 0x600–0x60A:
 `docs/firmware/frames.md` defines it and `mfd15/tri/S-AQY.TRI` consumes it. Change it
 here and it must change there in the same breath — getting it wrong produces no
 error at all, just plausible wrong numbers on the display.

@@ -42,6 +42,9 @@ DIVISORS = {
            "accumulators are unbounded 32-bit, so this must be the full range"),
     3600: (1 << 32,
            "v[0.001 km/h] * t[ms] -> mm -- full range"),
+    60: (1 << 16,
+         "txframes_hist, the drive's warm idle seconds to minutes (IdleMin); "
+         "the seconds are a uint16"),
     # The filtered torque never passes its target, and the target's magnitude
     # is at most 255 * TORQUE_CNM_PER_BIT = 27,030 cNm driving and the drag line
     # at 16,383 rpm, 12,278 cNm, braking; TORQUE_TRIM_PCT's ceiling of +100 %

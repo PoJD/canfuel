@@ -1,4 +1,4 @@
-/* test_txframes.c -- the byte layout of 0x600 to 0x607.
+/* test_txframes.c -- the byte layout of 0x600 to 0x60A.
  *
  * These offsets are not an internal detail: mfd15/tri/S-AQY.TRI has already
  * been uploaded to a real display and reads exactly these bytes. Getting one
@@ -12,33 +12,36 @@
  *   0601;0;2;2 Torque (signed)     0601;0;4;2 Flow
  *   0601;0;6;2 VddConv
  *   0602;0;0;4 TripFuel  0602;0;4;4 TripDist
- *   0603;0;0;1 CanRxErr  0603;0;1;1 CanTxErr    0603;0;2;1 ComStat
+ *   0603;0;0;1 CanRxErr  0603;0;1;1 CanTxErr    0603;0;2;1 RxLost
  *   0603;0;3;1 the six flag bits, shift = n and mask = 1 << n
  *   0603;0;4;1 ResetCause (mask 001F)           0603;0;5;1 TxRefused
  *   0603;0;6;2 Uptime
- *   0604;0;0;1 IdleHealth  0604;0;1;1 Misfires    0604;0;2;1 IdleSec
- *   0604;0;3;1 MisfAvg     0604;0;4;1 StartCrank  0604;0;5;1 StartDip
- *   0604;0;6;1 StartClt
- *   0604;0;7;1 IdleNow (mask 0001), StartSeen (shift 1, mask 0002),
- *              HealthLive (shift 2, mask 0004)
- *   0605;0;0;1 Cyl1  0605;0;1;1 Cyl2  0605;0;2;1 Cyl3  0605;0;3;1 Cyl4
- *              (x 0.5, offset -64)
- *   0605;0;4;1 CylWeak  0605;0;5;1 CylBlocks
- *   0605;0;6;1 PullRetard (mask 000F), DrvRetard (shift 4, mask 00F0)
- *   0605;0;7;1 CylNamed (mask 0001)
- *   0606;0;0;2 DrvIdleS  0606;0;2;1 DrvHealth  0606;0;3;1 DrvMisf
- *   0606;0;4;1 DrvWeak   0606;0;5;1 DrvWeakCyl 0606;0;6;1 DrvKnocks
- *   0607: the same six as Prv*, and 0607;0;7;1 PrvStored (mask 0001)
+ *   0604;0;0;1 IdleHealth  0604;0;1;1 IdleSec  0604;0;2;1 MisfIdle
+ *   0604;0;3;1 CylWeak     0604;0;4;1 WeakBy (x 0.02)  0604;0;5;1 Load
+ *   0604;0;7;1 IdleNow (mask 0001), Band1 (shift 2, mask 0004),
+ *              Counting (shift 3, mask 0008), MisfValid (shift 4, mask 0010)
+ *   0605;0;0;2 Rough1  0605;0;2;2 Rough2  0605;0;4;2 Rough3
+ *   0605;0;6;2 Rough4  (signed, x 0.01)
+ *   0606;0;0;1 .. 0606;0;3;1 Misf1-Misf4  0606;0;4;1 .. 0606;0;7;1 DrvMisf1-4
+ *   0607;0;0;1 PullRetard (x 0.75)  0607;0;1;1 PullCyl
+ *   0607;0;2;1 DrvRetard (x 0.75)   0607;0;3;1 DrvRetCyl  0607;0;4;1 Knocks
+ *   0608;0;0;2 Lambda (signed)  0608;0;2;1 Front  0608;0;3;1 Rear
+ *   0608;0;4;1 Adapt1  0608;0;5;1 Adapt2  0608;0;6;1 Altitude
+ *   0609;0;0;1 DrvIdleMin  0609;0;1;1 DrvHealth  0609;0;2;1 DrvMisf (x 0.1)
+ *   0609;0;3;1 DrvKnocks   0609;0;4;1 DrvWeakBy  0609;0;5;1 DrvAdapt1
+ *   0609;0;6;1 DrvAdapt2   0609;0;7;1 DrvWeakCyl (shift 2, mask 001C)
+ *   060A: the same eight as Prv*
  *
- * 0x604 to 0x607 put a figure on the wire one up, "not known" as 0, and
- * the TRI takes the unit off again: initOffset -1 on every row, -1.0 on
- * the tenths (biased ten), -1.0 s on StartCrank (biased 31 units), -64.5 on
- * the deviations, -51 on StartClt (config.h, WIRE_BIAS).
+ * 0x604 to 0x60A put an unsigned figure on the wire one up, "not known" as
+ * 0, and the TRI takes the unit off again: initOffset -1 step on every row,
+ * -1.0 on the tenths (biased ten); a signed 16-bit figure is not biased and
+ * "not known" is 0x8000 (config.h, WIRE_BIAS). mfd15's
+ * tools/test_validate_tri.py pins the same table from its side.
  *
  * The third column is the format: 0 is big endian, and every one of our own
  * sensors carries a 0 while the car's carry a 1.
  *
- * ALL EIGHT FRAMES ARE READ BY THE DISPLAY NOW. 0x602 and 0x603 used to be
+ * ALL ELEVEN FRAMES ARE READ BY THE DISPLAY NOW. 0x602 and 0x603 used to be
  * ours to change freely because nothing consumed them; they have rows in the
  * TRI file, so a layout change here is a change there in the same breath.
  */
@@ -497,123 +500,84 @@ static void test_health_frame_offsets(void)
     uint8_t out[TXFRAME_DLC];
 
     memset(&v, 0, sizeof v);
-    v.health_idle   = 0x11u;
-    v.health_misf   = 0x22u;
-    v.health_misf_avg = 0x77u;
-    v.health_idle_s = 0x33u;
-    v.health_crank  = 0x44u;
-    v.health_dip    = 0x55u;
-    v.health_clt    = 0x66u;
-    v.health_flags  = HEALTH_FLAG_IDLING | HEALTH_FLAG_START_SEEN |
-                      HEALTH_FLAG_DATA_LIVE;
+    v.health_idle     = 0x11u;
+    v.health_idle_s   = 0x22u;
+    v.health_misf     = 0x33u;
+    v.health_weak_cyl = 3u;
+    v.health_weak_by  = 0x55u;
+    v.health_load     = 0x66u;
+    v.health_flags    = HEALTH_FLAG_IDLING | HEALTH_FLAG_DATA_LIVE |
+                        HEALTH_FLAG_BAND1 | HEALTH_FLAG_COUNTING |
+                        HEALTH_FLAG_MISF_VALID;
     txframes_health(&v, out);
 
     TT_EQ(out[0], 0x12u);               /* IdleHealth, one up      */
-    TT_EQ(out[1], 0x23u);               /* Misfires                */
-    TT_EQ(out[2], 0x34u);               /* IdleSec                 */
-    TT_EQ(out[3], 0x81u);               /* MisfAvg, ten up         */
-    TT_EQ(out[4], 0x63u);               /* StartCrank, 31 up       */
-    TT_EQ(out[5], 0x56u);               /* StartDip                */
-    TT_EQ(out[6], 0x67u);               /* StartClt                */
+    TT_EQ(out[1], 0x23u);               /* IdleSec                 */
+    TT_EQ(out[2], 0x34u);               /* MisfIdle                */
+    TT_EQ(out[3], 4u);                  /* CylWeak 3               */
+    TT_EQ(out[4], 0x56u);               /* WeakBy                  */
+    TT_EQ(out[5], 0x67u);               /* Load                    */
+    TT_EQ(out[6], 0u);                  /* free                    */
 
     /* The TRI rows read single bits as shift = n, mask = 1 << n. */
-    TT_EQ(out[7] & 0x01u, HEALTH_FLAG_IDLING);
-    TT_EQ((out[7] & 0x02u) >> 1, 1u);
-    TT_EQ((out[7] & 0x04u) >> 2, 1u);
     TT_EQ(HEALTH_FLAG_IDLING, 0x01u);
-    TT_EQ(HEALTH_FLAG_START_SEEN, 0x02u);
-    TT_EQ(HEALTH_FLAG_DATA_LIVE, 0x04u);
+    TT_EQ(HEALTH_FLAG_DATA_LIVE, 0x02u);
+    TT_EQ(HEALTH_FLAG_BAND1, 0x04u);
+    TT_EQ(HEALTH_FLAG_COUNTING, 0x08u);
+    TT_EQ(HEALTH_FLAG_MISF_VALID, 0x10u);
+    TT_EQ(out[7] & 0x1Fu, 0x1Fu);
     TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, HEALTH_LAYOUT_VERSION);
-    TT_EQ(HEALTH_LAYOUT_VERSION, 3u);
+    TT_EQ(HEALTH_LAYOUT_VERSION, 1u);
 }
 
-/* Every field to the value that cannot be mistaken for a reading: 0 on the
- * wire since version 3.0, a reading being one up (config.h, WIRE_BIAS), so
- * a quiet bus is zero in every byte of every frame, as 0x600-0x602 are. */
-static void test_health_reads_unknown_on_a_quiet_bus(void)
+/* Every field to the value that cannot be mistaken for a reading on a quiet
+ * bus: 0 on the unsigned bytes, 0x8000 on the signed words. */
+static void test_the_ecu_frames_read_unknown_on_a_quiet_bus(void)
 {
     compute_t c;
     tx_values_t v;
     uint8_t out[TXFRAME_DLC];
     size_t i;
+    uint32_t late = 10u * DATA_TIMEOUT_MS;
 
     compute_init(&c);
     memset(&v, 0, sizeof v);
-    txframes_gather_health(&v, &c, 10u * DATA_TIMEOUT_MS);
+    txframes_gather_health(&v, &c, late);
     txframes_health(&v, out);
-    for (i = 0; i < 7u; i++) {
-        TT_EQ(out[i], 0u);
-    }
-    TT_EQ(out[7] & 0x1Fu, 0u);          /* not even HealthLive       */
-    TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, HEALTH_LAYOUT_VERSION);
-    TT_EQ(HEALTH_LAYOUT_VERSION, 3u);
-}
-
-/* 0x605, pinned against the TRI rows in the header above. */
-static void test_cyl_frame_offsets(void)
-{
-    tx_values_t v;
-    uint8_t out[TXFRAME_DLC];
-
-    memset(&v, 0, sizeof v);
-    v.cyl_dev[0] = 0x11u;
-    v.cyl_dev[1] = 0x22u;
-    v.cyl_dev[2] = 0x33u;
-    v.cyl_dev[3] = 0x44u;
-    v.cyl_weak   = 3u;
-    v.cyl_blocks = 0x55u;
-    v.knock_retard = 0xA3u;
-    v.cyl_flags  = CYL_FLAG_NAMED | CYL_FLAG_DATA_LIVE;
-    txframes_cyl(&v, out);
-
-    TT_EQ(out[0], 0x12u);               /* Cyl1, one up            */
-    TT_EQ(out[1], 0x23u);               /* Cyl2                    */
-    TT_EQ(out[2], 0x34u);               /* Cyl3                    */
-    TT_EQ(out[3], 0x45u);               /* Cyl4                    */
-    TT_EQ(out[4], 4u);                  /* CylWeak, 3              */
-    TT_EQ(out[5], 0x56u);               /* CylBlocks               */
-    TT_EQ(out[6] & 0x0Fu, 4u);          /* PullRetard 3, mask 000F */
-    TT_EQ((out[6] & 0xF0u) >> 4, 11u);  /* DrvRetard 10, shift 4   */
-    TT_EQ(out[7] & 0x01u, CYL_FLAG_NAMED);
-    TT_EQ(CYL_FLAG_NAMED, 0x01u);
-    TT_EQ((out[7] & 0x04u) >> 2, 1u);
-    TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, CYL_LAYOUT_VERSION);
-    TT_EQ(CYL_LAYOUT_VERSION, 2u);
-}
-
-/* As 0x604: before anything is known, and on a quiet bus, 0 everywhere. */
-static void test_cyl_reads_unknown_before_a_block_and_on_a_quiet_bus(void)
-{
-    compute_t c;
-    tx_values_t v;
-    uint8_t out[TXFRAME_DLC];
-    size_t i;
-
-    compute_init(&c);
-    memset(&v, 0, sizeof v);
-    txframes_gather_cyl(&v, &c, 10u * DATA_TIMEOUT_MS);
-    txframes_cyl(&v, out);
     for (i = 0; i < 7u; i++) {
         TT_EQ(out[i], 0u);
     }
     TT_EQ(out[7] & 0x1Fu, 0u);
+    TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, HEALTH_LAYOUT_VERSION);
 
-    /* Live but no block yet, and no pull: the four, CylWeak and both
-     * nibbles of the retard still unknown. */
-    TT_EQ(compute_knock_retard(&c), HEALTH_UNKNOWN);
-    TT_EQ(compute_cyl_dev(&c, 1u), HEALTH_UNKNOWN);
-    TT_EQ(compute_cyl_dev(&c, 4u), HEALTH_UNKNOWN);
-    TT_EQ(compute_cyl_dev(&c, 0u), HEALTH_UNKNOWN);
-    TT_EQ(compute_cyl_dev(&c, 5u), HEALTH_UNKNOWN);
-    TT_EQ(compute_cyl_weak(&c), HEALTH_UNKNOWN);
-    TT_EQ(compute_cyl_blocks(&c), 0u);
+    txframes_gather_rough(&v, &c, late);
+    txframes_rough(&v, out);
+    for (i = 0; i < 8u; i += 2u) {
+        TT_EQ(be16(out + i), 0x8000u);
+    }
+    txframes_gather_misf(&v, &c, late);
+    txframes_misf(&v, out);
+    for (i = 0; i < 8u; i++) {
+        TT_EQ(out[i], 0u);
+    }
+    txframes_gather_knock(&v, &c, late);
+    txframes_knock(&v, out);
+    for (i = 0; i < 7u; i++) {
+        TT_EQ(out[i], 0u);
+    }
+    TT_EQ(out[7] & 0x1Fu, 0u);
+    txframes_gather_lambda(&v, &c, late);
+    txframes_lambda(&v, out);
+    TT_EQ(be16(out), 0x8000u);
+    for (i = 2; i < 7u; i++) {
+        TT_EQ(out[i], 0u);
+    }
+    TT_EQ(out[7] & 0x1Fu, 0u);
 }
 
-/* End to end off the first drive on the new gasket, `54`: cylinder 3 the
- * weakest when the log ends, as aqyecu's tools/cylscan.py names it at every warm stop
- * of that drive (aqyecu's docs/engine-health/open.md S1). The log ends with
- * the engine stopped: the last idle's figure is held and no name is. */
-static void test_cylinder_three_on_the_wire(void)
+/* Live 0x280 and no ECU frame -- every image but a -tel2 one: IdleHealth
+ * and IdleSec read, everything 0x6B0 feeds reads "not known". */
+static void test_no_ecu_frame_is_not_known_not_zero(void)
 {
     replay_result_t r;
     tx_values_t v;
@@ -621,70 +585,140 @@ static void test_cylinder_three_on_the_wire(void)
 
     TT_TRUE(replay_log("54_8z_first_drive_z1.txt", &r));
     memset(&v, 0, sizeof v);
-    txframes_gather_cyl(&v, &r.cp, r.cp.last_data_ms);
-    txframes_cyl(&v, out);
-
-    TT_EQ(unwire(out[4], WIRE_BIAS), 3u);   /* CylWeak             */
-    TT_EQ(unwire(out[2], WIRE_BIAS), 101u); /* cylinder 3, -13.5 % */
-    TT_EQ(unwire(out[0], WIRE_BIAS), 131u); /* cylinder 1, +1.5 %  */
-    TT_EQ(unwire(out[1], WIRE_BIAS), 146u); /* cylinder 2, +9.0 %  */
-    TT_EQ(unwire(out[3], WIRE_BIAS), 133u); /* cylinder 4, +2.5 %  */
-    TT_EQ(out[5], 255u);                /* figures since the last start, saturated */
-    TT_TRUE(!(out[7] & CYL_FLAG_NAMED));
-    TT_TRUE(out[7] & CYL_FLAG_DATA_LIVE);
+    txframes_gather_health(&v, &r.cp, r.cp.last_data_ms);
+    txframes_health(&v, out);
+    TT_TRUE(out[0] != 0u);
+    TT_TRUE(out[1] != 0u);
+    TT_EQ(out[2], 0u);
+    TT_EQ(out[3], 0u);
+    TT_EQ(out[4], 0u);
+    TT_EQ(out[5], 0u);
+    TT_EQ(out[7] & 0x1Fu, HEALTH_FLAG_DATA_LIVE | (out[7] & HEALTH_FLAG_IDLING));
+    txframes_gather_knock(&v, &r.cp, r.cp.last_data_ms);
+    txframes_knock(&v, out);
+    TT_EQ(out[4], 0u);
+    txframes_gather_drive(&v, &r.cp, r.cp.last_data_ms);
+    txframes_hist(&v, out);
+    TT_TRUE(out[1] != 0u);              /* DrvHealth from 0x280    */
+    TT_EQ(out[2], 0u);                  /* DrvMisf from 0x6B0      */
+    TT_EQ(out[3], 0u);
+    TT_EQ((out[7] >> HIST_WEAKCYL_SHIFT) & 7u, 0u);
 }
 
-/* A log that ends at an idle, `20`: the camshaft's mark holds a name when it
- * does, and under that name cylinder 3 is the weakest and 2 the strongest
- * -- on the car before any image moved fuel between the cylinders, where
- * the strongest slot was cylinder 2 at every injector cut. The name comes
- * from the frames' timing alone. */
-static void test_the_mark_names_the_cylinders_on_the_wire(void)
+/* 0x605: signed hundredths, big endian, in the order 1, 2, 3, 4; a figure
+ * under -327.67 is clamped there, never sent as "not known". */
+static void test_rough_frame_offsets(void)
 {
-    replay_result_t r;
     tx_values_t v;
     uint8_t out[TXFRAME_DLC];
 
-    TT_TRUE(replay_log("20_postfix_final_z1.txt", &r));
     memset(&v, 0, sizeof v);
-    txframes_gather_cyl(&v, &r.cp, r.cp.last_data_ms);
-    txframes_cyl(&v, out);
-
-    TT_TRUE(out[7] & CYL_FLAG_NAMED);
-    TT_EQ(unwire(out[4], WIRE_BIAS), 3u);
-    TT_EQ(unwire(out[0], WIRE_BIAS), 158u);
-    TT_EQ(unwire(out[1], WIRE_BIAS), 159u);
-    TT_EQ(unwire(out[2], WIRE_BIAS), 89u);
-    TT_EQ(unwire(out[3], WIRE_BIAS), 107u);
-    TT_EQ(unwire(out[5], WIRE_BIAS), 85u);
+    v.rough[0] = 391;
+    v.rough[1] = -150;
+    v.rough[2] = 0x1234;
+    v.rough[3] = (int16_t)TEL_S16_MIN;
+    txframes_rough(&v, out);
+    TT_EQ(be16(out + 0), 391u);
+    TT_EQ(be16(out + 2), (uint16_t)(int16_t)-150);
+    TT_EQ(be16(out + 4), 0x1234u);
+    TT_EQ(be16(out + 6), 0x8001u);
 }
 
-/* 0x606 and 0x607 share one layout, pinned against the TRI rows above. */
+/* 0x606 and 0x607, pinned against the TRI rows in the header above. */
+static void test_misf_and_knock_frame_offsets(void)
+{
+    tx_values_t v;
+    uint8_t out[TXFRAME_DLC];
+    uint8_t i;
+
+    memset(&v, 0, sizeof v);
+    for (i = 0; i < 4u; i++) {
+        v.misf[i] = (uint8_t)(0x10u + i);
+        v.drv_misf[i] = (uint8_t)(0x20u + i);
+    }
+    txframes_misf(&v, out);
+    for (i = 0; i < 4u; i++) {
+        TT_EQ(out[i], 0x11u + i);
+        TT_EQ(out[4u + i], 0x21u + i);
+    }
+
+    v.knock[0] = 6u;                    /* PullRetard              */
+    v.knock[1] = 2u;                    /* PullCyl                 */
+    v.knock[2] = 8u;                    /* DrvRetard               */
+    v.knock[3] = 4u;                    /* DrvRetCyl               */
+    v.knock[4] = 13u;                   /* Knocks                  */
+    v.knock_flags = KNOCK_FLAG_PULL | KNOCK_FLAG_LIVE;
+    txframes_knock(&v, out);
+    TT_EQ(out[0], 7u);
+    TT_EQ(out[1], 3u);
+    TT_EQ(out[2], 9u);
+    TT_EQ(out[3], 5u);
+    TT_EQ(out[4], 14u);
+    TT_EQ(out[5], 0u);
+    TT_EQ(out[6], 0u);
+    TT_EQ(out[7] & 0x1Fu, 0x03u);
+    TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, 1u);
+}
+
+/* 0x608. */
+static void test_lambda_frame_offsets(void)
+{
+    tx_values_t v;
+    uint8_t out[TXFRAME_DLC];
+
+    memset(&v, 0, sizeof v);
+    v.lambda = -1234;
+    v.lam[0] = 0x40u;                   /* Front                   */
+    v.lam[1] = 0x41u;                   /* Rear                    */
+    v.lam[2] = 122u;                    /* Adapt1, -6 + 128        */
+    v.lam[3] = 135u;                    /* Adapt2, +7 + 128        */
+    v.lam[4] = 128u;                    /* Altitude 1.0            */
+    v.lambda_flags = LAMBDA_FLAG_LIVE;
+    txframes_lambda(&v, out);
+    TT_EQ(be16(out), (uint16_t)(int16_t)-1234);
+    TT_EQ(out[2], 0x41u);
+    TT_EQ(out[3], 0x42u);
+    TT_EQ(out[4], 123u);
+    TT_EQ(out[5], 136u);
+    TT_EQ(out[6], 129u);
+    TT_EQ(out[7] & 0x1Fu, LAMBDA_FLAG_LIVE);
+    TT_EQ(LAMBDA_FLAG_LIVE, 0x02u);
+}
+
+/* 0x609 and 0x60A share one layout, pinned against the TRI rows above. */
 static void test_drive_frame_offsets(void)
 {
     tx_values_t v;
     uint8_t out[TXFRAME_DLC];
 
     memset(&v, 0, sizeof v);
-    v.hist.idle_s = 0x1234u;
+    v.hist.idle_s = 1356u;              /* 22.6 min                */
     v.hist.health = 0x43u;
     v.hist.misf = 0x47u;
-    v.hist.weak = 0x68u;
-    v.hist.weak_cyl = 3u;
     v.hist.knocks = 0x2Au;
+    v.hist.weak_by = 0x12u;
+    v.hist.adapt1 = 122u;
+    v.hist.adapt2 = 135u;
+    v.hist.weak_cyl = 3u;
     v.hist_flags = HIST_FLAG_DATA_LIVE | HIST_FLAG_STORED;
     txframes_hist(&v, out);
 
-    TT_EQ(be16(out), 0x1234u);          /* IdleS, big endian       */
-    TT_EQ(out[2], 0x44u);               /* Health, one up          */
-    TT_EQ(out[3], 0x51u);               /* Misf, ten up            */
-    TT_EQ(out[4], 0x69u);               /* Weak                    */
-    TT_EQ(out[5], 4u);                  /* WeakCyl, 3              */
-    TT_EQ(out[6], 0x2Bu);               /* Knocks                  */
-    TT_EQ(out[7] & 0x01u, HIST_FLAG_STORED);
-    TT_EQ(HIST_FLAG_STORED, 0x01u);
+    TT_EQ(out[0], 22u);                 /* IdleMin, whole minutes  */
+    TT_EQ(out[1], 0x44u);               /* Health, one up          */
+    TT_EQ(out[2], 0x51u);               /* Misf, ten up            */
+    TT_EQ(out[3], 0x2Bu);               /* Knocks                  */
+    TT_EQ(out[4], 0x13u);               /* WeakBy                  */
+    TT_EQ(out[5], 123u);
+    TT_EQ(out[6], 136u);
+    TT_EQ(out[7] & 0x03u, HIST_FLAG_STORED | HIST_FLAG_DATA_LIVE);
+    TT_EQ((out[7] & 0x1Cu) >> 2, 3u);   /* WeakCyl, not biased     */
+    TT_EQ(HIST_WEAKCYL_SHIFT, 2u);
     TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, HIST_LAYOUT_VERSION);
-    TT_EQ(HIST_LAYOUT_VERSION, 2u);
+    TT_EQ(HIST_LAYOUT_VERSION, 1u);
+
+    v.hist.weak_cyl = HEALTH_UNKNOWN;
+    txframes_hist(&v, out);
+    TT_EQ(out[7] & 0x1Cu, 0u);
 }
 
 static void test_drive_frames_read_unknown_on_a_quiet_bus(void)
@@ -693,84 +727,86 @@ static void test_drive_frames_read_unknown_on_a_quiet_bus(void)
     tx_values_t v;
     hist_record_t prev;
     uint8_t out[TXFRAME_DLC];
+    size_t i;
 
     compute_init(&c);
     prev.idle_s = 500u;
     prev.health = 60u;
     prev.misf = 50u;
-    prev.weak = 100u;
-    prev.weak_cyl = 3u;
     prev.knocks = 7u;
+    prev.weak_cyl = 3u;
+    prev.weak_by = 9u;
+    prev.adapt1 = 120u;
+    prev.adapt2 = 130u;
     memset(&v, 0, sizeof v);
     txframes_gather_drive(&v, &c, 10u * DATA_TIMEOUT_MS);
     txframes_hist(&v, out);
-    TT_EQ(be16(out), 0u);
-    TT_EQ(out[2], 0u);
-    TT_EQ(out[3], 0u);
-    TT_EQ(out[5], 0u);
-    TT_EQ(out[6], 0u);
+    for (i = 0; i < 7u; i++) {
+        TT_EQ(out[i], 0u);
+    }
+    TT_EQ(out[7] & 0x1Fu, 0u);
     txframes_gather_prev(&v, &c, &prev, true, 10u * DATA_TIMEOUT_MS);
     txframes_hist(&v, out);
-    TT_EQ(out[2], 0u);
-    TT_EQ(out[6], 0u);
+    for (i = 0; i < 7u; i++) {
+        TT_EQ(out[i], 0u);
+    }
     TT_EQ(out[7] & 0x1Fu, 0u);
 }
 
-/* End to end off `54`: the whole drive's warm idles, the oracle's numbers. */
+/* End to end off `91`, the first drive on an image that sends the ECU's
+ * frame running, in the bytes the display reads -- the oracle's numbers
+ * (tools/idledips.py, tel_summary(); replay.py --host-build holds the two
+ * together): thirteen knocks, the drive's largest retard six steps, 4.5
+ * degCA, on cylinder 2 as VCDS 020 had it; cylinder 4 the roughest over the
+ * warm idle; 032 at -4.69 % and +5.47 %. */
 static void test_the_drive_on_the_wire(void)
 {
+    uint32_t at;
     replay_result_t r;
     tx_values_t v;
     uint8_t out[TXFRAME_DLC];
 
-    TT_TRUE(replay_log("54_8z_first_drive_z1.txt", &r));
+    TT_TRUE(replay_log("91_wot3tel2b_z1.txt", &r));
+    /* The capture ends on an ECU frame, after the last 0x480: read there. */
+    at = r.cp.tel.last_ms;
+    TT_TRUE((uint32_t)(at - r.cp.last_data_ms) <= (uint32_t)DATA_TIMEOUT_MS);
     memset(&v, 0, sizeof v);
-    txframes_gather_drive(&v, &r.cp, r.cp.last_data_ms);
+    txframes_gather_knock(&v, &r.cp, at);
+    txframes_knock(&v, out);
+    TT_EQ(unwire(out[2], WIRE_BIAS), 6u);       /* DrvRetard, 4.5 degCA */
+    TT_EQ(unwire(out[3], WIRE_BIAS), 2u);       /* on cylinder 2        */
+    TT_EQ(unwire(out[4], WIRE_BIAS), 13u);      /* Knocks               */
+    TT_TRUE(out[7] & KNOCK_FLAG_LIVE);
+
+    txframes_gather_drive(&v, &r.cp, at);
     txframes_hist(&v, out);
-    TT_EQ(be16(out), 1356u);            /* 22.6 min of warm idle   */
-    TT_EQ(unwire(out[2], WIRE_BIAS), 67u);         /* IdleHealth, the mean */
-    TT_EQ(unwire(out[3], WIRE_BIAS_TENTHS), 71u);  /* 7.1 a minute       */
-    TT_EQ(unwire(out[4], WIRE_BIAS), 103u);        /* weakest -12.5 %    */
-    TT_EQ(unwire(out[5], WIRE_BIAS), 3u);
+    {
+        hist_record_t h;
+
+        compute_hist(&r.cp, &h);
+        TT_EQ(out[0], compute_idle_min(h.idle_s));
+        TT_TRUE(h.idle_s >= 60u);
+    }
+    TT_EQ(unwire(out[1], WIRE_BIAS), 52u);      /* Health               */
+    TT_EQ(unwire(out[2], WIRE_BIAS_TENTHS), 9u);/* 0.9 a minute         */
+    TT_EQ(unwire(out[3], WIRE_BIAS), 13u);
+    TT_EQ(unwire(out[5], WIRE_BIAS), 122u);     /* 032.1 -4.69 %        */
+    TT_EQ(unwire(out[6], WIRE_BIAS), 135u);     /* 032.2 +5.47 %        */
+    TT_EQ((out[7] >> HIST_WEAKCYL_SHIFT) & 7u, 4u);
     TT_TRUE(out[7] & HIST_FLAG_DATA_LIVE);
-}
 
-/* End to end off `24`, a drive with full-throttle pulls: the knock control
- * took spark away twice, its largest step seven bits of b4 - b1, and the
- * last pull of the drive was clean. The oracle's numbers
- * (tools/idledips.py, knock_summary()), in the bytes the display reads: the
- * drive's count on 0x606, the two nibbles on 0x605. And `31`, a drive whose
- * pulls were all clean: zero in all three, which is not "not known". */
-static void test_the_knock_control_on_the_wire(void)
-{
-    replay_result_t r;
-    tx_values_t v;
-    uint8_t out[TXFRAME_DLC];
-
-    TT_TRUE(replay_log("24_mafswap_drive_z1.txt", &r));
-    memset(&v, 0, sizeof v);
-    txframes_gather_cyl(&v, &r.cp, r.cp.last_data_ms);
-    txframes_cyl(&v, out);
-    TT_EQ(out[6] & 0x0Fu, 1u);          /* PullRetard 0: the last pull clean */
-    TT_EQ((out[6] & 0xF0u) >> 4, 8u);   /* DrvRetard 7             */
-    txframes_gather_drive(&v, &r.cp, r.cp.last_data_ms);
-    txframes_hist(&v, out);
-    TT_EQ(unwire(out[6], WIRE_BIAS), 2u);   /* DrvKnocks           */
-
-    TT_TRUE(replay_log("31_step4_drive_z1.txt", &r));
-    memset(&v, 0, sizeof v);
-    txframes_gather_cyl(&v, &r.cp, r.cp.last_data_ms);
-    txframes_cyl(&v, out);
-    TT_EQ(out[6], 0x11u);               /* 0 and 0, each one up    */
-    txframes_gather_drive(&v, &r.cp, r.cp.last_data_ms);
-    txframes_hist(&v, out);
-    TT_EQ(out[6], 1u);                  /* DrvKnocks 0             */
+    txframes_gather_lambda(&v, &r.cp, at);
+    txframes_lambda(&v, out);
+    TT_EQ(out[4], 123u);
+    TT_EQ(out[5], 136u);
+    TT_TRUE(out[6] != 0u);              /* the altitude factor     */
+    TT_TRUE(out[7] & LAMBDA_FLAG_LIVE);
 }
 
 /* The wire's bias at its edges (config.h, WIRE_BIAS): "not known" to 0 in
- * every figure byte and nibble, a saturated reading to 255 (15), and the
- * rows in tenths and in 32 ms units carried far enough that the TRI's -1
- * lands on 0 -- reading as the display does, raw x scale + offset. */
+ * every figure byte, a saturated reading to 255, the tenths carried far
+ * enough that the TRI's -1 lands on 0 -- reading as the display does, raw
+ * x scale + offset. */
 static void test_the_wire_bias_at_its_edges(void)
 {
     tx_values_t v;
@@ -778,79 +814,28 @@ static void test_the_wire_bias_at_its_edges(void)
 
     memset(&v, 0, sizeof v);
     v.health_idle = HEALTH_UNKNOWN;
-    v.health_misf = HEALTH_SAT;
     v.health_idle_s = 0u;
-    v.health_misf_avg = 0u;
-    v.health_crank = 0u;
-    v.health_dip = HEALTH_UNKNOWN;
-    v.health_clt = 0u;
+    v.health_misf = HEALTH_SAT;
     txframes_health(&v, out);
     TT_EQ(out[0], 0u);
-    TT_EQ(out[1], 255u);
-    TT_EQ(out[2], 1u);                  /* IdleSec 0 is a reading  */
-    TT_EQ(out[3], 10u);                 /* 10 x 0.1 - 1 = 0.0      */
-    TT_EQ(out[4], 31u);                 /* 31 x 0.032 - 1 = -0.008 */
-    TT_EQ(out[5], 0u);
-    TT_EQ(out[6], 1u);                  /* -50 C, under -51        */
+    TT_EQ(out[1], 1u);                  /* IdleSec 0 is a reading  */
+    TT_EQ(out[2], 255u);
 
-    v.health_misf_avg = 245u;
-    v.health_crank = 224u;
-    txframes_health(&v, out);
-    TT_EQ(out[3], 255u);                /* 24.5 a minute           */
-    TT_EQ(out[4], 255u);                /* 7.17 s                  */
-    v.health_misf_avg = HEALTH_SAT;
-    v.health_crank = HEALTH_SAT;
-    txframes_health(&v, out);
-    TT_EQ(out[3], 255u);                /* saturates, not wraps    */
-    TT_EQ(out[4], 255u);
-    v.health_misf_avg = HEALTH_UNKNOWN;
-    v.health_crank = HEALTH_UNKNOWN;
-    txframes_health(&v, out);
-    TT_EQ(out[3], 0u);
-    TT_EQ(out[4], 0u);
-
-    v.knock_retard = HEALTH_UNKNOWN;
-    txframes_cyl(&v, out);
-    TT_EQ(out[6], 0u);                  /* both nibbles "not known" */
-    v.knock_retard = (uint8_t)(KNOCK_NIBBLE_MAX << 4 | KNOCK_NIBBLE_MAX);
-    txframes_cyl(&v, out);
-    TT_EQ(out[6], 0xFFu);               /* 14 and 14, one up       */
-    v.knock_retard = (uint8_t)(0xF0u | KNOCK_NIBBLE_MAX);
-    txframes_cyl(&v, out);
-    TT_EQ(out[6], 0x0Fu);               /* no pull in the drive is impossible
-                                         * with one in the pull, but each
-                                         * nibble stands alone */
-
+    memset(&v.hist, 0, sizeof v.hist);
     v.hist.misf = 0u;
     v.hist.knocks = HEALTH_SAT;
     txframes_hist(&v, out);
-    TT_EQ(out[3], 10u);
-    TT_EQ(out[6], 255u);
-}
-
-/* End to end off the real cold start, as main.c would transmit it at the end
- * of the log: the start the owner remembers as nearly dying, in the bytes the
- * display will show. The oracle's numbers, through txframes. */
-static void test_the_cold_start_on_the_wire(void)
-{
-    replay_result_t r;
-    tx_values_t v;
-    uint8_t out[TXFRAME_DLC];
-
-    TT_TRUE(replay_log("18_coldstart_z1.txt", &r));
-    memset(&v, 0, sizeof v);
-    txframes_gather_health(&v, &r.cp, r.cp.last_data_ms);
-    txframes_health(&v, out);
-
-    TT_EQ(compute_idle_rough(&r.cp), 85u); /* 2.66 rpm             */
-    TT_EQ(unwire(out[0], WIRE_BIAS), (85u * 25u) >> 4); /* 132, the index */
-    TT_EQ(unwire(out[1], WIRE_BIAS), 14u);         /* the last idle minute */
-    TT_EQ(unwire(out[3], WIRE_BIAS_TENTHS), 112u); /* 59 in 315 s: 11.2/min */
-    TT_EQ(unwire(out[4], WIRE_BIAS_CRANK), 38u);   /* 1.22 s of cranking */
-    TT_EQ(unwire(out[5], WIRE_BIAS), 141u);        /* 451 -> 310 rpm     */
-    TT_EQ(unwire(out[6], WIRE_BIAS), 66u);         /* 16 C               */
-    TT_TRUE(out[7] & HEALTH_FLAG_START_SEEN);
-    TT_TRUE(out[7] & HEALTH_FLAG_DATA_LIVE);
+    TT_EQ(out[2], 10u);                 /* 10 x 0.1 - 1 = 0.0      */
+    TT_EQ(out[3], 255u);
+    v.hist.misf = 245u;
+    txframes_hist(&v, out);
+    TT_EQ(out[2], 255u);                /* 24.5 a minute           */
+    v.hist.misf = HEALTH_SAT;
+    txframes_hist(&v, out);
+    TT_EQ(out[2], 255u);                /* saturates, not wraps    */
+    v.hist.misf = HEALTH_UNKNOWN;
+    txframes_hist(&v, out);
+    TT_EQ(out[2], 0u);
 }
 
 
@@ -873,16 +858,14 @@ int main(void)
     TT_RUN(test_diag_does_not_zero_on_a_quiet_bus);
     TT_RUN(test_diag_flags_are_distinct_bits);
     TT_RUN(test_health_frame_offsets);
-    TT_RUN(test_health_reads_unknown_on_a_quiet_bus);
-    TT_RUN(test_the_cold_start_on_the_wire);
-    TT_RUN(test_cyl_frame_offsets);
-    TT_RUN(test_cyl_reads_unknown_before_a_block_and_on_a_quiet_bus);
-    TT_RUN(test_cylinder_three_on_the_wire);
-    TT_RUN(test_the_mark_names_the_cylinders_on_the_wire);
+    TT_RUN(test_the_ecu_frames_read_unknown_on_a_quiet_bus);
+    TT_RUN(test_no_ecu_frame_is_not_known_not_zero);
+    TT_RUN(test_rough_frame_offsets);
+    TT_RUN(test_misf_and_knock_frame_offsets);
+    TT_RUN(test_lambda_frame_offsets);
     TT_RUN(test_drive_frame_offsets);
     TT_RUN(test_drive_frames_read_unknown_on_a_quiet_bus);
     TT_RUN(test_the_drive_on_the_wire);
-    TT_RUN(test_the_knock_control_on_the_wire);
     TT_RUN(test_the_wire_bias_at_its_edges);
     return TT_SUMMARY();
 }

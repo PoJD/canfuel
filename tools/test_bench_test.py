@@ -70,13 +70,13 @@ class TestRoundTrip(unittest.TestCase):
 
 class TestDiagDecode(unittest.TestCase):
     def test_matches_the_layout_the_firmware_writes(self):
-        # b0 rx, b1 tx, b2 COMSTAT, b3 flags, b4 cause|version<<5,
-        # b5 refusals, b6-7 uptime. Version 1 with WATCHDOG (0x04) is 0x24.
+        # b0 rx, b1 tx, b2 RxLost, b3 flags, b4 cause|version<<5,
+        # b5 refusals, b6-7 uptime. Version 2 with WATCHDOG (0x04) is 0x44.
         got = bt.decode_diag(bytes([0x11, 0x22, 0x33, 0x1F,
-                                    0x24, 0x44, 0x55, 0x66]))
+                                    0x44, 0x44, 0x55, 0x66]))
         self.assertEqual(got["rx_err"], 0x11)
         self.assertEqual(got["tx_err"], 0x22)
-        self.assertEqual(got["comstat"], 0x33)
+        self.assertEqual(got["rx_lost"], 0x33)
         self.assertEqual(got["flags"], 0x1F)
         self.assertEqual(got["reset_cause"], 0x04)
         self.assertEqual(got["version"], bt.DIAG_LAYOUT_VERSION)
@@ -84,8 +84,9 @@ class TestDiagDecode(unittest.TestCase):
         self.assertEqual(got["uptime_s"], 0x5566)
 
     def test_a_clean_converter(self):
-        got = bt.decode_diag(bytes([0, 0, 0, 0x19, 0x20, 0, 0, 42]))
-        self.assertEqual(got["comstat"], 0)
+        got = bt.decode_diag(bytes([0, 0, 0, 0x19, 0x40, 0, 0, 42]))
+        self.assertEqual(got["rx_lost"], 0)
+        self.assertTrue(bt.error_free(got))
         self.assertEqual(got["reset_cause"], 0)      # an MCLR reset
         self.assertEqual(got["uptime_s"], 42)
 

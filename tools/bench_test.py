@@ -36,7 +36,8 @@ asking once the run has finished and the state is gone.
 rate, which asks a human to tell 2.5 Hz from 5 Hz correctly, once. The 0x603
 diagnostic frame carries the same information as numbers, plus what no LED
 could say: which reset started the part, how long it has been up, the module's
-own COMSTAT error state, and how many transmissions could not be queued.
+how often its receive FIFO overflowed, and how many transmissions could not
+be queued.
 
 ⚠ **JP1 must be fitted** or there is no 0x603 at all -- the firmware only
 transmits it while somebody is looking. Frames but no 0x603 is a missing
@@ -86,12 +87,12 @@ FRAME_NAME = {
     TX_ENGINE: "0x601 engine (Power, Pedal, Torque, Flow, VddConv)",
     TX_TRIP:   "0x602 trip   (litres, metres)",
     TX_DIAG:   "0x603 diag   (errors, reset cause, uptime)",
-    TX_HEALTH: "0x604 health (idle grade, start) -- not behind JP1",
+    TX_HEALTH: "0x604 idle   (grade, misfires, weakest) -- not behind JP1",
 }
 
 # src/config.h. Copied rather than parsed, and pinned from both sides:
 # test/test_txframes.c builds this layout and tools/test_bench_test.py reads it.
-DIAG_LAYOUT_VERSION = 1
+DIAG_LAYOUT_VERSION = 2
 DIAG_VERSION_SHIFT = 5
 DIAG_RESET_CAUSE_MASK = 0x1F
 
@@ -103,10 +104,11 @@ DIAG_FLAGS = [(0x01, "CAN_OK"), (0x02, "SILENT"), (0x04, "UNHEALTHY"),
               (0x20, "UNHEALTHY_NOW")]
 RESET_CAUSES = [(0x01, "power-on"), (0x02, "brown-out"), (0x04, "WATCHDOG"),
                 (0x08, "RESET instruction"), (0x10, "STACK")]
-# DS39977C Register 27-4, COMSTAT bits 5-0.
-COMSTAT_BITS = [(0x20, "TXBO bus-off"), (0x10, "TXBP transmit passive"),
-                (0x08, "RXBP receive passive"), (0x04, "TXWARN"),
-                (0x02, "RXWARN"), (0x01, "EWARN")]
+# Since layout 2 (firmware 3.0) b2 is RxLost, the passes in which the receive
+# FIFO overflowed outside an EEPROM write, where COMSTAT used to be. The error
+# state is read off the counters instead: 128 and over is error passive
+# (DS39977C 27.14.7), and bus-off stops the frame altogether.
+ERROR_PASSIVE = 128
 
 # The USBtin status byte, from the `F` command. Only the top three bits are
 # the CAN bus; the rest are the adapter's own queues, and reading a full queue
@@ -119,7 +121,7 @@ ADAPTER_FLAGS = [(0x01, "rx queue full"), (0x02, "tx queue full"),
                  (0x80, "BUS ERROR")]
 ADAPTER_BUS_ERROR = 0x80 | 0x40 | 0x20
 
-ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
+ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480, 0x6B0}
 # Broadcast by the car, deliberately not accepted by the firmware: nothing
 # reads the acceleration and the display takes 0x5A0 off the bus itself.
 UNACCEPTED_ID = 0x5A0
@@ -143,12 +145,18 @@ def decode_diag(data: bytes) -> dict:
     if len(data) != 8:
         raise ValueError(f"0x603 should carry 8 bytes, not {len(data)}")
     return {
-        "rx_err": data[0], "tx_err": data[1], "comstat": data[2],
+        "rx_err": data[0], "tx_err": data[1], "rx_lost": data[2],
         "flags": data[3],
         "reset_cause": data[4] & DIAG_RESET_CAUSE_MASK,
         "version": data[4] >> DIAG_VERSION_SHIFT,
         "tx_fail": data[5], "uptime_s": be16(data, 6),
     }
+
+
+def error_free(diag: dict) -> bool:
+    """Neither counter at error passive or beyond: the state COMSTAT's
+    TXBP, RXBP and TXBO showed before layout 2."""
+    return diag["rx_err"] < ERROR_PASSIVE and diag["tx_err"] < ERROR_PASSIVE
 
 
 def names(value: int, table) -> str:
@@ -447,7 +455,7 @@ def explain_unhealthy(diag: dict, rep: Report) -> None:
     # only when all three transmit buffers are busy at once, which is what
     # starvation looks like and nothing else here does; the counters may still
     # be walking down from it while this runs, one per frame acknowledged.
-    if diag["tx_fail"] > 0 and (diag["comstat"] & 0x38) == 0:
+    if diag["tx_fail"] > 0 and error_free(diag):
         rep.note("UNHEALTHY is latched but both counters are zero and there "
                  f"are {diag['tx_fail']} refusals: that is the converter "
                  "having transmitted into a bus nobody was acknowledging, "
@@ -461,7 +469,7 @@ def explain_unhealthy(diag: dict, rep: Report) -> None:
 
 def show_diag(diag: dict, rep: Report, *, expect_clean: bool = True) -> None:
     rep.note(f"rx err {diag['rx_err']}, tx err {diag['tx_err']}, "
-             f"COMSTAT {names(diag['comstat'], COMSTAT_BITS)}")
+             f"rx lost {diag['rx_lost']}")
     rep.note(f"flags {names(diag['flags'], DIAG_FLAGS)}, "
              f"reset {names(diag['reset_cause'], RESET_CAUSES)}, "
              f"uptime {diag['uptime_s']} s, refusals {diag['tx_fail']}")
@@ -469,8 +477,8 @@ def show_diag(diag: dict, rep: Report, *, expect_clean: bool = True) -> None:
         rep.check("CAN error counters are zero",
                   diag["rx_err"] == 0 and diag["tx_err"] == 0,
                   f"rx {diag['rx_err']}, tx {diag['tx_err']}")
-        rep.check("the module reports no error state", diag["comstat"] == 0,
-                  names(diag["comstat"], COMSTAT_BITS))
+        rep.check("no receive overflow outside an EEPROM write",
+                  diag["rx_lost"] == 0, f"{diag['rx_lost']} passes")
     rep.check("the last reset was not the watchdog",
               not diag["reset_cause"] & 0x04)
     # DS39977C 5.4.2: BOR resets to 0 on a power-on as well as on a brown-out,
@@ -1049,10 +1057,9 @@ def mode_fault(sender: Adapter, acker: Adapter, log) -> Report:
     # and RXBP are the states; TXWARN, RXWARN and EWARN are only the warning
     # threshold at 96 (DS39977C Register 27-4).
     rep.check("no error state before the fault",
-              baseline is not None and (baseline["comstat"] & 0x38) == 0,
+              baseline is not None and error_free(baseline),
               "" if baseline is None else
-              f"COMSTAT {names(baseline['comstat'], COMSTAT_BITS)}, "
-              f"tx err {baseline['tx_err']}")
+              f"rx err {baseline['rx_err']}, tx err {baseline['tx_err']}")
 
     # -- E1: nobody acknowledges -------------------------------------------
     print("\n  E1  starve the converter of acknowledgements")
@@ -1131,8 +1138,8 @@ def mode_fault(sender: Adapter, acker: Adapter, log) -> Report:
                   f"rx {recovered['rx_err']}, tx {recovered['tx_err']}; "
                   "above 96 is the module's own warning threshold")
         rep.check("the module is out of any error state",
-                  recovered["comstat"] == 0,
-                  names(recovered["comstat"], COMSTAT_BITS))
+                  error_free(recovered),
+                  f"rx {recovered['rx_err']}, tx {recovered['tx_err']}")
     return rep
 
 

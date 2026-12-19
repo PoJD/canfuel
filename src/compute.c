@@ -16,9 +16,7 @@
 /* Where the start detector is. The order is not meaningful. */
 #define HEALTH_START_UNKNOWN    0u      /* since power-up, no 0x280 yet        */
 #define HEALTH_START_STOPPED    1u      /* engine speed zero                   */
-#define HEALTH_START_CRANKING   2u      /* turning, not yet START_FIRED_RPM    */
-#define HEALTH_START_DIPWIN     3u      /* fired, watching the fall-back       */
-#define HEALTH_START_RUNNING    4u      /* measured, or never seen from rest   */
+#define HEALTH_START_RUNNING    2u      /* turning                             */
 
 static uint32_t elapsed(uint32_t now, uint32_t then)
 {
@@ -37,24 +35,6 @@ static uint16_t clamp_u16(uint32_t v, uint32_t limit)
 {
     return (uint16_t)(v > limit ? limit : v);
 }
-
-/* The misfire window and count, empty: at power-up and at every new start.
- * Only the bucket being filled is zeroed; the others are zeroed as the window
- * steps into them, and misf_filled says until when their contents are stale.
- * So there is no loop here, and nothing for tools/cycles.py to budget. */
-static void misf_clear(health_t *h)
-{
-    h->misf_bucket[0] = 0u;
-    h->misf_idx = 0u;
-    h->misf_sum = 0u;
-    h->misf_filled = 0u;
-    h->misf_next_ms = 1000u;
-    h->misf_total = 0u;
-    h->misf_armed = true;
-}
-
-/* The cylinder frame's state, empty; defined with the rest of 0x605 below. */
-static void cyl_clear(health_t *h);
 
 /* --- the flow window ---------------------------------------------------- */
 
@@ -310,19 +290,17 @@ void compute_init(compute_t *c)
      * case from range_basis_update() -- see the comment there. */
     c->basis_q4 = (uint16_t)(RANGE_DEFAULT_L100_D << RANGE_BASIS_Q4);
 
-    /* Nothing is known about the start until the engine has been seen
-     * stopped: a converter that wakes with the crank already turning must not
-     * publish a crank time it started timing late. */
     c->health.start_phase = HEALTH_START_UNKNOWN;
-    c->health.start_crank = HEALTH_UNKNOWN;
-    c->health.start_dip   = HEALTH_UNKNOWN;
-    c->health.start_clt   = HEALTH_UNKNOWN;
-    misf_clear(&c->health);
-    cyl_clear(&c->health);
-    /* No pull read yet: the three figures are not known, not nought. */
-    c->knock.pull_bits = HEALTH_UNKNOWN;
-    c->knock.drv_bits  = HEALTH_UNKNOWN;
-    c->knock.knocks    = HEALTH_UNKNOWN;
+    c->health.next_ms = 1000u;
+    /* Nothing from the ECU's frame yet: every figure not known, not nought. */
+    c->tel.rough[0] = c->tel.rough[1] = c->tel.rough[2] = c->tel.rough[3] =
+        (int16_t)TEL_S16_UNKNOWN;
+    c->tel.lambda = (int16_t)TEL_S16_UNKNOWN;
+    memset(&c->tel.front, HEALTH_UNKNOWN, 7u);      /* front to weak_by */
+    c->tel.load = (uint8_t)HEALTH_UNKNOWN;
+    c->tel.knocks = (uint8_t)HEALTH_UNKNOWN;
+    c->tel.pull_ret = c->tel.pull_cyl = (uint8_t)HEALTH_UNKNOWN;
+    c->tel.drv_ret = c->tel.drv_cyl = (uint8_t)HEALTH_UNKNOWN;
 }
 
 void compute_reset_trip(compute_t *c)
@@ -852,398 +830,6 @@ static uint8_t sat_u8(uint32_t v)
     return (v > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)v;
 }
 
-/* --- each cylinder's share, 0x605 --------------------------------------- *
- *
- * CylTrack in tools/idledips.py, line for line; config.h, 0x605, has the
- * reasoning and every constant. Four pieces: the phase-locked stroke count
- * on every 0x280 (cyl_track), the camshaft's mark that names the slots
- * (cyl_mark_add, cyl_mark_round), the running per-slot sums (cyl_commit,
- * cyl_fold), and at each figure the four sums made into four deviations
- * (cyl_finish, in the 0x605 slot). */
-
-/* The lock, the name and everything summed under them, forgotten: at every
- * gap, every lost count and outside CYL_LOCK_MIN_Q4..CYL_LOCK_MAX_Q4. The
- * last figure sent is not touched -- it is what the display holds -- and
- * neither is one waiting for the 0x605 slot: it was summed under a name. */
-static void cyl_drop(health_t *h)
-{
-    h->cyl_lock = 0u;
-    h->cyl_quiet = 0u;
-    h->cyl_span_open = false;
-    h->cyl_name = CYL_NO_NAME;
-    memset(&h->cyl_mark, 0, sizeof h->cyl_mark);
-    memset(&h->cyl_acc, 0, sizeof h->cyl_acc);
-}
-
-/* Nothing known: at power-up and at every new start. */
-static void cyl_clear(health_t *h)
-{
-    cyl_drop(h);
-    h->cyl_have_prev = false;
-    memset(h->cyl_dev, HEALTH_UNKNOWN, 5u);        /* dev[4], weak */
-    h->cyl_blocks = 0u;
-    h->cyl_pending = false;
-}
-
-/* A signed value times one of the small constants, through fastmul.h: the
- * magnitudes are multiplied and the sign put back. Once per block, so the
- * branch costs nothing that matters. */
-static int32_t cyl_mul(int32_t v, uint16_t k)
-{
-    return (v < 0) ? -(int32_t)mul_u32_u16((uint32_t)(-v), k)
-                   : (int32_t)mul_u32_u16((uint32_t)v, k);
-}
-
-/* One cylinder's byte: invert() in aqyecu's tools/cylscan.py over the four values in
- * firing order, starting at index k, in half per cents of a stroke, offset
- * to CYL_RAW_MEAN and saturated to 0-254. */
-static uint8_t cyl_out(const int32_t *f, uint8_t k)
-{
-    int32_t t = cyl_mul(f[k], CYL_K0) - cyl_mul(f[(k + 1u) & 3u], CYL_K1)
-              + cyl_mul(f[(k + 2u) & 3u], CYL_K2) - cyl_mul(f[(k + 3u) & 3u], CYL_K3)
-              + (CYL_RAW_MEAN << 20) + (1L << 19);
-    uint32_t raw;
-
-    if (t < 0) {
-        return 0u;
-    }
-    raw = (uint32_t)t >> 20;
-    return (raw > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)raw;
-}
-
-/* A value clamped to +-CYL_D_MAX, so that the four products of cyl_out()
- * cannot leave 32 bits whatever the sums hold. Nothing at an idle comes near
- * it: that is tens of rpm of step in every stroke of the block. */
-#define CYL_D_MAX   380000L
-static int32_t cyl_clampd(int32_t v)
-{
-    return (v > CYL_D_MAX) ? CYL_D_MAX : ((v < -CYL_D_MAX) ? -CYL_D_MAX : v);
-}
-
-/* A figure: four sums, on the scale of 512 strokes, into four deviations.
- * The offset every step carries is the same in the four and leaves with the
- * mean. */
-static void cyl_finish(health_t *h)
-{
-    int32_t p[5];
-    int32_t d[4];
-    int32_t f[4];
-    int32_t tot, w;
-    uint8_t s2, o, weak;
-
-    /* The sums as they were handed over, doubled up to the scale of
-     * CYL_ACC_SUBS sub-blocks: 1, 2 or 4 of them are 3, 2 or 1 doublings. */
-    for (o = 0u; o < 5u; o++) {
-        uint32_t v = h->cyl_done[o];
-        if (h->cyl_done_n < 8u) { v += v; }
-        if (h->cyl_done_n < 4u) { v += v; }
-        if (h->cyl_done_n < 2u) { v += v; }
-        p[o] = (int32_t)v;
-    }
-
-    /* The late slot is cylinder 4's; 2's is the one after it (2, 1, 3, 4). */
-    s2 = (uint8_t)((h->cyl_done_late + 1u) & 3u);
-
-    /* Four times each slot's deviation from the four's mean, and the wheel's
-     * alternation in the same units: cylinders 2 and 3 (offsets 0 and 2 from
-     * cylinder 2's slot) read high by it, 1 and 4 low. */
-    tot = p[0] + p[1] + p[2] + p[3];
-    w = (int32_t)(mul_u32_u16((uint32_t)p[4] >> 8, CYL_WHEEL_Q16) >> 8);
-    for (o = 0u; o < 4u; o++) {
-        int32_t q = p[(s2 + o) & 3u];
-        q = q + q + q + q - tot;
-        d[o] = cyl_clampd((o & 1u) ? q + w : q - w);
-    }
-
-    /* Firing order 1-3-4-2 from offset 1: cylinder 1, 3, 4, 2. */
-    f[0] = d[1];
-    f[1] = d[2];
-    f[2] = d[3];
-    f[3] = d[0];
-    h->cyl_dev[0] = cyl_out(f, 0u);     /* cylinder 1 */
-    h->cyl_dev[2] = cyl_out(f, 1u);     /* cylinder 3 */
-    h->cyl_dev[3] = cyl_out(f, 2u);     /* cylinder 4 */
-    h->cyl_dev[1] = cyl_out(f, 3u);     /* cylinder 2 */
-
-    weak = 0u;
-    if (h->cyl_dev[1] < h->cyl_dev[weak]) { weak = 1u; }
-    if (h->cyl_dev[2] < h->cyl_dev[weak]) { weak = 2u; }
-    if (h->cyl_dev[3] < h->cyl_dev[weak]) { weak = 3u; }
-    h->cyl_weak = (uint8_t)(weak + 1u);
-
-    /* 0x606: the weakest cylinder of a figure summed warm. */
-    if (h->cyl_done_warm && h->hist_weak_n < 0xFFFFu) {
-        h->hist_weak_sum += h->cyl_dev[weak];
-        h->hist_weak_n++;
-        if (h->hist_weak_count[weak] < 0xFFFFu) {
-            h->hist_weak_count[weak]++;
-        }
-    }
-
-    if (h->cyl_blocks < HEALTH_SAT) {
-        h->cyl_blocks++;
-    }
-}
-
-/* A round of the mark is full: the decision (config.h, 0x605: a floor and
- * a slope). Written out per slot, so that tools/cycles.py has no loop to
- * bound here. */
-static void cyl_mark_round(health_t *h)
-{
-    uint16_t t0 = h->cyl_mark.total[0];
-    uint16_t t1 = h->cyl_mark.total[1];
-    uint16_t t2 = h->cyl_mark.total[2];
-    uint16_t t3 = h->cyl_mark.total[3];
-    uint16_t best, need;
-    uint8_t top, over;
-
-    h->cyl_mark.rounds++;
-    h->cyl_mark.need += CYL_MARK_SLOPE_MS;
-    h->cyl_mark.cnt[0] = 0u;
-    h->cyl_mark.cnt[1] = 0u;
-    h->cyl_mark.cnt[2] = 0u;
-    h->cyl_mark.cnt[3] = 0u;
-    h->cyl_mark.full = 0u;
-
-    /* The longest total; the lowest index wins a tie. */
-    top = 0u;
-    best = t0;
-    if (t1 > best) { top = 1u; best = t1; }
-    if (t2 > best) { top = 2u; best = t2; }
-    if (t3 > best) { top = 3u; best = t3; }
-    need = (h->cyl_mark.need < CYL_MARK_FLOOR_MS) ? CYL_MARK_FLOOR_MS
-                                                  : h->cyl_mark.need;
-
-    /* "The longest leads the next by `need`" is "only the longest is over
-     * the longest less `need`": four comparisons and no second place. */
-    over = 0u;
-    if (best >= need) {
-        best = (uint16_t)(best - need);
-        if (t0 > best) { over++; }
-        if (t1 > best) { over++; }
-        if (t2 > best) { over++; }
-        if (t3 > best) { over++; }
-    }
-    if (over == 1u) {
-        if (h->cyl_name != CYL_NO_NAME && h->cyl_name != top) {
-            /* The count slipped: nothing summed under the old name holds. */
-            h->cyl_name = CYL_NO_NAME;
-            memset(&h->cyl_acc, 0, sizeof h->cyl_acc);
-        } else {
-            h->cyl_name = top;
-        }
-    } else if (h->cyl_mark.rounds < CYL_MARK_LIMIT) {
-        return;
-    }
-    memset(&h->cyl_mark, 0, sizeof h->cyl_mark);
-}
-
-/* One span of the mark into its slot: the first CYL_MARK_ROUND of a round
- * count, so that the four totals are always of as many spans. */
-static void cyl_mark_add(health_t *h, uint8_t slot, uint16_t span_ms)
-{
-    if (h->cyl_mark.cnt[slot] >= CYL_MARK_ROUND) {
-        return;
-    }
-    h->cyl_mark.total[slot] += span_ms;
-    h->cyl_mark.cnt[slot]++;
-    if (h->cyl_mark.cnt[slot] < CYL_MARK_ROUND) {
-        return;
-    }
-    h->cyl_mark.full++;
-    if (h->cyl_mark.full >= 4u) {
-        cyl_mark_round(h);
-    }
-}
-
-/* CYL_SUB_STROKES are in: into the running mean -- a plain sum up to
- * CYL_ACC_SUBS of them, then each new one against an eighth let go -- and,
- * with a name held and 1, 2, 4 or 8 sub-blocks in the sum, a figure. Handed
- * over, not finished here: cyl_finish() is milliseconds and this runs on a
- * received frame. compute_cyl_update() does it in the 0x605 slot.
- *
- * A loop of five, once in CYL_SUB_STROKES strokes: written out it was a
- * kilobyte of 32-bit arithmetic through a pointer, and the part is full. */
-static void cyl_fold(health_t *h)
-{
-    bool fade = h->cyl_acc.n >= CYL_ACC_SUBS;
-    uint8_t o;
-
-    if (!fade) {
-        h->cyl_acc.n++;
-    }
-    for (o = 0u; o < 5u; o++) {
-        uint32_t a = h->cyl_acc.acc[o];
-        if (fade) {
-            a -= a >> 3;
-        }
-        a += h->cyl_acc.sub[o];
-        h->cyl_acc.sub[o] = 0u;
-        h->cyl_acc.acc[o] = a;
-        h->cyl_done[o] = a;         /* read only once cyl_pending says so */
-    }
-    h->cyl_acc.sub_n = 0u;
-
-    /* 1, 2, 4 or 8: a power of two has no bit in common with itself less 1. */
-    if (h->cyl_name == CYL_NO_NAME ||
-        (h->cyl_acc.n & (uint8_t)(h->cyl_acc.n - 1u)) != 0u) {
-        return;
-    }
-    h->cyl_done_n = h->cyl_acc.n;
-    h->cyl_done_late = h->cyl_name;
-    h->cyl_done_warm = h->cyl_warm;
-    h->cyl_pending = true;
-}
-
-/* One stroke's step -- clamped to +-CYL_STEP_CLAMP_Q4 and offset by it, so
- * unsigned -- into its slot. */
-static void cyl_commit(health_t *h, uint8_t slot, uint16_t step)
-{
-    h->cyl_acc.sub[slot & 3u] += step;
-    h->cyl_acc.sub[4] += h->cyl_r_cur;
-    h->cyl_acc.sub_n++;
-    if (h->cyl_acc.sub_n >= CYL_SUB_STROKES) {
-        cyl_fold(h);
-    }
-}
-
-/* cyl_track() writes the stroke count out for exactly this bound. */
-#if CYL_MAX_SKIP != 3u
-#error "cyl_track() unrolls the stroke count for CYL_MAX_SKIP == 3; rewrite it."
-#endif
-
-/* Start counting strokes at this change of the field. */
-static void cyl_anchor(health_t *h, uint16_t rpm_q4)
-{
-    h->cyl_lock = 1u;
-    h->cyl_ph = CYL_HALF_PH;
-    h->cyl_r_cur = rpm_q4;
-    h->cyl_slot = 0u;
-}
-
-/* THE CYLINDERS. CylTrack.frame() in tools/idledips.py, line for line, on
- * EVERY 0x280 frame -- the car standing or not. config.h, 0x605, has the
- * reasoning; what is here is the order: the open span of the mark, the
- * stroke count (track() in aqyecu's tools/cylscan.py, causal), the step of
- * an idling stroke into its slot. */
-static void cyl_track(health_t *h, const decode_state_t *st, uint32_t now_ms)
-{
-    uint16_t rpm_q4 = st->rpm_q4;
-    uint32_t dt = h->cyl_have_prev ? elapsed(now_ms, h->cyl_prev_ms) : 0u;
-    bool changed = h->cyl_have_prev && rpm_q4 != h->cyl_prev_rpm;
-    uint8_t m;
-    uint32_t e;
-
-    h->cyl_prev_ms = now_ms;
-    h->cyl_prev_rpm = rpm_q4;
-    h->cyl_have_prev = true;
-
-    if (rpm_q4 < CYL_LOCK_MIN_Q4 || rpm_q4 > CYL_LOCK_MAX_Q4) {
-        cyl_drop(h);
-        return;
-    }
-    if (dt > CYL_MAX_DT_MS) {
-        cyl_drop(h);
-    }
-
-    /* The mark: from the frame that opened a stroke to the second after it. */
-    if (h->cyl_span_open) {
-        h->cyl_span_frames++;
-        if (h->cyl_span_frames >= 2u) {
-            uint16_t span = (uint16_t)((uint16_t)now_ms - h->cyl_span_t0);
-            h->cyl_span_open = false;
-            if (span < CYL_MARK_LOST_MS) {
-                cyl_mark_add(h, h->cyl_span_slot, span);
-            }
-        }
-    }
-
-    if (h->cyl_lock == 0u) {
-        if (changed) {
-            cyl_anchor(h, rpm_q4);
-        }
-        return;
-    }
-
-    /* Crank angle: rpm_q4 x ms is CYL_STROKE_PH a stroke. dt is at most
-     * CYL_MAX_DT_MS here, so it fits the uint16 the multiply takes. */
-    h->cyl_ph += mul_u32_u16(rpm_q4, (uint16_t)dt);
-    if (!changed) {
-        return;
-    }
-
-    /* How many strokes since the last change: the phase rounded. Written
-     * out rather than looped, one comparison per stroke up to
-     * CYL_MAX_SKIP + 1, so that tools/cycles.py has no loop to bound here. */
-    m = 0u;
-    if (h->cyl_ph >= CYL_STROKE_PH) { h->cyl_ph -= CYL_STROKE_PH; m++; }
-    if (h->cyl_ph >= CYL_STROKE_PH) { h->cyl_ph -= CYL_STROKE_PH; m++; }
-    if (h->cyl_ph >= CYL_STROKE_PH) { h->cyl_ph -= CYL_STROKE_PH; m++; }
-    if (h->cyl_ph >= CYL_STROKE_PH) { m++; }
-    if (m > CYL_MAX_SKIP) {
-        cyl_drop(h);
-        cyl_anchor(h, rpm_q4);
-        return;
-    }
-
-    if (m == 0u) {
-        h->cyl_r_cur = rpm_q4;          /* the same stroke, read again */
-    } else {
-        /* An idling stroke -- the pedal at rest, engine speed at an idle's,
-         * the car standing or crawling -- gives its step once
-         * CYL_QUIET_STROKES of them have passed in a row. */
-        if (st->throttle <= THROTTLE_REST && rpm_q4 <= CYL_IDLE_MAX_Q4) {
-            if (h->cyl_lock == 2u && h->cyl_quiet >= CYL_QUIET_STROKES) {
-                uint16_t step;
-
-                h->cyl_warm = st->oil_c100 != DECODE_TEMP_INVALID &&
-                              st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
-                if (h->cyl_r_cur >= h->cyl_r_prev) {
-                    step = (uint16_t)(h->cyl_r_cur - h->cyl_r_prev);
-                    step = (uint16_t)(CYL_STEP_CLAMP_Q4 +
-                        ((step > CYL_STEP_CLAMP_Q4) ? CYL_STEP_CLAMP_Q4 : step));
-                } else {
-                    step = (uint16_t)(h->cyl_r_prev - h->cyl_r_cur);
-                    step = (uint16_t)(CYL_STEP_CLAMP_Q4 -
-                        ((step > CYL_STEP_CLAMP_Q4) ? CYL_STEP_CLAMP_Q4 : step));
-                }
-                cyl_commit(h, h->cyl_slot, step);
-                /* A held value hid these strokes: each reads the value
-                 * before it, a step of zero, as cylscan's Run fills them.
-                 * At most CYL_MAX_SKIP - 1 = 2 of them, written out. */
-                if (m >= 2u) {
-                    cyl_commit(h, (uint8_t)(h->cyl_slot + 1u), CYL_STEP_CLAMP_Q4);
-                }
-                if (m >= 3u) {
-                    cyl_commit(h, (uint8_t)(h->cyl_slot + 2u), CYL_STEP_CLAMP_Q4);
-                }
-            }
-            if (h->cyl_quiet < CYL_QUIET_STROKES) {
-                h->cyl_quiet++;
-            }
-        } else {
-            h->cyl_quiet = 0u;
-        }
-        h->cyl_r_prev = h->cyl_r_cur;
-        h->cyl_r_cur = rpm_q4;
-        h->cyl_slot = (uint8_t)((h->cyl_slot + m) & 3u);
-        h->cyl_lock = 2u;
-        h->cyl_span_open = rpm_q4 <= CYL_MARK_MAX_Q4;
-        h->cyl_span_t0 = (uint16_t)now_ms;
-        h->cyl_span_frames = 0u;
-        h->cyl_span_slot = h->cyl_slot;
-    }
-
-    /* The phase error, taken in by 1/2**CYL_PLL_SHIFT. */
-    if (h->cyl_ph >= CYL_HALF_PH) {
-        e = h->cyl_ph - CYL_HALF_PH;
-        h->cyl_ph = CYL_HALF_PH + e - (e >> CYL_PLL_SHIFT);
-    } else {
-        e = CYL_HALF_PH - h->cyl_ph;
-        h->cyl_ph = CYL_HALF_PH - (e - (e >> CYL_PLL_SHIFT));
-    }
-}
-
 /* The grade on the scale of 2**ROUGH_SHIFT steps: the half-length gear is
  * read doubled (config.h, IDLE_FIRST_STEPS). */
 static uint32_t rough_scaled(const health_t *h)
@@ -1264,16 +850,15 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
 
     /* The gate: standing, pedal released, engine turning -- STANDSTILL_MMH
      * as in the torque rule's hard zero, THROTTLE_REST as in its pedal at
-     * rest. Leaving it
-     * forgets the baseline and the settle clock, but NOT the grade: the grade
-     * belongs to the start, and a drive between two idles is part of one. */
+     * rest. Leaving it forgets the baseline and the settle clock, but NOT
+     * the grade: the grade belongs to the start, and a drive between two
+     * idles is part of one. */
     if (st->speed_mmh > STANDSTILL_MMH || st->throttle > THROTTLE_REST ||
         rpm_q4 == 0u) {
         h->in_gate = false;
         h->have_prev_ms = false;
         h->have_prev_rpm = false;
         h->idling = false;
-        h->misf_armed = true;
         return;
     }
 
@@ -1286,9 +871,7 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
     settled = elapsed(now_ms, h->idle_since_ms) >= (uint32_t)IDLE_SETTLE_MS;
 
     /* Settling means QUIET, not elapsed time: an excursion restarts it.
-     * "baseline - rpm >= trip", written without a signed subtraction: all
-     * unsigned, so it is byte arithmetic on this part rather than a signed
-     * 32-bit compare. */
+     * "baseline - rpm >= trip", written without a signed subtraction. */
     if (!settled && baseline >= (uint32_t)rpm_q4 + IDLE_TRIP_RPM * 4u) {
         h->idle_since_ms = now_ms;
     }
@@ -1302,22 +885,12 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
                 h->hist_warm_ms += elapsed(now_ms, h->prev_ms);
             }
         }
-        /* The window steps once per whole second of settled idle: once per
-         * frame at most, and frames come every 40 ms at idle, so a step is
-         * never owed for long. */
-        if (h->idle_ms >= h->misf_next_ms) {
-            h->misf_next_ms += 1000u;
-            h->misf_idx = (h->misf_idx + 1u < MISF_WINDOW_S)
-                        ? (uint8_t)(h->misf_idx + 1u) : 0u;
-            if (h->misf_filled >= MISF_WINDOW_S - 1u) {
-                h->misf_sum -= h->misf_bucket[h->misf_idx];
-            } else {
-                h->misf_filled++;
-            }
-            h->misf_bucket[h->misf_idx] = 0u;
-            /* 0x606: one sample of IdleHealth per warm second, once the
-             * grade is known (IDLE_FIRST_STEPS) -- compute_idle_health()'s arithmetic on
-             * the grade as it stands before this frame's step. */
+        /* Once per whole second of settled idle: 0x609's one sample of
+         * IdleHealth per warm second, once the grade is known
+         * (IDLE_FIRST_STEPS) -- compute_idle_health()'s arithmetic on the
+         * grade as it stands before this frame's step. */
+        if (h->idle_ms >= h->next_ms) {
+            h->next_ms += 1000u;
             if (h->hist_warm && h->rough_n >= IDLE_FIRST_STEPS) {
                 uint16_t idx = (uint16_t)(((uint16_t)sat_u8(rough_scaled(h) >> ROUGH_OUT_SHIFT)
                                            * 25u) >> 4);
@@ -1326,24 +899,6 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
                     h->hist_health_n++;
                 }
             }
-        }
-        /* dips_cheap()'s latch: one count per excursion past the trip, re-armed
-         * only once engine speed is back within MISF_REARM_RPM. */
-        if (h->misf_armed && baseline >= (uint32_t)rpm_q4 + IDLE_TRIP_RPM * 4u) {
-            h->misf_armed = false;
-            if (h->misf_bucket[h->misf_idx] < 255u) {
-                h->misf_bucket[h->misf_idx]++;
-                h->misf_sum++;
-            }
-            if (h->misf_total < MISF_TOTAL_MAX) {
-                h->misf_total++;
-            }
-            if (h->hist_warm && h->hist_misf < 0xFFFFu) {
-                h->hist_misf++;
-            }
-        } else if (!h->misf_armed &&
-                   baseline <= (uint32_t)rpm_q4 + MISF_REARM_RPM * 4u) {
-            h->misf_armed = true;
         }
         /* One step per CHANGE of the field: a repeated value is the ECU
          * holding its last 180-degree window, not a firing event. */
@@ -1380,193 +935,56 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
     h->idling = settled;
 
     /* The baseline steps on ARRIVAL, every frame, because it is a time
-     * constant -- the opposite of the grade above, and deliberately so.
-     * base + rpm - (base >> 8) never goes below zero, so the unsigned
-     * wrap-around of the intermediate is exact. */
+     * constant -- the opposite of the grade above, and deliberately so. */
     h->base = h->base + rpm_q4 - baseline;
 }
 
-/* THE START. start_fields() in tools/idledips.py is the oracle. */
-static void start_watch(health_t *h, const decode_state_t *st, uint32_t now_ms)
+/* A NEW START CLEARS THE GRADE: it belongs to one start, and its first
+ * IDLE_FIRST_STEPS steps count from there (config.h). A start is engine
+ * speed off zero after a zero seen since power-up; a converter that wakes
+ * with the engine running grades from its first frame. */
+static void start_watch(health_t *h, const decode_state_t *st)
 {
-    uint16_t rpm = (uint16_t)(st->rpm_q4 >> 2);
-
     if (st->rpm_q4 == 0u) {
-        if (h->start_phase == HEALTH_START_DIPWIN) {
-            h->start_dip = sat_u8(h->fire_rpm);     /* stalled: all the way */
-        }
         h->start_phase = HEALTH_START_STOPPED;
-        return;
-    }
-
-    if (h->start_phase == HEALTH_START_UNKNOWN) {
-        h->start_phase = HEALTH_START_RUNNING;      /* already turning */
-        return;
-    }
-
-    if (h->start_phase == HEALTH_START_STOPPED) {
-        /* A new start. Everything about the last one goes, including the
-         * grade: it belongs to one start, and its first IDLE_FIRST_STEPS
-         * steps count from here (config.h). */
-        h->start_phase = HEALTH_START_CRANKING;
-        h->start_seen = true;
-        h->start_ms = now_ms;
-        h->start_crank = HEALTH_UNKNOWN;
-        h->start_dip = HEALTH_UNKNOWN;
-        h->start_clt = HEALTH_UNKNOWN;
+    } else if (h->start_phase == HEALTH_START_STOPPED) {
+        h->start_phase = HEALTH_START_RUNNING;
         h->rough_acc = 0u;
         h->rough_n = 0u;
         h->idle_ms = 0u;
-        misf_clear(h);
-        cyl_clear(h);
-    }
-
-    if (h->start_phase == HEALTH_START_CRANKING) {
-        if (rpm >= START_FIRED_RPM) {
-            h->start_crank = sat_u8(elapsed(now_ms, h->start_ms) >>
-                                    START_CRANK_SHIFT);
-            /* C + 50, from hundredths: raw * 0.75 - 48 + 50 is never
-             * negative, and this runs once per start. */
-            h->start_clt = (st->clt_c100 == DECODE_TEMP_INVALID)
-                ? (uint8_t)HEALTH_UNKNOWN
-                : (uint8_t)div_const((uint32_t)((int32_t)st->clt_c100 + 5000),
-                                     DIVC_100);
-            h->start_phase = HEALTH_START_DIPWIN;
-            h->start_ms = now_ms;
-            h->fire_rpm = rpm;
-            h->low_rpm = rpm;
-        }
-        return;
-    }
-
-    if (h->start_phase == HEALTH_START_DIPWIN) {
-        if (elapsed(now_ms, h->start_ms) >= (uint32_t)START_DIP_MS) {
-            h->start_dip = sat_u8((uint32_t)(h->fire_rpm - h->low_rpm));
-            h->start_phase = HEALTH_START_RUNNING;
-        } else if (rpm < h->low_rpm) {
-            h->low_rpm = rpm;
-        }
-    }
-}
-
-/* --- the knock control's retard through a pull ---------------------------
- *
- * config.h, "the knock control's retard", has the rule and every constant;
- * KnockTrack in tools/idledips.py is its oracle, line for line.
- *
- * THE STATE IS WORKED ON IN A COPY, AND THAT IS ABOUT PROGRAM SPACE. XC8
- * reaches a field through a pointer by loading FSR for every access, and
- * this function touches its nine bytes some forty times: written like the
- * trackers above, straight through k, it took 1,002 bytes of the 838 the
- * part had left (a prototype on version 2.1, 18/12/2026); on a copy at a
- * fixed address, 636 with both copies paid for. kw holds nothing between
- * two calls -- the state is compute_t's, as all of the core's is.
- * docs/firmware/optimisation.md, "State through a pointer". */
-static knock_t kw;
-
-static void knock_frame(uint8_t throttle, uint8_t d)
-{
-    uint8_t m, s;
-
-    if (throttle < KNOCK_PULL_THROTTLE) {
-        kw.held = 0u;
-        kw.n_hist = 0u;
-        kw.count = 0u;
-        kw.held_bits = 0u;
-        return;
-    }
-    if (kw.held < KNOCK_HOLD_FRAMES) {
-        kw.held++;
-        if (kw.held == KNOCK_HOLD_FRAMES) {
-            /* A pull is being read from here: its figure starts at nought,
-             * and the drive's two are known from its first one on. */
-            kw.pull_bits = 0u;
-            if (kw.knocks == (uint8_t)HEALTH_UNKNOWN) {
-                kw.knocks = 0u;
-                kw.drv_bits = 0u;
-            }
-        }
-        return;
-    }
-    if (d > KNOCK_D_SPAN) {
-        /* The limiter, a gear change, the traction control: not the knock
-         * control's, and no neighbour to the frames either side of it. */
-        kw.n_hist = 0u;
-        return;
-    }
-    if (kw.n_hist == 2u) {
-        m = (kw.d2 > d) ? kw.d2 : d;
-        if (kw.d1 >= (uint8_t)(m + KNOCK_SPIKE)) {
-            s = (uint8_t)(kw.d1 - m);
-            kw.count = (uint8_t)(kw.count + KNOCK_GAIN);
-            if (kw.count > KNOCK_CEIL) {
-                kw.count = KNOCK_CEIL;
-            }
-            if (kw.count >= KNOCK_PRESENT) {
-                if (kw.held_bits == 0u ||
-                    s >= (uint8_t)(kw.held_bits + KNOCK_STEP)) {
-                    kw.held_bits = s;
-                    if (kw.knocks < KNOCK_COUNT_MAX) {
-                        kw.knocks++;
-                    }
-                }
-                /* The two figures are kept as they are sent, a nibble
-                 * each; the knock above was counted on the whole size. */
-                if (s > KNOCK_NIBBLE_MAX) {
-                    s = KNOCK_NIBBLE_MAX;
-                }
-                if (s > kw.pull_bits) {
-                    kw.pull_bits = s;
-                }
-                if (s > kw.drv_bits) {
-                    kw.drv_bits = s;
-                }
-            }
-        }
+        h->next_ms = 1000u;
     } else {
-        kw.n_hist++;
+        h->start_phase = HEALTH_START_RUNNING;
     }
-    kw.d2 = kw.d1;
-    kw.d1 = d;
-    if (kw.count != 0u) {
-        kw.count--;
-        if (kw.count == 0u) {
-            kw.held_bits = 0u;
+}
+
+/* A PULL (config.h, "the knock frame"): KNOCK_PULL_THROTTLE held for
+ * KNOCK_HOLD_FRAMES frames of 0x280. From then until the pedal lifts, the
+ * retards of 0x6B0's page 2 are read into PullRetard and DrvRetard. */
+static void pull_watch(health_t *h, tel_t *t, const decode_state_t *st)
+{
+    if (st->throttle < (uint8_t)KNOCK_PULL_THROTTLE) {
+        h->pull_held = 0u;
+        t->pull_now = false;
+    } else if (h->pull_held < (uint8_t)KNOCK_HOLD_FRAMES) {
+        h->pull_held++;
+        if (h->pull_held == (uint8_t)KNOCK_HOLD_FRAMES) {
+            t->pull_now = true;
+            t->pull_ret = 0u;
+            t->pull_cyl = (uint8_t)HEALTH_UNKNOWN;
+            if (t->drv_ret == (uint8_t)HEALTH_UNKNOWN) {
+                t->drv_ret = 0u;
+            }
         }
     }
-}
-
-static void knock_step(knock_t *k, const decode_state_t *st)
-{
-    kw = *k;
-    /* b4 - b1 + KNOCK_D_BIAS in one byte: -8 to 30 becomes 0 to 38 and
-     * everything else lands above KNOCK_D_SPAN, bar a difference of 248 and
-     * more, which needs b4 at the byte's ceiling and b1 near nought -- no
-     * frame at full throttle has had it, and the oracle wraps the same way. */
-    knock_frame(st->throttle,
-                (uint8_t)(st->trq_ref - st->trq_now + KNOCK_D_BIAS));
-    *k = kw;
-}
-
-uint8_t compute_knock_retard(const compute_t *c)
-{
-    /* Each is at most KNOCK_NIBBLE_MAX once a pull has been read, and both
-     * are HEALTH_UNKNOWN before: all ones then, 15 in each nibble, with no
-     * test for it. */
-    return (uint8_t)((uint8_t)(c->knock.drv_bits << 4) | c->knock.pull_bits);
 }
 
 void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms)
 {
-    /* The start first: a new start clears the grade. The frame that began it
-     * cannot be graded against the previous start anyway -- the frame before
-     * it was a zero, which closed the gate -- so the order is belt and
-     * braces rather than a fix. */
-    start_watch(&c->health, st, now_ms);
-    cyl_track(&c->health, st, now_ms);
+    start_watch(&c->health, st);
     idle_grade(&c->health, st, now_ms);
     torque_step(&c->tq, st, now_ms);
-    knock_step(&c->knock, st);
+    pull_watch(&c->health, &c->tel, st);
 }
 
 uint8_t compute_idle_rough(const compute_t *c)
@@ -1587,9 +1005,7 @@ uint8_t compute_idle_health(const compute_t *c)
     if (c->health.rough_n < IDLE_FIRST_STEPS) {
         return (uint8_t)HEALTH_UNKNOWN;
     }
-    /* 100/64 is 25/16: a uint8 x uint8 product and a shift, no division.
-     * The rough byte saturates at 254, and 254 x 25 >> 4 is 396, so the
-     * product fits a uint16 and the clamp below is what bounds it. */
+    /* 100/64 is 25/16: a uint8 x uint8 product and a shift, no division. */
     idx = (uint16_t)(((uint16_t)compute_idle_rough(c) * 25u) >> 4);
     return (idx > IDLE_INDEX_MAX) ? (uint8_t)IDLE_INDEX_MAX : (uint8_t)idx;
 }
@@ -1602,70 +1018,350 @@ uint8_t compute_idle_s(const compute_t *c)
     return (s > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)s;
 }
 
-uint8_t compute_misfires(const compute_t *c)
+/* --- the ECU's own frame, 0x6B0 ------------------------------------------
+ *
+ * config.h, "the ECU's own frame", has every rule; TelTrack in
+ * tools/idledips.py is the oracle, line for line. compute_on_tel() runs for
+ * every frame, about a hundred a second, and only adds; the divisions are
+ * in compute_tel_second(), once a second, and compute_tel_lambda(), ten
+ * times a second. */
+
+/* The frame's positions 1-4 (pages 2 and 3) are cylinders 1, 3, 4, 2
+ * (aqyecu's m59tel.LAYOUT). */
+static const uint8_t k_tel_pos[4] = { 0u, 2u, 3u, 1u };
+
+static uint8_t sat_raw(uint8_t v)
 {
-    if (c->health.idle_ms == 0u) {
-        return (uint8_t)HEALTH_UNKNOWN;
-    }
-    return sat_u8(c->health.misf_sum);
+    return (v > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : v;
 }
 
-uint8_t compute_misf_avg(const compute_t *c)
+/* num / den, rounded half away from nought; den above nought. */
+static int32_t div_round_s(int32_t num, uint32_t den)
 {
-    /* Whole seconds, so the product fits: 65535 x 600 < 2^32. The one
-     * division by a variable is here, once a second (config.h, MisfAvg). */
-    uint32_t s = div_const(c->health.idle_ms, DIVC_1000);
-
-    if (s == 0u) {
-        return (uint8_t)HEALTH_UNKNOWN;
+    if (num < 0) {
+        return -(int32_t)div_round((uint32_t)(-num), den);
     }
-    return sat_u8(div_round(mul_u32_u16(c->health.misf_total, MISF_AVG_SCALE), s));
+    return (int32_t)div_round((uint32_t)num, den);
 }
 
-void compute_cyl_update(compute_t *c)
+static void tel_rough_add(tel_t *t, uint8_t i, uint8_t lo, uint8_t hi)
 {
-    if (c->health.cyl_pending) {
-        c->health.cyl_pending = false;
-        cyl_finish(&c->health);
+    if (t->rn[i] < (uint8_t)TEL_ROUGH_N_MAX) {
+        t->rsum[i] += (int16_t)(uint16_t)((uint16_t)lo | ((uint16_t)hi << 8));
+        t->rn[i]++;
     }
+}
+
+static void tel_lambda_add(tel_t *t, const uint8_t *d)
+{
+    if (t->ln < 255u) {
+        t->lsum += (int32_t)((uint16_t)d[5] | ((uint16_t)d[6] << 8)) - 32768L;
+        t->ln++;
+    }
+}
+
+void compute_on_tel(compute_t *c, const decode_state_t *st, uint32_t now_ms)
+{
+    tel_t *t = &c->tel;
+    const uint8_t *d = st->tel;
+    uint8_t p, i, v;
+
+    /* The ECU's counter steps by one a frame, mod 16; anything else is a
+     * frame this receiver never saw. */
+    if (t->seen && (uint8_t)((uint8_t)(d[0] - t->prev_b0) & 0x0Fu) != 1u &&
+        t->lost < 0xFFFFu) {
+        t->lost++;
+    }
+    t->prev_b0 = d[0];
+    t->seen = true;
+    t->last_ms = now_ms;
+
+    switch (d[0] & 0x03u) {
+    case 0u:
+        tel_rough_add(t, 0u, d[1], d[2]);
+        tel_rough_add(t, 2u, d[3], d[4]);
+        t->status = d[5];
+        if (t->p0 < 255u) {
+            t->p0++;
+        }
+        if (st->throttle > THROTTLE_REST || st->rpm_q4 < TEL_IDLE_MIN_Q4 ||
+            st->rpm_q4 > TEL_IDLE_MAX_Q4) {
+            t->not_idle = true;
+        }
+        if ((d[5] & TEL_STATUS_BAND1) == 0u) {
+            t->not_band = true;
+        }
+        if ((d[5] & TEL_STATUS_NOCOUNT) != 0u) {
+            t->not_count = true;
+        }
+        if (t->load_n < 255u) {
+            t->load_sum += d[6];
+            t->load_n++;
+        }
+        break;
+    case 1u:
+        tel_rough_add(t, 3u, d[1], d[2]);
+        tel_rough_add(t, 1u, d[3], d[4]);
+        t->altitude = sat_raw(d[5]);
+        t->adapt1 = sat_raw((uint8_t)(d[6] ^ 0x80u));
+        t->adapt2 = sat_raw(d[7]);
+        break;
+    case 2u:
+        for (p = 0u; p < 4u; p++) {
+            i = k_tel_pos[p];
+            v = sat_raw(d[p + 1u]);
+            if (t->rhave && v > t->rprev[i] && t->knocks < (uint8_t)KNOCK_COUNT_MAX) {
+                t->knocks++;
+            }
+            t->rprev[i] = v;
+            if (t->pull_now) {
+                if (v > t->pull_ret) {
+                    t->pull_ret = v;
+                    t->pull_cyl = (uint8_t)(i + 1u);
+                }
+                if (v > t->drv_ret) {
+                    t->drv_ret = v;
+                    t->drv_cyl = (uint8_t)(i + 1u);
+                }
+            }
+        }
+        if (!t->rhave) {
+            t->rhave = true;
+            t->knocks = 0u;
+        }
+        tel_lambda_add(t, d);
+        t->front = sat_raw(d[7]);
+        break;
+    default:
+        for (p = 0u; p < 4u; p++) {
+            i = k_tel_pos[p];
+            v = d[p + 1u];
+            if (t->mhave) {
+                /* A fall is the ECU's clear every 1,000 revolutions. */
+                v = (v >= t->mprev[i]) ? (uint8_t)(v - t->mprev[i]) : v;
+                t->pend[i] = (t->pend[i] > (uint8_t)(255u - v))
+                           ? 255u : (uint8_t)(t->pend[i] + v);
+            }
+            t->mprev[i] = d[p + 1u];
+        }
+        t->mhave = true;
+        tel_lambda_add(t, d);
+        t->rear = sat_raw(d[7]);
+        break;
+    }
+}
+
+/* The cylinder with the highest sum, 1-4, the first of equals, and its mean
+ * less the four's in 0.02: (4 max - total) / (8 n) of hundredths. */
+static void tel_weak(const int32_t *sum, uint16_t n, uint8_t *cyl, uint8_t *by)
+{
+    uint8_t i, q = 0u;
+    int32_t total;
+
+    if (n < (uint16_t)TEL_WEAK_MIN_S) {
+        *cyl = (uint8_t)HEALTH_UNKNOWN;
+        *by = (uint8_t)HEALTH_UNKNOWN;
+        return;
+    }
+    total = sum[0] + sum[1] + sum[2] + sum[3];
+    for (i = 1u; i < 4u; i++) {
+        if (sum[i] > sum[q]) {
+            q = i;
+        }
+    }
+    *cyl = (uint8_t)(q + 1u);
+    /* 4 max - total is never negative; in unsigned arithmetic, since a
+     * shift of a negative sum is undefined. */
+    *by = sat_u8(div_round(((uint32_t)sum[q] << 2) - (uint32_t)total,
+                           (uint32_t)n << 3));
+}
+
+void compute_tel_second(compute_t *c, const decode_state_t *st)
+{
+    tel_t *t = &c->tel;
+    bool warm = st->oil_c100 != DECODE_TEMP_INVALID &&
+                st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
+    bool band = t->p0 != 0u && !t->not_band;
+    bool counting = t->p0 != 0u && !t->not_count;
+    bool valid = band && counting;
+    bool idle = band && !t->not_idle;
+    bool all4 = true;
+    uint8_t i;
+    uint16_t sum4 = 0u;
+
+    for (i = 0u; i < 4u; i++) {
+        if (t->rn[i] == 0u) {
+            t->rough[i] = (int16_t)TEL_S16_UNKNOWN;
+            all4 = false;
+        } else {
+            /* Hundredths of the word / 256: |sum| x 100 / (256 n). */
+            uint32_t mag = (t->rsum[i] < 0) ? (uint32_t)(-t->rsum[i])
+                                            : (uint32_t)t->rsum[i];
+            int32_t m = (int32_t)div_round(mul_u32_u16(mag, 100u),
+                                           (uint32_t)t->rn[i] << 8);
+            if (m > 32767L) {
+                m = 32767L;
+            }
+            t->rough[i] = (int16_t)((t->rsum[i] < 0) ? -m : m);
+        }
+    }
+    t->load = (t->load_n == 0u) ? (uint8_t)HEALTH_UNKNOWN
+            : sat_u8(div_round(t->load_sum, t->load_n));
+    t->sec_flags = (uint8_t)((band ? HEALTH_FLAG_BAND1 : 0u) |
+                             (counting ? HEALTH_FLAG_COUNTING : 0u) |
+                             (valid ? HEALTH_FLAG_MISF_VALID : 0u));
+
+    if (idle && all4) {
+        for (i = 0u; i < 4u; i++) {
+            if (t->rw_n >= (uint8_t)TEL_WINDOW_S) {
+                t->rwsum[i] -= t->rwin[t->rw_idx][i];
+            }
+            t->rwin[t->rw_idx][i] = t->rough[i];
+            t->rwsum[i] += t->rough[i];
+            if (warm) {
+                t->dw_sum[i] += t->rough[i];
+            }
+        }
+        if (t->rw_n < (uint8_t)TEL_WINDOW_S) {
+            t->rw_n++;
+        }
+        t->rw_idx = (t->rw_idx + 1u < (uint8_t)TEL_WINDOW_S) ? (uint8_t)(t->rw_idx + 1u) : 0u;
+        if (warm && t->dw_n < 0xFFFFu) {
+            t->dw_n++;
+        }
+    }
+
+    if (valid) {
+        t->drv_counted = true;
+        for (i = 0u; i < 4u; i++) {
+            t->drv_misf[i] = (t->drv_misf[i] > (uint16_t)(0xFFFFu - t->pend[i]))
+                           ? 0xFFFFu : (uint16_t)(t->drv_misf[i] + t->pend[i]);
+            sum4 = (uint16_t)(sum4 + t->pend[i]);
+        }
+        if (idle) {
+            for (i = 0u; i < 4u; i++) {
+                if (t->mw_n >= (uint8_t)TEL_WINDOW_S) {
+                    t->mwsum[i] -= t->mwin[t->mw_idx][i];
+                }
+                t->mwin[t->mw_idx][i] = t->pend[i];
+                t->mwsum[i] += t->pend[i];
+            }
+            if (t->mw_n < (uint8_t)TEL_WINDOW_S) {
+                t->mw_n++;
+            }
+            t->mw_idx = (t->mw_idx + 1u < (uint8_t)TEL_WINDOW_S) ? (uint8_t)(t->mw_idx + 1u) : 0u;
+            if (warm && t->warm_cnt_s < 0xFFFFu) {
+                t->warm_cnt_s++;
+                t->warm_misf = (t->warm_misf > (uint16_t)(0xFFFFu - sum4))
+                             ? 0xFFFFu : (uint16_t)(t->warm_misf + sum4);
+            }
+        }
+    }
+
+    /* The next second starts empty. */
+    memset(t->rsum, 0, sizeof t->rsum);
+    memset(t->rn, 0, sizeof t->rn);
+    memset(t->pend, 0, sizeof t->pend);
+    t->load_sum = 0u;
+    t->load_n = 0u;
+    t->p0 = 0u;
+    t->not_idle = false;
+    t->not_count = false;
+    t->not_band = false;
+}
+
+void compute_tel_lambda(compute_t *c)
+{
+    tel_t *t = &c->tel;
+    int32_t m;
+
+    /* A tenth with no value holds the last mean: an EEPROM write can take
+     * a whole one (config.h). */
+    if (t->ln != 0u) {
+        m = div_round_s(t->lsum, t->ln);
+        t->lambda = (int16_t)((m < (int32_t)TEL_S16_MIN) ? (int32_t)TEL_S16_MIN : m);
+        t->lsum = 0;
+        t->ln = 0u;
+    }
+}
+
+bool compute_tel_live(const compute_t *c, uint32_t now_ms)
+{
+    return c->tel.seen && elapsed(now_ms, c->tel.last_ms) <= (uint32_t)TEL_TIMEOUT_MS;
+}
+
+int16_t compute_tel_rough(const compute_t *c, uint8_t cyl)
+{
+    return c->tel.rough[(cyl - 1u) & 3u];
+}
+
+/* The window's weakest cylinder, once a second in a slot of its own (slot
+ * 10, main.c): out of slot 6, where the second closes, so that the two do
+ * not stack in one pass. 0x604 carries the one of the second before. */
+void compute_tel_weak(compute_t *c)
+{
+    tel_weak(c->tel.rwsum, c->tel.rw_n, &c->tel.weak_cyl, &c->tel.weak_by);
+}
+
+uint8_t compute_tel_weak_cyl(const compute_t *c)
+{
+    return c->tel.weak_cyl;
+}
+
+uint8_t compute_tel_weak_by(const compute_t *c)
+{
+    return c->tel.weak_by;
+}
+
+/* The live misfire figures: not known while the last second was not a
+ * counting one, or before the window holds a second. */
+static bool tel_misf_known(const tel_t *t)
+{
+    return (t->sec_flags & HEALTH_FLAG_MISF_VALID) != 0u && t->mw_n != 0u;
+}
+
+uint8_t compute_tel_misf(const compute_t *c, uint8_t cyl)
+{
+    return tel_misf_known(&c->tel) ? sat_u8(c->tel.mwsum[(cyl - 1u) & 3u])
+                                   : (uint8_t)HEALTH_UNKNOWN;
+}
+
+uint8_t compute_tel_misf_idle(const compute_t *c)
+{
+    const tel_t *t = &c->tel;
+
+    return tel_misf_known(t)
+         ? sat_u8((uint32_t)t->mwsum[0] + t->mwsum[1] + t->mwsum[2] + t->mwsum[3])
+         : (uint8_t)HEALTH_UNKNOWN;
+}
+
+uint8_t compute_tel_drv_misf(const compute_t *c, uint8_t cyl)
+{
+    return c->tel.drv_counted ? sat_u8(c->tel.drv_misf[(cyl - 1u) & 3u])
+                              : (uint8_t)HEALTH_UNKNOWN;
+}
+
+uint8_t compute_idle_min(uint16_t idle_s)
+{
+    uint32_t m = div_const(idle_s, DIVC_60);
+
+    return (uint8_t)((m > 255u) ? 255u : m);
 }
 
 void compute_hist(const compute_t *c, hist_record_t *out)
 {
     const health_t *h = &c->health;
+    const tel_t *t = &c->tel;
     uint32_t s = div_const(h->hist_warm_ms, DIVC_1000);
-    uint8_t q = 0u;
 
     out->idle_s = (uint16_t)((s > 0xFFFFu) ? 0xFFFFu : s);
     out->health = (h->hist_health_n == 0u) ? (uint8_t)HEALTH_UNKNOWN
                 : sat_u8(div_round(h->hist_health_sum, h->hist_health_n));
-    out->misf = (s == 0u) ? (uint8_t)HEALTH_UNKNOWN
-              : sat_u8(div_round(mul_u32_u16(h->hist_misf, MISF_AVG_SCALE), s));
-    out->weak = (h->hist_weak_n == 0u) ? (uint8_t)HEALTH_UNKNOWN
-              : sat_u8(div_round(h->hist_weak_sum, h->hist_weak_n));
-    if (h->hist_weak_count[1] > h->hist_weak_count[q]) { q = 1u; }
-    if (h->hist_weak_count[2] > h->hist_weak_count[q]) { q = 2u; }
-    if (h->hist_weak_count[3] > h->hist_weak_count[q]) { q = 3u; }
-    out->weak_cyl = (h->hist_weak_n == 0u) ? (uint8_t)HEALTH_UNKNOWN : (uint8_t)(q + 1u);
-    out->knocks = c->knock.knocks;
-}
-
-uint8_t compute_cyl_dev(const compute_t *c, uint8_t cyl)
-{
-    return (cyl >= 1u && cyl <= 4u) ? c->health.cyl_dev[cyl - 1u] : HEALTH_UNKNOWN;
-}
-
-uint8_t compute_cyl_weak(const compute_t *c)
-{
-    return c->health.cyl_weak;
-}
-
-uint8_t compute_cyl_blocks(const compute_t *c)
-{
-    return c->health.cyl_blocks;
-}
-
-bool compute_cyl_named(const compute_t *c)
-{
-    return c->health.cyl_name != CYL_NO_NAME;
+    out->misf = (t->warm_cnt_s < (uint16_t)HIST_MIN_IDLE_S) ? (uint8_t)HEALTH_UNKNOWN
+              : sat_u8(div_round(mul_u32_u16(t->warm_misf, MISF_AVG_SCALE),
+                                 t->warm_cnt_s));
+    out->knocks = t->knocks;
+    tel_weak(t->dw_sum, t->dw_n, &out->weak_cyl, &out->weak_by);
+    out->adapt1 = t->adapt1;
+    out->adapt2 = t->adapt2;
 }

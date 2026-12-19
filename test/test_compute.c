@@ -1997,372 +1997,381 @@ static void test_a_new_start_clears_the_grade(void)
     TT_EQ(compute_idle_s(&c), 0u);
 }
 
-/* --- the start ------------------------------------------------------------ */
+/* --- the ECU's own frame, 0x6B0 (version 3.0) ----------------------------
+ *
+ * The twin is tools/test_idledips.py, TelFrame: the same frames, the same
+ * numbers. replay.py --host-build holds the two to the bit over every
+ * timestamped fixture; these hold the rules config.h names, one by one. */
 
-/* Crank at 250 rpm for `crank_ms', fire at 450, fall to `low', recover. */
-static void a_start(compute_t *c, decode_state_t *st, uint32_t *now,
-                    uint32_t crank_ms, uint16_t low)
+/* One 0x6B0 through decode_frame(), as the car sends it: b0 the ECU's
+ * counter, the rest as given. */
+static void tel_in(compute_t *c, decode_state_t *st, uint32_t now, uint8_t b0,
+                   uint8_t b1, uint8_t b2, uint8_t b3, uint8_t b4,
+                   uint8_t b5, uint8_t b6, uint8_t b7)
 {
-    uint32_t end = *now + crank_ms;
+    uint8_t f[8];
 
-    st->speed_mmh = 5u;
-    st->throttle = THROTTLE_REST;
-    while (*now < end) {
-        st->rpm_q4 = 250u * 4u;
-        compute_on_engine(c, st, *now);
-        *now += 10u;
-    }
-    st->rpm_q4 = 450u * 4u;
-    compute_on_engine(c, st, *now);
-    *now += 10u;
-    st->rpm_q4 = (uint16_t)(low * 4u);
-    compute_on_engine(c, st, *now);
-    *now += 10u;
-    idle_for(c, st, now, 3000u, 900u, 0u, 3u);
+    f[0] = b0; f[1] = b1; f[2] = b2; f[3] = b3;
+    f[4] = b4; f[5] = b5; f[6] = b6; f[7] = b7;
+    TT_TRUE(decode_frame(st, CAN_ID_TEL, f, 8u));
+    compute_on_tel(c, st, now);
 }
 
-static void test_a_start_seen_from_rest_is_measured(void)
+/* One second of the four pages at an idle, the counter stepping by one:
+ * roughness words r1..r4 (cylinders 1-4), the status byte, the misfire
+ * counters m1..m4 (cylinders 1-4), the retards k1..k4. 25 rounds of four
+ * pages, then the second closed. */
+typedef struct {
+    int16_t  r[4];
+    uint8_t  status;
+    uint8_t  m[4];
+    uint8_t  k[4];
+} tel_sec_t;
+
+static void tel_second_of(compute_t *c, decode_state_t *st, uint32_t *now,
+                          uint8_t *b0, const tel_sec_t *s)
+{
+    unsigned n;
+
+    for (n = 0; n < 25u; n++) {
+        uint16_t r1 = (uint16_t)s->r[0], r2 = (uint16_t)s->r[1];
+        uint16_t r3 = (uint16_t)s->r[2], r4 = (uint16_t)s->r[3];
+        tel_in(c, st, *now, *b0, (uint8_t)r1, (uint8_t)(r1 >> 8),
+               (uint8_t)r3, (uint8_t)(r3 >> 8), s->status, 30u, 0u);
+        *b0 = (uint8_t)((*b0 + 1u) & 0x0Fu);
+        tel_in(c, st, *now + 10u, *b0, (uint8_t)r4, (uint8_t)(r4 >> 8),
+               (uint8_t)r2, (uint8_t)(r2 >> 8), 120u, 0x7Au, 135u);
+        *b0 = (uint8_t)((*b0 + 1u) & 0x0Fu);
+        tel_in(c, st, *now + 20u, *b0, s->k[0], s->k[2], s->k[3], s->k[1],
+               0x00u, 0x80u, 90u);
+        *b0 = (uint8_t)((*b0 + 1u) & 0x0Fu);
+        tel_in(c, st, *now + 30u, *b0, s->m[0], s->m[2], s->m[3], s->m[1],
+               0x00u, 0x80u, 120u);
+        *b0 = (uint8_t)((*b0 + 1u) & 0x0Fu);
+        *now += 40u;
+    }
+    compute_tel_second(c, st);
+    compute_tel_weak(c);
+}
+
+/* A warm standing idle at 800 rpm, the pedal at rest. */
+static void tel_idle_state(decode_state_t *st, bool warm)
+{
+    st->rpm_q4 = 800u * 4u;
+    st->throttle = THROTTLE_REST;
+    st->speed_mmh = 5u;
+    st->oil_c100 = warm ? 9000 : 4000;
+}
+
+#define TEL_OK  (TEL_STATUS_BAND1)              /* counting, band 1 learnt */
+
+static void test_the_ecu_frame_is_not_known_before_it_comes(void)
 {
     compute_t c;
-    decode_state_t st;
-    uint32_t now;
+    hist_record_t h;
 
-    fresh(&c, &st, &now);
-    st.clt_c100 = 1200;                             /* 12.00 C */
-    a_start(&c, &st, &now, 832u, 331u);
-
-    TT_EQ(c.health.start_crank, 832u >> START_CRANK_SHIFT);     /* 26 */
-    TT_EQ(c.health.start_dip, 450u - 331u);
-    TT_EQ(c.health.start_clt, 12u + 50u);
-    TT_TRUE(c.health.start_seen);
+    compute_init(&c);
+    TT_FALSE(compute_tel_live(&c, 0u));
+    TT_EQ(compute_tel_rough(&c, 1u), TEL_S16_UNKNOWN);
+    TT_EQ(compute_tel_misf(&c, 3u), HEALTH_UNKNOWN);
+    TT_EQ(compute_tel_misf_idle(&c), HEALTH_UNKNOWN);
+    TT_EQ(compute_tel_drv_misf(&c, 2u), HEALTH_UNKNOWN);
+    TT_EQ(compute_tel_weak_cyl(&c), HEALTH_UNKNOWN);
+    TT_EQ(c.tel.knocks, HEALTH_UNKNOWN);
+    TT_EQ(c.tel.pull_ret, HEALTH_UNKNOWN);
+    TT_EQ(c.tel.lambda, TEL_S16_UNKNOWN);
+    compute_hist(&c, &h);
+    TT_EQ(h.misf, HEALTH_UNKNOWN);
+    TT_EQ(h.weak_cyl, HEALTH_UNKNOWN);
+    TT_EQ(h.adapt1, HEALTH_UNKNOWN);
 }
 
-/* The one wrong answer that would be believed: a converter that wakes with the
- * starter already turning would time a short crank. So a start is only
- * measured if the engine was seen stopped first. */
-static void test_a_start_not_seen_from_rest_is_not_published(void)
+/* Each cylinder's roughness is the second's mean, in hundredths of the
+ * word / 256, by the cylinder the layout names -- not by position. */
+static void test_the_roughness_is_the_seconds_mean_by_cylinder(void)
 {
     compute_t c;
     decode_state_t st;
     uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    tel_sec_t s = { { 256, 512, -384, 1000 }, TEL_OK, { 0 }, { 0 } };
 
     compute_init(&c);
     decode_init(&st);
-    a_start(&c, &st, &now, 832u, 331u);             /* no zero before it */
+    tel_idle_state(&st, true);
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(compute_tel_rough(&c, 1u), 100);           /* 1.00 */
+    TT_EQ(compute_tel_rough(&c, 2u), 200);
+    TT_EQ(compute_tel_rough(&c, 3u), -150);          /* -1.50 */
+    TT_EQ(compute_tel_rough(&c, 4u), 391);           /* 3.906 rounded */
+    TT_TRUE(compute_tel_live(&c, now));
+    TT_FALSE(compute_tel_live(&c, now + TEL_TIMEOUT_MS + 50u));
+    TT_EQ(c.tel.lost, 0u);
+    TT_EQ(c.tel.load, 30u);
 
-    TT_EQ(c.health.start_crank, HEALTH_UNKNOWN);
-    TT_EQ(c.health.start_dip, HEALTH_UNKNOWN);
-    TT_EQ(c.health.start_clt, HEALTH_UNKNOWN);
-    TT_TRUE(!c.health.start_seen);
+    /* A second with no frame at all: not known, not the last. */
+    compute_tel_second(&c, &st);
+    compute_tel_weak(&c);
+    TT_EQ(compute_tel_rough(&c, 1u), TEL_S16_UNKNOWN);
 }
 
-/* Coolant that never arrived is not 0 C, and a stall inside the dip window is
- * the whole of the first-firing speed lost. */
-static void test_a_stall_and_a_missing_coolant(void)
+/* A step of the counter other than one is a frame this receiver lost. */
+static void test_a_lost_frame_is_counted(void)
 {
     compute_t c;
     decode_state_t st;
-    uint32_t now, i;
 
-    fresh(&c, &st, &now);                           /* clt_c100 invalid */
-    for (i = 0; i < 50u; i++, now += 10u) {
-        st.rpm_q4 = 250u * 4u;
+    compute_init(&c);
+    decode_init(&st);
+    tel_in(&c, &st, 0u, 14u, 0, 0, 0, 0, 0, 0, 0);
+    tel_in(&c, &st, 10u, 15u, 0, 0, 0, 0, 0, 0, 0);
+    tel_in(&c, &st, 20u, 0u, 0, 0, 0, 0, 0, 0, 0);    /* wraps: fine */
+    TT_EQ(c.tel.lost, 0u);
+    tel_in(&c, &st, 40u, 2u, 0, 0, 0, 0, 0, 0, 0);    /* 1 missed */
+    TT_EQ(c.tel.lost, 1u);
+}
+
+/* A rise is new - old; a fall is the ECU's clear and the rise is new; only
+ * a counting second's rises count, and a second that does not count makes
+ * the live figures "not known". */
+static void test_misfires_count_only_while_the_ecu_counts(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 10, 0, 200, 0 }, { 0 } };
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, true);
+    tel_second_of(&c, &st, &now, &b0, &s);           /* the reference */
+    TT_EQ(compute_tel_misf(&c, 1u), 0u);
+    TT_EQ(compute_tel_drv_misf(&c, 1u), 0u);
+
+    s.m[0] = 12u;                                     /* +2 */
+    s.m[2] = 3u;                                      /* a clear: +3 */
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(compute_tel_misf(&c, 1u), 2u);
+    TT_EQ(compute_tel_misf(&c, 3u), 3u);
+    TT_EQ(compute_tel_misf_idle(&c), 5u);
+    TT_EQ(compute_tel_drv_misf(&c, 3u), 3u);
+
+    /* Detection off: the rises are left out, and the live figures say so. */
+    s.status = TEL_STATUS_BAND1 | TEL_STATUS_NOCOUNT;
+    s.m[0] = 20u;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(compute_tel_misf(&c, 1u), HEALTH_UNKNOWN);
+    TT_EQ(compute_tel_misf_idle(&c), HEALTH_UNKNOWN);
+    TT_EQ(compute_tel_drv_misf(&c, 1u), 2u);
+    TT_EQ(c.tel.sec_flags, HEALTH_FLAG_BAND1);
+
+    /* Counting, band 1 unlearnt: counted in name only, left out too. */
+    s.status = 0u;
+    s.m[0] = 25u;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(compute_tel_misf(&c, 1u), HEALTH_UNKNOWN);
+    TT_EQ(c.tel.sec_flags, HEALTH_FLAG_COUNTING);
+
+    s.status = TEL_OK;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(compute_tel_misf(&c, 1u), 2u);
+    TT_EQ(compute_tel_drv_misf(&c, 1u), 2u);
+    TT_EQ(c.tel.sec_flags, HEALTH_FLAG_BAND1 | HEALTH_FLAG_COUNTING |
+                           HEALTH_FLAG_MISF_VALID);
+}
+
+/* The window is the last TEL_WINDOW_S counting seconds OF IDLE; driving
+ * counts into the drive's sum only. */
+static void test_the_misfire_window_is_the_idles(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    unsigned i;
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 } };
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, true);
+    tel_second_of(&c, &st, &now, &b0, &s);
+    s.m[3] = 1u;
+    tel_second_of(&c, &st, &now, &b0, &s);           /* one on cylinder 4 */
+    TT_EQ(compute_tel_misf(&c, 4u), 1u);
+
+    st.throttle = 60u;                                /* driving */
+    s.m[3] = 4u;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(compute_tel_misf(&c, 4u), 1u);
+    TT_EQ(compute_tel_drv_misf(&c, 4u), 4u);
+
+    tel_idle_state(&st, true);
+    for (i = 0; i < TEL_WINDOW_S; i++) {
+        tel_second_of(&c, &st, &now, &b0, &s);
+    }
+    TT_EQ(compute_tel_misf(&c, 4u), 0u);             /* the minute forgot it */
+    TT_EQ(compute_tel_drv_misf(&c, 4u), 4u);
+}
+
+/* CylWeak: the highest mean over the idle window, known from
+ * TEL_WEAK_MIN_S seconds; WeakBy its mean less the four's in 0.02. */
+static void test_the_weakest_cylinder_over_the_idle(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    unsigned i;
+    hist_record_t h;
+    /* 1.00, 1.00, 3.00, 1.00: the mean 1.50, 3 by 1.50 = 75 steps */
+    tel_sec_t s = { { 256, 256, 768, 256 }, TEL_OK, { 0 }, { 0 } };
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, true);
+    for (i = 0; i + 1u < TEL_WEAK_MIN_S; i++) {
+        tel_second_of(&c, &st, &now, &b0, &s);
+    }
+    TT_EQ(compute_tel_weak_cyl(&c), HEALTH_UNKNOWN);
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(compute_tel_weak_cyl(&c), 3u);
+    TT_EQ(compute_tel_weak_by(&c), 75u);
+    compute_hist(&c, &h);
+    TT_EQ(h.weak_cyl, 3u);
+    TT_EQ(h.weak_by, 75u);
+
+    /* Not at an idle: the window holds still. */
+    st.rpm_q4 = 2000u * 4u;
+    s.r[0] = 2560;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(compute_tel_weak_cyl(&c), 3u);
+}
+
+/* Knocks: every rise of any cylinder's retard, through the whole drive;
+ * PullRetard only in a pull, read from KNOCK_HOLD_FRAMES of full throttle. */
+static void test_knocks_and_the_pulls_retard(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    unsigned i;
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 } };
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, true);
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(c.tel.knocks, 0u);
+    TT_EQ(c.tel.pull_ret, HEALTH_UNKNOWN);
+
+    s.k[1] = 4u;                                      /* cylinder 2, part load */
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(c.tel.knocks, 1u);
+    TT_EQ(c.tel.drv_ret, HEALTH_UNKNOWN);             /* not in a pull */
+
+    /* A pull: the pedal floored for KNOCK_HOLD_FRAMES frames of 0x280. */
+    st.throttle = 218u;
+    for (i = 0; i < KNOCK_HOLD_FRAMES; i++) {
         compute_on_engine(&c, &st, now);
     }
-    st.rpm_q4 = 451u * 4u;
+    TT_TRUE(c.tel.pull_now);
+    TT_EQ(c.tel.pull_ret, 0u);
+    s.k[1] = 2u;                                      /* decaying: no knock */
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(c.tel.pull_ret, 2u);
+    TT_EQ(c.tel.pull_cyl, 2u);
+    s.k[2] = 6u;                                      /* cylinder 3, 4.5 degCA */
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(c.tel.knocks, 2u);
+    TT_EQ(c.tel.pull_ret, 6u);
+    TT_EQ(c.tel.pull_cyl, 3u);
+    TT_EQ(c.tel.drv_ret, 6u);
+    TT_EQ(c.tel.drv_cyl, 3u);
+
+    st.throttle = THROTTLE_REST;                      /* the lift */
     compute_on_engine(&c, &st, now);
-    now += 10u;
-    TT_EQ(c.health.start_clt, HEALTH_UNKNOWN);
-    TT_EQ(c.health.start_dip, HEALTH_UNKNOWN);      /* still measuring */
-
-    engine_off(&c, &st, &now);                      /* died */
-    TT_EQ(c.health.start_dip, HEALTH_SAT);          /* 451 lost, saturated */
+    TT_FALSE(c.tel.pull_now);
+    s.k[0] = 8u;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(c.tel.knocks, 3u);
+    TT_EQ(c.tel.pull_ret, 6u);                        /* the last pull's */
 }
 
-/* --- the knock control's retard through a pull: 0x605 b6, 0x606 b6 ------ */
-
-/* One 0x280 frame of a pull, through decode_frame() as the car sends it:
- * 5,000 rpm, the throttle byte, b1 = 150 and b4 = 150 + d. The twin is
- * tools/test_idledips.py, KnockControl: the same frames, the same numbers. */
-static void knock_in(compute_t *c, decode_state_t *st, uint32_t *now,
-                     uint8_t throttle, int d)
+/* The lambda controller: the mean of the tenth, held over one with none. */
+static void test_lambda_is_the_tenths_mean(void)
 {
-    uint8_t f[8] = { 0u, 150u, 0x20u, 0x4Eu, 0u, 0u, 0u, 0u };
+    compute_t c;
+    decode_state_t st;
 
-    f[4] = (uint8_t)(150 + d);
-    f[5] = throttle;
-    (void)decode_frame(st, CAN_ID_ENGINE, f, 8u);
-    compute_on_engine(c, st, *now);
-    *now += 10u;
+    compute_init(&c);
+    decode_init(&st);
+    tel_in(&c, &st, 0u, 2u, 0, 0, 0, 0, 0x00u, 0x81u, 90u);   /* +256 */
+    tel_in(&c, &st, 10u, 3u, 0, 0, 0, 0, 0x00u, 0x7Fu, 91u);  /* -256 */
+    tel_in(&c, &st, 20u, 6u, 0, 0, 0, 0, 0x03u, 0x80u, 92u);  /* +3 */
+    compute_tel_lambda(&c);
+    TT_EQ(c.tel.lambda, 1);
+    TT_EQ(c.tel.front, 92u);
+    TT_EQ(c.tel.rear, 91u);
+    compute_tel_lambda(&c);
+    TT_EQ(c.tel.lambda, 1);
+    tel_in(&c, &st, 30u, 7u, 0, 0, 0, 0, 0x00u, 0x00u, 90u);  /* -32768 */
+    compute_tel_lambda(&c);
+    TT_EQ(c.tel.lambda, TEL_S16_MIN);                 /* never "not known" */
+    tel_in(&c, &st, 40u, 1u, 0, 0, 0, 0, 128u, 0x7Au, 135u);
+    TT_EQ(c.tel.altitude, 128u);
+    TT_EQ(c.tel.adapt1, 0xFAu);                       /* -6 + 128 */
+    TT_EQ(c.tel.adapt2, 135u);
 }
 
-/* n frames with the pedal on the floor and b4 - b1 = d throughout. */
-static void knock_flat(compute_t *c, decode_state_t *st, uint32_t *now,
-                       unsigned n, int d)
+/* The drive's misfires a minute of counting warm idle, from a minute. */
+static void test_the_drives_misfires_a_minute(void)
 {
-    while (n--) {
-        knock_in(c, st, now, 218u, d);
-    }
-}
-
-/* n rounds of four frames, one of them `bits` over the other three: one
- * cylinder's spark behind the others', the shape a knock retard has on the
- * bus (docs/firmware/can-decoding.md, "The knock control's retard on
- * 0x280"). A last frame after the rounds closes the last spike. */
-static void knock_rounds(compute_t *c, decode_state_t *st, uint32_t *now,
-                         unsigned n, int bits)
-{
-    while (n--) {
-        knock_flat(c, st, now, 3u, 0);
-        knock_in(c, st, now, 218u, bits);
-    }
-    knock_in(c, st, now, 218u, 0);
-}
-
-static uint8_t knocks_of(const compute_t *c)
-{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    unsigned i;
     hist_record_t h;
-    compute_hist(c, &h);
-    return h.knocks;
-}
-
-/* "Not known" until the first pull of the drive has been read, which is a
- * second of full throttle; from then a clean drive reads zero, and zero is
- * what the owner reads as clean. */
-static void test_the_knock_figures_are_unknown_until_a_pull_is_read(void)
-{
-    compute_t c;
-    decode_state_t st;
-    uint32_t now = 0u;
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 } };
 
     compute_init(&c);
     decode_init(&st);
-    TT_EQ(compute_knock_retard(&c), HEALTH_UNKNOWN);
-    TT_EQ(knocks_of(&c), HEALTH_UNKNOWN);
-
-    /* Part throttle never starts a pull. */
-    while (now < 5000u) {
-        knock_in(&c, &st, &now, KNOCK_PULL_THROTTLE - 1u, 0);
-    }
-    TT_EQ(compute_knock_retard(&c), HEALTH_UNKNOWN);
-
-    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES - 1u, 0);
-    TT_EQ(compute_knock_retard(&c), HEALTH_UNKNOWN);
-    TT_EQ(knocks_of(&c), HEALTH_UNKNOWN);
-    knock_flat(&c, &st, &now, 1u, 0);
-    TT_EQ(compute_knock_retard(&c), 0u);
-    TT_EQ(knocks_of(&c), 0u);
-
-    knock_flat(&c, &st, &now, 2000u, 0);
-    TT_EQ(compute_knock_retard(&c), 0u);
-    TT_EQ(knocks_of(&c), 0u);
-}
-
-/* A retard is present once its spikes have come often enough -- the fifth
- * of five rounds of four in a row -- and is one knock however long it then
- * lasts and decays; after it has run out, the next is another. */
-static void test_a_knock_in_a_pull_is_counted_once_with_its_size(void)
-{
-    compute_t c;
-    decode_state_t st;
-    uint32_t now = 0u;
-
-    compute_init(&c);
-    decode_init(&st);
-    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
-
-    knock_rounds(&c, &st, &now, 4u, 5);
-    TT_EQ(compute_knock_retard(&c), 0u);        /* four spikes: not yet */
-    TT_EQ(knocks_of(&c), 0u);
-    knock_rounds(&c, &st, &now, 2u, 5);
-    TT_EQ(compute_knock_retard(&c), 0x55u);
-    TT_EQ(knocks_of(&c), 1u);
-
-    /* It stays, then decays a bit at a time: still the one knock. */
-    knock_rounds(&c, &st, &now, 50u, 5);
-    knock_rounds(&c, &st, &now, 10u, 4);
-    knock_rounds(&c, &st, &now, 10u, 3);
-    knock_rounds(&c, &st, &now, 10u, 2);
-    TT_EQ(compute_knock_retard(&c), 0x55u);
-    TT_EQ(knocks_of(&c), 1u);
-
-    /* Gone for longer than the count holds, then a second, smaller one. */
-    knock_flat(&c, &st, &now, KNOCK_CEIL, 0);
-    knock_rounds(&c, &st, &now, 5u, 3);
-    TT_EQ(compute_knock_retard(&c), 0x55u);     /* the largest stays    */
-    TT_EQ(knocks_of(&c), 2u);
-}
-
-/* A knock on top of a retard still decaying shows as the spike growing:
- * KNOCK_STEP bits over the size the last was counted at is another knock,
- * one bit is the same one. */
-static void test_a_larger_retard_on_top_is_another_knock(void)
-{
-    compute_t c;
-    decode_state_t st;
-    uint32_t now = 0u;
-
-    compute_init(&c);
-    decode_init(&st);
-    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
-    knock_rounds(&c, &st, &now, 6u, 3);
-    TT_EQ(knocks_of(&c), 1u);
-    knock_rounds(&c, &st, &now, 3u, 4);
-    TT_EQ(knocks_of(&c), 1u);
-    TT_EQ(compute_knock_retard(&c), 0x44u);
-    knock_rounds(&c, &st, &now, 3u, 5);
-    TT_EQ(knocks_of(&c), 2u);
-    knock_rounds(&c, &st, &now, 3u, 6);
-    TT_EQ(knocks_of(&c), 2u);                   /* 6 < 5 + KNOCK_STEP   */
-    knock_rounds(&c, &st, &now, 3u, 7);
-    TT_EQ(knocks_of(&c), 3u);
-    TT_EQ(compute_knock_retard(&c), 0x77u);
-}
-
-/* What is not a knock: a spike or two alone, a difference that stands on
- * every frame (the four's mean retard against the spark of all four alike),
- * one bit of ripple, and a difference outside what a retard can be -- which
- * also takes its neighbours out. */
-static void test_what_is_not_a_knock(void)
-{
-    compute_t c;
-    decode_state_t st;
-    uint32_t now = 0u;
-    unsigned i;
-
-    compute_init(&c);
-    decode_init(&st);
-    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
-
-    knock_rounds(&c, &st, &now, 2u, 9);         /* two spikes            */
-    knock_flat(&c, &st, &now, 200u, 0);
-    knock_flat(&c, &st, &now, 500u, 6);         /* a standing difference */
-    knock_flat(&c, &st, &now, 500u, -4);
-    knock_rounds(&c, &st, &now, 100u, 1);       /* one bit of ripple     */
-    for (i = 0; i < 100u; i++) {                /* out of range above    */
-        knock_flat(&c, &st, &now, 3u, 0);
-        knock_in(&c, &st, &now, 218u, (int)(KNOCK_D_SPAN - KNOCK_D_BIAS) + 1);
-    }
-    for (i = 0; i < 100u; i++) {                /* and below             */
-        knock_flat(&c, &st, &now, 3u, 0);
-        knock_in(&c, &st, &now, 218u, -(int)KNOCK_D_BIAS - 1);
-    }
-    TT_EQ(compute_knock_retard(&c), 0u);
-    TT_EQ(knocks_of(&c), 0u);
-
-    /* The edges of the range are read. */
-    knock_rounds(&c, &st, &now, 5u, (int)(KNOCK_D_SPAN - KNOCK_D_BIAS));
-    TT_EQ(knocks_of(&c), 1u);
-    TT_EQ(compute_knock_retard(&c), 0xEEu);     /* 30 bits: saturated    */
-}
-
-/* The first second of a pull is not read -- the tip-in, where the stored
- * retard is put back -- and lifting the pedal ends the pull: the next one
- * waits its second again and starts its count from nothing. */
-static void test_the_first_second_and_a_lift_are_not_read(void)
-{
-    compute_t c;
-    decode_state_t st;
-    uint32_t now = 0u;
-
-    compute_init(&c);
-    decode_init(&st);
-    knock_rounds(&c, &st, &now, 24u, 8);        /* 97 frames, all in the hold */
-    knock_flat(&c, &st, &now, 3u, 0);
-    TT_EQ(compute_knock_retard(&c), 0u);
-    TT_EQ(knocks_of(&c), 0u);
-
-    /* Four rounds, a lift of one frame, four rounds: eight spikes that are
-     * not five in one pull. */
-    knock_rounds(&c, &st, &now, 4u, 8);
-    knock_in(&c, &st, &now, KNOCK_PULL_THROTTLE - 1u, 0);
-    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
-    knock_rounds(&c, &st, &now, 4u, 8);
-    TT_EQ(compute_knock_retard(&c), 0u);
-    TT_EQ(knocks_of(&c), 0u);
-}
-
-/* PullRetard is the pull now running or last finished and starts from zero
- * when the next is read; DrvRetard and Knocks are the drive's. */
-static void test_pull_retard_is_the_pull_and_drv_retard_the_drive(void)
-{
-    compute_t c;
-    decode_state_t st;
-    uint32_t now = 0u;
-
-    compute_init(&c);
-    decode_init(&st);
-    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
-    knock_rounds(&c, &st, &now, 5u, 6);
-    TT_EQ(compute_knock_retard(&c), 0x66u);
-
-    /* Off the pedal: the last pull's figure is held ... */
-    while (now < 60000u) {
-        knock_in(&c, &st, &now, 60u, 0);
-    }
-    TT_EQ(compute_knock_retard(&c), 0x66u);
-
-    /* ... through the next pull's first second, and cleared when it is read. */
-    knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES - 1u, 0);
-    TT_EQ(compute_knock_retard(&c), 0x66u);
-    knock_flat(&c, &st, &now, 1u, 0);
-    TT_EQ(compute_knock_retard(&c), 0x60u);
-    knock_rounds(&c, &st, &now, 5u, 2);
-    TT_EQ(compute_knock_retard(&c), 0x62u);
-    TT_EQ(knocks_of(&c), 2u);
-}
-
-/* Knocks stops at KNOCK_COUNT_MAX and never wraps into "not known". */
-static void test_the_knock_count_saturates_short_of_unknown(void)
-{
-    compute_t c;
-    decode_state_t st;
-    uint32_t now = 0u;
-    unsigned i;
-
-    compute_init(&c);
-    decode_init(&st);
-    for (i = 0; i < KNOCK_COUNT_MAX + 20u; i++) {
-        knock_flat(&c, &st, &now, KNOCK_HOLD_FRAMES, 0);
-        knock_rounds(&c, &st, &now, 5u, 3);
-        knock_in(&c, &st, &now, 60u, 0);
-        if (i == 99u) {
-            TT_EQ(knocks_of(&c), 100u);
+    tel_idle_state(&st, false);                       /* cold: not the record's */
+    s.m[2] = 3u;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    s.m[2] = 6u;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    tel_idle_state(&st, true);
+    for (i = 0; i < HIST_MIN_IDLE_S; i++) {
+        s.m[2] = (uint8_t)(s.m[2] + ((i % 20u == 0u) ? 1u : 0u));
+        tel_second_of(&c, &st, &now, &b0, &s);
+        compute_hist(&c, &h);
+        if (i + 1u < HIST_MIN_IDLE_S) {
+            TT_EQ(h.misf, HEALTH_UNKNOWN);
         }
     }
-    TT_EQ(knocks_of(&c), KNOCK_COUNT_MAX);
-    TT_EQ(compute_knock_retard(&c), 0x33u);
+    compute_hist(&c, &h);
+    TT_EQ(h.misf, 30u);                               /* 3 a minute */
 }
 
-/* The fixtures with pulls, against the oracle: tools/idledips.py's
- * knock_summary(), whose twin test is KnockControl in tools/test_idledips.py;
- * the host diff checks every other timestamped log. `19` and `54` are drives
- * on the 2018 remap with knocks in most pulls, `24` has one pull with a
- * retard and `31` three clean ones, `50` a single retard of over 14 bits
- * that stayed after a gear change, and `18` never saw the pedal on the
- * floor. */
-static void test_the_fixtures_knock_exactly_as_the_oracle(void)
+/* aqyecu's 91, the first drive on ...-wot3-tel2, against what its VCDS
+ * logs and the oracle say (the host diff holds every figure to the bit). */
+static void test_the_first_drive_with_the_frame(void)
 {
-    static const struct {
-        const char *name;
-        uint8_t retard, knocks;
-    } want[] = {
-        { "18_coldstart_z1.txt",      0xFFu, 255u },
-        { "19_postfix_drive_z1.txt",  0xE4u,  15u },
-        { "24_mafswap_drive_z1.txt",  0x70u,   2u },
-        { "31_step4_drive_z1.txt",    0x00u,   0u },
-        { "50_queue_drive_z1.txt",    0xEEu,   1u },
-        { "54_8z_first_drive_z1.txt", 0xEEu,  33u },
-    };
-    size_t i;
+    replay_result_t r;
+    hist_record_t h;
 
-    for (i = 0; i < sizeof want / sizeof want[0]; i++) {
-        replay_result_t r;
-
-        TT_TRUE(replay_log(want[i].name, &r));
-        TT_EQ(compute_knock_retard(&r.cp), want[i].retard);
-        TT_EQ(knocks_of(&r.cp), want[i].knocks);
-    }
+    TT_TRUE(replay_log("91_wot3tel2b_z1.txt", &r));
+    compute_hist(&r.cp, &h);
+    TT_EQ(r.cp.tel.knocks, 13u);              /* 8 on cylinder 2, 5 on 3 */
+    TT_EQ(r.cp.tel.drv_ret, 6u);              /* 4.5 degCA */
+    TT_EQ(r.cp.tel.drv_cyl, 2u);
+    TT_EQ(h.misf, 9u);
+    TT_EQ(h.weak_cyl, 4u);
+    TT_EQ(h.adapt1, 122u);                    /* 032.1 -4.69 % */
+    TT_EQ(h.adapt2, 135u);                    /* 032.2 +5.47 % */
 }
 
 /* The fixtures, against the oracle. The same numbers as
@@ -2374,15 +2383,15 @@ static void test_the_fixtures_grade_exactly_as_the_oracle(void)
 {
     static const struct {
         const char *name;
-        uint32_t rough, crank, dip, clt;
+        uint32_t rough;
     } want[] = {
-        { "09_idle_60s_z1.txt",       72u, 255u, 255u, 255u },
-        { "11_idle_noac_z1.txt",      35u, 255u, 255u, 255u },
-        { "12_idle_ac_z1.txt",        23u, 255u, 255u, 255u },
-        { "17_drive_property_z1.txt", 44u, 255u, 255u, 255u },
-        { "18_coldstart_z1.txt",      85u,  38u, 141u,  66u },
-        { "19_postfix_drive_z1.txt",  94u,  26u, 118u,  62u },
-        { "24_mafswap_drive_z1.txt",  54u,  27u,   0u,  77u },
+        { "09_idle_60s_z1.txt",       72u },
+        { "11_idle_noac_z1.txt",      35u },
+        { "12_idle_ac_z1.txt",        23u },
+        { "17_drive_property_z1.txt", 44u },
+        { "18_coldstart_z1.txt",      85u },
+        { "19_postfix_drive_z1.txt",  94u },
+        { "24_mafswap_drive_z1.txt",  54u },
     };
     size_t i;
 
@@ -2393,9 +2402,6 @@ static void test_the_fixtures_grade_exactly_as_the_oracle(void)
         TT_EQ(((r.cp.health.rough_n < (1u << ROUGH_SHIFT))
                ? r.cp.health.rough_acc << 1 : r.cp.health.rough_acc)
               >> ROUGH_OUT_SHIFT, want[i].rough);
-        TT_EQ(r.cp.health.start_crank, want[i].crank);
-        TT_EQ(r.cp.health.start_dip, want[i].dip);
-        TT_EQ(r.cp.health.start_clt, want[i].clt);
     }
 }
 
@@ -2465,18 +2471,17 @@ int main(void)
     TT_RUN(test_the_grade_is_published_at_its_level_after_its_first_steps);
     TT_RUN(test_the_index_puts_the_old_engine_at_a_hundred);
     TT_RUN(test_a_new_start_clears_the_grade);
-    TT_RUN(test_a_start_seen_from_rest_is_measured);
-    TT_RUN(test_a_start_not_seen_from_rest_is_not_published);
-    TT_RUN(test_a_stall_and_a_missing_coolant);
     TT_RUN(test_the_fixtures_grade_exactly_as_the_oracle);
-    TT_RUN(test_the_knock_figures_are_unknown_until_a_pull_is_read);
-    TT_RUN(test_a_knock_in_a_pull_is_counted_once_with_its_size);
-    TT_RUN(test_a_larger_retard_on_top_is_another_knock);
-    TT_RUN(test_what_is_not_a_knock);
-    TT_RUN(test_the_first_second_and_a_lift_are_not_read);
-    TT_RUN(test_pull_retard_is_the_pull_and_drv_retard_the_drive);
-    TT_RUN(test_the_knock_count_saturates_short_of_unknown);
-    TT_RUN(test_the_fixtures_knock_exactly_as_the_oracle);
+    TT_RUN(test_the_ecu_frame_is_not_known_before_it_comes);
+    TT_RUN(test_the_roughness_is_the_seconds_mean_by_cylinder);
+    TT_RUN(test_a_lost_frame_is_counted);
+    TT_RUN(test_misfires_count_only_while_the_ecu_counts);
+    TT_RUN(test_the_misfire_window_is_the_idles);
+    TT_RUN(test_the_weakest_cylinder_over_the_idle);
+    TT_RUN(test_knocks_and_the_pulls_retard);
+    TT_RUN(test_lambda_is_the_tenths_mean);
+    TT_RUN(test_the_drives_misfires_a_minute);
+    TT_RUN(test_the_first_drive_with_the_frame);
     TT_RUN(test_cranking_is_not_torque);
     TT_RUN(test_the_torque_trim_is_off_by_default);
     TT_RUN(test_the_trim_percent_converts_to_256ths);

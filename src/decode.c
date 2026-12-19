@@ -73,11 +73,6 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         }
         st->rpm_q4 = u16le(data, 2);
         st->throttle = data[5];
-        /* The two torque bytes the knock figures are read from (config.h,
-         * "the knock control's retard"); raw, the difference is all that
-         * is used. */
-        st->trq_now = data[1];
-        st->trq_ref = data[4];
         /* Both operands cast to uint16 explicitly: written as a plain
          * data[7] * CONST, XC8 promotes to 32 bits and calls ___lmul for what
          * is an 8x8 product the hardware multiplier does in one cycle. */
@@ -143,6 +138,18 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         st->fuel_counter_valid = true;
         return true;
     }
+
+    case CAN_ID_TEL:
+        if (dlc < 8) {
+            return false;
+        }
+        /* Written out rather than a loop or memcpy: eight moves, and no
+         * backward branch on the path every frame takes. */
+        st->tel[0] = data[0]; st->tel[1] = data[1];
+        st->tel[2] = data[2]; st->tel[3] = data[3];
+        st->tel[4] = data[4]; st->tel[5] = data[5];
+        st->tel[6] = data[6]; st->tel[7] = data[7];
+        return true;
 
     default:
         return false;

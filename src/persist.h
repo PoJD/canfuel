@@ -135,9 +135,9 @@ bool persist_save(persist_t *p, const persist_record_t *rec, uint32_t now_ms);
 /* Write unconditionally. Useful at shutdown and in tests. */
 bool persist_save_now(persist_t *p, const persist_record_t *rec);
 
-/* --- the drive's warm idles, 0x606/0x607 ---------------------------------
+/* --- the drive's record, 0x609/0x60A -----------------------------------
  *
- * A second, separate record: config.h, 0x606, has the layout, the two
+ * A second, separate record: config.h, "the drive's record", has the layout, the two
  * alternating slots at HIST_BASE_ADDR and why it is written at most once in
  * HIST_INTERVAL_MS. Same backend, same CRC, nothing shared with the ring. */
 typedef struct {

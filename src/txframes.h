@@ -41,31 +41,33 @@ typedef struct {
     /* 0x603 -- diagnostics, and nothing here comes off the bus            */
     uint8_t  diag_rx_err;       /* ECAN receive error counter              */
     uint8_t  diag_tx_err;       /* ECAN transmit error counter             */
-    uint8_t  diag_can_status;   /* COMSTAT 5-0, DS39977C Register 27-4     */
+    uint8_t  diag_rx_lost;      /* RxLost: passes the FIFO overflowed in   */
     uint8_t  diag_flags;        /* DIAG_FLAG_* in config.h                 */
     uint8_t  diag_reset_cause;  /* RESET_CAUSE_* in config.h               */
     uint8_t  diag_tx_fail;      /* hal_can_send() refusals, saturating     */
     uint16_t diag_uptime_s;     /* seconds since power-up, saturating      */
-    /* 0x604 -- engine health, HEALTH_UNKNOWN (255) wherever not known;
-     * the wire's bias is added in txframes_health() (config.h, WIRE_BIAS).
-     * ⚠ idle to clt are cleared with one memset: keep them together.     */
-    uint8_t  health_idle;       /* IdleHealth, 0-200                       */
-    uint8_t  health_misf;       /* Misfires, the last minute of idle       */
-    uint8_t  health_misf_avg;   /* MisfAvg, 0.1 a minute                   */
-    uint8_t  health_idle_s;     /* IdleSec                                 */
-    uint8_t  health_crank;      /* StartCrank, 32 ms                       */
-    uint8_t  health_dip;        /* StartDip, rpm                           */
-    uint8_t  health_clt;        /* StartClt, C + 50                        */
-    uint8_t  health_flags;      /* HEALTH_FLAG_* in config.h               */
-    /* 0x605 -- each cylinder's share, HEALTH_UNKNOWN (255) where not known;
-     * the wire's bias is added in txframes_cyl() (config.h, WIRE_BIAS).
-     * ⚠ cyl_dev to cyl_blocks are cleared with one memset: keep them so.  */
-    uint8_t  cyl_dev[4];        /* Cyl1-Cyl4, 0.5 % of a stroke, 128 = mean */
-    uint8_t  cyl_weak;          /* CylWeak, 1-4                            */
-    uint8_t  cyl_blocks;        /* CylBlocks, this start                   */
-    uint8_t  knock_retard;      /* b6: PullRetard low nibble, DrvRetard high */
-    uint8_t  cyl_flags;         /* CYL_FLAG_* in config.h                  */
-    /* 0x606 and 0x607 -- a drive's warm idles and its knocks, one at a time */
+    /* 0x604 to 0x60A, HEALTH_UNKNOWN (TEL_S16_UNKNOWN on the signed ones)
+     * wherever not known; the wire's bias is added as each frame is
+     * assembled (config.h, WIRE_BIAS). One at a time: each gather fills
+     * only its own frame's fields. */
+    uint8_t  health_idle;       /* 0x604 IdleHealth                        */
+    uint8_t  health_idle_s;     /*       IdleSec                           */
+    uint8_t  health_misf;       /*       MisfIdle                          */
+    uint8_t  health_weak_cyl;   /*       CylWeak                           */
+    uint8_t  health_weak_by;    /*       WeakBy                            */
+    uint8_t  health_load;       /*       Load                              */
+    uint8_t  health_flags;      /*       HEALTH_FLAG_*                     */
+    int16_t  rough[4];          /* 0x605 Rough1-Rough4, 0.01               */
+    uint8_t  misf[4];           /* 0x606 Misf1-Misf4                       */
+    uint8_t  drv_misf[4];       /*       DrvMisf1-DrvMisf4                 */
+    uint8_t  knock[5];          /* 0x607 PullRetard, PullCyl, DrvRetard,
+                                 *       DrvRetCyl, Knocks                 */
+    uint8_t  knock_flags;       /*       KNOCK_FLAG_*                      */
+    int16_t  lambda;            /* 0x608 the controller less 0x8000        */
+    uint8_t  lam[5];            /*       Front, Rear, Adapt1, Adapt2,
+                                 *       Altitude                          */
+    uint8_t  lambda_flags;      /*       LAMBDA_FLAG_*                     */
+    /* 0x609 and 0x60A -- a drive, one at a time */
     hist_record_t hist;
     uint8_t  hist_flags;        /* HIST_FLAG_* in config.h                 */
 } tx_values_t;
@@ -91,32 +93,27 @@ void txframes_gather_trip(tx_values_t *v, const compute_t *c, uint32_t now_ms);
  * gather above: txframes_gather() clears the whole struct.
  *
  * ⚠ **This one does not zero on a quiet bus**, and that is the point of it.
- * The other two frames go to zero rather than show a stale number to a driver;
- * a diagnostic frame that went silent exactly when the bus went wrong would be
- * useless at the only moment anybody reads it. */
+ * A diagnostic frame that went silent exactly when the bus went wrong would
+ * be useless at the only moment anybody reads it. */
 void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
-                          uint8_t can_status, uint8_t flags,
+                          uint8_t rx_lost, uint8_t flags,
                           uint8_t reset_cause, uint8_t tx_fail,
                           uint16_t uptime_s);
 
-/* The health frame's contents, out of the core. Call it immediately before
- * txframes_health(), for the same reason as the other slow gathers.
- *
- * ⚠ **A quiet bus publishes 255 in every field, not zero** -- the opposite of
- * 0x600-0x602, and for the same reason they go to zero: each frame goes to
- * the value that cannot be mistaken for a reading. Zero here is a perfectly
- * smooth engine and a zero-second crank. */
+/* The gathers of 0x604 to 0x60A, out of the core. Call each immediately
+ * before its frame's assembly. ⚠ **A quiet bus publishes "not known" in
+ * every field** -- 0 on the wire, the opposite of a reading -- and so does
+ * a quiet ECU frame in every field made of it (compute_tel_live()). */
 void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms);
+void txframes_gather_rough(tx_values_t *v, const compute_t *c, uint32_t now_ms);
+void txframes_gather_misf(tx_values_t *v, const compute_t *c, uint32_t now_ms);
+void txframes_gather_knock(tx_values_t *v, const compute_t *c, uint32_t now_ms);
+void txframes_gather_lambda(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 
-/* The cylinder frame's contents, out of the core, under the same rules as
- * the health gather above: call it immediately before txframes_cyl(), and a
- * quiet bus publishes 255 in every field. config.h, 0x605. */
-void txframes_gather_cyl(tx_values_t *v, const compute_t *c, uint32_t now_ms);
-
-/* 0x606, this drive's warm idles, and 0x607, the previous drive's as the
- * EEPROM held it at power-up (stored false: none). Call each immediately
- * before txframes_hist(); a quiet bus publishes 255 everywhere and IdleS 0,
- * as 0x604 does. config.h, 0x606. */
+/* 0x609, this drive, and 0x60A, the previous drive's as the EEPROM held it
+ * at power-up (stored false: none). Call each immediately before
+ * txframes_hist(); a quiet bus publishes "not known" everywhere and IdleMin
+ * 0. config.h, "the drive's record". */
 void txframes_gather_drive(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_prev(tx_values_t *v, const compute_t *c,
                           const hist_record_t *prev, bool stored, uint32_t now_ms);
@@ -127,7 +124,10 @@ void txframes_engine(const tx_values_t *v, uint8_t *out);   /* 0x601, 100 ms */
 void txframes_trip(const tx_values_t *v, uint8_t *out);     /* 0x602, 1 s    */
 void txframes_diag(const tx_values_t *v, uint8_t *out);     /* 0x603, 1 s    */
 void txframes_health(const tx_values_t *v, uint8_t *out);   /* 0x604, 1 s    */
-void txframes_cyl(const tx_values_t *v, uint8_t *out);      /* 0x605, 1 s    */
-void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x606, 0x607  */
+void txframes_rough(const tx_values_t *v, uint8_t *out);    /* 0x605, 1 s    */
+void txframes_misf(const tx_values_t *v, uint8_t *out);     /* 0x606, 1 s    */
+void txframes_knock(const tx_values_t *v, uint8_t *out);    /* 0x607, 1 s    */
+void txframes_lambda(const tx_values_t *v, uint8_t *out);   /* 0x608, 100 ms */
+void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x609, 0x60A  */
 
 #endif /* TXFRAMES_H */

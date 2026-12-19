@@ -214,7 +214,7 @@ bool persist_save(persist_t *p, const persist_record_t *rec, uint32_t now_ms)
 
 /* --- the drive's warm idles ---------------------------------------------- */
 
-#define HIST_CRC_OFFSET 8u
+#define HIST_CRC_OFFSET 10u
 
 #if PERSIST_SLOTS * PERSIST_RECORD_BYTES > HIST_BASE_ADDR
 #error "The trip ring has grown into the drive record's EEPROM."
@@ -229,7 +229,7 @@ bool persist_save(persist_t *p, const persist_record_t *rec, uint32_t now_ms)
 static void hist_unknown(hist_record_t *r)
 {
     r->idle_s = 0u;
-    memset(&r->health, HEALTH_UNKNOWN, 5u);        /* health to knocks */
+    memset(&r->health, HEALTH_UNKNOWN, 7u);        /* health to adapt2 */
 }
 
 static void hist_slot_read(const persist_backend_t *be, uint8_t slot, uint8_t *buf)
@@ -252,10 +252,12 @@ static bool hist_decode(const uint8_t *buf, hist_record_t *r, uint8_t *seq)
     r->idle_s = (uint16_t)(buf[0] | ((uint16_t)buf[1] << 8));
     r->health = buf[2];
     r->misf = buf[3];
-    r->weak = buf[4];
+    r->knocks = buf[4];
     r->weak_cyl = buf[5];
     *seq = buf[6];
-    r->knocks = buf[7];
+    r->weak_by = buf[7];
+    r->adapt1 = buf[8];
+    r->adapt2 = buf[9];
     return r->idle_s != 0u;     /* never written empty: a zero is not ours */
 }
 
@@ -309,8 +311,9 @@ bool hist_save(hist_store_t *h, const hist_record_t *rec, uint32_t now_ms)
     }
     if (h->have_last && h->last.idle_s == rec->idle_s &&
         h->last.health == rec->health && h->last.misf == rec->misf &&
-        h->last.weak == rec->weak && h->last.weak_cyl == rec->weak_cyl &&
-        h->last.knocks == rec->knocks) {
+        h->last.knocks == rec->knocks && h->last.weak_cyl == rec->weak_cyl &&
+        h->last.weak_by == rec->weak_by && h->last.adapt1 == rec->adapt1 &&
+        h->last.adapt2 == rec->adapt2) {
         return false;
     }
 
@@ -318,10 +321,12 @@ bool hist_save(hist_store_t *h, const hist_record_t *rec, uint32_t now_ms)
     buf[1] = (uint8_t)(rec->idle_s >> 8);
     buf[2] = rec->health;
     buf[3] = rec->misf;
-    buf[4] = rec->weak;
+    buf[4] = rec->knocks;
     buf[5] = rec->weak_cyl;
     buf[6] = h->next_seq;
-    buf[7] = rec->knocks;
+    buf[7] = rec->weak_by;
+    buf[8] = rec->adapt1;
+    buf[9] = rec->adapt2;
     crc = persist_crc16(buf, HIST_CRC_OFFSET);
     buf[HIST_CRC_OFFSET] = (uint8_t)(crc & 0xFFu);
     buf[HIST_CRC_OFFSET + 1u] = (uint8_t)(crc >> 8);

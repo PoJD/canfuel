@@ -92,8 +92,8 @@ LOOPS = {
     "_persist_load":     [("PERSIST_SLOTS", None,     "start-up only")],
     "_hal_can_receive":  [(None, 8,                   "bytes in a frame")],
     "_tx_load":          [(None, 8,                   "dlc, and ours is always 8")],
-    # Version 3.0: 0x604-0x607's figure bytes one up, config.h WIRE_BIAS.
-    "_wire_bias":        [(None, 7,                   "0x604's seven figure bytes, the most of the three frames")],
+    # Version 3.0: 0x604-0x60A's figure bytes one up, config.h WIRE_BIAS.
+    "_wire_bias":        [(None, 8,                   "0x606's eight figure bytes, the most of any frame")],
     "_slot_read":        [("PERSIST_RECORD_BYTES", None, "")],
     "_slot_write":       [("PERSIST_RECORD_BYTES", None, "")],
     "_persist_crc16":    [(None, 10,                  "CRC_OFFSET bytes"),
@@ -125,17 +125,6 @@ LOOPS = {
     # division. The index inlines the rough byte, so it carries the same loop.
     "_compute_idle_rough":   [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
     "_compute_idle_health":  [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
-    "_start_watch":          [("START_CRANK_SHIFT", None, "rotate, crank ms to 32 ms")],
-    # 0x605. Once a figure, at most every CYL_SUB_STROKES idling strokes: the
-    # five sums doubled to scale and the four slots -- both costed at five,
-    # whichever the listing has wider -- and in each cylinder's byte the
-    # >> 20, two byte moves and a 4-step rotate. cyl_fold, as often: the
-    # five sums, and inside it the >> 3 that lets an eighth go.
-    "_cyl_finish":           [(None, 5,                  "the five sums or the four slots"),
-                              (None, 5,                  "the five sums or the four slots")],
-    "_cyl_fold":             [(None, 5,                  "the five sums"),
-                              (None, 3,                  "rotate, >> 3")],
-    "_cyl_out":              [(None, 4,                  "rotate, >> 20 after two byte moves")],
     # 0x606/0x607. A warm second's IdleHealth sample takes the grade to
     # 1/32 rpm as compute_idle_health() does; the drive record is
     # HIST_RECORD_BYTES read or written a byte at a time, and the copy of it
@@ -146,13 +135,25 @@ LOOPS = {
     "_hist_save":            [("HIST_RECORD_BYTES", None, "the record, a byte a write"),
                               (None, 7,                   "the record kept for only-on-change")],
     "_txframes_gather_prev": [(None, 7,                   "the previous drive's record copied")],
-    # 0x605 b6, 0x606 b6: the knock figures. Once every 0x280 frame the nine
-    # bytes of knock_t are copied to a file-static working copy and back --
-    # the copy is what the detector costs in time, and what makes it fit
-    # (docs/firmware/optimisation.md, "State through a pointer"). The
-    # detector between the two is straight-line code.
-    "_knock_step":           [(None, 9,                   "knock_t to the working copy"),
-                              (None, 9,                   "and back")],
+    # Version 3.0, the ECU's own frame 0x6B0. compute_on_tel runs on every
+    # one and holds two four-cylinder loops in different arms of its switch
+    # (page 2's retards, page 3's misfire counters): the listing's widest
+    # backward span is the switch itself, so the whole function is costed
+    # four times over -- an overcount, since a frame runs one arm, and the
+    # safe side of one. compute_tel_second, once a second in slot 6: four
+    # loops over the cylinders one after the other (the means, the roughness
+    # window, the drive's misfires, the misfire window). tel_weak compares
+    # three cylinders with the first; the gathers of 0x605 and 0x606 walk
+    # the four; memcpy copies at most a frame.
+    "_compute_on_tel":       [(None, 4,                   "the four cylinders, costed on the whole switch")],
+    "_compute_tel_second":   [(None, 4,                   "the four means"),
+                              (None, 4,                   "the roughness window"),
+                              (None, 4,                   "the drive's misfires"),
+                              (None, 4,                   "the misfire window")],
+    "_tel_weak":             [(None, 3,                   "cylinders 2-4 against the first")],
+    "_txframes_gather_rough": [(None, 4,                  "the four cylinders")],
+    "_txframes_gather_misf": [(None, 4,                   "the four cylinders")],
+    "_memcpy":               [(None, 8,                   "at most a frame")],
 }
 
 # Loops that spin waiting for a peripheral, not for the CPU. Their duration is
@@ -202,10 +203,6 @@ NOT_LOOPS = {
     # makes it byte moves -- compute.c says so.)
     "_compute_torque_target_cnm",
     "_pedal_step",
-    # cyl_track writes its stroke count out rather than looping (compute.c);
-    # what is left is the phase correction's >> CYL_PLL_SHIFT (4), a rotate on
-    # a 32-bit value in each of two branches, about 30 cycles a change.
-    "_cyl_track",
     # Start-up only, once: two seven-byte record copies after reading the two
     # slots, which hist_slot_read() costs.
     "_hist_load",
@@ -231,14 +228,10 @@ NOT_LOOPS = {
 # enough to hide a millisecond arriving by accident. The real hardware limits
 # are in docs/firmware/timing.md; these are a regression alarm, not a deadline.
 BUDGETS = {
-    # 1.5 ms since 22/11/2026: the 0x605 stroke count runs on every 0x280 and
-    # added about 0.5 ms to this figure, which counts every instruction of
-    # cyl_track -- both arms of each if -- and its three possible commits.
-    # docs/firmware/timing.md, *The cylinder frame*, has the argument.
-    # 3.6 ms since 2/12/2026: the torque rule's filter and its four-a-second
-    # publish (three constant divisions) run on every 0x280, and the tool
-    # counts the publish on every frame. docs/firmware/timing.md, *The guard
-    # rail*, has the argument.
+    # 1.5 ms since 22/11/2026, 3.6 ms since 2/12/2026 (the torque rule's
+    # filter and publish on every 0x280); docs/firmware/timing.md, *The guard
+    # rail*. Version 3.0 took the stroke count out of the 0x280 path and put
+    # the ECU's frame in as a third kind, costed with its overcount above.
     "rx_frame": ("one received frame, decoded and accumulated", 3600.0),
     "compute_tick": ("compute_tick, worst case (with the tank sample)", 1000.0),
     # The transmit slots. Each is TX_SLOT_MS = 25 ms wide and holds one frame,
@@ -246,16 +239,28 @@ BUDGETS = {
     # the binding constraint is the receive FIFO, not the slot, and docs/firmware/timing.md
     # says why. A budget that suddenly needs raising means a slot grew a second
     # job, which is the thing the whole arrangement forbids.
-    "slot_fuel":    ("slot 0: the A/D, the gather and 0x600", 3600.0),
-    "slot_engine":  ("slot 1: 0x601", 500.0),
+    "slot_fuel":    ("slots = 0 mod 4: the A/D, the gather and 0x600", 3600.0),
+    "slot_engine":  ("slots = 1 mod 4: 0x601", 500.0),
+    "slot_lambda":  ("slots = 3 mod 4: the tenth's lambda and 0x608", 1500.0),
     "slot_trip":    ("slot 2: the trip totals and 0x602", 1200.0),
-    "slot_diag":    ("slot 3: 0x603", 600.0),
-    "slot_health":  ("slot 6: the health gather and 0x604", 1200.0),
-    "slot_cyl":     ("slot 10: a figure and 0x605", 3600.0),
-    "slot_drive":   ("slot 14: the drive's figures and 0x606", 2000.0),
-    "slot_prev":    ("slot 18: 0x607", 600.0),
-    "slot_hist":    ("slot 26: hist_save, excluding the EEPROM write", 3000.0),
+    "slot_health":  ("slot 6: the ECU frame's second and 0x604", 4000.0),
+    "slot_rough":   ("slot 10: the weakest cylinder and 0x605", 1200.0),
+    "slot_misf":    ("slot 14: 0x606", 1500.0),
+    "slot_knock":   ("slot 18: 0x607", 1000.0),
     "slot_persist": ("slot 22: persist_save, excluding the EEPROM write", 1200.0),
+    "slot_hist":    ("slot 26: hist_save, excluding the EEPROM write", 3000.0),
+    "slot_diag":    ("slot 30: 0x603", 600.0),
+    "slot_drive":   ("slot 34: the drive's figures and 0x609", 2000.0),
+    "slot_prev":    ("slot 38: 0x60A", 600.0),
+    # The worst pass outside an EEPROM write (docs/firmware/timing.md, *The
+    # answer: where the margin is*): the dearest slot, compute_tick with the
+    # tank sample and a FIFO drain -- ordinary, one frame of each kind the
+    # core works on and one it only decodes; at the limit of what can
+    # coincide, two 0x280, two 0x6B0, one 0x480 and three more. Version
+    # 3.0's specification asked for under 6 ms at the limit; this build is
+    # not there (timing.md says what it costs).
+    "pass_ordinary": ("the worst ordinary pass, no EEPROM write", 8000.0),
+    "pass_limit":    ("the worst pass at the limit, no EEPROM write", 12000.0),
 }
 
 
@@ -413,64 +418,76 @@ def budgets(words, calls, loops, constants):
     def cost(name):
         return total_cycles(name, words, calls, loops, constants)
 
-    # A frame is 0x480 or 0x280, never both, so the dearer of the two paths.
-    rx_frame = (cost("_hal_can_receive") + cost("_decode_frame")
-                + max(cost("_compute_on_fuel"), cost("_compute_on_engine")))
+    # A frame is 0x480, 0x280 or 0x6B0, one at a time, so the dearest path.
+    rx_base = cost("_hal_can_receive") + cost("_decode_frame")
+    rx_fuel = rx_base + cost("_compute_on_fuel")
+    rx_engine = rx_base + cost("_compute_on_engine")
+    rx_tel = rx_base + cost("_compute_on_tel")
+    rx_frame = max(rx_fuel, rx_engine, rx_tel)
 
     # ONE SLOT, ONE FRAME -- see src/config.h. Every slot is TX_SLOT_MS apart
-    # and sends at most one frame, so these are four separate budgets rather
-    # than one lump, and each is measured against the same 25 ms.
+    # and sends at most one frame, so these are separate budgets rather than
+    # one lump, and each is measured against the same 25 ms.
+    send = cost("_hal_can_send")
     slot_fuel = (
         cost("_hal_sys_vdd_c")
         + 88                                    # 22 us of A/D conversion, DS39977C 23.5
         + cost("_txframes_gather")
         + cost("_txframes_fuel")
-        + cost("_hal_can_send")
+        + send
         + cost("_leds_update")
     )
-
-    slot_engine = cost("_txframes_engine") + cost("_hal_can_send")
-
+    slot_engine = cost("_txframes_engine") + send
+    slot_lambda = (cost("_compute_tel_lambda") + cost("_txframes_gather_lambda")
+                   + cost("_txframes_lambda") + send)
     # txframes_gather_trip is the two divisions by 1000 that would otherwise sit
     # in the fuel slot, where nine out of ten of them were computed for nobody.
-    slot_trip = (cost("_txframes_gather_trip") + cost("_txframes_trip")
-                 + cost("_hal_can_send"))
-
-    slot_diag = (cost("_txframes_gather_diag") + cost("_txframes_diag")
-                 + cost("_hal_can_send"))
-
-    slot_health = (cost("_txframes_gather_health") + cost("_txframes_health")
-                   + cost("_hal_can_send"))
-
-    # About every 2.5 s of idling a sub-block waits, and compute_cyl_update()
-    # makes it four deviations here; otherwise it is one test.
-    slot_cyl = (cost("_compute_cyl_update") + cost("_txframes_gather_cyl")
-                + cost("_txframes_cyl") + cost("_hal_can_send"))
-
-    # The drive's figures: three runtime divisions, once a second.
-    slot_drive = (cost("_txframes_gather_drive") + cost("_txframes_hist")
-                  + cost("_hal_can_send"))
-    slot_prev = (cost("_txframes_gather_prev") + cost("_txframes_hist")
-                 + cost("_hal_can_send"))
+    slot_trip = cost("_txframes_gather_trip") + cost("_txframes_trip") + send
+    slot_diag = cost("_txframes_gather_diag") + cost("_txframes_diag") + send
+    # The ECU frame's second closes here, once a second, before 0x604. Its
+    # first loop calls div_round() and mul_u32_u16() for each cylinder; the
+    # call graph counts a call site once, so the other three are added here.
+    slot_health = (cost("_compute_tel_second")
+                   + 3 * (cost("_div_round") + cost("_mul_u32_u16") + 8)
+                   + cost("_txframes_gather_health")
+                   + cost("_txframes_health") + send)
+    # The window's weakest cylinder for the next 0x604, out of slot 6.
+    slot_rough = (cost("_compute_tel_weak") + cost("_txframes_gather_rough")
+                  + cost("_txframes_rough") + send)
+    slot_misf = cost("_txframes_gather_misf") + cost("_txframes_misf") + send
+    slot_knock = cost("_txframes_gather_knock") + cost("_txframes_knock") + send
+    slot_drive = cost("_txframes_gather_drive") + cost("_txframes_hist") + send
+    slot_prev = cost("_txframes_gather_prev") + cost("_txframes_hist") + send
     # The same figures again and the decision whether to write; the write
     # itself is EEPROM time, analysed in docs/firmware/timing.md.
     slot_hist = cost("_compute_hist") + cost("_hist_save")
-
     slot_persist = cost("_persist_save")
+
+    slots = (slot_fuel, slot_engine, slot_lambda, slot_trip, slot_diag,
+             slot_health, slot_rough, slot_misf, slot_knock, slot_drive,
+             slot_prev, slot_hist, slot_persist)
+    rest = cost("_compute_tick") + max(slots)
+    pass_ordinary = rx_engine + rx_tel + rx_fuel + rx_base + rest
+    pass_limit = 2 * rx_engine + 2 * rx_tel + rx_fuel + 3 * rx_base + rest
 
     return {
         "rx_frame": rx_frame,
         "compute_tick": cost("_compute_tick"),
         "slot_fuel": slot_fuel,
         "slot_engine": slot_engine,
-        "slot_cyl": slot_cyl,
+        "slot_lambda": slot_lambda,
+        "slot_trip": slot_trip,
+        "slot_health": slot_health,
+        "slot_rough": slot_rough,
+        "slot_misf": slot_misf,
+        "slot_knock": slot_knock,
+        "slot_persist": slot_persist,
+        "slot_hist": slot_hist,
+        "slot_diag": slot_diag,
         "slot_drive": slot_drive,
         "slot_prev": slot_prev,
-        "slot_hist": slot_hist,
-        "slot_trip": slot_trip,
-        "slot_diag": slot_diag,
-        "slot_health": slot_health,
-        "slot_persist": slot_persist,
+        "pass_ordinary": pass_ordinary,
+        "pass_limit": pass_limit,
     }
 
 

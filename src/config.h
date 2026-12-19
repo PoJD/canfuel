@@ -24,16 +24,20 @@
 #define CAN_ID_TANK             0x320u  /* fuel level, reserve lamp, doors  */
 #define CAN_ID_OIL              0x420u  /* oil temperature                  */
 #define CAN_ID_FUEL             0x480u  /* the fuel counter; no fixed period */
+#define CAN_ID_TEL              0x6B0u  /* the ECU's own frame, image ...-tel2 */
 
 /* Outgoing, ours. Free on this bus -- see docs/firmware/frames.md. */
 #define CAN_ID_TX_FUEL          0x600u  /* 100 ms */
 #define CAN_ID_TX_ENGINE        0x601u  /* 100 ms */
 #define CAN_ID_TX_TRIP          0x602u  /*   1 s  */
 #define CAN_ID_TX_DIAG          0x603u  /*   1 s  */
-#define CAN_ID_TX_HEALTH        0x604u  /*   1 s  */
-#define CAN_ID_TX_CYL           0x605u  /*   1 s  */
-#define CAN_ID_TX_DRIVE         0x606u  /*   1 s  */
-#define CAN_ID_TX_PREV          0x607u  /*   1 s  */
+#define CAN_ID_TX_HEALTH        0x604u  /*   1 s  idle                      */
+#define CAN_ID_TX_ROUGH         0x605u  /*   1 s  roughness                 */
+#define CAN_ID_TX_MISF          0x606u  /*   1 s  misfires                  */
+#define CAN_ID_TX_KNOCK         0x607u  /*   1 s  knock                     */
+#define CAN_ID_TX_LAMBDA        0x608u  /* 100 ms lambda                    */
+#define CAN_ID_TX_DRIVE         0x609u  /*   1 s  this drive                */
+#define CAN_ID_TX_PREV          0x60Au  /*   1 s  the previous drive        */
 
 /* --- the diagnostic frame, 0x603 ---------------------------------------- */
 
@@ -60,7 +64,11 @@
  *
  *   b0  ECAN receive error counter, RXERRCNT
  *   b1  ECAN transmit error counter, TXERRCNT
- *   b2  COMSTAT bits 5-0, the module's own error state (Register 27-4)
+ *   b2  RxLost: the passes since power-up in which the receive FIFO
+ *       overflowed outside an EEPROM write, any identifier, saturating at
+ *       255 (version 3.0; COMSTAT's bits 5-0 before, which only repeated
+ *       the two counters' thresholds). It counts passes, not frames: one
+ *       overflow may have cost several. It should read 0 for good.
  *   b3  DIAG_FLAG_*, ours
  *   b4  bits 4-0 RESET_CAUSE_*, bits 7-5 DIAG_LAYOUT_VERSION
  *   b5  hal_can_send() refusals since power-up, saturating
@@ -72,7 +80,7 @@
  * bits of version is seven revisions of a frame that lives in one repository
  * and is pinned by test_txframes.c.
  */
-#define DIAG_LAYOUT_VERSION     1u
+#define DIAG_LAYOUT_VERSION     2u     /* 2 since 3.0: b2 RxLost */
 #define DIAG_VERSION_SHIFT      5u
 #define DIAG_RESET_CAUSE_MASK   0x1Fu
 
@@ -117,41 +125,27 @@
 
 /* --- the engine-health frame, 0x604 ------------------------------------- */
 
-/* A trend instrument, not a fault detector. It grades how steadily the engine
- * idles and records how it started, from engine speed and a clock alone, so
- * that plugs or an injector going off can be SEEN on the display over months
- * rather than inferred from how the car feels. docs/firmware/frames.md has the layout
- * and the argument; docs/firmware/can-decoding.md, trap 6, has the worked arithmetic
- * from a raw frame to the byte.
+/* VERSION 3.0, RE-CUT 19/12/2026: THE CONVERTER READS THE ECU'S OWN FRAME.
+ * From the image `...-wot3-tel2` on, the engine ECU sends 0x6B0 (aqyecu's
+ * ecu/README.md, *The ECU's own figures on the bus*; its layout is LAYOUT
+ * in aqyecu's ecu/m59tel.py). Each cylinder's roughness (VCDS 202), its
+ * misfires and its knock retard come from there, named by the ECU itself,
+ * and so do the lambda controller, both probes and 032. What the converter
+ * used to estimate from 0x280's timing -- the stroke share, the dips as
+ * misfires, the knock retard from b4 - b1, the start -- is gone; IdleHealth
+ * stays, graded from 0x280 as before. docs/firmware/frames.md has the
+ * layouts of 0x604 to 0x60A and what each figure means.
  *
- * ⚠ **NOT JP1-gated.** 0x603 sets the opposite precedent: CAN diagnostics are
- * for somebody who has opened the dashboard. This is for a closed one, so it
- * is an ordinary frame like 0x600-0x602.
- *
- * ⚠ **Built before a healthy idle was ever recorded, deliberately.** The
- * design said nothing gets built until a healthy grade separates from a sick
- * one, and the post-repair drive could not supply one because the idle was
- * not healthy yet. The maintainer's decision was to build it anyway, BECAUSE
- * the idle is about to be worked on and the effect is wanted on the display
- * rather than by capture. So the index is anchored at the old engine (100)
- * and has not been validated against a well one. The layout carries a
- * version, so a later re-anchoring costs no layout change.
- *
- *   b0  IdleHealth   0-200, 100 = the engine before the repair.
- *                    255 = not known (under IDLE_FIRST_STEPS graded)
- *   b1  Misfires     dips of IDLE_TRIP_RPM in the last MISF_WINDOW_S s of
- *                    settled idle, saturating at 254. 255 = no settled idle
- *                    yet this start
- *   b2  IdleSec      settled idle this start, seconds, saturating at 254
- *   b3  MisfAvg      the start's dips per minute of settled idle, 0.1 units,
- *                    saturating at 254. 255 = under a second of idle
- *   b4  StartCrank   first turn to first firing, 32 ms units, saturating 254
- *   b5  StartDip     rpm lost after first firing, saturating 254
- *   b6  StartClt     coolant at first firing, C + 50
+ *   b0  IdleHealth   0-200, 100 = the engine before the repair
+ *   b1  IdleSec      settled idle this start, seconds
+ *   b2  MisfIdle     the four cylinders' misfires in the last TEL_WINDOW_S
+ *                    counting seconds of idle
+ *   b3  CylWeak      1-4: the highest mean roughness over the last
+ *                    TEL_WINDOW_S seconds of idle
+ *   b4  WeakBy       its mean less the four's, 0.02 a step
+ *   b5  Load         the ECU's load A6, the last second's mean
+ *   b6  free         0
  *   b7  HEALTH_FLAG_* in bits 4-0, HEALTH_LAYOUT_VERSION in bits 7-5
- *
- *   b4-b6 read 255 when the start was not seen from a standstill, when it is
- *   still being measured, or -- b6 only -- when no 0x288 had arrived.
  *
  * ⚠ **255 IS "NOT KNOWN" EVERYWHERE INSIDE, AND ZERO NEVER IS.** A grade of
  * zero is a perfectly smooth engine, the one wrong answer that will be
@@ -159,39 +153,35 @@
  * and the raw fields saturate at 254 to keep 255 unambiguous. On the wire
  * the same field is one up and "not known" is 0 (WIRE_BIAS, below), so the
  * whole frame is zero while the bus is quiet, as the other frames are. */
-#define HEALTH_LAYOUT_VERSION   3u     /* 2 since 4/11/2026: b1, b3; 3 since
-                                          version 3.0: the wire bias below */
+#define HEALTH_LAYOUT_VERSION   1u     /* 1 for every layout of the re-cut 3.0 */
 #define HEALTH_VERSION_SHIFT    5u
 #define HEALTH_UNKNOWN          255u
 #define HEALTH_SAT              254u
 
 /* ON THE WIRE, "NOT KNOWN" IS ZERO, AND EVERY READING IS ONE UP (version 3.0;
- * the owner's decision, 18/12/2026). Inside the firmware a figure of 0x604 to
- * 0x607 is what is said above -- HEALTH_UNKNOWN where not known, its reading
- * saturating at HEALTH_SAT -- and the EEPROM keeps it so. txframes.c adds
- * WIRE_BIAS to every such byte as it assembles the frame, and the TRI takes
- * one unit off again: 255 wraps to 0, so every "not known" on the display is
- * the row's lowest figure -- -1 on every row that cannot go below zero, -64.5
- * on the deviations, -51 on StartClt -- and a quiet bus, zero in every byte
- * of every frame, reads "not known" on these rows too. Before, the owner had
- * to remember 255 on most rows, +63.5 on the cylinders and 15 on the nibbles.
+ * the owner's decision, 18/12/2026). Inside the firmware a figure byte of
+ * 0x604 to 0x60A is what is said above -- HEALTH_UNKNOWN where not known,
+ * its reading saturating at HEALTH_SAT -- and the EEPROM keeps it so.
+ * txframes.c adds WIRE_BIAS to every such byte as it assembles the frame,
+ * and the TRI takes one unit off again: 255 wraps to 0, so every "not known"
+ * on the display is the row's lowest figure, and a quiet bus, zero in every
+ * byte of every frame, reads "not known" on these rows too.
  *
  * A row scaled in tenths cannot reach -1 with one unit, so it is biased by
- * ten (MisfAvg, Misf): its reading saturates at 24.5 a minute instead of
- * 25.4, which no idle without an injector unplugged has come near. StartCrank
- * in 32 ms units is biased by 31, the whole units in a second: with the TRI's
- * offset of -1 s, "not known" reads -1.00 and every reading 8 ms low, a
- * quarter of its own step; saturating at 7.17 s instead of 8.1. The nibbles
- * of 0x605 b6 are biased one each, 15 wrapping to 0. IdleS (0x606/0x607
- * b0-b1) is a duration that is always known, zero on a quiet bus, and is
- * sent as it is; so are the flags. */
+ * ten (the drive's Misf): its reading saturates at 24.5 a minute. A signed
+ * 16-bit figure (Rough1-4, Lambda) is not biased: its "not known" is 0x8000,
+ * TEL_S16_UNKNOWN, the row's lowest figure, and a reading stops one above.
+ * IdleMin (0x609/0x60A b0) is a duration that is always known, zero on a
+ * quiet bus, and is sent as it is; so are the flags. */
 #define WIRE_BIAS               1u
 #define WIRE_BIAS_TENTHS        10u
-#define WIRE_BIAS_CRANK         31u
 
-#define HEALTH_FLAG_IDLING      0x01u   /* settled idle now: the grade steps  */
-#define HEALTH_FLAG_START_SEEN  0x02u   /* this start was watched from rest   */
-#define HEALTH_FLAG_DATA_LIVE   0x04u   /* frames are arriving right now      */
+#define HEALTH_FLAG_IDLING      0x01u   /* IdleNow: settled idle, the grade steps */
+#define HEALTH_FLAG_DATA_LIVE   0x02u   /* Live: frames are arriving right now  */
+#define HEALTH_FLAG_BAND1       0x04u   /* the ECU's crank wheel band 1 learnt,
+                                         * every page 0 of the last second     */
+#define HEALTH_FLAG_COUNTING    0x08u   /* misfire detection on, the same      */
+#define HEALTH_FLAG_MISF_VALID  0x10u   /* both: the last second was counting  */
 
 /* THE GRADE. The constants are carried over from tools/idledips.py VERBATIM
  * and are frozen there, with a test whose only job is to fail if they move:
@@ -249,403 +239,175 @@
 #error "IDLE_FIRST_STEPS must be half of 2**ROUGH_SHIFT: the gears are shifts."
 #endif
 
-/* THE MISFIRE ESTIMATE, b1 and b3 (layout 2, 4/11/2026, the owner's request:
- * replacing IdleRough, which only restated IdleHealth, and the never-used
- * StartHealth). dips_cheap() in tools/idledips.py on the idle gate above: an
- * event is a sample IDLE_TRIP_RPM or more below the baseline, and the next
- * needs engine speed back within MISF_REARM_RPM of it first. Counted into
- * MISF_WINDOW_S buckets of one second of SETTLED IDLE, so the window holds
- * still while the car moves. misfires() in idledips.py is the oracle.
+/* --- the ECU's own frame, 0x6B0, and the figures made of it ------------- */
+
+/* WHAT ARRIVES (aqyecu's ecu/m59tel.py, LAYOUT; the fields are named by its
+ * cylinder, never by position). One frame for each of the ECU's bursts of
+ * four, every 10 ms; b0 is the ECU's burst counter, 0-15, and its two low
+ * bits the page, so each page comes every 40 ms:
  *
- * Why 20 and a minute, measured (docs/firmware/can-decoding.md question 11,
- * *Misfires*): over every capture with a VCDS 014 log beside it, warm and
- * standing, no moment had 014 counting in the previous minute with this
- * window at zero, and it read zero in about a quarter of the moments 014 was
- * silent. Per event it
- * misses most of 014's counts, so it is a minute counter or nothing. It is
- * an ESTIMATE of 014 at a standing idle, not 014; driving it does not count.
+ *   page 0  b1-2 roughness of cylinder 1, b3-4 of cylinder 3 (signed
+ *           words, low byte first; the word / 256 in units of the misfire
+ *           threshold), b5 the status byte, b6 the load A6
+ *   page 1  b1-2 roughness of cylinder 4, b3-4 of cylinder 2, b5 the
+ *           altitude factor (128 = 1.0), b6 032.1 (a signed byte),
+ *           b7 032.2 (128 = 0 %)
+ *   page 2  b1-b4 the knock retard of cylinders 1, 3, 4, 2 (0.75 degCA a
+ *           step), b5-6 the lambda controller (word), b7 the front probe
+ *   page 3  b1-b4 the misfire counters of cylinders 1, 3, 4, 2 (their low
+ *           bytes; the ECU clears them every 1,000 revolutions), b5-6 the
+ *           lambda controller, b7 the rear probe
  *
- * MisfAvg is total * MISF_AVG_SCALE / whole idle seconds, rounded: one
- * division by a variable a second, in the 1 s health slot. A DECISION: the
- * alternative, an average of completed minutes, is the same division. */
-#define MISF_REARM_RPM          10u
-#define MISF_WINDOW_S           60u
+ * The status byte: bit 7 set is misfire detection NOT counting (014.4
+ * "deaktiv."), bit 6 the crank wheel's band 1 learnt.
+ *
+ * A LOST FRAME is a step of b0 other than one, mod 16: counted, never filled
+ * in. Every figure is made of the frames that came. An EEPROM write loses
+ * three or four of them (docs/firmware/timing.md).
+ *
+ * NOT KNOWN: no 0x6B0 for TEL_TIMEOUT_MS makes every figure from it "not
+ * known" -- the engine off, an ECU without the frame, bus-off. A DECISION:
+ * a page is due every 40 ms, so 500 ms is a dozen of them; the same as
+ * DATA_TIMEOUT_MS for the bus. Nothing falls back on the old estimates.
+ *
+ * THE SECOND. Everything once a second is closed by compute_tel_second(),
+ * called from the 0x604 slot (and by the replay on the log's clock): the
+ * last second is the frames since the last call. A second is
+ *
+ *   IDLE      when it had a page 0 and every page 0 came with the pedal at
+ *             rest, engine speed TEL_IDLE_MIN_Q4..TEL_IDLE_MAX_Q4 (500 to
+ *             1,150 rpm, the 0x605 gate of 2.1: standing or crawling) and
+ *             band 1 learnt (the owner, 18/12 night: "only the learnt crank
+ *             wheel")
+ *   COUNTING  when it had a page 0 and every page 0 had bit 7 clear and
+ *             bit 6 set: with band 1 unlearnt the ECU's idle threshold is 10
+ *             instead of 4-5 and a dead cylinder reads under it (aqyecu's
+ *             `85`); only counting seconds enter a misfire window, sum or
+ *             mean, the rest are left out, not counted as zero (the owner)
+ *   WARM      with the oil at HIST_WARM_OIL_C100 at its close
+ *
+ * ROUGHNESS, 0x605: each cylinder the mean of every value received in the
+ * second, in hundredths of the ECU's unit, signed; a second with no value
+ * for a cylinder: TEL_S16_UNKNOWN. The idle summaries take each idle second
+ * with all four known: CylWeak and WeakBy over the last TEL_WINDOW_S of them
+ * (a mean of the seconds' means), the drive's WeakCyl and WeakBy over its
+ * warm ones; not known under TEL_WEAK_MIN_S seconds (a DECISION: ten
+ * seconds' means, the scatter of one second about +-0.4 a cylinder at a warm
+ * idle, aqyecu's `86` and `87`, so the mean of ten about +-0.13, under the
+ * 0.3 to 1.0 that set 3 apart there).
+ *
+ * MISFIRES, 0x606: a rise of a counter is new - old; a fall is a clear,
+ * and the rise is new (a DECISION: 256 misfires of one cylinder in the
+ * 40 ms between two frames is not possible). A lost frame loses nothing,
+ * the counter carries it. The rises of a second enter the figures only if
+ * it was counting: each cylinder's last TEL_WINDOW_S counting idle seconds
+ * (0x606 b0-b3, 0x604's MisfIdle their sum), not known while the last
+ * second was not counting or before the window holds one; the drive's sum
+ * of every counting second (b4-b7), not known before the first; the drive
+ * record's misfires a minute of counting warm idle, 0.1 a minute
+ * (MISF_AVG_SCALE), not known under HIST_MIN_IDLE_S of it.
+ *
+ * KNOCK, 0x607: the four retards of page 2, by cylinder. A pull is
+ * KNOCK_PULL_THROTTLE held for KNOCK_HOLD_FRAMES 0x280 frames, as since 3.0;
+ * PullRetard / PullCyl are the largest retard of any cylinder through the
+ * pull running or the last one, and its cylinder; DrvRetard / DrvRetCyl the
+ * largest of the drive's pulls (the retard figures only in a pull, the
+ * owner); a cylinder is named only for a retard over nought. Knocks: a rise
+ * of any cylinder's retard is one knock, through the whole drive, pull or
+ * not (the owner), counted from the first page 2, saturating at
+ * KNOCK_COUNT_MAX.
+ *
+ * LAMBDA, 0x608, ten a second (the owner: not livelier than the fuel
+ * figures): the controller's word less 0x8000, the mean of its values since
+ * the last 0x608 (a value every 20 ms), held over a tenth with none; the
+ * probes, 032 and the altitude factor as last received. Raw ECU units; the
+ * TRI scales them. 032.1 is sent centred on 128, as 032.2 is, so that both
+ * stay unsigned bytes on the wire. */
+#define TEL_TIMEOUT_MS          500u
+#define TEL_IDLE_MIN_Q4         2000u    /*  500 rpm */
+#define TEL_IDLE_MAX_Q4         4600u    /* 1150 rpm */
+#define TEL_WINDOW_S            60u
+#define TEL_WEAK_MIN_S          10u
+#define TEL_STATUS_BAND1        0x40u
+#define TEL_STATUS_NOCOUNT      0x80u
+#define TEL_S16_UNKNOWN         (-32768)
+#define TEL_S16_MIN             (-32767)
+#define TEL_ROUGH_N_MAX         255u     /* values a second, a cylinder     */
 #define MISF_AVG_SCALE          600u    /* 0.1 events a minute: 60 s x 10    */
-#define MISF_TOTAL_MAX          65535u
 
-/* THE START. First firing is the first 0x280 at or above START_FIRED_RPM. A
- * DECISION: both recorded starts crank on a plateau of 200-270 rpm and fire
- * at 450-451, so 400 has margin at both ends -- but cranking speed moves with
- * the battery, the oil and the temperature, and two starts bracket none of
- * that. The first few good starts will say whether it wants moving.
- *
- * StartDip is the first-firing speed minus the lowest in the START_DIP_MS
- * after it: 451 -> 311 on the start that nearly died, 450 -> 331 after the
- * repair.
- *
- * StartCrank is in units of 2**START_CRANK_SHIFT ms, 32 ms, where the design
- * proposed 0.05 s. A unit we choose is one we may choose to be a shift
- * (docs/firmware/optimisation.md §11); 32 ms resolves the 0.41 s between the two
- * recorded starts thirteen times over, and 254 counts is 8.1 s of cranking,
- * past which the answer is "a very bad start" whatever the digit.
- *
- * ⚠ A START IS MEASURED ONLY IF THE ENGINE WAS SEEN STOPPED FIRST -- stricter
- * than the design's "first sample below START_FIRED_RPM". A converter that
- * powers up with the starter already turning would start its clock late and
- * report a short crank, which reads as a GOOD start. */
-#define START_FIRED_RPM         400u
-#define START_DIP_MS            2000u
-#define START_CRANK_SHIFT       5u
+/* --- the drive's record, 0x609 and 0x60A, and its EEPROM slots --------- */
 
-/* --- the cylinder frame, 0x605 ------------------------------------------ */
-
-/* EACH CYLINDER'S SHARE OF THE IDLE, LIVE. Added 22/11/2026 at the owner's
- * request: the measurement the engine-health investigation turns on --
- * cylinder 3's deficit and its swell (aqyecu's docs/engine-health/open.md S1) -- was
- * available only from a capture through aqyecu's tools/cylscan.py. This is that
- * reading, cut down to what a PIC18 can carry.
+/* A SUMMARY OF EVERY DRIVE. The owner's request, 22/11/2026, re-cut with
+ * version 3.0 on the ECU's frame: a handful of numbers per drive that he
+ * can report, so that drives can be compared without a capture. A drive is
+ * one power-up of the converter, i.e. one ignition cycle; an engine restart
+ * inside it does not start a new one.
  *
- * REBUILT 18/12/2026 on the camshaft's mark (docs/firmware/can-decoding.md,
- * "The camshaft's mark") at the owner's request: the cylinders are named by
- * the timing of 0x280's frames and by nothing else, and the figure is a
- * running one at every idling stroke -- the car standing or crawling in a
- * queue -- instead of one block per 19 s of a settled standing idle.
- *
- * WHAT IT DOES, on every 0x280 frame (cyl_track() in compute.c; CylTrack in
- * tools/idledips.py is the oracle, line for line):
- *
- *  1. THE STROKE COUNT. Every change of 0x280's engine speed is one
- *     180-degree window, one power stroke (can-decoding.md, trap 6). Engine
- *     speed integrated over time is crank angle, so a phase-locked count
- *     puts every change on its stroke and every stroke in one of four
- *     slots. It runs between CYL_LOCK_MIN_Q4 and CYL_LOCK_MAX_Q4 whatever
- *     the pedal and the road speed, so that a name found at one stop is
- *     still the name at the next.
- *  2. THE MARK. The ECU sends the two frames after cylinder 4's change of
- *     speed late: the span from a change to the second frame after it is
- *     about 0.9 ms longer in that slot than in the other three. Each slot's
- *     first CYL_MARK_ROUND spans of a round are summed; when the four are
- *     full the round goes into the totals, and the slot whose total leads
- *     the next by the larger of CYL_MARK_FLOOR_MS and CYL_MARK_SLOPE_MS a
- *     round is cylinder 4's. The totals start again at a decision and after
- *     CYL_MARK_LIMIT rounds. A decision that contradicts the name held
- *     clears the name and everything summed under it.
- *  3. THE FIGURE. A stroke with the pedal at rest (THROTTLE_REST) and
- *     engine speed at or under CYL_IDLE_MAX_Q4, after CYL_QUIET_STROKES of
- *     them in a row, gives its step from the stroke before to its slot.
- *     CYL_SUB_STROKES of them are a sub-block; sub-blocks are summed up to
- *     CYL_ACC_SUBS (512 strokes) and from there each new one comes in
- *     against an eighth let go. With a name held, a figure is made when the
- *     sum holds 1, 2, 4 or 8 sub-blocks -- a shift brings each to the scale
- *     of 512 strokes -- and then at every sub-block: the first about 2.5 s
- *     into an idle, then one about every 2.5 s at 800 rpm. The four sums
- *     become each cylinder's deviation from the four's mean, in per cent of
- *     one stroke's work, the way cylscan.deviation() does it: the crank
- *     wheel's alternation taken out (CYL_WHEEL_Q16), a quarter of each
- *     stroke's loss given back from the slot before (CYL_K*), the slots
- *     named from cylinder 4's by the firing order 1-3-4-2.
- *
- * ⚠ A FIGURE AFTER ONE SUB-BLOCK IS SIXTEEN STROKES A CYLINDER and moves by
- * several per cent; it settles as the sum fills. That is the price of a
- * figure in a queue, and the owner's choice (18/12/2026).
- *
- * ⚠ THE CONVERTER'S TIMESTAMP IS ITS MAIN LOOP'S PASS, not the adapter's
- * clock the mark was measured with (span sd 1.35 ms in the captures). In
- * the car (2.1, 18/12/2026) it cost nothing visible: named at every standing
- * stop; in a crawl CYL_FLAG_NAMED is often 0, and the oracle, which has no
- * such clock, does the same (docs/firmware/frames.md, 0x605).
- *
- *   b0-b3  Cyl1-Cyl4  deviation, 0.5 % of a stroke, 128 = the mean:
- *                     shown = raw x 0.5 - 64. Saturates at 0 and 254.
- *   b4     CylWeak    the weakest of the four, 1-4
- *   b5     CylBlocks  figures made this start, saturating at 254
- *   b6     the knock control's retard, two nibbles (below, "the knock
- *          control's retard"): PullRetard low, DrvRetard high. Layout 2;
- *          reserved, 255, in layout 1 -- it is here because the byte was
- *          free, not because it is a cylinder's
- *   b7     CYL_FLAG_* in bits 4-0, CYL_LAYOUT_VERSION in bits 7-5
- *
- * 255 is "not known" in every byte, as on 0x604 -- 0 on the wire, every
- * figure one up (WIRE_BIAS): before the first figure of a start, and on a
- * quiet bus. A figure is HELD until the next one or the
- * next start, so the display keeps the last idle's reading through the
- * drive that follows. CYL_FLAG_NAMED says a name is held NOW: without it no
- * figure is made, so it tells a live reading from a held one. A figure is
- * never sent under a guessed name.
- *
- * The constants below that are not a unit are DECISIONS, each against
- * cylscan's floating-point reading on the captures:
- *
- *   CYL_PLL_SHIFT     the phase correction per change, 1/16 against
- *                     cylscan's 0.05: a shift, not a multiply. cylscan's
- *                     look-ahead of 0.75 stroke is left out -- it cannot be
- *                     done causally.
- *   CYL_MAX_DT_MS     a gap between two 0x280 frames longer than this drops
- *                     the lock, the name and the sums; cylscan ends a run
- *                     at 100 ms and the EEPROM write alone blocks for about
- *                     48.
- *   CYL_MAX_SKIP      more strokes than this between two changes is a lost
- *                     count, not held values: everything starts again.
- *   CYL_STEP_CLAMP_Q4 one step is clamped to +-100 rpm, far outside any idle
- *                     step (a dead stroke is -24 to -33 rpm), so it keeps the
- *                     sums unsigned and changes nothing real.
- *   CYL_LOCK_MIN_Q4, CYL_LOCK_MAX_Q4   500 and 2400 rpm: under the first the
- *                     engine is cranking or stalling; over the second a
- *                     stroke is under 12.5 ms and the 10 ms frame no longer
- *                     shows every one. Measured on the captures of
- *                     17/12/2026: no slip of the count between two stops of
- *                     a drive inside these.
- *   CYL_MARK_MAX_Q4   1800 rpm: the mark sits in cylinder 4's slot up to
- *                     there and spills into the next above 2300
- *                     (can-decoding.md).
- *   CYL_IDLE_MAX_Q4   1150 rpm: an idle and its fast idle, and a crawl in
- *                     gear with the pedal at rest; above it the pedal at
- *                     rest is an overrun, not an idle.
- *   CYL_QUIET_STROKES 16, about 0.6 s: the pedal's release and the idle
- *                     controller's catch are not a cylinder's.
- *   CYL_SUB_STROKES, CYL_ACC_SUBS   64 x 8 = 512: powers of two, so that
- *                     every sum is a mean without a division.
- *   CYL_MARK_LOST_MS  a span of 25 ms or more lost a frame and is left out.
- *   CYL_MARK_ROUND, CYL_MARK_FLOOR_MS, CYL_MARK_SLOPE_MS, CYL_MARK_LIMIT
- *                     64 spans a slot, 80 ms, 28 ms a round, 32 rounds. On
- *                     the 358 standing runs of aqyecu's corpus: 354 named,
- *                     none wrong, the median after 612 strokes; with the
- *                     spans put on random slots, none named (aqyecu's
- *                     tools/cammark.py --rounds, --shuffled). A floor alone
- *                     named a third of those falsely.
- *
- * And the two carried over from aqyecu's tools/cylscan.py, where each is
- * measured:
- *
- *   CYL_WHEEL_Q16     WHEEL_ALT, 0.00217 of engine speed, x 2**16 = 142.
- *   CYL_K0..CYL_K3    the inverse of OWN_SHARE = 0.77, the stroke's loss in
- *                     its own slot, already divided by STROKE_RPM = 34 rpm
- *                     of step for a whole stroke and scaled to half per
- *                     cents of the units the sums are in, x 2**20. K1 and K3
- *                     are negative; their magnitudes are here. */
-#define CYL_STROKE_PH           120000UL /* rpm_q4 x ms in one stroke: 30000 x 4 */
-#define CYL_HALF_PH             60000UL
-#define CYL_PLL_SHIFT           4u
-#define CYL_MAX_DT_MS           200u
-#define CYL_MAX_SKIP            3u
-#define CYL_STEP_CLAMP_Q4       400u
-#define CYL_LOCK_MIN_Q4         2000u    /* 500 rpm  */
-#define CYL_LOCK_MAX_Q4         9600u    /* 2400 rpm */
-#define CYL_MARK_MAX_Q4         7200u    /* 1800 rpm */
-#define CYL_IDLE_MAX_Q4         4600u    /* 1150 rpm */
-#define CYL_QUIET_STROKES       16u
-#define CYL_SUB_STROKES         64u
-#define CYL_ACC_SUBS            8u
-#define CYL_MARK_LOST_MS        25u
-#define CYL_MARK_ROUND          64u
-#define CYL_MARK_FLOOR_MS       80u
-#define CYL_MARK_SLOPE_MS       28u
-#define CYL_MARK_LIMIT          32u
-#define CYL_NO_NAME             255u
-#define CYL_WHEEL_Q16           142u
-#define CYL_K0                  3943u
-#define CYL_K1                  1178u    /* negative */
-#define CYL_K2                  352u
-#define CYL_K3                  105u     /* negative */
-#define CYL_RAW_MEAN            128L     /* the byte for a cylinder at the mean */
-
-#define CYL_LAYOUT_VERSION      2u
-#define CYL_FLAG_NAMED          0x01u   /* the mark holds a name now            */
-#define CYL_FLAG_DATA_LIVE      0x04u   /* frames are arriving right now        */
-
-/* --- the drive's warm idles, 0x606 and 0x607, and their EEPROM record --- */
-
-/* A SUMMARY OF EVERY DRIVE'S WARM IDLES. The owner's request, 22/11/2026:
- * a handful of numbers per drive that he can report, so that drives can be
- * compared without a capture. A drive is one power-up of the converter, i.e.
- * one ignition cycle; an engine restart inside it does not start a new one.
- *
- * With the oil at or above HIST_WARM_OIL_C100: IdleS, Health and Misf over
- * the drive's settled standing idle (the 0x604 gate and settle rule, warm),
- * Weak and WeakCyl over every warm 0x605 figure, crawling ones included
- * (version 2.1), and Knocks over the drive's pulls, warm or not:
- *
- *   IdleS     seconds of warm settled idle, saturating at 65535
+ *   IdleS     seconds of warm settled idle (the 0x604 gate and settle
+ *             rule, oil at HIST_WARM_OIL_C100), saturating at 65535; on the
+ *             wire IdleMin, whole minutes
  *   Health    the mean of IdleHealth, sampled once per second of warm
  *             settled idle once the grade is known (IDLE_FIRST_STEPS)
- *   Misf      the misfire estimate's events (0x604's Misfires) per minute
- *             of warm idle, 0.1 units: MisfAvg's arithmetic, warm only
- *   Weak      the mean of the weakest cylinder's 0x605 byte over the
- *             figures made warm, same units: shown = raw x 0.5 - 64.5 %
- *   WeakCyl   the cylinder that was the weakest in most of those figures
+ *   Misf      misfires a minute of counting warm idle, all four, 0.1 units
+ *   Knocks    the drive's knocks (0x607)
+ *   WeakCyl   the cylinder with the highest mean roughness over the drive's
+ *             warm idle seconds, and WeakBy its mean less the four's
+ *   Adapt1/2  032.1 and 032.2 as last received, centred on 128
  *
- * 255 is "not known" in each, as on 0x604 -- 0 on the wire, every figure one
- * up, Misf ten (WIRE_BIAS). 0x606 is this drive's, live,
- * FROM ZERO AT EVERY POWER-UP and never seeded from the EEPROM (the owner,
- * 22/11/2026); 0x607 is the previous drive's, as the EEPROM held it at
- * power-up. The two
- * frames have the same layout:
+ * 255 is "not known" in each, 0 on the wire. 0x609 is this drive's, live,
+ * FROM ZERO AT EVERY POWER-UP (the owner, 22/11/2026); 0x60A the previous
+ * drive's, as the EEPROM held it at power-up. The two frames have one
+ * layout (docs/firmware/frames.md):
  *
- *   b0-b1  IdleS, big endian     b2  Health     b3  Misf
- *   b4     Weak                  b5  WeakCyl    b6  Knocks (layout 2; the
- *                                               knock control's retard,
- *                                               below; reserved before)
- *   b7     HIST_FLAG_* in bits 4-0, HIST_LAYOUT_VERSION in bits 7-5
- *
- * DECISIONS, the owner's of 22/11/2026: a MEAN, not a median (a sum and a
- * count, no values kept); the current drive and the one before, not more.
- * Mine: warm is oil at 85 C, aqyecu's tools/cylscan.py's WARM_OIL_C, so a drive's
- * figure and a capture's warm runs mean the same thing.
+ *   b0  IdleMin   b1  Health   b2  Misf   b3  Knocks   b4  WeakBy
+ *   b5  Adapt1    b6  Adapt2
+ *   b7  bit 0 Stored, bit 1 Live, bits 4-2 WeakCyl (1-4, 0 not known),
+ *       bits 7-5 HIST_LAYOUT_VERSION
  *
  * THE RECORD, HIST_RECORD_BYTES at HIST_BASE_ADDR, two slots HIST_SLOT_BYTES
  * apart, written alternately so that a write torn by the ignition leaves the
- * other intact; the sequence number says which is newer. In the 256 bytes the
- * trip ring leaves free (persist.h):
+ * other intact; the sequence number says which is newer:
  *
- *   0-1 IdleS   2 Health   3 Misf   4 Weak   5 WeakCyl   6 seq   7 Knocks
- *   8-9 CRC-16
+ *   0-1 IdleS   2 Health   3 Misf   4 Knocks   5 WeakCyl   6 seq
+ *   7 WeakBy    8 Adapt1   9 Adapt2   10-11 CRC-16
  *
- * TEN BYTES SINCE VERSION 3.0 (18/12/2026), nine before: Knocks came in
- * under the CRC. A nine-byte record fails the ten-byte check -- its CRC's
- * low byte is read as Knocks and its high byte, with a byte never written,
- * as the CRC; only two of the 65,536 CRC values pass -- so the first
- * power-up on 3.0 finds no previous drive and 0x607 says so until this
- * drive's record is written. The owner's decision, the same day: no code
- * spent on reading the old record for one drive.
+ * TWELVE BYTES SINCE THE RE-CUT 3.0, ten before: a 2.x record fails the
+ * twelve-byte check, so the first power-up on 3.0 finds no previous drive
+ * and 0x60A says so until this drive's record is written (the owner's
+ * decision, 18/12/2026: no code spent on reading the old record).
  *
  * WRITTEN AT MOST ONCE IN HIST_INTERVAL_MS, ONLY WHEN IT CHANGED, AND NEVER
  * BEFORE IT SAYS SOMETHING: not before HIST_MIN_IDLE_S of warm idle and a
- * known Health. A drive with less leaves the previous drive's record in
- * place, so 0x607 shows the last drive that had one. The first write that
- * qualifies may come at once. DECISION, 2/12/2026: until then the first
- * write came at the first warm second, and the next five minutes later; a
- * drive with less warm idle than that left a one-second record over the
- * previous drive's -- Health 255 after a warm restart (the grade converges
- * on the drive's whole idle, cold included), and Misf from one second (0
- * or 254). The owner's drive home of 30/11 did it: half a minute of warm
- * idle, and 0x607 read 255 / 0.0 / not known at the next power-up. A
- * minute, not more, so a drive with a short stop still leaves a figure; not
- * less, so Misf rests on at least a minute's events. Endurance: the
- * data EEPROM is specified for 100 K erase/write cycles a byte minimum
- * (DS39977C Table 31-1, D120); two slots at one write in five minutes is
- * 200 K writes, over 16,000 hours of the converter powered. A write is
- * HIST_RECORD_BYTES x 4 ms typical (D122) of blocking, in a slot of its own
- * that sends nothing, as the trip record's is. Up to HIST_INTERVAL_MS of the
- * drive is lost at ignition-off; for a summary of a drive that is the
- * design, not a fault. */
+ * known Health; a drive with less leaves the previous drive's record in
+ * place. Endurance: the data EEPROM is specified for 100 K erase/write
+ * cycles a byte minimum (DS39977C Table 31-1, D120); two slots at one write
+ * in five minutes is 200 K writes, over 16,000 hours of the converter
+ * powered. A write is HIST_RECORD_BYTES x 4 ms typical (D122) of blocking,
+ * in a slot of its own that sends nothing, as the trip record's is, and
+ * never in a pull. */
 #define HIST_WARM_OIL_C100      8500    /* oil at 85 C                       */
 #define HIST_INTERVAL_MS        300000UL /* five minutes                     */
 #define HIST_MIN_IDLE_S         60u     /* a minute of warm idle, at least   */
 #define HIST_BASE_ADDR          768u
 #define HIST_SLOT_BYTES         16u
-#define HIST_RECORD_BYTES       10u
-#define HIST_LAYOUT_VERSION     2u
-#define HIST_FLAG_DATA_LIVE     0x04u   /* frames are arriving right now     */
-#define HIST_FLAG_STORED        0x01u   /* 0x607: a record was found         */
+#define HIST_RECORD_BYTES       12u
+#define HIST_LAYOUT_VERSION     1u
+#define HIST_FLAG_STORED        0x01u   /* 0x60A: a record was found         */
+#define HIST_FLAG_DATA_LIVE     0x02u   /* frames are arriving right now     */
+#define HIST_WEAKCYL_SHIFT      2u
 
-/* --- the knock control's retard through a pull: 0x605 b6, 0x606 b6 ------ */
+/* --- the knock frame, 0x607, the lambda frame, 0x608 -------------------- */
 
-/* AN APPROXIMATION OF VCDS BLOCK 020, FROM 0x280 ALONE. The owner's request,
- * 18/12/2026: the spark the ECU's knock control takes back in a
- * full-throttle pull, without a laptop. docs/firmware/can-decoding.md, "The
- * knock control's retard on 0x280", has what the bus carries and how it was
- * measured; frames.md what the display shows.
- *
- * WHAT THE BUS CARRIES. 0x280 b1 and b4 are one torque, at two sparks: b4 at
- * the map's spark with the four cylinders' mean knock retard, b1 at the spark
- * of the cylinder the ECU computed last, its own retard in it. A frame
- * carries whichever cylinder came last, so ONE CYLINDER'S RETARD STANDS ON
- * ABOUT ONE FRAME IN FOUR, AT ITS FULL SIZE, and the frames between read
- * nothing, or a bit or two the other way:
- *
- *     b4 - b1:   0 0 0 5 0 0 3 0 0 0 5 0 ...      one cylinder at 4.5 degCA
- *
- * WHAT IT DOES, on every 0x280 frame (knock_frame() in compute.c; KnockTrack
- * in tools/idledips.py is the oracle, line for line):
- *
- *  1. THE PULL. The throttle byte at KNOCK_PULL_THROTTLE or more; read from
- *     KNOCK_HOLD_FRAMES after it got there. Under it everything but the
- *     figures is cleared.
- *  2. THE DIFFERENCE, b4 - b1 + KNOCK_D_BIAS in one byte; a frame where it is
- *     over KNOCK_D_SPAN is not the knock control's and breaks the run of
- *     neighbours.
- *  3. A SPIKE: the frame before this one stood KNOCK_SPIKE bits or more over
- *     both its neighbours. That is one cylinder's own retard by
- *     construction -- what all four share is on neighbouring frames alike.
- *  4. THE LEAKY COUNT: KNOCK_GAIN up at a spike, one down at every frame
- *     read, never over KNOCK_CEIL. A RETARD IS PRESENT with the count at
- *     KNOCK_PRESENT or more.
- *  5. THE FIGURES, while one is present: the spike's size, in bits, into the
- *     pull's largest and the drive's largest; and A KNOCK counted when a
- *     retard becomes present, and again whenever a spike stands KNOCK_STEP
- *     bits or more over the size the last knock was counted at.
- *
- *   0x605 b6, low nibble   PullRetard  the largest spike of the pull now
- *                          running or last finished, bits; 0 = read, nothing
- *                          found; saturates at KNOCK_NIBBLE_MAX
- *   0x605 b6, high nibble  DrvRetard   the largest of the drive, the same
- *   0x606 b6               Knocks      the drive's knocks, saturating at
- *                          KNOCK_COUNT_MAX; kept in the drive record, so
- *                          0x607 b6 is the previous drive's
- *
- * NOT KNOWN is all ones, as everywhere: 15 in a nibble and 255 in Knocks,
- * until the drive's first pull has been read, and on a quiet bus; on the
- * wire every nibble and Knocks are one up and "not known" is 0 (WIRE_BIAS). A drive
- * is one power-up, as for 0x606.
- *
- * WHAT A BIT IS. The torque that cylinder loses on the ECU's own curve of
- * spark efficiency, so its worth in degrees moves with where the map's spark
- * stands on that curve. On the ECU images of 17/12/2026, against 020:
- * ABOUT ONE BIT A DEGREE AT 4,700-5,900 RPM (3.0 degCA reads 3, 4.5 reads
- * 5), less above 6,000 (3 to 5 degCA read 2, once nothing). NOT CONVERTED TO
- * DEGREES -- a decision, the owner's and mine, 18/12/2026: it would take the
- * image's own spark line and the ECU's curve in here, and above 6,000 rpm
- * the retard is under the byte's resolution whatever is multiplied.
- *
- * WHAT IT IS NOT. No cylinder is named (no byte says which a frame carries,
- * and the camshaft's mark lets go above CYL_LOCK_MAX_Q4). Knocks is A FLOOR:
- * a second cylinder knocking under the first's retard only makes spikes
- * more often, and a knock that brings a retard back to where it stood is
- * not told from its holding. And it counts RETARDS, NOT BANGS: one the ECU
- * had stored and puts back after a gear change is counted like a fresh one
- * if it outlasts KNOCK_HOLD_FRAMES. Blind where the map's spark stands
- * before the ECU's optimum (the original calibration above about 5,900 rpm).
- *
- * The constants are DECISIONS, each against the 020 logs of aqyecu's
- * captures 86, 87 and 88 (46 pulls: a knock found in 12 of the 13 that 020
- * shows 1.4 degCA or more in, in none of the 33 where 020 stays at zero;
- * aqyecu's tools/knockbus.py --vcds is the same rule):
- *
- *   KNOCK_PULL_THROTTLE  205: the pedal on the floor reads 217-218; away
- *                        from it the difference carries the spark's reserve
- *                        and every intervention.
- *   KNOCK_HOLD_FRAMES    100, about a second: the tip-in's own retard and
- *                        the torque's build-up are over.
- *   KNOCK_D_BIAS, KNOCK_D_SPAN   b4 - b1 from -8 to 30 is read. The rev
- *                        limiter puts 41-46 on it, a gear change and the
- *                        traction control 40 to 110; a cylinder without a
- *                        retard reads a bit or two under the mean's. The
- *                        bias keeps the byte unsigned.
- *   KNOCK_SPIKE          2: the bytes' own rounding is two bits, and comes
- *                        in runs, on neighbouring frames alike.
- *   KNOCK_GAIN, KNOCK_CEIL, KNOCK_PRESENT   8, 64, 24: one retarded cylinder
- *                        spikes on 15-25 % of a pull's frames and the count
- *                        climbs; the stray spikes of a rounding run (under
- *                        5 %) leak away. Four spikes on alternate frames,
- *                        or five at one frame in four, make a retard
- *                        present; the size its knock was counted at is
- *                        forgotten when the count has run out, 64 frames
- *                        after the last spike at most.
- *   KNOCK_STEP           2: the ECU takes 3.0 or 4.5 degCA a knock.
- *   KNOCK_NIBBLE_MAX     14: 15 is "not known" (0 on the wire, WIRE_BIAS). The ECU's own ceiling is
- *                        15 degCA a cylinder.
- *   KNOCK_COUNT_MAX      254: 255 is "not known". */
+/* KNOCK_PULL_THROTTLE: 0x280 b5 with the pedal on the floor reads 217-218;
+ * 205 leaves margin. KNOCK_HOLD_FRAMES: about a second of 0x280 frames at
+ * full throttle before a pull is read, so that a stab at the pedal is not
+ * one (as since 3.0). KNOCK_COUNT_MAX: Knocks saturates at 254. */
 #define KNOCK_PULL_THROTTLE     205u
 #define KNOCK_HOLD_FRAMES       100u
-#define KNOCK_D_BIAS            8u
-#define KNOCK_D_SPAN            38u     /* b4 - b1 from -8 to 30             */
-#define KNOCK_SPIKE             2u
-#define KNOCK_GAIN              8u
-#define KNOCK_CEIL              64u
-#define KNOCK_PRESENT           24u
-#define KNOCK_STEP              2u
-#define KNOCK_NIBBLE_MAX        14u
 #define KNOCK_COUNT_MAX         254u
+#define KNOCK_FLAG_PULL         0x01u   /* PullNow: a pull is being read     */
+#define KNOCK_FLAG_LIVE         0x02u   /* Live: the ECU's frame is arriving */
+#define LAMBDA_FLAG_LIVE        0x02u   /* Live: the ECU's frame is arriving */
 
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 
@@ -782,25 +544,31 @@
  *
  *   slot & 3 == 0   0x600, ten times a second
  *   slot & 3 == 1   0x601, ten times a second, 25 ms behind it
+ *   slot & 3 == 3   0x608, ten times a second (version 3.0)
  *   slot == 2       0x602, once a second
- *   slot == 3       0x603, once a second (with JP1 fitted)
- *   slot == 6       0x604, once a second
+ *   slot == 6       the ECU frame's second closed, then 0x604
  *   slot == 10      0x605, once a second
  *   slot == 14      0x606, once a second
  *   slot == 18      0x607, once a second
  *   slot == 22      the EEPROM slot, 550 ms, in a slot that sends nothing
  *   slot == 26      the drive summary's EEPROM slot, 650 ms, the same way
+ *   slot == 30      0x603, once a second (with JP1 fitted; slot 3 before
+ *                   3.0, which 0x608 took)
+ *   slot == 34      0x609, once a second
+ *   slot == 38      0x60A, once a second
  *
- * Nothing on the wire changes rate: both fast frames are still 10 Hz and the
- * slow ones 1 Hz. */
+ * The ten slots = 2 mod 4 carry the eight 1 s frames and the two EEPROM
+ * writes -- all ten used. */
 #define TX_SLOT_MS              25      /* one frame per slot, never two      */
 #define TX_SLOTS_PER_SEC        40      /* 40 x 25 ms = one second            */
 #define TX_SLOT_TRIP            2       /* 0x602 at 50 ms                     */
-#define TX_SLOT_DIAG            3       /* 0x603 at 75 ms                     */
+#define TX_SLOT_DIAG            30      /* 0x603 at 750 ms; (30 & 3) == 2     */
 #define TX_SLOT_HEALTH          6       /* 0x604 at 150 ms; (6 & 3) == 2      */
-#define TX_SLOT_CYL             10      /* 0x605 at 250 ms; (10 & 3) == 2     */
-#define TX_SLOT_DRIVE           14      /* 0x606 at 350 ms; (14 & 3) == 2     */
-#define TX_SLOT_PREV            18      /* 0x607 at 450 ms; (18 & 3) == 2     */
+#define TX_SLOT_ROUGH           10      /* 0x605 at 250 ms                    */
+#define TX_SLOT_MISF            14      /* 0x606 at 350 ms                    */
+#define TX_SLOT_KNOCK           18      /* 0x607 at 450 ms                    */
+#define TX_SLOT_DRIVE           34      /* 0x609 at 850 ms                    */
+#define TX_SLOT_PREV            38      /* 0x60A at 950 ms                    */
 #define TX_SLOT_HIST            26      /* 650 ms, and sends nothing          */
 #define TX_SLOT_PERSIST         22      /* 550 ms, and sends nothing          */
 

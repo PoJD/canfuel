@@ -336,7 +336,7 @@ def summarise(path: str, *, fix_doubled: bool = True) -> dict:
     # Imported here rather than at the top: idledips imports canlog too, and
     # nothing else in this file needs it.
     import idledips
-    result.update(idledips.health_summary(path))
+    result.update(idledips.firmware_summary(path))
     # 0x601's Torque, Power and pedal, frame by frame: torquesim's integer
     # twin of compute.c's torque_step(), folded as replay_core.h folds it.
     import torquesim
@@ -412,29 +412,24 @@ TOLERANCE = {
     "idle_rough":  (0, 0.0),
     "idle_steps":  (0, 0.0),
     "idle_ms":     (0, 0.0),
-    "misf_window": (0, 0.0),
-    "misf_total":  (0, 0.0),
-    "start_crank": (0, 0.0),
-    "start_dip":   (0, 0.0),
-    "start_clt":   (0, 0.0),
-    # The cylinder frame, 0x605, the same way: tools/idledips.py, cylinders().
-    "cyl1":        (0, 0.0),
-    "cyl2":        (0, 0.0),
-    "cyl3":        (0, 0.0),
-    "cyl4":        (0, 0.0),
-    "cyl_weak":    (0, 0.0),
-    "cyl_blocks":  (0, 0.0),
-    "cyl_named":   (0, 0.0),
-    # The drive's warm idles, 0x606: idledips.drive_summary(), the whole log.
+    # The drive's warm idle, 0x609: idledips.drive_summary(), the whole log.
     "drv_idle_s":   (0, 0.0),
     "drv_health":   (0, 0.0),
+    # The ECU's own frame, 0x6B0, into 0x604 to 0x609 (version 3.0):
+    # idledips.tel_summary(), a hash of every figure after every close of a
+    # second and of a tenth, so one difference anywhere is a mismatch.
+    "tel_hash":     (0, 0.0),
+    "tel_seconds":  (0, 0.0),
+    "tel_lost":     (0, 0.0),
+    "tel_knocks":   (0, 0.0),
+    "tel_drv_ret":  (0, 0.0),
+    "tel_drv_cyl":  (0, 0.0),
     "drv_misf":     (0, 0.0),
-    "drv_weak":     (0, 0.0),
-    "drv_weak_cyl": (0, 0.0),
-    # The knock control's retard through the pulls, 0x605 b6 and 0x606 b6:
-    # idledips.knock_summary(), every 0x280 frame of the log.
-    "knock_retard": (0, 0.0),
     "drv_knocks":   (0, 0.0),
+    "drv_weak_cyl": (0, 0.0),
+    "drv_weak_by":  (0, 0.0),
+    "drv_adapt1":   (0, 0.0),
+    "drv_adapt2":   (0, 0.0),
     # 0x601 after every 0x280 (torquesim.torque_summary()): a hash of the
     # whole stream, so one frame's difference anywhere in a log is a mismatch.
     "tq_hash":      (0, 0.0),

@@ -407,10 +407,10 @@ static void test_an_empty_core_is_all_zeroes(void)
 }
 
 /* 0x604. Every byte on the wire is either inside its range or exactly 0,
- * "not known" (WIRE_BIAS) --
- * never anything else, for any accumulator a start could reach. And a random
- * stream of engine frames, including engine-off and gate flapping, may take
- * the detector through any order of phases without leaving that shape. */
+ * "not known" (WIRE_BIAS) -- never anything else, for any grade a start
+ * could reach. And a random stream of engine frames, including engine-off
+ * and gate flapping, may take the grade through any order of states without
+ * leaving that shape. */
 static void test_the_health_bytes_stay_in_shape(void)
 {
     int i;
@@ -428,17 +428,12 @@ static void test_the_health_bytes_stay_in_shape(void)
         c.health.rough_acc = rnd_upto(1ul << 24);
         c.health.rough_n = (uint16_t)rnd_upto(1ul << ROUGH_SHIFT);
         c.health.idle_ms = rnd_upto(3600000ul);
-        /* Reachable: at most one event per excursion, a few a second. */
-        c.health.misf_sum = (uint16_t)rnd_upto(MISF_WINDOW_S * 10u);
-        c.health.misf_total = (uint16_t)rnd_upto(MISF_TOTAL_MAX);
         txframes_gather_health(&v, &c, 1000u);
         txframes_health(&v, f);
-        /* On the wire: 0 is "not known", a reading is one up -- ten up in
-         * the tenths of MisfAvg (config.h, WIRE_BIAS). */
         TT_TRUE(f[0] == 0u || f[0] - WIRE_BIAS <= IDLE_INDEX_MAX);
-        TT_TRUE(f[3] == 0u || f[3] >= WIRE_BIAS_TENTHS);
-        TT_EQ(f[1] == 0u, c.health.idle_ms == 0u);
-        TT_EQ(f[3] == 0u, c.health.idle_ms < 1000u);
+        TT_TRUE(f[1] != 0u);                        /* IdleSec always known */
+        TT_EQ(f[2], 0u);                            /* no ECU frame: not known */
+        TT_EQ(f[6], 0u);
     }
 
     compute_init(&c);
@@ -446,8 +441,6 @@ static void test_the_health_bytes_stay_in_shape(void)
     for (i = 0; i < 200000; i++) {
         uint32_t pick = rnd_upto(99u);
 
-        /* Mostly an idle wobbling round 800, sometimes a stop, a crank, a
-         * blip or a roll -- so every phase of the detector is visited. */
         st.rpm_q4 = (uint16_t)(pick < 2u ? 0u
                   : pick < 5u ? rnd_upto(400u * 4u)
                   : pick < 8u ? rnd_upto(6000u * 4u)
@@ -459,27 +452,6 @@ static void test_the_health_bytes_stay_in_shape(void)
 
         TT_TRUE(compute_idle_health(&c) <= IDLE_INDEX_MAX ||
                 compute_idle_health(&c) == HEALTH_UNKNOWN);
-        TT_TRUE(c.health.start_dip <= HEALTH_SAT ||
-                c.health.start_dip == HEALTH_UNKNOWN);
-        TT_TRUE(c.health.start_crank <= HEALTH_SAT ||
-                c.health.start_crank == HEALTH_UNKNOWN);
-
-        /* The misfire window: its sum is the sum of the buckets it holds --
-         * the one being filled and the misf_filled before it -- and never
-         * of a stale one, whatever the order of stops, starts and gaps. */
-        TT_TRUE(c.health.misf_idx < MISF_WINDOW_S);
-        TT_TRUE(c.health.misf_filled < MISF_WINDOW_S);
-        {
-            uint32_t sum = 0u;
-            unsigned k;
-
-            for (k = 0u; k <= c.health.misf_filled; k++) {
-                sum += c.health.misf_bucket[(c.health.misf_idx + MISF_WINDOW_S - k)
-                                            % MISF_WINDOW_S];
-            }
-            TT_EQ(sum, c.health.misf_sum);
-        }
-        TT_TRUE(c.health.misf_sum <= c.health.misf_total);
     }
     c.have_data = true;
     c.last_data_ms = now;
@@ -493,74 +465,94 @@ static void test_the_health_bytes_stay_in_shape(void)
     }
 }
 
-
-/* 0x605 b6 and 0x606 b6. Whatever 0x280 carries -- any pair of torque bytes,
- * the pedal on the floor for any length and lifted at any frame -- the two
- * nibbles are 0 to KNOCK_NIBBLE_MAX or both 15, the pull's never over the
- * drive's, Knocks is 255 exactly while they are and never 255 afterwards,
- * neither the drive's figure nor the count ever falls, and no retard is
- * published that was not counted as a knock. Through decode_frame(), so
- * every state is one the bus can produce. */
-static void test_the_knock_bytes_stay_in_shape(void)
+/* 0x6B0. Whatever the ECU's frame carries -- any bytes, any counter, any
+ * page, any order of seconds, lifts and pulls -- the windows are the sums
+ * of what they hold, every unsigned figure is a reading up to HEALTH_SAT or
+ * HEALTH_UNKNOWN, the drive's figures and Knocks never fall, and the pull's retard is
+ * never over the drive's. Through decode_frame(), so every state is one the
+ * bus can produce. */
+static void test_the_ecu_frame_cannot_break_a_figure(void)
 {
     compute_t c;
     decode_state_t st;
     hist_record_t h;
     uint32_t now = 1000u;
-    uint8_t last_knocks = HEALTH_UNKNOWN, last_drv = 0u;
-    uint32_t pulls = 0u;
+    uint8_t last_knocks = HEALTH_UNKNOWN, last_drv = HEALTH_UNKNOWN;
+    uint16_t last_drv_misf[4] = { 0, 0, 0, 0 };
     long i;
+    unsigned k, j;
 
     compute_init(&c);
     decode_init(&st);
+    st.oil_c100 = 9000;
     for (i = 0; i < 400000; i++) {
-        uint8_t f[8] = { 0u, 0u, 0x20u, 0x4Eu, 0u, 0u, 0u, 0u };
+        uint8_t f[8];
         uint32_t pick = rnd_upto(999u);
-        uint8_t b, lo, hi;
 
-        /* Mostly a pull with a bit or two between the bytes, sometimes a
-         * spike of any size, rarely a lift; one frame in fifty anything. */
-        f[1] = (uint8_t)(100u + rnd_upto(3u));
-        f[4] = (uint8_t)(f[1] + rnd_upto(2u) + (rnd_upto(9u) < 2u ? rnd_upto(40u) : 0u));
-        f[5] = (uint8_t)(pick < 4u ? rnd_upto(204u) : 205u + rnd_upto(50u));
-        if (rnd_upto(49u) == 0u) {
-            f[1] = (uint8_t)rnd_upto(255u);
-            f[4] = (uint8_t)rnd_upto(255u);
+        for (k = 0; k < 8u; k++) {
+            f[k] = (uint8_t)rnd_upto(255u);
         }
-        now += 1u + rnd_upto(20u);
-        TT_TRUE(decode_frame(&st, CAN_ID_ENGINE, f, 8u));
-        compute_on_engine(&c, &st, now);
-
-        b = compute_knock_retard(&c);
-        lo = (uint8_t)(b & 0x0Fu);
-        hi = (uint8_t)(b >> 4);
-        compute_hist(&c, &h);
-        TT_EQ(b == HEALTH_UNKNOWN, h.knocks == HEALTH_UNKNOWN);
-        if (b != HEALTH_UNKNOWN) {
-            TT_TRUE(lo <= KNOCK_NIBBLE_MAX && hi <= KNOCK_NIBBLE_MAX);
-            TT_TRUE(lo <= hi);
-            TT_TRUE(h.knocks <= KNOCK_COUNT_MAX);
-            TT_TRUE(hi >= last_drv);
-            TT_TRUE(last_knocks == HEALTH_UNKNOWN || h.knocks >= last_knocks);
-            TT_TRUE(hi == 0u || h.knocks != 0u);
-            if (lo == 0u && hi != 0u) {
-                pulls++;
+        if (pick < 900u) {
+            /* Mostly an honest frame: the counter steps, small retards and
+             * counters, a learnt wheel. */
+            f[0] = (uint8_t)((c.tel.prev_b0 + 1u) & 0x0Fu);
+            if ((f[0] & 3u) == 0u) {
+                f[5] = (uint8_t)(TEL_STATUS_BAND1 | (rnd_upto(9u) == 0u ? TEL_STATUS_NOCOUNT : 0u));
             }
-            last_drv = hi;
-            last_knocks = h.knocks;
+            if ((f[0] & 3u) >= 2u) {
+                for (k = 1; k <= 4u; k++) {
+                    f[k] = (uint8_t)rnd_upto(12u);
+                }
+            }
+        }
+        TT_TRUE(decode_frame(&st, CAN_ID_TEL, f, 8u));
+        compute_on_tel(&c, &st, now);
+        now += 10u;
+        st.throttle = (uint8_t)(rnd_upto(99u) < 30u ? 218u : THROTTLE_REST);
+        st.rpm_q4 = (uint16_t)(rnd_upto(99u) < 70u ? 800u * 4u : rnd_upto(24000u));
+        compute_on_engine(&c, &st, now);
+        if (rnd_upto(99u) == 0u) {
+            compute_tel_second(&c, &st);
+            compute_tel_weak(&c);
+        }
+        if (rnd_upto(9u) == 0u) {
+            compute_tel_lambda(&c);
+        }
+
+        for (j = 0; j < 4u; j++) {
+            uint32_t sum = 0u;
+            for (k = 0; k < c.tel.mw_n; k++) {
+                sum += c.tel.mwin[k][j];
+            }
+            TT_EQ(sum, c.tel.mwsum[j]);
+            TT_TRUE(compute_tel_misf(&c, (uint8_t)(j + 1u)) <= HEALTH_UNKNOWN);
+            TT_TRUE(c.tel.drv_misf[j] >= last_drv_misf[j]);
+            last_drv_misf[j] = c.tel.drv_misf[j];
+        }
+        TT_TRUE(c.tel.rw_n <= TEL_WINDOW_S && c.tel.mw_n <= TEL_WINDOW_S);
+        TT_TRUE(c.tel.rw_idx < TEL_WINDOW_S && c.tel.mw_idx < TEL_WINDOW_S);
+        compute_hist(&c, &h);
+        TT_TRUE(h.weak_cyl == HEALTH_UNKNOWN || (h.weak_cyl >= 1u && h.weak_cyl <= 4u));
+        TT_TRUE(compute_tel_weak_cyl(&c) == HEALTH_UNKNOWN ||
+                (compute_tel_weak_cyl(&c) >= 1u && compute_tel_weak_cyl(&c) <= 4u));
+        if (c.tel.knocks != HEALTH_UNKNOWN) {
+            TT_TRUE(c.tel.knocks <= KNOCK_COUNT_MAX);
+            TT_TRUE(last_knocks == HEALTH_UNKNOWN || c.tel.knocks >= last_knocks);
         } else {
             TT_EQ(last_knocks, HEALTH_UNKNOWN);
         }
-        TT_TRUE(c.knock.count <= KNOCK_CEIL);
-        TT_TRUE(c.knock.held <= KNOCK_HOLD_FRAMES);
-        TT_TRUE(c.knock.n_hist <= 2u);
+        last_knocks = c.tel.knocks;
+        if (c.tel.drv_ret != HEALTH_UNKNOWN) {
+            TT_TRUE(c.tel.drv_ret <= HEALTH_SAT);
+            TT_TRUE(last_drv == HEALTH_UNKNOWN || c.tel.drv_ret >= last_drv);
+            TT_TRUE(c.tel.pull_ret <= c.tel.drv_ret);
+        }
+        last_drv = c.tel.drv_ret;
     }
-    /* The stream did reach what it is about: knocks counted to the
-     * ceiling, a saturated nibble, and pulls that started clean after one
-     * that was not. */
+    /* The stream reached what it is about. */
     TT_EQ(last_knocks, KNOCK_COUNT_MAX);
-    TT_EQ(last_drv, KNOCK_NIBBLE_MAX);
-    TT_TRUE(pulls > 0u);
+    TT_TRUE(c.tel.mw_n == TEL_WINDOW_S);
+    TT_TRUE(c.tel.lost > 0u);
 }
 
 
@@ -575,6 +567,6 @@ int main(void)
     TT_RUN(test_an_invalid_speed_never_invents_distance);
     TT_RUN(test_an_empty_core_is_all_zeroes);
     TT_RUN(test_the_health_bytes_stay_in_shape);
-    TT_RUN(test_the_knock_bytes_stay_in_shape);
+    TT_RUN(test_the_ecu_frame_cannot_break_a_figure);
     return TT_SUMMARY();
 }

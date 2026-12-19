@@ -307,61 +307,45 @@ static void test_a_silent_bus_reaches_the_eeprom_not_at_all(void)
  *
  * Rates are checked alongside it because the cheap way to pass the first half
  * is to stop sending things. */
-/* 0x605 the way main.c drives it: the stroke count on every pass, the block
- * finished in its slot, and the EEPROM write blinding the receiver every
- * PERSIST_INTERVAL_MS -- which loses frames, and so strokes, in the middle of
- * a block. On `54`, the first drive on the new gasket, the last block has to
- * name the same weakest cylinder as the replay, and every cylinder within two
- * per cent of a stroke of it. */
-static void test_the_cylinder_frame_survives_the_scheduler(void)
+/* The ECU's frame the way main.c drives it: added on every pass, its second
+ * closed in slot 6 on the device's clock and its tenth in every slot three
+ * of four, and the EEPROM write blinding the receiver every
+ * PERSIST_INTERVAL_MS -- except while the pedal is on the floor
+ * (PULL_RUNNING), since the knocks read neighbouring pages. On `91`, the
+ * first drive on an image that sends the frame running, the knocks and the
+ * pulls' retard are the replay's to the bit, the weakest cylinder the same,
+ * and the drive's misfires within one of it. */
+static void test_the_ecu_frame_survives_the_scheduler(void)
 {
-    sched_result_t s = run("54_8z_first_drive_z1.txt", 1, true);
+    sched_result_t s = run("91_wot3tel2b_z1.txt", 1, true);
     replay_result_t r;
+    hist_record_t hs_, hr;
     uint8_t cyl;
 
-    TT_TRUE(replay_log("54_8z_first_drive_z1.txt", &r));
-    compute_cyl_update(&s.cp);
+    TT_TRUE(replay_log("91_wot3tel2b_z1.txt", &r));
     TT_TRUE(s.frames_lost > 0u);
-    TT_EQ(compute_cyl_weak(&s.cp), compute_cyl_weak(&r.cp));
-    TT_EQ(compute_cyl_weak(&s.cp), 3u);
-    TT_TRUE(compute_cyl_blocks(&s.cp) > 0u);
+    TT_EQ(s.cp.tel.knocks, r.cp.tel.knocks);
+    TT_EQ(s.cp.tel.drv_ret, r.cp.tel.drv_ret);
+    TT_EQ(s.cp.tel.drv_cyl, r.cp.tel.drv_cyl);
+    compute_hist(&s.cp, &hs_);
+    compute_hist(&r.cp, &hr);
+    TT_EQ(hs_.weak_cyl, hr.weak_cyl);
+    TT_NEAR(hs_.misf, hr.misf, 1u);
     for (cyl = 1u; cyl <= 4u; cyl++) {
-        TT_NEAR(compute_cyl_dev(&s.cp, cyl), compute_cyl_dev(&r.cp, cyl), 4u);
+        TT_NEAR(compute_tel_drv_misf(&s.cp, cyl),
+                compute_tel_drv_misf(&r.cp, cyl), 1u);
     }
+    TT_TRUE(s.sends_by[SCHED_TX_LAMBDA] > s.sends_by[SCHED_TX_FUEL] - 2u);
 }
 
-/* The knock figures read b4 - b1 frame against neighbouring frame, so a
- * frame lost behind an EEPROM write inside a pull can lose a knock or make
- * one: on seven drives of aqyecu's corpus, with the writes at 80 phases
- * each, a few phases read one knock more or fewer. main.c holds both writes
- * while the pedal is on the floor (PULL_RUNNING), and with that the figures
- * under the scheduler, writes and all, are the replay's to the bit: `24`,
- * two knocks and a seven-bit retard, and `31`, every pull clean. */
-static void sched_check_knocks(const char *log)
-{
-    sched_result_t s = run(log, 1, true);
-    replay_result_t r;
-
-    TT_TRUE(replay_log(log, &r));
-    TT_TRUE(s.frames_lost > 0u);
-    TT_EQ(s.cp.knock.knocks, r.cp.knock.knocks);
-    TT_EQ(compute_knock_retard(&s.cp), compute_knock_retard(&r.cp));
-}
-
-static void test_the_knock_figures_survive_the_eeprom_writes(void)
-{
-    sched_check_knocks("24_mafswap_drive_z1.txt");
-    sched_check_knocks("31_step4_drive_z1.txt");
-}
-
-/* 0x607 shows what the EEPROM held at power-up, so every record written
+/* 0x60A shows what the EEPROM held at power-up, so every record written
  * is what a drive ending there would leave. On 30/11 the drive home, a warm
  * restart, had half a minute of warm idle; its record was written at the
  * first warm second, before IdleHealth had a grade (it converges on the
- * drive's whole idle), the next not due for five minutes, and on 2/12 0x607
+ * drive's whole idle), the next not due for five minutes, and on 2/12 0x607 (0x60A since 3.0)
  * showed 255 / 0.0 / not known in place of the drive before it. No record
  * may go to the EEPROM before HIST_MIN_IDLE_S of warm idle with a grade
- * (config.h, 0x606). Driven through decode_frame(), compute_*() and
+ * (config.h, 0x609). Driven through decode_frame(), compute_*() and
  * compute_hist() as main.c does: `59` is a warm restart, as 30/11's was,
  * `54` a drive whose warm idle follows a cold one. */
 static void sched_check_hist(const char *log)
@@ -395,7 +379,10 @@ static void test_never_two_frames_in_one_pass(void)
     TT_TRUE(r.sends_by[SCHED_TX_TRIP]   > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_DIAG]   > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_HEALTH] > seconds - 2u);
-    TT_TRUE(r.sends_by[SCHED_TX_CYL]    > seconds - 2u);
+    TT_TRUE(r.sends_by[SCHED_TX_ROUGH]  > seconds - 2u);
+    TT_TRUE(r.sends_by[SCHED_TX_MISF]   > seconds - 2u);
+    TT_TRUE(r.sends_by[SCHED_TX_KNOCK]  > seconds - 2u);
+    TT_TRUE(r.sends_by[SCHED_TX_LAMBDA] > seconds * 9u);
     TT_TRUE(r.sends_by[SCHED_TX_DRIVE]  > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_PREV]   > seconds - 2u);
 
@@ -415,8 +402,7 @@ int main(void)
     TT_RUN(test_every_gather_stays_inside_the_gauges);
     TT_RUN(test_a_pass_with_no_time_in_it_changes_nothing);
     TT_RUN(test_never_two_frames_in_one_pass);
-    TT_RUN(test_the_cylinder_frame_survives_the_scheduler);
-    TT_RUN(test_the_knock_figures_survive_the_eeprom_writes);
+    TT_RUN(test_the_ecu_frame_survives_the_scheduler);
     TT_RUN(test_no_drive_record_is_written_before_it_says_something);
     TT_RUN(test_a_silent_bus_reaches_the_eeprom_not_at_all);
     return TT_SUMMARY();

@@ -88,11 +88,11 @@ typedef struct {
     /* The transmit schedule, which is a correctness property of its own --
      * see the header comment and config.h. */
     size_t         sends;           /* frames the schedule would have sent   */
-    size_t         sends_by[8];     /* 0x600 to 0x607                         */
+    size_t         sends_by[11];    /* 0x600 to 0x60A                         */
     size_t         two_in_one_pass; /* MUST stay zero                        */
     uint32_t       min_send_gap_ms; /* the closest two frames ever came      */
     uint32_t       last_send_ms;
-    /* The drive record (0x606/0x607) as main.c keeps it: compute_hist() and
+    /* The drive record (0x609/0x60A) as main.c keeps it: compute_hist() and
      * hist_save() in slot 26, on an EEPROM in RAM. What a power-off at any
      * moment would leave for 0x607 is the last record written. */
     size_t         hist_writes;
@@ -118,7 +118,8 @@ static void sched_hist_write(uint16_t addr, uint8_t value, void *ctx)
 }
 
 enum { SCHED_TX_FUEL = 0, SCHED_TX_ENGINE, SCHED_TX_TRIP, SCHED_TX_DIAG,
-       SCHED_TX_HEALTH, SCHED_TX_CYL, SCHED_TX_DRIVE, SCHED_TX_PREV };
+       SCHED_TX_HEALTH, SCHED_TX_ROUGH, SCHED_TX_MISF, SCHED_TX_KNOCK,
+       SCHED_TX_LAMBDA, SCHED_TX_DRIVE, SCHED_TX_PREV };
 
 /* One frame leaves the scheduler. `in_pass' counts the frames this pass has
  * already emitted, so the second one is the finding rather than the gap that
@@ -229,6 +230,8 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 compute_on_fuel(&r->cp, &r->st, now);
             } else if (f->can_id == CAN_ID_ENGINE) {
                 compute_on_engine(&r->cp, &r->st, now);
+            } else if (f->can_id == CAN_ID_TEL) {
+                compute_on_tel(&r->cp, &r->st, now);
             }
         }
 
@@ -254,18 +257,29 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 sched_sent(r, SCHED_TX_FUEL, now, &in_pass);
             } else if ((slot & 0x03u) == 1u) {
                 sched_sent(r, SCHED_TX_ENGINE, now, &in_pass);
+            } else if ((slot & 0x03u) == 3u) {
+                compute_tel_lambda(&r->cp);
+                txframes_gather_lambda(&r->tx, &r->cp, now);
+                sched_sent(r, SCHED_TX_LAMBDA, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_TRIP) {
                 txframes_gather_trip(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_TRIP, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_DIAG) {
                 sched_sent(r, SCHED_TX_DIAG, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_HEALTH) {
+                compute_tel_second(&r->cp, &r->st);
                 txframes_gather_health(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_HEALTH, now, &in_pass);
-            } else if (slot == (uint8_t)TX_SLOT_CYL) {
-                compute_cyl_update(&r->cp);
-                txframes_gather_cyl(&r->tx, &r->cp, now);
-                sched_sent(r, SCHED_TX_CYL, now, &in_pass);
+            } else if (slot == (uint8_t)TX_SLOT_ROUGH) {
+                compute_tel_weak(&r->cp);
+                txframes_gather_rough(&r->tx, &r->cp, now);
+                sched_sent(r, SCHED_TX_ROUGH, now, &in_pass);
+            } else if (slot == (uint8_t)TX_SLOT_MISF) {
+                txframes_gather_misf(&r->tx, &r->cp, now);
+                sched_sent(r, SCHED_TX_MISF, now, &in_pass);
+            } else if (slot == (uint8_t)TX_SLOT_KNOCK) {
+                txframes_gather_knock(&r->tx, &r->cp, now);
+                sched_sent(r, SCHED_TX_KNOCK, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_DRIVE) {
                 txframes_gather_drive(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_DRIVE, now, &in_pass);
