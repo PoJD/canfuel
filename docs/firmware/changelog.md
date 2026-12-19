@@ -93,6 +93,29 @@ itself — it is paged by b0 — so the converter takes six cells by page and se
   0. The EEPROM holds the trip ring alone; the old record's sixteen bytes
   at 768 are left as they are and never read.
 
+### Asked for, not built yet: the ECU's load in VCDS's per cent (19/12/2026)
+
+The owner, at the car on the first drive with `…-tel3`: `Load` (0x604 b5)
+is the ECU's raw `A6`, 29–30 at a warm idle, where VCDS shows the same load
+as 20 %, the figure he knows. Wanted for 4.0: **the display's Load in per
+cent, as VCDS has it.**
+
+- **The rule**: 100 × `A6` / D, D = floor(cap / 100), never above 100 (the
+  ECU's own field is 256 × `A6` / D, 255 from `A6` = D up: aqyecu's
+  `tools/loadaxis.py`). **The cap** (`0xCA92`) is a word, low byte first, in
+  b1–b2 of 0x6B1's **page 1**, the page the intake air and the supply are
+  already taken from. It moves with the air's density, so no constant stands
+  in for it.
+- **To check the build against**: that drive's warm stop, cap 14,894 and
+  `A6` 29 → 20 %, beside VCDS 037.2 at 19.9–21.4 %. The minute table has the
+  same rule (`ecu_load()` in aqyecu's `tools/minutetable.py`).
+- **Not known** while the cap is 0 (the engine stopped) or has not come:
+  an image that sends 0x6B0 alone has no per cent.
+- **Left to whoever builds it**: whether the per cent takes 0x604 b5 from
+  `A6` or goes into b6, which is free, beside it (`A6` is the axis of the
+  spark map; the display has room for one row of the two), and the division
+  in a program memory that is all but full. The TRI's row changes with it.
+
 ---
 
 ## 3.0 — flashed 19/12/2026
