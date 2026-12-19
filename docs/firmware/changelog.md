@@ -58,10 +58,10 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-**To be 4.0** (a new frame for the display: MAJOR by the rule above). On a
-branch until the ECU image `…-tel3` has been checked in the car (the owner,
-19/12/2026); mfd15's TRI with Air, Plate, Spark, IAT, Faults and Gear goes
-with it, on the branch of the same name there.
+**To be 4.0** (a new frame for the display: MAJOR by the rule above). On
+`main` since the ECU image `…-tel3` went into the car (aqyecu's `92`–`94`,
+19/12/2026), not yet flashed; mfd15's TRI with Air, Plate, Spark, IAT,
+Faults, EcuVolt and GearCalc goes with it.
 
 ### The ECU's second frame, 0x6B1, onto the display as 0x60B (19/12/2026)
 
