@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 4.1 | `27c8ad6` | `fb46229` | not yet |
 | 4.0 | `21ade4a` | `fb46229` | never: 4.1 goes in its place |
 | 3.0 | `3be0b4a` | `763c5c0` | 19/12/2026 |
 | 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
