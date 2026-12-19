@@ -32,7 +32,7 @@
  *   0609;0;6;1 DrvAdapt2   0609;0;7;1 DrvWeakCyl (shift 2, mask 001C)
  *   060A: not sent since 4.0 (the previous drive, 0x609's layout)
  *   060B;0;0;2 Air  060B;0;2;1 Plate  060B;0;3;1 Spark (inverted)
- *   060B;0;4;1 IAT  060B;0;5;1 Faults
+ *   060B;0;4;1 IAT  060B;0;5;1 Faults  060B;0;6;1 EcuVolt
  *
  * 0x604 to 0x60A put an unsigned figure on the wire one up, "not known" as
  * 0, and the TRI takes the unit off again: initOffset -1 step on every row,
@@ -750,6 +750,7 @@ static void feed2(decode_state_t *st, uint8_t b0, uint8_t b1, uint8_t b2,
     uint8_t d[8] = { 0 };
 
     d[0] = b0; d[1] = b1; d[2] = b2; d[4] = b4; d[5] = b5; d[6] = b6;
+    d[3] = (uint8_t)(b0 + 0xA0u);          /* page 1's b3, the supply      */
     TT_TRUE(decode_frame(st, CAN_ID_TEL2, d, 8u));
 }
 
@@ -767,7 +768,8 @@ static void live_at(compute_t *c, decode_state_t *st, uint32_t t)
 
 /* mfd15's rows of 0x60B: Air 060B;0;0;2 (x 0.06938, -0.06938), Plate
  * 060B;0;2;1 (x 0.434, -0.434), Spark 060B;0;3;1 (x 0.75, -119.25: the byte
- * inverted), IAT 060B;0;4;1 (x 1.5, -49.5), Faults 060B;0;5;1 (-1).
+ * inverted), IAT 060B;0;4;1 (x 1.5, -49.5), Faults 060B;0;5;1 (-1),
+ * EcuVolt 060B;0;6;1 (x 0.07, -0.07).
  * The values are a standing idle's and a full-throttle pull's as VCDS 003
  * and 004 show them: 3.12 g/s is 45 counts, 100 g/s 1441. */
 static void test_air_frame_offsets(void)
@@ -790,7 +792,7 @@ static void test_air_frame_offsets(void)
     TT_EQ(0.75 * out[3] - 119.25, 0.75 * (96 - 0x42));
     TT_EQ(out[4], (0x77u >> 1) + 1u);      /* IAT, the ECU's own step       */
     TT_EQ(out[5], 3u);                     /* two faults, one up            */
-    TT_EQ(out[6], 0u);                     /* free                          */
+    TT_EQ(out[6], 0xB1u + 1u);             /* EcuVolt: 177 counts, 12.39 V  */
     TT_EQ(out[7] & 0x1Fu, AIR_FLAG_LIVE);
     TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, HEALTH_LAYOUT_VERSION);
 
@@ -806,6 +808,7 @@ static void test_air_frame_offsets(void)
     TT_EQ(out[3], 255u - 0x60u);
     TT_EQ(out[4], (0x77u >> 1) + 1u);
     TT_EQ(out[5], 3u);
+    TT_EQ(out[6], 0xB2u);                  /* the supply stands too        */
 
     /* A short frame is refused and changes nothing. */
     {
@@ -849,6 +852,7 @@ static void test_air_frame_reads_not_known(void)
     TT_EQ(out[3], 0u);
     TT_TRUE(out[4] != 0u);
     TT_EQ(out[5], 0u);
+    TT_TRUE(out[6] != 0u);
 
     txframes_air(&c, &st, 1000u + TEL_TIMEOUT_MS + 1u, out);
     for (i = 0; i < 7u; i++) {

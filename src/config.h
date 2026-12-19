@@ -397,12 +397,14 @@
 
 /* WHAT ARRIVES (aqyecu's ecu/m59tel.py, LAYOUT2; an image whose recipe ends
  * in -tel3): eight bytes right behind each 0x6B0, b0 that frame's b0, its
- * low three bits the page. Five cells are taken and nothing is computed:
+ * low three bits the page. Six cells are taken and nothing is computed:
  *
  *   pages 0, 4  b1-b2 the air (003.2), a word, low byte first; b5 the
  *               throttle plate (003.3); b6 the last cylinder's ignition
  *               byte (003.4)
- *   page 1      b4 the intake air (004.4), taken >> 1 (below)
+ *   page 1      b4 the intake air (004.4), taken >> 1 (below); b3 the
+ *               ECU's supply voltage (004.2, 0.07 V a count; the owner,
+ *               19/12/2026: the voltage the ECU sees, on the display)
  *   page 5      b1 the records in the fault memory, 0 to 30
  *
  * decode.c keeps them as the wire wants them (decode_state_t.tel2, 255 and
@@ -420,7 +422,8 @@
  *     0.75 x (96 - v) degBTDC falls as the byte rises. Inverted, "not known"
  *     (255) is 0 by itself, and the TRI reads 0.75 x w - 119.25.
  * A cell at 255 (the air at 0xFFFF) reads "not known": none of them can
- * reach it (the plate's 110 deg, an intake of 142 degC, a spark of -119 deg).
+ * reach it (the plate's 110 deg, an intake of 142 degC, a spark of -119 deg,
+ * a supply of 17.85 V).
  *
  * Every cell is the last one received, sent ten times a second: the ECU
  * sends the air, the plate and the spark every 40 ms, so a mean over 100 ms

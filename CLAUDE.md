@@ -182,7 +182,7 @@ decode_frame(&st, id, data, dlc);
 if (id == CAN_ID_FUEL)        compute_on_fuel(&cp, &st, now_ms);
 else if (id == CAN_ID_ENGINE) compute_on_engine(&cp, &st, now_ms);
 else if (id == CAN_ID_TEL)    compute_on_tel(&cp, &st, now_ms);   /* 0x6B0 */
-/* 0x6B1 (4.0): decode_frame() alone keeps its five cells for 0x60B */
+/* 0x6B1 (4.0): decode_frame() alone keeps its six cells for 0x60B */
 
 /* every pass: distance, tank, refuelling */
 compute_tick(&cp, &st, now_ms);
@@ -339,7 +339,8 @@ knock control's retard in a pull and the knocks, **0x608** lambda, the
 probes and 032 ten times a second, **0x609** this drive's warm idles
 (0x60A the previous drive's until 3.0); **since 4.0 0x60B reads the ECU's
 second frame 0x6B1** (an image ending in `-tel3`): the air, the plate, the
-spark, the intake air and the fault records, ten a second. None is behind JP1; "not known" is 0 on the
+spark, the intake air, the fault records and the ECU's supply voltage, ten
+a second. None is behind JP1; "not known" is 0 on the
 wire, every unsigned figure sent one up, 0x8000 on the signed words
 (`config.h` `WIRE_BIAS`): the display reads a figure under the row's
 range; never a reading of 0. Without 0x6B0 every figure of it is "not

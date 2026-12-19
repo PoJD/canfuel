@@ -157,7 +157,7 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
 
     case CAN_ID_TEL2: {
         /* By page, and already as 0x60B carries them (config.h, "the ECU's
-         * second frame"); a page with none of the five is accepted and
+         * second frame"); a page with none of the six is accepted and
          * left. */
         uint8_t *t = st->tel2;
         uint16_t air;
@@ -176,6 +176,7 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
             break;
         case 1u:
             t[4] = (uint8_t)((data[4] >> 1) + 1u);  /* the intake air  */
+            t[6] = (uint8_t)(data[3] + 1u);     /* the supply (4.0)    */
             break;
         case 5u:
             t[5] = (uint8_t)(data[1] + 1u);     /* the fault records   */

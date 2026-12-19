@@ -66,15 +66,15 @@ with it, on the branch of the same name there.
 ### The ECU's second frame, 0x6B1, onto the display as 0x60B (19/12/2026)
 
 The owner wants the MAF's air mass on the display, with the throttle plate,
-the spark, the intake air and the fault count of the ECU's second frame
-(aqyecu's `…-tel3`). The display cannot read 0x6B1 itself — it is paged by
-b0 — so the converter takes five cells by page and sends them as **0x60B**
+the spark, the intake air, the fault count and the ECU's own supply voltage
+of the ECU's second frame (aqyecu's `…-tel3`). The display cannot read 0x6B1
+itself — it is paged by b0 — so the converter takes six cells by page and sends them as **0x60B**
 (`frames.md`, *0x60B*):
 
 - **0x6B1 accepted in hardware**, an eighth filter (DS39977C Register 27-45,
-  `RXFCON0 = 0xFF`); `decode_frame()` keeps the five cells already as the
-  wire wants them — the air one up as a word, the plate and the faults one
-  up, the intake air `>> 1` and one up, **the spark inverted** — and
+  `RXFCON0 = 0xFF`); `decode_frame()` keeps the six cells already as the
+  wire wants them — the air one up as a word, the plate, the faults and the
+  supply one up, the intake air `>> 1` and one up, **the spark inverted** — and
   `txframes_air()` sends them, all "not known" while 0x6B0 is not live.
   No mean: the last received, ten a second.
 - **The transmit slot is 20 ms, fifty a second, from this version** (25 ms,

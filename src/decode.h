@@ -59,9 +59,10 @@ typedef struct {
 
     /* The cells of its second frame, 0x6B1, that 0x60B carries, in 0x60B's
      * order and before the wire's bias: the air's high and low byte, the
-     * plate, the spark, the intake air >> 1, the faults (config.h, "the
-     * ECU's second frame"). 255 each, "not known", until its page came. */
-    uint8_t  tel2[6];
+     * plate, the spark, the intake air >> 1, the faults, the supply
+     * (config.h, "the ECU's second frame"). 0, "not known", until its page
+     * came. */
+    uint8_t  tel2[7];
 } decode_state_t;
 
 /* Zero state: no readings yet, speed invalid, temperatures invalid. */

@@ -470,7 +470,7 @@ all but full (`changelog.md`, 4.0).
 **Warm** is oil at `HIST_WARM_OIL_C100` and over, as before. 032 is the
 last received.
 
-## 0x60B @ 100 ms — the ECU's second frame: air, plate, spark, intake, faults
+## 0x60B @ 100 ms — the ECU's second frame: air, plate, spark, intake, faults, supply
 
 **From version 4.0 the converter reads the ECU's second frame 0x6B1 as
 well** (an image whose recipe ends in `-tel3`; aqyecu's
@@ -479,7 +479,7 @@ well** (an image whose recipe ends in `-tel3`; aqyecu's
 sends right behind each 0x6B0, paged by the low three bits of b0, so b1–b7
 mean something else from one frame to the next and **the display cannot
 read it itself**: a TRI row has no way to pick a page. The converter takes
-five cells by page and computes nothing (`config.h`, *the ECU's second
+six cells by page and computes nothing (`config.h`, *the ECU's second
 frame*; `decode.c`):
 
 | Byte | Name | From 0x6B1 | On the wire | The TRI |
@@ -489,11 +489,12 @@ frame*; `decode.c`):
 | 3 | Spark | pages 0, 4, b6: the last cylinder's ignition byte (003.4) | **inverted**, 255 − v | × 0.75 °BTDC, offset −119.25 |
 | 4 | IAT | page 1, b4: the intake air (004.4) | **v >> 1**, one up | × 1.5 °C, offset −49.5 |
 | 5 | Faults | page 5, b1: the records in the fault memory, 0–30 | one up | offset −1 |
-| 6 | — | | free, 0 | |
+| 6 | EcuVolt | page 1, b3: the ECU's supply voltage (004.2) | one up | × 0.07 V, offset −0.07 |
 | 7 | flags, layout version | | bit 1 Live | |
 
 - **Every cell is the last received**: the ECU sends the air, the plate and
-  the spark every 40 ms, the intake air and the faults every 80 ms; ten a
+  the spark every 40 ms, the intake air, the supply and the faults every
+  80 ms; ten a
   second is what the display shows, like 0x600 and 0x608, and a mean over
   100 ms would be two or three values (a decision: a tile too restless to
   read is the reason to revisit it — the TRI's decimals first, as Lambda
@@ -509,6 +510,9 @@ frame*; `decode.c`):
   intake air's ECU step is v >> 1, which the TRI's shift cannot take after
   the bias. A cell at 255 (the air at 0xFFFF) reads not known; none can
   reach it.
+- **EcuVolt is the voltage the ECU itself measures** (004.2; the owner,
+  19/12/2026, for page 1 in DisplayVolt's place): the ECU's supply behind
+  its own fuse and wiring, where the display measures its plug B.
 - **The air's scale**: the cell × 25 / 2 as a KWP word, its high byte ×
   1.421 g/s and its low over 182 (aqyecu's `m59tel.SCALE2`), 0.06938 g/s a
   count within a third of a per cent from 3 g/s up — what VCDS's 003.2

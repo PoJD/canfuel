@@ -329,7 +329,7 @@ void txframes_air(const compute_t *c, const decode_state_t *st,
 {
     memset(out, 0, TXFRAME_DLC);
     if (compute_data_live(c, now_ms) && compute_tel_live(c, now_ms)) {
-        memcpy(out, st->tel2, 6u);
+        memcpy(out, st->tel2, sizeof st->tel2);
         out[7] = AIR_FLAG_LIVE;
     }
     out[7] = layout(out[7]);
