@@ -1205,8 +1205,15 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
             t->rough[i] = (int16_t)((t->rsum[i] < 0) ? -m : m);
         }
     }
-    t->load = (t->load_n == 0u) ? (uint8_t)HEALTH_UNKNOWN
-            : sat_u8(div_round(t->load_sum, t->load_n));
+    {
+        /* VCDS's per cent (config.h, "Load"): 100 x A6 / D, D the cap's
+         * hundreds, over the second's frames; not known without a cap. */
+        uint16_t d = (uint16_t)div_const(st->tel2_cap, DIVC_100);
+        t->load = (t->load_n == 0u || d == 0u) ? (uint8_t)HEALTH_UNKNOWN
+                : (uint8_t)clamp_u16(div_round(mul_u32_u16(t->load_sum, 100u),
+                                               mul_u32_u16(d, t->load_n)),
+                                     LOAD_PCT_MAX);
+    }
     t->sec_flags = (uint8_t)((band ? HEALTH_FLAG_BAND1 : 0u) |
                              (counting ? HEALTH_FLAG_COUNTING : 0u) |
                              (valid ? HEALTH_FLAG_MISF_VALID : 0u));

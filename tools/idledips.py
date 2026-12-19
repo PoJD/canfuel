@@ -1243,6 +1243,7 @@ class TelTrack:
         self._open()
         self.rough = [TEL_S16_UNKNOWN] * 4
         self.load = UNKNOWN
+        self.cap = 0            # 0x6B1's page 1, b1-b2 (decode_state_t.tel2_cap)
         self.sec_flags = 0
         self.rwin = [[0] * 4 for _ in range(TEL_WINDOW_S)]
         self.rwsum = [0] * 4
@@ -1372,7 +1373,11 @@ class TelTrack:
                 mag = abs(self.rsum[i])
                 m = min(_div_round(mag * 100, self.rn[i] << 8), 32767)
                 self.rough[i] = -m if self.rsum[i] < 0 else m
-        self.load = UNKNOWN if self.load_n == 0 else _sat(_div_round(self.load_sum, self.load_n))
+        # 0x604's Load in VCDS's per cent (version 4.0, config.h LOAD_PCT_MAX):
+        # 100 x A6 / floor(cap / 100) over the second's frames.
+        d = self.cap // 100
+        self.load = (UNKNOWN if self.load_n == 0 or d == 0
+                     else min(_div_round(self.load_sum * 100, d * self.load_n), 100))
         self.sec_flags = ((FLAG_BAND1 if band else 0) | (FLAG_COUNTING if counting else 0)
                           | (FLAG_MISF_VALID if valid else 0))
         if idle and all4:
@@ -1493,6 +1498,8 @@ def tel_summary(frames):
             oil = None if d[3] == 0xFF else (d[3] - 60) * 100
         elif f.can_id == 0x6B0 and len(d) >= 8:
             t.frame(d, ts, throttle, rpm_q4)
+        elif f.can_id == 0x6B1 and len(d) >= 8 and d[0] & 7 == 1:
+            t.cap = d[1] | (d[2] << 8)
     misf, wc, wb, a1, a2, kn = t.hist()
     return {"tel_hash": h, "tel_seconds": secs, "tel_lost": t.lost,
             "tel_knocks": t.knocks, "tel_drv_ret": t.drv_ret,

@@ -146,7 +146,8 @@
  *   b3  CylWeak      1-4: the highest mean roughness over the last
  *                    TEL_WINDOW_S seconds of idle
  *   b4  WeakBy       its mean less the four's, 0.02 a step
- *   b5  Load         the ECU's load A6, the last second's mean
+ *   b5  Load         the ECU's load in VCDS's per cent, 0-100, the last
+ *                    second's (version 4.0; the raw A6 until then)
  *   b6  free         0
  *   b7  HEALTH_FLAG_* in bits 4-0, HEALTH_LAYOUT_VERSION in bits 7-5
  *
@@ -160,6 +161,19 @@
 #define HEALTH_VERSION_SHIFT    5u
 #define HEALTH_UNKNOWN          255u
 #define HEALTH_SAT              254u
+
+/* LOAD, 0x604 b5, IN VCDS'S PER CENT (version 4.0; the owner, 19/12/2026:
+ * the raw A6 read 29 at a warm idle where VCDS shows 20 %). The ECU's own
+ * rule (aqyecu's tools/loadaxis.py): 100 x A6 / D, D = floor(cap / 100),
+ * the cap its word 0xCA92, which the -tel3 image sends on 0x6B1's page 1
+ * (decode_state_t.tel2_cap) -- it moves with the air's density, so no
+ * constant stands in for it. Over the second: 100 x (the sum of A6) / (D x
+ * the frames), rounded, never above LOAD_PCT_MAX (VCDS's field is 255 from
+ * A6 = D up). Not known with no frame, and with no cap: the engine stopped
+ * (the cap 0), or an image that sends 0x6B0 alone. Checked against that
+ * evening's warm stop (aqyecu's 94): cap 14,894, A6 29 -> 20 %, VCDS 037.2
+ * 19.9-21.4 %. */
+#define LOAD_PCT_MAX            100u
 
 /* ON THE WIRE, "NOT KNOWN" IS ZERO, AND EVERY READING IS ONE UP (version 3.0;
  * the owner's decision, 18/12/2026). Inside the firmware a figure byte of

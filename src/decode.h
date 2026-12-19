@@ -63,6 +63,11 @@ typedef struct {
      * (config.h, "the ECU's second frame"). 0, "not known", until its page
      * came. */
     uint8_t  tel2[7];
+
+    /* 0x6B1's page 1, b1-b2: the ECU's cap on the load (its word 0xCA92),
+     * which turns 0x604's Load into VCDS's per cent (config.h, "Load").
+     * 0 until it came, and while the engine is stopped. */
+    uint16_t tel2_cap;
 } decode_state_t;
 
 /* Zero state: no readings yet, speed invalid, temperatures invalid. */

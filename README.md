@@ -80,8 +80,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 31,218 B | 32,768 B | 95.3 % | the firmware itself |
-| Data space | 1,394 B | 3,649 B | 38.2 % | RAM |
+| Program space | 31,432 B | 32,768 B | 95.9 % | the firmware itself |
+| Data space | 1,396 B | 3,649 B | 38.3 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written

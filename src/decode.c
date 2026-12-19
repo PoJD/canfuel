@@ -59,6 +59,7 @@ void decode_init(decode_state_t *st)
     st->fuel_counter_valid = false;
 
     memset(st->tel2, 0, sizeof st->tel2);
+    st->tel2_cap = 0u;
 }
 
 uint16_t decode_rpm(const decode_state_t *st)
@@ -177,6 +178,7 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         case 1u:
             t[4] = (uint8_t)((data[4] >> 1) + 1u);  /* the intake air  */
             t[6] = (uint8_t)(data[3] + 1u);     /* the supply (4.0)    */
+            st->tel2_cap = u16le(data, 1);      /* the load's cap      */
             break;
         case 5u:
             t[5] = (uint8_t)(data[1] + 1u);     /* the fault records   */

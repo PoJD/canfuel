@@ -2099,6 +2099,7 @@ static void test_the_roughness_is_the_seconds_mean_by_cylinder(void)
     compute_init(&c);
     decode_init(&st);
     tel_idle_state(&st, true);
+    st.tel2_cap = 14894u;                            /* 0x6B1's, aqyecu's 94 */
     tel_second_of(&c, &st, &now, &b0, &s);
     TT_EQ(compute_tel_rough(&c, 1u), 100);           /* 1.00 */
     TT_EQ(compute_tel_rough(&c, 2u), 200);
@@ -2107,7 +2108,19 @@ static void test_the_roughness_is_the_seconds_mean_by_cylinder(void)
     TT_TRUE(compute_tel_live(&c, now));
     TT_FALSE(compute_tel_live(&c, now + TEL_TIMEOUT_MS + 50u));
     TT_EQ(c.tel.lost, 0u);
-    TT_EQ(c.tel.load, 30u);
+    /* Load in VCDS's per cent: A6 30 over floor(14894 / 100) = 148 is
+     * 20.27 %, 20 -- beside VCDS's 20 % at A6 29 on that warm stop. */
+    TT_EQ(c.tel.load, 20u);
+
+    /* No cap -- the engine stopped, or an image without 0x6B1: not known.
+     * At or over the cap: 100, never more. */
+    st.tel2_cap = 0u;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(c.tel.load, HEALTH_UNKNOWN);
+    st.tel2_cap = 2999u;                             /* D 29, A6 30 */
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(c.tel.load, 100u);
+    st.tel2_cap = 14894u;
 
     /* A second with no frame at all: not known, not the last. */
     compute_tel_second(&c, &st);

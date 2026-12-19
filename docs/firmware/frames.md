@@ -286,7 +286,8 @@ used to estimate from 0x280's timing — each cylinder's roughness (VCDS 202),
 its misfires (015/016), its knock retard (020) — the converter reads the
 ECU's own, **named by the ECU**; and it shows what it never had: the lambda
 controller (033.1), both probes (033.2, 036.1), the adaptations 032.1 and
-032.2, the altitude factor (006.4) and the load `A6`. **Without the frame —
+032.2, the altitude factor (006.4) and the load (VCDS's per cent from
+4.0, with the second frame's cap; `A6` until then). **Without the frame —
 any other image — every figure of it reads "not known"**, and IdleHealth,
 IdleSec and the drive's IdleMin and Health, which come from 0x280, read as
 before.
@@ -322,7 +323,7 @@ before.
 | 2 | MisfIdle | count | the four cylinders' misfires in the last 60 idling seconds (`TEL_WINDOW_S`) that were counting ones; not known before the first, or while the last second was not a counting one |
 | 3 | CylWeak | 1–4 | the roughest cylinder over the last 60 idling seconds with all four known (the highest mean of 0x605's figures; the first of equals); not known under `TEL_WEAK_MIN_S` (10) of them. **Computed in slot 10, so it is the second before's** |
 | 4 | WeakBy | 0.02 | its mean less the four's, in the units of 0x605 |
-| 5 | Load | `A6` | the ECU's load axis, raw (page 0 b6), the last second's mean |
+| 5 | Load | % | the ECU's load as VCDS shows it (version 4.0): 100 × `A6` (page 0 b6) / floor(cap / 100), the cap 0x6B1's page 1 b1–b2, over the last second, at most 100; not known without 0x6B1 (`config.h`, `LOAD_PCT_MAX`). The raw `A6` until 4.0 |
 | 6 | — | | free, 0 |
 | 7 | flags, layout version | | bits 4–0 `HEALTH_FLAG_*`, bits 7–5 `HEALTH_LAYOUT_VERSION` (1) |
 
