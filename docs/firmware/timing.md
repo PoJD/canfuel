@@ -161,7 +161,7 @@ of which 26.4 are 0x480); the rest are the scheduler's own constants.
 | the range basis, one completed km at 100 km/h | 553 | 1 per 36 s | 15 | 0.00 % |
 | 0x6B1 accepted (version 4.0), costed as any frame: the ECU sends it every 40 ms | 784 | 25 | 19,600 | 0.49 % |
 | 0x60B (version 4.0) | 1,080 | 10 | 10,800 | 0.27 % |
-| the clearing gesture (version 4.1), **upper bound** | about 400 | 10 | 4,000 | 0.10 % |
+| the clearing gesture (version 4.0), **upper bound** | about 400 | 10 | 4,000 | 0.10 % |
 | **total** | | | **1,161,272** | **29.0 %** |
 
 **Nearly three quarters of the machine is idle** — it was four fifths before
@@ -692,7 +692,7 @@ any of these goes over its ceiling:
 | the worst ordinary pass, no EEPROM write | 7.90 ms | 8.0 ms |
 | the worst pass at the limit, no EEPROM write | 11.51 ms | 12.0 ms |
 
-(Version 4.1 as cut on 19/12/2026; `python tools/cycles.py` prints the same from
+(Version 4.0 as cut last on 19/12/2026, with the clearing gesture; `python tools/cycles.py` prints the same from
 the build. The paragraphs below are the history of the receive ceiling:
 the stroke count they argue for left with version 3.0, and the receive
 path is now the torque rule's and the ECU frame's.)

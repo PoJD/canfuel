@@ -432,7 +432,7 @@ def budgets(words, calls, loops, constants):
     )
     # 0x601 and 0x60B each have a slot of their own (version 4.0, 20 ms).
     slot_engine = cost("_txframes_engine") + send
-    # The clearing gesture (4.1) is looked at in 0x60B's; its frame goes out in
+    # The clearing gesture (4.0) is looked at in 0x60B's; its frame goes out in
     # 0x60B's place and costs less than it, so the dearer of the two is counted.
     slot_air = cost("_compute_clear_step") + cost("_txframes_air") + send
     slot_lambda = (cost("_compute_tel_lambda") + cost("_txframes_gather_lambda")

@@ -346,7 +346,7 @@ wire, every unsigned figure sent one up, 0x8000 on the signed words
 range; never a reading of 0. Without 0x6B0 every figure of it is "not
 known", and without 0x6B1 every figure of 0x60B. The coupling to `kicad` is the pin table above, one-way and frozen.
 
-**0x6B8 is the one frame that commands another unit** (4.1): the engine
+**0x6B8 is the one frame that commands another unit** (4.0): the engine
 ECU's fault memory cleared, once, on the driver's pedal gesture alone
 (`config.h`, `CLEAR_*`; `frames.md`, *0x6B8*).
 

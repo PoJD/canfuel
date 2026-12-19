@@ -473,7 +473,7 @@
 #define FAULT_WAITING           255u    /* the next record's code awaited    */
 #define FAULT_NOT_KNOWN         0xFFFFu /* decode_state_t.fault_bcd, no page */
 
-/* --- the fault memory cleared by the pedal, 0x6B8 (version 4.1) --------- */
+/* --- the fault memory cleared by the pedal, 0x6B8 (version 4.0) --------- */
 
 /* THE GESTURE (the owner, 19/12/2026: a fault cleared without VCDS). The
  * ignition on, the engine stopped, a fault in the memory: the accelerator to

@@ -33,7 +33,7 @@ the layout and the reasoning behind every figure.
 | **0x606** this drive | the drive's warm idle: minutes, mean IdleHealth, misfires a minute, the weakest cylinder and by how much; from 3.0 **DrvKnocks**, how often the knock control stepped in |
 | **0x60B** the ECU's second frame, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel3`, which the display cannot read itself |
 
-**It can also clear the ECU's fault memory** (4.1): the ignition on, the
+**It can also clear the ECU's fault memory** (4.0): the ignition on, the
 engine stopped, the accelerator to the floor three times within seven
 seconds — the adaptations go with the faults
 ([`frames.md`](docs/firmware/frames.md), *0x6B8*).

@@ -9,8 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 4.1 | `27c8ad6` | `fb46229` | not yet |
-| 4.0 | `21ade4a` | `fb46229` | never: 4.1 goes in its place |
+| 4.0 | `21ade4a` | `fb46229` | not yet |
 | 3.0 | `3be0b4a` | `763c5c0` | 19/12/2026 |
 | 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
 | 2.0 | `25226b7` | `06bbba3` | 2/12/2026 |
@@ -64,36 +63,12 @@ Nothing yet.
 
 ---
 
-## 4.1 — cut 19/12/2026, not yet flashed
-
-Cut at the owner's word on 19/12/2026. **Minor: the TRI is 4.0's** — but 4.0
-was never flashed, so a converter coming from 3.0 takes 4.0's TRI with it
-(4.0, below).
-
-### The fault memory cleared by the pedal, 0x6B8 (19/12/2026)
-
-The owner wants a fault cleared without connecting VCDS. **With the ignition
-on, the engine stopped and a fault in the memory, the accelerator to the
-floor three times within seven seconds** sends one frame, "CLRFAULT" on
-**0x6B8**, on which the ECU image `…-tel3` runs its own clearing — the lambda
-adaptations, the readiness and the misfire counters with the faults
-(`frames.md`, *0x6B8*). `compute_clear_step()` reads the pedal once a tenth
-in 0x60B's slot and the frame goes out in the place of one 0x60B: still one
-frame a slot, the schedule unchanged.
-
-- **The thresholds are measured**: 221 at the floor, 35 at rest, the engine
-  stopped, 4.3 s for three presses without hurry (aqyecu, 19/12/2026).
-- **With the memory empty nothing is sent** (a decision): the gesture would
-  only reset 032.
-- About 480 bytes of program memory.
-
----
-
 ## 4.0 — cut 19/12/2026, not yet flashed
 
 Cut at the owner's word on 19/12/2026, the evening the ECU image `…-tel3`
 went into the car (aqyecu's `92`–`94`), and re-cut the same evening
-with the fault code in the count's place, before anything was flashed.
+with the fault code in the count's place, then at his word with the
+clearing gesture (first pushed as 4.1), before anything was flashed.
 Changes since 3.0. **Major: the TRI
 changes with it** — mfd15's `tri/S-AQY.TRI` (the commit in *Versions*), seven rows in the
 places of seven (Air, Plate, Spark, IAT, Fault, EcuVolt on 0x60B; the
@@ -147,6 +122,23 @@ taken in `decode_frame()` and made a number in `txframes_air()`, off the
 receive path: there the worst ordinary pass came to 8.12 ms over its
 8.0 ms ceiling, here 7.90 (`timing.md`). The TRI's Faults row became
 Fault, a word at b5, its warning and pop-up as before; EcuVolt moved to b7.
+
+### The fault memory cleared by the pedal, 0x6B8 (19/12/2026)
+
+The owner wants a fault cleared without connecting VCDS. **With the ignition
+on, the engine stopped and a fault in the memory, the accelerator to the
+floor three times within seven seconds** sends one frame, "CLRFAULT" on
+**0x6B8**, on which the ECU image `…-tel3` runs its own clearing — the lambda
+adaptations, the readiness and the misfire counters with the faults
+(`frames.md`, *0x6B8*). `compute_clear_step()` reads the pedal once a tenth
+in 0x60B's slot and the frame goes out in the place of one 0x60B: still one
+frame a slot, the schedule unchanged.
+
+- **The thresholds are measured**: 221 at the floor, 35 at rest, the engine
+  stopped, 4.3 s for three presses without hurry (aqyecu, 19/12/2026).
+- **With the memory empty nothing is sent** (a decision): the gesture would
+  only reset 032.
+- About 480 bytes of program memory.
 
 ### The ECU's load in VCDS's per cent, 0x604 b5 (19/12/2026)
 

@@ -537,7 +537,7 @@ round; the count of 3.0's Faults went with it. On aqyecu's `92` it shows
 
 ## 0x6B8, once — the fault memory cleared by the pedal
 
-**From version 4.1** (the owner, 19/12/2026: a fault cleared without
+**From version 4.0** (the owner, 19/12/2026: a fault cleared without
 VCDS). **With the ignition on and the engine stopped, the accelerator to
 the floor three times, released between, within seven seconds**: the
 converter sends one frame, `43 4C 52 46 41 55 4C 54` ("CLRFAULT"), in the
