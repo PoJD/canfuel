@@ -20,6 +20,12 @@ millisecond timestamp that Z1 appends:
 So the file this writes is readable by canlog.py and replay.py with no
 conversion, and is directly comparable with the existing fixtures.
 
+**One line is not the adapter's**: just before the first frame, the
+laptop's date and time then (`canlog.HOST_CLOCK`, ISO 8601 with the UTC
+offset; 20/12/2026). The adapter's clock says no date, and a drive
+recorded without VCDS had none (aqyecu's plan.md, *The tools off VCDS's
+logs*). Every reader skips it; `canlog.host_clock()` reads it.
+
 Commands, from fischl.de/usbtin:
 
     C   close the channel (sent first, in case it was left open)
@@ -41,8 +47,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime
 import sys
 import time
+
+from canlog import host_clock_line
 
 # pyserial is this project's only third-party dependency and only the two
 # adapter scripts need it, which is why CI installs nothing and there is no
@@ -152,10 +161,16 @@ def command(ser: "serial.Serial", cmd: bytes, *, expect_payload: bool = False) -
     return bytes(answer)
 
 
-def record(ser, fh, deadline, progress=None):
+def _now():
+    return datetime.datetime.now().astimezone()
+
+
+def record(ser, fh, deadline, progress=None, clock=_now):
     """Read slcan lines into `fh` until the deadline, or until Ctrl-C.
 
-    Returns (lines written, stopped by hand).
+    Returns (lines written, stopped by hand). Just before the first frame
+    goes `canlog.host_clock_line()` of `clock()` -- the laptop's date and
+    time as that frame arrived -- not counted among the lines.
 
     **Ctrl-C is a supported way to end a capture, not an abort**, and that is
     why it is caught here rather than left to propagate. The recording this
@@ -184,6 +199,8 @@ def record(ser, fh, deadline, progress=None):
                 line = raw.decode("ascii", errors="replace").strip()
                 if not line or line == "\x07":
                     continue
+                if lines == 0:
+                    fh.write(host_clock_line(clock()) + "\n")
                 fh.write(line + "\n")
                 lines += 1
             if progress is not None:

@@ -309,6 +309,44 @@ def parse_file(path, *, strict: bool = False, fix_doubled: bool = False) -> list
 
 
 # --------------------------------------------------------------------------
+# the host's clock at the first frame
+# --------------------------------------------------------------------------
+
+#: The line `usbtin_capture.py` writes just before a capture's first frame:
+#: the laptop's date and time then, ISO 8601 with its UTC offset. The
+#: adapter's Z1 clock counts milliseconds from nothing and says no date;
+#: until 20/12/2026 a session's date came from a VCDS log's header, and a
+#: drive recorded without VCDS had none (aqyecu's plan.md, *The tools off
+#: VCDS's logs*). Every reader here skips the line -- format A's parser
+#: takes only 't' and 'T', and so does test/logread.h -- so a file with it
+#: reads as before.
+HOST_CLOCK = "# host clock at the first frame: "
+#: How far into a file the line is looked for.
+HOST_CLOCK_LINES = 5
+
+
+def host_clock_line(when) -> str:
+    """The line for a datetime `when` (aware, the laptop's own zone)."""
+    return HOST_CLOCK + when.isoformat(timespec="milliseconds")
+
+
+def host_clock(path):
+    """The laptop's date and time at a capture's first frame as
+    `usbtin_capture.py` noted it (an aware datetime), or None for a file
+    without the line -- every capture before 20/12/2026."""
+    import datetime
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        for _, line in zip(range(HOST_CLOCK_LINES), fh):
+            if line.startswith(HOST_CLOCK):
+                try:
+                    return datetime.datetime.fromisoformat(
+                        line[len(HOST_CLOCK):].strip())
+                except ValueError:
+                    return None
+    return None
+
+
+# --------------------------------------------------------------------------
 # CLI
 # --------------------------------------------------------------------------
 
@@ -397,6 +435,9 @@ def _summary(path: str, frames: list[Frame]) -> None:
 
     print(f"{path}")
     print(f"  format : {fmt}")
+    started = host_clock(path)
+    if started is not None:
+        print(f"  started: {started.isoformat(timespec='seconds')} (the host's clock)")
     print(f"  frames : {len(frames)}")
     if stamped:
         run = unwrap_timestamps(stamped)
