@@ -62,7 +62,9 @@ the hex hash from the `flashed:` line, the same line as the row in
 **This will be 5.0, a major: the TRI changes with it** (mfd15's row 32,
 `Uptime`, becomes `CylConfig`), and it shows nothing new without an ECU
 image whose recipe ends in `-tel6`. Written on a branch while that image's
-first flash was not yet verified (the owner, 20/12/2026); not cut, not
+first flash was not yet verified, and on `main` at the owner's word the same
+night (20/12/2026), while the image was being put right at the desk (the
+first `-tel6` written sent no 0x6B2 before the start). Not cut, not
 flashed, not read on a bench.
 
 - **CylConfig: which four idle bytes the ECU says it uses, 0x607 b5–b6**
