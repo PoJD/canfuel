@@ -101,7 +101,7 @@ because step 6 covers less than its name suggests.
 Loopback proves the CAN module accepted its configuration and reached its mode.
 It cannot prove anything about receiving, because in that mode the only frames
 arriving are our own and the acceptance filters reject them (see step 6). So
-**without step 7, the first time the receive path, the six hardware filters,
+**without step 7, the first time the receive path, the hardware filters,
 the eight-deep FIFO and `decode` run at all is in the car** — where a failure
 costs a trip, and the only instrument is a blinking LED.
 
@@ -848,7 +848,7 @@ step 6 covers less than its name suggests. Loopback proves the module accepted
 its configuration and reached its mode, and it cannot prove anything about
 receiving: the only frames arriving there are our own, and the acceptance
 filters reject them. **So without this step, the first time the receive path,
-the six hardware filters, the eight-deep FIFO and `decode` run at all is in the
+the hardware filters, the eight-deep FIFO and `decode` run at all is in the
 car** — where a failure costs a trip and the only instrument is a blinking LED.
 
 **The four parts are not equally worth it:**
@@ -968,7 +968,7 @@ from, and `CLAUDE.md` is explicit that twins do not catch a shared fault.
 | A | traffic stops for 2 s, then returns with the counter from zero | everything derived from the bus goes to 0 and **VddConv does not**; it recovers within a second; an ECU counter restart invents no fuel (trap 2) |
 | B | 2 km/h, then 60 km/h, then a wild flow at 5 km/h | FuelNow switches unit at 4 km/h and stops at **99.9**, rather than wrapping |
 | C | standing still, throttle at rest, b7 raised to 42 | Torque and Power read **exactly zero** — the rule's hard zero standing, with the value the air conditioning produces |
-| D | an unaccepted identifier flooded **alongside** real traffic | the six hardware acceptance filters hold |
+| D | an unaccepted identifier flooded **alongside** real traffic | the hardware acceptance filters hold |
 | E | standing still, then the tank rises 12 L | **the refuelling reset fires** and the trip clears — otherwise only testable at a petrol station |
 
 **D is the one worth the trip.** The filters exist only in silicon and nothing

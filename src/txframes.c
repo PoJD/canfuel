@@ -285,12 +285,19 @@ void txframes_misf(const tx_values_t *v, uint8_t *out)
     wire_bias(out, 8u);
 }
 
-void txframes_knock(const tx_values_t *v, uint8_t *out)
+void txframes_knock(const tx_values_t *v, const decode_state_t *st,
+                    uint8_t *out)
 {
     memcpy(out, v->knock, 5u);
-    out[5] = HEALTH_UNKNOWN;                        /* free: 0 on the wire */
-    out[6] = HEALTH_UNKNOWN;
-    wire_bias(out, 7u);
+    wire_bias(out, 5u);
+    /* CylConfig, a word: decode.c keeps it as the wire wants it, one up
+     * already; 0, "not known", until CYL_AGREE statuses agreed. */
+    out[5] = 0u;
+    out[6] = 0u;
+    if (st->cyl_n >= (uint8_t)CYL_AGREE) {
+        out[5] = st->cyl[0];
+        out[6] = st->cyl[1];
+    }
     out[7] = layout(v->knock_flags);
 }
 

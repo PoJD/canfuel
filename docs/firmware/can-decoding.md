@@ -49,7 +49,7 @@ car. **Confirmed on the unfiltered captures of 10/11/2026** (release
 0x200 at every session [`tools/vcds_log.py`](https://github.com/PoJD/aqyecu/blob/main/tools/vcds_log.py) opened, 16–22 s before the
 time stamped in its file, and once at a session opened by hand — so a
 capture dates each VCDS connection, which [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md)
-used to time a fault-memory clear. The firmware's six hardware filters do not accept it and nothing needs
+used to time a fault-memory clear. The firmware's hardware filters do not accept it and nothing needs
 it; `test_0x200_is_a_one_off_too` pins where it appears.
 
 **It does not travel alone, and that is the part worth keeping.** `0x5D0`

@@ -216,9 +216,10 @@ static hal_can_mode_t g_mode = HAL_CAN_MODE_NORMAL;
 
 /* --- receive filters ------------------------------------------------------ */
 
-/* The eight identifiers from config.h, in filter order (0x6B0, the ECU's own
+/* The nine identifiers from config.h, in filter order (0x6B0, the ECU's own
  * frame, the seventh since version 3.0, 0x6B1 its second the eighth since
- * 4.0; Mode 2 has sixteen filters). Every one of them is
+ * 4.0, 0x6B2 its status of the idle's four bytes the ninth since 5.0; Mode 2
+ * has sixteen filters). Every one of them is
  * consumed by decode.c; an identifier that is merely interesting does not
  * belong here, because a filter is a hardware resource and a decoded field
  * nobody reads is dead weight. 0x5A0 (lateral acceleration) was here until
@@ -232,13 +233,14 @@ static const uint16_t k_rx_ids[] = {
     CAN_ID_OIL,         /* 0x420 */
     CAN_ID_FUEL,        /* 0x480 */
     CAN_ID_TEL,         /* 0x6B0 */
-    CAN_ID_TEL2         /* 0x6B1 */
+    CAN_ID_TEL2,        /* 0x6B1 */
+    CAN_ID_CYL          /* 0x6B2 */
 };
 
 #define RX_FILTER_COUNT     (sizeof(k_rx_ids) / sizeof(k_rx_ids[0]))
 
 /* Fourteen identifiers are broadcast periodically on this bus and we wanted six
- * of them (eight since 0x6B1), so the filtering is worth doing in hardware rather than in
+ * of them (nine since 0x6B2), so the filtering is worth doing in hardware rather than in
  * decode_frame(): measured on the _z1 fixtures the bus carries 682-727 frames
  * a second and the six we keep are 357 of them, so the hardware throws away
  * slightly more than half the FIFO pressure and half the bus reads.
@@ -297,6 +299,7 @@ static void can_set_filter(uint8_t index, uint16_t id)
     case 5u: RXF5SIDH = sidh; RXF5SIDL = sidl; break;
     case 6u: RXF6SIDH = sidh; RXF6SIDL = sidl; break;
     case 7u: RXF7SIDH = sidh; RXF7SIDL = sidl; break;
+    case 8u: RXF8SIDH = sidh; RXF8SIDL = sidl; break;
     default: break;
     }
 }
@@ -375,6 +378,7 @@ bool hal_can_init(hal_can_mode_t mode)
      * something else (0x50 and 0x05), so this is not a no-op. */
     MSEL0 = 0x00u;
     MSEL1 = 0x00u;
+    MSEL2 = 0x00u;          /* filters 8-11, Register 27-50 */
 
     /* Every filter pointed at RXB0. DS39977C Register 27-47: a nibble per
      * filter, 0000 = RXB0. In Mode 2 the choice barely matters -- §27.4.3:
@@ -387,12 +391,16 @@ bool hal_can_init(hal_can_mode_t mode)
     RXFBCON1 = 0x00u;
     RXFBCON2 = 0x00u;
     RXFBCON3 = 0x00u;
+    RXFBCON4 = 0x00u;       /* filters 8 and 9, F8BP = 0000 */
 
-    /* DS39977C Register 27-45: enable filters 0-7 (RXF7EN..RXF0EN), disable
-     * 8-15. Filter 7 is on mask 0 and RXB0 by MSEL1's FIL7 and RXFBCON3's
-     * F7BP written as nought above (Registers 27-49, 27-47). */
+    /* DS39977C Register 27-45: enable filters 0-8 (RXFCON0's RXF7EN..RXF0EN
+     * and RXFCON1's RXF8EN, its bit 0), disable 9-15. Filter 7 is on mask 0
+     * and RXB0 by MSEL1's FIL7 and RXFBCON3's F7BP, filter 8 by MSEL2's FIL8
+     * (Register 27-50) and RXFBCON4's F8BP, all written as nought above
+     * (Registers 27-49, 27-47); those two reset to nought as well, and are
+     * written for the same reason BSEL0 is. */
     RXFCON0 = 0xFFu;
-    RXFCON1 = 0x00u;
+    RXFCON1 = 0x01u;
 
     /* Every buffer empty and accepting per the filters. RXM1 = 0 in each
      * control register means "Receive all valid messages as per acceptance
@@ -459,22 +467,29 @@ bool hal_can_receive(hal_can_frame_t *frame)
 
     /* Standard identifiers only. The mask forbids extended frames from ever
      * matching, so this cannot fire -- but an extended frame decoded as an
-     * 11-bit identifier could collide with one of the six we act on, and
-     * that is not a failure worth leaving to a mask being right. */
-    if (RXB0SIDL & 0x08u) {
+     * 11-bit identifier could collide with one of the nine we act on, and
+     * that is not a failure worth leaving to a mask being right.
+     *
+     * And data frames of at most eight bytes only. DS39977C Register 27-19:
+     * DLC<3:0> are bits 3-0, RXRTR bit 6, RB1 and RB0 the two between
+     * ("Reserved by CAN Spec and read as '0'"), bit 7 unimplemented. So the
+     * whole register above 8 is a remote frame (no data in it at all) or a
+     * length code the register's own table calls invalid, and one compare
+     * finds both: such a frame is dropped with the extended one, not handed
+     * on with a length made up for it (until 5.0 a code above 8 was clamped
+     * to 8 and a remote frame passed as data). decode_frame() honours dlc
+     * rather than assuming 8, and for 0x6B2 it asks for exactly 8.
+     *
+     * One test and one way out for both, on purpose: two of them and XC8
+     * joins the second to the first with a branch back over the identifier,
+     * which tools/cycles.py reads as the loop over the bytes. */
+    dlc = RXB0DLC;
+    if ((RXB0SIDL & 0x08u) != 0u || dlc > 8u) {
         RXB0CONbits.RXFUL = 0;
         return false;
     }
 
     frame->id = (uint16_t)(((uint16_t)RXB0SIDH << 3) | (uint16_t)(RXB0SIDL >> 5));
-
-    /* DS39977C Register 27-19: DLC<3:0> are bits 3-0. Clamping is belt and
-     * braces -- decode_frame() honours dlc rather than assuming 8, and would
-     * happily read past the end of an eight-byte array if handed a 9. */
-    dlc = (uint8_t)(RXB0DLC & 0x0Fu);
-    if (dlc > 8u) {
-        dlc = 8u;
-    }
     frame->dlc = dlc;
 
     src = &RXB0D0;

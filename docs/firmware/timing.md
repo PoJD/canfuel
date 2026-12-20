@@ -162,7 +162,8 @@ of which 26.4 are 0x480); the rest are the scheduler's own constants.
 | 0x6B1 accepted (version 4.0), costed as any frame: the ECU sends it every 40 ms | 784 | 25 | 19,600 | 0.49 % |
 | 0x60B (version 4.0) | 1,080 | 10 | 10,800 | 0.27 % |
 | the clearing gesture (version 4.0), **upper bound** | about 400 | 10 | 4,000 | 0.10 % |
-| **total** | | | **1,161,272** | **29.0 %** |
+| 0x6B2 accepted (version 5.0): any frame's 784 and its status, 589 — the CRC, the digits, the comparison; the ECU sends it every 160 ms | 1,373 | 6.25 | 8,581 | 0.21 % |
+| **total** | | | **1,169,853** | **29.2 %** |
 
 **Nearly three quarters of the machine is idle** — it was four fifths before
 0x605 to 0x607, whose stroke count on every 0x280 is most of the difference —
@@ -689,16 +690,29 @@ any of these goes over its ceiling:
 | slot 27: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
 | slot 37: 0x603 | 0.20 ms | 0.6 ms |
 | slot 42: the drive's figures and 0x609 | 1.47 ms | 2.0 ms |
-| the worst ordinary pass, no EEPROM write | 7.75 ms | 8.0 ms |
-| the worst pass at the limit, no EEPROM write | 11.22 ms | 12.0 ms |
+| the worst ordinary pass, no EEPROM write | 7.92 ms | 8.0 ms |
+| the worst pass at the limit, no EEPROM write | 11.41 ms | 12.0 ms |
 
-(Version 4.0 as cut last on 19/12/2026, with the clearing gesture, and
-the working copies of `optimisation.md`, section 13, which took the
-received frame from 1.84 ms and the two passes from 7.90 and 11.51;
+(Version 4.0 as cut last on 19/12/2026, with the clearing gesture, the
+working copies of `optimisation.md`, section 13, which took the
+received frame from 1.84 ms and the two passes from 7.90 and 11.51 to 7.75
+and 11.22, and the status of 0x6B2 (below), which put 0.17 and 0.19 ms of
+them back;
 `python tools/cycles.py` prints the same from
 the build. The paragraphs below are the history of the receive ceiling:
 the stroke count they argue for left with version 3.0, and the receive
 path is now the torque rule's and the ECU frame's.)
+
+**The status of 0x6B2 (version 5.0) is a fourth kind of frame, and the
+dearest of those the core only decodes**: 0.15 ms of `cyl_status()` on top
+of any frame's 0.27 — the CRC over its eight bytes, four bytes into their
+digits, the comparison with the status before. It comes once in 160 ms and
+nothing follows it (no `compute_on_*`), so the bound of one received frame
+is still 0x280's; in the two passes it takes the place of one of the
+frames that were only decoded, the one the limit holds as well. **The CRC
+is computed a byte at a time with no loop over its bits** (`decode.c`):
+bit by bit the same count gives 0.43 ms a status, and the ordinary pass
+8.2 ms, over its ceiling. The ceilings did not move.
 
 **The cylinder frame (22/11/2026) raised the receive ceiling from 1.0 to
 1.5 ms, and that is intended.** 0x605's stroke count has to run on every

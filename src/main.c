@@ -252,6 +252,10 @@ int main(void)
                         /* The ECU's own frame: only adds; the second and
                          * the tenth are closed in their slots. */
                         compute_on_tel(&cp, &st, now);
+                    } else if (frame.id == CAN_ID_CYL) {
+                        /* The idle's four bytes: when the status came,
+                         * for its age (decode.h). */
+                        decode_cyl_seen(&st, now);
                     }
                 }
             }
@@ -412,7 +416,8 @@ int main(void)
             } else if (slot == (uint8_t)TX_SLOT_KNOCK) {
                 /* 0x607, the knock control's retard and the knocks. */
                 txframes_gather_knock(&tx, &cp, now);
-                txframes_knock(&tx, buf);
+                decode_cyl_age(&st, now);
+                txframes_knock(&tx, &st, buf);
                 send(CAN_ID_TX_KNOCK);
             } else if (slot == (uint8_t)TX_SLOT_DRIVE) {
                 /* 0x609, this drive so far. */

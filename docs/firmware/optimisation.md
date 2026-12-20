@@ -682,6 +682,36 @@ wanted again:
   smaller. Not worth a change on the one path that survives a power
   cycle.
 
+### What CylConfig cost in the end: 674 bytes
+
+30,978 bytes before it, **31,652** with it (1,116 free), RAM 1,482 →
+1,489. The shapes that got it there from the first version's 750, each
+measured:
+
+- **The status is kept as it is compared and as it is sent**: four bytes —
+  the wire's word, the high byte first and one up already, b0 without the
+  lock and the refusal, the release. `txframes_knock()` copies two of them;
+  there is no field for it in `tx_values_t` and nothing in a gather.
+- **The comparison walks a pointer** over those four (*What was done*,
+  above) and writes as it goes.
+- **The age is two macros in `decode.h`**, expanded in `main.c` where the
+  state is a file-static: a subtraction and a compare each, direct. As
+  functions they were a call and the same fields behind a pointer.
+- **The CRC is a byte at a time** (`decode.c`, `cyl_status()`), for the
+  time and not the bytes: it is four bytes smaller than the bit loop and
+  0.29 ms shorter (`timing.md`, *The guard rail*).
+- **`hal_can_receive()` has one way out for a frame it drops.** Two, and
+  XC8 joins them with a branch back, which `tools/cycles.py` read as the
+  loop over the data bytes: 40 µs on every frame, on paper only.
+
+*Tried and not taken*: the four bytes compared as one 32-bit word through
+a union (18 bytes fewer, and a layout to keep in step by hand); a working
+copy of the six bytes (28 fewer, section 12's cost for a status every
+160 ms); **the age counted in 0x60B's tenths, 78 bytes fewer** — a
+counter in the state and no clock — which holds the limit only to the
+tenth, where the contract asks for 500 ms measured on reception and at
+transmission. That one is the first to take back if the room is wanted.
+
 ## What is left
 
 **`txframes_gather` is still the largest item at 1.88 ms**, and what is in it

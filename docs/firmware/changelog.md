@@ -59,6 +59,31 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
+**This will be 5.0, a major: the TRI changes with it** (mfd15's row 32,
+`Uptime`, becomes `CylConfig`), and it shows nothing new without an ECU
+image whose recipe ends in `-tel6`. Written on a branch while that image's
+first flash was not yet verified (the owner, 20/12/2026); not cut, not
+flashed, not read on a bench.
+
+- **CylConfig: which four idle bytes the ECU says it uses, 0x607 b5–b6**
+  (20/12/2026; `frames.md`, *CylConfig*; the contract is aqyecu's
+  `docs/audit/engine-health/AQY-tel6-CylConfig.md`, section 3). The
+  converter accepts the ECU's status **0x6B2**, a ninth identifier and
+  hardware filter, and puts its four factor bytes on the display as one
+  number, a digit a cylinder: 128 is 1 … 140 is 7, the image's own 2154.
+  Known only after two statuses in a row that hold (eight bytes, the
+  CRC-8, format 6, a release) and agree; "not known" at once on anything
+  else and 500 ms after the last, by the age measured on reception and
+  before 0x607 leaves. A word one up, 0 "not known"; the two bytes were
+  free and 0, and nothing else of 0x607 moves. No new frame, no new slot,
+  nothing kept in the EEPROM, nothing sent to the ECU. 674 bytes.
+- **A remote frame, or one whose length code is above 8, is dropped at the
+  receive boundary** (`hal_can_receive()`, DS39977C Register 27-19), with
+  the extended frame that already was. Until now a code above 8 was
+  clamped to 8 and a remote frame handed on as data. Neither occurs on
+  this bus; the status's contract asks for it.
+- **0x603's Uptime has no row on the display** from this version (its row
+  is CylConfig's). The field is still sent with JP1, for a capture.
 - **1,418 bytes of program memory back, no figure moved** (20/12/2026;
   `optimisation.md`, section 13): the road speed's product written out in
   `decode.c` (`mul_u32_u16()` was linked twice for it), one `send()` for

@@ -157,6 +157,14 @@ LOOPS = {
     "_txframes_gather_rough": [(None, 4,                  "the four cylinders")],
     "_txframes_gather_misf": [(None, 4,                   "the four cylinders")],
     "_txframes_air":         [(None, 4,                   "the fault code's four BCD digits")],
+    # Version 5.0, the status of 0x6B2: three loops one after the other, and
+    # the tool pairs them with these lines by the width of the body, widest
+    # first -- today the digits, the comparison, the CRC. The CRC has no loop
+    # over the bits (decode.c says why); if one comes back it is a fourth
+    # backward branch inside the third and the tool stops.
+    "_cyl_status":           [(None, 4,                   "the four bytes into their digits"),
+                              (None, 4,                   "the status against the one before"),
+                              (None, 8,                   "the CRC, a byte a trip")],
     "_memcpy":               [(None, 8,                   "at most a frame")],
 }
 
@@ -420,12 +428,16 @@ def budgets(words, calls, loops, constants):
     def cost(name):
         return total_cycles(name, words, calls, loops, constants)
 
-    # A frame is 0x480, 0x280 or 0x6B0, one at a time, so the dearest path.
-    rx_base = cost("_hal_can_receive") + cost("_decode_frame")
+    # A frame is 0x480, 0x280, 0x6B0 or 0x6B2, one at a time, so the dearest
+    # path. decode_frame() calls cyl_status() for 0x6B2 alone (5.0), so the
+    # call graph's one site is taken out of every other frame's cost and
+    # counted on that one, which the core does nothing more with.
+    rx_cyl = cost("_hal_can_receive") + cost("_decode_frame")
+    rx_base = rx_cyl - (cost("_cyl_status") + 4)
     rx_fuel = rx_base + cost("_compute_on_fuel")
     rx_engine = rx_base + cost("_compute_on_engine")
     rx_tel = rx_base + cost("_compute_on_tel")
-    rx_frame = max(rx_fuel, rx_engine, rx_tel)
+    rx_frame = max(rx_fuel, rx_engine, rx_tel, rx_cyl)
 
     # ONE SLOT, ONE FRAME -- see src/config.h. Every slot is TX_SLOT_MS apart
     # and sends at most one frame, so these are separate budgets rather than
@@ -469,8 +481,10 @@ def budgets(words, calls, loops, constants):
              slot_health, slot_rough, slot_misf, slot_knock, slot_drive,
              slot_persist)
     rest = cost("_compute_tick") + max(slots)
-    pass_ordinary = rx_engine + rx_tel + rx_fuel + rx_base + rest
-    pass_limit = 2 * rx_engine + 2 * rx_tel + rx_fuel + 3 * rx_base + rest
+    # The frame the core only decodes is 0x6B2's status, the dearest of
+    # them; it comes once in 160 ms, so the limit holds one as well.
+    pass_ordinary = rx_engine + rx_tel + rx_fuel + rx_cyl + rest
+    pass_limit = 2 * rx_engine + 2 * rx_tel + rx_fuel + 2 * rx_base + rx_cyl + rest
 
     return {
         "rx_frame": rx_frame,

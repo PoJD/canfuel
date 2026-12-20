@@ -62,6 +62,79 @@ void decode_init(decode_state_t *st)
     st->fault_want = 0u;
     st->fault_hold = FAULT_WAITING;
     st->fault_bcd = FAULT_NOT_KNOWN;
+
+    st->cyl_n = 0u;
+    st->cyl_ms = 0u;
+}
+
+/* One status of 0x6B2 (config.h, "the idle's four bytes"): is it one to
+ * show, and does it agree with the one before.
+ *
+ * THE CRC, A BYTE AT A TIME AND NO LOOP OVER ITS BITS. A byte through the
+ * register is that byte times x^8, and x^8 is x^2 + x + 1 by the polynomial
+ * (CYL_CRC_POLY, 0x07): the byte, the byte shifted once and the byte shifted
+ * twice, XORed. The two bits the shifts push off the top are x^8 and x^9
+ * again: bit 6 comes back as 0x07, bit 7 (which fell off both shifts) as
+ * 0x0E ^ 0x07 = 0x09 (CYL_CRC_BIT6, CYL_CRC_BIT7). Eight bit steps a byte
+ * are 0.4 ms a status by tools/cycles.py's count; this is a dozen
+ * instructions a byte (docs/firmware/timing.md). test_decode.c holds it to the bit loop on every
+ * byte. It runs over all eight bytes: with the check byte last and nothing
+ * XORed in, a frame that holds leaves 0. */
+static void cyl_status(decode_state_t *st, const uint8_t *d)
+{
+    /* b2-b5 are cylinders 1, 3, 4, 2; the digits go 1, 2, 3, 4. */
+    static const uint8_t k_at[4] = { 2u, 5u, 3u, 4u };
+    uint8_t dg[4];
+    uint8_t crc = 0u, n = 0u, i, v;
+    uint8_t *p;
+    const uint8_t *q = d;
+    uint16_t w;
+
+    for (i = 0u; i < 8u; i++) {
+        v = crc ^ *q++;
+        crc = (uint8_t)(v << 1);
+        crc = v ^ crc ^ (uint8_t)(crc << 1);
+        if ((v & 0x40u) != 0u) {
+            crc ^= (uint8_t)CYL_CRC_BIT6;
+        }
+        if ((v & 0x80u) != 0u) {
+            crc ^= (uint8_t)CYL_CRC_BIT7;
+        }
+    }
+    if (crc == 0u && (d[0] & CYL_FORMAT_MASK) == CYL_FORMAT && d[1] != 0u) {
+        /* A byte's digit: 128, 130 ... 140 are 1 to 7, nothing else has
+         * one. */
+        for (i = 0u; i < 4u; i++) {
+            v = (uint8_t)(d[k_at[i]] - CYL_BYTE_MIN);
+            if (v > (uint8_t)CYL_BYTE_SPAN || (v & 1u) != 0u) {
+                break;
+            }
+            dg[i] = (uint8_t)((v >> 1) + 1u);
+        }
+        if (i == 4u) {
+            /* Two byte products and one of two bytes into a word: the
+             * hardware's multiplier, no call (optimisation.md, section 5). */
+            w = (uint16_t)((uint16_t)(uint8_t)(dg[0] * 10u + dg[1]) * (uint16_t)100u +
+                           (uint8_t)(dg[2] * 10u + dg[3]) + WIRE_BIAS);
+            dg[0] = (uint8_t)(w >> 8);
+            dg[1] = (uint8_t)w;
+            dg[2] = (uint8_t)(d[0] & CYL_KEY_MASK);
+            dg[3] = d[1];
+            /* Agreeing if there was one and nothing of the four differs;
+             * a walking pointer, not st->cyl[i] behind st every time
+             * (optimisation.md, "What was done"). */
+            n = (st->cyl_n != 0u) ? (uint8_t)CYL_AGREE : 1u;
+            p = st->cyl;
+            for (i = 0u; i < 4u; i++) {
+                if (*p != dg[i]) {
+                    *p = dg[i];
+                    n = 1u;
+                }
+                p++;
+            }
+        }
+    }
+    st->cyl_n = n;
 }
 
 uint16_t decode_rpm(const decode_state_t *st)
@@ -219,6 +292,16 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         }
         return true;
     }
+
+    case CAN_ID_CYL:
+        /* A frame of another length is no status, and unsettles the number
+         * as any other that is not one to show. */
+        if (dlc != 8u) {
+            st->cyl_n = 0u;
+            return false;
+        }
+        cyl_status(st, data);
+        return true;
 
     default:
         return false;

@@ -26,6 +26,7 @@
 #define CAN_ID_FUEL             0x480u  /* the fuel counter; no fixed period */
 #define CAN_ID_TEL              0x6B0u  /* the ECU's own frame, image ...-tel2 */
 #define CAN_ID_TEL2             0x6B1u  /* its second frame, image ...-tel3 */
+#define CAN_ID_CYL              0x6B2u  /* the idle's four bytes, image ...-tel6 */
 
 /* Outgoing, ours. Free on this bus -- see docs/firmware/frames.md. */
 #define CAN_ID_TX_FUEL          0x600u  /* 100 ms */
@@ -406,6 +407,56 @@
 #define KNOCK_FLAG_PULL         0x01u   /* PullNow: a pull is being read     */
 #define KNOCK_FLAG_LIVE         0x02u   /* Live: the ECU's frame is arriving */
 #define LAMBDA_FLAG_LIVE        0x02u   /* Live: the ECU's frame is arriving */
+
+/* --- the idle's four bytes, 0x6B2, onto 0x607 as CylConfig (version 5.0) - */
+
+/* WHAT ARRIVES (aqyecu's ecu/m59tel.py, `status6`; an image whose recipe
+ * ends in -tel6): the status of the four low-speed fuel factors the ECU
+ * uses, every 160 ms, before the start and with the engine running:
+ *
+ *   b0     the high nibble the format, 6; bits 1-0 whose the four are
+ *          (the image's, a request's for this key cycle, saved, the image's
+ *          after a record that did not hold); bit 2 locked, bit 3 the last
+ *          request refused
+ *   b1     the ECU image's release, 1 to 255
+ *   b2-b5  the four factor bytes, cylinders 1, 3, 4, 2
+ *   b6     the last request's number
+ *   b7     CRC-8 over b0 to b6: polynomial 0x07, from 0, not reflected
+ *
+ * WHAT GOES OUT: ONE NUMBER OF FOUR DIGITS, cylinders 1, 2, 3, 4 from the
+ * left, a digit for each byte -- 128 is 1, 130 is 2 ... 140 is 7 (the image's
+ * own 130/128/136/134 reads 2154). An odd byte or one outside 128-140 has no
+ * digit and the whole number is then "not known": never rounded. It is a
+ * LABEL of what the ECU says it uses and nothing is computed from it; the
+ * converter sends no request (aqyecu's
+ * docs/audit/engine-health/AQY-tel6-CylConfig.md has the contract, its
+ * `m59tel.cylconfig` the same number).
+ *
+ * WHEN IT IS KNOWN (decode.c): the frame is eight bytes long, its CRC
+ * holds, the format is 6, the release is not 0 and every byte has a digit;
+ * and TWO SUCH IN A ROW AGREE in the format, whose they are, the release and
+ * the four -- the lock and the request's outcome may differ. Anything else
+ * on 0x6B2 and it is "not known" at once, and so is it CYL_AGE_MS after
+ * the last one came: the age is measured when a status arrives (one that
+ * follows a gap longer than that begins a new run of two) and when 0x607 is
+ * put together (decode.h, decode_cyl_seen() and decode_cyl_age()). The time
+ * is the pass's, so a status that waited in the FIFO behind an EEPROM write
+ * is taken as up to that write younger than it is. Nothing of it depends on
+ * 0x6B0, on JP1 or on the EEPROM.
+ *
+ * ON THE WIRE: 0x607 b5-b6, a word, the number one up, 0 "not known" -- as
+ * every figure from 0x604 on (WIRE_BIAS), and the two bytes were free and
+ * 0 before, so an older display file reads the frame as it did. */
+#define CYL_FORMAT              0x60u   /* b0's high nibble                  */
+#define CYL_FORMAT_MASK         0xF0u
+#define CYL_KEY_MASK            0xF3u   /* b0 without the lock, the refusal  */
+#define CYL_CRC_POLY            0x07u   /* x^8 + x^2 + x + 1                 */
+#define CYL_CRC_BIT6            CYL_CRC_POLY                    /* x^8 back in */
+#define CYL_CRC_BIT7            ((CYL_CRC_POLY << 1) ^ CYL_CRC_POLY)   /* x^9 */
+#define CYL_BYTE_MIN            128u    /* digit 1                           */
+#define CYL_BYTE_SPAN           12u     /* ... to 140, digit 7, even only    */
+#define CYL_AGREE               2u      /* statuses alike before it is shown */
+#define CYL_AGE_MS              500u    /* a status older is no status       */
 
 /* --- the ECU's second frame, 0x6B1, and 0x60B (version 4.0) ------------- */
 

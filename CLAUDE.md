@@ -182,6 +182,7 @@ decode_frame(&st, id, data, dlc);
 if (id == CAN_ID_FUEL)        compute_on_fuel(&cp, &st, now_ms);
 else if (id == CAN_ID_ENGINE) compute_on_engine(&cp, &st, now_ms);
 else if (id == CAN_ID_TEL)    compute_on_tel(&cp, &st, now_ms);   /* 0x6B0 */
+else if (id == CAN_ID_CYL)    decode_cyl_seen(&st, now_ms);       /* 0x6B2 (5.0) */
 /* 0x6B1 (4.0): decode_frame() alone keeps its six cells for 0x60B */
 
 /* every pass: distance, tank, refuelling */
@@ -209,8 +210,10 @@ txframes_health(&tx, buf); hal_can_send(CAN_ID_TX_HEALTH, buf, TXFRAME_DLC);
 compute_tel_weak(&cp);                      /* slot 12 */
 txframes_gather_rough(&tx, &cp, now_ms);    /* 0x605 */
 txframes_rough(&tx, buf);  hal_can_send(CAN_ID_TX_ROUGH, buf, TXFRAME_DLC);
-/* 0x606 misf, 0x607 knock alike; 0x608 every 100 ms after
- * compute_tel_lambda(&cp) */
+/* 0x606 misf alike; 0x608 every 100 ms after compute_tel_lambda(&cp) */
+txframes_gather_knock(&tx, &cp, now_ms);    /* 0x607 */
+decode_cyl_age(&st, now_ms);                /* CylConfig's status, its age (5.0) */
+txframes_knock(&tx, &st, buf); hal_can_send(CAN_ID_TX_KNOCK, buf, TXFRAME_DLC);
 txframes_gather_drive(&tx, &cp, now_ms);    /* 0x609 this drive */
 txframes_hist(&tx, buf);   hal_can_send(CAN_ID_TX_DRIVE, buf, TXFRAME_DLC);
 if (!PULL_RUNNING())                        /* no EEPROM write in a pull */
@@ -276,7 +279,7 @@ to a specification without opening the PDF.
   `BRGCON1/2/3 = 0x40/0xA6/0x82` — Prop_Seg widened for the 1.4 m
   unterminated stub. Ran on the bench and in the car with both error counters
   at zero.
-- **Mode 2, an eight-deep FIFO, six hardware filters**, receive by polling
+- **Mode 2, an eight-deep FIFO, nine hardware filters** (six until 3.0), receive by polling
   every pass. **Every function touching an `RXB0*` name sets `EWIN` first**
   (`ECANCON = 0x90`). Only identifiers something consumes are accepted;
   0x5A0 deliberately is not.
@@ -335,7 +338,10 @@ engine ECU's own frame 0x6B0** (sent by an ECU image ending in `-tel2`;
 *The ECU's own frame* in `frames.md`): **0x604** the idle (IdleHealth from
 0x280, the ECU's misfires and roughest cylinder), **0x605** each cylinder's
 roughness (VCDS 202), **0x606** the misfires by cylinder, **0x607** the
-knock control's retard in a pull and the knocks, **0x608** lambda, the
+knock control's retard in a pull and the knocks — **and, since 5.0,
+CylConfig: which four idle bytes the ECU says it uses, from its status
+0x6B2** (an image ending in `-tel6`; two statuses that hold and agree,
+none older than 500 ms; `frames.md`, *CylConfig*) — **0x608** lambda, the
 probes and 032 ten times a second, **0x609** this drive's warm idles
 (0x60A the previous drive's until 3.0); **since 4.0 0x60B reads the ECU's
 second frame 0x6B1** (an image ending in `-tel3`): the air, the plate, the

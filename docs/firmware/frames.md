@@ -158,10 +158,13 @@ write is expected (`timing.md`) and is not counted.
 `tools/test_bench_test.py` from the reader's side. **The two decoders are twins
 and a layout change belongs in both.**
 
-**There is a third decoder now: the display.** `mfd15/tri/S-AQY.TRI` carries a
+**There is a third decoder now: the display.** `mfd15/tri/S-AQY.TRI` carried a
 row per field, with the six flag bits split out under their own names rather
 than shown as one number — so "is the CAN side healthy" can be read off the
-dashboard with the jumper in, and no laptop. Single bits are written there as
+dashboard with the jumper in, and no laptop. Since the file's cut to 63
+rows it keeps the error counters, RxLost and Unhealthy (mfd15's
+`docs/sensors.md`, *Overview*); Uptime's row went to CylConfig with
+version 5.0. Every field is still sent, for a capture. Single bits are written there as
 `shift = n`, `mask = 1 << n`; `mfd15/docs/tri-format.md` has the evidence for
 that ordering, which is the opposite of the obvious one.
 
@@ -272,8 +275,9 @@ not known; the flags are flags. Inside the firmware 255 is still "not
 known" and the readings saturate at 254; `txframes.c` adds the bias as it
 assembles a frame (`src/config.h`, `WIRE_BIAS`). **0x60B** (4.0) keeps the
 same rule — its Spark the one byte sent inverted rather than one up, where
-"not known" is 0 all the same (*0x60B*, below). In the tables below the
-units are the readings', before the bias.
+"not known" is 0 all the same (*0x60B*, below). **CylConfig** (5.0), the
+word of 0x607 b5–b6, is one up as a word: 0 "not known", −1 on the display.
+In the tables below the units are the readings', before the bias.
 
 ## The ECU's own frame, 0x6B0 — what 0x604 to 0x60A read since version 3.0
 
@@ -420,7 +424,7 @@ lost page loses nothing but the moment.
 | 2 | DrvRetard | 0.75 °CA | the same, the largest of the drive's pulls |
 | 3 | DrvRetCyl | 1–4 | which cylinder |
 | 4 | Knocks | count | the drive's knocks: every rise of any cylinder's retard, pull or not |
-| 5–6 | — | | free, 0 |
+| 5–6 | CylConfig | a number, 1111–7777 | which four idle bytes the ECU says it uses, a digit a cylinder (*CylConfig*, below; version 5.0, free and 0 until then) |
 | 7 | flags, layout version | | bit 0 PullNow (a pull is being read), bit 1 Live |
 
 **The ECU's four retards** (page 2, 020.1–4, by cylinder, 0.75 °CA a step;
@@ -472,6 +476,80 @@ all but full (`changelog.md`, 4.0).
 
 **Warm** is oil at `HIST_WARM_OIL_C100` and over, as before. 032 is the
 last received.
+
+### CylConfig — the ECU's status 0x6B2, the idle's four bytes (version 5.0)
+
+**From version 5.0 the converter reads a third frame of the ECU's, 0x6B2**
+(an image whose recipe ends in `-tel6`; aqyecu's
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+*The idle's four bytes saved*, and `status6` in aqyecu's `ecu/m59tel.py`;
+the contract is aqyecu's
+[`docs/audit/engine-health/AQY-tel6-CylConfig.md`](https://github.com/PoJD/aqyecu/blob/main/docs/audit/engine-health/AQY-tel6-CylConfig.md)).
+The ECU sends it every 160 ms, before the start and with the engine
+running: which four low-speed fuel factors it uses, and whose they are.
+
+| 0x6B2 | |
+|---|---|
+| b0 | the high nibble the format, 6; bits 1–0 whose the four are (the image's, a request's for this key cycle, saved, the image's after a record that did not hold); bit 2 locked; bit 3 the last request refused |
+| b1 | the ECU image's release, 1–255 |
+| b2–b5 | the four factor bytes, cylinders **1, 3, 4, 2** |
+| b6 | the last request's number |
+| b7 | CRC-8 over b0–b6: polynomial 0x07, from 0, not reflected |
+
+**CylConfig is one number of four digits, cylinders 1, 2, 3, 4 from the
+left, a digit for each byte: 128 is 1, 130 is 2 … 140 is 7.** The image's
+own 130 / 128 / 136 / 134 reads **2154**; 128 / 130 / 136 / 134 reads 1254.
+An odd byte, or one outside 128–140, has no digit and the whole number is
+then "not known" — never rounded (of the 17⁴ fours the ECU takes, 124 to
+140 each, 2,401 have a number). **It is a label of what the ECU says it
+uses**: nothing is computed from it, and the converter sends no request
+(the four are chosen with aqyecu's `tools/ecufuel.py`, on the owner's word).
+
+| Cylinders 1 2 3 4 | 0x6B2 b2–b5 | CylConfig | 0x607 b5 b6 |
+|---|---|---|---|
+| 130 128 136 134 | 82 88 86 80 | 2154 | 08 6B |
+| 128 130 136 134 | 80 88 86 82 | 1254 | 04 E7 |
+| 128 136 132 136 | 80 84 88 88 | 1535 | 06 00 |
+| 128 128 128 128 | 80 80 80 80 | 1111 | 04 58 |
+| 140 140 140 140 | 8C 8C 8C 8C | 7777 | 1E 62 |
+| 129 128 132 134 | 81 84 86 80 | not known | 00 00 |
+
+**On the wire it is a word, the number one up, 0 "not known"**, as every
+figure from 0x604 on; the two bytes were free and 0 before, so an older TRI
+reads the frame as it did, and 0x607's other six bytes are what they were.
+
+**When it is known** (`decode.c`, `cyl_status()`; `config.h`, *the idle's
+four bytes*):
+
+- the frame is a data frame of eight bytes with a standard identifier
+  (`hal_can_receive()` drops an extended one, a remote one and a length
+  code above 8 before the core sees them; `decode_frame()` asks for
+  exactly 8), its CRC holds, the format is 6, the release is not 0 and
+  every byte has a digit;
+- **and two such in a row agree** in the format, whose the four are, the
+  release and the four. The lock and the request's outcome and number may
+  differ: the lock coming on at the start does not unsettle it.
+- **Anything else on 0x6B2 and it is "not known" at once** — a status that
+  does not hold, another four, `-tel5`'s status in its own format — and
+  two fresh ones are needed again, though they match what was shown.
+- **A status older than 500 ms is none** (`CYL_AGE_MS`). The age is
+  measured twice: when a status arrives, where one that follows a gap
+  longer than that begins a new run of two, and when 0x607 is put together
+  (`decode_cyl_seen()`, `decode_cyl_age()`). The ECU's period is 160 ms,
+  so two lost in a row are ridden out and three are not. The time is the
+  pass's: a status that waited in the FIFO behind an EEPROM write (48 ms)
+  is taken as that much younger than it is.
+- **Nothing is kept**: after a reset of the converter it is "not known"
+  until the ECU's next two statuses. It depends on neither JP1, the EEPROM
+  nor 0x6B0, and without 0x6B2 — any image before `-tel6` — it reads "not
+  known", −1 on the display.
+
+**Not yet read in the car or on a bench.** The rule is held on the host:
+`test/test_cylconfig.c` (the contract's own frames and table, every four of
+124–140, every turned bit, the age to the millisecond across the clock's
+wrap) and `test/test_scheduler.c` (the contract's frames put among a
+recorded drive's, through the EEPROM writes). What the display draws for
+1111, 1254, 2154, 7777 and −1 is mfd15's to check.
 
 ## 0x60B @ 100 ms — the ECU's second frame: air, plate, spark, intake, fault code, supply
 

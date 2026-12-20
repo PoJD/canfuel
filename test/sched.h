@@ -55,6 +55,20 @@ typedef struct {
     uint32_t tick_ms;           /* how often main.c is imagined to come round */
     uint32_t jitter_ms;         /* ... plus 0..jitter, because it is not a timer */
     bool     eeprom_writes;     /* simulate the blocking write and its losses */
+    /* The status of 0x6B2 (config.h, "the idle's four bytes"), which no
+     * fixture holds -- no capture had been made on a -tel6 image when the
+     * converter learnt to read it. So the harness puts one on the bus among
+     * the log's frames: cyl_frame as it stands, every cyl_period_ms (0: none)
+     * from cyl_from_ms after the log's first frame until cyl_until_ms after
+     * it (0: to the end), and cyl_other in its place every cyl_other_every-th
+     * time (0: never). It goes the way a logged frame goes -- decode_frame(),
+     * decode_cyl_seen(), and lost behind an EEPROM write like any other. */
+    uint32_t cyl_period_ms;
+    uint32_t cyl_from_ms;
+    uint32_t cyl_until_ms;
+    uint8_t  cyl_frame[8];
+    uint8_t  cyl_other[8];
+    uint32_t cyl_other_every;
 } sched_opts_t;
 
 /* The real loop is not a timer. A pass takes 50-130 us depending on how many
@@ -92,6 +106,18 @@ typedef struct {
     size_t         two_in_one_pass; /* MUST stay zero                        */
     uint32_t       min_send_gap_ms; /* the closest two frames ever came      */
     uint32_t       last_send_ms;
+    /* Every 0x607 as txframes_knock() made it: how many carried CylConfig in
+     * b5-b6 and how many "not known", the smallest and largest word among
+     * those that did, when the first and the last of them left (after the
+     * log's first frame), and the frame's other six bytes folded into a
+     * hash, so two runs can be held to "nothing else moved". */
+    size_t         cyl_known;
+    size_t         cyl_unknown;
+    uint16_t       cyl_word_min, cyl_word_max;
+    uint32_t       cyl_first_ms, cyl_last_ms;
+    uint32_t       knock_hash;
+    size_t         cyl_sent;        /* statuses the harness put on the bus   */
+    size_t         cyl_lost;        /* ... and lost behind an EEPROM write   */
 } sched_result_t;
 
 enum { SCHED_TX_FUEL = 0, SCHED_TX_ENGINE, SCHED_TX_TRIP, SCHED_TX_DIAG,
@@ -119,6 +145,33 @@ static inline void sched_sent(sched_result_t *r, int which, uint32_t now,
     r->last_send_ms = now;
     r->sends++;
     r->sends_by[which]++;
+}
+
+/* One 0x607 as it left, into the result. */
+static inline void sched_knock_sent(sched_result_t *r, const uint8_t *out,
+                                    uint32_t since_first)
+{
+    uint16_t word = (uint16_t)(((uint16_t)out[5] << 8) | out[6]);
+    uint8_t i;
+
+    for (i = 0u; i < 8u; i++) {
+        if (i != 5u && i != 6u) {
+            r->knock_hash = (r->knock_hash ^ out[i]) * 16777619u;
+        }
+    }
+    if (word == 0u) {
+        r->cyl_unknown++;
+        return;
+    }
+    if (r->cyl_known == 0u) {
+        r->cyl_first_ms = since_first;
+        r->cyl_word_min = word;
+        r->cyl_word_max = word;
+    }
+    if (word < r->cyl_word_min) { r->cyl_word_min = word; }
+    if (word > r->cyl_word_max) { r->cyl_word_max = word; }
+    r->cyl_last_ms = since_first;
+    r->cyl_known++;
 }
 
 /* The independent fuel total. compute_on_fuel() has the restart rule inside
@@ -158,6 +211,7 @@ static inline bool sched_run(const char *name, sched_opts_t o,
     uint32_t jseed = 0x2545F491u;
     bool     shadow_have = false;
     uint16_t shadow_prev = 0;
+    uint32_t cyl_next;
 
     if (!log_load(name, &lf, true)) {
         return false;
@@ -177,8 +231,29 @@ static inline bool sched_run(const char *name, sched_opts_t o,
     last_slot = now;
     last_write = now;
     r->min_send_gap_ms = 0xFFFFFFFFu;
+    r->knock_hash = 2166136261u;
+    cyl_next = first + o.cyl_from_ms;
 
     for (;;) {
+        /* The status of 0x6B2 the options ask for, due by now. */
+        while (o.cyl_period_ms != 0u && cyl_next <= now &&
+               (o.cyl_until_ms == 0u ||
+                (uint32_t)(cyl_next - first) < o.cyl_until_ms)) {
+            const uint8_t *d = o.cyl_frame;
+
+            r->cyl_sent++;
+            if (o.cyl_other_every != 0u &&
+                r->cyl_sent % o.cyl_other_every == 0u) {
+                d = o.cyl_other;
+            }
+            if (blocked_until != 0u && cyl_next < blocked_until) {
+                r->cyl_lost++;
+            } else if (decode_frame(&r->st, CAN_ID_CYL, d, 8u)) {
+                decode_cyl_seen(&r->st, now);
+            }
+            cyl_next += o.cyl_period_ms;
+        }
+
         /* Deliver every frame that has arrived since the previous pass. The
          * module fills its FIFO whether or not the CPU is listening, so a
          * frame that arrives while the EEPROM write blocks is lost rather
@@ -202,6 +277,8 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 compute_on_engine(&r->cp, &r->st, now);
             } else if (f->can_id == CAN_ID_TEL) {
                 compute_on_tel(&r->cp, &r->st, now);
+            } else if (f->can_id == CAN_ID_CYL) {
+                decode_cyl_seen(&r->st, now);
             }
         }
 
@@ -251,7 +328,12 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 txframes_gather_misf(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_MISF, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_KNOCK) {
+                uint8_t out[TXFRAME_DLC];
+
                 txframes_gather_knock(&r->tx, &r->cp, now);
+                decode_cyl_age(&r->st, now);
+                txframes_knock(&r->tx, &r->st, out);
+                sched_knock_sent(r, out, (uint32_t)(now - first));
                 sched_sent(r, SCHED_TX_KNOCK, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_DRIVE) {
                 txframes_gather_drive(&r->tx, &r->cp, now);

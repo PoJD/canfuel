@@ -123,7 +123,11 @@ void txframes_diag(const tx_values_t *v, uint8_t *out);     /* 0x603, 1 s    */
 void txframes_health(const tx_values_t *v, uint8_t *out);   /* 0x604, 1 s    */
 void txframes_rough(const tx_values_t *v, uint8_t *out);    /* 0x605, 1 s    */
 void txframes_misf(const tx_values_t *v, uint8_t *out);     /* 0x606, 1 s    */
-void txframes_knock(const tx_values_t *v, uint8_t *out);    /* 0x607, 1 s    */
+/* 0x607, 1 s. b5-b6 are CylConfig, the ECU's status of 0x6B2, straight out
+ * of `st` (config.h, "the idle's four bytes"): known or not by that status
+ * alone, whatever the bus and 0x6B0 do to the knock figures before it. */
+void txframes_knock(const tx_values_t *v, const decode_state_t *st,
+                    uint8_t *out);
 void txframes_lambda(const tx_values_t *v, uint8_t *out);   /* 0x608, 100 ms */
 void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x609, 1 s    */
 /* 0x6B8, once, when compute_clear_step() says so: "CLRFAULT". */

@@ -1,0 +1,794 @@
+/* test_cylconfig.c -- 0x6B2's status into CylConfig, 0x607 b5-b6.
+ *
+ * The contract is aqyecu's docs/audit/engine-health/AQY-tel6-CylConfig.md
+ * (the frames and the table below are its own); config.h, "the idle's four
+ * bytes", is what the firmware makes of it. Everything here goes the way the
+ * device does it: decode_frame(), decode_cyl_seen() with the pass's time,
+ * decode_cyl_age() and txframes_knock() before 0x607 leaves, and the number
+ * is read off the frame as mfd15's row reads it --
+ *
+ *   0607;0;5;2 CylConfig   big endian, unsigned, x 1, -1
+ *
+ * so "not known" is -1 here as on the display, never 0.
+ *
+ * WHAT IS NOT HERE, because a host cannot hold it: the receive boundary
+ * (hal_can.c drops an extended frame, a remote one and a length code above
+ * 8 before decode_frame() sees anything), the ninth hardware filter, and
+ * what the display draws. test_scheduler.c drives the same path among a
+ * recorded drive's frames.
+ */
+
+#include <string.h>
+
+#include "config.h"
+#include "decode.h"
+#include "txframes.h"
+#include "tt.h"
+
+/* --- the test's own arithmetic, written a second way --------------------- */
+
+/* CRC-8/SMBUS a bit at a time: polynomial 0x07, from 0, not reflected, no
+ * final XOR. decode.c does a byte in one step; this is what it has to equal. */
+static uint8_t ref_crc8(const uint8_t *p, size_t n)
+{
+    uint8_t crc = 0u;
+    size_t i;
+    int bit;
+
+    for (i = 0; i < n; i++) {
+        crc ^= p[i];
+        for (bit = 0; bit < 8; bit++) {
+            crc = (crc & 0x80u) ? (uint8_t)((crc << 1) ^ 0x07u)
+                                : (uint8_t)(crc << 1);
+        }
+    }
+    return crc;
+}
+
+/* A byte's digit by the contract's table, 0 for none. */
+static int ref_digit(uint8_t v)
+{
+    switch (v) {
+    case 128: return 1;
+    case 130: return 2;
+    case 132: return 3;
+    case 134: return 4;
+    case 136: return 5;
+    case 138: return 6;
+    case 140: return 7;
+    default:  return 0;
+    }
+}
+
+/* The number for four bytes in the wire's order, cylinders 1, 3, 4, 2; -1
+ * when one has no digit. */
+static int ref_number(uint8_t c1, uint8_t c3, uint8_t c4, uint8_t c2)
+{
+    int d1 = ref_digit(c1), d2 = ref_digit(c2);
+    int d3 = ref_digit(c3), d4 = ref_digit(c4);
+
+    if (d1 == 0 || d2 == 0 || d3 == 0 || d4 == 0) {
+        return -1;
+    }
+    return 1000 * d1 + 100 * d2 + 10 * d3 + d4;
+}
+
+/* A status as the ECU would send it. */
+static void status(uint8_t *out, uint8_t b0, uint8_t release,
+                   uint8_t c1, uint8_t c3, uint8_t c4, uint8_t c2,
+                   uint8_t number)
+{
+    out[0] = b0;
+    out[1] = release;
+    out[2] = c1;
+    out[3] = c3;
+    out[4] = c4;
+    out[5] = c2;
+    out[6] = number;
+    out[7] = ref_crc8(out, 7u);
+}
+
+/* --- the device's path ---------------------------------------------------- */
+
+/* One 0x6B2 arriving at `now`, as main.c takes a frame in. */
+static void take_dlc(decode_state_t *st, const uint8_t *d, uint8_t dlc,
+                     uint32_t now)
+{
+    if (decode_frame(st, CAN_ID_CYL, d, dlc)) {
+        decode_cyl_seen(st, now);
+    }
+}
+
+static void take(decode_state_t *st, const uint8_t *d, uint32_t now)
+{
+    take_dlc(st, d, 8u, now);
+}
+
+/* What the display shows after the 0x607 that leaves at `now`: the word at
+ * b5-b6 times 1, less 1. The knock figures are "not known" throughout, so
+ * the frame's other bytes are checked for standing still as well. */
+static int shown_at(decode_state_t *st, uint32_t now)
+{
+    tx_values_t v;
+    uint8_t out[TXFRAME_DLC];
+    uint8_t i;
+
+    memset(&v, 0, sizeof v);
+    memset(v.knock, HEALTH_UNKNOWN, sizeof v.knock);
+    decode_cyl_age(st, now);
+    txframes_knock(&v, st, out);
+    for (i = 0u; i < 5u; i++) {
+        TT_EQ(out[i], 0u);
+    }
+    TT_EQ(out[7], (uint8_t)(HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
+    return (int)(((unsigned)out[5] << 8) | out[6]) - 1;
+}
+
+/* Two statuses the ECU's period apart, then the number. */
+#define PERIOD  160u
+
+static int after_two(const uint8_t *d)
+{
+    decode_state_t st;
+
+    decode_init(&st);
+    take(&st, d, 1000u);
+    take(&st, d, 1000u + PERIOD);
+    return shown_at(&st, 1000u + PERIOD);
+}
+
+/* --- the contract's own frames and table ---------------------------------- */
+
+static void test_the_reference_crc_is_the_contracts(void)
+{
+    TT_EQ(ref_crc8((const uint8_t *)"123456789", 9u), 0xF4u);
+}
+
+static void test_the_contracts_six_frames(void)
+{
+    static const struct { uint8_t d[8]; int number; } k[] = {
+        { { 0x60, 0x2A, 0x82, 0x88, 0x86, 0x80, 0x00, 0xD0 }, 2154 },
+        { { 0x62, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xB8 }, 1254 },
+        { { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xCD }, 1254 },
+        { { 0x62, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0x87 }, 1254 },
+        { { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0xF2 }, 1254 },
+        { { 0x61, 0x2A, 0x82, 0x80, 0x82, 0x80, 0x0A, 0x22 }, 2112 },
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof k / sizeof k[0]; i++) {
+        decode_state_t st;
+
+        TT_EQ(ref_crc8(k[i].d, 7u), k[i].d[7]);
+        decode_init(&st);
+        TT_EQ(shown_at(&st, 0u), -1);
+        take(&st, k[i].d, 1000u);
+        TT_EQ(shown_at(&st, 1000u), -1);            /* one is not enough */
+        take(&st, k[i].d, 1000u + PERIOD);
+        TT_EQ(shown_at(&st, 1000u + PERIOD), k[i].number);
+    }
+}
+
+static void test_the_contracts_table(void)
+{
+    /* the wire's four in the firing order, the number, 0x607 b5 and b6 */
+    static const struct { uint8_t f[4]; int number; uint8_t b5, b6; } k[] = {
+        { { 130, 136, 134, 128 }, 2154, 0x08, 0x6B },
+        { { 128, 136, 134, 130 }, 1254, 0x04, 0xE7 },
+        { { 130, 128, 130, 128 }, 2112, 0x08, 0x41 },
+        { { 128, 138, 134, 128 }, 1164, 0x04, 0x8D },
+        { { 128, 132, 134, 130 }, 1234, 0x04, 0xD3 },
+        { { 128, 132, 128, 130 }, 1231, 0x04, 0xD0 },
+        { { 128, 132, 136, 136 }, 1535, 0x06, 0x00 },   /* the word's carry */
+        { { 128, 128, 128, 128 }, 1111, 0x04, 0x58 },
+        { { 140, 140, 140, 140 }, 7777, 0x1E, 0x62 },
+        { { 129, 132, 134, 128 },   -1, 0x00, 0x00 },
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof k / sizeof k[0]; i++) {
+        decode_state_t st;
+        tx_values_t v;
+        uint8_t d[8], out[TXFRAME_DLC];
+
+        status(d, 0x60u, 0x2Au, k[i].f[0], k[i].f[1], k[i].f[2], k[i].f[3], 0u);
+        TT_EQ(ref_number(k[i].f[0], k[i].f[1], k[i].f[2], k[i].f[3]),
+              k[i].number);
+        TT_EQ(after_two(d), k[i].number);
+
+        decode_init(&st);
+        take(&st, d, 0u);
+        take(&st, d, PERIOD);
+        memset(&v, 0, sizeof v);
+        txframes_knock(&v, &st, out);
+        TT_EQ(out[5], k[i].b5);
+        TT_EQ(out[6], k[i].b6);
+    }
+}
+
+/* Every four of 124 to 140, the range the ECU takes: 17^4 of them, 2,401
+ * with a number and 81,120 without, each against the table written a second
+ * way. A four without a number unsettles the one before it, too. */
+static void test_every_four_from_124_to_140(void)
+{
+    unsigned c1, c3, c4, c2;
+    unsigned long known = 0, unknown = 0, wrong = 0;
+    uint8_t d[8];
+
+    for (c1 = 124; c1 <= 140; c1++) {
+        for (c3 = 124; c3 <= 140; c3++) {
+            for (c4 = 124; c4 <= 140; c4++) {
+                for (c2 = 124; c2 <= 140; c2++) {
+                    int want = ref_number((uint8_t)c1, (uint8_t)c3,
+                                          (uint8_t)c4, (uint8_t)c2);
+                    int got;
+
+                    status(d, 0x60u, 1u, (uint8_t)c1, (uint8_t)c3,
+                           (uint8_t)c4, (uint8_t)c2, 0u);
+                    got = after_two(d);
+                    if (got != want) {
+                        wrong++;
+                    }
+                    if (got < 0) {
+                        unknown++;
+                    } else {
+                        known++;
+                    }
+                }
+            }
+        }
+    }
+    TT_EQ(wrong, 0);
+    TT_EQ(known, 2401);
+    TT_EQ(unknown, 81120);
+}
+
+/* A byte anywhere in 0 to 255, in each of the four places, the others at
+ * 128: only the seven of the table have a digit. */
+static void test_every_byte_in_every_place(void)
+{
+    unsigned place, v;
+    unsigned long wrong = 0, known = 0;
+
+    for (place = 0; place < 4u; place++) {
+        for (v = 0; v < 256u; v++) {
+            uint8_t f[4] = { 128, 128, 128, 128 };
+            uint8_t d[8];
+            int want;
+
+            f[place] = (uint8_t)v;
+            status(d, 0x60u, 7u, f[0], f[1], f[2], f[3], 0u);
+            want = ref_number(f[0], f[1], f[2], f[3]);
+            if (after_two(d) != want) {
+                wrong++;
+            }
+            if (want >= 0) {
+                known++;
+            }
+        }
+    }
+    TT_EQ(wrong, 0);
+    TT_EQ(known, 4u * 7u);
+}
+
+/* One cylinder moved a step at a time, the others held: only its digit
+ * moves, in its own place -- the wire's b2-b5 are cylinders 1, 3, 4, 2 and
+ * the digits 1, 2, 3, 4. */
+static void test_one_cylinder_at_a_time(void)
+{
+    uint8_t d[8];
+    unsigned step;
+
+    for (step = 0; step < 7u; step++) {
+        uint8_t v = (uint8_t)(128u + 2u * step);
+        int digit = (int)step + 1;
+
+        status(d, 0x60u, 1u, v, 128, 128, 128, 0u);     /* cylinder 1 */
+        TT_EQ(after_two(d), 1000 * digit + 111);
+        status(d, 0x60u, 1u, 128, 128, 128, v, 0u);     /* cylinder 2 */
+        TT_EQ(after_two(d), 1011 + 100 * digit);
+        status(d, 0x60u, 1u, 128, v, 128, 128, 0u);     /* cylinder 3 */
+        TT_EQ(after_two(d), 1101 + 10 * digit);
+        status(d, 0x60u, 1u, 128, 128, v, 128, 0u);     /* cylinder 4 */
+        TT_EQ(after_two(d), 1110 + digit);
+    }
+}
+
+/* --- what is no status ----------------------------------------------------- */
+
+/* The CRC a byte at a time against the bit loop: every value of every byte
+ * with the right check byte is taken, and with any other check byte is not
+ * (all 255 wrong ones for a handful of frames). */
+static void test_the_crc_a_byte_at_a_time_is_the_bit_loop(void)
+{
+    unsigned place, v, bad;
+    unsigned long taken = 0, refused = 0, total = 0, wrong_total = 0;
+
+    for (place = 0; place < 7u; place++) {
+        for (v = 0; v < 256u; v++) {
+            decode_state_t st;
+            uint8_t d[8] = { 0x60, 0x11, 128, 130, 132, 134, 0x00, 0x00 };
+
+            d[place] = (uint8_t)v;
+            d[7] = ref_crc8(d, 7u);
+            decode_init(&st);
+            take(&st, d, 0u);
+            total++;
+            /* taken in as a first status exactly when the rest of it is
+             * one to show: the format, the release, the four */
+            if (((d[0] & 0xF0u) == 0x60u && d[1] != 0u &&
+                 ref_number(d[2], d[3], d[4], d[5]) >= 0) == (st.cyl_n == 1u)) {
+                taken++;
+            }
+            if (v % 37u == 0u) {
+                uint8_t good = d[7];
+
+                for (bad = 0; bad < 256u; bad++) {
+                    if ((uint8_t)bad == good) {
+                        continue;
+                    }
+                    d[7] = (uint8_t)bad;
+                    decode_init(&st);
+                    take(&st, d, 0u);
+                    wrong_total++;
+                    if (st.cyl_n == 0u) {
+                        refused++;
+                    }
+                }
+            }
+        }
+    }
+    TT_EQ(taken, total);
+    TT_EQ(refused, wrong_total);
+    TT_TRUE(wrong_total > 10000u);
+}
+
+/* A bit turned over anywhere in a good status, and any two: the CRC finds
+ * every one, and the number is "not known" at once -- not after the next. */
+static void test_a_turned_bit_is_not_known_at_once(void)
+{
+    static const uint8_t good[8] =
+        { 0x62, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xB8 };
+    unsigned a, b;
+    unsigned long kept = 0;
+
+    for (a = 0; a < 64u; a++) {
+        for (b = a; b < 64u; b++) {
+            decode_state_t st;
+            uint8_t d[8];
+
+            decode_init(&st);
+            take(&st, good, 0u);
+            take(&st, good, PERIOD);
+            memcpy(d, good, sizeof d);
+            d[a / 8u] ^= (uint8_t)(1u << (a % 8u));
+            if (b != a) {
+                d[b / 8u] ^= (uint8_t)(1u << (b % 8u));
+            }
+            take(&st, d, 2u * PERIOD);
+            if (shown_at(&st, 2u * PERIOD) != -1) {
+                kept++;
+            }
+        }
+    }
+    TT_EQ(kept, 0);
+}
+
+static void test_a_frame_of_another_length_is_no_status(void)
+{
+    static const uint8_t good[8] =
+        { 0x60, 0x2A, 0x82, 0x88, 0x86, 0x80, 0x00, 0xD0 };
+    uint8_t dlc;
+
+    for (dlc = 0u; dlc < 8u; dlc++) {
+        decode_state_t st;
+
+        decode_init(&st);
+        take(&st, good, 0u);
+        take(&st, good, PERIOD);
+        TT_EQ(shown_at(&st, PERIOD), 2154);
+        TT_FALSE(decode_frame(&st, CAN_ID_CYL, good, dlc));
+        TT_EQ(shown_at(&st, PERIOD), -1);
+        /* and it takes two whole ones to come back */
+        take(&st, good, 2u * PERIOD);
+        TT_EQ(shown_at(&st, 2u * PERIOD), -1);
+        take(&st, good, 3u * PERIOD);
+        TT_EQ(shown_at(&st, 3u * PERIOD), 2154);
+    }
+}
+
+/* Another format in b0's high nibble -- -tel5's own status among them, which
+ * a capture made before this image carries -- and a release of 0: whole by
+ * the CRC and still no status. */
+static void test_another_format_or_no_release_is_no_status(void)
+{
+    unsigned fmt;
+    uint8_t d[8];
+    decode_state_t st;
+
+    for (fmt = 0; fmt < 16u; fmt++) {
+        status(d, (uint8_t)(fmt << 4), 0x2Au, 130, 136, 134, 128, 0u);
+        TT_EQ(after_two(d), fmt == 6u ? 2154 : -1);
+        status(d, (uint8_t)((fmt << 4) | 0x0Fu), 0x2Au, 130, 136, 134, 128, 0u);
+        TT_EQ(after_two(d), fmt == 6u ? 2154 : -1);
+    }
+    status(d, 0x60u, 0u, 130, 136, 134, 128, 0u);
+    TT_EQ(after_two(d), -1);
+    status(d, 0x60u, 255u, 130, 136, 134, 128, 0u);
+    TT_EQ(after_two(d), 2154);
+
+    /* A frame of noughts holds by the CRC, and is no status: the format
+     * and the release refuse it. */
+    memset(d, 0, sizeof d);
+    TT_EQ(ref_crc8(d, 7u), d[7]);
+    TT_EQ(after_two(d), -1);
+
+    /* -tel5's own status on the same identifier (aqyecu's ecu/m59tel.py,
+     * `state3`: b0 0x50 with its two flags, b1 and b6 its request numbers,
+     * b7 0xFF less the four's sum), for every four that would have a
+     * number: never one, whatever its last byte happens to be. */
+    {
+        unsigned a, b, c, e, flags;
+        unsigned long shown = 0;
+
+        for (a = 128; a <= 140; a += 2) {
+            for (b = 128; b <= 140; b += 2) {
+                for (c = 128; c <= 140; c += 2) {
+                    for (e = 128; e <= 140; e += 2) {
+                        for (flags = 0; flags < 4u; flags++) {
+                            /* ACTIVE is bit 0, REJECTED bit 3 */
+                            d[0] = (uint8_t)(0x50u | (flags & 1u) |
+                                             ((flags & 2u) << 2));
+                            d[1] = 1u;
+                            d[2] = (uint8_t)a;
+                            d[3] = (uint8_t)b;
+                            d[4] = (uint8_t)c;
+                            d[5] = (uint8_t)e;
+                            d[6] = 1u;
+                            d[7] = (uint8_t)(0xFFu - (a + b + c + e));
+                            if (after_two(d) != -1) {
+                                shown++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        TT_EQ(shown, 0);
+    }
+
+    /* one such among good ones unsettles the number */
+    decode_init(&st);
+    status(d, 0x60u, 0x2Au, 130, 136, 134, 128, 0u);
+    take(&st, d, 0u);
+    take(&st, d, PERIOD);
+    TT_EQ(shown_at(&st, PERIOD), 2154);
+    status(d, 0x50u, 0x2Au, 130, 136, 134, 128, 0u);
+    take(&st, d, 2u * PERIOD);
+    TT_EQ(shown_at(&st, 2u * PERIOD), -1);
+}
+
+/* --- two in a row --------------------------------------------------------- */
+
+/* What has to agree: the format, whose the four are, the release, the four.
+ * What need not: the lock, the last request's outcome, its number. */
+static void test_what_two_statuses_have_to_agree_in(void)
+{
+    decode_state_t st;
+    uint8_t a[8], b[8];
+
+    /* the lock comes on at the start, a request was refused, its number
+     * moved: the same number throughout */
+    decode_init(&st);
+    status(a, 0x62u, 0x2Au, 128, 136, 134, 130, 9u);
+    take(&st, a, 0u);
+    status(b, 0x66u, 0x2Au, 128, 136, 134, 130, 9u);        /* locked */
+    take(&st, b, PERIOD);
+    TT_EQ(shown_at(&st, PERIOD), 1254);
+    status(b, 0x6Eu, 0x2Au, 128, 136, 134, 130, 10u);       /* refused */
+    take(&st, b, 2u * PERIOD);
+    TT_EQ(shown_at(&st, 2u * PERIOD), 1254);
+    status(b, 0x62u, 0x2Au, 128, 136, 134, 130, 200u);
+    take(&st, b, 3u * PERIOD);
+    TT_EQ(shown_at(&st, 3u * PERIOD), 1254);
+
+    /* whose they are: SAVED after TEMP with the same four is another
+     * status, "not known" until its second */
+    status(b, 0x61u, 0x2Au, 128, 136, 134, 130, 200u);
+    take(&st, b, 4u * PERIOD);
+    TT_EQ(shown_at(&st, 4u * PERIOD), -1);
+    take(&st, b, 5u * PERIOD);
+    TT_EQ(shown_at(&st, 5u * PERIOD), 1254);
+
+    /* the release */
+    status(b, 0x61u, 0x2Bu, 128, 136, 134, 130, 200u);
+    take(&st, b, 6u * PERIOD);
+    TT_EQ(shown_at(&st, 6u * PERIOD), -1);
+    take(&st, b, 7u * PERIOD);
+    TT_EQ(shown_at(&st, 7u * PERIOD), 1254);
+
+    /* the four: another number is never shown on one status, and the old
+     * one is gone at once */
+    status(b, 0x61u, 0x2Bu, 130, 128, 130, 128, 201u);
+    take(&st, b, 8u * PERIOD);
+    TT_EQ(shown_at(&st, 8u * PERIOD), -1);
+    take(&st, b, 9u * PERIOD);
+    TT_EQ(shown_at(&st, 9u * PERIOD), 2112);
+}
+
+/* Two fours taking turns never agree twice in a row: never a number. */
+static void test_two_fours_in_turn_are_never_shown(void)
+{
+    decode_state_t st;
+    uint8_t a[8], b[8];
+    uint32_t t;
+
+    decode_init(&st);
+    status(a, 0x60u, 1u, 130, 136, 134, 128, 0u);
+    status(b, 0x60u, 1u, 128, 136, 134, 130, 0u);
+    for (t = 0u; t < 100u; t++) {
+        take(&st, (t & 1u) ? a : b, t * PERIOD);
+        TT_EQ(shown_at(&st, t * PERIOD), -1);
+    }
+}
+
+/* A four without a number between two good ones: gone at once, and the old
+ * number needs two again though it matches what was kept. */
+static void test_after_a_bad_one_it_takes_two_again(void)
+{
+    decode_state_t st;
+    uint8_t good[8], odd[8], torn[8];
+
+    status(good, 0x60u, 1u, 130, 136, 134, 128, 0u);
+    status(odd, 0x60u, 1u, 131, 136, 134, 128, 0u);
+    memcpy(torn, good, sizeof torn);
+    torn[7] ^= 0x01u;
+
+    decode_init(&st);
+    take(&st, good, 0u);
+    take(&st, good, PERIOD);
+    TT_EQ(shown_at(&st, PERIOD), 2154);
+    take(&st, odd, 2u * PERIOD);
+    TT_EQ(shown_at(&st, 2u * PERIOD), -1);
+    take(&st, good, 3u * PERIOD);
+    TT_EQ(shown_at(&st, 3u * PERIOD), -1);
+    take(&st, good, 4u * PERIOD);
+    TT_EQ(shown_at(&st, 4u * PERIOD), 2154);
+    take(&st, torn, 5u * PERIOD);
+    TT_EQ(shown_at(&st, 5u * PERIOD), -1);
+    take(&st, good, 6u * PERIOD);
+    TT_EQ(shown_at(&st, 6u * PERIOD), -1);
+    take(&st, good, 7u * PERIOD);
+    TT_EQ(shown_at(&st, 7u * PERIOD), 2154);
+}
+
+/* --- its age -------------------------------------------------------------- */
+
+/* CYL_AGE_MS to the millisecond, at transmission: a status that old is
+ * shown, one a millisecond older is not, and then not again until two
+ * fresh ones came. From several places on the clock, its low word's wrap
+ * and the whole clock's among them. */
+static void test_a_status_older_than_the_limit_is_not_known(void)
+{
+    static const uint32_t k_from[] = {
+        0u, 1000u, 0xFFFFu - 100u, 0x10000u - PERIOD, 0x12345678u,
+        0xFFFFFFFFu - 300u, 0xFFFFFFFFu - PERIOD + 1u,
+    };
+    uint8_t d[8];
+    size_t i;
+
+    TT_EQ(CYL_AGE_MS, 500u);
+    status(d, 0x60u, 1u, 130, 136, 134, 128, 0u);
+    for (i = 0; i < sizeof k_from / sizeof k_from[0]; i++) {
+        uint32_t t = k_from[i];
+        decode_state_t st;
+
+        decode_init(&st);
+        take(&st, d, t);
+        take(&st, d, t + PERIOD);
+        TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS), 2154);
+
+        decode_init(&st);
+        take(&st, d, t);
+        take(&st, d, t + PERIOD);
+        TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS + 1u), -1);
+        /* latched: an earlier clock reading does not bring it back */
+        TT_EQ(shown_at(&st, t + PERIOD + 1u), -1);
+        take(&st, d, t + PERIOD + CYL_AGE_MS + 2u);
+        TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS + 2u), -1);
+        take(&st, d, t + 2u * PERIOD + CYL_AGE_MS + 2u);
+        TT_EQ(shown_at(&st, t + 2u * PERIOD + CYL_AGE_MS + 2u), 2154);
+    }
+}
+
+/* The same on reception, with no 0x607 between to notice: the status after
+ * a gap over the limit is the first of a new run though it matches. A gap
+ * of exactly the limit is none. */
+static void test_after_a_gap_it_takes_two_again(void)
+{
+    uint8_t d[8];
+    decode_state_t st;
+    uint32_t t = 0xFFFFFFFFu - 1000u;       /* the clock wraps on the way */
+
+    status(d, 0x60u, 1u, 130, 136, 134, 128, 0u);
+
+    decode_init(&st);
+    take(&st, d, t);
+    take(&st, d, t + PERIOD);
+    take(&st, d, t + PERIOD + CYL_AGE_MS);              /* at the limit */
+    TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS), 2154);
+
+    take(&st, d, t + PERIOD + 2u * CYL_AGE_MS + 1u);    /* a gap */
+    TT_EQ(shown_at(&st, t + PERIOD + 2u * CYL_AGE_MS + 1u), -1);
+    take(&st, d, t + 2u * PERIOD + 2u * CYL_AGE_MS + 1u);
+    TT_EQ(shown_at(&st, t + 2u * PERIOD + 2u * CYL_AGE_MS + 1u), 2154);
+
+    /* statuses 600 ms apart, each agreeing with the last: never a number */
+    decode_init(&st);
+    for (t = 0u; t < 100u * 600u; t += 600u) {
+        take(&st, d, t);
+        TT_EQ(shown_at(&st, t), -1);
+    }
+}
+
+/* Only the low word of the clock is kept, so 65.536 s on an old status
+ * looks young again -- and must never be shown for it: 0x607 leaves every
+ * second, finds it old and that holds. The status that comes then, 100 ms
+ * "after" the old one by the low word, is the first of two. */
+static void test_an_old_status_never_comes_round_young(void)
+{
+    uint8_t d[8];
+    decode_state_t st;
+    uint32_t t0 = 5000u, t;
+
+    status(d, 0x60u, 1u, 130, 136, 134, 128, 0u);
+    decode_init(&st);
+    take(&st, d, t0);
+    take(&st, d, t0 + PERIOD);
+    TT_EQ(shown_at(&st, t0 + PERIOD + 300u), 2154);
+    for (t = t0 + PERIOD + 1300u; t < t0 + PERIOD + 200000u; t += 1000u) {
+        TT_EQ(shown_at(&st, t), -1);
+    }
+    t = t0 + PERIOD + 65536u + 100u;
+    take(&st, d, t);
+    TT_EQ(shown_at(&st, t), -1);
+    take(&st, d, t + PERIOD);
+    TT_EQ(shown_at(&st, t + PERIOD), 2154);
+}
+
+/* The ECU's own jitter and one status lost: gaps of up to three periods
+ * never unsettle the number. */
+static void test_a_lost_status_does_not_unsettle_it(void)
+{
+    uint8_t d[8];
+    decode_state_t st;
+    uint32_t t = 0u;
+    unsigned i;
+
+    status(d, 0x66u, 3u, 128, 136, 134, 130, 0u);
+    decode_init(&st);
+    take(&st, d, t);
+    t += PERIOD;
+    take(&st, d, t);
+    for (i = 0; i < 300u; i++) {
+        t += (i % 3u == 0u) ? 3u * PERIOD : (i % 3u == 1u) ? PERIOD : 2u * PERIOD;
+        TT_EQ(shown_at(&st, t), 1254);              /* just before the next */
+        take(&st, d, t);
+        TT_EQ(shown_at(&st, t), 1254);
+    }
+}
+
+/* --- beside the knock figures --------------------------------------------- */
+
+/* The converter restarting with the engine running (decode_init()) starts
+ * at "not known" and takes the ECU's two next statuses; nothing is kept
+ * anywhere to revive. */
+static void test_a_restart_starts_not_known(void)
+{
+    static const uint8_t locked[8] =
+        { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0xF2 };
+    decode_state_t st;
+
+    decode_init(&st);
+    take(&st, locked, 0u);
+    take(&st, locked, PERIOD);
+    TT_EQ(shown_at(&st, PERIOD), 1254);
+    decode_init(&st);
+    TT_EQ(shown_at(&st, PERIOD), -1);
+    take(&st, locked, 2u * PERIOD);
+    TT_EQ(shown_at(&st, 2u * PERIOD), -1);
+    take(&st, locked, 3u * PERIOD);
+    TT_EQ(shown_at(&st, 3u * PERIOD), 1254);
+}
+
+/* 0x607's knock figures and its flags are what they were with any
+ * CylConfig beside them, and CylConfig is what it is with any of them. */
+static void test_the_rest_of_0x607_does_not_move(void)
+{
+    static const uint8_t a[8] =
+        { 0x60, 0x2A, 0x82, 0x88, 0x86, 0x80, 0x00, 0xD0 };
+    decode_state_t none, st;
+    tx_values_t v;
+    uint8_t plain[TXFRAME_DLC], with[TXFRAME_DLC];
+    unsigned fill;
+
+    decode_init(&none);
+    decode_init(&st);
+    take(&st, a, 0u);
+    take(&st, a, PERIOD);
+    for (fill = 0; fill < 256u; fill++) {
+        memset(&v, 0, sizeof v);
+        memset(v.knock, (int)fill, sizeof v.knock);
+        v.knock_flags = (uint8_t)(fill & 0x1Fu);
+        txframes_knock(&v, &none, plain);
+        txframes_knock(&v, &st, with);
+        TT_EQ(plain[5], 0u);
+        TT_EQ(plain[6], 0u);
+        TT_EQ(with[5], 0x08u);
+        TT_EQ(with[6], 0x6Bu);
+        plain[5] = with[5];
+        plain[6] = with[6];
+        TT_TRUE(memcmp(plain, with, sizeof plain) == 0);
+        /* b0-b4 one up as ever, "not known" 0 */
+        TT_EQ(with[0], (uint8_t)(fill + 1u));
+        TT_EQ(with[4], (uint8_t)(fill + 1u));
+    }
+}
+
+/* The status touches nothing else of the decoded state, and no other
+ * frame touches it. */
+static void test_the_status_and_the_other_frames_keep_apart(void)
+{
+    static const uint8_t a[8] =
+        { 0x60, 0x2A, 0x82, 0x88, 0x86, 0x80, 0x00, 0xD0 };
+    static const uint8_t engine[8] =
+        { 0x01, 0x23, 0x90, 0x0C, 0x25, 0x26, 0x17, 0x25 };
+    static const uint16_t k_ids[] = {
+        CAN_ID_SPEED, CAN_ID_ENGINE, CAN_ID_COOLANT, CAN_ID_TANK, CAN_ID_OIL,
+        CAN_ID_FUEL, CAN_ID_TEL, CAN_ID_TEL2,
+    };
+    decode_state_t st, before;
+    size_t i;
+
+    decode_init(&st);
+    decode_frame(&st, CAN_ID_ENGINE, engine, 8u);
+    before = st;
+    take(&st, a, 0u);
+    take(&st, a, PERIOD);
+    TT_EQ(st.rpm_q4, before.rpm_q4);
+    TT_EQ(st.throttle, before.throttle);
+    TT_EQ(shown_at(&st, PERIOD), 2154);
+
+    for (i = 0; i < sizeof k_ids / sizeof k_ids[0]; i++) {
+        decode_frame(&st, k_ids[i], engine, 8u);
+        decode_frame(&st, k_ids[i], a, 8u);
+    }
+    TT_EQ(shown_at(&st, PERIOD), 2154);
+    TT_EQ(st.cyl_n, CYL_AGREE);
+}
+
+int main(void)
+{
+    printf("test_cylconfig\n");
+    TT_RUN(test_the_reference_crc_is_the_contracts);
+    TT_RUN(test_the_contracts_six_frames);
+    TT_RUN(test_the_contracts_table);
+    TT_RUN(test_every_four_from_124_to_140);
+    TT_RUN(test_every_byte_in_every_place);
+    TT_RUN(test_one_cylinder_at_a_time);
+    TT_RUN(test_the_crc_a_byte_at_a_time_is_the_bit_loop);
+    TT_RUN(test_a_turned_bit_is_not_known_at_once);
+    TT_RUN(test_a_frame_of_another_length_is_no_status);
+    TT_RUN(test_another_format_or_no_release_is_no_status);
+    TT_RUN(test_what_two_statuses_have_to_agree_in);
+    TT_RUN(test_two_fours_in_turn_are_never_shown);
+    TT_RUN(test_after_a_bad_one_it_takes_two_again);
+    TT_RUN(test_a_status_older_than_the_limit_is_not_known);
+    TT_RUN(test_after_a_gap_it_takes_two_again);
+    TT_RUN(test_an_old_status_never_comes_round_young);
+    TT_RUN(test_a_lost_status_does_not_unsettle_it);
+    TT_RUN(test_a_restart_starts_not_known);
+    TT_RUN(test_the_rest_of_0x607_does_not_move);
+    TT_RUN(test_the_status_and_the_other_frames_keep_apart);
+    return TT_SUMMARY();
+}

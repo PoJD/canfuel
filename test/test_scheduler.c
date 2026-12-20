@@ -44,6 +44,7 @@ static sched_result_t run_opts(const char *log, sched_opts_t o)
 static sched_result_t run(const char *log, uint32_t tick_ms, bool eeprom)
 {
     sched_opts_t o;
+    memset(&o, 0, sizeof o);
     o.tick_ms = tick_ms;
     o.jitter_ms = 0;
     o.eeprom_writes = eeprom;
@@ -99,6 +100,7 @@ static void test_an_irregular_tick_changes_nothing(void)
     sched_result_t even = run(DRIVE, 1, false);
     sched_result_t rough;
 
+    memset(&o, 0, sizeof o);
     o.tick_ms = 1;
     o.jitter_ms = 30;                   /* 1 to 31 ms between passes */
     o.eeprom_writes = false;
@@ -371,6 +373,148 @@ static void test_never_two_frames_in_one_pass(void)
     TT_TRUE(r.min_send_gap_ms >= (uint32_t)TX_SLOT_MS - 1u);
 }
 
+/* ===================================================================== *
+ *  CylConfig, 0x607 b5-b6, from the status of 0x6B2 (version 5.0).
+ *
+ *  No capture holds a -tel6 image's status, so sched.h puts the contract's
+ *  own frames (aqyecu's docs/audit/engine-health/AQY-tel6-CylConfig.md)
+ *  among a recorded drive's, every 160 ms as the ECU sends them, and they
+ *  go the device's whole way: decode_frame(), the age on reception, the
+ *  EEPROM write's blindness, the age again before 0x607, txframes_knock().
+ *  test_cylconfig.c holds the rule frame by frame; here it is the schedule
+ *  it has to live in.
+ * ===================================================================== */
+#define TEL_DRIVE   "91_wot3tel2b_z1.txt"
+
+static const uint8_t k_cyl_a[8] =       /* SAVED, locked: 1254 */
+    { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xCD };
+static const uint8_t k_cyl_image[8] =   /* the image's own: 2154 */
+    { 0x60, 0x2A, 0x82, 0x88, 0x86, 0x80, 0x00, 0xD0 };
+
+static sched_opts_t cyl_opts(uint32_t tick_ms, bool eeprom,
+                             const uint8_t *frame)
+{
+    sched_opts_t o;
+
+    memset(&o, 0, sizeof o);
+    o.tick_ms = tick_ms;
+    o.eeprom_writes = eeprom;
+    o.cyl_period_ms = 160u;
+    memcpy(o.cyl_frame, frame, 8u);
+    return o;
+}
+
+/* Every 0x607 of the drive carries the number, from the first one on -- two
+ * statuses are in by the time slot 22 comes -- through every EEPROM write
+ * and at any tick; and the frame's other six bytes are, 0x607 for 0x607,
+ * what they are with no status on the bus at all. */
+static void test_cylconfig_rides_every_0x607(void)
+{
+    sched_result_t plain = run(TEL_DRIVE, 1, true);
+    sched_result_t s;
+    sched_opts_t o;
+
+    TT_EQ(plain.cyl_known, 0u);
+    TT_TRUE(plain.cyl_unknown > 100u);
+    TT_EQ(plain.cyl_unknown, plain.sends_by[SCHED_TX_KNOCK]);
+
+    s = run_opts(TEL_DRIVE, cyl_opts(1, true, k_cyl_a));
+    TT_TRUE(s.frames_lost > 0u);        /* the writes did happen ...      */
+    TT_TRUE(s.cyl_lost > 0u);           /* ... and took statuses with them */
+    TT_EQ(s.cyl_unknown, 0u);
+    TT_EQ(s.cyl_known, s.sends_by[SCHED_TX_KNOCK]);
+    TT_EQ(s.cyl_word_min, 1254u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 1254u + WIRE_BIAS);
+    TT_EQ(s.knock_hash, plain.knock_hash);
+    TT_EQ(s.sends, plain.sends);
+    TT_EQ(s.two_in_one_pass, 0u);
+    TT_EQ(s.cp.total_ul, plain.cp.total_ul);
+    TT_EQ(s.cp.tel.knocks, plain.cp.tel.knocks);
+
+    s = run_opts(TEL_DRIVE, cyl_opts(10, false, k_cyl_image));
+    TT_EQ(s.cyl_unknown, 0u);
+    TT_EQ(s.cyl_word_min, 2154u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 2154u + WIRE_BIAS);
+
+    o = cyl_opts(1, true, k_cyl_image);
+    o.jitter_ms = 30;                   /* 1 to 31 ms between passes */
+    s = run_opts(TEL_DRIVE, o);
+    TT_EQ(s.cyl_unknown, 0u);
+    TT_EQ(s.cyl_word_min, 2154u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 2154u + WIRE_BIAS);
+}
+
+/* The ECU stops reporting while the converter goes on sending: the last
+ * 0x607 with the number left no later than CYL_AGE_MS after the last
+ * status, and every one after it reads "not known". And one that starts
+ * late -- the converter up before the ECU -- reads "not known" until then,
+ * the number from the next 0x607 on. */
+static void test_cylconfig_goes_with_the_status(void)
+{
+    sched_opts_t o = cyl_opts(1, true, k_cyl_a);
+    sched_result_t s;
+    size_t all;
+
+    o.cyl_until_ms = 60000u;
+    s = run_opts(TEL_DRIVE, o);
+    all = s.sends_by[SCHED_TX_KNOCK];
+    TT_TRUE(s.cyl_known >= 59u && s.cyl_known <= 61u);
+    TT_EQ(s.cyl_known + s.cyl_unknown, all);
+    TT_TRUE(s.cyl_last_ms < 60000u + CYL_AGE_MS);
+    TT_TRUE(s.cyl_last_ms > 60000u - 1100u);
+    TT_EQ(s.cyl_word_max, 1254u + WIRE_BIAS);
+
+    o = cyl_opts(1, true, k_cyl_a);
+    o.cyl_from_ms = 60000u;
+    s = run_opts(TEL_DRIVE, o);
+    TT_EQ(s.cyl_known + s.cyl_unknown, all);
+    TT_TRUE(s.cyl_unknown >= 59u && s.cyl_unknown <= 61u);
+    TT_TRUE(s.cyl_first_ms >= 60000u + 160u);
+    TT_TRUE(s.cyl_first_ms < 60000u + 160u + 1100u);
+    TT_EQ(s.cyl_word_min, 1254u + WIRE_BIAS);
+}
+
+/* What must never put a number on the display, however long it goes on:
+ * statuses further apart than CYL_AGE_MS, two fours taking turns, a status
+ * that does not hold. And one bad status in ten costs the 0x607 that falls
+ * right behind it and no other. */
+static void test_cylconfig_is_not_known_without_two_fresh_ones(void)
+{
+    sched_opts_t o;
+    sched_result_t s;
+    size_t all;
+
+    o = cyl_opts(1, true, k_cyl_a);
+    o.cyl_period_ms = 600u;
+    s = run_opts(TEL_DRIVE, o);
+    all = s.sends_by[SCHED_TX_KNOCK];
+    TT_TRUE(s.cyl_sent > 100u);
+    TT_EQ(s.cyl_known, 0u);
+
+    o = cyl_opts(1, true, k_cyl_a);
+    memcpy(o.cyl_other, k_cyl_image, 8u);
+    o.cyl_other_every = 2u;
+    s = run_opts(TEL_DRIVE, o);
+    TT_EQ(s.cyl_known, 0u);
+
+    o = cyl_opts(1, true, k_cyl_a);
+    o.cyl_frame[7] ^= 0x80u;
+    s = run_opts(TEL_DRIVE, o);
+    TT_EQ(s.cyl_known, 0u);
+
+    o = cyl_opts(1, true, k_cyl_a);
+    memcpy(o.cyl_other, k_cyl_a, 8u);
+    o.cyl_other[3] ^= 0x01u;            /* a bit on the way, the CRC's to find */
+    o.cyl_other_every = 10u;
+    s = run_opts(TEL_DRIVE, o);
+    TT_EQ(s.cyl_known + s.cyl_unknown, all);
+    TT_TRUE(s.cyl_known > all / 2u);
+    TT_TRUE(s.cyl_unknown > 0u);
+    TT_TRUE(s.cyl_unknown < all / 3u);
+    TT_EQ(s.cyl_word_min, 1254u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 1254u + WIRE_BIAS);
+}
+
 int main(void)
 {
     printf("test_scheduler\n");
@@ -384,5 +528,8 @@ int main(void)
     TT_RUN(test_never_two_frames_in_one_pass);
     TT_RUN(test_the_ecu_frame_survives_the_scheduler);
     TT_RUN(test_a_silent_bus_reaches_the_eeprom_not_at_all);
+    TT_RUN(test_cylconfig_rides_every_0x607);
+    TT_RUN(test_cylconfig_goes_with_the_status);
+    TT_RUN(test_cylconfig_is_not_known_without_two_fresh_ones);
     return TT_SUMMARY();
 }

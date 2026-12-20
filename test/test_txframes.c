@@ -1,4 +1,4 @@
-/* test_txframes.c -- the byte layout of 0x600 to 0x60A.
+/* test_txframes.c -- the byte layout of 0x600 to 0x60B.
  *
  * These offsets are not an internal detail: mfd15/tri/S-AQY.TRI has already
  * been uploaded to a real display and reads exactly these bytes. Getting one
@@ -15,7 +15,7 @@
  *   0603;0;0;1 CanRxErr  0603;0;1;1 CanTxErr    0603;0;2;1 RxLost
  *   0603;0;3;1 the six flag bits, shift = n and mask = 1 << n
  *   0603;0;4;1 ResetCause (mask 001F)           0603;0;5;1 TxRefused
- *   0603;0;6;2 Uptime
+ *   0603;0;6;2 Uptime (a row until 5.0; CylConfig has it since)
  *   0604;0;0;1 IdleHealth  0604;0;1;1 IdleSec  0604;0;2;1 MisfIdle
  *   0604;0;3;1 CylWeak     0604;0;4;1 WeakBy (x 0.02)  0604;0;5;1 Load
  *   0604;0;7;1 IdleNow (mask 0001), Band1 (shift 2, mask 0004),
@@ -25,6 +25,7 @@
  *   0606;0;0;1 .. 0606;0;3;1 Misf1-Misf4  0606;0;4;1 .. 0606;0;7;1 DrvMisf1-4
  *   0607;0;0;1 PullRetard (x 0.75)  0607;0;1;1 PullCyl
  *   0607;0;2;1 DrvRetard (x 0.75)   0607;0;3;1 DrvRetCyl  0607;0;4;1 Knocks
+ *   0607;0;5;2 CylConfig (a word, x 1, -1; test_cylconfig.c holds it)
  *   0608;0;0;2 Lambda (signed)  0608;0;2;1 Front  0608;0;3;1 Rear
  *   0608;0;4;1 Adapt1  0608;0;5;1 Adapt2  0608;0;6;1 Altitude
  *   0609;0;0;1 DrvIdleMin  0609;0;1;1 DrvHealth  0609;0;2;1 DrvMisf (x 0.1)
@@ -537,6 +538,7 @@ static void test_health_frame_offsets(void)
 static void test_the_ecu_frames_read_unknown_on_a_quiet_bus(void)
 {
     compute_t c;
+    decode_state_t st;
     tx_values_t v;
     uint8_t out[TXFRAME_DLC];
     size_t i;
@@ -563,7 +565,8 @@ static void test_the_ecu_frames_read_unknown_on_a_quiet_bus(void)
         TT_EQ(out[i], 0u);
     }
     txframes_gather_knock(&v, &c, late);
-    txframes_knock(&v, out);
+    decode_init(&st);
+    txframes_knock(&v, &st, out);
     for (i = 0; i < 7u; i++) {
         TT_EQ(out[i], 0u);
     }
@@ -597,8 +600,10 @@ static void test_no_ecu_frame_is_not_known_not_zero(void)
     TT_EQ(out[5], 0u);
     TT_EQ(out[7] & 0x1Fu, HEALTH_FLAG_DATA_LIVE | (out[7] & HEALTH_FLAG_IDLING));
     txframes_gather_knock(&v, &r.cp, r.cp.last_data_ms);
-    txframes_knock(&v, out);
+    txframes_knock(&v, &r.st, out);
     TT_EQ(out[4], 0u);
+    TT_EQ(out[5], 0u);                  /* CylConfig from 0x6B2    */
+    TT_EQ(out[6], 0u);
     txframes_gather_drive(&v, &r.cp, r.cp.last_data_ms);
     txframes_hist(&v, out);
     TT_TRUE(out[1] != 0u);              /* DrvHealth from 0x280    */
@@ -629,6 +634,7 @@ static void test_rough_frame_offsets(void)
 /* 0x606 and 0x607, pinned against the TRI rows in the header above. */
 static void test_misf_and_knock_frame_offsets(void)
 {
+    decode_state_t st;
     tx_values_t v;
     uint8_t out[TXFRAME_DLC];
     uint8_t i;
@@ -650,14 +656,35 @@ static void test_misf_and_knock_frame_offsets(void)
     v.knock[3] = 4u;                    /* DrvRetCyl               */
     v.knock[4] = 13u;                   /* Knocks                  */
     v.knock_flags = KNOCK_FLAG_PULL | KNOCK_FLAG_LIVE;
-    txframes_knock(&v, out);
+    decode_init(&st);
+    txframes_knock(&v, &st, out);
     TT_EQ(out[0], 7u);
     TT_EQ(out[1], 3u);
     TT_EQ(out[2], 9u);
     TT_EQ(out[3], 5u);
     TT_EQ(out[4], 14u);
+    TT_EQ(out[5], 0u);                  /* CylConfig: no status    */
+    TT_EQ(out[6], 0u);
+    TT_EQ(out[7] & 0x1Fu, 0x03u);
+    TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, 1u);
+
+    /* CylConfig, 0607;0;5;2: the word decode.c keeps, the number one up
+     * and the high byte first, once CYL_AGREE statuses agreed -- and not
+     * one sooner. The other six bytes do not move. 0x04E7 is 1254 + 1. */
+    st.cyl[0] = 0x04u;
+    st.cyl[1] = 0xE7u;
+    st.cyl_n = (uint8_t)(CYL_AGREE - 1u);
+    txframes_knock(&v, &st, out);
     TT_EQ(out[5], 0u);
     TT_EQ(out[6], 0u);
+    st.cyl_n = (uint8_t)CYL_AGREE;
+    txframes_knock(&v, &st, out);
+    TT_EQ(out[0], 7u);
+    TT_EQ(out[1], 3u);
+    TT_EQ(out[2], 9u);
+    TT_EQ(out[3], 5u);
+    TT_EQ(out[4], 14u);
+    TT_EQ(be16(out + 5), 1254u + WIRE_BIAS);
     TT_EQ(out[7] & 0x1Fu, 0x03u);
     TT_EQ(out[7] >> HEALTH_VERSION_SHIFT, 1u);
 }
@@ -940,7 +967,7 @@ static void test_the_drive_on_the_wire(void)
     TT_TRUE((uint32_t)(at - r.cp.last_data_ms) <= (uint32_t)DATA_TIMEOUT_MS);
     memset(&v, 0, sizeof v);
     txframes_gather_knock(&v, &r.cp, at);
-    txframes_knock(&v, out);
+    txframes_knock(&v, &r.st, out);
     TT_EQ(unwire(out[2], WIRE_BIAS), 6u);       /* DrvRetard, 4.5 degCA */
     TT_EQ(unwire(out[3], WIRE_BIAS), 2u);       /* on cylinder 2        */
     TT_EQ(unwire(out[4], WIRE_BIAS), 13u);      /* Knocks               */

@@ -12,6 +12,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "config.h"
+
 /* Returned by the temperature fields when the sensor reports 0xFF. It is
  * outside any physical range, so it can never collide with a reading. */
 #define DECODE_TEMP_INVALID     ((int16_t)-32768)
@@ -77,6 +79,16 @@ typedef struct {
      * which turns 0x604's Load into VCDS's per cent (config.h, "Load").
      * 0 until it came, and while the engine is stopped. */
     uint16_t tel2_cap;
+
+    /* 0x6B2, the idle's four bytes (config.h, "the idle's four bytes"). cyl
+     * is the last good status as it is compared: CylConfig as 0x607 carries
+     * it (the number one up, the high byte first), b0 without the lock and
+     * the refusal, the release. cyl_n is how many in a row agreed in all
+     * four, to CYL_AGREE; cyl_ms the low word of the time the last 0x6B2
+     * came, by decode_cyl_seen(). */
+    uint8_t  cyl[4];
+    uint8_t  cyl_n;
+    uint16_t cyl_ms;
 } decode_state_t;
 
 /* Zero state: no readings yet, speed invalid, temperatures invalid. */
@@ -90,6 +102,40 @@ void decode_init(decode_state_t *st);
  */
 bool decode_frame(decode_state_t *st, uint16_t can_id,
                   const uint8_t *data, uint8_t dlc);
+
+/* The age of 0x6B2's status, measured where the contract asks for it: on
+ * reception and at transmission (config.h, "the idle's four bytes").
+ *
+ * decode_cyl_seen(): after decode_frame() took a 0x6B2 in, with the pass's
+ * time. A status that follows the one before by more than CYL_AGE_MS is the
+ * first of a new run, whatever it agreed with.
+ *
+ * decode_cyl_age(): before 0x607 is put together. A status older than
+ * CYL_AGE_MS is "not known", and stays so until two fresh ones agree: this
+ * runs every second, so the sixteen bits of the time kept (65 s) never come
+ * round to make an old status young.
+ *
+ * Macros and not functions, for the caller's sake: main.c's state is a
+ * file-static, so here its fields are direct accesses, against a call and
+ * the same fields behind a pointer (optimisation.md, section 13). `st` is
+ * evaluated more than once: pass the address of an object and nothing with a
+ * side effect. `now` is the free-running millisecond clock; only its low
+ * word is used, and the difference is right across its wrap. */
+#define decode_cyl_seen(st, now) \
+    do { \
+        if ((uint16_t)((uint16_t)(now) - (st)->cyl_ms) > (uint16_t)CYL_AGE_MS \
+            && (st)->cyl_n > 1u) { \
+            (st)->cyl_n = 1u; \
+        } \
+        (st)->cyl_ms = (uint16_t)(now); \
+    } while (0)
+
+#define decode_cyl_age(st, now) \
+    do { \
+        if ((uint16_t)((uint16_t)(now) - (st)->cyl_ms) > (uint16_t)CYL_AGE_MS) { \
+            (st)->cyl_n = 0u; \
+        } \
+    } while (0)
 
 /* Whole rpm, for the places that want a human number rather than quarters.
  *
