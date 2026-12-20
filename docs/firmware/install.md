@@ -209,7 +209,7 @@ its bottom rows; `mfd15/logo/logo.bmp` is the tested car's, as an example.
 ### 2.2 *(optional)* oDSS by script
 
 `mfd15/tools/odss.py` does in oDSS what is clicked by hand: the TRI, the
-pages, the gear ratios and the warning pop-up. It runs on a Windows laptop
+pages and the gear ratios. It runs on a Windows laptop
 and asks for the display's two buttons after every upload. First used on
 20/12/2026, for firmware 4.0's file. **Follow `mfd15/docs/odss-script.md`**,
 which also says how the laptop is set up.

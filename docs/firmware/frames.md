@@ -550,6 +550,8 @@ own clearing on it (aqyecu's
 Adapt2 to 0), the readiness and the misfire counters with the faults.**
 Read Adapt1 and Adapt2 off the display first.
 
+- **Verified in the car** (the owner, 20/12/2026): the gesture cleared the
+  fault memory.
 - **The acknowledgement is `Fault` going to 0.** Nothing is repeated by
   itself; if `Fault` stands, the gesture is made again.
 - **It is sent only with a fault in the memory.** With `Fault` at 0 the
