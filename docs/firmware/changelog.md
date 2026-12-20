@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 5.0 | `456b0db` | `2d7f712` | not yet |
 | 4.0 | `e8bf9c0` | `55d3637` | 19/12/2026 |
 | 3.0 | `3be0b4a` | `763c5c0` | 19/12/2026 |
 | 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
@@ -59,13 +60,24 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-**This will be 5.0, a major: the TRI changes with it** (mfd15's row 32,
-`Uptime`, becomes `CylConfig`), and it shows nothing new without an ECU
-image whose recipe ends in `-tel6`. Written on a branch while that image's
-first flash was not yet verified, and on `main` at the owner's word the same
-night (20/12/2026), while the image was being put right at the desk (the
-first `-tel6` written sent no 0x6B2 before the start). Not cut, not
-flashed, not read on a bench.
+Nothing yet.
+
+---
+
+## 5.0 — cut 20/12/2026, not yet flashed
+
+Cut at the owner's word on 20/12/2026, the night the ECU image `…-tel6`
+was first written (it sent no 0x6B2 before the start, and was being put
+right at the desk). Changes since 4.0. **Major: the TRI changes with it**
+— mfd15's `tri/S-AQY.TRI` (the commit in *Versions*): `CylConfig` in the
+row of `Uptime`, 32; the pages in mfd15's `docs/pages.md`, *With converter
+firmware 5.0* — CylConfig on page 3, in CylWeak's place. **The two go in
+together.** **CylConfig needs an ECU image whose recipe ends in `-tel6`**
+and that sends 0x6B2: on any other it reads "not known" (−1), and
+everything else is as in 4.0. The flash is the usual one, `python
+tools/flash.py --power-from-programmer --preserve-eeprom`; the trip
+record survives it. Written on a branch (the owner, 20/12/2026) and on
+`main` the same night; **not flashed, not read on a bench**.
 
 - **CylConfig: which four idle bytes the ECU says it uses, 0x607 b5–b6**
   (20/12/2026; `frames.md`, *CylConfig*; the contract is aqyecu's
