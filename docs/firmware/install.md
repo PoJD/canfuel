@@ -79,7 +79,7 @@ cheapest test of the CAN driver there is.
 | # | Step | Needs | Repository |
 |---|---|---|---|
 | 1 | Build and test on a PC | gcc, make, Python | `canfuel` |
-| 2 | Upload the display configuration, and *(optional)* a start image; *(next)* oDSS by script (2.2) | the display and its configuration tool | `mfd15` |
+| 2 | Upload the display configuration, and *(optional)* a start image; *(optional)* oDSS by script (2.2) | the display and its configuration tool | `mfd15` |
 | 3 | Make up the harness | crimping tools, the loom parts | `kicad` |
 | 4 | Prove the programmer, with no board | a programmer, a USB port, MPLAB X | `canfuel` |
 | 5 | Populate and programme a board | programmer, XC8, an iron | `canfuel` |
@@ -206,14 +206,13 @@ car, a logo, anything. Nothing depends on it. **Follow `mfd15/README.md`,
 It appears at the next power-up. The panel is square and the boot text covers
 its bottom rows; `mfd15/logo/logo.bmp` is the tested car's, as an example.
 
-### 2.2 *(next, after firmware 4.0 is flashed and driven)* oDSS by script
+### 2.2 *(optional)* oDSS by script
 
-**Planned by the owner on 19/12/2026, not yet done**: a script in
-`mfd15/tools/` that does in oDSS what is clicked by hand — the TRI, the
-pages, the gear ratios — written by a Claude Code session on the Windows
-laptop, which then has to see the display's hotspot and the internet at
-once. **Follow `mfd15/docs/odss-script.md`**: how the laptop is set up for
-it, by the session itself, and what goes into git.
+`mfd15/tools/odss.py` does in oDSS what is clicked by hand: the TRI, the
+pages, the gear ratios and the warning pop-up. It runs on a Windows laptop
+and asks for the display's two buttons after every upload. First used on
+20/12/2026, for firmware 4.0's file. **Follow `mfd15/docs/odss-script.md`**,
+which also says how the laptop is set up.
 
 ---
 
