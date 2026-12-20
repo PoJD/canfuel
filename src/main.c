@@ -129,9 +129,16 @@ static bool pardon_overflow = false;
 static uint8_t rx_lost = 0u;
 static bool    overflow_seen = false;
 
-static void tx_fail_count(void)
+/* The one frame of the slot, assembled here by txframes and sent from here.
+ * File scope and one function for every slot's sending (version 5.0): the
+ * eleven slots each loaded the identifier, the buffer's address and the
+ * length and tested the answer for themselves, some thirty bytes of program
+ * memory apiece (optimisation.md, section 13). */
+static uint8_t buf[TXFRAME_DLC];
+
+static void send(uint16_t id)
 {
-    if (tx_fail < 0xFFu) {
+    if (!hal_can_send(id, buf, TXFRAME_DLC) && tx_fail < 0xFFu) {
         tx_fail++;
     }
 }
@@ -173,7 +180,6 @@ static uint8_t diag_flags(bool can_ok, bool unhealthy, bool unhealthy_now,
 int main(void)
 {
     persist_record_t rec;
-    uint8_t  buf[TXFRAME_DLC];
     uint32_t now;
     uint32_t last_slot;
     uint8_t  slot = 0u;
@@ -294,9 +300,7 @@ int main(void)
                 txframes_gather(&tx, &cp, &st, vdd_c, now);
 
                 txframes_fuel(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_FUEL, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_FUEL);
 
                 /* Both halves of the same reading, and config.h says why there
                  * are two. An overflow is an instant rather than a state --
@@ -316,9 +320,7 @@ int main(void)
                             unhealthy_hold > 0u, phase);
             } else if (sub == (uint8_t)TX_SUB_ENGINE) {
                 txframes_engine(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_ENGINE, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_ENGINE);
             } else if (sub == (uint8_t)TX_SUB_AIR) {
                 /* 0x60B, the ECU's second frame's cells (version 4.0) --
                  * or, the one time the pedal has asked for it, the clearing
@@ -332,27 +334,21 @@ int main(void)
                 } else {
                     txframes_air(&cp, &st, now, buf);
                 }
-                if (!hal_can_send(id, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(id);
             } else if (sub == (uint8_t)TX_SUB_LAMBDA) {
                 /* 0x608, lambda, ten times a second (version 3.0): the
                  * controller's mean since the last one. */
                 compute_tel_lambda(&cp);
                 txframes_gather_lambda(&tx, &cp, now);
                 txframes_lambda(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_LAMBDA, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_LAMBDA);
             } else if (slot == (uint8_t)TX_SLOT_TRIP) {
                 /* The trip totals are gathered here and not with the rest:
                  * 0x602 goes out once a second, so computing them ten times a
                  * second was two divisions by 1000 for nobody. */
                 txframes_gather_trip(&tx, &cp, now);
                 txframes_trip(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_TRIP, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_TRIP);
             } else if (slot == (uint8_t)TX_SLOT_DIAG) {
                 /* This slot comes round once per TX_SLOTS_PER_SEC slots, so
                  * the uptime is a counter here rather than now/1000 -- which
@@ -390,9 +386,7 @@ int main(void)
                                          hal_sys_reset_cause(), tx_fail,
                                          uptime_s);
                     txframes_diag(&tx, buf);
-                    if (!hal_can_send(CAN_ID_TX_DIAG, buf, TXFRAME_DLC)) {
-                        tx_fail_count();
-                    }
+                    send(CAN_ID_TX_DIAG);
                 }
             } else if (slot == (uint8_t)TX_SLOT_HEALTH) {
                 /* 0x604, the engine-health frame. NOT behind the jumper, the
@@ -402,39 +396,29 @@ int main(void)
                 compute_tel_second(&cp, &st);
                 txframes_gather_health(&tx, &cp, now);
                 txframes_health(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_HEALTH, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_HEALTH);
             } else if (slot == (uint8_t)TX_SLOT_ROUGH) {
                 /* 0x605, each cylinder's roughness, the last second's;
                  * and the window's weakest cylinder for the next 0x604. */
                 compute_tel_weak(&cp);
                 txframes_gather_rough(&tx, &cp, now);
                 txframes_rough(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_ROUGH, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_ROUGH);
             } else if (slot == (uint8_t)TX_SLOT_MISF) {
                 /* 0x606, the misfires: the last minute of idle, the drive. */
                 txframes_gather_misf(&tx, &cp, now);
                 txframes_misf(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_MISF, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_MISF);
             } else if (slot == (uint8_t)TX_SLOT_KNOCK) {
                 /* 0x607, the knock control's retard and the knocks. */
                 txframes_gather_knock(&tx, &cp, now);
                 txframes_knock(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_KNOCK, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_KNOCK);
             } else if (slot == (uint8_t)TX_SLOT_DRIVE) {
                 /* 0x609, this drive so far. */
                 txframes_gather_drive(&tx, &cp, now);
                 txframes_hist(&tx, buf);
-                if (!hal_can_send(CAN_ID_TX_DRIVE, buf, TXFRAME_DLC)) {
-                    tx_fail_count();
-                }
+                send(CAN_ID_TX_DRIVE);
             } else if (slot == (uint8_t)TX_SLOT_PERSIST) {
                 rec.total_ul          = cp.total_ul;
                 rec.total_mm          = cp.total_mm;

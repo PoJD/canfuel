@@ -7,7 +7,6 @@
 #include <string.h>
 
 #include "decode.h"
-#include "fastmul.h"
 #include "config.h"
 
 /* Little endian on the wire. The car is little endian throughout; only the
@@ -101,9 +100,14 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         st->speed_valid = (data[1] & SPEED_GATE_REQUIRED) != 0u &&
                           (data[1] & SPEED_GATE_FORBIDDEN) == 0u;
         if (st->speed_valid) {
-            /* raw * 0.005 km/h. mul_u32_u16 rather than a plain multiply for
-             * the same reason as everywhere else: XC8 would call ___lmul. */
-            st->speed_mmh = mul_u32_u16(u16le(data, 2), 5u);
+            /* raw * 0.005 km/h: the word times five, as its two bytes'
+             * products -- each one MULWF, which a plain wide multiply is
+             * not (XC8 would call ___lmul). Not mul_u32_u16(): this was its
+             * only use in this file, and a static function of a header is
+             * linked once for every file that calls it (optimisation.md,
+             * section 13). */
+            st->speed_mmh = (uint32_t)((uint16_t)data[2] * (uint16_t)5u) +
+                            ((uint32_t)((uint16_t)data[3] * (uint16_t)5u) << 8);
         }
         return true;
 

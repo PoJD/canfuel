@@ -676,12 +676,20 @@ uint16_t compute_pedal_raw_cp(uint8_t b5)
                                   (uint16_t)PEDAL_SCALE_Q8) >> 8);
 }
 
+/* THE STATE IS WORKED ON IN A FILE-STATIC COPY (optimisation.md, sections 12
+ * and 13): a field behind the torque_t * is an indirect access at every one
+ * of some fifty, a file-static a direct one. torque_step() copies the state
+ * in, runs the frame on the copy and copies it back; the state proper stays
+ * in compute_t. Not re-entrant: only compute_on_engine() calls it, from the
+ * main loop. */
+static torque_t tqw;
+
 /* The pedal shown: slowly through the band 0..PEDAL_BAND_CP, fast above it,
  * one regime per frame (config.h, the pedal). dt is at most
  * TORQUE_DT_MAX_MS, so every step fits a uint16. */
-static void pedal_step(torque_t *t, uint16_t x, uint16_t dt)
+static void pedal_step(uint16_t x, uint16_t dt)
 {
-    uint16_t y = t->pedal_cp;
+    uint16_t y = tqw.pedal_cp;
     uint16_t lim, step;
 
     if (x > y) {
@@ -703,43 +711,44 @@ static void pedal_step(torque_t *t, uint16_t x, uint16_t dt)
         }
         y = (y - lim > step) ? (uint16_t)(y - step) : lim;
     }
-    t->pedal_cp = y;
+    tqw.pedal_cp = y;
 }
 
 /* One 0x280: the pedal, the filter, and every TORQUE_PUBLISH_MS what 0x601
- * shows. No loop and no division but the two constant ones. */
-static void torque_step(torque_t *t, const decode_state_t *st, uint32_t now_ms)
+ * shows. No loop and no division but the two constant ones. On tqw, the
+ * working copy (above). */
+static void torque_frame(const decode_state_t *st, uint32_t now_ms)
 {
     uint32_t dt = 0u;
     uint32_t d_mag, step, p_d;
     int32_t d;
     bool at_rest, hard;
 
-    if (t->have_prev) {
-        dt = elapsed(now_ms, t->prev_ms);
+    if (tqw.have_prev) {
+        dt = elapsed(now_ms, tqw.prev_ms);
         if (dt > TORQUE_DT_MAX_MS) {
             dt = TORQUE_DT_MAX_MS;
         }
     }
-    t->prev_ms = now_ms;
-    t->have_prev = true;
+    tqw.prev_ms = now_ms;
+    tqw.have_prev = true;
 
-    pedal_step(t, compute_pedal_raw_cp(st->throttle), (uint16_t)dt);
+    pedal_step(compute_pedal_raw_cp(st->throttle), (uint16_t)dt);
 
     /* The pedal at rest counts once it has stayed there PEDAL_REST_MS. */
     if (st->throttle > THROTTLE_REST) {
-        t->resting = false;
-    } else if (!t->resting) {
-        t->resting = true;
-        t->rest_ms = now_ms;
+        tqw.resting = false;
+    } else if (!tqw.resting) {
+        tqw.resting = true;
+        tqw.rest_ms = now_ms;
     }
-    at_rest = t->resting && elapsed(now_ms, t->rest_ms) >= PEDAL_REST_MS;
+    at_rest = tqw.resting && elapsed(now_ms, tqw.rest_ms) >= PEDAL_REST_MS;
 
     hard = compute_torque_hard_zero(st);
     if (hard) {
-        t->y_cnm = 0;
+        tqw.y_cnm = 0;
     } else {
-        d = compute_torque_target_cnm(st, at_rest) - t->y_cnm;
+        d = compute_torque_target_cnm(st, at_rest) - tqw.y_cnm;
         d_mag = mag_s32(d);
         /* |d| is under 2**16 (b7 at most 27,030 cNm, the drag under 6,000)
          * and the factor under 2**16 (config.h checks it), so the product
@@ -750,42 +759,49 @@ static void torque_step(torque_t *t, const decode_state_t *st, uint32_t now_ms)
         step = (mul_u32_u16(d_mag, (uint16_t)((uint16_t)dt *
                    (uint16_t)((d > 0) ? TORQUE_ALPHA_UP_Q16 : TORQUE_ALPHA_DOWN_Q16)))
                 + 0xFFFFu) >> 16;
-        t->y_cnm += signed_as(d, step);
+        tqw.y_cnm += signed_as(d, step);
     }
 
     /* Publish on a TORQUE_PUBLISH_MS grid; a gap longer than two periods
      * starts the grid again rather than catching up. */
-    if (t->have_pub && elapsed(now_ms, t->pub_ms) < TORQUE_PUBLISH_MS) {
+    if (tqw.have_pub && elapsed(now_ms, tqw.pub_ms) < TORQUE_PUBLISH_MS) {
         return;
     }
-    if (t->have_pub && elapsed(now_ms, t->pub_ms) < 2u * TORQUE_PUBLISH_MS) {
-        t->pub_ms += TORQUE_PUBLISH_MS;
+    if (tqw.have_pub && elapsed(now_ms, tqw.pub_ms) < 2u * TORQUE_PUBLISH_MS) {
+        tqw.pub_ms += TORQUE_PUBLISH_MS;
     } else {
-        t->pub_ms = now_ms;
+        tqw.pub_ms = now_ms;
     }
-    t->have_pub = true;
+    tqw.have_pub = true;
 
     if (hard) {
-        t->shown_nm = 0;
-        t->shown_cnm = 0;
-        t->shown_kw = 0;
-        t->shown_d = 0;
+        tqw.shown_nm = 0;
+        tqw.shown_cnm = 0;
+        tqw.shown_kw = 0;
+        tqw.shown_d = 0;
         return;
     }
-    if (mag_s32(t->y_cnm - t->shown_cnm) >= TORQUE_HYST_CNM) {
-        uint32_t nm = div_const_round(mag_s32(t->y_cnm), 50u, DIVC_100);
-        t->shown_nm = (int16_t)signed_as(t->y_cnm, nm);
-        t->shown_cnm = signed_as(t->y_cnm, mul_u32_u16(nm, 100u));
+    if (mag_s32(tqw.y_cnm - tqw.shown_cnm) >= TORQUE_HYST_CNM) {
+        uint32_t nm = div_const_round(mag_s32(tqw.y_cnm), 50u, DIVC_100);
+        tqw.shown_nm = (int16_t)signed_as(tqw.y_cnm, nm);
+        tqw.shown_cnm = signed_as(tqw.y_cnm, mul_u32_u16(nm, 100u));
     }
     /* power_d [0.1 kW] = torque_cnm * rpm / 95500; |y| * rpm < 2**30 as
      * divconst.py requires (the trim's ceiling included). */
-    p_d = div_const_round(mul_u32_u16(mag_s32(t->y_cnm), (uint16_t)decode_rpm(st)),
+    p_d = div_const_round(mul_u32_u16(mag_s32(tqw.y_cnm), (uint16_t)decode_rpm(st)),
                           POWER_DIVISOR / 2u, DIVC_95500);
-    if (mag_s32(signed_as(t->y_cnm, p_d) - (int32_t)t->shown_d) >= POWER_HYST_D) {
+    if (mag_s32(signed_as(tqw.y_cnm, p_d) - (int32_t)tqw.shown_d) >= POWER_HYST_D) {
         uint32_t kw = div_const_round(p_d, 5u, DIVC_10);
-        t->shown_kw = (int16_t)signed_as(t->y_cnm, kw);
-        t->shown_d = (int16_t)signed_as(t->y_cnm, mul_u32_u16(kw, 10u));
+        tqw.shown_kw = (int16_t)signed_as(tqw.y_cnm, kw);
+        tqw.shown_d = (int16_t)signed_as(tqw.y_cnm, mul_u32_u16(kw, 10u));
     }
+}
+
+static void torque_step(torque_t *t, const decode_state_t *st, uint32_t now_ms)
+{
+    tqw = *t;
+    torque_frame(st, now_ms);
+    *t = tqw;
 }
 
 int16_t compute_torque_nm(const compute_t *c)
@@ -838,11 +854,17 @@ static uint32_t rough_scaled(const health_t *h)
                                                : h->rough_acc;
 }
 
+/* health_t's working copy for one 0x280, as tqw is torque_t's (above;
+ * optimisation.md, sections 12 and 13): compute_on_engine() copies the state
+ * in, start_watch(), idle_grade() and pull_watch() run on the copy, and it
+ * is copied back. Not re-entrant, for the same reason. */
+static health_t hw;
+
 /* THE IDLE GRADE. roughness() in tools/idledips.py, line for line, and the
  * order of the lines matters as much as their content -- the host diff holds
  * the two to the same byte over every timestamped fixture. config.h, 0x604,
  * has the reasoning behind every constant; what is here is only the order. */
-static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
+static void idle_grade(const decode_state_t *st, uint32_t now_ms)
 {
     uint16_t rpm_q4 = st->rpm_q4;
     uint32_t baseline;
@@ -855,120 +877,120 @@ static void idle_grade(health_t *h, const decode_state_t *st, uint32_t now_ms)
      * idles is part of one. */
     if (st->speed_mmh > STANDSTILL_MMH || st->throttle > THROTTLE_REST ||
         rpm_q4 == 0u) {
-        h->in_gate = false;
-        h->have_prev_ms = false;
-        h->have_prev_rpm = false;
-        h->idling = false;
+        hw.in_gate = false;
+        hw.have_prev_ms = false;
+        hw.have_prev_rpm = false;
+        hw.idling = false;
         return;
     }
 
-    if (!h->in_gate) {
-        h->in_gate = true;
-        h->idle_since_ms = now_ms;
-        h->base = (uint32_t)rpm_q4 << IDLE_BASE_SHIFT;
+    if (!hw.in_gate) {
+        hw.in_gate = true;
+        hw.idle_since_ms = now_ms;
+        hw.base = (uint32_t)rpm_q4 << IDLE_BASE_SHIFT;
     }
-    baseline = h->base >> IDLE_BASE_SHIFT;          /* a shift of 8: free */
-    settled = elapsed(now_ms, h->idle_since_ms) >= (uint32_t)IDLE_SETTLE_MS;
+    baseline = hw.base >> IDLE_BASE_SHIFT;          /* a shift of 8: free */
+    settled = elapsed(now_ms, hw.idle_since_ms) >= (uint32_t)IDLE_SETTLE_MS;
 
     /* Settling means QUIET, not elapsed time: an excursion restarts it.
      * "baseline - rpm >= trip", written without a signed subtraction. */
     if (!settled && baseline >= (uint32_t)rpm_q4 + IDLE_TRIP_RPM * 4u) {
-        h->idle_since_ms = now_ms;
+        hw.idle_since_ms = now_ms;
     }
 
-    h->hist_warm = st->oil_c100 != DECODE_TEMP_INVALID &&
+    hw.hist_warm = st->oil_c100 != DECODE_TEMP_INVALID &&
                    st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
     if (settled) {
-        if (h->have_prev_ms) {
-            h->idle_ms += elapsed(now_ms, h->prev_ms);
-            if (h->hist_warm) {
-                h->hist_warm_ms += elapsed(now_ms, h->prev_ms);
+        if (hw.have_prev_ms) {
+            hw.idle_ms += elapsed(now_ms, hw.prev_ms);
+            if (hw.hist_warm) {
+                hw.hist_warm_ms += elapsed(now_ms, hw.prev_ms);
             }
         }
         /* Once per whole second of settled idle: 0x609's one sample of
          * IdleHealth per warm second, once the grade is known
          * (IDLE_FIRST_STEPS) -- compute_idle_health()'s arithmetic on the
          * grade as it stands before this frame's step. */
-        if (h->idle_ms >= h->next_ms) {
-            h->next_ms += 1000u;
-            if (h->hist_warm && h->rough_n >= IDLE_FIRST_STEPS) {
-                uint16_t idx = (uint16_t)(((uint16_t)sat_u8(rough_scaled(h) >> ROUGH_OUT_SHIFT)
+        if (hw.idle_ms >= hw.next_ms) {
+            hw.next_ms += 1000u;
+            if (hw.hist_warm && hw.rough_n >= IDLE_FIRST_STEPS) {
+                uint16_t idx = (uint16_t)(((uint16_t)sat_u8(rough_scaled(&hw) >> ROUGH_OUT_SHIFT)
                                            * 25u) >> 4);
-                h->hist_health_sum += (idx > IDLE_INDEX_MAX) ? IDLE_INDEX_MAX : idx;
-                if (h->hist_health_n < 0xFFFFu) {
-                    h->hist_health_n++;
+                hw.hist_health_sum += (idx > IDLE_INDEX_MAX) ? IDLE_INDEX_MAX : idx;
+                if (hw.hist_health_n < 0xFFFFu) {
+                    hw.hist_health_n++;
                 }
             }
         }
         /* One step per CHANGE of the field: a repeated value is the ECU
          * holding its last 180-degree window, not a firing event. */
-        if (h->have_prev_rpm && rpm_q4 != h->prev_rpm_q4) {
-            uint16_t diff = (rpm_q4 > h->prev_rpm_q4)
-                          ? (uint16_t)(rpm_q4 - h->prev_rpm_q4)
-                          : (uint16_t)(h->prev_rpm_q4 - rpm_q4);
+        if (hw.have_prev_rpm && rpm_q4 != hw.prev_rpm_q4) {
+            uint16_t diff = (rpm_q4 > hw.prev_rpm_q4)
+                          ? (uint16_t)(rpm_q4 - hw.prev_rpm_q4)
+                          : (uint16_t)(hw.prev_rpm_q4 - rpm_q4);
             uint16_t step = (diff > ROUGH_DEADBAND_RPM * 4u)
                           ? (uint16_t)(diff - ROUGH_DEADBAND_RPM * 4u) : 0u;
             /* The gears (config.h, IDLE_FIRST_STEPS): a sum, the filter of
              * half the length, the grade's own -- shifts by constants. */
-            if (h->rough_n < IDLE_FIRST_STEPS) {
-                h->rough_acc += step;
-            } else if (h->rough_n < (1u << ROUGH_SHIFT)) {
-                h->rough_acc = h->rough_acc + step
-                             - (h->rough_acc >> (ROUGH_SHIFT - 1u));
+            if (hw.rough_n < IDLE_FIRST_STEPS) {
+                hw.rough_acc += step;
+            } else if (hw.rough_n < (1u << ROUGH_SHIFT)) {
+                hw.rough_acc = hw.rough_acc + step
+                             - (hw.rough_acc >> (ROUGH_SHIFT - 1u));
             } else {
-                h->rough_acc = h->rough_acc + step - (h->rough_acc >> ROUGH_SHIFT);
+                hw.rough_acc = hw.rough_acc + step - (hw.rough_acc >> ROUGH_SHIFT);
             }
-            if (h->rough_n < (1u << ROUGH_SHIFT)) {
-                h->rough_n++;
-                if (h->rough_n == (1u << ROUGH_SHIFT)) {
-                    h->rough_acc <<= 1;
+            if (hw.rough_n < (1u << ROUGH_SHIFT)) {
+                hw.rough_n++;
+                if (hw.rough_n == (1u << ROUGH_SHIFT)) {
+                    hw.rough_acc <<= 1;
                 }
             }
         }
     }
-    h->prev_ms = now_ms;
-    h->have_prev_ms = true;
-    if (!h->have_prev_rpm || rpm_q4 != h->prev_rpm_q4) {
-        h->prev_rpm_q4 = rpm_q4;
-        h->have_prev_rpm = true;
+    hw.prev_ms = now_ms;
+    hw.have_prev_ms = true;
+    if (!hw.have_prev_rpm || rpm_q4 != hw.prev_rpm_q4) {
+        hw.prev_rpm_q4 = rpm_q4;
+        hw.have_prev_rpm = true;
     }
-    h->idling = settled;
+    hw.idling = settled;
 
     /* The baseline steps on ARRIVAL, every frame, because it is a time
      * constant -- the opposite of the grade above, and deliberately so. */
-    h->base = h->base + rpm_q4 - baseline;
+    hw.base = hw.base + rpm_q4 - baseline;
 }
 
 /* A NEW START CLEARS THE GRADE: it belongs to one start, and its first
  * IDLE_FIRST_STEPS steps count from there (config.h). A start is engine
  * speed off zero after a zero seen since power-up; a converter that wakes
  * with the engine running grades from its first frame. */
-static void start_watch(health_t *h, const decode_state_t *st)
+static void start_watch(const decode_state_t *st)
 {
     if (st->rpm_q4 == 0u) {
-        h->start_phase = HEALTH_START_STOPPED;
-    } else if (h->start_phase == HEALTH_START_STOPPED) {
-        h->start_phase = HEALTH_START_RUNNING;
-        h->rough_acc = 0u;
-        h->rough_n = 0u;
-        h->idle_ms = 0u;
-        h->next_ms = 1000u;
+        hw.start_phase = HEALTH_START_STOPPED;
+    } else if (hw.start_phase == HEALTH_START_STOPPED) {
+        hw.start_phase = HEALTH_START_RUNNING;
+        hw.rough_acc = 0u;
+        hw.rough_n = 0u;
+        hw.idle_ms = 0u;
+        hw.next_ms = 1000u;
     } else {
-        h->start_phase = HEALTH_START_RUNNING;
+        hw.start_phase = HEALTH_START_RUNNING;
     }
 }
 
 /* A PULL (config.h, "the knock frame"): KNOCK_PULL_THROTTLE held for
  * KNOCK_HOLD_FRAMES frames of 0x280. From then until the pedal lifts, the
  * retards of 0x6B0's page 2 are read into PullRetard and DrvRetard. */
-static void pull_watch(health_t *h, tel_t *t, const decode_state_t *st)
+static void pull_watch(tel_t *t, const decode_state_t *st)
 {
     if (st->throttle < (uint8_t)KNOCK_PULL_THROTTLE) {
-        h->pull_held = 0u;
+        hw.pull_held = 0u;
         t->pull_now = false;
-    } else if (h->pull_held < (uint8_t)KNOCK_HOLD_FRAMES) {
-        h->pull_held++;
-        if (h->pull_held == (uint8_t)KNOCK_HOLD_FRAMES) {
+    } else if (hw.pull_held < (uint8_t)KNOCK_HOLD_FRAMES) {
+        hw.pull_held++;
+        if (hw.pull_held == (uint8_t)KNOCK_HOLD_FRAMES) {
             t->pull_now = true;
             t->pull_ret = 0u;
             t->pull_cyl = (uint8_t)HEALTH_UNKNOWN;
@@ -981,10 +1003,14 @@ static void pull_watch(health_t *h, tel_t *t, const decode_state_t *st)
 
 void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms)
 {
-    start_watch(&c->health, st);
-    idle_grade(&c->health, st, now_ms);
+    /* The same order as ever; health_t on its working copy throughout
+     * (hw, above), torque_t on its own inside torque_step(). */
+    hw = c->health;
+    start_watch(st);
+    idle_grade(st, now_ms);
     torque_step(&c->tq, st, now_ms);
-    pull_watch(&c->health, &c->tel, st);
+    pull_watch(&c->tel, st);
+    c->health = hw;
 }
 
 uint8_t compute_idle_rough(const compute_t *c)

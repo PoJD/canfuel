@@ -59,7 +59,13 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing yet.
+- **1,418 bytes of program memory back, no figure moved** (20/12/2026;
+  `optimisation.md`, section 13): the road speed's product written out in
+  `decode.c` (`mul_u32_u16()` was linked twice for it), one `send()` for
+  the eleven slots of `main.c`, and the torque rule and the idle grade on
+  file-static working copies of their state. Every output bit for bit
+  (the C suite, `replay.py --host-build`); the received frame's bound
+  1.84 → 1.82 ms. 372 bytes were free before, 1,790 after.
 
 ---
 

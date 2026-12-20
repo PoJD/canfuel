@@ -675,7 +675,7 @@ any of these goes over its ceiling:
 
 | Budget | Now | Ceiling |
 |---|---|---|
-| one received frame, decoded and accumulated | 1.84 ms | 3.6 ms |
+| one received frame, decoded and accumulated | 1.82 ms | 3.6 ms |
 | `compute_tick`, worst case | 0.66 ms | 1.0 ms |
 | slots ≡ 0 mod 5: the A/D, the gather and 0x600 | 2.15 ms | 3.6 ms |
 | slots ≡ 1 mod 5: 0x601 | 0.20 ms | 0.5 ms |
@@ -689,10 +689,13 @@ any of these goes over its ceiling:
 | slot 27: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
 | slot 37: 0x603 | 0.20 ms | 0.6 ms |
 | slot 42: the drive's figures and 0x609 | 1.47 ms | 2.0 ms |
-| the worst ordinary pass, no EEPROM write | 7.90 ms | 8.0 ms |
-| the worst pass at the limit, no EEPROM write | 11.51 ms | 12.0 ms |
+| the worst ordinary pass, no EEPROM write | 7.75 ms | 8.0 ms |
+| the worst pass at the limit, no EEPROM write | 11.22 ms | 12.0 ms |
 
-(Version 4.0 as cut last on 19/12/2026, with the clearing gesture; `python tools/cycles.py` prints the same from
+(Version 4.0 as cut last on 19/12/2026, with the clearing gesture, and
+the working copies of `optimisation.md`, section 13, which took the
+received frame from 1.84 ms and the two passes from 7.90 and 11.51;
+`python tools/cycles.py` prints the same from
 the build. The paragraphs below are the history of the receive ceiling:
 the stroke count they argue for left with version 3.0, and the receive
 path is now the torque rule's and the ECU frame's.)

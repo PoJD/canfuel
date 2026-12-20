@@ -610,7 +610,77 @@ its byte in two frames and in the EEPROM record, added 700 bytes in all
   and work; rewriting them to win bytes is a change to verified code for
   room nobody has asked for. **The room left is the generated figure in
   `README.md`**; a feature larger than that has to make room first, and
-  this is the first place to look.
+  this is the first place to look. *Version 5.0 asked for it: section 13
+  did this to `idle_grade()` and the torque rule* (`knock_step()` and
+  `cyl_track()` had left with version 3.0).
+
+## 13. Room for version 5.0: 1,418 bytes back, no figure moved
+
+Version 5.0's CylConfig (`frames.md`, *0x607*) cost about 750 bytes as
+first written, with 372 free. Three things made the room. **Each leaves
+every output bit for bit** — the C suite and `replay.py --host-build`
+over every fixture, before and after — and none is a trade of cycles
+for bytes: the bound on a received frame and the worst pass both came
+*down* a little (`timing.md`, *The guard rail*). Measured on the commit
+before under XC8 v4.00, function by function from the linker's symbol
+file; 32,396 bytes before, 30,978 after.
+
+- **A static function of a header is linked once for every file that
+  calls it: 270 bytes.** `mul_u32_u16()` is `static` in `fastmul.h`, and
+  `decode.c` included it for one product, the road speed times five — so
+  the build held the function twice, 322 bytes each. That product is two
+  byte products now, each one `MULWF`, written out where it is used.
+  *Tried and not taken*: the word plus itself shifted by two, 6 bytes
+  smaller and a rotate loop on every 0x1A0. **The rule**: one call does
+  not pay for a second copy; look at the symbol file for a name that
+  appears twice.
+- **Eleven slots sent their frame eleven times over: 86 bytes.** Each
+  loaded the identifier, the buffer's address and the length, called
+  `hal_can_send()`, tested the answer and counted a refusal. `main.c`
+  has `send()` for that and the buffer at file scope.
+- **Section 12's working copy, for the two largest trackers on the
+  0x280 path: 1,062 bytes.** `torque_t` is 31 bytes and the torque rule
+  touches it some fifty times; `health_t` is 45 and `start_watch()`,
+  `idle_grade()` and `pull_watch()` share it. Each is copied into a
+  file-static (`tqw`, `hw`), worked on there and copied back, exactly as
+  section 12 describes and with the same cost in kind — not re-entrant,
+  the state proper still in `compute_t`.
+
+| | before | after |
+|---|---|---|
+| `torque_step()` with `pedal_step()` | 2,256 B | 1,880 B (the frame 1,510, the copies' wrapper 74, the pedal 296) |
+| `idle_grade()` | 1,842 B | 1,248 B |
+| `compute_on_engine()`, `start_watch()`, `pull_watch()` | 492 B | 398 B |
+| `mul_u32_u16()` | twice 322 B | once |
+| `main()` and its sending | 1,910 B | 1,824 B |
+| program memory | 32,396 B | **30,978 B** |
+| RAM | 1,406 B | 1,482 B (the two copies) |
+| one received frame, the bound | 1.84 ms | 1.82 ms |
+| the worst ordinary pass | 7.90 ms | 7.75 ms |
+
+**What the copies cost in time**: five cycles a byte, so 760 cycles for
+the four on every 0x280 — and less than that comes back out of the
+bodies, where an indirect access was six instructions and a direct one
+is one. `tools/cycles.py` has the four loops with their trip counts,
+which are XC8's `sizeof` (no padding) and **follow the structs by hand**:
+a field added to `torque_t` or `health_t` is a trip added there.
+
+**Looked at and left** — the first places to look when the room is
+wanted again:
+
+- **`compute_tel_second()` (2,764 bytes) and `compute_on_tel()` (1,580)
+  through the `tel_t *`.** The same disease, but `tel_t` is some 900
+  bytes with its two windows, so not a copy of the whole: the second
+  being made (the sums, the counts, the flags) is the part to copy, the
+  windows stay behind the pointer. *Not measured.*
+- **The two liveness tests.** `compute_data_live()` and
+  `compute_tel_live()` are called from nineteen places, each with a
+  pointer and a 32-bit time; a flag byte made once a slot would be a
+  byte to pass. It changes every gather's signature, so every test's.
+  *Not measured.*
+- **`persist.c`'s `get_le32()`, 202 bytes**: a shift-and-or form is 26
+  smaller. Not worth a change on the one path that survives a power
+  cycle.
 
 ## What is left
 

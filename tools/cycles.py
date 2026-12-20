@@ -108,8 +108,17 @@ LOOPS = {
     # per cent, and in torque_step cNm to Nm (DIVC_100) and tenths of a kW to
     # kW (DIVC_10, shift 3). Two loops one after the other, not nested.
     "_compute_pedal_pct": [(None, 5,                  "DIVC_100 shift")],
-    "_torque_step":       [(None, 5,                  "DIVC_100 shift, cNm to Nm"),
+    "_torque_frame":      [(None, 5,                  "DIVC_100 shift, cNm to Nm"),
                            (None, 3,                  "DIVC_10 shift, tenths to kW")],
+    # Version 5.0 (optimisation.md, section 13): the torque rule and the idle
+    # grade run on file-static working copies of their state, copied in and
+    # back on every 0x280 -- a byte a trip, XC8's sizeof with no padding:
+    # torque_t is 31 bytes, health_t 45. A field added to either struct is a
+    # trip added here by hand; nothing measures a struct.
+    "_torque_step":       [(None, 31,                 "torque_t into its working copy"),
+                           (None, 31,                 "and back")],
+    "_compute_on_engine": [(None, 45,                 "health_t into its working copy"),
+                           (None, 45,                 "and back")],
     "_compute_flow_lh_c": [(None, 5,                  "DIVC_100 shift")],
     # The same thing again, and for the same reason: RANGE_BASIS_Q4 and
     # RANGE_BASIS_SHIFT are both 4, and a shift that is not a multiple of eight

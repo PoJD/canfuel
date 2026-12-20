@@ -8,9 +8,13 @@
  * and for nothing else, so the wide product is assembled from byte products
  * here instead.
  *
- * It is a separate header from divconst.h so that decode.c, which needs the
- * multiply and not the division, does not pull in an unused static function --
- * which -Werror=unused-function turns into a build failure.
+ * It is a separate header from divconst.h so that a file which needs the
+ * multiply and not the division does not pull in an unused static function --
+ * which -Werror=unused-function turns into a build failure. That file was
+ * decode.c until version 5.0; its one product is written out there now,
+ * because A STATIC FUNCTION HERE IS LINKED ONCE FOR EVERY FILE THAT CALLS IT
+ * (322 bytes a copy; optimisation.md, section 13). Only compute.c includes
+ * this.
  */
 #ifndef FASTMUL_H
 #define FASTMUL_H
