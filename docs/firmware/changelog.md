@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 5.0 | `456b0db` | `2d7f712` | not yet |
+| 5.0 | `456b0db` | `2d7f712` | 21/12/2026 |
 | 4.0 | `e8bf9c0` | `55d3637` | 19/12/2026 |
 | 3.0 | `3be0b4a` | `763c5c0` | 19/12/2026 |
 | 2.1 | `596597a` | `06bbba3` | 18/12/2026 |
@@ -64,7 +64,9 @@ Nothing yet.
 
 ---
 
-## 5.0 — cut 20/12/2026, not yet flashed
+## 5.0 — flashed 21/12/2026
+
+Hex SHA-256 `4e12c16778e733ea2423475ad96693b2465f403aff93c449ade0094ce5c82fd4`.
 
 Cut at the owner's word on 20/12/2026, the night the ECU image `…-tel6`
 was first written (it sent no 0x6B2 before the start, and was being put
