@@ -56,6 +56,7 @@ typedef struct {
     uint8_t  health_weak_cyl;   /*       CylWeak                           */
     uint8_t  health_weak_by;    /*       WeakBy                            */
     uint8_t  health_load;       /*       Load                              */
+    uint8_t  health_learn;      /*       Learn (5.1)                       */
     uint8_t  health_flags;      /*       HEALTH_FLAG_*                     */
     int16_t  rough[4];          /* 0x605 Rough1-Rough4, 0.01               */
     uint8_t  misf[4];           /* 0x606 Misf1-Misf4                       */
@@ -104,7 +105,8 @@ void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
  * before its frame's assembly. ⚠ **A quiet bus publishes "not known" in
  * every field** -- 0 on the wire, the opposite of a reading -- and so does
  * a quiet ECU frame in every field made of it (compute_tel_live()). */
-void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms);
+void txframes_gather_health(tx_values_t *v, const compute_t *c,
+                            const decode_state_t *st, uint32_t now_ms);
 void txframes_gather_rough(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_misf(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_knock(tx_values_t *v, const compute_t *c, uint32_t now_ms);

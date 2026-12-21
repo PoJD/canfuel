@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include "config.h"
+#include "compute.h"
 #include "decode.h"
 #include "txframes.h"
 #include "tt.h"
@@ -114,8 +115,7 @@ static int shown_at(decode_state_t *st, uint32_t now)
     for (i = 0u; i < 5u; i++) {
         TT_EQ(out[i], 0u);
     }
-    TT_EQ(out[7] & (uint8_t)~KNOCK_FLAG_TRIM,
-          (uint8_t)(HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
+    TT_EQ(out[7], (uint8_t)(HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
     return (int)(((unsigned)out[5] << 8) | out[6]) - 1;
 }
 
@@ -726,9 +726,6 @@ static void test_the_rest_of_0x607_does_not_move(void)
         TT_EQ(with[6], 0x70u);
         plain[5] = with[5];
         plain[6] = with[6];
-        /* release 0x2A, the ECU's own: Trim beside the caller's flags */
-        TT_EQ(with[7], (uint8_t)(plain[7] | KNOCK_FLAG_TRIM));
-        plain[7] = with[7];
         TT_TRUE(memcmp(plain, with, sizeof plain) == 0);
         /* b0-b4 one up as ever, "not known" 0 */
         TT_EQ(with[0], (uint8_t)(fill + 1u));
@@ -768,9 +765,10 @@ static void test_the_status_and_the_other_frames_keep_apart(void)
     TT_EQ(st.cyl_n, CYL_AGREE);
 }
 
-/* Trim, 0x607 b7 bit 3: the number known, a release that trims, the ECU's
- * own four -- and nothing else. */
-static void test_trim_is_the_ecus_own_on_an_image_that_trims(void)
+/* Learn, 0x604 b6 (5.1): the tens band 1 learnt, the units the trim -- the
+ * number known, a release that trims, the ECU's own four. 0x6B0 arrives
+ * (its frame of noughts: band 1 not learnt), then 0x6B2 twice. */
+static void test_learn_is_band1_and_the_trim(void)
 {
     static const struct { uint8_t b0, release, f1; int trim; } k[] = {
         { 0x60, 4, 128, 1 },        /* release 4, the ECU's own: trims     */
@@ -780,33 +778,71 @@ static void test_trim_is_the_ecus_own_on_an_image_that_trims(void)
         { 0x61, 4, 128, 0 },        /* TEMP                                */
         { 0x62, 4, 128, 0 },        /* SAVED (a SAVE, a FIX)               */
         { 0x63, 4, 128, 0 },        /* FALLBACK                            */
-        { 0x60, 4, 140, 0 },        /* no number, no Trim                  */
+        { 0x60, 4, 140, 0 },        /* no number, no trim                  */
     };
     size_t i;
+    int band;
 
-    for (i = 0; i < sizeof k / sizeof k[0]; i++) {
-        decode_state_t st;
-        tx_values_t v;
-        uint8_t d[8], out[TXFRAME_DLC];
+    for (band = 0; band < 2; band++) {
+        for (i = 0; i < sizeof k / sizeof k[0]; i++) {
+            decode_state_t st;
+            compute_t c;
+            tx_values_t v;
+            uint8_t d[8], e[8] = {0}, out[TXFRAME_DLC];
 
-        status(d, k[i].b0, k[i].release, k[i].f1, 138, 134, 128, 7u);
-        decode_init(&st);
-        take(&st, d, 0u);
-        memset(&v, 0, sizeof v);
-        txframes_knock(&v, &st, out);
-        TT_EQ(out[7] & KNOCK_FLAG_TRIM, 0u);        /* one status: nothing */
-        take(&st, d, PERIOD);
-        txframes_knock(&v, &st, out);
-        TT_EQ((out[7] & KNOCK_FLAG_TRIM) != 0u, k[i].trim != 0);
-        TT_EQ(st.cyl_num, 7u);
+            decode_init(&st);
+            compute_init(&c);
+            TT_TRUE(decode_frame(&st, CAN_ID_ENGINE, e, 8u));
+            compute_on_engine(&c, &st, 100u);
+            TT_TRUE(decode_frame(&st, CAN_ID_FUEL, e, 8u));
+            compute_on_fuel(&c, &st, 100u);
+            TT_TRUE(decode_frame(&st, CAN_ID_TEL, e, 8u));
+            compute_on_tel(&c, &st, 100u);
+            if (band) {
+                c.tel.sec_flags |= HEALTH_FLAG_BAND1;   /* the second's own */
+            }
+            status(d, k[i].b0, k[i].release, k[i].f1, 138, 134, 128, 7u);
+            take(&st, d, 100u);
+            txframes_gather_health(&v, &c, &st, 100u);
+            txframes_health(&v, out);
+            TT_EQ(out[6], (uint8_t)(1 + 10 * band));    /* one status: no trim */
+            take(&st, d, 100u + PERIOD);
+            txframes_gather_health(&v, &c, &st, 100u + PERIOD);
+            txframes_health(&v, out);
+            TT_EQ(out[6], (uint8_t)(1 + 10 * band + k[i].trim));
+            TT_EQ(st.cyl_num, 7u);
+        }
     }
+}
+
+/* Without 0x6B0 Learn is not known, whatever 0x6B2 says. */
+static void test_learn_needs_the_ecus_frame(void)
+{
+    decode_state_t st;
+    compute_t c;
+    tx_values_t v;
+    uint8_t d[8], e[8] = {0}, out[TXFRAME_DLC];
+
+    decode_init(&st);
+    compute_init(&c);
+    TT_TRUE(decode_frame(&st, CAN_ID_ENGINE, e, 8u));
+    compute_on_engine(&c, &st, 100u);
+    TT_TRUE(decode_frame(&st, CAN_ID_FUEL, e, 8u));
+    compute_on_fuel(&c, &st, 100u);
+    status(d, 0x60u, 4u, 128, 138, 134, 128, 7u);
+    take(&st, d, 100u);
+    take(&st, d, 100u + PERIOD);
+    txframes_gather_health(&v, &c, &st, 100u + PERIOD);
+    txframes_health(&v, out);
+    TT_EQ(out[6], 0u);
 }
 
 int main(void)
 {
     printf("test_cylconfig\n");
     TT_RUN(test_the_reference_crc_is_the_contracts);
-    TT_RUN(test_trim_is_the_ecus_own_on_an_image_that_trims);
+    TT_RUN(test_learn_is_band1_and_the_trim);
+    TT_RUN(test_learn_needs_the_ecus_frame);
     TT_RUN(test_the_contracts_six_frames);
     TT_RUN(test_the_contracts_table);
     TT_RUN(test_every_four_from_124_to_140);

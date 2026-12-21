@@ -400,7 +400,7 @@ int main(void)
                  * frame's second closes here first, once a second, so that
                  * 0x604 to 0x607 and 0x609 all read the same second. */
                 compute_tel_second(&cp, &st);
-                txframes_gather_health(&tx, &cp, now);
+                txframes_gather_health(&tx, &cp, &st, now);
                 txframes_health(&tx, buf);
                 send(CAN_ID_TX_HEALTH);
             } else if (slot == (uint8_t)TX_SLOT_ROUGH) {

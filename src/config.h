@@ -425,12 +425,6 @@
 #define KNOCK_COUNT_MAX         254u
 #define KNOCK_FLAG_PULL         0x01u   /* PullNow: a pull is being read     */
 #define KNOCK_FLAG_LIVE         0x02u   /* Live: the ECU's frame is arriving */
-/* Bits 2 and 3 are one figure on the display, Learn (the owner, 21/12/2026:
- * 1 the crank wheel's band 1 learnt, 2 the trim running, 3 both), read with
- * the mask 0x0C and a shift of 2. Band1 is 0x604's own bit, the same place
- * (HEALTH_FLAG_BAND1), copied; the trim's is the converter's (5.1). */
-#define KNOCK_FLAG_BAND1        HEALTH_FLAG_BAND1               /* 0x04 */
-#define KNOCK_FLAG_TRIM         0x08u   /* the ECU trims its four (5.1)      */
 #define LAMBDA_FLAG_LIVE        0x02u   /* Live: the ECU's frame is arriving */
 
 /* --- the idle's four bytes, 0x6B2, onto 0x607 as CylConfig (version 5.0) - */
@@ -466,9 +460,15 @@
  * docs/audit/engine-health/AQY-tel6-CylConfig.md, its `m59tel.cylconfig`
  * 5.0's number; this one is the firmware's own).
  *
- * WHETHER THE TRIM RUNS goes out beside it, 0x607 b7 bit 3 (KNOCK_FLAG_TRIM):
- * the number known, a release from CYL_TRIM_RELEASE on, and the four the
- * ECU's own (source 0). TEMP, SAVED and FALLBACK hold the trim off.
+ * WHETHER THE TRIM RUNS goes out on 0x604 b6, Learn (version 5.1; the owner,
+ * 21/12/2026): one number read as two digits, the tens the crank wheel's
+ * band 1 learnt (0x604's own HEALTH_FLAG_BAND1), the units the trim running
+ * -- the number known, a release from CYL_TRIM_RELEASE on, the four the
+ * ECU's own (source 0); TEMP, SAVED and FALLBACK hold the trim off. So 0
+ * neither, 1 the trim alone, 10 band 1 alone, 11 both; one up on the wire
+ * as every figure of 0x604, "not known" without 0x6B0. A number and not two
+ * bits because the display's row takes one multiplier over a masked field
+ * and cannot make 10 of one bit and 1 of the other.
  *
  * WHEN IT IS KNOWN (decode.c): the frame is eight bytes long, its CRC
  * holds, the format is 6, the release is not 0 and every byte has a digit;
@@ -500,6 +500,8 @@
 #define CYL_SOURCE_OWN          0u      /* the ECU's own: the trim runs      */
 #define CYL_SOURCE_SAVED        2u      /* a SAVE's or a FIX's: the trim off */
 #define CYL_TRIM_RELEASE        4u      /* the first release that trims      */
+#define LEARN_BAND1             10u     /* Learn's tens: band 1 learnt      */
+#define LEARN_TRIM              1u      /* Learn's units: the trim running  */
 #define CYL_AGREE               2u      /* statuses alike before it is shown */
 #define CYL_AGE_MS              500u    /* a status older is no status       */
 
@@ -617,7 +619,7 @@
  * A SET's TEMP and FALLBACK get nothing (a decision: a SET is the laptop's
  * instrument for one key cycle, FALLBACK a record the ECU could not vouch
  * for -- both are read at the laptop, not undone by a foot). Trim on the
- * display (0x607 b7 bit 3, Learn) is the acknowledgement; nothing is sent again by
+ * display (0x604 b6, Learn's units) is the acknowledgement; nothing is sent again by
  * itself.
  *
  *   b0 'F', b1 the operation, b2-b5 noughts, b6 the number after the one

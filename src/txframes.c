@@ -136,9 +136,10 @@ void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
     v->diag_uptime_s    = uptime_s;
 }
 
-void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms)
+void txframes_gather_health(tx_values_t *v, const compute_t *c,
+                            const decode_state_t *st, uint32_t now_ms)
 {
-    memset(&v->health_idle, HEALTH_UNKNOWN, 6u);    /* idle to load */
+    memset(&v->health_idle, HEALTH_UNKNOWN, 7u);    /* idle to learn */
     v->health_flags = 0u;
     if (!compute_data_live(c, now_ms)) {
         return;
@@ -155,6 +156,14 @@ void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms)
     v->health_weak_by  = compute_tel_weak_by(c);
     v->health_load     = c->tel.load;
     v->health_flags   |= c->tel.sec_flags;
+    /* Learn (config.h, LEARN_*): band 1 the tens, the trim the units. */
+    v->health_learn = ((c->tel.sec_flags & HEALTH_FLAG_BAND1) != 0u)
+                    ? (uint8_t)LEARN_BAND1 : 0u;
+    if (st->cyl_n >= (uint8_t)CYL_AGREE &&
+        st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE &&
+        (st->cyl[2] & CYL_SOURCE_MASK) == (uint8_t)CYL_SOURCE_OWN) {
+        v->health_learn += (uint8_t)LEARN_TRIM;
+    }
 }
 
 void txframes_gather_rough(tx_values_t *v, const compute_t *c, uint32_t now_ms)
@@ -194,8 +203,7 @@ void txframes_gather_knock(tx_values_t *v, const compute_t *c, uint32_t now_ms)
     v->knock[2] = t->drv_ret;
     v->knock[3] = t->drv_cyl;
     v->knock[4] = t->knocks;
-    v->knock_flags = (uint8_t)(KNOCK_FLAG_LIVE | (t->pull_now ? KNOCK_FLAG_PULL : 0u) |
-                               (t->sec_flags & KNOCK_FLAG_BAND1));
+    v->knock_flags = (uint8_t)(KNOCK_FLAG_LIVE | (t->pull_now ? KNOCK_FLAG_PULL : 0u));
 }
 
 void txframes_gather_lambda(tx_values_t *v, const compute_t *c, uint32_t now_ms)
@@ -265,7 +273,7 @@ void txframes_health(const tx_values_t *v, uint8_t *out)
     out[3] = v->health_weak_cyl;
     out[4] = v->health_weak_by;
     out[5] = v->health_load;
-    out[6] = HEALTH_UNKNOWN;                        /* free: 0 on the wire */
+    out[6] = v->health_learn;
     wire_bias(out, 7u);
     out[7] = layout(v->health_flags);
 }
@@ -293,20 +301,13 @@ void txframes_knock(const tx_values_t *v, const decode_state_t *st,
     wire_bias(out, 5u);
     /* CylConfig, a word: decode.c keeps it as the wire wants it, one up
      * already; 0, "not known", until CYL_AGREE statuses agreed. */
-    uint8_t f = v->knock_flags;
-
     out[5] = 0u;
     out[6] = 0u;
     if (st->cyl_n >= (uint8_t)CYL_AGREE) {
         out[5] = st->cyl[0];
         out[6] = st->cyl[1];
-        /* Trim: the ECU's own four on an image that trims. */
-        if (st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE &&
-            (st->cyl[2] & CYL_SOURCE_MASK) == (uint8_t)CYL_SOURCE_OWN) {
-            f |= (uint8_t)KNOCK_FLAG_TRIM;
-        }
     }
-    out[7] = layout(f);
+    out[7] = layout(v->knock_flags);
 }
 
 void txframes_lambda(const tx_values_t *v, uint8_t *out)

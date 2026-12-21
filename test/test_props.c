@@ -428,7 +428,7 @@ static void test_the_health_bytes_stay_in_shape(void)
         c.health.rough_acc = rnd_upto(1ul << 24);
         c.health.rough_n = (uint16_t)rnd_upto(1ul << ROUGH_SHIFT);
         c.health.idle_ms = rnd_upto(3600000ul);
-        txframes_gather_health(&v, &c, 1000u);
+        txframes_gather_health(&v, &c, &st, 1000u);
         txframes_health(&v, f);
         TT_TRUE(f[0] == 0u || f[0] - WIRE_BIAS <= IDLE_INDEX_MAX);
         TT_TRUE(f[1] != 0u);                        /* IdleSec always known */
@@ -459,7 +459,7 @@ static void test_the_health_bytes_stay_in_shape(void)
         tx_values_t v;
         uint8_t f[TXFRAME_DLC];
 
-        txframes_gather_health(&v, &c, now);
+        txframes_gather_health(&v, &c, &st, now);
         txframes_health(&v, f);
         TT_TRUE(f[7] & HEALTH_FLAG_DATA_LIVE);
     }

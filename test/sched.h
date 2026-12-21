@@ -318,7 +318,7 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 sched_sent(r, SCHED_TX_DIAG, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_HEALTH) {
                 compute_tel_second(&r->cp, &r->st);
-                txframes_gather_health(&r->tx, &r->cp, now);
+                txframes_gather_health(&r->tx, &r->cp, &r->st, now);
                 sched_sent(r, SCHED_TX_HEALTH, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_ROUGH) {
                 compute_tel_weak(&r->cp);

@@ -331,7 +331,7 @@ before.
 | 3 | CylWeak | 1–4 | the roughest cylinder over the last 60 idling seconds with all four known (the highest mean of each second's own mean — never 0x605's five-second figure, so that the seconds stay independent; the first of equals); not known under `TEL_WEAK_MIN_S` (10) of them. **Computed in slot 10, so it is the second before's** |
 | 4 | WeakBy | 0.02 | its mean less the four's, in the units of 0x605 |
 | 5 | Load | % | the ECU's load as VCDS shows it (version 4.0): 100 × `A6` (page 0 b6) / floor(cap / 100), the cap 0x6B1's page 1 b1–b2, over the last second, at most 100; not known without 0x6B1 (`config.h`, `LOAD_PCT_MAX`). The raw `A6` until 4.0 |
-| 6 | — | | free, 0 |
+| 6 | Learn | 0, 1, 10, 11 | **two digits** (5.1, the owner): the tens the crank wheel's band 1 learnt (bit 2 below), the units the ECU's idle trim running (*CylConfig*, *Trim*); 0 neither, 1 the trim alone, 10 band 1 alone, 11 both. Not known without 0x6B0. Free and 0 until 5.1 |
 | 7 | flags, layout version | | bits 4–0 `HEALTH_FLAG_*`, bits 7–5 `HEALTH_LAYOUT_VERSION` (1) |
 
 | Flag | Bit | Meaning |
@@ -441,7 +441,7 @@ lost page loses nothing but the moment.
 | 3 | DrvRetCyl | 1–4 | which cylinder |
 | 4 | Knocks | count | the drive's knocks: every rise of any cylinder's retard, pull or not |
 | 5–6 | CylConfig | a number, 1111–9999 | which four idle bytes the ECU says it uses, a digit a cylinder: its step from set B, 5 is B's (*CylConfig*, below; version 5.0, free and 0 until then; steps from B since 5.1) |
-| 7 | flags, layout version | | bit 0 PullNow (a pull is being read), bit 1 Live; **bits 2–3 Learn** (5.1): bit 2 Band1, 0x604's own copied, bit 3 Trim, the ECU trims its four (*CylConfig*) |
+| 7 | flags, layout version | | bit 0 PullNow (a pull is being read), bit 1 Live |
 
 **The ECU's four retards** (page 2, 020.1–4, by cylinder, 0.75 °CA a step;
 cylinders 1, 3, 4, 2 on the wire, named here). **A pull** is as since 3.0
@@ -546,19 +546,18 @@ its own reads them off 5555 until `CYL_B_*` follow it.
 | 132 132 140 138 | 84 8C 8A 84 | 9979 | 26 FC |
 | 133 128 138 134 | 85 8A 86 80 | not known | 00 00 |
 
-**Trim, 0x607 b7 bit 3** (5.1): the number known, a release from 4
+**Trim, Learn's units on 0x604 b6** (5.1): the number known, a release from 4
 (`CYL_TRIM_RELEASE`) and the four the ECU's own (0x6B2's source 0) — the
 trim running. A SET's TEMP, a SAVE's or a FIX's SAVED and FALLBACK hold the
 trim off and read 0, and so does every release before 4, whose source 0 is
 the image's fixed four. It is what the brake's gesture switches (*0x6B8*,
 below) and its acknowledgement. **On the display it is Learn, with
-Band1** (the owner, 21/12/2026): bit 2 is 0x604's Band1 copied, so that
-the row reads 0x607 b7 with the mask `0C` and a shift of 2 — **1 the
-crank wheel's band 1 learnt, 2 the trim running, 3 both, 0 neither** —
-and takes Band1's place in mfd15's 63 (`KNOCK_FLAG_BAND1`,
-`KNOCK_FLAG_TRIM`). Band1 is a condition of the trim's learning; 0x604
-still carries its own bit. Both read 0 without 0x6B0, as every flag of
-0x607.
+Band1** (the owner, 21/12/2026), one number read as two digits — the tens
+band 1, the units the trim: **0 neither, 1 the trim alone, 10 band 1
+alone, 11 both** (`LEARN_BAND1`, `LEARN_TRIM`). It takes Band1's place in
+mfd15's 63; 0x604 b7 still carries Band1's own bit. A number and not two
+bits, because a TRI row is one multiplier over a masked field and cannot
+weigh one bit 10 and the other 1.
 
 **On the wire it is a word, the number one up, 0 "not known"**, as every
 figure from 0x604 on; the two bytes were free and 0 before 5.0, so an older TRI
@@ -722,7 +721,7 @@ the other way (aqyecu's
   bus live. **A FIX on release 3, which is in the car, would be refused,
   and a RESTORE would put release 3's own four (not B) in**, so nothing
   goes out before release 4.
-- **The acknowledgement is Trim** (0x607 b7 bit 3, Learn 2 or 3 on the display) going over, with the
+- **The acknowledgement is Trim** (Learn's units, 1 or 11 on the display) going over, with the
   next two statuses. The ECU refuses while it is locked — the first 2 s of
   a key-on after a drive — and the status says so (bit 3); nothing is
   repeated by itself, the gesture is made again.

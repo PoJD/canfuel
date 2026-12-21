@@ -358,8 +358,8 @@ accelerator (4.0; `config.h`, `CLEAR_*`), and since 5.1 its idle trim
 switched by the brake — a FIX while it trims, a RESTORE while it is saved
 off, only on an image that trims (release 4, `-tel8`; `config.h`,
 `TRIM_*`). `frames.md`, both *0x6B8* sections. **Since 5.1 CylConfig's
-digits are each cylinder's step from set B** (5555 is B) and 0x607 b7 bits 2–3
-are Learn (Band1 copied, Trim).
+digits are each cylinder's step from set B** (5555 is B) and 0x604 b6 is
+Learn (0, 1 the trim, 10 band 1, 11 both).
 
 The display has 63 rows at most, so not every field sent has one (mfd15's
 `docs/sensors.md`, *Overview*). Useful check: the raw ECU counter (0x480 b2–3,
