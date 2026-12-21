@@ -354,10 +354,10 @@ known", and without 0x6B1 every figure of 0x60B. The coupling to `kicad` is the 
 
 **0x6B8 is the one identifier that commands another unit**, once, on a
 driver's pedal gesture alone: the engine ECU's fault memory cleared by the
-accelerator (4.0; `config.h`, `CLEAR_*`), and since 5.1 its idle trim
+accelerator (4.0; `config.h`, `CLEAR_*`), and since 6.0 its idle trim
 switched by the brake — a FIX while it trims, a RESTORE while it is saved
 off, only on an image that trims (release 4, `-tel8`; `config.h`,
-`TRIM_*`). `frames.md`, both *0x6B8* sections. **Since 5.1 CylConfig's
+`TRIM_*`). `frames.md`, both *0x6B8* sections. **Since 6.0 CylConfig's
 digits are each cylinder's step from set B** (5555 is B) and 0x604 b6 is
 Learn (0, 1 the trim, 10 band 1, 11 both).
 

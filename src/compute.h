@@ -254,7 +254,7 @@ typedef struct {
     tel_t    tel;
 
     /* --- the two gestures (config.h, 0x6B8): the accelerator's, the
-     * fault memory cleared, and the brake's, the trim switched (5.1) ----- */
+     * fault memory cleared, and the brake's, the trim switched (6.0) ----- */
     gesture_t clear;
     gesture_t trim;
 } compute_t;

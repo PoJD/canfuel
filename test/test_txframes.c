@@ -18,9 +18,9 @@
  *   0603;0;6;2 Uptime (a row until 5.0; CylConfig has it since)
  *   0604;0;0;1 IdleHealth  0604;0;1;1 IdleSec  0604;0;2;1 MisfIdle
  *   0604;0;3;1 CylWeak     0604;0;4;1 WeakBy (x 0.02)  0604;0;5;1 Load
- *   0604;0;6;1 Learn (x 1, -1: 0, 1, 10, 11; 5.1)
+ *   0604;0;6;1 Learn (x 1, -1: 0, 1, 10, 11; 6.0)
  *   0604;0;7;1 IdleNow (mask 0001), Counting (shift 3, mask 0008),
- *              MisfValid (shift 4, mask 0010); bit 2, Band1, a row until 5.1
+ *              MisfValid (shift 4, mask 0010); bit 2, Band1, a row until 6.0
  *              (Learn's tens since)
  *   0605;0;0;2 Rough1  0605;0;2;2 Rough2  0605;0;4;2 Rough3
  *   0605;0;6;2 Rough4  (signed, x 0.01)

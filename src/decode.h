@@ -89,9 +89,9 @@ typedef struct {
     uint8_t  cyl[4];
     uint8_t  cyl_n;
     uint16_t cyl_ms;
-    uint8_t  cyl_num;           /* b6, the request processed last (5.1)     */
+    uint8_t  cyl_num;           /* b6, the request processed last (6.0)     */
 
-    uint8_t  brake;             /* 0x1A0 b1 & TRIM_BRAKE_BIT (5.1)          */
+    uint8_t  brake;             /* 0x1A0 b1 & TRIM_BRAKE_BIT (6.0)          */
 } decode_state_t;
 
 /* CRC-8 over n bytes: polynomial CYL_CRC_POLY, from 0, not reflected, no

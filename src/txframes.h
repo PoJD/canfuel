@@ -56,7 +56,7 @@ typedef struct {
     uint8_t  health_weak_cyl;   /*       CylWeak                           */
     uint8_t  health_weak_by;    /*       WeakBy                            */
     uint8_t  health_load;       /*       Load                              */
-    uint8_t  health_learn;      /*       Learn (5.1)                       */
+    uint8_t  health_learn;      /*       Learn (6.0)                       */
     uint8_t  health_flags;      /*       HEALTH_FLAG_*                     */
     int16_t  rough[4];          /* 0x605 Rough1-Rough4, 0.01               */
     uint8_t  misf[4];           /* 0x606 Misf1-Misf4                       */

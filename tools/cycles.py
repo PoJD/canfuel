@@ -163,7 +163,7 @@ LOOPS = {
     # Version 5.0, the status of 0x6B2: two loops one after the other, and
     # the tool pairs them with these lines by the width of the body, widest
     # first -- today the digits, the comparison. The CRC went into a function
-    # of its own with 5.1's request on 0x6B8 (decode_crc8(), eight bytes for
+    # of its own with 6.0's request on 0x6B8 (decode_crc8(), eight bytes for
     # a status, seven for a request); it has no loop over the bits (decode.c
     # says why), and if one comes back it is a second backward branch there
     # and the tool stops.
@@ -458,7 +458,7 @@ def budgets(words, calls, loops, constants):
     )
     # 0x601 and 0x60B each have a slot of their own (version 4.0, 20 ms).
     slot_engine = cost("_txframes_engine") + send
-    # The two gestures (4.0, 5.1) are looked at in 0x60B's; their frame goes
+    # The two gestures (4.0, 6.0) are looked at in 0x60B's; their frame goes
     # out in 0x60B's place, so the dearer of the two is counted.
     slot_air = (cost("_compute_clear_step")
                 + max(cost("_txframes_air"), cost("_txframes_clear")) + send)

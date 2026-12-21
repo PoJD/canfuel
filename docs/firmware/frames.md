@@ -5,7 +5,7 @@ previous drive, until version 3.0). Every whole-bus log confirms that
 nobody else uses 0x600–0x60B (`test_target_ids_are_free`). A twelfth,
 **0x6B8**, is no figure but a command to the engine ECU, sent once when the
 driver asks for it with a pedal: the fault memory cleared by the
-accelerator, the ECU's trim switched by the brake (5.1) (*0x6B8*, below).
+accelerator, the ECU's trim switched by the brake (6.0) (*0x6B8*, below).
 
 **Everything is big endian**, unsigned but for Torque, Rough1–4 and Lambda. The car uses little endian, we use big
 endian — deliberately, so the two cannot be confused, and the MFD15 handles
@@ -331,7 +331,7 @@ before.
 | 3 | CylWeak | 1–4 | the roughest cylinder over the last 60 idling seconds with all four known (the highest mean of each second's own mean — never 0x605's five-second figure, so that the seconds stay independent; the first of equals); not known under `TEL_WEAK_MIN_S` (10) of them. **Computed in slot 10, so it is the second before's** |
 | 4 | WeakBy | 0.02 | its mean less the four's, in the units of 0x605 |
 | 5 | Load | % | the ECU's load as VCDS shows it (version 4.0): 100 × `A6` (page 0 b6) / floor(cap / 100), the cap 0x6B1's page 1 b1–b2, over the last second, at most 100; not known without 0x6B1 (`config.h`, `LOAD_PCT_MAX`). The raw `A6` until 4.0 |
-| 6 | Learn | 0, 1, 10, 11 | **two digits** (5.1, the owner): the tens the crank wheel's band 1 learnt (bit 2 below), the units the ECU's idle trim running (*CylConfig*, *Trim*); 0 neither, 1 the trim alone, 10 band 1 alone, 11 both. Not known without 0x6B0. Free and 0 until 5.1 |
+| 6 | Learn | 0, 1, 10, 11 | **two digits** (6.0, the owner): the tens the crank wheel's band 1 learnt (bit 2 below), the units the ECU's idle trim running (*CylConfig*, *Trim*); 0 neither, 1 the trim alone, 10 band 1 alone, 11 both. Not known without 0x6B0. Free and 0 until 6.0 |
 | 7 | flags, layout version | | bits 4–0 `HEALTH_FLAG_*`, bits 7–5 `HEALTH_LAYOUT_VERSION` (1) |
 
 | Flag | Bit | Meaning |
@@ -440,7 +440,7 @@ lost page loses nothing but the moment.
 | 2 | DrvRetard | 0.75 °CA | the same, the largest of the drive's pulls |
 | 3 | DrvRetCyl | 1–4 | which cylinder |
 | 4 | Knocks | count | the drive's knocks: every rise of any cylinder's retard, pull or not |
-| 5–6 | CylConfig | a number, 1111–9999 | which four idle bytes the ECU says it uses, a digit a cylinder: its step from set B, 5 is B's (*CylConfig*, below; version 5.0, free and 0 until then; steps from B since 5.1) |
+| 5–6 | CylConfig | a number, 1111–9999 | which four idle bytes the ECU says it uses, a digit a cylinder: its step from set B, 5 is B's (*CylConfig*, below; version 5.0, free and 0 until then; steps from B since 6.0) |
 | 7 | flags, layout version | | bit 0 PullNow (a pull is being read), bit 1 Live |
 
 **The ECU's four retards** (page 2, 020.1–4, by cylinder, 0.75 °CA a step;
@@ -546,7 +546,7 @@ its own reads them off 5555 until `CYL_B_*` follow it.
 | 132 132 140 138 | 84 8C 8A 84 | 9979 | 26 FC |
 | 133 128 138 134 | 85 8A 86 80 | not known | 00 00 |
 
-**Trim, Learn's units on 0x604 b6** (5.1): the number known, a release from 4
+**Trim, Learn's units on 0x604 b6** (6.0): the number known, a release from 4
 (`CYL_TRIM_RELEASE`) and the four the ECU's own (0x6B2's source 0) — the
 trim running. A SET's TEMP, a SAVE's or a FIX's SAVED and FALLBACK hold the
 trim off and read 0, and so does every release before 4, whose source 0 is
@@ -562,7 +562,7 @@ weigh one bit 10 and the other 1.
 **On the wire it is a word, the number one up, 0 "not known"**, as every
 figure from 0x604 on; the two bytes were free and 0 before 5.0, so an older TRI
 reads the frame as it did, and 0x607's other six bytes are what they were.
-5.1's numbers reach 9999, over 5.0's row's Max of 7778: mfd15's row moves
+6.0's numbers reach 9999, over 5.0's row's Max of 7778: mfd15's row moves
 with it.
 
 **When it is known** (`decode.c`, `cyl_status()`; `config.h`, *the idle's
@@ -592,7 +592,7 @@ four bytes*):
   known", −1 on the display.
 
 **5.0's number was read in the car on 21/12/2026: 1164, set B** (mfd15's
-`docs/sensors.md`). **5.1's is not yet read in the car or on a bench.** The
+`docs/sensors.md`). **6.0's is not yet read in the car or on a bench.** The
 rule is held on the host: `test/test_cylconfig.c` (the contract's own
 frames, every four of 124–140, every turned bit, Trim by source and
 release, the age to the millisecond across the clock's wrap) and
@@ -694,7 +694,7 @@ Read Adapt1 and Adapt2 off the display first.
 - The pedal is looked at ten times a second (`compute_clear_step()`), so a
   press has to stay on the floor for a tenth of a second.
 
-## 0x6B8, once — the ECU's trim switched by the brake (version 5.1)
+## 0x6B8, once — the ECU's trim switched by the brake (version 6.0)
 
 **The owner's, 21/12/2026** (aqyecu's `docs/proposals.md` E10). **With
 the ignition on and the engine stopped, the brake pedal pressed three times,

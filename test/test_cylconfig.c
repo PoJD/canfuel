@@ -765,7 +765,7 @@ static void test_the_status_and_the_other_frames_keep_apart(void)
     TT_EQ(st.cyl_n, CYL_AGREE);
 }
 
-/* Learn, 0x604 b6 (5.1): the tens band 1 learnt, the units the trim -- the
+/* Learn, 0x604 b6 (6.0): the tens band 1 learnt, the units the trim -- the
  * number known, a release that trims, the ECU's own four. 0x6B0 arrives
  * (its frame of noughts: band 1 not learnt), then 0x6B2 twice. */
 static void test_learn_is_band1_and_the_trim(void)

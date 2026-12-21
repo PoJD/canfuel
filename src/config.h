@@ -445,7 +445,7 @@
  * WHAT GOES OUT: ONE NUMBER OF FOUR DIGITS, cylinders 1, 2, 3, 4 from the
  * left, a digit for each byte: ITS STEP FROM SET B, the four ECU release 4
  * bakes in as its own -- 5 is B's byte, 6 one step richer ... 9 four, 4 one
- * leaner ... 1 four (version 5.1; the owner, 21/12/2026: "the four
+ * leaner ... 1 four (version 6.0; the owner, 21/12/2026: "the four
  * corrections, as they move", aqyecu's docs/proposals.md E11). B itself
  * reads 5555; release 2's own 130/128/136/134 reads 7535. Any byte, odd or
  * even, CYL_REACH either side of B's has its digit: the trim of an image
@@ -460,7 +460,7 @@
  * docs/audit/engine-health/AQY-tel6-CylConfig.md, its `m59tel.cylconfig`
  * 5.0's number; this one is the firmware's own).
  *
- * WHETHER THE TRIM RUNS goes out on 0x604 b6, Learn (version 5.1; the owner,
+ * WHETHER THE TRIM RUNS goes out on 0x604 b6, Learn (version 6.0; the owner,
  * 21/12/2026): one number read as two digits, the tens the crank wheel's
  * band 1 learnt (0x604's own HEALTH_FLAG_BAND1), the units the trim running
  * -- the number known, a release from CYL_TRIM_RELEASE on, the four the
@@ -584,7 +584,7 @@
  * acknowledgement; nothing is sent again by itself.
  *
  * One of the two requests of ours that command another unit (the trim's,
- * 5.1, below, is the other), so it is gated four
+ * 6.0, below, is the other), so it is gated four
  * ways (compute_clear_step()): 0x280 says engine speed 0, 0x6B0 is arriving,
  * the fault page has been read, and it HOLDS A RECORD -- with the memory
  * empty the gesture would only throw the adaptations away. The ECU has a
@@ -601,7 +601,7 @@
 #define CLEAR_PRESSES           3u
 #define CLEAR_WINDOW_TICKS      70u     /* 7 s, in 0x60B's tenths            */
 
-/* --- the ECU's trim switched by the brake, 0x6B8 (version 5.1) --------- */
+/* --- the ECU's trim switched by the brake, 0x6B8 (version 6.0) --------- */
 
 /* THE GESTURE (the owner, 21/12/2026; aqyecu's docs/proposals.md E10). The
  * ignition on, the engine stopped, an ECU image that trims (0x6B2's release

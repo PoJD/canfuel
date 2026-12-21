@@ -9,7 +9,8 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 5.1 | `070c050` | `1850a5a` | not yet |
+| 6.0 | `070c050` | `1850a5a` | not yet |
+| 5.1 | `4bad404` | `2d7f712` | never (6.0 in its place) |
 | 5.0 | `456b0db` | `2d7f712` | 21/12/2026 |
 | 4.0 | `e8bf9c0` | `55d3637` | 19/12/2026 |
 | 3.0 | `3be0b4a` | `763c5c0` | 19/12/2026 |
@@ -65,18 +66,17 @@ Nothing yet.
 
 ---
 
-## 5.1 — cut 21/12/2026, re-cut the same evening, not yet flashed
+## 6.0 — cut 21/12/2026, not yet flashed
 
-Cut at the owner's word on 21/12/2026, and **re-cut the same evening at
-his word** with the ECU's trim (`…-tel8`, aqyecu's release 4): "put it
-into the last release, it is not in the converter yet". Changes since
-5.0. **The TRI changes with it** — by the rule above that is a major; it
-stays 5.1 on his word, as 3.0 was re-cut before it went in. mfd15's
-`tri/S-AQY.TRI` (the commit in *Versions*): CylConfig's Max over 9999, and
-**Learn in Band1's row** (0x604 b6). **The two go in
-together.** The flash is the usual one, `python tools/flash.py
---power-from-programmer --preserve-eeprom`; the trip record survives it.
-**Not flashed, not read on a bench.**
+Cut at the owner's word on 21/12/2026, the evening of aqyecu's `…-tel8`
+(release 4), whose ECU trims the idle's four bytes itself. Changes since
+5.1, which goes into the car never: **6.0 is the next flash after 5.0**
+and carries 5.1's 0x605 with it (*5.1*, below). **Major: the TRI changes
+with it** — mfd15's `tri/S-AQY.TRI` (the commit in *Versions*):
+CylConfig's Max over 9999, and **Learn in Band1's row 40** (0x604 b6),
+page 4's sixth tile. **The two go in together.** The flash is the usual
+one, `python tools/flash.py --power-from-programmer --preserve-eeprom`;
+the trip record survives it. **Not flashed, not read on a bench.**
 
 - **CylConfig's digits are each cylinder's step from set B** (the owner,
   21/12/2026, aqyecu's `docs/proposals.md` E11; `frames.md`,
@@ -100,6 +100,18 @@ together.** The flash is the usual one, `python tools/flash.py
   measured**: the first gesture in the car is its check. The two gestures
   share one step (`gesture_step()`) and the CRC one function
   (`decode_crc8()`). 558 bytes for the three.
+
+---
+
+## 5.1 — cut 21/12/2026, never flashed: 6.0 went in its place
+
+Cut at the owner's word on 21/12/2026; **never to be flashed** (the owner, the same evening: the car goes from 5.0 to 6.0, which carries this change). Changes since 5.0. **Minor: the
+TRI is unchanged** — 0x605's layout is as it was; only what the figure
+averages over changed, so mfd15's file stays at 5.0's commit. The flash is
+the usual one, `python tools/flash.py --power-from-programmer
+--preserve-eeprom`; the trip record survives it. **Not flashed, not read on
+a bench**.
+
 - **0x605's Rough1–Rough4 are the mean of the last five seconds**
   (`TEL_SHOW_S`), not of the last second (the owner, 21/12/2026: the
   second's figure jumped too much to read). Measured on aqyecu's 94, 98,
