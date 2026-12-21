@@ -464,6 +464,14 @@ path pure ASCII, `TMP` derived under MSYS); `mplab/README.md` has every trap.
 `ipecmd` must be on `PATH`. The pack IPECMD uses is not the compiler's, on
 purpose.
 
+**Before any `tools/flash.py` run, `--identify` included, ask the
+maintainer to confirm three things and wait for his answer** — the PICkit
+is connected to the board in the car, JP2 is off, the ignition is off —
+even when he has just said "jdeme na flash" (*the maintainer*,
+21/12/2026, after a flash was started unasked; as in aqyecu). The board's
+state cannot be decided from here, only confirmed, so this is the one
+question *decide, don't ask* does not cover.
+
 **Flashing is `tools/flash.py` / IPECMD**, never the IDE
 (`docs/firmware/flashing.md`): **`-OL` on every programming command**;
 **the PICkit powers the board (`-W4.5`) and that is the default**
