@@ -2530,7 +2530,7 @@ static void test_three_presses_ask_for_the_clearing_once(void)
     TT_EQ(clear_presses(5u, 221u, 8u, 8u, 0u, 1u, true), 1u);
     TT_EQ(clear_presses(6u, 221u, 4u, 4u, 0u, 1u, true), 2u);
 
-    txframes_clear(out);
+    txframes_clear(GESTURE_FAULT, 0u, out);
     TT_TRUE(memcmp(out, "CLRFAULT", 8u) == 0);
 }
 
@@ -2582,6 +2582,148 @@ static void test_nothing_else_asks_for_the_clearing(void)
     fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 1u);
     fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
     TT_EQ(fired, 0u);
+}
+
+/* The trim's gesture (config.h, "the ECU's trim switched by the brake"):
+ * 0x280, 0x480, 0x1A0 with b1's brake bit and 0x6B2's status `cyl' for
+ * `tenths' of a second. Returns how often it asked, the operation in *op. */
+static unsigned trim_hold(compute_t *c, decode_state_t *st, uint32_t *now,
+                          bool brake, uint16_t rpm_q4, const uint8_t *cyl,
+                          unsigned tenths, uint8_t *op)
+{
+    unsigned fired = 0u;
+
+    while (tenths-- != 0u) {
+        uint8_t e[8] = {0u}, f[8] = {0u}, v[8] = {0u};
+        uint8_t g;
+
+        e[2] = (uint8_t)rpm_q4;
+        e[3] = (uint8_t)(rpm_q4 >> 8);
+        e[5] = 35u;                                 /* the accelerator up */
+        v[1] = (uint8_t)(0x40u | (brake ? TRIM_BRAKE_BIT : 0u));
+        *now += 100u;
+        TT_TRUE(decode_frame(st, CAN_ID_ENGINE, e, 8u));
+        compute_on_engine(c, st, *now);
+        TT_TRUE(decode_frame(st, CAN_ID_FUEL, f, 8u));
+        compute_on_fuel(c, st, *now);
+        TT_TRUE(decode_frame(st, CAN_ID_SPEED, v, 8u));
+        if (cyl != NULL) {
+            TT_TRUE(decode_frame(st, CAN_ID_CYL, cyl, 8u));
+            decode_cyl_seen(st, *now);
+        }
+        decode_cyl_age(st, *now);
+        g = compute_clear_step(c, st, *now);
+        if (g != GESTURE_NONE) {
+            fired++;
+            *op = g;
+        }
+    }
+    return fired;
+}
+
+/* A status of 0x6B2: b0, the release, set B, the number processed last. */
+static void trim_status(uint8_t *d, uint8_t b0, uint8_t release, uint8_t num)
+{
+    d[0] = b0;
+    d[1] = release;
+    d[2] = 128u;
+    d[3] = 138u;
+    d[4] = 134u;
+    d[5] = 128u;
+    d[6] = num;
+    d[7] = decode_crc8(d, 7u);
+}
+
+/* `n' presses of the brake, `down' tenths pressed and `up' released. */
+static unsigned trim_presses(unsigned n, unsigned down, unsigned up,
+                             uint16_t rpm_q4, const uint8_t *cyl, uint8_t *op)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    unsigned fired;
+
+    compute_init(&c);
+    decode_init(&st);
+    *op = GESTURE_NONE;
+    fired = trim_hold(&c, &st, &now, false, rpm_q4, cyl, 10u, op);
+    while (n-- != 0u) {
+        fired += trim_hold(&c, &st, &now, true, rpm_q4, cyl, down, op);
+        fired += trim_hold(&c, &st, &now, false, rpm_q4, cyl, up, op);
+    }
+    return fired;
+}
+
+static void test_three_brakes_switch_the_trim_once(void)
+{
+    uint8_t d[8], out[8], op;
+
+    /* the trim running: FIX */
+    trim_status(d, 0x60u, 4u, 7u);
+    TT_EQ(trim_presses(3u, 5u, 5u, 0u, d, &op), 1u);
+    TT_EQ(op, TRIM_OP_FIX);
+    trim_status(d, 0x64u, 9u, 7u);                  /* locked, release 9 */
+    TT_EQ(trim_presses(3u, 1u, 1u, 0u, d, &op), 1u);
+    TT_EQ(op, TRIM_OP_FIX);
+    /* saved off (a SAVE, a FIX): RESTORE */
+    trim_status(d, 0x62u, 4u, 7u);
+    TT_EQ(trim_presses(3u, 5u, 5u, 0u, d, &op), 1u);
+    TT_EQ(op, TRIM_OP_RESTORE);
+    TT_EQ(trim_presses(6u, 3u, 3u, 0u, d, &op), 2u);
+
+    /* The request, against aqyecu's m59tel.request6(): the number after
+     * the one processed last, 1 after 255. */
+    txframes_clear(TRIM_OP_FIX, 0u, out);
+    TT_TRUE(memcmp(out, "\x46\x64\0\0\0\0\x01\x67", 8u) == 0);
+    txframes_clear(TRIM_OP_FIX, 7u, out);
+    TT_TRUE(memcmp(out, "\x46\x64\0\0\0\0\x08\x58", 8u) == 0);
+    txframes_clear(TRIM_OP_RESTORE, 7u, out);
+    TT_TRUE(memcmp(out, "\x46\x63\0\0\0\0\x08\x87", 8u) == 0);
+    txframes_clear(TRIM_OP_RESTORE, 254u, out);
+    TT_TRUE(memcmp(out, "\x46\x63\0\0\0\0\xFF\x4C", 8u) == 0);
+    txframes_clear(TRIM_OP_FIX, 255u, out);
+    TT_TRUE(memcmp(out, "\x46\x64\0\0\0\0\x01\x67", 8u) == 0);
+}
+
+static void test_nothing_else_switches_the_trim(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t d[8], op;
+    unsigned fired = 0u;
+
+    trim_status(d, 0x60u, 4u, 7u);
+    TT_EQ(trim_presses(2u, 5u, 5u, 0u, d, &op), 0u);
+    TT_EQ(trim_presses(9u, 20u, 20u, 0u, d, &op), 0u);     /* too slow    */
+    TT_EQ(trim_presses(9u, 4u, 4u, 4u, d, &op), 0u);       /* 1 rpm       */
+    TT_EQ(trim_presses(9u, 4u, 4u, 0u, NULL, &op), 0u);    /* no status   */
+    trim_status(d, 0x60u, 3u, 7u);                         /* no trim     */
+    TT_EQ(trim_presses(9u, 4u, 4u, 0u, d, &op), 0u);
+    trim_status(d, 0x61u, 4u, 7u);                         /* TEMP        */
+    TT_EQ(trim_presses(9u, 4u, 4u, 0u, d, &op), 0u);
+    trim_status(d, 0x63u, 4u, 7u);                         /* FALLBACK    */
+    TT_EQ(trim_presses(9u, 4u, 4u, 0u, d, &op), 0u);
+    trim_status(d, 0x60u, 4u, 7u);
+    d[7] ^= 1u;                                            /* its CRC     */
+    TT_EQ(trim_presses(9u, 4u, 4u, 0u, d, &op), 0u);
+
+    /* The accelerator is not the brake, and a brake held as the gate
+     * opens is no press. */
+    trim_status(d, 0x60u, 4u, 7u);
+    compute_init(&c);
+    decode_init(&st);
+    fired += trim_hold(&c, &st, &now, true, 0u, NULL, 5u, &op);
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 5u, &op);
+    fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    TT_EQ(fired, 0u);
+    fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    TT_EQ(fired, 1u);
+    TT_EQ(clear_presses(9u, 221u, 4u, 4u, 0u, 0u, true), 0u);
 }
 
 int main(void)
@@ -2664,6 +2806,8 @@ int main(void)
     TT_RUN(test_the_first_drive_with_the_frame);
     TT_RUN(test_three_presses_ask_for_the_clearing_once);
     TT_RUN(test_nothing_else_asks_for_the_clearing);
+    TT_RUN(test_three_brakes_switch_the_trim_once);
+    TT_RUN(test_nothing_else_switches_the_trim);
     TT_RUN(test_cranking_is_not_torque);
     TT_RUN(test_the_torque_trim_is_off_by_default);
     TT_RUN(test_the_trim_percent_converts_to_256ths);

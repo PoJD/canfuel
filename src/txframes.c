@@ -194,7 +194,8 @@ void txframes_gather_knock(tx_values_t *v, const compute_t *c, uint32_t now_ms)
     v->knock[2] = t->drv_ret;
     v->knock[3] = t->drv_cyl;
     v->knock[4] = t->knocks;
-    v->knock_flags = (uint8_t)(KNOCK_FLAG_LIVE | (t->pull_now ? KNOCK_FLAG_PULL : 0u));
+    v->knock_flags = (uint8_t)(KNOCK_FLAG_LIVE | (t->pull_now ? KNOCK_FLAG_PULL : 0u) |
+                               (t->sec_flags & KNOCK_FLAG_BAND1));
 }
 
 void txframes_gather_lambda(tx_values_t *v, const compute_t *c, uint32_t now_ms)
@@ -292,13 +293,20 @@ void txframes_knock(const tx_values_t *v, const decode_state_t *st,
     wire_bias(out, 5u);
     /* CylConfig, a word: decode.c keeps it as the wire wants it, one up
      * already; 0, "not known", until CYL_AGREE statuses agreed. */
+    uint8_t f = v->knock_flags;
+
     out[5] = 0u;
     out[6] = 0u;
     if (st->cyl_n >= (uint8_t)CYL_AGREE) {
         out[5] = st->cyl[0];
         out[6] = st->cyl[1];
+        /* Trim: the ECU's own four on an image that trims. */
+        if (st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE &&
+            (st->cyl[2] & CYL_SOURCE_MASK) == (uint8_t)CYL_SOURCE_OWN) {
+            f |= (uint8_t)KNOCK_FLAG_TRIM;
+        }
     }
-    out[7] = layout(v->knock_flags);
+    out[7] = layout(f);
 }
 
 void txframes_lambda(const tx_values_t *v, uint8_t *out)
@@ -355,11 +363,23 @@ void txframes_air(const compute_t *c, const decode_state_t *st,
     }
 }
 
-/* 0x6B8 (config.h, "the fault memory cleared by the pedal"). */
-void txframes_clear(uint8_t *out)
+/* 0x6B8 (config.h, "the fault memory cleared by the pedal" and "the ECU's
+ * trim switched by the brake"). */
+void txframes_clear(uint8_t what, uint8_t num, uint8_t *out)
 {
     static const uint8_t key[TXFRAME_DLC] =
         { 'C', 'L', 'R', 'F', 'A', 'U', 'L', 'T' };
 
-    memcpy(out, key, TXFRAME_DLC);
+    if (what == (uint8_t)GESTURE_FAULT) {
+        memcpy(out, key, TXFRAME_DLC);
+        return;
+    }
+    memset(out, 0, TXFRAME_DLC);
+    out[0] = (uint8_t)TRIM_REQUEST;
+    out[1] = what;
+    if (++num == 0u) {
+        num = 1u;
+    }
+    out[6] = num;
+    out[7] = decode_crc8(out, 7u);
 }

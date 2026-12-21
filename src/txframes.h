@@ -130,8 +130,10 @@ void txframes_knock(const tx_values_t *v, const decode_state_t *st,
                     uint8_t *out);
 void txframes_lambda(const tx_values_t *v, uint8_t *out);   /* 0x608, 100 ms */
 void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x609, 1 s    */
-/* 0x6B8, once, when compute_clear_step() says so: "CLRFAULT". */
-void txframes_clear(uint8_t *out);
+/* 0x6B8, once, when compute_clear_step() says so: "CLRFAULT" for
+ * GESTURE_FAULT, else the trim's request with that operation and the number
+ * after num, the one 0x6B2 says was processed last (decode_state_t.cyl_num). */
+void txframes_clear(uint8_t what, uint8_t num, uint8_t *out);
 /* 0x60B, 100 ms: the ECU's second frame's cells, gathered and written at
  * once (config.h, "the ECU's second frame"). */
 void txframes_air(const compute_t *c, const decode_state_t *st,

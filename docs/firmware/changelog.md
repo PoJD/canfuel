@@ -65,15 +65,40 @@ Nothing yet.
 
 ---
 
-## 5.1 — cut 21/12/2026, not yet flashed
+## 5.1 — cut 21/12/2026, re-cut the same evening, not yet flashed
 
-Cut at the owner's word on 21/12/2026. Changes since 5.0. **Minor: the
-TRI is unchanged** — 0x605's layout is as it was; only what the figure
-averages over changed, so mfd15's file stays at 5.0's commit. The flash is
-the usual one, `python tools/flash.py --power-from-programmer
---preserve-eeprom`; the trip record survives it. **Not flashed, not read on
-a bench**.
+Cut at the owner's word on 21/12/2026, and **re-cut the same evening at
+his word** with the ECU's trim (`…-tel8`, aqyecu's release 4): "put it
+into the last release, it is not in the converter yet". Changes since
+5.0. **The TRI changes with it** — by the rule above that is a major; it
+stays 5.1 on his word, as 3.0 was re-cut before it went in. mfd15's
+`tri/S-AQY.TRI` (the commit in *Versions*): CylConfig's Max over 9999, and
+**Learn in Band1's row** (0x607 b7, the mask `0C`). **The two go in
+together.** The flash is the usual one, `python tools/flash.py
+--power-from-programmer --preserve-eeprom`; the trip record survives it.
+**Not flashed, not read on a bench.**
 
+- **CylConfig's digits are each cylinder's step from set B** (the owner,
+  21/12/2026, aqyecu's `docs/proposals.md` E11; `frames.md`,
+  *CylConfig*): 5 is B's byte, 1 to 9 four steps either side, odd bytes
+  included — the `-tel8` trim steps by one byte within four of the
+  image's own, so every four it reaches has a number. **B reads 5555**
+  (5.0 showed it as 1164). The owner's 124–140 in steps of two would have
+  left a trim's odd bytes "not known"; steps from B is the decision.
+- **Learn, 0x607 b7 bits 2–3** (the owner, 21/12/2026: one figure for
+  both): bit 2 0x604's Band1 copied, bit 3 **Trim**, the ECU's own four
+  on a release from 4 — 1 band 1 learnt, 2 the trim running, 3 both.
+- **The brake's gesture switches the trim** (the owner, 21/12/2026,
+  aqyecu's `docs/proposals.md` E10; `frames.md`, *0x6B8 … the ECU's trim
+  switched by the brake*): the ignition on, the engine stopped, the brake
+  three times within seven seconds — **a FIX while the ECU trims** (set B
+  saved, the trim off), **a RESTORE while it is saved off** (the trim on
+  again), one request on 0x6B8 in a 0x60B's place, the number after
+  0x6B2's, its CRC-8. Nothing on TEMP or FALLBACK, nothing on a release
+  before 4. **The brake bit pressed with the engine stopped is not
+  measured**: the first gesture in the car is its check. The two gestures
+  share one step (`gesture_step()`) and the CRC one function
+  (`decode_crc8()`). 488 bytes for the three.
 - **0x605's Rough1–Rough4 are the mean of the last five seconds**
   (`TEL_SHOW_S`), not of the last second (the owner, 21/12/2026: the
   second's figure jumped too much to read). Measured on aqyecu's 94, 98,

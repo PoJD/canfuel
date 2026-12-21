@@ -352,9 +352,14 @@ wire, every unsigned figure sent one up, 0x8000 on the signed words
 range; never a reading of 0. Without 0x6B0 every figure of it is "not
 known", and without 0x6B1 every figure of 0x60B. The coupling to `kicad` is the pin table above, one-way and frozen.
 
-**0x6B8 is the one frame that commands another unit** (4.0): the engine
-ECU's fault memory cleared, once, on the driver's pedal gesture alone
-(`config.h`, `CLEAR_*`; `frames.md`, *0x6B8*).
+**0x6B8 is the one identifier that commands another unit**, once, on a
+driver's pedal gesture alone: the engine ECU's fault memory cleared by the
+accelerator (4.0; `config.h`, `CLEAR_*`), and since 5.1 its idle trim
+switched by the brake — a FIX while it trims, a RESTORE while it is saved
+off, only on an image that trims (release 4, `-tel8`; `config.h`,
+`TRIM_*`). `frames.md`, both *0x6B8* sections. **Since 5.1 CylConfig's
+digits are each cylinder's step from set B** (5555 is B) and 0x607 b7 bits 2–3
+are Learn (Band1 copied, Trim).
 
 The display has 63 rows at most, so not every field sent has one (mfd15's
 `docs/sensors.md`, *Overview*). Useful check: the raw ECU counter (0x480 b2–3,

@@ -18,14 +18,16 @@
  *   0603;0;6;2 Uptime (a row until 5.0; CylConfig has it since)
  *   0604;0;0;1 IdleHealth  0604;0;1;1 IdleSec  0604;0;2;1 MisfIdle
  *   0604;0;3;1 CylWeak     0604;0;4;1 WeakBy (x 0.02)  0604;0;5;1 Load
- *   0604;0;7;1 IdleNow (mask 0001), Band1 (shift 2, mask 0004),
- *              Counting (shift 3, mask 0008), MisfValid (shift 4, mask 0010)
+ *   0604;0;7;1 IdleNow (mask 0001), Counting (shift 3, mask 0008),
+ *              MisfValid (shift 4, mask 0010); bit 2, Band1, a row until 5.1
+ *              (Learn reads it from 0x607 since)
  *   0605;0;0;2 Rough1  0605;0;2;2 Rough2  0605;0;4;2 Rough3
  *   0605;0;6;2 Rough4  (signed, x 0.01)
  *   0606;0;0;1 .. 0606;0;3;1 Misf1-Misf4  0606;0;4;1 .. 0606;0;7;1 DrvMisf1-4
  *   0607;0;0;1 PullRetard (x 0.75)  0607;0;1;1 PullCyl
  *   0607;0;2;1 DrvRetard (x 0.75)   0607;0;3;1 DrvRetCyl  0607;0;4;1 Knocks
  *   0607;0;5;2 CylConfig (a word, x 1, -1; test_cylconfig.c holds it)
+ *   0607;0;7;1 Learn (shift 2, mask 000C: Band1 copied, Trim; 5.1)
  *   0608;0;0;2 Lambda (signed)  0608;0;2;1 Front  0608;0;3;1 Rear
  *   0608;0;4;1 Adapt1  0608;0;5;1 Adapt2  0608;0;6;1 Altitude
  *   0609;0;0;1 DrvIdleMin  0609;0;1;1 DrvHealth  0609;0;2;1 DrvMisf (x 0.1)
@@ -972,6 +974,9 @@ static void test_the_drive_on_the_wire(void)
     TT_EQ(unwire(out[3], WIRE_BIAS), 2u);       /* on cylinder 2        */
     TT_EQ(unwire(out[4], WIRE_BIAS), 13u);      /* Knocks               */
     TT_TRUE(out[7] & KNOCK_FLAG_LIVE);
+    /* Learn (5.1): 0x604's Band1 in the same place, no Trim without 0x6B2 */
+    TT_EQ(out[7] & KNOCK_FLAG_BAND1, r.cp.tel.sec_flags & HEALTH_FLAG_BAND1);
+    TT_EQ(out[7] & KNOCK_FLAG_TRIM, 0u);
 
     txframes_gather_drive(&v, &r.cp, at);
     txframes_hist(&v, out);

@@ -160,14 +160,16 @@ LOOPS = {
     "_compute_tel_rough":    [("TEL_SHOW_S", None,        "the window's seconds")],
     "_txframes_gather_misf": [(None, 4,                   "the four cylinders")],
     "_txframes_air":         [(None, 4,                   "the fault code's four BCD digits")],
-    # Version 5.0, the status of 0x6B2: three loops one after the other, and
+    # Version 5.0, the status of 0x6B2: two loops one after the other, and
     # the tool pairs them with these lines by the width of the body, widest
-    # first -- today the digits, the comparison, the CRC. The CRC has no loop
-    # over the bits (decode.c says why); if one comes back it is a fourth
-    # backward branch inside the third and the tool stops.
+    # first -- today the digits, the comparison. The CRC went into a function
+    # of its own with 5.1's request on 0x6B8 (decode_crc8(), eight bytes for
+    # a status, seven for a request); it has no loop over the bits (decode.c
+    # says why), and if one comes back it is a second backward branch there
+    # and the tool stops.
     "_cyl_status":           [(None, 4,                   "the four bytes into their digits"),
-                              (None, 4,                   "the status against the one before"),
-                              (None, 8,                   "the CRC, a byte a trip")],
+                              (None, 4,                   "the status against the one before")],
+    "_decode_crc8":          [(None, 8,                   "the CRC, a byte a trip")],
     "_memcpy":               [(None, 8,                   "at most a frame")],
 }
 
@@ -456,9 +458,10 @@ def budgets(words, calls, loops, constants):
     )
     # 0x601 and 0x60B each have a slot of their own (version 4.0, 20 ms).
     slot_engine = cost("_txframes_engine") + send
-    # The clearing gesture (4.0) is looked at in 0x60B's; its frame goes out in
-    # 0x60B's place and costs less than it, so the dearer of the two is counted.
-    slot_air = cost("_compute_clear_step") + cost("_txframes_air") + send
+    # The two gestures (4.0, 5.1) are looked at in 0x60B's; their frame goes
+    # out in 0x60B's place, so the dearer of the two is counted.
+    slot_air = (cost("_compute_clear_step")
+                + max(cost("_txframes_air"), cost("_txframes_clear")) + send)
     slot_lambda = (cost("_compute_tel_lambda") + cost("_txframes_gather_lambda")
                    + cost("_txframes_lambda") + send)
     # txframes_gather_trip is the two divisions by 1000 that would otherwise sit

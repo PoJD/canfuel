@@ -38,6 +38,14 @@
  * and how long that quarter second really was. Both fit a uint16 because a
  * bucket closes at FLOW_BUCKET_MS and compute_on_fuel refuses to add a sample
  * more than FLOW_WINDOW_MS long. */
+/* One pedal gesture: presses so far (0 none), tenths of a second since the
+ * first, and whether the pedal has not come back up. */
+typedef struct {
+    uint8_t n;
+    uint8_t ticks;
+    bool    down;
+} gesture_t;
+
 typedef struct {
     uint16_t ul;                /* fuel burned in this bucket */
     uint16_t ms;                /* over this long             */
@@ -245,10 +253,10 @@ typedef struct {
     torque_t tq;
     tel_t    tel;
 
-    /* --- the clearing gesture (config.h, 0x6B8) ------------------------- */
-    uint8_t  clear_n;           /* presses so far, 0 none                   */
-    uint8_t  clear_ticks;       /* tenths of a second since the first       */
-    bool     clear_down;        /* the pedal has not come back up           */
+    /* --- the two gestures (config.h, 0x6B8): the accelerator's, the
+     * fault memory cleared, and the brake's, the trim switched (5.1) ----- */
+    gesture_t clear;
+    gesture_t trim;
 } compute_t;
 
 /* Empty accumulators, nothing known yet. */
@@ -295,10 +303,14 @@ void compute_tel_lambda(compute_t *c);
  * it "not known". */
 bool compute_tel_live(const compute_t *c, uint32_t now_ms);
 
-/* The clearing gesture, once every 100 ms, from 0x60B's slot: true once, when
- * the last press completes it, and the caller sends 0x6B8 (config.h, "the
- * fault memory cleared by the pedal"). */
-bool compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms);
+/* The two gestures, once every 100 ms, from 0x60B's slot: GESTURE_FAULT, or
+ * the trim's operation (TRIM_OP_FIX, TRIM_OP_RESTORE), once, when the last
+ * press completes one, and the caller sends 0x6B8 (txframes_clear();
+ * config.h, "the fault memory cleared by the pedal" and "the ECU's trim
+ * switched by the brake"); else GESTURE_NONE. */
+#define GESTURE_NONE    0u
+#define GESTURE_FAULT   1u
+uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
 /* The health frame's IdleHealth and IdleSec, before the wire bias
  * (txframes.c adds WIRE_BIAS), HEALTH_UNKNOWN where not known. */

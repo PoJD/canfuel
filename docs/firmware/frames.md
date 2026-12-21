@@ -4,7 +4,8 @@ Eleven frames of our own on free IDs, 0x600 to 0x609 and 0x60B (0x60A, the
 previous drive, until version 3.0). Every whole-bus log confirms that
 nobody else uses 0x600–0x60B (`test_target_ids_are_free`). A twelfth,
 **0x6B8**, is no figure but a command to the engine ECU, sent once when the
-driver asks for it with the pedal (*0x6B8*, below).
+driver asks for it with a pedal: the fault memory cleared by the
+accelerator, the ECU's trim switched by the brake (5.1) (*0x6B8*, below).
 
 **Everything is big endian**, unsigned but for Torque, Rough1–4 and Lambda. The car uses little endian, we use big
 endian — deliberately, so the two cannot be confused, and the MFD15 handles
@@ -439,8 +440,8 @@ lost page loses nothing but the moment.
 | 2 | DrvRetard | 0.75 °CA | the same, the largest of the drive's pulls |
 | 3 | DrvRetCyl | 1–4 | which cylinder |
 | 4 | Knocks | count | the drive's knocks: every rise of any cylinder's retard, pull or not |
-| 5–6 | CylConfig | a number, 1111–7777 | which four idle bytes the ECU says it uses, a digit a cylinder (*CylConfig*, below; version 5.0, free and 0 until then) |
-| 7 | flags, layout version | | bit 0 PullNow (a pull is being read), bit 1 Live |
+| 5–6 | CylConfig | a number, 1111–9999 | which four idle bytes the ECU says it uses, a digit a cylinder: its step from set B, 5 is B's (*CylConfig*, below; version 5.0, free and 0 until then; steps from B since 5.1) |
+| 7 | flags, layout version | | bit 0 PullNow (a pull is being read), bit 1 Live; **bits 2–3 Learn** (5.1): bit 2 Band1, 0x604's own copied, bit 3 Trim, the ECU trims its four (*CylConfig*) |
 
 **The ECU's four retards** (page 2, 020.1–4, by cylinder, 0.75 °CA a step;
 cylinders 1, 3, 4, 2 on the wire, named here). **A pull** is as since 3.0
@@ -512,26 +513,58 @@ running: which four low-speed fuel factors it uses, and whose they are.
 | b7 | CRC-8 over b0–b6: polynomial 0x07, from 0, not reflected |
 
 **CylConfig is one number of four digits, cylinders 1, 2, 3, 4 from the
-left, a digit for each byte: 128 is 1, 130 is 2 … 140 is 7.** The image's
-own 130 / 128 / 136 / 134 reads **2154**; 128 / 130 / 136 / 134 reads 1254.
-An odd byte, or one outside 128–140, has no digit and the whole number is
-then "not known" — never rounded (of the 17⁴ fours the ECU takes, 124 to
-140 each, 2,401 have a number). **It is a label of what the ECU says it
-uses**: nothing is computed from it, and the converter sends no request
-(the four are chosen with aqyecu's `tools/ecufuel.py`, on the owner's word).
+left, a digit for each byte: its step from set B, 5 being B's own** —
+B is 128 / 128 / 138 / 134 on cylinders 1 / 2 / 3 / 4, the four ECU release 4
+(`…-tel8`) bakes in as its own (`config.h`, `CYL_B_1`–`CYL_B_4`). 6 is one
+byte richer, 9 four; 4 one leaner, 1 four. **B reads 5555.** Odd and even
+bytes alike: the trim of a `-tel8` image steps by one byte and never
+further than `CYL_REACH` from the image's own (aqyecu's
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+*The idle's bytes trimmed by the ECU*), so every four it can reach has a
+number. A byte further from B's has no digit and the whole number is then
+"not known" — never rounded (of the 17⁴ fours the ECU takes, 124 to 140
+each, 5,103 have a number: cylinder 3's B is 138, two from the top of the
+range). **It is a label of what the ECU says it uses**: nothing is
+computed from it.
+
+**Version 5.0's number was another** (the owner, 21/12/2026, aqyecu's
+`docs/proposals.md` E11: "the four corrections, as they move"): a digit for
+the even bytes 128–140 alone, 128 being 1, so B read 1164 — and a trim,
+standing on odd bytes most of the time, would have read "not known" most
+of the time. The owner's first thought, 124–140 in steps of two for
+digits 1–9, would have kept that; steps from B is the decision (the same
+day), and one constant a cylinder is its price: an image with other four of
+its own reads them off 5555 until `CYL_B_*` follow it.
 
 | Cylinders 1 2 3 4 | 0x6B2 b2–b5 | CylConfig | 0x607 b5 b6 |
 |---|---|---|---|
-| 130 128 136 134 | 82 88 86 80 | 2154 | 08 6B |
-| 128 130 136 134 | 80 88 86 82 | 1254 | 04 E7 |
-| 128 136 132 136 | 80 84 88 88 | 1535 | 06 00 |
-| 128 128 128 128 | 80 80 80 80 | 1111 | 04 58 |
-| 140 140 140 140 | 8C 8C 8C 8C | 7777 | 1E 62 |
-| 129 128 132 134 | 81 84 86 80 | not known | 00 00 |
+| 128 128 138 134 (B) | 80 8A 86 80 | 5555 | 15 B4 |
+| 130 128 136 134 (release 2's own) | 82 88 86 80 | 7535 | 1D 70 |
+| 129 127 137 133 (a trim's) | 81 89 85 7F | 6444 | 19 2D |
+| 124 128 136 134 | 7C 88 86 80 | 1535 | 06 00 |
+| 124 124 134 130 (B less the reach) | 7C 86 82 7C | 1111 | 04 58 |
+| 132 132 140 138 | 84 8C 8A 84 | 9979 | 26 FC |
+| 133 128 138 134 | 85 8A 86 80 | not known | 00 00 |
+
+**Trim, 0x607 b7 bit 3** (5.1): the number known, a release from 4
+(`CYL_TRIM_RELEASE`) and the four the ECU's own (0x6B2's source 0) — the
+trim running. A SET's TEMP, a SAVE's or a FIX's SAVED and FALLBACK hold the
+trim off and read 0, and so does every release before 4, whose source 0 is
+the image's fixed four. It is what the brake's gesture switches (*0x6B8*,
+below) and its acknowledgement. **On the display it is Learn, with
+Band1** (the owner, 21/12/2026): bit 2 is 0x604's Band1 copied, so that
+the row reads 0x607 b7 with the mask `0C` and a shift of 2 — **1 the
+crank wheel's band 1 learnt, 2 the trim running, 3 both, 0 neither** —
+and takes Band1's place in mfd15's 63 (`KNOCK_FLAG_BAND1`,
+`KNOCK_FLAG_TRIM`). Band1 is a condition of the trim's learning; 0x604
+still carries its own bit. Both read 0 without 0x6B0, as every flag of
+0x607.
 
 **On the wire it is a word, the number one up, 0 "not known"**, as every
-figure from 0x604 on; the two bytes were free and 0 before, so an older TRI
+figure from 0x604 on; the two bytes were free and 0 before 5.0, so an older TRI
 reads the frame as it did, and 0x607's other six bytes are what they were.
+5.1's numbers reach 9999, over 5.0's row's Max of 7778: mfd15's row moves
+with it.
 
 **When it is known** (`decode.c`, `cyl_status()`; `config.h`, *the idle's
 four bytes*):
@@ -539,8 +572,8 @@ four bytes*):
 - the frame is a data frame of eight bytes with a standard identifier
   (`hal_can_receive()` drops an extended one, a remote one and a length
   code above 8 before the core sees them; `decode_frame()` asks for
-  exactly 8), its CRC holds, the format is 6, the release is not 0 and
-  every byte has a digit;
+  exactly 8), its CRC holds (`decode_crc8()`), the format is 6, the
+  release is not 0 and every byte has a digit;
 - **and two such in a row agree** in the format, whose the four are, the
   release and the four. The lock and the request's outcome and number may
   differ: the lock coming on at the start does not unsettle it.
@@ -559,12 +592,14 @@ four bytes*):
   nor 0x6B0, and without 0x6B2 — any image before `-tel6` — it reads "not
   known", −1 on the display.
 
-**Not yet read in the car or on a bench.** The rule is held on the host:
-`test/test_cylconfig.c` (the contract's own frames and table, every four of
-124–140, every turned bit, the age to the millisecond across the clock's
-wrap) and `test/test_scheduler.c` (the contract's frames put among a
-recorded drive's, through the EEPROM writes). What the display draws for
-1111, 1254, 2154, 7777 and −1 is mfd15's to check.
+**5.0's number was read in the car on 21/12/2026: 1164, set B** (mfd15's
+`docs/sensors.md`). **5.1's is not yet read in the car or on a bench.** The
+rule is held on the host: `test/test_cylconfig.c` (the contract's own
+frames, every four of 124–140, every turned bit, Trim by source and
+release, the age to the millisecond across the clock's wrap) and
+`test/test_scheduler.c` (the contract's frames put among a recorded drive's,
+through the EEPROM writes). What the display draws for 9999 is mfd15's to
+check.
 
 ## 0x60B @ 100 ms — the ECU's second frame: air, plate, spark, intake, fault code, supply
 
@@ -659,6 +694,49 @@ Read Adapt1 and Adapt2 off the display first.
   221, the rest 35, and three presses without hurry take 4.3 s.
 - The pedal is looked at ten times a second (`compute_clear_step()`), so a
   press has to stay on the floor for a tenth of a second.
+
+## 0x6B8, once — the ECU's trim switched by the brake (version 5.1)
+
+**The owner's, 21/12/2026** (aqyecu's `docs/proposals.md` E10). **With
+the ignition on and the engine stopped, the brake pedal pressed three times,
+released between, within seven seconds** (`CLEAR_PRESSES`,
+`CLEAR_WINDOW_TICKS`, the accelerator's own counts): the converter sends
+one request on 0x6B8, in the place of one 0x60B, that turns the ECU's trim
+the other way (aqyecu's
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+*The idle's bytes trimmed by the ECU*, *The switch over CAN*):
+
+| Trim (0x6B2's source) | the request | after it, at every start |
+|---|---|---|
+| running (0, the ECU's own) | **FIX**, `46 64 00 00 00 00 n crc` | SAVED, the image's own four (B): **the trim off** |
+| saved off (2, a SAVE or a FIX) | **RESTORE**, `46 63 00 00 00 00 n crc` | the ECU's own from the image's four: **the trim on**, what it had learnt forgotten |
+| TEMP (1, a SET), FALLBACK (3) | nothing (a decision: the laptop's states, read at the laptop) | — |
+
+`n` is the number after the one 0x6B2's b6 says was processed last (1 after
+255, never 0), `crc` the CRC-8 over b0–b6 (`decode_crc8()`); the bytes are
+`m59tel.request6()`'s to the bit (`test/test_compute.c`).
+
+- **Sent only on an image that trims and with its status known**: 0x6B2
+  held (two that agree, none older than 500 ms, every byte with a digit:
+  *CylConfig*, above), its release 4 or later, the engine speed 0 and the
+  bus live. **A FIX on release 3, which is in the car, would be refused,
+  and a RESTORE would put release 3's own four (not B) in**, so nothing
+  goes out before release 4.
+- **The acknowledgement is Trim** (0x607 b7 bit 3, Learn 2 or 3 on the display) going over, with the
+  next two statuses. The ECU refuses while it is locked — the first 2 s of
+  a key-on after a drive — and the status says so (bit 3); nothing is
+  repeated by itself, the gesture is made again.
+- **The brake and not the accelerator**, so that it can never be the
+  fault memory's gesture; both are looked at in the same tenth, each with
+  its own count (`compute_clear_step()`, `gesture_step()`).
+- **Pressed is 0x1A0 b1 bit 3** (`TRIM_BRAKE_BIT`, `BR1_Lichtschalt`,
+  `can-decoding.md`). 0x1A0 is measured arriving with the ignition alone
+  (`01_ign_only`, `08_ign_only_z1`); **the bit pressed with the engine
+  stopped is not measured** — no capture has it, and the first gesture in
+  the car is the check. A press has to stay down a tenth of a second.
+- **Not yet made in the car or on a bench**; held on the host by
+  `test_three_brakes_switch_the_trim_once` and
+  `test_nothing_else_switches_the_trim`.
 
 ## The frames are spaced out, and it is not tidiness
 

@@ -386,9 +386,9 @@ static void test_never_two_frames_in_one_pass(void)
  * ===================================================================== */
 #define TEL_DRIVE   "91_wot3tel2b_z1.txt"
 
-static const uint8_t k_cyl_a[8] =       /* SAVED, locked: 1254 */
+static const uint8_t k_cyl_a[8] =       /* SAVED, locked: 5735 */
     { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xCD };
-static const uint8_t k_cyl_image[8] =   /* the image's own: 2154 */
+static const uint8_t k_cyl_image[8] =   /* release 2's own: 7535 */
     { 0x60, 0x2A, 0x82, 0x88, 0x86, 0x80, 0x00, 0xD0 };
 
 static sched_opts_t cyl_opts(uint32_t tick_ms, bool eeprom,
@@ -423,8 +423,8 @@ static void test_cylconfig_rides_every_0x607(void)
     TT_TRUE(s.cyl_lost > 0u);           /* ... and took statuses with them */
     TT_EQ(s.cyl_unknown, 0u);
     TT_EQ(s.cyl_known, s.sends_by[SCHED_TX_KNOCK]);
-    TT_EQ(s.cyl_word_min, 1254u + WIRE_BIAS);
-    TT_EQ(s.cyl_word_max, 1254u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_min, 5735u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 5735u + WIRE_BIAS);
     TT_EQ(s.knock_hash, plain.knock_hash);
     TT_EQ(s.sends, plain.sends);
     TT_EQ(s.two_in_one_pass, 0u);
@@ -433,15 +433,15 @@ static void test_cylconfig_rides_every_0x607(void)
 
     s = run_opts(TEL_DRIVE, cyl_opts(10, false, k_cyl_image));
     TT_EQ(s.cyl_unknown, 0u);
-    TT_EQ(s.cyl_word_min, 2154u + WIRE_BIAS);
-    TT_EQ(s.cyl_word_max, 2154u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_min, 7535u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 7535u + WIRE_BIAS);
 
     o = cyl_opts(1, true, k_cyl_image);
     o.jitter_ms = 30;                   /* 1 to 31 ms between passes */
     s = run_opts(TEL_DRIVE, o);
     TT_EQ(s.cyl_unknown, 0u);
-    TT_EQ(s.cyl_word_min, 2154u + WIRE_BIAS);
-    TT_EQ(s.cyl_word_max, 2154u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_min, 7535u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 7535u + WIRE_BIAS);
 }
 
 /* The ECU stops reporting while the converter goes on sending: the last
@@ -462,7 +462,7 @@ static void test_cylconfig_goes_with_the_status(void)
     TT_EQ(s.cyl_known + s.cyl_unknown, all);
     TT_TRUE(s.cyl_last_ms < 60000u + CYL_AGE_MS);
     TT_TRUE(s.cyl_last_ms > 60000u - 1100u);
-    TT_EQ(s.cyl_word_max, 1254u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 5735u + WIRE_BIAS);
 
     o = cyl_opts(1, true, k_cyl_a);
     o.cyl_from_ms = 60000u;
@@ -471,7 +471,7 @@ static void test_cylconfig_goes_with_the_status(void)
     TT_TRUE(s.cyl_unknown >= 59u && s.cyl_unknown <= 61u);
     TT_TRUE(s.cyl_first_ms >= 60000u + 160u);
     TT_TRUE(s.cyl_first_ms < 60000u + 160u + 1100u);
-    TT_EQ(s.cyl_word_min, 1254u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_min, 5735u + WIRE_BIAS);
 }
 
 /* What must never put a number on the display, however long it goes on:
@@ -511,8 +511,8 @@ static void test_cylconfig_is_not_known_without_two_fresh_ones(void)
     TT_TRUE(s.cyl_known > all / 2u);
     TT_TRUE(s.cyl_unknown > 0u);
     TT_TRUE(s.cyl_unknown < all / 3u);
-    TT_EQ(s.cyl_word_min, 1254u + WIRE_BIAS);
-    TT_EQ(s.cyl_word_max, 1254u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_min, 5735u + WIRE_BIAS);
+    TT_EQ(s.cyl_word_max, 5735u + WIRE_BIAS);
 }
 
 int main(void)

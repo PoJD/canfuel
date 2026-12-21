@@ -425,6 +425,12 @@
 #define KNOCK_COUNT_MAX         254u
 #define KNOCK_FLAG_PULL         0x01u   /* PullNow: a pull is being read     */
 #define KNOCK_FLAG_LIVE         0x02u   /* Live: the ECU's frame is arriving */
+/* Bits 2 and 3 are one figure on the display, Learn (the owner, 21/12/2026:
+ * 1 the crank wheel's band 1 learnt, 2 the trim running, 3 both), read with
+ * the mask 0x0C and a shift of 2. Band1 is 0x604's own bit, the same place
+ * (HEALTH_FLAG_BAND1), copied; the trim's is the converter's (5.1). */
+#define KNOCK_FLAG_BAND1        HEALTH_FLAG_BAND1               /* 0x04 */
+#define KNOCK_FLAG_TRIM         0x08u   /* the ECU trims its four (5.1)      */
 #define LAMBDA_FLAG_LIVE        0x02u   /* Live: the ECU's frame is arriving */
 
 /* --- the idle's four bytes, 0x6B2, onto 0x607 as CylConfig (version 5.0) - */
@@ -443,13 +449,26 @@
  *   b7     CRC-8 over b0 to b6: polynomial 0x07, from 0, not reflected
  *
  * WHAT GOES OUT: ONE NUMBER OF FOUR DIGITS, cylinders 1, 2, 3, 4 from the
- * left, a digit for each byte -- 128 is 1, 130 is 2 ... 140 is 7 (the image's
- * own 130/128/136/134 reads 2154). An odd byte or one outside 128-140 has no
- * digit and the whole number is then "not known": never rounded. It is a
- * LABEL of what the ECU says it uses and nothing is computed from it; the
- * converter sends no request (aqyecu's
- * docs/audit/engine-health/AQY-tel6-CylConfig.md has the contract, its
- * `m59tel.cylconfig` the same number).
+ * left, a digit for each byte: ITS STEP FROM SET B, the four ECU release 4
+ * bakes in as its own -- 5 is B's byte, 6 one step richer ... 9 four, 4 one
+ * leaner ... 1 four (version 5.1; the owner, 21/12/2026: "the four
+ * corrections, as they move", aqyecu's docs/proposals.md E11). B itself
+ * reads 5555; release 2's own 130/128/136/134 reads 7535. Any byte, odd or
+ * even, CYL_REACH either side of B's has its digit: the trim of an image
+ * ending in -tel8 steps by one byte and never further than that from the
+ * image's own (aqyecu's ecu/README.md, *The idle's bytes trimmed by the
+ * ECU*), so every four it can reach has a number. A byte further away has
+ * none and the whole number is then "not known": never rounded. Version 5.0
+ * gave a digit to the even bytes 128-140 alone, which a trim stands off
+ * most of the time; the owner's 124-140 in steps of two would have kept
+ * that fault (a decision, 21/12/2026). It is a LABEL of what the ECU says
+ * it uses and nothing is computed from it (the contract was aqyecu's
+ * docs/audit/engine-health/AQY-tel6-CylConfig.md, its `m59tel.cylconfig`
+ * 5.0's number; this one is the firmware's own).
+ *
+ * WHETHER THE TRIM RUNS goes out beside it, 0x607 b7 bit 3 (KNOCK_FLAG_TRIM):
+ * the number known, a release from CYL_TRIM_RELEASE on, and the four the
+ * ECU's own (source 0). TEMP, SAVED and FALLBACK hold the trim off.
  *
  * WHEN IT IS KNOWN (decode.c): the frame is eight bytes long, its CRC
  * holds, the format is 6, the release is not 0 and every byte has a digit;
@@ -472,8 +491,15 @@
 #define CYL_CRC_POLY            0x07u   /* x^8 + x^2 + x + 1                 */
 #define CYL_CRC_BIT6            CYL_CRC_POLY                    /* x^8 back in */
 #define CYL_CRC_BIT7            ((CYL_CRC_POLY << 1) ^ CYL_CRC_POLY)   /* x^9 */
-#define CYL_BYTE_MIN            128u    /* digit 1                           */
-#define CYL_BYTE_SPAN           12u     /* ... to 140, digit 7, even only    */
+#define CYL_B_1                 128u    /* set B, cylinder 1: digit 5        */
+#define CYL_B_2                 128u
+#define CYL_B_3                 138u
+#define CYL_B_4                 134u
+#define CYL_REACH               4u      /* the trim's reach: digits 1 to 9   */
+#define CYL_SOURCE_MASK         0x03u   /* b0's whose-the-four-are           */
+#define CYL_SOURCE_OWN          0u      /* the ECU's own: the trim runs      */
+#define CYL_SOURCE_SAVED        2u      /* a SAVE's or a FIX's: the trim off */
+#define CYL_TRIM_RELEASE        4u      /* the first release that trims      */
 #define CYL_AGREE               2u      /* statuses alike before it is shown */
 #define CYL_AGE_MS              500u    /* a status older is no status       */
 
@@ -555,7 +581,8 @@
  * misfire counters with the faults. Fault on the display going to 0 is the
  * acknowledgement; nothing is sent again by itself.
  *
- * The only frame of ours that commands another unit, so it is gated four
+ * One of the two requests of ours that command another unit (the trim's,
+ * 5.1, below, is the other), so it is gated four
  * ways (compute_clear_step()): 0x280 says engine speed 0, 0x6B0 is arriving,
  * the fault page has been read, and it HOLDS A RECORD -- with the memory
  * empty the gesture would only throw the adaptations away. The ECU has a
@@ -571,6 +598,47 @@
 #define CLEAR_PEDAL_UP          45u
 #define CLEAR_PRESSES           3u
 #define CLEAR_WINDOW_TICKS      70u     /* 7 s, in 0x60B's tenths            */
+
+/* --- the ECU's trim switched by the brake, 0x6B8 (version 5.1) --------- */
+
+/* THE GESTURE (the owner, 21/12/2026; aqyecu's docs/proposals.md E10). The
+ * ignition on, the engine stopped, an ECU image that trims (0x6B2's release
+ * CYL_TRIM_RELEASE or later, its status known): the brake pedal pressed
+ * CLEAR_PRESSES times, released between, all within CLEAR_WINDOW_TICKS of
+ * the first (the accelerator's own counts, compute.c gesture_step()) -- and ONE request goes out on 0x6B8 that turns the trim the
+ * other way (aqyecu's ecu/README.md, *The idle's bytes trimmed by the ECU*,
+ * *The switch over CAN*):
+ *
+ *   the trim running (source 0, the ECU's own)  -> FIX: the image's own
+ *       four saved, set B, the trim off at every start;
+ *   the trim off by a SAVE or a FIX (source 2)  -> RESTORE: the image's
+ *       own four, the trim on again, what it had learnt forgotten.
+ *
+ * A SET's TEMP and FALLBACK get nothing (a decision: a SET is the laptop's
+ * instrument for one key cycle, FALLBACK a record the ECU could not vouch
+ * for -- both are read at the laptop, not undone by a foot). Trim on the
+ * display (0x607 b7 bit 3, Learn) is the acknowledgement; nothing is sent again by
+ * itself.
+ *
+ *   b0 'F', b1 the operation, b2-b5 noughts, b6 the number after the one
+ *   0x6B2 says was processed last (1 after 255, never 0), b7 CRC-8 over
+ *   b0-b6 (CYL_CRC_POLY, from 0) -- the request's own layout.
+ *
+ * The ECU judges it only before the start and unlocked: in the first 2 s of
+ * a key-on after a drive it refuses, and the gesture is made again.
+ *
+ * THE BRAKE, not the accelerator, so that it can never be the fault
+ * memory's gesture (the owner's). 0x1A0 b1 bit 3, BR1_Lichtschalt
+ * (can-decoding.md, *The bus byte by byte*): measured pressed in every
+ * slowing to a stop of 47, and 0x1A0 measured arriving with the ignition
+ * alone (01_ign_only, 08_ign_only_z1). NOT MEASURED: the bit pressed with
+ * the engine stopped -- no capture has it; the first gesture in the car is
+ * the check. Looked at ten times a second, as the accelerator's, so a press
+ * has to last a tenth of a second. */
+#define TRIM_BRAKE_BIT          0x08u   /* 0x1A0 b1                          */
+#define TRIM_REQUEST            0x46u   /* 'F'                               */
+#define TRIM_OP_RESTORE         0x63u
+#define TRIM_OP_FIX             0x64u
 
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 

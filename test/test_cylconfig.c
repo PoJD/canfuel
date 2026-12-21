@@ -45,27 +45,21 @@ static uint8_t ref_crc8(const uint8_t *p, size_t n)
     return crc;
 }
 
-/* A byte's digit by the contract's table, 0 for none. */
-static int ref_digit(uint8_t v)
+/* A byte's digit, its step from set B's byte for that cylinder plus 5: 1 to
+ * 9, 0 for none. */
+static int ref_digit(uint8_t v, int b)
 {
-    switch (v) {
-    case 128: return 1;
-    case 130: return 2;
-    case 132: return 3;
-    case 134: return 4;
-    case 136: return 5;
-    case 138: return 6;
-    case 140: return 7;
-    default:  return 0;
-    }
+    int d = (int)v - b + 5;
+
+    return (d >= 1 && d <= 9) ? d : 0;
 }
 
 /* The number for four bytes in the wire's order, cylinders 1, 3, 4, 2; -1
- * when one has no digit. */
+ * when one has no digit. Set B is 128 / 128 / 138 / 134 on 1 / 2 / 3 / 4. */
 static int ref_number(uint8_t c1, uint8_t c3, uint8_t c4, uint8_t c2)
 {
-    int d1 = ref_digit(c1), d2 = ref_digit(c2);
-    int d3 = ref_digit(c3), d4 = ref_digit(c4);
+    int d1 = ref_digit(c1, 128), d2 = ref_digit(c2, 128);
+    int d3 = ref_digit(c3, 138), d4 = ref_digit(c4, 134);
 
     if (d1 == 0 || d2 == 0 || d3 == 0 || d4 == 0) {
         return -1;
@@ -120,7 +114,8 @@ static int shown_at(decode_state_t *st, uint32_t now)
     for (i = 0u; i < 5u; i++) {
         TT_EQ(out[i], 0u);
     }
-    TT_EQ(out[7], (uint8_t)(HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
+    TT_EQ(out[7] & (uint8_t)~KNOCK_FLAG_TRIM,
+          (uint8_t)(HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
     return (int)(((unsigned)out[5] << 8) | out[6]) - 1;
 }
 
@@ -147,12 +142,12 @@ static void test_the_reference_crc_is_the_contracts(void)
 static void test_the_contracts_six_frames(void)
 {
     static const struct { uint8_t d[8]; int number; } k[] = {
-        { { 0x60, 0x2A, 0x82, 0x88, 0x86, 0x80, 0x00, 0xD0 }, 2154 },
-        { { 0x62, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xB8 }, 1254 },
-        { { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xCD }, 1254 },
-        { { 0x62, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0x87 }, 1254 },
-        { { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0xF2 }, 1254 },
-        { { 0x61, 0x2A, 0x82, 0x80, 0x82, 0x80, 0x0A, 0x22 }, 2112 },
+        { { 0x60, 0x2A, 0x82, 0x88, 0x86, 0x80, 0x00, 0xD0 }, 7535 },
+        { { 0x62, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xB8 }, 5735 },
+        { { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xCD }, 5735 },
+        { { 0x62, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0x87 }, 5735 },
+        { { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0xF2 }, 5735 },
+        { { 0x61, 0x2A, 0x82, 0x80, 0x82, 0x80, 0x0A, 0x22 },   -1 },
     };
     size_t i;
 
@@ -173,16 +168,19 @@ static void test_the_contracts_table(void)
 {
     /* the wire's four in the firing order, the number, 0x607 b5 and b6 */
     static const struct { uint8_t f[4]; int number; uint8_t b5, b6; } k[] = {
-        { { 130, 136, 134, 128 }, 2154, 0x08, 0x6B },
-        { { 128, 136, 134, 130 }, 1254, 0x04, 0xE7 },
-        { { 130, 128, 130, 128 }, 2112, 0x08, 0x41 },
-        { { 128, 138, 134, 128 }, 1164, 0x04, 0x8D },
-        { { 128, 132, 134, 130 }, 1234, 0x04, 0xD3 },
-        { { 128, 132, 128, 130 }, 1231, 0x04, 0xD0 },
-        { { 128, 132, 136, 136 }, 1535, 0x06, 0x00 },   /* the word's carry */
-        { { 128, 128, 128, 128 }, 1111, 0x04, 0x58 },
-        { { 140, 140, 140, 140 }, 7777, 0x1E, 0x62 },
-        { { 129, 132, 134, 128 },   -1, 0x00, 0x00 },
+        { { 130, 136, 134, 128 },  7535, 0x1D, 0x70 },  /* release 2's own */
+        { { 128, 136, 134, 130 },  5735, 0x16, 0x68 },
+        { { 128, 138, 134, 128 },  5555, 0x15, 0xB4 },  /* set B */
+        { { 129, 137, 133, 127 },  6444, 0x19, 0x2D },  /* a trim's odd bytes */
+        { { 124, 136, 134, 128 },  1535, 0x06, 0x00 },  /* the word's carry */
+        { { 124, 134, 130, 124 },  1111, 0x04, 0x58 },  /* B less the reach */
+        { { 132, 140, 138, 132 },  9979, 0x26, 0xFC },  /* 3 at the range's end */
+        { { 131, 135, 131, 129 },  8622, 0x21, 0xAF },
+        { { 127, 139, 137, 125 },  4268, 0x10, 0xAD },
+        { { 130, 128, 130, 128 },    -1, 0x00, 0x00 },  /* 3 ten under B */
+        { { 140, 140, 140, 140 },    -1, 0x00, 0x00 },
+        { { 133, 138, 134, 128 },    -1, 0x00, 0x00 },  /* 1 five over */
+        { { 128, 138, 134, 123 },    -1, 0x00, 0x00 },  /* 2 five under */
     };
     size_t i;
 
@@ -206,8 +204,9 @@ static void test_the_contracts_table(void)
     }
 }
 
-/* Every four of 124 to 140, the range the ECU takes: 17^4 of them, 2,401
- * with a number and 81,120 without, each against the table written a second
+/* Every four of 124 to 140, the range the ECU takes: 17^4 of them, 5,103
+ * with a number (9 x 9 x 7 x 9: cylinder 3's B is 138, two from the top)
+ * and 78,418 without, each against the table written a second
  * way. A four without a number unsettles the one before it, too. */
 static void test_every_four_from_124_to_140(void)
 {
@@ -239,12 +238,12 @@ static void test_every_four_from_124_to_140(void)
         }
     }
     TT_EQ(wrong, 0);
-    TT_EQ(known, 2401);
-    TT_EQ(unknown, 81120);
+    TT_EQ(known, 5103);
+    TT_EQ(unknown, 78418);
 }
 
 /* A byte anywhere in 0 to 255, in each of the four places, the others at
- * 128: only the seven of the table have a digit. */
+ * set B's: only the nine within the reach have a digit. */
 static void test_every_byte_in_every_place(void)
 {
     unsigned place, v;
@@ -252,7 +251,7 @@ static void test_every_byte_in_every_place(void)
 
     for (place = 0; place < 4u; place++) {
         for (v = 0; v < 256u; v++) {
-            uint8_t f[4] = { 128, 128, 128, 128 };
+            uint8_t f[4] = { 128, 138, 134, 128 };
             uint8_t d[8];
             int want;
 
@@ -268,7 +267,7 @@ static void test_every_byte_in_every_place(void)
         }
     }
     TT_EQ(wrong, 0);
-    TT_EQ(known, 4u * 7u);
+    TT_EQ(known, 4u * 9u);
 }
 
 /* One cylinder moved a step at a time, the others held: only its digit
@@ -279,18 +278,17 @@ static void test_one_cylinder_at_a_time(void)
     uint8_t d[8];
     unsigned step;
 
-    for (step = 0; step < 7u; step++) {
-        uint8_t v = (uint8_t)(128u + 2u * step);
+    for (step = 0; step < 9u; step++) {
         int digit = (int)step + 1;
 
-        status(d, 0x60u, 1u, v, 128, 128, 128, 0u);     /* cylinder 1 */
-        TT_EQ(after_two(d), 1000 * digit + 111);
-        status(d, 0x60u, 1u, 128, 128, 128, v, 0u);     /* cylinder 2 */
-        TT_EQ(after_two(d), 1011 + 100 * digit);
-        status(d, 0x60u, 1u, 128, v, 128, 128, 0u);     /* cylinder 3 */
-        TT_EQ(after_two(d), 1101 + 10 * digit);
-        status(d, 0x60u, 1u, 128, 128, v, 128, 0u);     /* cylinder 4 */
-        TT_EQ(after_two(d), 1110 + digit);
+        status(d, 0x60u, 1u, (uint8_t)(124u + step), 138, 134, 128, 0u);
+        TT_EQ(after_two(d), 1000 * digit + 555);                /* 1 */
+        status(d, 0x60u, 1u, 128, 138, 134, (uint8_t)(124u + step), 0u);
+        TT_EQ(after_two(d), 5055 + 100 * digit);                /* 2 */
+        status(d, 0x60u, 1u, 128, (uint8_t)(134u + step), 134, 128, 0u);
+        TT_EQ(after_two(d), 5505 + 10 * digit);                 /* 3 */
+        status(d, 0x60u, 1u, 128, 138, (uint8_t)(130u + step), 128, 0u);
+        TT_EQ(after_two(d), 5550 + digit);                      /* 4 */
     }
 }
 
@@ -307,7 +305,7 @@ static void test_the_crc_a_byte_at_a_time_is_the_bit_loop(void)
     for (place = 0; place < 7u; place++) {
         for (v = 0; v < 256u; v++) {
             decode_state_t st;
-            uint8_t d[8] = { 0x60, 0x11, 128, 130, 132, 134, 0x00, 0x00 };
+            uint8_t d[8] = { 0x60, 0x11, 128, 138, 134, 128, 0x00, 0x00 };
 
             d[place] = (uint8_t)v;
             d[7] = ref_crc8(d, 7u);
@@ -386,14 +384,14 @@ static void test_a_frame_of_another_length_is_no_status(void)
         decode_init(&st);
         take(&st, good, 0u);
         take(&st, good, PERIOD);
-        TT_EQ(shown_at(&st, PERIOD), 2154);
+        TT_EQ(shown_at(&st, PERIOD), 7535);
         TT_FALSE(decode_frame(&st, CAN_ID_CYL, good, dlc));
         TT_EQ(shown_at(&st, PERIOD), -1);
         /* and it takes two whole ones to come back */
         take(&st, good, 2u * PERIOD);
         TT_EQ(shown_at(&st, 2u * PERIOD), -1);
         take(&st, good, 3u * PERIOD);
-        TT_EQ(shown_at(&st, 3u * PERIOD), 2154);
+        TT_EQ(shown_at(&st, 3u * PERIOD), 7535);
     }
 }
 
@@ -408,14 +406,14 @@ static void test_another_format_or_no_release_is_no_status(void)
 
     for (fmt = 0; fmt < 16u; fmt++) {
         status(d, (uint8_t)(fmt << 4), 0x2Au, 130, 136, 134, 128, 0u);
-        TT_EQ(after_two(d), fmt == 6u ? 2154 : -1);
+        TT_EQ(after_two(d), fmt == 6u ? 7535 : -1);
         status(d, (uint8_t)((fmt << 4) | 0x0Fu), 0x2Au, 130, 136, 134, 128, 0u);
-        TT_EQ(after_two(d), fmt == 6u ? 2154 : -1);
+        TT_EQ(after_two(d), fmt == 6u ? 7535 : -1);
     }
     status(d, 0x60u, 0u, 130, 136, 134, 128, 0u);
     TT_EQ(after_two(d), -1);
     status(d, 0x60u, 255u, 130, 136, 134, 128, 0u);
-    TT_EQ(after_two(d), 2154);
+    TT_EQ(after_two(d), 7535);
 
     /* A frame of noughts holds by the CRC, and is no status: the format
      * and the release refuse it. */
@@ -462,7 +460,7 @@ static void test_another_format_or_no_release_is_no_status(void)
     status(d, 0x60u, 0x2Au, 130, 136, 134, 128, 0u);
     take(&st, d, 0u);
     take(&st, d, PERIOD);
-    TT_EQ(shown_at(&st, PERIOD), 2154);
+    TT_EQ(shown_at(&st, PERIOD), 7535);
     status(d, 0x50u, 0x2Au, 130, 136, 134, 128, 0u);
     take(&st, d, 2u * PERIOD);
     TT_EQ(shown_at(&st, 2u * PERIOD), -1);
@@ -484,13 +482,13 @@ static void test_what_two_statuses_have_to_agree_in(void)
     take(&st, a, 0u);
     status(b, 0x66u, 0x2Au, 128, 136, 134, 130, 9u);        /* locked */
     take(&st, b, PERIOD);
-    TT_EQ(shown_at(&st, PERIOD), 1254);
+    TT_EQ(shown_at(&st, PERIOD), 5735);
     status(b, 0x6Eu, 0x2Au, 128, 136, 134, 130, 10u);       /* refused */
     take(&st, b, 2u * PERIOD);
-    TT_EQ(shown_at(&st, 2u * PERIOD), 1254);
+    TT_EQ(shown_at(&st, 2u * PERIOD), 5735);
     status(b, 0x62u, 0x2Au, 128, 136, 134, 130, 200u);
     take(&st, b, 3u * PERIOD);
-    TT_EQ(shown_at(&st, 3u * PERIOD), 1254);
+    TT_EQ(shown_at(&st, 3u * PERIOD), 5735);
 
     /* whose they are: SAVED after TEMP with the same four is another
      * status, "not known" until its second */
@@ -498,22 +496,22 @@ static void test_what_two_statuses_have_to_agree_in(void)
     take(&st, b, 4u * PERIOD);
     TT_EQ(shown_at(&st, 4u * PERIOD), -1);
     take(&st, b, 5u * PERIOD);
-    TT_EQ(shown_at(&st, 5u * PERIOD), 1254);
+    TT_EQ(shown_at(&st, 5u * PERIOD), 5735);
 
     /* the release */
     status(b, 0x61u, 0x2Bu, 128, 136, 134, 130, 200u);
     take(&st, b, 6u * PERIOD);
     TT_EQ(shown_at(&st, 6u * PERIOD), -1);
     take(&st, b, 7u * PERIOD);
-    TT_EQ(shown_at(&st, 7u * PERIOD), 1254);
+    TT_EQ(shown_at(&st, 7u * PERIOD), 5735);
 
     /* the four: another number is never shown on one status, and the old
      * one is gone at once */
-    status(b, 0x61u, 0x2Bu, 130, 128, 130, 128, 201u);
+    status(b, 0x61u, 0x2Bu, 130, 138, 134, 130, 201u);
     take(&st, b, 8u * PERIOD);
     TT_EQ(shown_at(&st, 8u * PERIOD), -1);
     take(&st, b, 9u * PERIOD);
-    TT_EQ(shown_at(&st, 9u * PERIOD), 2112);
+    TT_EQ(shown_at(&st, 9u * PERIOD), 7755);
 }
 
 /* Two fours taking turns never agree twice in a row: never a number. */
@@ -547,19 +545,19 @@ static void test_after_a_bad_one_it_takes_two_again(void)
     decode_init(&st);
     take(&st, good, 0u);
     take(&st, good, PERIOD);
-    TT_EQ(shown_at(&st, PERIOD), 2154);
+    TT_EQ(shown_at(&st, PERIOD), 7535);
     take(&st, odd, 2u * PERIOD);
     TT_EQ(shown_at(&st, 2u * PERIOD), -1);
     take(&st, good, 3u * PERIOD);
     TT_EQ(shown_at(&st, 3u * PERIOD), -1);
     take(&st, good, 4u * PERIOD);
-    TT_EQ(shown_at(&st, 4u * PERIOD), 2154);
+    TT_EQ(shown_at(&st, 4u * PERIOD), 7535);
     take(&st, torn, 5u * PERIOD);
     TT_EQ(shown_at(&st, 5u * PERIOD), -1);
     take(&st, good, 6u * PERIOD);
     TT_EQ(shown_at(&st, 6u * PERIOD), -1);
     take(&st, good, 7u * PERIOD);
-    TT_EQ(shown_at(&st, 7u * PERIOD), 2154);
+    TT_EQ(shown_at(&st, 7u * PERIOD), 7535);
 }
 
 /* --- its age -------------------------------------------------------------- */
@@ -586,7 +584,7 @@ static void test_a_status_older_than_the_limit_is_not_known(void)
         decode_init(&st);
         take(&st, d, t);
         take(&st, d, t + PERIOD);
-        TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS), 2154);
+        TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS), 7535);
 
         decode_init(&st);
         take(&st, d, t);
@@ -597,7 +595,7 @@ static void test_a_status_older_than_the_limit_is_not_known(void)
         take(&st, d, t + PERIOD + CYL_AGE_MS + 2u);
         TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS + 2u), -1);
         take(&st, d, t + 2u * PERIOD + CYL_AGE_MS + 2u);
-        TT_EQ(shown_at(&st, t + 2u * PERIOD + CYL_AGE_MS + 2u), 2154);
+        TT_EQ(shown_at(&st, t + 2u * PERIOD + CYL_AGE_MS + 2u), 7535);
     }
 }
 
@@ -616,12 +614,12 @@ static void test_after_a_gap_it_takes_two_again(void)
     take(&st, d, t);
     take(&st, d, t + PERIOD);
     take(&st, d, t + PERIOD + CYL_AGE_MS);              /* at the limit */
-    TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS), 2154);
+    TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS), 7535);
 
     take(&st, d, t + PERIOD + 2u * CYL_AGE_MS + 1u);    /* a gap */
     TT_EQ(shown_at(&st, t + PERIOD + 2u * CYL_AGE_MS + 1u), -1);
     take(&st, d, t + 2u * PERIOD + 2u * CYL_AGE_MS + 1u);
-    TT_EQ(shown_at(&st, t + 2u * PERIOD + 2u * CYL_AGE_MS + 1u), 2154);
+    TT_EQ(shown_at(&st, t + 2u * PERIOD + 2u * CYL_AGE_MS + 1u), 7535);
 
     /* statuses 600 ms apart, each agreeing with the last: never a number */
     decode_init(&st);
@@ -645,7 +643,7 @@ static void test_an_old_status_never_comes_round_young(void)
     decode_init(&st);
     take(&st, d, t0);
     take(&st, d, t0 + PERIOD);
-    TT_EQ(shown_at(&st, t0 + PERIOD + 300u), 2154);
+    TT_EQ(shown_at(&st, t0 + PERIOD + 300u), 7535);
     for (t = t0 + PERIOD + 1300u; t < t0 + PERIOD + 200000u; t += 1000u) {
         TT_EQ(shown_at(&st, t), -1);
     }
@@ -653,7 +651,7 @@ static void test_an_old_status_never_comes_round_young(void)
     take(&st, d, t);
     TT_EQ(shown_at(&st, t), -1);
     take(&st, d, t + PERIOD);
-    TT_EQ(shown_at(&st, t + PERIOD), 2154);
+    TT_EQ(shown_at(&st, t + PERIOD), 7535);
 }
 
 /* The ECU's own jitter and one status lost: gaps of up to three periods
@@ -672,9 +670,9 @@ static void test_a_lost_status_does_not_unsettle_it(void)
     take(&st, d, t);
     for (i = 0; i < 300u; i++) {
         t += (i % 3u == 0u) ? 3u * PERIOD : (i % 3u == 1u) ? PERIOD : 2u * PERIOD;
-        TT_EQ(shown_at(&st, t), 1254);              /* just before the next */
+        TT_EQ(shown_at(&st, t), 5735);              /* just before the next */
         take(&st, d, t);
-        TT_EQ(shown_at(&st, t), 1254);
+        TT_EQ(shown_at(&st, t), 5735);
     }
 }
 
@@ -692,13 +690,13 @@ static void test_a_restart_starts_not_known(void)
     decode_init(&st);
     take(&st, locked, 0u);
     take(&st, locked, PERIOD);
-    TT_EQ(shown_at(&st, PERIOD), 1254);
+    TT_EQ(shown_at(&st, PERIOD), 5735);
     decode_init(&st);
     TT_EQ(shown_at(&st, PERIOD), -1);
     take(&st, locked, 2u * PERIOD);
     TT_EQ(shown_at(&st, 2u * PERIOD), -1);
     take(&st, locked, 3u * PERIOD);
-    TT_EQ(shown_at(&st, 3u * PERIOD), 1254);
+    TT_EQ(shown_at(&st, 3u * PERIOD), 5735);
 }
 
 /* 0x607's knock figures and its flags are what they were with any
@@ -724,10 +722,13 @@ static void test_the_rest_of_0x607_does_not_move(void)
         txframes_knock(&v, &st, with);
         TT_EQ(plain[5], 0u);
         TT_EQ(plain[6], 0u);
-        TT_EQ(with[5], 0x08u);
-        TT_EQ(with[6], 0x6Bu);
+        TT_EQ(with[5], 0x1Du);
+        TT_EQ(with[6], 0x70u);
         plain[5] = with[5];
         plain[6] = with[6];
+        /* release 0x2A, the ECU's own: Trim beside the caller's flags */
+        TT_EQ(with[7], (uint8_t)(plain[7] | KNOCK_FLAG_TRIM));
+        plain[7] = with[7];
         TT_TRUE(memcmp(plain, with, sizeof plain) == 0);
         /* b0-b4 one up as ever, "not known" 0 */
         TT_EQ(with[0], (uint8_t)(fill + 1u));
@@ -757,20 +758,55 @@ static void test_the_status_and_the_other_frames_keep_apart(void)
     take(&st, a, PERIOD);
     TT_EQ(st.rpm_q4, before.rpm_q4);
     TT_EQ(st.throttle, before.throttle);
-    TT_EQ(shown_at(&st, PERIOD), 2154);
+    TT_EQ(shown_at(&st, PERIOD), 7535);
 
     for (i = 0; i < sizeof k_ids / sizeof k_ids[0]; i++) {
         decode_frame(&st, k_ids[i], engine, 8u);
         decode_frame(&st, k_ids[i], a, 8u);
     }
-    TT_EQ(shown_at(&st, PERIOD), 2154);
+    TT_EQ(shown_at(&st, PERIOD), 7535);
     TT_EQ(st.cyl_n, CYL_AGREE);
+}
+
+/* Trim, 0x607 b7 bit 3: the number known, a release that trims, the ECU's
+ * own four -- and nothing else. */
+static void test_trim_is_the_ecus_own_on_an_image_that_trims(void)
+{
+    static const struct { uint8_t b0, release, f1; int trim; } k[] = {
+        { 0x60, 4, 128, 1 },        /* release 4, the ECU's own: trims     */
+        { 0x64, 4, 128, 1 },        /* locked, still its own               */
+        { 0x6C, 9, 129, 1 },        /* refused, a later release, odd byte  */
+        { 0x60, 3, 128, 0 },        /* release 3 does not trim             */
+        { 0x61, 4, 128, 0 },        /* TEMP                                */
+        { 0x62, 4, 128, 0 },        /* SAVED (a SAVE, a FIX)               */
+        { 0x63, 4, 128, 0 },        /* FALLBACK                            */
+        { 0x60, 4, 140, 0 },        /* no number, no Trim                  */
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof k / sizeof k[0]; i++) {
+        decode_state_t st;
+        tx_values_t v;
+        uint8_t d[8], out[TXFRAME_DLC];
+
+        status(d, k[i].b0, k[i].release, k[i].f1, 138, 134, 128, 7u);
+        decode_init(&st);
+        take(&st, d, 0u);
+        memset(&v, 0, sizeof v);
+        txframes_knock(&v, &st, out);
+        TT_EQ(out[7] & KNOCK_FLAG_TRIM, 0u);        /* one status: nothing */
+        take(&st, d, PERIOD);
+        txframes_knock(&v, &st, out);
+        TT_EQ((out[7] & KNOCK_FLAG_TRIM) != 0u, k[i].trim != 0);
+        TT_EQ(st.cyl_num, 7u);
+    }
 }
 
 int main(void)
 {
     printf("test_cylconfig\n");
     TT_RUN(test_the_reference_crc_is_the_contracts);
+    TT_RUN(test_trim_is_the_ecus_own_on_an_image_that_trims);
     TT_RUN(test_the_contracts_six_frames);
     TT_RUN(test_the_contracts_table);
     TT_RUN(test_every_four_from_124_to_140);

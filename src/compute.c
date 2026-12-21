@@ -1434,35 +1434,69 @@ void compute_hist(const compute_t *c, hist_record_t *out)
     out->adapt2 = t->adapt2;
 }
 
-bool compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms)
+/* One gesture a tenth of a second. Closed, it forgets the presses and takes
+ * the pedal as down until it is seen up -- one already pressed when the gate
+ * opens is not a press. True once, on the last press. */
+static bool gesture_step(gesture_t *gp, bool open, bool pressed, bool released)
 {
-    uint8_t n = c->clear_n;
+    /* A local copy: XC8's compiled stack makes it direct, banked access,
+     * where every field behind gp would be indirect (optimisation.md,
+     * section 12). */
+    gesture_t g = *gp;
+    bool done = false;
 
-    if (st->rpm_q4 != 0u || st->fault_bcd == 0u ||
-        st->fault_bcd == FAULT_NOT_KNOWN ||
-        !compute_data_live(c, now_ms) || !compute_tel_live(c, now_ms)) {
-        /* Down until seen up: a pedal already on the floor when the gate
-         * opens is not a press. */
-        c->clear_n = 0u;
-        c->clear_down = true;
-        return false;
-    }
-    if (n != 0u && ++c->clear_ticks > (uint8_t)CLEAR_WINDOW_TICKS) {
-        n = 0u;
-    }
-    if (st->throttle <= (uint8_t)CLEAR_PEDAL_UP) {
-        c->clear_down = false;
-    } else if (st->throttle >= (uint8_t)CLEAR_PEDAL_DOWN && !c->clear_down) {
-        c->clear_down = true;
-        if (n == 0u) {
-            c->clear_ticks = 0u;
+    if (!open) {
+        g.n = 0u;
+        g.down = true;
+    } else {
+        if (g.n != 0u && ++g.ticks > (uint8_t)CLEAR_WINDOW_TICKS) {
+            g.n = 0u;
         }
-        n++;
-        if (n >= (uint8_t)CLEAR_PRESSES) {
-            c->clear_n = 0u;
-            return true;
+        if (released) {
+            g.down = false;
+        } else if (pressed && !g.down) {
+            g.down = true;
+            if (g.n == 0u) {
+                g.ticks = 0u;
+            }
+            if (++g.n >= (uint8_t)CLEAR_PRESSES) {
+                g.n = 0u;
+                done = true;
+            }
         }
     }
-    c->clear_n = n;
-    return false;
+    *gp = g;
+    return done;
+}
+
+uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms)
+{
+    bool live = st->rpm_q4 == 0u && compute_data_live(c, now_ms);
+    uint8_t src = (uint8_t)(st->cyl[2] & CYL_SOURCE_MASK);
+    uint8_t r = GESTURE_NONE;
+
+    /* The fault memory: a record in it and 0x6B0 arriving. */
+    if (gesture_step(&c->clear,
+                     live && st->fault_bcd != 0u &&
+                     st->fault_bcd != FAULT_NOT_KNOWN &&
+                     compute_tel_live(c, now_ms),
+                     st->throttle >= (uint8_t)CLEAR_PEDAL_DOWN,
+                     st->throttle <= (uint8_t)CLEAR_PEDAL_UP)) {
+        return GESTURE_FAULT;
+    }
+    /* The trim: a status known, of an image that trims, the trim running
+     * (FIX) or saved off (RESTORE). */
+    if (src == (uint8_t)CYL_SOURCE_OWN) {
+        r = TRIM_OP_FIX;
+    } else if (src == (uint8_t)CYL_SOURCE_SAVED) {
+        r = TRIM_OP_RESTORE;
+    }
+    if (gesture_step(&c->trim,
+                     live && r != GESTURE_NONE &&
+                     st->cyl_n >= (uint8_t)CYL_AGREE &&
+                     st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE,
+                     st->brake != 0u, st->brake == 0u)) {
+        return r;
+    }
+    return GESTURE_NONE;
 }
