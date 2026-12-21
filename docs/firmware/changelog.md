@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 5.1 | `4bad404` | `2d7f712` | not yet |
 | 5.0 | `456b0db` | `2d7f712` | 21/12/2026 |
 | 4.0 | `e8bf9c0` | `55d3637` | 19/12/2026 |
 | 3.0 | `3be0b4a` | `763c5c0` | 19/12/2026 |
@@ -60,8 +61,18 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Changes since 5.0. **Minor: the TRI is unchanged** — 0x605's layout is as
-it was; only what the figure averages over changed.
+Nothing yet.
+
+---
+
+## 5.1 — cut 21/12/2026, not yet flashed
+
+Cut at the owner's word on 21/12/2026. Changes since 5.0. **Minor: the
+TRI is unchanged** — 0x605's layout is as it was; only what the figure
+averages over changed, so mfd15's file stays at 5.0's commit. The flash is
+the usual one, `python tools/flash.py --power-from-programmer
+--preserve-eeprom`; the trip record survives it. **Not flashed, not read on
+a bench**.
 
 - **0x605's Rough1–Rough4 are the mean of the last five seconds**
   (`TEL_SHOW_S`), not of the last second (the owner, 21/12/2026: the
