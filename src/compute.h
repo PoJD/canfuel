@@ -115,9 +115,14 @@ typedef struct {
     uint8_t  pend[4];           /* misfires risen in it, saturating          */
 
     /* --- the last second ------------------------------------------------- */
-    int16_t  rough[4];          /* 0.01, TEL_S16_UNKNOWN                     */
+    int16_t  rough[4];          /* 0.01, TEL_S16_UNKNOWN: the windows' input */
     uint8_t  load;              /* HEALTH_UNKNOWN                            */
     uint8_t  sec_flags;         /* HEALTH_FLAG_BAND1, _COUNTING, _MISF_VALID */
+
+    /* --- 0x605's window, the last TEL_SHOW_S seconds (version 5.1) ------- */
+    int32_t  sw_sum[TEL_SHOW_S][4];  /* each second's rsum                  */
+    uint8_t  sw_n[TEL_SHOW_S][4];    /* and its rn                          */
+    uint8_t  sw_idx;
 
     /* --- the idle window, CylWeak and WeakBy ----------------------------- */
     int16_t  rwin[TEL_WINDOW_S][4];

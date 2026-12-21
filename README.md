@@ -28,9 +28,12 @@ the layout and the reasoning behind every figure.
 | **0x601** engine, 10× a second | **Torque** and **Power** as a driver reads them — zero standing, the signed net figure with the pedal pressed, engine braking only with the pedal at rest (the rule of 2/12/2026); **Pedal**; fuel **Flow**; **VddConv**, the converter's own 5 V |
 | **0x602** trip, every second | fuel and distance since the last fill — the accumulators the average is made of, kept across ignition-off in EEPROM |
 | **0x603** CAN health, only with JP1 | both CAN error counters, the bus state, why the PIC last reset — for whoever has the dashboard open |
-| **0x604** the idle and the start | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer), known about 5 s into a stop; **Misfires**, an estimate of the ECU's misfire counter over the last minute of idle, and **MisfAvg** over the start; how the engine started: **StartCrank**, **StartDip**, **StartClt** |
-| **0x605** the cylinders | **Cyl1–Cyl4**, what each cylinder gives at idle against the four's mean, named by the camshaft's mark read off the frames' timing; **CylWeak**; and, from version 3.0, **PullRetard** and **DrvRetard** — the spark the knock control took back in the last full-throttle pull and the largest of the drive |
-| **0x606** this drive | the drive's warm idle: minutes, mean IdleHealth, misfires a minute, the weakest cylinder and by how much; from 3.0 **DrvKnocks**, how often the knock control stepped in |
+| **0x604** the idle, every second | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer), known about 5 s into a stop; the ECU's misfires in the last minute of idle; the roughest cylinder (**CylWeak**) and by how much; the ECU's **Load** |
+| **0x605** the cylinders, every second | **Rough1–Rough4**, the ECU's own roughness of each cylinder (VCDS 202), the mean of the last five seconds (5.1) |
+| **0x606** the misfires, every second | each cylinder's misfires, the ECU's own count, in the last minute of idle and through the drive |
+| **0x607** the knock control, every second | the retard in the last full-throttle pull and the drive's largest, and which cylinder; the drive's **Knocks**; **CylConfig**, which idle bytes the ECU uses (5.0) |
+| **0x608** lambda, 10× a second | the lambda controller, both probes, the adaptations 032, the altitude factor |
+| **0x609** this drive, every second | the drive's warm idle: minutes, mean IdleHealth, misfires a minute, the weakest cylinder and by how much; the knocks; 032 at the end |
 | **0x60B** the ECU's second frame, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel3`, which the display cannot read itself |
 
 **It can also clear the ECU's fault memory** (4.0): the ignition on, the
@@ -85,8 +88,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 31,652 B | 32,768 B | 96.6 % | the firmware itself |
-| Data space | 1,489 B | 3,649 B | 40.8 % | RAM |
+| Program space | 31,892 B | 32,768 B | 97.3 % | the firmware itself |
+| Data space | 1,596 B | 3,649 B | 43.7 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written

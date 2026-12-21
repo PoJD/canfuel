@@ -155,6 +155,9 @@ LOOPS = {
                               (None, 4,                   "the misfire window")],
     "_tel_weak":             [(None, 3,                   "cylinders 2-4 against the first")],
     "_txframes_gather_rough": [(None, 4,                  "the four cylinders")],
+    # Version 5.1, 0x605 the mean of the last TEL_SHOW_S seconds: the getter
+    # sums the window's seconds, once for each cylinder of the gather above.
+    "_compute_tel_rough":    [("TEL_SHOW_S", None,        "the window's seconds")],
     "_txframes_gather_misf": [(None, 4,                   "the four cylinders")],
     "_txframes_air":         [(None, 4,                   "the fault code's four BCD digits")],
     # Version 5.0, the status of 0x6B2: three loops one after the other, and

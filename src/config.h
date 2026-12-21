@@ -304,9 +304,24 @@
  *             mean, the rest are left out, not counted as zero (the owner)
  *   WARM      with the oil at HIST_WARM_OIL_C100 at its close
  *
- * ROUGHNESS, 0x605: each cylinder the mean of every value received in the
- * second, in hundredths of the ECU's unit, signed; a second with no value
- * for a cylinder: TEL_S16_UNKNOWN. The idle summaries take each idle second
+ * ROUGHNESS, 0x605 (version 5.1): each cylinder the mean of every value
+ * received in the last TEL_SHOW_S seconds, in hundredths of the ECU's unit,
+ * signed; no value for a cylinder in them: TEL_S16_UNKNOWN. Until 5.1 the
+ * last second's alone (the owner, 21/12/2026: "a 1 s value jumps too much
+ * to read; 5-10 s, yet a few seconds of one cylinder's weak strokes must
+ * still show"). MEASURED on aqyecu's 94, 98, 99, 100 and 101, their warm
+ * stops, four cylinders: the shown figure moved 0.33 a second on average
+ * with the second's mean, 0.07 with five seconds', 0.04 with eight; one
+ * cylinder raised by 1.0 for three seconds, put 60 times into each stop,
+ * rose clear of the figure's own scatter (the 99th percentile of its
+ * distance from its minute's median) 98 % of the time with one second, 90 %
+ * with five, 51 % with eight, 31 % with ten -- and raised by 0.5 for five
+ * seconds 56, 67, 33 and 21 %. A DECISION: five, the longest window that
+ * still shows three seconds; the weakest cylinder by the figure was 3 in
+ * 86 % of 100's stop's seconds with one, 98 % with five. A single misfire
+ * hardly moves even the second's mean: that is 0x606's. The idle summaries
+ * below still take each idle SECOND's own mean, never the window's, so
+ * that their seconds stay independent. They take each idle second
  * with all four known: CylWeak and WeakBy over the last TEL_WINDOW_S of them
  * (a mean of the seconds' means), the drive's WeakCyl and WeakBy over its
  * warm ones; not known under TEL_WEAK_MIN_S seconds (a DECISION: ten
@@ -351,6 +366,10 @@
 #define TEL_S16_UNKNOWN         (-32768)
 #define TEL_S16_MIN             (-32767)
 #define TEL_ROUGH_N_MAX         255u     /* values a second, a cylinder     */
+#define TEL_SHOW_S              5u       /* 0x605's window, seconds         */
+#if TEL_SHOW_S * TEL_ROUGH_N_MAX * 32768UL > 0xFFFFFFFFUL / 100UL
+#error "TEL_SHOW_S: |the window's sum| x 100 must fit 32 bits (compute.c, rough_mean)."
+#endif
 #define MISF_AVG_SCALE          600u    /* 0.1 events a minute: 60 s x 10    */
 
 /* --- the drive's summary, 0x609 ------------------------------------------ */

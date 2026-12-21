@@ -327,7 +327,7 @@ before.
 | 0 | IdleHealth | 0–200 | from 0x280, as since 4/11/2026 (*The idle grade*, below); 100 = the engine before the repair |
 | 1 | IdleSec | s | settled idle graded this start, saturating at 254 |
 | 2 | MisfIdle | count | the four cylinders' misfires in the last 60 idling seconds (`TEL_WINDOW_S`) that were counting ones; not known before the first, or while the last second was not a counting one |
-| 3 | CylWeak | 1–4 | the roughest cylinder over the last 60 idling seconds with all four known (the highest mean of 0x605's figures; the first of equals); not known under `TEL_WEAK_MIN_S` (10) of them. **Computed in slot 10, so it is the second before's** |
+| 3 | CylWeak | 1–4 | the roughest cylinder over the last 60 idling seconds with all four known (the highest mean of each second's own mean — never 0x605's five-second figure, so that the seconds stay independent; the first of equals); not known under `TEL_WEAK_MIN_S` (10) of them. **Computed in slot 10, so it is the second before's** |
 | 4 | WeakBy | 0.02 | its mean less the four's, in the units of 0x605 |
 | 5 | Load | % | the ECU's load as VCDS shows it (version 4.0): 100 × `A6` (page 0 b6) / floor(cap / 100), the cap 0x6B1's page 1 b1–b2, over the last second, at most 100; not known without 0x6B1 (`config.h`, `LOAD_PCT_MAX`). The raw `A6` until 4.0 |
 | 6 | — | | free, 0 |
@@ -387,7 +387,7 @@ improvement.
 
 | Bytes | Name | Unit | Notes |
 |---|---|---|---|
-| 0–1 | Rough1 | 0.01 | cylinder 1's roughness evaluation (VCDS 202), the last second's mean, signed, big endian |
+| 0–1 | Rough1 | 0.01 | cylinder 1's roughness evaluation (VCDS 202), the mean of the last 5 s (`TEL_SHOW_S`; the last second's until 5.1), signed, big endian |
 | 2–3 | Rough2 | 0.01 | cylinder 2 |
 | 4–5 | Rough3 | 0.01 | cylinder 3 |
 | 6–7 | Rough4 | 0.01 | cylinder 4 |
@@ -395,7 +395,22 @@ improvement.
 **In the order 1, 2, 3, 4**, whatever order the ECU sends them in (page 0
 b1–2 cylinder 1, b3–4 cylinder 3; page 1 b1–2 cylinder 4, b3–4 cylinder 2:
 the firing order, aqyecu's `ecu/m59tel.py`). Each word is the ECU's evaluation
-in 1/256; the converter means it over the second and sends hundredths.
+in 1/256; the converter means every word of the last five seconds and sends
+hundredths, once a second.
+
+**Five seconds, not one, since version 5.1** (the owner, 21/12/2026: the
+second's mean jumped too much to read on the display, yet a few seconds of
+one cylinder's weak strokes must still show). Measured on the warm stops
+of aqyecu's 94, 98, 99, 100 and 101 (`config.h`, *ROUGHNESS* has the
+figures): the shown value moves about a fifth as much from one second to
+the next, and a cylinder raised by 1.0 for three seconds still stands clear
+of the figure's own scatter nine times in ten (eight seconds: half the
+time). It is a plain mean of the words over the window, not a filter: a
+rise shows at its share of the five seconds and is gone five seconds after
+it ended. A cylinder reads not known only when none of its words came in
+the five seconds. **A single misfire barely moves even one second's
+mean** — that is 0x606's. CylWeak and WeakBy (0x604) and the drive's
+WeakCyl (0x609) still take each second's own mean.
 **Read at any speed and load**, not only at idle — the window of 0x604 and
 the drive's figure take idling seconds alone. **Higher is rougher.** Not
 known (0x8000) for a cylinder no word of which came in the second.

@@ -337,7 +337,7 @@ closed dashboard by design. **Since version 3.0 0x604 to 0x609 read the
 engine ECU's own frame 0x6B0** (sent by an ECU image ending in `-tel2`;
 *The ECU's own frame* in `frames.md`): **0x604** the idle (IdleHealth from
 0x280, the ECU's misfires and roughest cylinder), **0x605** each cylinder's
-roughness (VCDS 202), **0x606** the misfires by cylinder, **0x607** the
+roughness (VCDS 202, the last five seconds' mean since 5.1), **0x606** the misfires by cylinder, **0x607** the
 knock control's retard in a pull and the knocks — **and, since 5.0,
 CylConfig: which four idle bytes the ECU says it uses, from its status
 0x6B2** (an image ending in `-tel6`; two statuses that hold and agree,

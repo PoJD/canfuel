@@ -402,7 +402,7 @@ int main(void)
                 txframes_health(&tx, buf);
                 send(CAN_ID_TX_HEALTH);
             } else if (slot == (uint8_t)TX_SLOT_ROUGH) {
-                /* 0x605, each cylinder's roughness, the last second's;
+                /* 0x605, each cylinder's roughness, the last TEL_SHOW_S seconds';
                  * and the window's weakest cylinder for the next 0x604. */
                 compute_tel_weak(&cp);
                 txframes_gather_rough(&tx, &cp, now);

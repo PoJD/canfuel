@@ -1193,6 +1193,7 @@ TEL_STATUS_NOCOUNT = 0x80
 TEL_S16_UNKNOWN = -32768
 TEL_S16_MIN = -32767
 TEL_ROUGH_N_MAX = 255
+TEL_SHOW_S = 5                  # 0x605's window, seconds (version 5.1)
 TEL_TIMEOUT_MS = 500
 TEL_POS = (0, 2, 3, 1)          # pages 2 and 3: positions 1-4 are cylinders 1, 3, 4, 2
 FLAG_BAND1, FLAG_COUNTING, FLAG_MISF_VALID = 0x04, 0x08, 0x10
@@ -1210,6 +1211,14 @@ def _div_round_s(num, den):
 
 def _sat(v):
     return SAT if v > SAT else v
+
+
+def _rough_mean(total, n):
+    """compute.c's rough_mean(): n words' mean in hundredths of the word / 256."""
+    if n == 0:
+        return TEL_S16_UNKNOWN
+    m = _div_round(abs(total) * 100, n << 8)     # within 12,800: no clamp
+    return -m if total < 0 else m
 
 
 def _weak(sums, n):
@@ -1242,6 +1251,12 @@ class TelTrack:
         self.status = 0
         self._open()
         self.rough = [TEL_S16_UNKNOWN] * 4
+        self.rshow = [TEL_S16_UNKNOWN] * 4     # 0x605: the last TEL_SHOW_S seconds
+        self.sw_sum = [[0] * 4 for _ in range(TEL_SHOW_S)]
+        self.sw_n = [[0] * 4 for _ in range(TEL_SHOW_S)]
+        self.sw_tot = [0] * 4
+        self.sw_ntot = [0] * 4
+        self.sw_idx = 0
         self.load = UNKNOWN
         self.cap = 0            # 0x6B1's page 1, b1-b2 (decode_state_t.tel2_cap)
         self.sec_flags = 0
@@ -1367,12 +1382,15 @@ class TelTrack:
         all4 = True
         for i in range(4):
             if self.rn[i] == 0:
-                self.rough[i] = TEL_S16_UNKNOWN
                 all4 = False
-            else:
-                mag = abs(self.rsum[i])
-                m = min(_div_round(mag * 100, self.rn[i] << 8), 32767)
-                self.rough[i] = -m if self.rsum[i] < 0 else m
+            self.rough[i] = _rough_mean(self.rsum[i], self.rn[i])
+            # 0x605's window (version 5.1): the oldest second out, this one in
+            self.sw_tot[i] += self.rsum[i] - self.sw_sum[self.sw_idx][i]
+            self.sw_ntot[i] += self.rn[i] - self.sw_n[self.sw_idx][i]
+            self.sw_sum[self.sw_idx][i] = self.rsum[i]
+            self.sw_n[self.sw_idx][i] = self.rn[i]
+            self.rshow[i] = _rough_mean(self.sw_tot[i], self.sw_ntot[i])
+        self.sw_idx = (self.sw_idx + 1) % TEL_SHOW_S
         # 0x604's Load in VCDS's per cent (version 4.0, config.h LOAD_PCT_MAX):
         # 100 x A6 / floor(cap / 100) over the second's frames.
         d = self.cap // 100
@@ -1465,7 +1483,7 @@ def tel_summary(frames):
         if ts >= next_sec:
             t.second(oil)
             for i in range(4):
-                v = t.rough[i] & 0xFFFF
+                v = t.rshow[i] & 0xFFFF
                 h = _fnv(h, v >> 8)
                 h = _fnv(h, v)
                 h = _fnv(h, t.misf(i))

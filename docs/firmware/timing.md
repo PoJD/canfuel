@@ -683,25 +683,38 @@ any of these goes over its ceiling:
 | slots ≡ 3 mod 5: the tenth's lambda and 0x608 | 0.95 ms | 1.5 ms |
 | slots ≡ 4 mod 5: the clearing gesture and 0x60B (or 0x6B8) | 0.44 ms | 0.5 ms |
 | slot 2: the trip totals and 0x602 | 0.40 ms | 1.2 ms |
-| slot 7: the ECU frame's second and 0x604 | 3.10 ms | 4.0 ms |
-| slot 12: the weakest cylinder and 0x605 | 0.65 ms | 1.2 ms |
+| slot 7: the ECU frame's second and 0x604 | 3.01 ms | 4.0 ms |
+| slot 12: the weakest cylinder and 0x605 | 1.07 ms | 1.2 ms |
 | slot 17: 0x606 | 0.49 ms | 1.5 ms |
 | slot 22: 0x607 | 0.35 ms | 1.0 ms |
 | slot 27: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
 | slot 37: 0x603 | 0.20 ms | 0.6 ms |
 | slot 42: the drive's figures and 0x609 | 1.47 ms | 2.0 ms |
-| the worst ordinary pass, no EEPROM write | 7.92 ms | 8.0 ms |
-| the worst pass at the limit, no EEPROM write | 11.41 ms | 12.0 ms |
+| the worst ordinary pass, no EEPROM write | 7.83 ms | 8.0 ms |
+| the worst pass at the limit, no EEPROM write | 11.32 ms | 12.0 ms |
 
 (Version 4.0 as cut last on 19/12/2026, with the clearing gesture, the
 working copies of `optimisation.md`, section 13, which took the
 received frame from 1.84 ms and the two passes from 7.90 and 11.51 to 7.75
 and 11.22, and the status of 0x6B2 (below), which put 0.17 and 0.19 ms of
-them back;
+them back; and 0x605's five seconds (version 5.1, below), which took
+0.09 ms out of slot 7 and put 0.42 ms into slot 12;
 `python tools/cycles.py` prints the same from
 the build. The paragraphs below are the history of the receive ceiling:
 the stroke count they argue for left with version 3.0, and the receive
 path is now the torque rule's and the ECU frame's.)
+
+**0x605's window (version 5.1) is moved in slot 7 and averaged in slot
+12.** Slot 7, where the second closes, stores the second's sums of words
+and their counts in a ring of `TEL_SHOW_S` rows; `compute_tel_rough()`,
+called four times by 0x605's gather in slot 12, sums the window's rows and
+divides — four divisions a second in the slot that sends the figure, not
+in the dearest one. The second's own mean (the windows of 0x604 and 0x609)
+goes through the same `rough_mean()` with its input file-static
+(`optimisation.md`, section 12); written out in slot 7 instead it was
+0.1 ms cheaper there and some 380 bytes dearer, and through two arguments
+it was 0.2 ms dearer and over the ordinary pass's ceiling. The ceilings
+did not move.
 
 **The status of 0x6B2 (version 5.0) is a fourth kind of frame, and the
 dearest of those the core only decodes**: 0.15 ms of `cyl_status()` on top

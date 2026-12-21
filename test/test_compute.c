@@ -2123,10 +2123,58 @@ static void test_the_roughness_is_the_seconds_mean_by_cylinder(void)
     TT_EQ(c.tel.load, 100u);
     st.tel2_cap = 14894u;
 
-    /* A second with no frame at all: not known, not the last. */
-    compute_tel_second(&c, &st);
-    compute_tel_weak(&c);
+    /* A second with no frame at all: its own mean not known, not the last;
+     * 0x605 shows the window's until TEL_SHOW_S seconds have none. */
+    {
+        uint8_t k;
+
+        for (k = 0u; k < (uint8_t)TEL_SHOW_S; k++) {
+            TT_EQ(compute_tel_rough(&c, 1u), 100);
+            compute_tel_second(&c, &st);
+            compute_tel_weak(&c);
+            TT_EQ(c.tel.rough[0], TEL_S16_UNKNOWN);
+        }
+    }
     TT_EQ(compute_tel_rough(&c, 1u), TEL_S16_UNKNOWN);
+    TT_EQ(compute_tel_rough(&c, 4u), TEL_S16_UNKNOWN);
+}
+
+/* 0x605 (version 5.1) is the mean of every word of the last TEL_SHOW_S
+ * seconds: three seconds of one cylinder raised show at three fifths of
+ * the rise, and are gone TEL_SHOW_S seconds after they ended. The idle
+ * window behind CylWeak still takes each second's own mean. */
+static void test_the_shown_roughness_is_the_last_five_seconds(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u, k;
+    tel_sec_t calm = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 } };
+    tel_sec_t weak = { { 256, 256, 768, 256 }, TEL_OK, { 0 }, { 0 } };
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, true);
+    for (k = 0u; k < 20u; k++) {
+        tel_second_of(&c, &st, &now, &b0, &calm);
+    }
+    TT_EQ(compute_tel_rough(&c, 3u), 100);
+    TT_EQ(c.tel.rwsum[2], 20L * 100L);
+    for (k = 1u; k <= 3u; k++) {
+        tel_second_of(&c, &st, &now, &b0, &weak);
+        TT_EQ(c.tel.rough[2], 300);                     /* the second's own */
+        TT_EQ(compute_tel_rough(&c, 3u), (int16_t)(100 + 200 * k / TEL_SHOW_S));
+        TT_EQ(compute_tel_rough(&c, 1u), 100);
+    }
+    TT_EQ(compute_tel_rough(&c, 3u), 220);              /* 1.00 + 3/5 of 2.00 */
+    TT_EQ(c.tel.rwsum[2], 20L * 100L + 3L * 300L);     /* the seconds' means */
+    TT_EQ(compute_tel_weak_cyl(&c), 3u);
+    for (k = 1u; k < (uint8_t)TEL_SHOW_S; k++) {
+        tel_second_of(&c, &st, &now, &b0, &calm);
+        TT_TRUE(compute_tel_rough(&c, 3u) > 100);
+    }
+    tel_second_of(&c, &st, &now, &b0, &calm);
+    TT_EQ(compute_tel_rough(&c, 3u), 100);
 }
 
 /* A step of the counter other than one is a frame this receiver lost. */
@@ -2605,6 +2653,7 @@ int main(void)
     TT_RUN(test_the_fixtures_grade_exactly_as_the_oracle);
     TT_RUN(test_the_ecu_frame_is_not_known_before_it_comes);
     TT_RUN(test_the_roughness_is_the_seconds_mean_by_cylinder);
+    TT_RUN(test_the_shown_roughness_is_the_last_five_seconds);
     TT_RUN(test_a_lost_frame_is_counted);
     TT_RUN(test_misfires_count_only_while_the_ecu_counts);
     TT_RUN(test_the_misfire_window_is_the_idles);

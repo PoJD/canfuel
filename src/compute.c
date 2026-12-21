@@ -1202,6 +1202,31 @@ static void tel_weak(const int32_t *sum, uint16_t n, uint8_t *cyl, uint8_t *by)
                            (uint32_t)n << 3));
 }
 
+/* The mean of rm_n roughness words summing to rm_sum, in hundredths of the
+ * word / 256, |sum| x 100 / (256 n), rounded half away from nought; not
+ * known with none. |sum| x 100 fits 32 bits for TEL_SHOW_S full seconds
+ * (config.h). The mean of int16 words is within +-12,800, so it needs no
+ * clamp and never reads TEL_S16_UNKNOWN. Its input is file-static rather
+ * than two arguments: a 32-bit argument costs its copy at every call
+ * (optimisation.md §12). One function for slot 7's second and the getter's
+ * window rather than the mean written out twice: hundreds of bytes smaller,
+ * and with the input file-static no dearer in slot 7 (tools/cycles.py). */
+static int32_t rm_sum;
+static uint16_t rm_n;
+
+static int16_t rough_mean(void)
+{
+    uint32_t mag;
+    int16_t m;
+
+    if (rm_n == 0u) {
+        return (int16_t)TEL_S16_UNKNOWN;
+    }
+    mag = (rm_sum < 0) ? (uint32_t)(-rm_sum) : (uint32_t)rm_sum;
+    m = (int16_t)div_round(mul_u32_u16(mag, 100u), (uint32_t)rm_n << 8);
+    return (rm_sum < 0) ? (int16_t)-m : m;
+}
+
 void compute_tel_second(compute_t *c, const decode_state_t *st)
 {
     tel_t *t = &c->tel;
@@ -1214,23 +1239,22 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
     bool all4 = true;
     uint8_t i;
     uint16_t sum4 = 0u;
+    int32_t *ws = t->sw_sum[t->sw_idx];
+    uint8_t *wn = t->sw_n[t->sw_idx];
 
     for (i = 0u; i < 4u; i++) {
         if (t->rn[i] == 0u) {
-            t->rough[i] = (int16_t)TEL_S16_UNKNOWN;
             all4 = false;
-        } else {
-            /* Hundredths of the word / 256: |sum| x 100 / (256 n). */
-            uint32_t mag = (t->rsum[i] < 0) ? (uint32_t)(-t->rsum[i])
-                                            : (uint32_t)t->rsum[i];
-            int32_t m = (int32_t)div_round(mul_u32_u16(mag, 100u),
-                                           (uint32_t)t->rn[i] << 8);
-            if (m > 32767L) {
-                m = 32767L;
-            }
-            t->rough[i] = (int16_t)((t->rsum[i] < 0) ? -m : m);
         }
+        rm_sum = t->rsum[i];
+        rm_n = t->rn[i];
+        t->rough[i] = rough_mean();
+        /* 0x605's window (config.h, TEL_SHOW_S): the oldest second out, this
+         * one in; compute_tel_rough() takes its mean. */
+        ws[i] = t->rsum[i];
+        wn[i] = t->rn[i];
     }
+    t->sw_idx = (t->sw_idx + 1u < (uint8_t)TEL_SHOW_S) ? (uint8_t)(t->sw_idx + 1u) : 0u;
     {
         /* VCDS's per cent (config.h, "Load"): 100 x A6 / D, D the cap's
          * hundreds, over the second's frames; not known without a cap. */
@@ -1323,9 +1347,20 @@ bool compute_tel_live(const compute_t *c, uint32_t now_ms)
     return c->tel.seen && elapsed(now_ms, c->tel.last_ms) <= (uint32_t)TEL_TIMEOUT_MS;
 }
 
+/* 0x605's figure: the mean of every word of the last TEL_SHOW_S seconds
+ * (config.h), taken here, when 0x605 is gathered in slot 12 -- out of slot
+ * 7, the dearest of the second, which only moves the window. */
 int16_t compute_tel_rough(const compute_t *c, uint8_t cyl)
 {
-    return c->tel.rough[(cyl - 1u) & 3u];
+    uint8_t i = (uint8_t)((cyl - 1u) & 3u), k;
+
+    rm_sum = 0;
+    rm_n = 0u;
+    for (k = 0u; k < (uint8_t)TEL_SHOW_S; k++) {
+        rm_sum += c->tel.sw_sum[k][i];
+        rm_n = (uint16_t)(rm_n + c->tel.sw_n[k][i]);
+    }
+    return rough_mean();
 }
 
 /* The window's weakest cylinder, once a second in a slot of its own

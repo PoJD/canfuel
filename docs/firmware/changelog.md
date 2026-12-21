@@ -60,7 +60,18 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing yet.
+Changes since 5.0. **Minor: the TRI is unchanged** — 0x605's layout is as
+it was; only what the figure averages over changed.
+
+- **0x605's Rough1–Rough4 are the mean of the last five seconds**
+  (`TEL_SHOW_S`), not of the last second (the owner, 21/12/2026: the
+  second's figure jumped too much to read). Measured on aqyecu's 94, 98,
+  99, 100 and 101 before the change: the shown value moved 0.33 a second
+  with one second's mean and 0.07 with five, and a cylinder raised by 1.0
+  for three seconds still stood clear of its scatter in 90 % of trials
+  (98 % with one second, 51 % with eight); `config.h`, *ROUGHNESS*.
+  0x604's CylWeak and WeakBy and 0x609's WeakCyl take each second's own
+  mean as before. `idledips.TelTrack.rshow` is the twin.
 
 ---
 

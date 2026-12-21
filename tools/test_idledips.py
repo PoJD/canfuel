@@ -1045,3 +1045,35 @@ class TheEcusFrame(unittest.TestCase):
         import idledips as i
         s = i.tel_summary(canlog.parse_file(os.path.join(FIXTURES, "54_8z_first_drive_z1.txt")))
         self.assertEqual((s["tel_knocks"], s["drv_misf"], s["drv_weak_cyl"]), (255, 255, 255))
+
+    def test_the_shown_roughness_is_the_last_five_seconds(self):
+        """0x605 (version 5.1), test_compute.c's twin: the mean of every word
+        of the last TEL_SHOW_S seconds; the idle window the seconds' own."""
+        import idledips as i
+        self.assertEqual(int(_config_defines()["TEL_SHOW_S"]), i.TEL_SHOW_S)
+        t = i.TelTrack()
+
+        def second(words):
+            for _ in range(25):
+                t.rsum = [t.rsum[k] + words[k] for k in range(4)]
+                t.rn = [t.rn[k] + 1 for k in range(4)]
+                t.p0 += 1
+                t.status = i.TEL_STATUS_BAND1
+            t.second(9000)
+
+        for _ in range(20):
+            second((256, 256, 256, 256))
+        self.assertEqual(t.rshow[2], 100)
+        for k in (1, 2, 3):
+            second((256, 256, 768, 256))
+            self.assertEqual(t.rough[2], 300)
+            self.assertEqual(t.rshow[2], 100 + 200 * k // i.TEL_SHOW_S)
+        self.assertEqual(t.rwsum[2], 20 * 100 + 3 * 300)
+        self.assertEqual(t.weak()[0], 3)
+        for _ in range(i.TEL_SHOW_S):
+            second((256, 256, 256, 256))
+        self.assertEqual(t.rshow[2], 100)
+        for _ in range(i.TEL_SHOW_S):
+            t.second(9000)
+            self.assertEqual(t.rough[0], i.TEL_S16_UNKNOWN)
+        self.assertEqual(t.rshow[0], i.TEL_S16_UNKNOWN)
