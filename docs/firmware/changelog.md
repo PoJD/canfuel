@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 6.0 | `8bb74b2` | `139c174` | not yet |
+| 6.0 | `8bb74b2` | `139c174` | 22/12/2026 |
 | 5.1 | `4bad404` | `2d7f712` | never (6.0 in its place) |
 | 5.0 | `456b0db` | `2d7f712` | 21/12/2026 |
 | 4.0 | `e8bf9c0` | `55d3637` | 19/12/2026 |
@@ -66,17 +66,19 @@ Nothing yet.
 
 ---
 
-## 6.0 — cut 21/12/2026, not yet flashed
+## 6.0 — flashed 22/12/2026
+
+Hex SHA-256 `ed9f50da7b12758e372913a915b11a1bdb8744d229662c3406bd590d4501d1a3`.
 
 Cut at the owner's word on 21/12/2026, the evening of aqyecu's `…-tel8`
 (release 4), whose ECU trims the idle's four bytes itself. Changes since
-5.1, which goes into the car never: **6.0 is the next flash after 5.0**
+5.1, which goes into the car never: **6.0 is the flash after 5.0**
 and carries 5.1's 0x605 with it (*5.1*, below). **Major: the TRI changes
 with it** — mfd15's `tri/S-AQY.TRI` (the commit in *Versions*):
 CylConfig's Max over 9999, and **Learn in Band1's row 40** (0x604 b6),
 page 4's sixth tile. **The two go in together.** The flash is the usual
 one, `python tools/flash.py --power-from-programmer --preserve-eeprom`;
-the trip record survives it. **Not flashed, not read on a bench.**
+the trip record survived it. **Not read on a bench.**
 
 - **CylConfig's digits are each cylinder's step from set B** (the owner,
   21/12/2026, aqyecu's `docs/proposals.md` E11; `frames.md`,
