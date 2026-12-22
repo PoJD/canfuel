@@ -154,6 +154,7 @@ typedef struct {
     /* --- knock ----------------------------------------------------------- */
     uint8_t  rprev[4];
     bool     rhave;
+    uint8_t  load_on;           /* the last eight page 0s: A6 at KNOCK_LOAD? */
     uint8_t  knocks;            /* HEALTH_UNKNOWN before the first page 2    */
     uint8_t  pull_ret, pull_cyl;/* HEALTH_UNKNOWN before the first pull      */
     uint8_t  drv_ret, drv_cyl;

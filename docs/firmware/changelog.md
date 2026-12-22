@@ -75,6 +75,17 @@ Minor: the TRI is unchanged.
   Replayed over it at every phase of 0x607's second: 12.6 "not known" in
   2,475 frames before, 10.7 after. The brake's gesture still asks for the
   last two to agree. Not flashed.
+- **Knocks counts the ECU's steps, not every rise of a retard** (*the
+  owner*, 22/12/2026; `frames.md`, *0x607*; `config.h`, the knock frame):
+  a stored retard the ECU puts back on entering a region of its knock
+  map — the whole value at once, or a step as the load passes the
+  control's gate — was a knock on the display each time (aqyecu's `103`:
+  forty-nine rises for a handful of knocks; six by the new rule). A
+  rise counts when it is a step or less (six counts), and from nought
+  four counts or more with the load `A6` at 50 and over for 0.32 s
+  before it. PullRetard, DrvRetard and their cylinders are as they
+  were. 0.05 ms into the worst ordinary pass, which stands at its
+  ceiling, 8.00 ms (`timing.md`). Not flashed.
 
 ---
 

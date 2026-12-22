@@ -2312,6 +2312,35 @@ static void test_the_weakest_cylinder_over_the_idle(void)
 
 /* Knocks: every rise of any cylinder's retard, through the whole drive;
  * PullRetard only in a pull, read from KNOCK_HOLD_FRAMES of full throttle. */
+/* 40 ms: four frames of 0x280, a page 0 with the load A6 as given
+ * (tel_second_of's is 30, under the knock control's gate) and a page 2
+ * with the retards k1..k4. */
+static void tel_knock_round(compute_t *c, decode_state_t *st, uint32_t *now,
+                            uint8_t *b0, uint8_t load, const uint8_t *k)
+{
+    unsigned n;
+
+    for (n = 0; n < 4u; n++) {
+        compute_on_engine(c, st, *now + 10u * n);
+    }
+    tel_in(c, st, *now, *b0, 0u, 1u, 0u, 1u, TEL_OK, load, 0u);
+    *b0 = (uint8_t)((*b0 + 2u) & 0x0Fu);
+    tel_in(c, st, *now + 20u, *b0, k[0], k[2], k[3], k[1], 0x00u, 0x80u, 90u);
+    *b0 = (uint8_t)((*b0 + 2u) & 0x0Fu);
+    *now += 40u;
+}
+
+/* A second and a round of them. */
+static void tel_knock_second(compute_t *c, decode_state_t *st, uint32_t *now,
+                             uint8_t *b0, uint8_t load, const uint8_t *k)
+{
+    unsigned n;
+
+    for (n = 0; n < 26u; n++) {
+        tel_knock_round(c, st, now, b0, load, k);
+    }
+}
+
 static void test_knocks_and_the_pulls_retard(void)
 {
     compute_t c;
@@ -2319,17 +2348,17 @@ static void test_knocks_and_the_pulls_retard(void)
     uint32_t now = 1000u;
     uint8_t b0 = 0u;
     unsigned i;
-    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 } };
+    uint8_t k[4] = { 0u, 0u, 0u, 0u };
 
     compute_init(&c);
     decode_init(&st);
     tel_idle_state(&st, true);
-    tel_second_of(&c, &st, &now, &b0, &s);
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
     TT_EQ(c.tel.knocks, 0u);
     TT_EQ(c.tel.pull_ret, HEALTH_UNKNOWN);
 
-    s.k[1] = 4u;                                      /* cylinder 2, part load */
-    tel_second_of(&c, &st, &now, &b0, &s);
+    k[1] = 4u;                                        /* cylinder 2, part load */
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
     TT_EQ(c.tel.knocks, 1u);
     TT_EQ(c.tel.drv_ret, HEALTH_UNKNOWN);             /* not in a pull */
 
@@ -2340,25 +2369,63 @@ static void test_knocks_and_the_pulls_retard(void)
     }
     TT_TRUE(c.tel.pull_now);
     TT_EQ(c.tel.pull_ret, 0u);
-    s.k[1] = 2u;                                      /* decaying: no knock */
-    tel_second_of(&c, &st, &now, &b0, &s);
+    k[1] = 2u;                                        /* decaying: no knock */
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
     TT_EQ(c.tel.pull_ret, 2u);
     TT_EQ(c.tel.pull_cyl, 2u);
-    s.k[2] = 6u;                                      /* cylinder 3, 4.5 degCA */
-    tel_second_of(&c, &st, &now, &b0, &s);
+    k[2] = 6u;                                        /* cylinder 3, 4.5 degCA */
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
     TT_EQ(c.tel.knocks, 2u);
     TT_EQ(c.tel.pull_ret, 6u);
     TT_EQ(c.tel.pull_cyl, 3u);
     TT_EQ(c.tel.drv_ret, 6u);
     TT_EQ(c.tel.drv_cyl, 3u);
+    k[2] = 12u;                                       /* a second on the first */
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+    TT_EQ(c.tel.knocks, 3u);
 
     st.throttle = THROTTLE_REST;                      /* the lift */
     compute_on_engine(&c, &st, now);
     TT_FALSE(c.tel.pull_now);
-    s.k[0] = 8u;
-    tel_second_of(&c, &st, &now, &b0, &s);
-    TT_EQ(c.tel.knocks, 3u);
-    TT_EQ(c.tel.pull_ret, 6u);                        /* the last pull's */
+    TT_EQ(c.tel.pull_ret, 12u);                       /* the last pull's */
+}
+
+/* A stored value put back is no knock (aqyecu's 103; config.h, the knock
+ * frame): not one step from nought, or a step as the load passes the
+ * gate. */
+static void test_a_stored_retard_put_back_is_no_knock(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    uint8_t k[4] = { 0u, 0u, 0u, 0u };
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, true);
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+
+    k[1] = 14u;                                       /* 10.5 degCA at once */
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+    TT_EQ(c.tel.knocks, 0u);
+    k[1] = 17u;                                       /* a step cut short on it */
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+    TT_EQ(c.tel.knocks, 1u);
+
+    k[1] = 0u;                                        /* the load under the gate */
+    tel_knock_second(&c, &st, &now, &b0, 30u, k);
+    k[1] = 6u;                                        /* and back with the load */
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+    TT_EQ(c.tel.knocks, 1u);
+
+    k[1] = 0u;
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+    k[3] = 6u;                                        /* cylinder 4: one step */
+    tel_knock_second(&c, &st, &now, &b0, 90u, k);
+    TT_EQ(c.tel.knocks, 2u);
 }
 
 /* The lambda controller: the mean of the tenth, held over one with none. */
@@ -2817,6 +2884,7 @@ int main(void)
     TT_RUN(test_the_misfire_window_is_the_idles);
     TT_RUN(test_the_weakest_cylinder_over_the_idle);
     TT_RUN(test_knocks_and_the_pulls_retard);
+    TT_RUN(test_a_stored_retard_put_back_is_no_knock);
     TT_RUN(test_lambda_is_the_tenths_mean);
     TT_RUN(test_the_drives_misfires_a_minute);
     TT_RUN(test_the_first_drive_with_the_frame);

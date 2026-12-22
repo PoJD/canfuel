@@ -1109,6 +1109,12 @@ KNOCK_PRESENT = 24          # and a retard present from here
 KNOCK_STEP = 2              # a spike this far over the last knock's is another
 KNOCK_NIBBLE_MAX = 14       # PullRetard and DrvRetard saturate here; 15 = not known
 KNOCK_COUNT_MAX = 254       # Knocks saturates here; 255 = not known
+# config.h, the knock frame: one step of the ECU's is a knock, not every
+# rise (after 6.0)
+KNOCK_STEP_END = 4          # counts of 0.75 degCA under 2,520 rpm and from 5,000
+KNOCK_STEP_MID = 6          # between
+KNOCK_LOAD = 50             # the control works from this A6
+KNOCK_ON_ALL = 0xFF         # the last eight page 0s over it, 0.32 s
 KNOCK_UNKNOWN = 255
 
 
@@ -1276,6 +1282,7 @@ class TelTrack:
         self.warm_misf = 0
         self.rprev = [0] * 4
         self.rhave = False
+        self.load_on = 0
         self.knocks = UNKNOWN
         self.pull_ret = self.pull_cyl = self.drv_ret = self.drv_cyl = UNKNOWN
         self.pull_now = False
@@ -1338,6 +1345,7 @@ class TelTrack:
             if self.load_n < 255:
                 self.load_sum += d[6]
                 self.load_n += 1
+            self.load_on = (self.load_on << 1) & 0xFF | (d[6] >= KNOCK_LOAD)
         elif page == 1:
             self._rough_add(3, d[1], d[2])
             self._rough_add(1, d[3], d[4])
@@ -1348,7 +1356,13 @@ class TelTrack:
             for p in range(4):
                 i = TEL_POS[p]
                 v = _sat(d[p + 1])
-                if self.rhave and v > self.rprev[i] and self.knocks < KNOCK_COUNT_MAX:
+                w = self.rprev[i]
+                # one step of the ECU's, not every rise: no more than a
+                # step, and from nought a step with the control working
+                # (before the first page 2 Knocks is UNKNOWN, over the most)
+                if (w < v <= w + KNOCK_STEP_MID and self.knocks < KNOCK_COUNT_MAX
+                        and (w or (v >= KNOCK_STEP_END
+                                   and self.load_on == KNOCK_ON_ALL))):
                     self.knocks += 1
                 self.rprev[i] = v
                 if self.pull_now:

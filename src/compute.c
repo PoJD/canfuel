@@ -1090,7 +1090,7 @@ void compute_on_tel(compute_t *c, const decode_state_t *st, uint32_t now_ms)
 {
     tel_t *t = &c->tel;
     const uint8_t *d = st->tel;
-    uint8_t p, i, v;
+    uint8_t p, i, v, w;
 
     /* The ECU's counter steps by one a frame, mod 16; anything else is a
      * frame this receiver never saw. */
@@ -1124,6 +1124,12 @@ void compute_on_tel(compute_t *c, const decode_state_t *st, uint32_t now_ms)
             t->load_sum += d[6];
             t->load_n++;
         }
+        /* a bit a page 0, the newest lowest: set with the load at
+         * KNOCK_LOAD and over */
+        t->load_on = (uint8_t)(t->load_on << 1);
+        if (d[6] >= (uint8_t)KNOCK_LOAD) {
+            t->load_on |= 1u;
+        }
         break;
     case 1u:
         tel_rough_add(t, 3u, d[1], d[2]);
@@ -1136,7 +1142,15 @@ void compute_on_tel(compute_t *c, const decode_state_t *st, uint32_t now_ms)
         for (p = 0u; p < 4u; p++) {
             i = k_tel_pos[p];
             v = sat_raw(d[p + 1u]);
-            if (t->rhave && v > t->rprev[i] && t->knocks < (uint8_t)KNOCK_COUNT_MAX) {
+            w = t->rprev[i];
+            /* One step of the ECU's, not every rise (config.h, the knock
+             * frame): no more than a step, and from nought a step with
+             * the control working. Before the first page 2 Knocks is
+             * HEALTH_UNKNOWN, over KNOCK_COUNT_MAX: nothing is counted. */
+            if (v > w && (uint8_t)(v - w) <= (uint8_t)KNOCK_STEP_MID &&
+                t->knocks < (uint8_t)KNOCK_COUNT_MAX &&
+                (w != 0u || (v >= (uint8_t)KNOCK_STEP_END &&
+                             t->load_on == (uint8_t)KNOCK_ON_ALL))) {
                 t->knocks++;
             }
             t->rprev[i] = v;

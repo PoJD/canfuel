@@ -729,6 +729,18 @@ is computed a byte at a time with no loop over its bits** (`decode.c`):
 bit by bit the same count gives 0.43 ms a status, and the ordinary pass
 8.2 ms, over its ceiling. The ceilings did not move.
 
+**The knocks as the ECU's steps (after 6.0) put 0.05 ms into the ordinary
+pass, to its ceiling: 8.00 ms** (7.95 before; 11.55 ms at the limit).
+`compute_on_tel()`'s switch is costed four times over, so each word of
+page 2's rule counts four cycles: a counter of page 0s at the load, a
+wait of a second before a step counts (190 bytes more than the program
+memory had), the rule in a function of its own and the pull's largest
+found once after the loop were each tried and were dearer or no
+cheaper; what stands is one test on the rise's size, a bit a page 0 for
+the load, and no test of `rhave` (Knocks is "not known", over its most,
+until the first page 2). The ceilings did not move — **and the next
+word in that switch needs one taken out of it**.
+
 **The cylinder frame (22/11/2026) raised the receive ceiling from 1.0 to
 1.5 ms, and that is intended.** 0x605's stroke count has to run on every
 0x280 — a change of engine speed is a stroke, and a stroke skipped is a

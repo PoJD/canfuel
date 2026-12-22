@@ -345,10 +345,19 @@
  * PullRetard / PullCyl are the largest retard of any cylinder through the
  * pull running or the last one, and its cylinder; DrvRetard / DrvRetCyl the
  * largest of the drive's pulls (the retard figures only in a pull, the
- * owner); a cylinder is named only for a retard over nought. Knocks: a rise
- * of any cylinder's retard is one knock, through the whole drive, pull or
- * not (the owner), counted from the first page 2, saturating at
- * KNOCK_COUNT_MAX.
+ * owner); a cylinder is named only for a retard over nought. Knocks: one
+ * step of the ECU's on a cylinder's retard is one knock, through the whole
+ * drive, pull or not (the owner), counted from the first page 2, saturating
+ * at KNOCK_COUNT_MAX. A STEP, NOT EVERY RISE (the owner, 22/12/2026, after
+ * aqyecu's 103: one stored 10.5 degCA put back at every return over the
+ * control's load, some twenty-five knocks on the display for three or
+ * four): a rise counts when it is KNOCK_STEP_MID counts or less, and from
+ * nought KNOCK_STEP_END or more with the load A6 at KNOCK_LOAD and over on
+ * each of the last eight page 0s (KNOCK_ON_ALL) (aqyecu's ecu/README.md,
+ * Knock control). aqyecu's tools/ecuframe.py --knocks holds the same on a
+ * capture, to the count and by the clock, and a third condition there was
+ * no room for here: a step given back within a second is a value put back
+ * too (its 91: twelve knocks there, thirteen here).
  *
  * LAMBDA, 0x608, ten a second (the owner: not livelier than the fuel
  * figures): the controller's word less 0x8000, the mean of its values since
@@ -423,6 +432,13 @@
 #define KNOCK_PULL_THROTTLE     205u
 #define KNOCK_HOLD_FRAMES       100u
 #define KNOCK_COUNT_MAX         254u
+/* One knock's step in counts of 0.75 degCA: 4 under 2,520 rpm and from
+ * 5,000, 6 between. The control works from a load A6 of 50; eight page
+ * 0s, a bit each in tel_t's load_on, are 0.32 s. */
+#define KNOCK_STEP_END          4u
+#define KNOCK_STEP_MID          6u
+#define KNOCK_LOAD              50u
+#define KNOCK_ON_ALL            0xFFu
 #define KNOCK_FLAG_PULL         0x01u   /* PullNow: a pull is being read     */
 #define KNOCK_FLAG_LIVE         0x02u   /* Live: the ECU's frame is arriving */
 #define LAMBDA_FLAG_LIVE        0x02u   /* Live: the ECU's frame is arriving */

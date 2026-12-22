@@ -439,7 +439,7 @@ lost page loses nothing but the moment.
 | 1 | PullCyl | 1–4 | which cylinder |
 | 2 | DrvRetard | 0.75 °CA | the same, the largest of the drive's pulls |
 | 3 | DrvRetCyl | 1–4 | which cylinder |
-| 4 | Knocks | count | the drive's knocks: every rise of any cylinder's retard, pull or not |
+| 4 | Knocks | count | the drive's knocks: every step of the ECU's on any cylinder's retard, pull or not; a stored value put back is none (since the version after 6.0) |
 | 5–6 | CylConfig | a number, 1111–9999 | which four idle bytes the ECU says it uses, a digit a cylinder: its step from set B, 5 is B's (*CylConfig*, below; version 5.0, free and 0 until then; steps from B since 6.0) |
 | 7 | flags, layout version | | bit 0 PullNow (a pull is being read), bit 1 Live |
 
@@ -450,7 +450,25 @@ was first cut: the pedal at `KNOCK_PULL_THROTTLE` and over, held
 pull, the knocks through the whole drive** (the owner, 18/12 night). A
 knock is one step of the ECU's (3.0 or 4.5 °CA, four or six counts) — a
 rise of a cylinder's retard from one page 2 to the next; Knocks is not
-known before the first page 2. **This replaced the retard from 0x280's
+known before the first page 2. **A step, not every rise** (*the owner*,
+22/12/2026, after aqyecu's `103`: three or four knocks at part throttle
+left 10.5 °CA stored, and the ECU put it back at every return over the
+control's load for three minutes — forty-nine rises on the display's
+count for those few knocks): a rise counts when it is six counts or
+less, and from nought four or more with the ECU's load `A6` (page 0) at
+`KNOCK_LOAD` and over on each of the last eight page 0s, 0.32 s
+(aqyecu's `ecu/README.md`, *Knock control*: a knock is one step, and a
+region's stored value comes back whole on entering it, or as the load
+passes the control's gate). **Not told
+apart**: a knock in the first 0.32 s over that load and two knocks on
+one cylinder between two page 2s are taken for a value put back; a
+cell that holds just one step, or a step the ECU gives back within a
+second, is taken for a knock — aqyecu's `tools/ecuframe.py --knocks`
+knows the last by the clock, which there was no program memory for
+here. Replayed over aqyecu's captures, the display's count against
+that tool's: `91` 13 for 12, `94` 4 for 3, `99` 3 for 2, `100` 4 for 4,
+`101` 17 for 17, `103` 6 for 7 (49 rises), `107` 1 for 0, `109` 2 for 2.
+**This replaced the retard from 0x280's
 b4 − b1** (version 3.0 as first cut, never flashed). **No EEPROM write in a
 pull** stays (`main.c`, `PULL_RUNNING`): a page lost behind it would lose a
 knock.
