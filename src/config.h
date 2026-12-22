@@ -473,8 +473,17 @@
  * WHEN IT IS KNOWN (decode.c): the frame is eight bytes long, its CRC
  * holds, the format is 6, the release is not 0 and every byte has a digit;
  * and TWO SUCH IN A ROW AGREE in the format, whose they are, the release and
- * the four -- the lock and the request's outcome may differ. Anything else
- * on 0x6B2 and it is "not known" at once, and so is it CYL_AGE_MS after
+ * the four -- the lock and the request's outcome may differ. THE NUMBER
+ * STAYS WHILE ANOTHER WAITS FOR ITS SECOND (aqyecu's docs/proposals.md E13):
+ * a status that holds by itself and differs leaves the last number agreed
+ * on, and Learn's units, where they are for the next one to agree with it --
+ * and if that one differs again the number is "not known", so that fours
+ * taking turns never hold an old one up (a decision, 22/12/2026). A step
+ * of the ECU's trim is one such, and to 6.0 each was 160 ms of "not known",
+ * a second of it on the display about one time in six. Nothing unconfirmed
+ * is shown. The brake's gesture (below) does not go by a number
+ * held so: it asks for the two that agree. A status that does not hold by
+ * itself and it is "not known" at once, and so is it CYL_AGE_MS after
  * the last one came: the age is measured when a status arrives (one that
  * follows a gap longer than that begins a new run of two) and when 0x607 is
  * put together (decode.h, decode_cyl_seen() and decode_cyl_age()). The time
@@ -503,6 +512,7 @@
 #define LEARN_BAND1             10u     /* Learn's tens: band 1 learnt      */
 #define LEARN_TRIM              1u      /* Learn's units: the trim running  */
 #define CYL_AGREE               2u      /* statuses alike before it is shown */
+#define CYL_WAITING             3u      /* shown, and another waits for its second */
 #define CYL_AGE_MS              500u    /* a status older is no status       */
 
 /* --- the ECU's second frame, 0x6B1, and 0x60B (version 4.0) ------------- */

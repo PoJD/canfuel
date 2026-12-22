@@ -62,7 +62,19 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing yet.
+Minor: the TRI is unchanged.
+
+- **CylConfig and Learn stay through a step of the ECU's trim** (aqyecu's
+  `docs/proposals.md` E13; `frames.md`, *CylConfig*): the last number two
+  statuses agreed on is shown until two agree on the next, where 6.0 sent
+  "not known" (−1 on the display, Learn 11 reading 10) while the new one
+  waited for its second. "Not known" is left for a status that does not
+  hold, for a second that differs again and for none fresh in 500 ms —
+  the last is the other way to the same −1 and stays: on aqyecu's `108`
+  most of the −1s are statuses missing for over 500 ms, not steps.
+  Replayed over it at every phase of 0x607's second: 12.6 "not known" in
+  2,475 frames before, 10.7 after. The brake's gesture still asks for the
+  last two to agree. Not flashed.
 
 ---
 

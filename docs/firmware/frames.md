@@ -576,9 +576,18 @@ four bytes*):
 - **and two such in a row agree** in the format, whose the four are, the
   release and the four. The lock and the request's outcome and number may
   differ: the lock coming on at the start does not unsettle it.
-- **Anything else on 0x6B2 and it is "not known" at once** — a status that
-  does not hold, another four, `-tel5`'s status in its own format — and
-  two fresh ones are needed again, though they match what was shown.
+- **The number stays while another waits for its second** (after 6.0;
+  aqyecu's `docs/proposals.md` E13): a status that holds by itself and
+  differs — a step of the ECU's trim — leaves the last number agreed on,
+  and Learn's units, where they are for the next status to agree with it
+  (`CYL_WAITING`); one that differs again and it is "not known", so that
+  fours taking turns never hold an old number up. Nothing unconfirmed is shown; the number before stays
+  160 ms longer. To 6.0 it was "not known" for those 160 ms, and 0x607
+  leaving once a second showed about one step in six as −1 for a second.
+  The brake's gesture (*0x6B8*, below) does not go by a number held so.
+- **A status that does not hold by itself and it is "not known" at once** —
+  a wrong CRC, a byte without a digit, `-tel5`'s status in its own format —
+  and two fresh ones are needed again, though they match what was shown.
 - **A status older than 500 ms is none** (`CYL_AGE_MS`). The age is
   measured twice: when a status arrives, where one that follows a gap
   longer than that begins a new run of two, and when 0x607 is put together
@@ -716,7 +725,7 @@ the other way (aqyecu's
 `m59tel.request6()`'s to the bit (`test/test_compute.c`).
 
 - **Sent only on an image that trims and with its status known**: 0x6B2
-  held (two that agree, none older than 500 ms, every byte with a digit:
+  held (the last two agree, none older than 500 ms, every byte with a digit:
   *CylConfig*, above), its release 4 or later, the engine speed 0 and the
   bus live. **A FIX on release 3, which is in the car, would be refused,
   and a RESTORE would put release 3's own four (not B) in**, so nothing

@@ -81,12 +81,15 @@ typedef struct {
     uint16_t tel2_cap;
 
     /* 0x6B2, the idle's four bytes (config.h, "the idle's four bytes"). cyl
-     * is the last good status as it is compared: CylConfig as 0x607 carries
-     * it (the number one up, the high byte first), b0 without the lock and
-     * the refusal, the release. cyl_n is how many in a row agreed in all
-     * four, to CYL_AGREE; cyl_ms the low word of the time the last 0x6B2
-     * came, by decode_cyl_seen(). */
+     * is the status two agreed on: CylConfig as 0x607 carries it (the number
+     * one up, the high byte first), b0 without the lock and the refusal, the
+     * release. cyl_new is the last good one in the same four, which the next
+     * is compared with. cyl_n: 0 nothing, 1 cyl_new waits and cyl is not
+     * known, CYL_AGREE the two are the same, CYL_WAITING cyl_new waits and
+     * cyl still stands; from CYL_AGREE on, cyl is known. cyl_ms is the low
+     * word of the time the last 0x6B2 came, by decode_cyl_seen(). */
     uint8_t  cyl[4];
+    uint8_t  cyl_new[4];
     uint8_t  cyl_n;
     uint16_t cyl_ms;
     uint8_t  cyl_num;           /* b6, the request processed last (6.0)     */

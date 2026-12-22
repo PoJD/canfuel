@@ -2708,6 +2708,22 @@ static void test_nothing_else_switches_the_trim(void)
     d[7] ^= 1u;                                            /* its CRC     */
     TT_EQ(trim_presses(9u, 4u, 4u, 0u, d, &op), 0u);
 
+    /* A number held while another status waits for its second is shown, and
+     * is no ground for a request: with the last two not agreeing the third
+     * press sends nothing. */
+    compute_init(&c);
+    decode_init(&st);
+    trim_status(d, 0x60u, 4u, 7u);
+    fired += trim_hold(&c, &st, &now, false, 0u, d, 3u, &op);
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
+    trim_status(d, 0x62u, 4u, 8u);
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    TT_EQ(st.cyl_n, CYL_WAITING);
+    TT_EQ(fired, 0u);
+
     /* The accelerator is not the brake, and a brake held as the gate
      * opens is no press. */
     trim_status(d, 0x60u, 4u, 7u);

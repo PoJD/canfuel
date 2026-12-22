@@ -491,30 +491,94 @@ static void test_what_two_statuses_have_to_agree_in(void)
     TT_EQ(shown_at(&st, 3u * PERIOD), 5735);
 
     /* whose they are: SAVED after TEMP with the same four is another
-     * status, "not known" until its second */
+     * status: the number stands while it waits for its second */
     status(b, 0x61u, 0x2Au, 128, 136, 134, 130, 200u);
     take(&st, b, 4u * PERIOD);
-    TT_EQ(shown_at(&st, 4u * PERIOD), -1);
+    TT_EQ(shown_at(&st, 4u * PERIOD), 5735);
+    TT_EQ(st.cyl_n, CYL_WAITING);
+    TT_EQ(st.cyl[2], 0x62u);
     take(&st, b, 5u * PERIOD);
     TT_EQ(shown_at(&st, 5u * PERIOD), 5735);
+    TT_EQ(st.cyl_n, CYL_AGREE);
+    TT_EQ(st.cyl[2], 0x61u);
 
     /* the release */
     status(b, 0x61u, 0x2Bu, 128, 136, 134, 130, 200u);
     take(&st, b, 6u * PERIOD);
-    TT_EQ(shown_at(&st, 6u * PERIOD), -1);
+    TT_EQ(shown_at(&st, 6u * PERIOD), 5735);
+    TT_EQ(st.cyl[3], 0x2Au);
     take(&st, b, 7u * PERIOD);
     TT_EQ(shown_at(&st, 7u * PERIOD), 5735);
+    TT_EQ(st.cyl[3], 0x2Bu);
 
     /* the four: another number is never shown on one status, and the old
-     * one is gone at once */
+     * one stays until the second */
     status(b, 0x61u, 0x2Bu, 130, 138, 134, 130, 201u);
     take(&st, b, 8u * PERIOD);
-    TT_EQ(shown_at(&st, 8u * PERIOD), -1);
+    TT_EQ(shown_at(&st, 8u * PERIOD), 5735);
     take(&st, b, 9u * PERIOD);
     TT_EQ(shown_at(&st, 9u * PERIOD), 7755);
 }
 
-/* Two fours taking turns never agree twice in a row: never a number. */
+/* A step of the ECU's trim (aqyecu's docs/proposals.md E13): the number
+ * before stays until the second status of the new four, and never a number
+ * one status alone said. A second that differs again ends it: "not known"
+ * until two agree. A status that does not hold ends the wait and the
+ * number with it, and so does a gap over the age. */
+static void test_a_step_of_the_trim_keeps_the_number(void)
+{
+    decode_state_t st, k;
+    uint8_t a[8], b[8], c[8], torn[8];
+
+    status(a, 0x60u, 4u, 128, 138, 134, 128, 0u);       /* 5555 */
+    status(b, 0x60u, 4u, 129, 138, 134, 127, 0u);       /* 6455 */
+    status(c, 0x60u, 4u, 130, 138, 134, 126, 0u);       /* 7355 */
+    memcpy(torn, b, sizeof torn);
+    torn[7] ^= 0x01u;
+
+    decode_init(&st);
+    take(&st, a, 0u);
+    take(&st, a, PERIOD);
+    take(&st, b, 2u * PERIOD);
+    TT_EQ(shown_at(&st, 2u * PERIOD), 5555);
+    k = st;
+    take(&st, b, 3u * PERIOD);
+    TT_EQ(shown_at(&st, 3u * PERIOD), 6455);
+
+    st = k;                                     /* back to the old four */
+    take(&st, a, 3u * PERIOD);
+    TT_EQ(shown_at(&st, 3u * PERIOD), -1);
+    take(&st, a, 4u * PERIOD);
+    TT_EQ(shown_at(&st, 4u * PERIOD), 5555);
+    TT_EQ(st.cyl_n, CYL_AGREE);
+
+    st = k;                                     /* on to a third */
+    take(&st, c, 3u * PERIOD);
+    TT_EQ(shown_at(&st, 3u * PERIOD), -1);
+    take(&st, c, 4u * PERIOD);
+    TT_EQ(shown_at(&st, 4u * PERIOD), 7355);
+
+    st = k;                                     /* one that does not hold */
+    take(&st, torn, 3u * PERIOD);
+    TT_EQ(shown_at(&st, 3u * PERIOD), -1);
+    take(&st, b, 4u * PERIOD);
+    TT_EQ(shown_at(&st, 4u * PERIOD), -1);
+    take(&st, b, 5u * PERIOD);
+    TT_EQ(shown_at(&st, 5u * PERIOD), 6455);
+
+    st = k;                                     /* the age, at sending */
+    TT_EQ(shown_at(&st, 2u * PERIOD + CYL_AGE_MS), 5555);
+    TT_EQ(shown_at(&st, 2u * PERIOD + CYL_AGE_MS + 1u), -1);
+
+    st = k;                                     /* and on reception */
+    take(&st, b, 2u * PERIOD + CYL_AGE_MS + 1u);
+    TT_EQ(shown_at(&st, 2u * PERIOD + CYL_AGE_MS + 1u), -1);
+    take(&st, b, 3u * PERIOD + CYL_AGE_MS + 1u);
+    TT_EQ(shown_at(&st, 3u * PERIOD + CYL_AGE_MS + 1u), 6455);
+}
+
+/* Two fours taking turns from the start never agree twice in a row: never
+ * a number. */
 static void test_two_fours_in_turn_are_never_shown(void)
 {
     decode_state_t st;
@@ -538,7 +602,7 @@ static void test_after_a_bad_one_it_takes_two_again(void)
     uint8_t good[8], odd[8], torn[8];
 
     status(good, 0x60u, 1u, 130, 136, 134, 128, 0u);
-    status(odd, 0x60u, 1u, 131, 136, 134, 128, 0u);
+    status(odd, 0x60u, 1u, 133, 136, 134, 128, 0u);     /* five over B */
     memcpy(torn, good, sizeof torn);
     torn[7] ^= 0x01u;
 
@@ -811,6 +875,15 @@ static void test_learn_is_band1_and_the_trim(void)
             txframes_health(&v, out);
             TT_EQ(out[6], (uint8_t)(1 + 10 * band + k[i].trim));
             TT_EQ(st.cyl_num, 7u);
+
+            /* A step of the trim: the units stand through the wait. */
+            status(d, k[i].b0, k[i].release, 127, 138, 134, 128, 7u);
+            if (k[i].f1 != 140u) {
+                take(&st, d, 100u + 2u * PERIOD);
+                txframes_gather_health(&v, &c, &st, 100u + 2u * PERIOD);
+                txframes_health(&v, out);
+                TT_EQ(out[6], (uint8_t)(1 + 10 * band + k[i].trim));
+            }
         }
     }
 }
@@ -853,6 +926,7 @@ int main(void)
     TT_RUN(test_a_frame_of_another_length_is_no_status);
     TT_RUN(test_another_format_or_no_release_is_no_status);
     TT_RUN(test_what_two_statuses_have_to_agree_in);
+    TT_RUN(test_a_step_of_the_trim_keeps_the_number);
     TT_RUN(test_two_fours_in_turn_are_never_shown);
     TT_RUN(test_after_a_bad_one_it_takes_two_again);
     TT_RUN(test_a_status_older_than_the_limit_is_not_known);

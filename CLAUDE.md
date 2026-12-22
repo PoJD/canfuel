@@ -348,7 +348,7 @@ roughness (VCDS 202, the last five seconds' mean since 5.1), **0x606** the misfi
 knock control's retard in a pull and the knocks — **and, since 5.0,
 CylConfig: which four idle bytes the ECU says it uses, from its status
 0x6B2** (an image ending in `-tel6`; two statuses that hold and agree,
-none older than 500 ms; `frames.md`, *CylConfig*) — **0x608** lambda, the
+the number before standing until they do, none older than 500 ms; `frames.md`, *CylConfig*) — **0x608** lambda, the
 probes and 032 ten times a second, **0x609** this drive's warm idles
 (0x60A the previous drive's until 3.0); **since 4.0 0x60B reads the ECU's
 second frame 0x6B1** (an image ending in `-tel3`): the air, the plate, the

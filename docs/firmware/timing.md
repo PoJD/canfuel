@@ -162,8 +162,8 @@ of which 26.4 are 0x480); the rest are the scheduler's own constants.
 | 0x6B1 accepted (version 4.0), costed as any frame: the ECU sends it every 40 ms | 784 | 25 | 19,600 | 0.49 % |
 | 0x60B (version 4.0) | 1,080 | 10 | 10,800 | 0.27 % |
 | the clearing gesture (version 4.0), **upper bound** | about 400 | 10 | 4,000 | 0.10 % |
-| 0x6B2 accepted (version 5.0): any frame's 784 and its status, 589 — the CRC, the digits, the comparison; the ECU sends it every 160 ms | 1,373 | 6.25 | 8,581 | 0.21 % |
-| **total** | | | **1,169,853** | **29.2 %** |
+| 0x6B2 accepted (version 5.0): any frame's 784 and its status, 953 — the CRC, the digits, the comparison, the copy once two agree, **upper bound**; the ECU sends it every 160 ms | 1,737 | 6.25 | 10,856 | 0.27 % |
+| **total** | | | **1,172,128** | **29.3 %** |
 
 **Nearly three quarters of the machine is idle** — it was four fifths before
 0x605 to 0x607, whose stroke count on every 0x280 is most of the difference —
@@ -230,7 +230,7 @@ rather than a late frame.
 
 | What | Limit | Where we are | Margin |
 |---|---|---|---|
-| **ECAN receive FIFO** | 8 buffers = 22.4 ms of the captures' traffic; about 14–15 ms on the bus with 0x6B0 (aqyecu's `proposals.md`, F2) | worst ordinary pass 7.9 ms, 11.5 ms at the limit of what can coincide | **about 2×, 1.4×** |
+| **ECAN receive FIFO** | 8 buffers = 22.4 ms of the captures' traffic; about 14–15 ms on the bus with 0x6B0 (aqyecu's `proposals.md`, F2) | worst ordinary pass 8.0 ms, 11.5 ms at the limit of what can coincide | **about 2×, 1.4×** |
 | **watchdog** (`WDTPS` 512) | 2.048 s | longest possible pass ~58 ms | 35× |
 | **fuel counter**, mod 32768 µl | 0.68 l/s during any blind gap | ~0.003 l/s at full throttle | 200× |
 | **flow bucket** (`uint16` µl and ms) | 65,535 each | ≤ 1,250 ms and ~3,750 µl | 17× |
@@ -404,14 +404,14 @@ What changed and why is `docs/firmware/optimisation.md`.
 
 Against the two deadlines:
 
-- **The 100 ms transmit cadence.** A 7.9 ms pass leaves a **12× margin**
+- **The 100 ms transmit cadence.** A 8.0 ms pass leaves a **12× margin**
   (8× at the limit), where before the optimisation it left 5.3×. The
   EEPROM pass leaves 1.7×, so 0x600 and 0x601 arrive up to 58 ms late three
   times a minute and the
   display sees a gap of about 156 ms instead of 100 ms. Nothing reads a period,
   so this is invisible.
 - **`RX_POLL_MS`, the 10 ms the FIFO must not fall behind by.** The worst
-  ordinary pass is **7.9 ms and fits inside it**; at the limit, 11.5 ms, it
+  ordinary pass is **8.0 ms and fits inside it**; at the limit, 11.5 ms, it
   does not, as it did not before the optimisation — it was 18.72 ms, then
   11.67, then 8.21, then 6.52. That was always survivable, because
   the constant is a conservative statement of intent and the FIFO's depth is
@@ -717,9 +717,11 @@ it was 0.2 ms dearer and over the ordinary pass's ceiling. The ceilings
 did not move.
 
 **The status of 0x6B2 (version 5.0) is a fourth kind of frame, and the
-dearest of those the core only decodes**: 0.15 ms of `cyl_status()` on top
+dearest of those the core only decodes**: 0.24 ms of `cyl_status()` on top
 of any frame's 0.27 — the CRC over its eight bytes, four bytes into their
-digits, the comparison with the status before. It comes once in 160 ms and
+digits, the comparison with the status before, and since E13 (after 6.0)
+the copy of the four two agreed on, 0.08 ms of it at the tool's bound of
+eight trips a `memcpy()`; 0.15 ms before. It comes once in 160 ms and
 nothing follows it (no `compute_on_*`), so the bound of one received frame
 is still 0x280's; in the two passes it takes the place of one of the
 frames that were only decoded, the one the limit holds as well. **The CRC

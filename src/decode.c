@@ -98,7 +98,9 @@ uint8_t decode_crc8(const uint8_t *q, uint8_t n)
 }
 
 /* One status of 0x6B2 (config.h, "the idle's four bytes"): is it one to
- * show, and does it agree with the one before. */
+ * show, and does it agree with the one before. The number two agreed on
+ * stays while another four, whole by itself, waits for its second; a
+ * second that differs again ends it. */
 static void cyl_status(decode_state_t *st, const uint8_t *d)
 {
     /* b2-b5 are cylinders 1, 3, 4, 2; the digits go 1, 2, 3, 4. Each
@@ -136,13 +138,18 @@ static void cyl_status(decode_state_t *st, const uint8_t *d)
              * a walking pointer, not st->cyl[i] behind st every time
              * (optimisation.md, "What was done"). */
             n = (st->cyl_n != 0u) ? (uint8_t)CYL_AGREE : 1u;
-            p = st->cyl;
+            p = st->cyl_new;
             for (i = 0u; i < 4u; i++) {
                 if (*p != dg[i]) {
                     *p = dg[i];
                     n = 1u;
                 }
                 p++;
+            }
+            if (n >= (uint8_t)CYL_AGREE) {
+                memcpy(st->cyl, st->cyl_new, 4u);
+            } else if (st->cyl_n == (uint8_t)CYL_AGREE) {
+                n = (uint8_t)CYL_WAITING;
             }
             st->cyl_num = d[6];
         }

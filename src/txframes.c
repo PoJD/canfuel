@@ -300,7 +300,8 @@ void txframes_knock(const tx_values_t *v, const decode_state_t *st,
     memcpy(out, v->knock, 5u);
     wire_bias(out, 5u);
     /* CylConfig, a word: decode.c keeps it as the wire wants it, one up
-     * already; 0, "not known", until CYL_AGREE statuses agreed. */
+     * already; 0, "not known", until CYL_AGREE statuses agreed, and the
+     * number they agreed on while another waits (CYL_WAITING). */
     out[5] = 0u;
     out[6] = 0u;
     if (st->cyl_n >= (uint8_t)CYL_AGREE) {

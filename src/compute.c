@@ -1485,7 +1485,8 @@ uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_
         return GESTURE_FAULT;
     }
     /* The trim: a status known, of an image that trims, the trim running
-     * (FIX) or saved off (RESTORE). */
+     * (FIX) or saved off (RESTORE). Known by the last two, not one held
+     * while another waits (CYL_WAITING): this commands the ECU. */
     if (src == (uint8_t)CYL_SOURCE_OWN) {
         r = TRIM_OP_FIX;
     } else if (src == (uint8_t)CYL_SOURCE_SAVED) {
@@ -1493,7 +1494,7 @@ uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_
     }
     if (gesture_step(&c->trim,
                      live && r != GESTURE_NONE &&
-                     st->cyl_n >= (uint8_t)CYL_AGREE &&
+                     st->cyl_n == (uint8_t)CYL_AGREE &&
                      st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE,
                      st->brake != 0u, st->brake == 0u)) {
         return r;
