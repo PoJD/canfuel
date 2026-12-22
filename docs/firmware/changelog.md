@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 6.1 | `104b864` | `139c174` | not yet |
 | 6.0 | `8bb74b2` | `139c174` | 22/12/2026 |
 | 5.1 | `4bad404` | `2d7f712` | never (6.0 in its place) |
 | 5.0 | `456b0db` | `2d7f712` | 21/12/2026 |
@@ -62,7 +63,14 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Minor: the TRI is unchanged.
+---
+
+## 6.1 — cut 22/12/2026, not flashed
+
+Cut at the owner's word on 22/12/2026. Changes since 6.0. **Minor: the TRI
+is unchanged** — mfd15's file stays at 6.0's commit. The flash is the usual
+one, `python tools/flash.py --power-from-programmer --preserve-eeprom`; the
+trip record survives it. **Not read on a bench**.
 
 - **CylConfig and Learn stay through a step of the ECU's trim** (aqyecu's
   `docs/proposals.md` E13; `frames.md`, *CylConfig*): the last number two
@@ -74,7 +82,7 @@ Minor: the TRI is unchanged.
   most of the −1s are statuses missing for over 500 ms, not steps.
   Replayed over it at every phase of 0x607's second: 12.6 "not known" in
   2,475 frames before, 10.7 after. The brake's gesture still asks for the
-  last two to agree. Not flashed.
+  last two to agree.
 - **Knocks counts the ECU's steps, not every rise of a retard** (*the
   owner*, 22/12/2026; `frames.md`, *0x607*; `config.h`, the knock frame):
   a stored retard the ECU puts back on entering a region of its knock
@@ -85,7 +93,7 @@ Minor: the TRI is unchanged.
   four counts or more with the load `A6` at 50 and over for 0.32 s
   before it. PullRetard, DrvRetard and their cylinders are as they
   were. 0.05 ms into the worst ordinary pass, which stands at its
-  ceiling, 8.00 ms (`timing.md`). Not flashed.
+  ceiling, 8.00 ms (`timing.md`).
 
 ---
 
