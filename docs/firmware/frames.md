@@ -734,7 +734,9 @@ the other way (aqyecu's
   stopped is measured** on aqyecu's `114_tel8r6c14b6_z1` (22/12/2026): the
   ignition on, the engine stopped, three presses in 4.7 s, each seen
   (1.1–1.5 s down, 0.5–0.6 s between). A press has to stay down a tenth of a second.
-- **Not yet made in the car or on a bench**; held on the host by
+- **Verified in the car** (the owner, 22/12/2026, read on the display):
+  three presses took Learn from 11 to 10, three more back to 11 — the FIX
+  and the RESTORE both taken by the ECU. Held on the host by
   `test_three_brakes_switch_the_trim_once` and
   `test_nothing_else_switches_the_trim`.
 

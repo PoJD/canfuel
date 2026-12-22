@@ -78,7 +78,10 @@ with it** — mfd15's `tri/S-AQY.TRI` (the commit in *Versions*):
 CylConfig's Max over 9999, and **Learn in Band1's row 40** (0x604 b6),
 page 4's sixth tile. **The two go in together.** The flash is the usual
 one, `python tools/flash.py --power-from-programmer --preserve-eeprom`;
-the trip record survived it. **Not read on a bench.**
+the trip record survived it. **Not read on a bench; read in the car** the
+same day, with mfd15's file on the display (the owner): CylConfig 5555,
+Learn 11, and the brake's gesture took Learn to 10 and, made again, back
+to 11.
 
 - **CylConfig's digits are each cylinder's step from set B** (the owner,
   21/12/2026, aqyecu's `docs/proposals.md` E11; `frames.md`,
