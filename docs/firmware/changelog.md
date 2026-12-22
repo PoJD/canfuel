@@ -98,8 +98,9 @@ the trip record survived it. **Not read on a bench.**
   saved, the trim off), **a RESTORE while it is saved off** (the trim on
   again), one request on 0x6B8 in a 0x60B's place, the number after
   0x6B2's, its CRC-8. Nothing on TEMP or FALLBACK, nothing on a release
-  before 4. **The brake bit pressed with the engine stopped is not
-  measured**: the first gesture in the car is its check. The two gestures
+  before 4. The brake bit pressed with the engine stopped was not
+  measured when 6.0 was cut; it is since aqyecu's `114` (22/12/2026: three
+  presses, each seen). The two gestures
   share one step (`gesture_step()`) and the CRC one function
   (`decode_crc8()`). 558 bytes for the three.
 

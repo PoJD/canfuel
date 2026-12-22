@@ -731,8 +731,9 @@ the other way (aqyecu's
 - **Pressed is 0x1A0 b1 bit 3** (`TRIM_BRAKE_BIT`, `BR1_Lichtschalt`,
   `can-decoding.md`). 0x1A0 is measured arriving with the ignition alone
   (`01_ign_only`, `08_ign_only_z1`); **the bit pressed with the engine
-  stopped is not measured** — no capture has it, and the first gesture in
-  the car is the check. A press has to stay down a tenth of a second.
+  stopped is measured** on aqyecu's `114_tel8r6c14b6_z1` (22/12/2026): the
+  ignition on, the engine stopped, three presses in 4.7 s, each seen
+  (1.1–1.5 s down, 0.5–0.6 s between). A press has to stay down a tenth of a second.
 - **Not yet made in the car or on a bench**; held on the host by
   `test_three_brakes_switch_the_trim_once` and
   `test_nothing_else_switches_the_trim`.

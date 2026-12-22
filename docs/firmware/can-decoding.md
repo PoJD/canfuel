@@ -609,7 +609,7 @@ injection time; 0x320 b2 fuel; 0x420 b3 oil; 0x480 b2–b3 fuel counter;
 | 0x520 b5–b7 | **the odometer, km** (`Kilometerstand`, 20 bits) | 153,029–153,033 in August, 153,569 on 24/9, **155,834 → 155,853 on 10/11** — the owner's figures in the same range ([`docs/engine-health/vehicle-history.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vehicle-history.md)) |
 | 0x520 b2 | key information (`Schluesselinfo`) | 3 always |
 | 0x5D0 b0 bit 1 | **the powertrain bus in diagnosis** | one frame with each 0x200, VCDS opening a session |
-| 0x1A0 b1 bit 3 | **the brake pedal** (`BR1_Lichtschalt`) | Trap 1's `0x48`; on in every slowing to a stop of `47` |
+| 0x1A0 b1 bit 3 | **the brake pedal** (`BR1_Lichtschalt`) | Trap 1's `0x48`; on in every slowing to a stop of `47`; three presses with the ignition on and the engine stopped, each seen (aqyecu's `114`, 22/12/2026) |
 | 0x1A0 b0 bit 0, b4–b5 | **the traction control's torque request** (`BR1_ASR_Anf`, `BR1_ASRMo_sl`/`_fa`, × 0.39 %; `0xFE` = none) | set with b4 = b5 at 39–54 % for 1.0–1.6 s at full-throttle changes from 1st to 2nd (`40`, `46`); on 9/11 the front wheels 5–6 km/h ahead of the rear in 0x4A0 (the unfiltered capture) — wheelspin (16/11) |
 | 0x1A0 b0 bit 2 | ABS braking (`BR1_ABS_Brems`) | 1–3 frames at a time with no brake pressed, each at a one-sample dip of a rear wheel in 0x4A0 (16/11) |
 

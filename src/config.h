@@ -633,9 +633,9 @@
  * memory's gesture (the owner's). 0x1A0 b1 bit 3, BR1_Lichtschalt
  * (can-decoding.md, *The bus byte by byte*): measured pressed in every
  * slowing to a stop of 47, and 0x1A0 measured arriving with the ignition
- * alone (01_ign_only, 08_ign_only_z1). NOT MEASURED: the bit pressed with
- * the engine stopped -- no capture has it; the first gesture in the car is
- * the check. Looked at ten times a second, as the accelerator's, so a press
+ * alone (01_ign_only, 08_ign_only_z1); the bit pressed with the engine
+ * stopped measured on aqyecu's 114 (22/12/2026, three presses, each seen).
+ * Looked at ten times a second, as the accelerator's, so a press
  * has to last a tenth of a second. */
 #define TRIM_BRAKE_BIT          0x08u   /* 0x1A0 b1                          */
 #define TRIM_REQUEST            0x46u   /* 'F'                               */
