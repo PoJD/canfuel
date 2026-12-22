@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 6.1 | `104b864` | `139c174` | not yet |
+| 6.1 | `104b864` | `139c174` | 23/12/2026 |
 | 6.0 | `8bb74b2` | `139c174` | 22/12/2026 |
 | 5.1 | `4bad404` | `2d7f712` | never (6.0 in its place) |
 | 5.0 | `456b0db` | `2d7f712` | 21/12/2026 |
@@ -65,7 +65,9 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ---
 
-## 6.1 — cut 22/12/2026, not flashed
+## 6.1 — flashed 23/12/2026
+
+Hex SHA-256 `5d5c9f6be3da8bf2a04395b2f896f52c55ae5bd5f5e83acbd78d5a477d62c8de`.
 
 Cut at the owner's word on 22/12/2026. Changes since 6.0. **Minor: the TRI
 is unchanged** — mfd15's file stays at 6.0's commit. The flash is the usual
