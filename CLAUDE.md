@@ -42,6 +42,13 @@ a whole answer had slipped into English).
 **The maintainer is a man and is addressed informally**: in Czech *tykání*
 and masculine forms throughout (*udělal jsi*, *naměřil jsi*).
 
+**Cylinders are named and listed 1, 2, 3, 4** (*the maintainer*,
+22/12/2026) — in every message to him, every analysis, table and figure
+and in what a tool prints. **The firing order, 1-3-4-2, does not change and
+is written only where it is the subject** — a frame's bytes on the bus,
+the firmware's own arithmetic — and then it is said. A bare row of four in text from before that day may stand in
+the firing order: it is put in the natural order whenever it is quoted.
+
 ---
 
 ## Sourcing hardware facts — manufacturer datasheets only
