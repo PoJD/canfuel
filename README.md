@@ -34,7 +34,7 @@ the layout and the reasoning behind every figure.
 | **0x607** the knock control, every second | the retard in the last full-throttle pull and the drive's largest, and which cylinder; the drive's **Knocks**; **CylConfig**, which idle bytes the ECU uses (5.0) |
 | **0x608** lambda, 10× a second | the lambda controller, both probes, the adaptations 032, the altitude factor |
 | **0x609** this drive, every second | the drive's warm idle: minutes, mean IdleHealth, misfires a minute (**DrvMisfIdle**), the weakest cylinder and by how much; and **DrvMisf** (7.0), every misfire of the whole drive, idle or load |
-| **0x60B** the ECU's cells as they are, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel3`, which the display cannot read itself |
+| **0x60B** the ECU's cells as they are, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel9`, which the display cannot read itself |
 
 **It can also clear the ECU's fault memory** (4.0): the ignition on, the
 engine stopped, the accelerator to the floor three times within seven

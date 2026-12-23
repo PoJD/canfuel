@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 7.1 | `b348b99` | `c230796` | not yet |
 | 7.0 | `fd04f27` | `c230796` | 23/12/2026 |
 | 6.1 | `104b864` | `139c174` | 23/12/2026 |
 | 6.0 | `8bb74b2` | `139c174` | 22/12/2026 |
@@ -64,10 +65,19 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-**Goes into the car with the ECU image that sends the new frames** (aqyecu's
-release 11, `…-tel9`), the same day: with either one alone 0x604 to 0x60B
-read "not known". **Minor: the TRI is unchanged** — what the display is sent
-is laid out as before.
+Nothing.
+
+---
+
+## 7.1 — cut 23/12/2026, not flashed yet
+
+Cut at the owner's word on 23/12/2026. Changes since 7.0. **Minor: the TRI is
+unchanged** — what the display is sent is laid out as before, mfd15's file
+stays at 7.0's commit. **Goes into the car with the ECU image that sends the
+new frames** (aqyecu's release 11, `…-tel9`), the same day: with either one
+alone 0x604 to 0x60B read "not known". The flash is the usual one, `python
+tools/flash.py --power-from-programmer --preserve-eeprom`; the trip record
+survives it. **Not read on a bench.**
 
 - **The ECU's own figures come from its new frames 0x6B4, 0x6B5 and 0x6B6**
   (*the owner*, 23/12/2026: the frames designed clean, the ECU's raw values,
@@ -90,7 +100,7 @@ is laid out as before.
   before.
 - The program is 374 bytes shorter and the worst pass 7.7 ms for 8.0 (10.1
   for 11.5 at the limit): a frame brings one cylinder and no loop is left on
-  the receive path (`timing.md`). **Not read on a bench, nor in the car.**
+  the receive path (`timing.md`).
 - Comments: 0x480 is sent every 10 ms and not "with no fixed period"
   (`config.h`, `compute.h`), and the six identifiers arrive at 479 a second,
   735 with the ECU's own, not 357 (`hal_can.c`, `config.h`).
