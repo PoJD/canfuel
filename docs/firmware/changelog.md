@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 7.1 | `b348b99` | `c230796` | not yet |
+| 7.1 | `b348b99` | `c230796` | 23/12/2026 |
 | 7.0 | `fd04f27` | `c230796` | 23/12/2026 |
 | 6.1 | `104b864` | `139c174` | 23/12/2026 |
 | 6.0 | `8bb74b2` | `139c174` | 22/12/2026 |
@@ -69,7 +69,9 @@ Nothing.
 
 ---
 
-## 7.1 — cut 23/12/2026, not flashed yet
+## 7.1 — flashed 23/12/2026
+
+Hex SHA-256 `ff2fb318631fd2167f814c57b20c984cc9dbb550ec975dc2ba6cf100e86e0cf4`.
 
 Cut at the owner's word on 23/12/2026. Changes since 7.0. **Minor: the TRI is
 unchanged** — what the display is sent is laid out as before, mfd15's file
