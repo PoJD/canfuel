@@ -1252,7 +1252,7 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
     bool idle = band && !t->not_idle;
     bool all4 = true;
     uint8_t i;
-    uint16_t sum4 = 0u;
+    uint16_t sum4 = 0u, all;
     int32_t *ws = t->sw_sum[t->sw_idx];
     uint8_t *wn = t->sw_n[t->sw_idx];
 
@@ -1305,10 +1305,20 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
     if (valid) {
         t->drv_counted = true;
         for (i = 0u; i < 4u; i++) {
-            t->drv_misf[i] = (t->drv_misf[i] > (uint16_t)(0xFFFFu - t->pend[i]))
-                           ? 0xFFFFu : (uint16_t)(t->drv_misf[i] + t->pend[i]);
-            sum4 = (uint16_t)(sum4 + t->pend[i]);
+            /* Saturating: a sum that wrapped is under what was added. One
+             * read of each cell through the pointer, not three. */
+            uint8_t p = t->pend[i];
+
+            all = (uint16_t)(t->drv_misf[i] + p);
+            t->drv_misf[i] = (all < p) ? 0xFFFFu : all;
+            sum4 = (uint16_t)(sum4 + p);
         }
+        /* 0x609's Misf (7.0): the four together, in a byte of its own, since
+         * summing the four words as the frame is gathered did not fit the
+         * program memory. Five bytes' sum is well inside sixteen bits;
+         * sat_u8()'s thirty-two put the worst pass over its ceiling. */
+        all = (uint16_t)(sum4 + t->drv_all);
+        t->drv_all = (all > (uint16_t)HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)all;
         if (idle) {
             for (i = 0u; i < 4u; i++) {
                 if (t->mw_n >= (uint8_t)TEL_WINDOW_S) {
@@ -1442,10 +1452,8 @@ void compute_hist(const compute_t *c, hist_record_t *out)
     out->misf = (t->warm_cnt_s < (uint16_t)HIST_MIN_IDLE_S) ? (uint8_t)HEALTH_UNKNOWN
               : sat_u8(div_round(mul_u32_u16(t->warm_misf, MISF_AVG_SCALE),
                                  t->warm_cnt_s));
-    out->knocks = t->knocks;
+    out->misf_all = t->drv_counted ? t->drv_all : (uint8_t)HEALTH_UNKNOWN;
     tel_weak(t->dw_sum, t->dw_n, &out->weak_cyl, &out->weak_by);
-    out->adapt1 = t->adapt1;
-    out->adapt2 = t->adapt2;
 }
 
 /* One gesture a tenth of a second. Closed, it forgets the presses and takes

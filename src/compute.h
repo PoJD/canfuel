@@ -87,17 +87,15 @@ typedef struct {
 
 /* One drive, as 0x609 carries it (and 0x60A and the EEPROM did until
  * version 3.0); config.h, "the drive's summary", has the units. 255 = not
- * known. ⚠ health to adapt2 are filled with one memset: keep them
+ * known. ⚠ health to weak_by are filled with one memset: keep them
  * together. */
 typedef struct {
     uint16_t idle_s;
     uint8_t  health;
-    uint8_t  misf;
-    uint8_t  knocks;
+    uint8_t  misf;              /* a minute of warm idle, 0.1                 */
+    uint8_t  misf_all;          /* the whole drive's, the four together       */
     uint8_t  weak_cyl;
     uint8_t  weak_by;
-    uint8_t  adapt1;            /* 032.1 centred on 128                       */
-    uint8_t  adapt2;            /* 032.2, 128 = 0 %                           */
 } hist_record_t;
 
 /* The ECU's own frame, 0x6B0, and everything made of it (config.h, "the
@@ -145,6 +143,7 @@ typedef struct {
 
     /* --- the drive ------------------------------------------------------- */
     uint16_t drv_misf[4];
+    uint8_t  drv_all;           /* the four together, saturating at HEALTH_SAT */
     bool     drv_counted;       /* a counting second this drive              */
     int32_t  dw_sum[4];         /* warm idle seconds' roughness              */
     uint16_t dw_n;

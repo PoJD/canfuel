@@ -741,6 +741,14 @@ the load, and no test of `rhave` (Knocks is "not known", over its most,
 until the first page 2). The ceilings did not move — **and the next
 word in that switch needs one taken out of it**.
 
+**The whole drive's misfires (version 7.0) are added up in slot 7, and the
+ordinary pass came down to 7.97 ms** (11.52 at the limit; slot 7 3.00). As
+written first, with `sat_u8()`, it was 8.02 and over. What paid for it is
+the same loop's saturating sum of each cylinder's drive count, which read
+the cell through the pointer three times and now reads it once
+(`compute_tel_second()`). Adding the four up in slot 42 instead, out of
+0x606's getter, did not fit the program memory. The ceilings did not move.
+
 **The cylinder frame (22/11/2026) raised the receive ceiling from 1.0 to
 1.5 ms, and that is intended.** 0x605's stroke count has to run on every
 0x280 — a change of engine speed is a stroke, and a stroke skipped is a

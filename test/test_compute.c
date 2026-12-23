@@ -2084,7 +2084,7 @@ static void test_the_ecu_frame_is_not_known_before_it_comes(void)
     compute_hist(&c, &h);
     TT_EQ(h.misf, HEALTH_UNKNOWN);
     TT_EQ(h.weak_cyl, HEALTH_UNKNOWN);
-    TT_EQ(h.adapt1, HEALTH_UNKNOWN);
+    TT_EQ(h.misf_all, HEALTH_UNKNOWN);
 }
 
 /* Each cylinder's roughness is the second's mean, in hundredths of the
@@ -2454,6 +2454,57 @@ static void test_lambda_is_the_tenths_mean(void)
     TT_EQ(c.tel.adapt2, 135u);
 }
 
+/* 0x609's Misf (7.0): the whole drive's, the four together -- cold, at an
+ * idle and under load, in counting seconds alone; saturating. */
+static void test_the_whole_drives_misfires(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    unsigned i;
+    hist_record_t h;
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_STATUS_BAND1 | TEL_STATUS_NOCOUNT,
+                    { 0 }, { 0 } };
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, false);                       /* cold */
+    tel_second_of(&c, &st, &now, &b0, &s);
+    compute_hist(&c, &h);
+    TT_EQ(h.misf_all, HEALTH_UNKNOWN);                /* nothing counted yet */
+
+    s.status = TEL_OK;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    compute_hist(&c, &h);
+    TT_EQ(h.misf_all, 0u);                            /* a reading of nought */
+    s.m[0] = 1u;
+    s.m[2] = 2u;
+    tel_second_of(&c, &st, &now, &b0, &s);            /* three at a cold idle */
+
+    st.throttle = 60u;                                /* driving */
+    st.rpm_q4 = 3000u * 4u;
+    s.m[1] = 4u;
+    tel_second_of(&c, &st, &now, &b0, &s);
+    compute_hist(&c, &h);
+    TT_EQ(h.misf_all, 7u);
+    TT_EQ(h.misf, HEALTH_UNKNOWN);                    /* no warm idle at all */
+
+    s.status = TEL_STATUS_BAND1 | TEL_STATUS_NOCOUNT;
+    s.m[3] = 9u;
+    tel_second_of(&c, &st, &now, &b0, &s);            /* not counting */
+    compute_hist(&c, &h);
+    TT_EQ(h.misf_all, 7u);
+
+    s.status = TEL_OK;
+    for (i = 0; i < 4u; i++) {
+        s.m[0] = (uint8_t)(s.m[0] + 100u);
+        tel_second_of(&c, &st, &now, &b0, &s);
+        compute_hist(&c, &h);
+    }
+    TT_EQ(h.misf_all, HEALTH_SAT);                    /* never 255, unknown */
+}
+
 /* The drive's misfires a minute of counting warm idle, from a minute. */
 static void test_the_drives_misfires_a_minute(void)
 {
@@ -2499,8 +2550,10 @@ static void test_the_first_drive_with_the_frame(void)
     TT_EQ(r.cp.tel.drv_cyl, 2u);
     TT_EQ(h.misf, 9u);
     TT_EQ(h.weak_cyl, 4u);
-    TT_EQ(h.adapt1, 122u);                    /* 032.1 -4.69 % */
-    TT_EQ(h.adapt2, 135u);                    /* 032.2 +5.47 % */
+    TT_EQ(h.misf_all, compute_tel_drv_misf(&r.cp, 1u) +
+                      compute_tel_drv_misf(&r.cp, 2u) +
+                      compute_tel_drv_misf(&r.cp, 3u) +
+                      compute_tel_drv_misf(&r.cp, 4u));
 }
 
 /* The fixtures, against the oracle. The same numbers as
@@ -2886,6 +2939,7 @@ int main(void)
     TT_RUN(test_knocks_and_the_pulls_retard);
     TT_RUN(test_a_stored_retard_put_back_is_no_knock);
     TT_RUN(test_lambda_is_the_tenths_mean);
+    TT_RUN(test_the_whole_drives_misfires);
     TT_RUN(test_the_drives_misfires_a_minute);
     TT_RUN(test_the_first_drive_with_the_frame);
     TT_RUN(test_three_presses_ask_for_the_clearing_once);

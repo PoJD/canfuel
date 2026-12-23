@@ -99,6 +99,7 @@ static inline void replay_tel(replay_result_t *r, bool second)
         x = replay_fnv(x, t->knocks);
         compute_hist(&r->cp, &h);
         x = replay_fnv(x, h.misf);
+        x = replay_fnv(x, h.misf_all);
         x = replay_fnv(x, h.weak_cyl);
         x = replay_fnv(x, h.weak_by);
         r->tel_seconds++;

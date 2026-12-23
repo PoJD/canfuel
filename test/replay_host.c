@@ -99,11 +99,9 @@ int main(int argc, char **argv)
                 printf("drv_idle_s=%u\n", h.idle_s);
                 printf("drv_health=%u\n", h.health);
                 printf("drv_misf=%u\n", h.misf);
-                printf("drv_knocks=%u\n", h.knocks);
+                printf("drv_misf_all=%u\n", h.misf_all);
                 printf("drv_weak_cyl=%u\n", h.weak_cyl);
                 printf("drv_weak_by=%u\n", h.weak_by);
-                printf("drv_adapt1=%u\n", h.adapt1);
-                printf("drv_adapt2=%u\n", h.adapt2);
             }
             printf("tel_hash=%lu\n", (unsigned long)r.tel_hash);
             printf("tel_seconds=%lu\n", (unsigned long)r.tel_seconds);

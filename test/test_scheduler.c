@@ -339,6 +339,7 @@ static void test_the_ecu_frame_survives_the_scheduler(void)
     compute_hist(&r.cp, &hr);
     TT_EQ(hs_.weak_cyl, hr.weak_cyl);
     TT_NEAR(hs_.misf, hr.misf, 1u);
+    TT_NEAR(hs_.misf_all, hr.misf_all, 2u);
     for (cyl = 1u; cyl <= 4u; cyl++) {
         TT_NEAR(compute_tel_drv_misf(&s.cp, cyl),
                 compute_tel_drv_misf(&r.cp, cyl), 2u);

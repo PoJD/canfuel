@@ -1465,11 +1465,13 @@ class TelTrack:
         return _sat(self.drv_misf[i]) if self.drv_counted else UNKNOWN
 
     def hist(self):
-        """(misf, weak_cyl, weak_by, adapt1, adapt2, knocks) of the record."""
+        """(misf, misf_all, weak_cyl, weak_by) of the record."""
         misf = (UNKNOWN if self.warm_cnt_s < HIST_MIN_IDLE_S
                 else _sat(_div_round(self.warm_misf * MISF_AVG_SCALE, self.warm_cnt_s)))
         wc, wb = _weak(self.dw_sum, self.dw_n)
-        return misf, wc, wb, self.adapt1, self.adapt2, self.knocks
+        # 0x609's Misf (7.0): the whole drive's, the four together
+        misf_all = _sat(sum(self.drv_misf)) if self.drv_counted else UNKNOWN
+        return misf, misf_all, wc, wb
 
 
 HIST_MIN_IDLE_S = 60            # src/config.h
@@ -1508,8 +1510,7 @@ def tel_summary(frames):
             for b in (t.load, t.sec_flags, t.pull_ret, t.pull_cyl, t.drv_ret,
                       t.drv_cyl, t.knocks):
                 h = _fnv(h, b)
-            misf, wc, wb = t.hist()[:3]
-            for b in (misf, wc, wb):
+            for b in t.hist():
                 h = _fnv(h, b)
             secs += 1
             next_sec = ts + 1000
@@ -1532,12 +1533,11 @@ def tel_summary(frames):
             t.frame(d, ts, throttle, rpm_q4)
         elif f.can_id == 0x6B1 and len(d) >= 8 and d[0] & 7 == 1:
             t.cap = d[1] | (d[2] << 8)
-    misf, wc, wb, a1, a2, kn = t.hist()
+    misf, misf_all, wc, wb = t.hist()
     return {"tel_hash": h, "tel_seconds": secs, "tel_lost": t.lost,
             "tel_knocks": t.knocks, "tel_drv_ret": t.drv_ret,
-            "tel_drv_cyl": t.drv_cyl, "drv_misf": misf, "drv_knocks": kn,
-            "drv_weak_cyl": wc, "drv_weak_by": wb,
-            "drv_adapt1": a1, "drv_adapt2": a2}
+            "tel_drv_cyl": t.drv_cyl, "drv_misf": misf, "drv_misf_all": misf_all,
+            "drv_weak_cyl": wc, "drv_weak_by": wb}
 
 
 def firmware_summary(path):

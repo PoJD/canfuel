@@ -1037,14 +1037,15 @@ class TheEcusFrame(unittest.TestCase):
         s = i.tel_summary(canlog.parse_file(os.path.join(FIXTURES, "91_wot3tel2b_z1.txt")))
         self.assertEqual((s["tel_knocks"], s["tel_drv_ret"], s["tel_drv_cyl"]), (13, 6, 2))
         self.assertEqual((s["drv_misf"], s["drv_weak_cyl"], s["drv_weak_by"]), (9, 4, 12))
-        self.assertEqual((s["drv_adapt1"], s["drv_adapt2"]), (122, 135))
+        self.assertEqual(s["drv_misf_all"], 11)
         self.assertEqual(s["tel_seconds"], 2053)
 
     def test_no_frame_no_figure(self):
         import canlog
         import idledips as i
         s = i.tel_summary(canlog.parse_file(os.path.join(FIXTURES, "54_8z_first_drive_z1.txt")))
-        self.assertEqual((s["tel_knocks"], s["drv_misf"], s["drv_weak_cyl"]), (255, 255, 255))
+        self.assertEqual((s["tel_knocks"], s["drv_misf"], s["drv_misf_all"], s["drv_weak_cyl"]),
+                         (255, 255, 255, 255))
 
     def test_the_shown_roughness_is_the_last_five_seconds(self):
         """0x605 (version 5.1), test_compute.c's twin: the mean of every word

@@ -228,7 +228,7 @@ void txframes_gather_lambda(tx_values_t *v, const compute_t *c, uint32_t now_ms)
 static void hist_quiet(tx_values_t *v)
 {
     v->hist.idle_s   = 0u;
-    memset(&v->hist.health, HEALTH_UNKNOWN, 7u);   /* health to adapt2 */
+    memset(&v->hist.health, HEALTH_UNKNOWN, 5u);   /* health to weak_by */
     v->hist_flags    = 0u;
 }
 
@@ -326,11 +326,11 @@ void txframes_hist(const tx_values_t *v, uint8_t *out)
     out[0] = compute_idle_min(v->hist.idle_s);
     out[1] = v->hist.health;
     out[2] = v->hist.misf;
-    out[3] = v->hist.knocks;
+    out[3] = v->hist.misf_all;
     out[4] = v->hist.weak_by;
-    out[5] = v->hist.adapt1;
-    out[6] = v->hist.adapt2;
-    wire_bias(out + 1, 6u);
+    out[5] = 0u;                /* free since 7.0 */
+    out[6] = 0u;
+    wire_bias(out + 1, 4u);
     out[2] = wire_more(out[2], (uint8_t)(WIRE_BIAS_TENTHS - WIRE_BIAS));
     /* WeakCyl 1-4 in bits 4-2, 0 when not known. */
     out[7] = layout((uint8_t)((v->hist_flags & 0x03u) |

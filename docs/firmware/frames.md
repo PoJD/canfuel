@@ -501,15 +501,21 @@ all but full (`changelog.md`, 4.0).
 |---|---|---|---|
 | 0 | IdleMin | min | warm settled idle, whole minutes, not biased (a duration is always known), saturating at 255 |
 | 1 | Health | 0–200 | the mean of IdleHealth over the warm idle's seconds |
-| 2 | Misf | 0.1 / min | the warm idling counting seconds' misfires a minute, the four together; not known under `HIST_MIN_IDLE_S` (60) of them. Sent ten up |
-| 3 | Knocks | count | the drive's knocks, 0x607's |
+| 2 | MisfIdle | 0.1 / min | (Misf until 7.0; the display's **DrvMisfIdle**) the warm idling counting seconds' misfires a minute, the four together; not known under `HIST_MIN_IDLE_S` (60) of them. Sent ten up |
+| 3 | Misf | count | (7.0; the display's **DrvMisf**) every misfire of the drive, the four cylinders together: 0x606's DrvMisf1–4 added up, so every counting second, idle or load, cold or warm; saturating at 254, not known before the first counting second |
 | 4 | WeakBy | 0.02 | the drive's roughest cylinder over its warm idling seconds, its mean less the four's |
-| 5 | Adapt1 | raw + 128 | 032.1 at the drive's end |
-| 6 | Adapt2 | raw | 032.2 at the drive's end |
+| 5–6 | free | | 0 |
 | 7 | flags | | bit 0 0 (0x60A's Stored until 3.0), bit 1 Live, **bits 4–2 WeakCyl** (1–4, 0 not known), bits 7–5 `HIST_LAYOUT_VERSION` (1) |
 
-**Warm** is oil at `HIST_WARM_OIL_C100` and over, as before. 032 is the
-last received.
+**Warm** is oil at `HIST_WARM_OIL_C100` and over, as before.
+
+**b3, b5 and b6 carried Knocks, Adapt1 and Adapt2 until version 7.0**, the
+same variables as 0x607 b4 and 0x608 b4–b5 send; nothing read them here (the
+display has no row for them, aqyecu's `displaylog.py` takes them off the
+pages fed by 0x607 and 0x608), and their room went to Misf (the owner,
+23/12/2026). **`HIST_LAYOUT_VERSION` stays 1**: in a capture, b5 and b6 tell
+the two apart — 0 from 7.0 on, never both 0 before it once the ECU's frame
+had been received.
 
 ### CylConfig — the ECU's status 0x6B2, the idle's four bytes (version 5.0)
 

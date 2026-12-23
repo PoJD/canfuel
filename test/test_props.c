@@ -479,6 +479,7 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
     uint32_t now = 1000u;
     uint8_t last_knocks = HEALTH_UNKNOWN, last_drv = HEALTH_UNKNOWN;
     uint16_t last_drv_misf[4] = { 0, 0, 0, 0 };
+    uint8_t last_all = HEALTH_UNKNOWN;
     long i;
     unsigned k, j;
 
@@ -532,6 +533,15 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
         TT_TRUE(c.tel.rw_n <= TEL_WINDOW_S && c.tel.mw_n <= TEL_WINDOW_S);
         TT_TRUE(c.tel.rw_idx < TEL_WINDOW_S && c.tel.mw_idx < TEL_WINDOW_S);
         compute_hist(&c, &h);
+        {
+            uint32_t all = (uint32_t)c.tel.drv_misf[0] + c.tel.drv_misf[1] +
+                           c.tel.drv_misf[2] + c.tel.drv_misf[3];
+            /* 0x609's Misf is 0x606's four together, and never falls. */
+            TT_EQ(h.misf_all, !c.tel.drv_counted ? HEALTH_UNKNOWN
+                              : (all > HEALTH_SAT) ? HEALTH_SAT : all);
+            TT_TRUE(last_all == HEALTH_UNKNOWN || h.misf_all >= last_all);
+            last_all = h.misf_all;
+        }
         TT_TRUE(h.weak_cyl == HEALTH_UNKNOWN || (h.weak_cyl >= 1u && h.weak_cyl <= 4u));
         TT_TRUE(compute_tel_weak_cyl(&c) == HEALTH_UNKNOWN ||
                 (compute_tel_weak_cyl(&c) >= 1u && compute_tel_weak_cyl(&c) <= 4u));

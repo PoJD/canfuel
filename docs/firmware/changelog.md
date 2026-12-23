@@ -63,6 +63,22 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
+**Major: the TRI changes with it.**
+
+- **0x609 b3 is Misf, every misfire of the whole drive** (*the owner*,
+  23/12/2026): the four cylinders together, idle and load, cold and warm,
+  a count saturating at 254 — the display's new **DrvMisf**, on page 4 in
+  MisfIdle's place (its row in IdleNow's). `frames.md`, *0x609*.
+- **0x609 b2, the misfires a minute of warm idle, is MisfIdle**, on the
+  display **DrvMisfIdle**: the name alone, the figure drives are compared
+  by is as it was. **A DrvMisf photographed before this version is today's
+  DrvMisfIdle.**
+- **0x609's copies of Knocks, Adapt1 and Adapt2 are gone** (b3, b5, b6):
+  0x607 and 0x608 send the same, and nothing read them here.
+- The saturating sum of each cylinder's drive count reads its cell once,
+  with the same result: the program memory and the worst pass both came
+  out below 6.1's (`timing.md`).
+
 ---
 
 ## 6.1 — flashed 23/12/2026

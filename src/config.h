@@ -186,7 +186,7 @@
  * byte of every frame, reads "not known" on these rows too.
  *
  * A row scaled in tenths cannot reach -1 with one unit, so it is biased by
- * ten (the drive's Misf): its reading saturates at 24.5 a minute. A signed
+ * ten (the drive's MisfIdle): its reading saturates at 24.5 a minute. A signed
  * 16-bit figure (Rough1-4, Lambda) is not biased: its "not known" is 0x8000,
  * TEL_S16_UNKNOWN, the row's lowest figure, and a reading stops one above.
  * IdleMin (0x609 b0) is a duration that is always known, zero on a
@@ -394,19 +394,21 @@
  *             wire IdleMin, whole minutes
  *   Health    the mean of IdleHealth, sampled once per second of warm
  *             settled idle once the grade is known (IDLE_FIRST_STEPS)
- *   Misf      misfires a minute of counting warm idle, all four, 0.1 units;
- *             not known under HIST_MIN_IDLE_S of it
- *   Knocks    the drive's knocks (0x607)
+ *   MisfIdle  misfires a minute of counting warm idle, all four, 0.1 units;
+ *             not known under HIST_MIN_IDLE_S of it (Misf until 7.0)
+ *   Misf      the whole drive's misfires, all four, a count: every counting
+ *             second, idle or not, cold or warm -- the sum of 0x606's
+ *             DrvMisf1-4 (the owner, 23/12/2026); not known before the first
  *   WeakCyl   the cylinder with the highest mean roughness over the drive's
  *             warm idle seconds, and WeakBy its mean less the four's
- *   Adapt1/2  032.1 and 032.2 as last received, centred on 128
  *
  * 255 is "not known" in each, 0 on the wire. 0x609 is this drive's, live,
  * FROM ZERO AT EVERY POWER-UP (the owner, 22/11/2026)
  * (docs/firmware/frames.md):
  *
- *   b0  IdleMin   b1  Health   b2  Misf   b3  Knocks   b4  WeakBy
- *   b5  Adapt1    b6  Adapt2
+ *   b0  IdleMin   b1  Health   b2  MisfIdle   b3  Misf   b4  WeakBy
+ *   b5, b6  free, 0 (b3, b5 and b6 were Knocks, Adapt1 and Adapt2 until
+ *           7.0, copies of 0x607 b4 and 0x608 b4-b5)
  *   b7  bit 1 Live, bits 4-2 WeakCyl (1-4, 0 not known),
  *       bits 7-5 HIST_LAYOUT_VERSION
  *

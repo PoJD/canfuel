@@ -30,9 +30,9 @@
  *   0607;0;5;2 CylConfig (a word, x 1, -1; test_cylconfig.c holds it)
  *   0608;0;0;2 Lambda (signed)  0608;0;2;1 Front  0608;0;3;1 Rear
  *   0608;0;4;1 Adapt1  0608;0;5;1 Adapt2  0608;0;6;1 Altitude
- *   0609;0;0;1 DrvIdleMin  0609;0;1;1 DrvHealth  0609;0;2;1 DrvMisf (x 0.1)
- *   0609;0;3;1 DrvKnocks   0609;0;4;1 DrvWeakBy  0609;0;5;1 DrvAdapt1
- *   0609;0;6;1 DrvAdapt2   0609;0;7;1 DrvWeakCyl (shift 2, mask 001C)
+ *   0609;0;0;1 DrvIdleMin  0609;0;1;1 DrvHealth  0609;0;2;1 DrvMisfIdle (x 0.1)
+ *   0609;0;3;1 DrvMisf (7.0)  0609;0;4;1 DrvWeakBy  (b5, b6 free, 0)
+ *   0609;0;7;1 DrvWeakCyl (shift 2, mask 001C)
  *   060A: not sent since 4.0 (the previous drive, 0x609's layout)
  *   060B;0;0;2 Air  060B;0;2;1 Plate  060B;0;3;1 Spark (inverted)
  *   060B;0;4;1 IAT  060B;0;5;2 Fault (the P-code)  060B;0;7;1 EcuVolt
@@ -728,21 +728,19 @@ static void test_drive_frame_offsets(void)
     v.hist.idle_s = 1356u;              /* 22.6 min                */
     v.hist.health = 0x43u;
     v.hist.misf = 0x47u;
-    v.hist.knocks = 0x2Au;
+    v.hist.misf_all = 0x2Au;
     v.hist.weak_by = 0x12u;
-    v.hist.adapt1 = 122u;
-    v.hist.adapt2 = 135u;
     v.hist.weak_cyl = 3u;
     v.hist_flags = HIST_FLAG_DATA_LIVE;
     txframes_hist(&v, out);
 
     TT_EQ(out[0], 22u);                 /* IdleMin, whole minutes  */
     TT_EQ(out[1], 0x44u);               /* Health, one up          */
-    TT_EQ(out[2], 0x51u);               /* Misf, ten up            */
-    TT_EQ(out[3], 0x2Bu);               /* Knocks                  */
+    TT_EQ(out[2], 0x51u);               /* MisfIdle, ten up        */
+    TT_EQ(out[3], 0x2Bu);               /* Misf, the whole drive's */
     TT_EQ(out[4], 0x13u);               /* WeakBy                  */
-    TT_EQ(out[5], 123u);
-    TT_EQ(out[6], 136u);
+    TT_EQ(out[5], 0u);                  /* free since 7.0          */
+    TT_EQ(out[6], 0u);
     TT_EQ(out[7] & 0x03u, HIST_FLAG_DATA_LIVE);
     TT_EQ((out[7] & 0x1Cu) >> 2, 3u);   /* WeakCyl, not biased     */
     TT_EQ(HIST_WEAKCYL_SHIFT, 2u);
@@ -984,12 +982,12 @@ static void test_the_drive_on_the_wire(void)
         compute_hist(&r.cp, &h);
         TT_EQ(out[0], compute_idle_min(h.idle_s));
         TT_TRUE(h.idle_s >= 60u);
+        TT_EQ(unwire(out[3], WIRE_BIAS), h.misf_all);
     }
     TT_EQ(unwire(out[1], WIRE_BIAS), 52u);      /* Health               */
     TT_EQ(unwire(out[2], WIRE_BIAS_TENTHS), 9u);/* 0.9 a minute         */
-    TT_EQ(unwire(out[3], WIRE_BIAS), 13u);
-    TT_EQ(unwire(out[5], WIRE_BIAS), 122u);     /* 032.1 -4.69 %        */
-    TT_EQ(unwire(out[6], WIRE_BIAS), 135u);     /* 032.2 +5.47 %        */
+    TT_EQ(out[5], 0u);
+    TT_EQ(out[6], 0u);
     TT_EQ((out[7] >> HIST_WEAKCYL_SHIFT) & 7u, 4u);
     TT_TRUE(out[7] & HIST_FLAG_DATA_LIVE);
 
@@ -1021,7 +1019,7 @@ static void test_the_wire_bias_at_its_edges(void)
 
     memset(&v.hist, 0, sizeof v.hist);
     v.hist.misf = 0u;
-    v.hist.knocks = HEALTH_SAT;
+    v.hist.misf_all = HEALTH_SAT;
     txframes_hist(&v, out);
     TT_EQ(out[2], 10u);                 /* 10 x 0.1 - 1 = 0.0      */
     TT_EQ(out[3], 255u);
