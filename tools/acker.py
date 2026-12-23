@@ -62,7 +62,7 @@ def acknowledge(port: str, seconds: float) -> int:
         ser.reset_input_buffer()
 
         version = command(ser, b"V", expect_payload=True)
-        print(f"USBtin on {port}, firmware "
+        print(f"USBtin on {port}, hardware "
               f"{version.decode(errors='replace')}")
         command(ser, BITRATE_CMD)
         command(ser, b"O")

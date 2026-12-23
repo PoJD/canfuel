@@ -23,7 +23,7 @@
 #define CAN_ID_COOLANT          0x288u  /* coolant temperature              */
 #define CAN_ID_TANK             0x320u  /* fuel level, reserve lamp, doors  */
 #define CAN_ID_OIL              0x420u  /* oil temperature                  */
-#define CAN_ID_FUEL             0x480u  /* the fuel counter; no fixed period */
+#define CAN_ID_FUEL             0x480u  /* the fuel counter; assume no rate */
 #define CAN_ID_TEL              0x6B0u  /* the ECU's own frame, image ...-tel2 */
 #define CAN_ID_TEL2             0x6B1u  /* its second frame, image ...-tel3 */
 #define CAN_ID_CYL              0x6B2u  /* the idle's four bytes, image ...-tel6 */
@@ -915,8 +915,8 @@
 /* Sliding window the instantaneous flow is averaged over, as four quarter
  * second buckets rather than one slot per frame.
  *
- * 0x480 has NO fixed period -- measured with adapter timestamps it is 26.4
- * frames/s at idle and 18.0 at 2586 rpm, on a 10 ms grid (docs/firmware/can-decoding.md
+ * The ECU sends 0x480 every 10 ms, but a receiver that loses frames sees any
+ * number of them -- the captures hold 18 to 26 a second (docs/firmware/can-decoding.md
  * question 1) -- so nothing here may assume a rate. The window is a whole
  * number of buckets: each frame is added into the open bucket, and the bucket
  * closes as soon as it holds FLOW_BUCKET_MS, so the four together span 1.00 to
@@ -925,7 +925,7 @@
  * A 32-SLOT RING of (microlitres, milliseconds) was rejected, with the oldest
  * samples dropped one at a time until the window fitted a second. That is 128
  * bytes of RAM, a drop loop, and -- because the answer was recomputed on every
- * frame -- **a 32-bit division by a variable twenty-six times a second**, at
+ * frame -- **a 32-bit division by a variable a hundred times a second**, at
  * 1,026 cycles each, for a number transmitted ten times a second. The buckets
  * divide four times a second instead, which is still more often than the
  * display can show a change.
@@ -1641,8 +1641,8 @@ changing instead."
  * nothing can show.
  *
  * WHAT IT COSTS. Three writes a minute instead of one, so 0.24 % of the time
- * is spent blind behind a 48 ms write instead of 0.08 %, and about 51 frames a
- * minute are dropped instead of 17. All of them are harmless: the fuel counter
+ * is spent blind behind a 48 ms write instead of 0.08 %, and about 90 frames a
+ * minute are dropped instead of 30 (docs/firmware/timing.md). All of them are harmless: the fuel counter
  * is absolute so a gap costs nothing, and distance is integrated against the
  * clock rather than against frame arrivals. It also triples the chance that a
  * given switch-off tears a write -- one in 417 rather than one in 1,250 --

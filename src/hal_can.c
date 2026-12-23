@@ -68,13 +68,12 @@ static hal_can_mode_t g_mode = HAL_CAN_MODE_NORMAL;
  *
  * WHY IT IS STILL MODE 2. Mode 0 has two receive buffers. Mode 2 forms a FIFO
  * out of all eight (§27.4.3: "If none of the programmable buffers are
- * configured as a transmit buffer, the FIFO will be 8 buffers deep"). Measured
- * off the _z1 fixtures with adapter timestamps, the six identifiers we keep
- * arrive at 357 frames a second -- 3.58 per 10 ms -- and that figure is the
- * same at idle, at 2586 rpm and over six minutes of driving. Dropping 0x5A0
- * removed 17 to 35 frames a second and did not change it materially.
+ * configured as a transmit buffer, the FIFO will be 8 buffers deep"). The
+ * identifiers we keep arrive at 685 frames a second with the ECU's own three
+ * -- 6.9 per 10 ms -- and 479 without (docs/firmware/timing.md), at any engine
+ * speed. Dropping 0x5A0 removed 17 to 35 more.
  *
- * Two buffers against 3.58 frames per 10 ms is a coin toss on every scheduler
+ * Two buffers against 6.9 frames per 10 ms is a coin toss on every scheduler
  * pass, and it collapses completely during an EEPROM write, which blocks for
  * about 48 ms three times a minute -- see docs/firmware/timing.md. Eight buffers is what
  * makes that write cost nothing. So the FIFO is the argument, and the extra
@@ -241,9 +240,9 @@ static const uint16_t k_rx_ids[] = {
 
 /* Fourteen identifiers are broadcast periodically on this bus and we wanted six
  * of them (nine since 0x6B2), so the filtering is worth doing in hardware rather than in
- * decode_frame(): measured on the _z1 fixtures the bus carries 682-727 frames
- * a second and the six we keep are 357 of them, so the hardware throws away
- * slightly more than half the FIFO pressure and half the bus reads.
+ * decode_frame(): the car sends about 910 frames a second
+ * and the six we keep are 479 of them (docs/firmware/timing.md), so the hardware
+ * throws away half the FIFO pressure and half the bus reads.
  *
  * Mask: every one of the eleven identifier bits must match, and only standard
  * frames are accepted.

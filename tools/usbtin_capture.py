@@ -20,6 +20,10 @@ millisecond timestamp that Z1 appends:
 So the file this writes is readable by canlog.py and replay.py with no
 conversion, and is directly comparable with the existing fixtures.
 
+`--filter kept` or `--filter split` has the adapter take in only the
+identifiers a fixture keeps (`FILTERS`), and the file says so on a second `#`
+line; without it the whole bus is recorded.
+
 **One line is not the adapter's**: just before the first frame, the
 laptop's date and time then (`canlog.HOST_CLOCK`, ISO 8601 with the UTC
 offset; 20/12/2026). The adapter's clock says no date, and a drive
@@ -33,7 +37,8 @@ Commands, from fischl.de/usbtin:
     Z1  timestamping on -- the whole point of this script
     L   open listen only; the adapter does not ACK and does not transmit
     O   open normally (--normal; not the default, deliberately)
-    F   read and clear the status flags
+    F   read the status flags (with the channel closed again)
+    m   the acceptance mask; W, G  a register of the MCP2515 (--filter)
 
 Every command answers CR for OK and BEL for error, and both are checked.
 
@@ -78,23 +83,64 @@ BEL = b"\x07"
 # 500 kbit/s. The powertrain bus, measured -- see docs/firmware/can-decoding.md.
 BITRATE_CMD = b"S6"
 
-# No acceptance filter is set, and that is a decision rather than an oversight.
+# THE ACCEPTANCE FILTER IS OFF UNLESS ASKED FOR (--filter), and the whole bus
+# is what a capture keeps. What the filter is for: the adapter does not take in
+# everything. The engine ECU sends 0x280, 0x288, 0x480 and 0x488 back to back
+# every 10 ms, and an unfiltered capture holds about 94, 79, 22 and 69 % of
+# them (docs/firmware/can-decoding.md, question 1; busload.py --catch).
 #
-# The USBtin takes `mxxxxxxxx` and `Mxxxxxxxx` for an acceptance mask and code,
-# but which polarity means "don't care" is not stated in any document we have,
-# and the two conventions in circulation are exact opposites: get it backwards
-# and the adapter passes *nothing*, which looks identical to a dead bus. A
-# capture that silently records zero frames is the one failure mode worth
-# engineering out of a trip to the car.
+# The MCP2515 (DS20001801J) has two receive buffers. RXB0 takes what mask 0 and
+# filters 0-1 accept, RXB1 what mask 1 and filters 2-5 accept (4.5.2). A frame
+# for a full RXB0 rolls over into RXB1, never the other way (4.2.1), so one
+# accepted by filters 2-5 alone has a single buffer. **A frame no filter
+# accepts takes no buffer** (4.1.1) and none of the adapter's time after it.
+# In the chip's registers a mask bit of 1 must match and 0 does not matter
+# (Table 4-2); the USBtin's own `m` command is the inverse (SJA1000: 1 = does
+# not matter; its firmware 1.8, mcp2515.c). `m`/`M` reach one filter a buffer,
+# too few to tell these identifiers apart, so the registers are written one by
+# one with `W`, which is the chip's own polarity -- and read back with `G`,
+# because `W` answers CR even where the chip ignored it.
 #
-# The cost of not filtering is throughput, and it is affordable: the bus runs
-# about 700 frames/s, i.e. roughly 18 kB/s of slcan text, and the USBtin is a
-# USB CDC device whose serial link is not really running at the baud rate
-# configured on it. If frames are being dropped the status flags say so, which
-# is why --seconds always ends with an `F`. Filter afterwards instead:
+# WHETHER A FILTER LOSES LESS OF THE BURST HAS NOT BEEN MEASURED: that is one
+# recording of each beside one without (aqyecu's docs/proposals.md, F2).
 #
-#     python canlog.py --dump --id 0x480 FILE
-ACCEPTANCE_FILTER = None
+#: What a filtered capture keeps: the converter's six, the odometer and the
+#: ECU's own frames.
+FILTER_KEEPS = (0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480, 0x520,
+                0x6B0, 0x6B1, 0x6B2, 0x6B3)
+#: name: ((mask 0, its two codes), (mask 1, its four codes)). Both accept
+#: FILTER_KEEPS and none of the car's other seven periodic identifiers.
+FILTERS = {
+    # Most of the traffic has both buffers; 0x420, 0x480 and 0x520 have one.
+    "kept": ((0x450, (0x000, 0x410)), (0x0BA, (0x080, 0x020, 0x020, 0x020))),
+    # The burst split: 0x280, 0x480 and 0x6B0-0x6B3 have both buffers; 0x288,
+    # 0x1A0, 0x320, 0x420 and 0x520 have one.
+    "split": ((0x078, (0x000, 0x030)), (0x4A8, (0x0A0, 0x088, 0x020, 0x420))),
+}
+RXF_AT = (0x00, 0x04, 0x08, 0x10, 0x14, 0x18)   # RXFnSIDH, DS20001801J 4.5
+RXM_AT = (0x20, 0x24)                           # RXMnSIDH
+EFLG_AT = 0x2D
+
+
+def accepts(name: str, can_id: int) -> tuple[bool, bool]:
+    """Whether filter `name` lets a standard frame into (RXB0, RXB1) -- the
+    second without the rollover, which RXB0's frames have on top."""
+    return tuple(any((can_id ^ code) & mask == 0 for code in codes)
+                 for mask, codes in FILTERS[name])
+
+
+def filter_registers(name: str) -> list[tuple[int, int]]:
+    """[(address, value)] of the MCP2515's filters and masks. SIDH is the
+    identifier's bits 10-3, SIDL its bits 2-0 in 7-5; EXIDE (SIDL bit 3) 0:
+    standard frames. The masks' extended bytes are 0: in a standard frame
+    they would be held against the first two data bytes (4.5.1)."""
+    masks = [mask for mask, _ in FILTERS[name]]
+    codes = [code for _, group in FILTERS[name] for code in group]
+    out = []
+    for at, value in list(zip(RXF_AT, codes)) + list(zip(RXM_AT, masks)):
+        out += [(at, value >> 3), (at + 1, (value & 7) << 5),
+                (at + 2, 0), (at + 3, 0)]
+    return out
 
 
 def find_port() -> str:
@@ -161,16 +207,48 @@ def command(ser: "serial.Serial", cmd: bytes, *, expect_payload: bool = False) -
     return bytes(answer)
 
 
+def try_command(ser: "serial.Serial", cmd: bytes) -> bytes | None:
+    """`command()` where a refusal must not end the session: None for BEL."""
+    try:
+        return command(ser, cmd)
+    except SystemExit:
+        return None
+
+
+def set_filter(ser: "serial.Serial", name: str) -> None:
+    """Write filter `name` into the adapter and read it back. The channel
+    must be closed: the chip takes these registers, and reads them as other
+    than zero, only in its configuration mode (DS20001801J 4.5.5)."""
+    registers = filter_registers(name)
+    for at, value in registers:
+        command(ser, b"W%02X%02X" % (at, value))
+    for at, value in registers:
+        got = command(ser, b"G%02X" % at, expect_payload=True)
+        if got[-2:].upper() != b"%02X" % value:
+            clear_filter(ser)
+            raise SystemExit(
+                f"The filter did not take: register {at:02X} reads "
+                f"{got.decode(errors='replace')!r}, not {value:02X}. Nothing "
+                "was recorded; run again without --filter.")
+
+
+def clear_filter(ser: "serial.Serial") -> bool:
+    """Accept everything again -- a filter outlives the channel's closing and
+    stays until the adapter is unplugged. `m` is the SJA1000's polarity."""
+    return try_command(ser, b"mFFFFFFFF") is not None
+
+
 def _now():
     return datetime.datetime.now().astimezone()
 
 
-def record(ser, fh, deadline, progress=None, clock=_now):
+def record(ser, fh, deadline, progress=None, clock=_now, note=None):
     """Read slcan lines into `fh` until the deadline, or until Ctrl-C.
 
     Returns (lines written, stopped by hand). Just before the first frame
     goes `canlog.host_clock_line()` of `clock()` -- the laptop's date and
-    time as that frame arrived -- not counted among the lines.
+    time as that frame arrived -- and `note`, a `#` line of its own (the
+    filter); neither is counted among the lines.
 
     **Ctrl-C is a supported way to end a capture, not an abort**, and that is
     why it is caught here rather than left to propagate. The recording this
@@ -201,6 +279,8 @@ def record(ser, fh, deadline, progress=None, clock=_now):
                     continue
                 if lines == 0:
                     fh.write(host_clock_line(clock()) + "\n")
+                    if note:
+                        fh.write(f"# {note}\n")
                 fh.write(line + "\n")
                 lines += 1
             if progress is not None:
@@ -210,7 +290,8 @@ def record(ser, fh, deadline, progress=None, clock=_now):
     return lines, stopped_by_hand
 
 
-def capture(port: str, seconds: float, out_path: str, *, normal: bool) -> int:
+def capture(port: str, seconds: float, out_path: str, *, normal: bool,
+            only: str | None = None) -> int:
     require_serial()
     with serial.Serial(port, baudrate=115200, timeout=0.1) as ser:
         # The channel may have been left open by a previous run or by a viewer
@@ -222,13 +303,22 @@ def capture(port: str, seconds: float, out_path: str, *, normal: bool) -> int:
         ser.reset_input_buffer()
 
         version = command(ser, b"V", expect_payload=True)
-        print(f"USBtin on {port}, firmware {version.decode(errors='replace')}")
+        firmware = try_command(ser, b"v") or b"not known"
+        print(f"USBtin on {port}, hardware {version.decode(errors='replace')}, "
+              f"firmware {firmware.decode(errors='replace')}")
 
         command(ser, BITRATE_CMD)
         command(ser, b"Z1")
-        if ACCEPTANCE_FILTER is not None:  # pragma: no cover - disabled above
-            for part in ACCEPTANCE_FILTER:
-                command(ser, part)
+        # An earlier run's filter and overrun flag both outlive its channel:
+        # `F` at the end is to speak of this capture alone.
+        if not clear_filter(ser):
+            print("The adapter refused to clear its filter: if identifiers "
+                  "are missing, unplug it and plug it in again.")
+        try_command(ser, b"W%02X00" % EFLG_AT)
+        if only:
+            set_filter(ser, only)
+            print(f"Filter {only!r}: only "
+                  + " ".join(f"{i:03X}" for i in FILTER_KEEPS))
 
         mode = b"O" if normal else b"L"
         command(ser, mode)
@@ -246,7 +336,9 @@ def capture(port: str, seconds: float, out_path: str, *, normal: bool) -> int:
 
         try:
             with open(out_path, "w", newline="\n", encoding="ascii") as fh:
-                lines, stopped_by_hand = record(ser, fh, deadline, progress)
+                lines, stopped_by_hand = record(
+                    ser, fh, deadline, progress,
+                    note=f"acceptance filter: {only}" if only else None)
         finally:
             print()
             elapsed = time.monotonic() - started
@@ -259,6 +351,8 @@ def capture(port: str, seconds: float, out_path: str, *, normal: bool) -> int:
             ser.flush()
             time.sleep(0.1)
             flags = read_flags(ser)
+            if only:
+                clear_filter(ser)
 
         print(f"{lines} frames in {elapsed:.1f} s = {lines / elapsed:.0f}/s"
               f"  ->  {out_path}"
@@ -341,6 +435,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="open the channel in NORMAL mode -- this node then "
                          "ACKs frames on the car's bus. The default is listen "
                          "only, which is silent.")
+    ap.add_argument("--filter", choices=sorted(FILTERS), dest="only",
+                    help="have the adapter take in only the identifiers a "
+                         "fixture keeps (FILTERS); the rest of the bus is "
+                         "not recorded. Not yet tried on the car")
     ap.add_argument("--list", action="store_true",
                     help="list serial ports and exit")
     args = ap.parse_args(argv)
@@ -351,11 +449,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     port = args.port or find_port()
-    lines = capture(port, args.seconds, args.out, normal=args.normal)
+    lines = capture(port, args.seconds, args.out, normal=args.normal,
+                    only=args.only)
 
     if lines == 0:
         print("\nNothing was captured. Either the bus is asleep (ignition off) "
-              "or CANH/CANL are not connected.")
+              "or CANH/CANL are not connected."
+              + (" Or the filter: run again without it." if args.only else ""))
         return 1
 
     print(f"\nNext:  python canlog.py {args.out}")

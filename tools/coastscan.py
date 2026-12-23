@@ -165,7 +165,7 @@ def windows(rows, min_s=COAST_MIN_S):
 def charges(win):
     """Charge per revolution at each sample, from the gap to the one before.
 
-    0x480 has no period (docs/firmware/can-decoding.md question 1), so a delta means
+    The adapter misses most 0x480 (docs/firmware/can-decoding.md question 1), so a delta means
     nothing until it is divided by the gap it accumulated over.
     """
     out = []

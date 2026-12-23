@@ -64,6 +64,14 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
+- **Comments only, nothing in the hex** (23/12/2026, *the owner's* word):
+  0x480 is sent every 10 ms and not "with no fixed period" (`config.h`,
+  `compute.h`), and the six identifiers arrive at 479 a second, 685 with the
+  ECU's own three, not 357 (`hal_can.c`, `config.h`). The three files are the
+  same as 7.0's with their comments taken out. **Flashing this tree changes
+  nothing in the car**, though `flash.py`, which compares the files, calls it
+  `7.0+changes`.
+
 ---
 
 ## 7.0 — flashed 23/12/2026

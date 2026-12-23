@@ -17,6 +17,7 @@ import time
 import unittest
 
 import canlog
+import usbtin_capture as uc
 from usbtin_capture import CR, record
 
 #: The laptop's clock in these tests: a fixed moment, an hour east of UTC.
@@ -124,6 +125,101 @@ class HostClock(unittest.TestCase):
             with open(path, "w") as fh:
                 fh.write("t1A0800400100000000003A2F\n")
             self.assertIsNone(canlog.host_clock(path))
+
+
+class Chip:
+    """A USBtin with its channel closed: W, G and m act on the registers as
+    firmware 1.8 does; `dead` addresses ignore a write and still answer CR."""
+
+    def __init__(self, dead=()):
+        self.reg, self.dead, self.out, self.sent = {}, dead, b"", []
+
+    def reset_input_buffer(self):
+        self.out = b""
+
+    def flush(self):
+        pass
+
+    def write(self, data):
+        cmd = data.rstrip(CR)
+        self.sent.append(cmd)
+        if cmd[:1] == b"W":
+            at, value = int(cmd[1:3], 16), int(cmd[3:5], 16)
+            if at not in self.dead:
+                self.reg[at] = value
+            self.out = CR
+        elif cmd[:1] == b"G":
+            self.out = b"%02X" % self.reg.get(int(cmd[1:3], 16), 0) + CR
+        elif cmd == b"mFFFFFFFF":
+            for at in range(0x20, 0x28):
+                self.reg[at] = 0
+            self.out = CR
+        else:
+            self.out = uc.BEL
+
+    def read(self, n):
+        got, self.out = self.out[:n], self.out[n:]
+        return got
+
+    def takes(self, can_id):
+        """The datasheet's Table 4-2 over the registers, a standard frame."""
+        def word(at):
+            return self.reg.get(at, 0) << 3 | self.reg.get(at + 1, 0) >> 5
+        return any((can_id ^ word(f)) & word(m) == 0
+                   for m, fs in ((0x20, (0x00, 0x04)), (0x24, (0x08, 0x10, 0x14, 0x18)))
+                   for f in fs)
+
+
+class Filter(unittest.TestCase):
+    OTHERS = (0x050, 0x0C2, 0x488, 0x4A0, 0x5A0, 0x5D0, 0x5D8)
+
+    def test_every_filter_takes_what_a_fixture_keeps_and_nothing_else_of_the_cars(self):
+        for name in uc.FILTERS:
+            chip = Chip()
+            uc.set_filter(chip, name)
+            for i in uc.FILTER_KEEPS:
+                self.assertTrue(chip.takes(i), f"{name}: {i:03X}")
+                self.assertTrue(any(uc.accepts(name, i)))
+            for i in self.OTHERS:
+                self.assertFalse(chip.takes(i), f"{name}: {i:03X}")
+                self.assertFalse(any(uc.accepts(name, i)))
+
+    def test_the_buffers_are_as_the_comments_say(self):
+        def rolls(name):
+            return {i for i in uc.FILTER_KEEPS if uc.accepts(name, i)[0]}
+        self.assertEqual(set(uc.FILTER_KEEPS) - rolls("kept"), {0x420, 0x480, 0x520})
+        self.assertEqual(rolls("split"), {0x280, 0x480, 0x6B0, 0x6B1, 0x6B2, 0x6B3})
+
+    def test_no_data_byte_is_filtered_and_no_extended_frame_let_in(self):
+        for name in uc.FILTERS:
+            reg = dict(uc.filter_registers(name))
+            self.assertEqual([reg[a] for a in (0x22, 0x23, 0x26, 0x27)], [0] * 4)
+            self.assertTrue(all(reg[a + 1] & 0x1F == 0 for a in uc.RXF_AT))
+
+    def test_a_register_that_did_not_take_ends_it_with_the_filter_cleared(self):
+        chip = Chip(dead=(0x10,))
+        with self.assertRaises(SystemExit):
+            uc.set_filter(chip, "kept")
+        self.assertTrue(all(chip.takes(i) for i in range(0x800)))
+
+    def test_clearing_takes_everything_and_a_refusal_is_only_said(self):
+        chip = Chip()
+        uc.set_filter(chip, "split")
+        self.assertTrue(uc.clear_filter(chip))
+        self.assertTrue(all(chip.takes(i) for i in range(0x800)))
+        self.assertIsNone(uc.try_command(chip, b"v"))
+
+    def test_the_file_says_it_was_filtered(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "f_z1.txt")
+            with open(path, "w", newline="\n") as fh:
+                record(FakeSerial([frames("t1A080040010000000000" "3A2F")]), fh,
+                       time.monotonic() + 0.2, clock=clock,
+                       note="acceptance filter: kept")
+            with open(path) as fh:
+                self.assertEqual(fh.readlines()[1], "# acceptance filter: kept\n")
+            self.assertEqual(canlog.host_clock(path), WHEN)
+            self.assertEqual(len(canlog.parse_file(path, strict=True)), 1)
 
 
 if __name__ == "__main__":

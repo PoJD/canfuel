@@ -45,6 +45,18 @@ class TestCapture(unittest.TestCase):
         self.assertLess(b["densest_plus_tx_pct"], 100)        # still fits the ms
         self.assertEqual(b["ms_over_80_pct"], 0)
 
+    def test_the_adapter_takes_in_a_fifth_of_0x480(self):
+        c = busload.catch(str(FIXTURES / "17_drive_property_z1.txt"))
+        share = {i: 100 * n / sent for i, (n, sent) in c.items()}
+        for i, want in ((0x280, 95.6), (0x288, 82.2), (0x488, 74.1),
+                        (0x480, 17.9), (0x1A0, 92.2)):
+            self.assertAlmostEqual(share[i], want, delta=0.5)
+
+    def test_catch_reads_a_filtered_capture(self):
+        c = busload.catch(str(FIXTURES / "24_mafswap_drive_z1.txt"))
+        self.assertNotIn(0x488, c)
+        self.assertGreater(c[0x280][0] / c[0x280][1], 0.9)
+
     def test_filtered_capture_refused(self):
         with self.assertRaises(ValueError):
             busload.measure(str(FIXTURES / "24_mafswap_drive_z1.txt"))

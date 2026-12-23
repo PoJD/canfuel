@@ -136,17 +136,30 @@ opposite directions: the most expensive function in the table runs ten times a
 second, while the cheapest runs a thousand.
 
 So: the same costs, multiplied by the rate each thing really happens at. The
-frame rates are measured off the `_z1` fixtures (357 accepted frames a second,
-of which 26.4 are 0x480); the rest are the scheduler's own constants.
+frame rates are **the bus's, not a capture's** (recounted 23/12/2026): the
+adapter misses three quarters of 0x480 and a fifth of 0x288
+(`can-decoding.md`, *Frame periods* and question 1), and the 357 accepted
+frames a second that stood here were what it caught of 479. The rest are the
+scheduler's own constants.
+
+| accepted | a second |
+|---|---|
+| 0x1A0 | 142.5 |
+| 0x280, 0x288, 0x480 | 100 each |
+| 0x320, 0x420 | 31, 5 |
+| **the car's own six** | **479** |
+| 0x6B0, 0x6B1 — one each in every pass of the ECU, on an image that sends them | 100 each |
+| 0x6B2 | 6.25 |
+| **with all of the ECU's own** | **685** |
 
 | Work | cycles each | per second | cycles/s | % of 4 MIPS |
 |---|---|---|---|---|
-| a CAN frame accepted: `hal_can_receive` + `decode_frame` | 784 | 357 | 279,888 | 7.00 % |
+| a CAN frame accepted: `hal_can_receive` + `decode_frame` | 784 | 479 | 375,536 | 9.39 % |
 | the distance step, `DIST_TICK_MS` | 1,684 | 100 | 168,400 | 4.21 % |
 | the A/D, the gather and 0x600 | 9,617 | 10 | 96,170 | 2.40 % |
 | 0x601 | 771 | 10 | 7,710 | 0.19 % |
-| 0x480 on top of the frame: counter, totals, flow bucket | 2,077 | 26.4 | 54,832 | 1.37 % |
-| 0x280 on top of the frame: the idle grade, the misfire window, the start watch, the 0x605 stroke count and the drive's warm sums, **upper bound** | 4,589 | 93.9 | 430,907 | 10.77 % |
+| 0x480 on top of the frame: counter, totals, flow bucket | 2,077 | 100 | 207,700 | 5.19 % |
+| 0x280 on top of the frame: the idle grade, the misfire window, the start watch, the 0x605 stroke count and the drive's warm sums, **upper bound** | 4,589 | 100 | 458,900 | 11.47 % |
 | the millisecond ISR | 34 | 1,000 | 34,000 | 0.85 % |
 | the trip totals and 0x602 | 1,582 | 1 | 1,582 | 0.04 % |
 | 0x603 | 803 | 1 | 803 | 0.02 % |
@@ -156,16 +169,17 @@ of which 26.4 are 0x480); the rest are the scheduler's own constants.
 | 0x607 | 947 | 1 | 947 | 0.02 % |
 | `persist_save` deciding not to write | 625 | 1 | 625 | 0.02 % |
 | the EEPROM write, amortised over its interval | 192,000 | 1 per 20 s | 9,600 | 0.24 % |
-| the knock figures on every 0x280 (version 3.0): `knock_step()`, its state copied in and out and the detector between, **upper bound** | 237 | 93.9 | 22,254 | 0.56 % |
+| the knock figures on every 0x280 (version 3.0): `knock_step()`, its state copied in and out and the detector between, **upper bound** | 237 | 100 | 23,700 | 0.59 % |
 | the tank sample | 890 | 1 | 890 | 0.02 % |
 | the range basis, one completed km at 100 km/h | 553 | 1 per 36 s | 15 | 0.00 % |
-| 0x6B1 accepted (version 4.0), costed as any frame: the ECU sends it every 40 ms | 784 | 25 | 19,600 | 0.49 % |
+| 0x6B0 accepted (version 3.0), costed as any frame; its arithmetic is not in this table (at most 1.07 ms a frame, *The drain* below) | 784 | 100 | 78,400 | 1.96 % |
+| 0x6B1 accepted (version 4.0), costed as any frame: one in every pass, a page's cells every 40 or 80 ms | 784 | 100 | 78,400 | 1.96 % |
 | 0x60B (version 4.0) | 1,080 | 10 | 10,800 | 0.27 % |
 | the clearing gesture (version 4.0), **upper bound** | about 400 | 10 | 4,000 | 0.10 % |
 | 0x6B2 accepted (version 5.0): any frame's 784 and its status, 953 — the CRC, the digits, the comparison, the copy once two agree, **upper bound**; the ECU sends it every 160 ms | 1,737 | 6.25 | 10,856 | 0.27 % |
-| **total** | | | **1,172,128** | **29.3 %** |
+| **total** | | | **1,587,283** | **39.7 %** |
 
-**Nearly three quarters of the machine is idle** — it was four fifths before
+**Six tenths of the machine is idle** — it was four fifths before
 0x605 to 0x607, whose stroke count on every 0x280 is most of the difference —
 and the shape of what is left is worth reading twice:
 
@@ -176,20 +190,20 @@ and the shape of what is left is worth reading twice:
   window (layout 2), was 924 of the 1,939 before 0x605; the stroke count and
   the drive's warm sums took the bound to 4,589. It is costed at the bound
   anyway, because a bound is what this table is for, and even there it is
-  under eleven per cent -- the price of following every change of the speed
+  under twelve per cent -- the price of following every change of the speed
   field rather than a timer.
 
 - **The most expensive thing in the firmware is receiving frames**, not
-  arithmetic. Seven per cent of the CPU is `hal_can_receive` and
+  arithmetic. Nine per cent of the CPU, thirteen with the ECU's own frames, is `hal_can_receive` and
   `decode_frame`, and most of `hal_can_receive` is the `ECANCON` access-bank
   window — a hardware protocol to be followed, not a calculation to be
   improved. That is a healthy place to have ended up: what is left is what
   cannot be optimised away.
-- **The distance step is second at 4.2 %**, and it used to be **fourteen**.
+- **The distance step takes 4.2 %**, and it used to be **fourteen**.
   Not because the arithmetic changed but because it now runs a hundred times a
   second instead of a thousand — `DIST_TICK_MS`, which exists for correctness
   and bought this as a side effect.
-- **Slot 0 is third**, and 41 % of it is three `___lldiv` calls that
+- **Slot 0 takes 2.4 %**, and 41 % of it is three `___lldiv` calls that
   divide by a variable. That is the only large item left with an obvious
   shape, and it is deliberately not being chased: `docs/firmware/optimisation.md`
   explains why a run-time reciprocal costs more than the division.
@@ -204,21 +218,21 @@ The passes-per-second figure follows from the table rather than being measured:
 whatever the work above does not consume is spent going round doing nothing, so
 
 ```
-passes/s = (4,000,000 - 656,211) / (cycles per idle pass)
+passes/s = (4,000,000 - 1,587,283) / (cycles per idle pass)
 ```
 
 The idle pass is the floor of the loop — `hal_sys_watchdog_clear` (2),
 `hal_sys_millis` (29), `hal_can_receive` returning on an empty FIFO (13,
 measured as nine words to its first `return`), `compute_tick` finding neither
 step elapsed (~100), and the two 32-bit slot comparisons (~20). About **165
-cycles**, which gives **20,000 passes a second, one every 49 µs**.
+cycles**, which gives **about 14,600 passes a second, one every 68 µs**.
 
 `timing.md` used to quote 450 cycles and ~8,800 passes for the same thing, and
 that figure is kept as the conservative end rather than deleted: it is what the
 loop costs if every pass finds a frame waiting. **The truth is between 7,400
-and 20,000 passes a second depending on the traffic**, and nothing in the
+and 14,600 passes a second depending on the traffic**, and nothing in the
 design depends on which — the FIFO is drained every pass either way, against
-frames arriving at 357 a second.
+frames arriving at 479 a second, 685 with the ECU's own.
 
 ---
 
@@ -230,7 +244,7 @@ rather than a late frame.
 
 | What | Limit | Where we are | Margin |
 |---|---|---|---|
-| **ECAN receive FIFO** | 8 buffers = 22.4 ms of the captures' traffic; about 14–15 ms on the bus with 0x6B0 (aqyecu's `proposals.md`, F2) | worst ordinary pass 8.0 ms, 11.5 ms at the limit of what can coincide | **about 2×, 1.4×** |
+| **ECAN receive FIFO** | 8 buffers = 16.7 ms of the car's own six; **11.7 ms** with 0x6B0, 0x6B1 and 0x6B2 | worst ordinary pass 7.8 ms, 11.3 ms at the limit of what can coincide (*The guard rail*) | **1.5×, and none at the limit** |
 | **watchdog** (`WDTPS` 512) | 2.048 s | longest possible pass ~58 ms | 35× |
 | **fuel counter**, mod 32768 µl | 0.68 l/s during any blind gap | ~0.003 l/s at full throttle | 200× |
 | **flow bucket** (`uint16` µl and ms) | 65,535 each | ≤ 1,250 ms and ~3,750 µl | 17× |
@@ -264,11 +278,11 @@ but a detected refuelling, and a failed tank sender would otherwise walk
 A **typical** pass is none of that: the FIFO is empty, the distance step has
 not elapsed and `compute_tick` returns almost immediately. **How fast the loop
 actually goes is worked out above**, in *How often each of them runs* — between
-7,400 and 20,000 passes a second depending on how much traffic each pass finds,
-which is one every 49 to 134 µs.
+7,400 and 14,600 passes a second depending on how much traffic each pass finds,
+which is one every 68 to 134 µs.
 
 That number matters twice. The FIFO is drained 8,800 times a second against
-frames arriving at about 400 a second, which is the twenty-fold margin
+frames arriving at 479 to 685 a second, thirteen times and more, the margin
 `CLAUDE.md` claims for polling over interrupts, now counted rather than
 asserted. And **88 passes out of 89 skip the distance arithmetic entirely**,
 because `compute_tick` integrates on `DIST_TICK_MS` = 10 ms rather than on
@@ -415,8 +429,8 @@ Against the two deadlines:
   does not, as it did not before the optimisation — it was 18.72 ms, then
   11.67, then 8.21, then 6.52. That was always survivable, because
   the constant is a conservative statement of intent and the FIFO's depth is
-  the real limit: eight buffers against 3.58 frames per 10 ms is **22 ms of
-  blindness before anything is lost**. It is simply no longer a number that
+  the real limit: eight buffers against 6.9 frames per 10 ms is **11.7 ms of
+  blindness before anything is lost** (16.7 without the ECU's own frames). It is simply no longer a number that
   needs explaining away. The EEPROM write does overflow the FIFO, which is
   analysed in `main.c` and is harmless: the fuel delta is modulo-32768 so a gap
   costs nothing, and distance is integrated against the clock rather than
@@ -447,9 +461,10 @@ the bus.
 So the sequence is:
 
 1. **The first eight accepted frames are buffered.** The FIFO is eight deep
-   (Mode 2, §27.4.3), and our six identifiers arrive at **357 a second**,
-   measured off the `_z1` fixtures — 3.58 per 10 ms, or one every 2.8 ms.
-   Eight buffers is therefore about **22 ms of storage**.
+   (Mode 2, §27.4.3), and our six identifiers arrive at **479 a second**,
+   one every 2.1 ms, and with the ECU's own three at **685**, one every
+   1.5 ms (*How often each of them runs*). Eight buffers is therefore
+   **16.7 ms of storage, or 11.7**.
 2. **After that, further frames are dropped.** Not queued anywhere: each buffer
    has an `RXFUL` bit, and DS39977C is explicit — *"As long as RXFUL is set, no
    new message will be loaded and the buffer will be considered full."* The
@@ -470,34 +485,35 @@ the two are comparable.
 
 | | before | now | the FIFO holds |
 |---|---|---|---|
-| worst pass, no EEPROM write | 18.72 ms | **7.7 ms** (11.7 at the limit) | 22 ms |
-| headroom before anything is dropped | 3.3 ms | **14.7 ms** (10.7) | |
+| worst pass, no EEPROM write | 18.72 ms | **7.8 ms** (11.3 at the limit) | 16.7 ms then, 11.7 ms now |
+| headroom before anything is dropped | none (−2.0 ms) | **3.9 ms** (0.4) | |
 | worst pass **with** the write | 66.72 ms | **~58 ms** | |
 
-**Outside the EEPROM write, nothing is dropped in either version** — that is
-what the 22 ms buys. What changed is the margin: it was 3.3 ms, reached
-15.5 ms at the end of the optimisation, and the receive path of version 3.0
-gave a third of that back. That matters more than the milliseconds, because
-the old worst case needed an unlucky tank ring to reach and would have been
-within one bad coincidence of the limit; the new one needs two 0x280 frames
-and every arm of every branch in both.
+**Outside the EEPROM write, nothing is dropped now, by under half a
+millisecond at the limit** — on an average spacing: the ECU's frames come in a burst, so a pass at
+the limit that meets one can lose a frame (*The answer: where the margin is*,
+*The drain*). It is counted, RxLost on 0x603. The code before the optimisation
+could overflow in an unlucky pass. **Until 23/12/2026 this section reckoned
+with 22 ms and 14.7 ms of headroom**, on the adapter's count of the bus.
 
 **During the write, both versions drop frames**, because the ~48 ms of D122
-dominates everything the CPU does. At the measured idle rate of 357 frames a
-second:
+dominates everything the CPU does. In the ~56 ms the loop is away, less the
+eight the FIFO holds, shared out by rate:
 
-| Frame | per second | lost before | lost now |
+| Frame | per second | the car's six alone | with the ECU's own |
 |---|---|---|---|
-| 0x1A0 speed | 129.8 | 5.8 | **4.4** |
-| 0x280 engine | 93.9 | 4.2 | **3.2** |
-| 0x288 coolant | 76.2 | 3.4 | **2.6** |
-| 0x320 tank | 27.0 | 1.2 | **0.9** |
-| 0x480 fuel counter | 26.4 | 1.2 | **0.9** |
-| 0x420 oil | 4.1 | 0.2 | **0.1** |
-| **total** | **357** | **~16** | **~12.2** |
+| 0x1A0 speed | 142.5 | 5.7 | **6.4** |
+| 0x280 engine | 100 | 4.0 | **4.5** |
+| 0x288 coolant | 100 | 4.0 | **4.5** |
+| 0x480 fuel counter | 100 | 4.0 | **4.5** |
+| 0x320 tank | 31 | 1.2 | **1.4** |
+| 0x420 oil | 5 | 0.2 | **0.2** |
+| 0x6B0, 0x6B1 | 100 each | — | **4.5** each |
+| 0x6B2 | 6.25 | — | **0.3** |
+| **total** | **479 / 685** | **~19** | **~31** |
 
-A quarter fewer, which is the least interesting number on this page: the loss
-is dominated by the EEPROM and no amount of arithmetic will change that.
+The loss is dominated by the EEPROM and no amount of arithmetic will change
+that.
 
 ### One EEPROM write since version 4.0
 
@@ -545,9 +561,9 @@ None of that costs anything, which is the analysis already written out in
 `main.c` then clears the overflow flag, because an overflow we caused
 deliberately, three times a minute, is not a fault worth putting on an LED.
 
-The **ordinary** worst pass, 7.7 ms, and the worst at the limit, 11.7 ms, are
-inside the 22 ms the FIFO holds, so outside the EEPROM write nothing is
-dropped at all; the ordinary one is also inside `RX_POLL_MS`.
+The **ordinary** worst pass, 7.8 ms, and the worst at the limit, 11.3 ms, are
+inside the 11.7 ms the FIFO holds on an average spacing, so outside the EEPROM
+write a frame is lost only where the limit meets a burst; the ordinary one is also inside `RX_POLL_MS`.
 
 ---
 
@@ -564,7 +580,7 @@ python tools/busload.py test/fixtures/17_drive_property_z1.txt
 
 | | frames/s | warm idle, `09` | driving, `17` |
 |---|---|---|---|
-| the car alone | about 700 | about 16.2 % | about 17.0 % |
+| the car alone, as the adapter caught it (the bus itself: about 910 and 21.6 %, below) | about 700 | about 16.2 % | about 17.0 % |
 | + 0x600–0x602, 0x604 (to 21/11/2026) | 22 | + about 0.5 % | + about 0.5 % |
 | + 0x600–0x602, 0x604–0x607 (from 22/11/2026) | 25 | + about 0.6 % | + about 0.6 % |
 | + 0x600–0x602, 0x604–0x609, 0x60B (version 4.0; 0x600, 0x601, 0x608, 0x60B ten a second) | 46 | + about 1.1 % | + about 1.1 % |
@@ -590,7 +606,7 @@ frame can carry, the converter's share stays under 1.3 %.
 
 **What it means.** Load is not what hurts a CAN bus — arbitration
 serialises any load into delay — but a bus far from full keeps every
-frame's wait short, and this one is about five-sixths idle. The converter
+frame's wait short, and this one is about four-fifths idle. The converter
 does not move that. What it could hurt is a receiver, not the bus: hence
 one frame per slot, never a burst (*The transmit slots*).
 
@@ -616,7 +632,7 @@ At the adapter's one-millisecond resolution, on `09`, `11` and `17` alike:
   two-thirds of it; no millisecond in six minutes of driving over 80 %.
   Over longer windows the peak falls fast — about half over 2 ms, about
   two-fifths over 5 ms, about a third over 10 ms, about a quarter over
-  25 ms, to the one-sixth average over 100 ms.
+  25 ms, to the average over 100 ms, a sixth of the bus by the capture.
 - **What one of our frames does there.** A frame on the wire is never
   interrupted, so a car frame that becomes ready while ours is being sent
   waits for its end: at most one frame time, about a quarter of a
@@ -648,6 +664,14 @@ fast burst on the bench (`src/config.h`, *timing*), so the moments that
 matter here are the ones most likely undercounted. A frame more in the
 densest millisecond would not change the conclusion: one quarter-
 millisecond wait, once per slot.
+
+**How much is undercounted** (`busload.py --catch`, 23/12/2026): of the ECU's
+burst the adapter took in 94 to 96 % of 0x280, 76 to 84 % of 0x288, 63 to
+75 % of 0x488 and 18 to 26 % of 0x480, and 91 to 92 % of 0x1A0. By the
+periods of `can-decoding.md` the car sends about 910 frames a second, not 700
+to 730, so its true load is about 21.6 % where the table says 16 to 17
+(*reasoned*: the same bits a frame, by the frames missing), and the burst of
+four in a millisecond is the rule, not the exception.
 
 ---
 
@@ -776,8 +800,9 @@ ms (`TORQUE_PUBLISH_MS`), one 0x280 in 25, and carries the three constant
 divisions (Nm, the power, kW). The frames that do publish are moving-car
 frames, on which the idle grade and the start watch, the other two large
 pieces of the same path, return at their gates; so the figure is an upper
-bound twice over. Against the FIFO it is still small: 2.55 ms was under one
-frame of traffic at 357 a second, and eight buffers hold 22 ms. The ceiling
+bound twice over. Against the FIFO it is still small: 2.55 ms against
+the 16.7 ms eight buffers held of the traffic of that day (11.7 ms with the
+ECU's own frames since). The ceiling
 followed the rule below, about 1.4x over the count as it then stood.
 
 **The camshaft's mark (18/12/2026) and the knock figures (version 3.0, the
@@ -787,7 +812,7 @@ the nine bytes of its state copied to a working copy and back, and between
 them a detector of a few compares, 237 cycles with every arm counted
 (`optimisation.md`, *State through a pointer*, for why the copy). The bound
 is now over one frame of traffic, which it may be: it is paid on 0x280
-alone, 94 of the 357 frames a second, the other three in four cost 0.2 ms,
+alone, 100 of the 479 frames a second, the others cost 0.2 ms,
 and no frame takes every arm at once. **The next thing added to this path
 has to make room in it or argue for a higher ceiling here.**
 

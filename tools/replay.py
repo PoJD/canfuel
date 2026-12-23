@@ -32,9 +32,9 @@ from canlog import Frame, oil_c, parse_file
 
 # --- constants, mirroring src/config.h ------------------------------------
 
-# THIS PERIOD IS FICTIONAL AND IS KNOWN TO BE. 0x480 has no fixed period at
-# all: measured with adapter timestamps it is 26.4 frames/s at idle and 18.0 at
-# 2586 rpm, on a 10 ms grid (docs/firmware/can-decoding.md question 1). It survives here
+# THIS PERIOD IS FICTIONAL AND IS KNOWN TO BE. The ECU sends
+# 0x480 every 10 ms and the adapter catches 18 to 26 in a hundred, unevenly
+# (docs/firmware/can-decoding.md question 1). It survives here
 # only to give the five oldest fixtures -- the ones recorded with no timestamps
 # -- *a* clock, so the Python and C implementations can be diffed over them.
 # Every duration, flow and distance derived from those five is invalid as a
@@ -274,9 +274,10 @@ class Compute:
 def walk(frames: list) -> Iterator[tuple]:
     """Fold a whole log, yielding (now_ms, st, cp) at every 0x480 frame.
 
-    0x480 is the clock of the device: it is the only periodic input whose
-    period we trust (49.5 ms, argued in docs/firmware/can-decoding.md). Logs in the
-    viewer format carry real timestamps and those win.
+    **The rows are not evenly spaced**: the adapter catches 18 to 26 in a
+    hundred of the frames, so a mean over rows or a window of N rows is not
+    one over time -- use now_ms. A log without timestamps gets the made-up
+    PERIOD_0X480_MS.
 
     The order inside the loop -- decode, then distance, then the counter --
     is the same one test/replay_core.h uses on the C side. Swapping the last

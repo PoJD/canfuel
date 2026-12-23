@@ -36,7 +36,8 @@ frame arrives**. Nothing else in this directory has a defensible time base:
   are **wrong by roughly a factor of two** — measured, see below.
 - The **slcan** logs carry no time at all. Time used to be synthesised for them
   from an assumed 49.5 ms period of frame 0x480. **That is now known to be
-  unsound**: 0x480 has no fixed period.
+  unsound**: the ECU sends 0x480 every 10 ms and the adapter catches a fifth to
+  a quarter of them, unevenly.
 
 **What is still good in every log, old and new:** the fuel totals. The ECU's
 counter is absolute and in microlitres, so a missing frame is not missing fuel
@@ -131,9 +132,11 @@ of 0.994. **It is not.** Engine speed rose 3.25×, and the frame rate *fell*:
 | ratio frames/injections | 0.994 | **0.209** |
 | fuel | 326 µl/s | 888 µl/s |
 
-Dropped frames cannot explain it: total throughput was *higher* in `10`
-(727/s against 683/s), so the adapter was losing less, not more. Nor can the
-air conditioning, which raises load and fuel flow and would push the rate up.
+Dropped frames were ruled out here until 23/12/2026, on the total throughput
+being higher in `10` (727/s against 683/s). **They are the whole of it**: the
+ECU sends 0x480 every 10 ms, and the adapter took in 26 in a hundred of them
+in `09` and 18 in `10` (canfuel's `can-decoding.md`, question 1;
+`busload.py --catch`).
 
 **Using this log to compare fuel flow against `09` or against `05_rev3000` is
 wrong** — different load, different engine speed, and one has the compressor

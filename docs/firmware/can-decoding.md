@@ -541,28 +541,25 @@ least 0.1 km" step in the harness checklist.
 
 ## Frame periods
 
-The specification quotes 0x1A0 = 7.5 ms, 0x4A0 = 8.0 ms, 0x280 = 10.5 ms,
-0x288 = 11.8 ms, 0x480 = 49.5 ms.
+*Measured* on the `_z1` captures' own clock (corrected 23/12/2026):
 
-**The logs cannot confirm this** and that has to be accounted for. USBtinViewer
-timestamps are quantised to ~15.6 ms (the Windows timer tick), so measured
-periods come out as multiples: 16, 31, 47, 94, 188 ms. Telling 7.5 ms from
-10.5 ms is below the resolution of the recording.
+| | sent every | a second |
+|---|---|---|
+| 0x280, 0x288, 0x480, 0x488 — the engine ECU's burst, back to back | 10 ms | 100 each |
+| 0x1A0 | 7 ms | 142.5, by its own counter (b7's low four bits) |
+| 0x4A0 | 7 ms | about 142 |
+| 0x0C2 | 10 ms | 100 |
+| 0x050 | 20 ms | 50 |
+| 0x320 | 32 ms | 31 |
+| 0x420 | 192 ms | 5 |
 
-On top of that, 39–51 % of the lines in every log are an **immediate duplicate**
-of the preceding frame, same ID and same payload. It has no effect on delta
-arithmetic (the delta is zero) but it doubles any measured period.
+**A capture shows fewer, because the adapter does not take in everything**
+(question 1), so a period is read off the commonest gap, never off a count
+(`canlog.py --gaps`). What the adapter took in: `busload.py --catch`.
 
-Indirect evidence for 49.5 ms on 0x480: at that period the idle flow from
-`02_idle_60s` works out to 310.1 µl/s, exactly the figure in the specification,
-and the recording length to 60.1 s, which matches the file name. That is a
-strong agreement.
-
-⚠ **It is not the whole story.** The two logs that *do* carry timestamps imply
-an idle flow about half that, and therefore a period about twice as long. Both
-answers have corroboration and they cannot both be right — **open question 9**,
-which is the most consequential thing on this page and is settled by one
-sixty-second recording on a live bus.
+The specification's 7.5, 10.5, 11.8 and 49.5 ms (0x1A0, 0x280, 0x288, 0x480)
+are such counts and not periods; 49.5 ms survives only as the made-up clock of
+the five fixtures without timestamps (`tools/replay.py`).
 
 ---
 
@@ -838,33 +835,44 @@ Ten that were settled, each with its answer and the evidence that closed it
 first principles, the same case `refuted.md` makes for itself. The long
 write-ups that led here are in `git log`.
 
-### 1. ~~What is the real period of 0x480?~~ — **closed: there isn't one**
+### 1. ~~What is the real period of 0x480?~~ — **closed: 10 ms, and the adapter misses most of them** (corrected 23/12/2026)
 
-The question was wrong, not unanswered. With adapter timestamps, stationary and
-warm (`09_idle_60s_z1`, `10_rev2600_z1`):
+**The engine ECU sends 0x280, 0x288, 0x480 and 0x488 one after another in
+every 10 ms pass** — read in its send routine (aqyecu's
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+*The ECU's own figures on the bus*). What a capture holds of them is what the
+USBtin took in (`tools/busload.py --catch`; the last row by the same rule over
+aqyecu's `2026-12-16_alt2_unfiltered`):
 
-| | 797 rpm | 2586 rpm |
-|---|---|---|
-| 0x480 frames/s | 26.4 | **18.0** |
-| mean gap | 37.9 ms | **55.5 ms** |
+| | 0x280 | 0x288 | 0x488 | 0x480 | 0x1A0 |
+|---|---|---|---|---|---|
+| `09`, 797 rpm | 94 % | 76 % | 63 % | **26 %** | 91 % |
+| `10`, 2,586 rpm | 95 % | 84 % | 75 % | **18 %** | 92 % |
+| `17`, driving | 96 % | 82 % | 74 % | **18 %** | 92 % |
+| `alt2`, 24 minutes | 94 % | 79 % | 69 % | **22 %** | 92 % |
 
-Engine speed rose 3.25× and the frame rate **fell**; dropped frames cannot
-explain it, since throughput was higher in the revs log. Every gap sits on a
-**10 ms grid** — the engine ECU's scheduler tick, which 0x0C2, 0x280, 0x288
-and 0x488 share — but there is no single multiple of it. A lost frame can only
-merge two intervals, never produce a shorter one, so the grid is hard evidence
-whatever was dropped.
+**That it is the adapter and not the bus** is 0x1A0's word: it comes from
+another unit and counts its own frames, and the ones missing are missing
+beside the burst (46 % of those due in the same millisecond as a 0x280, under
+1 % from 3 ms after it). And the ECU leaves no pass out: by any one of the
+four, `alt2`'s passes at an idle stand 10.00 ms apart with none of 55,762
+missing. Why the adapter loses them is
+*reasoned*, not measured: its MCP2515 has two receive buffers (DS20001801J
+§4.1) and four frames or more arrive within a millisecond.
 
-**The per-injection hypothesis was tested and refuted**: at idle 26.4 frames/s
-against 26.6 injections/s and 12.3 µl per frame against a modal counter step of
-12–13 µl — three quantities agreeing — but at 2586 rpm the ratio collapses to
-0.209. Worth remembering the next time three numbers agree. At idle 31 % of
-0x480 frames carry an unchanged counter, at 2586 rpm almost none; nothing
-depends on it.
+**What stood here until then was wrong**: that 0x480 has no period, 26.4
+frames a second at an idle and 18.0 at 2,586 rpm on a 10 ms grid "with no
+single multiple of it", and that dropped frames could not explain it. They do:
+those are 26 and 18 per cent of a hundred.
+
+**The per-injection hypothesis** (26.4 frames/s against 26.6 injections/s at an
+idle) falls with it: three numbers that agreed by chance, as 2,586 rpm showed
+at the time. At idle 31 % of the 0x480 frames caught carry an unchanged
+counter, at 2,586 rpm almost none; nothing depends on it.
 
 **The consequence.** `tools/replay.py`'s synthesised time for the five
 untimestamped fixtures (an assumed 49.5 ms per 0x480 frame) is **invalid**, not
-merely imprecise, so their durations, flows and distances are not facts about
+merely imprecise — the gap between two *caught* frames is no constant — so their durations, flows and distances are not facts about
 the car. Fuel totals are unaffected because the counter is absolute — which is
 why the core accumulates the counter rather than integrating a flow. The
 firmware runs off its own crystal and never cared. Old fixtures that ever need
@@ -1128,9 +1136,11 @@ two; their fuel totals stand. **Only the `_z1` logs have trustworthy time.**
 (500 kbit/s), **`Z1` (hardware timestamps on)** and `L` (listen-only), reads
 the status flags with `F` afterwards, and writes the raw slcan stream that
 `canlog.py` parses ([fischl.de/usbtin](https://www.fischl.de/usbtin/)). **Record
-the whole bus and filter afterwards**: no acceptance filter is set, because the
-mask polarity is documented nowhere we hold and a filter that passes nothing is
-indistinguishable from a dead bus.
+the whole bus and filter afterwards** is the default. `--filter kept` or
+`--filter split` has the adapter take in only the identifiers a fixture keeps,
+through the MCP2515's own registers, read back before the channel opens
+(DS20001801J §4.5; `FILTERS` in the script argues the two). Whether it then
+loses less of the burst is not measured (aqyecu's `docs/proposals.md`, F2).
 
 ### 10. ~~Does the oil sender read right?~~ — **closed 23/10/2026 at the owner's decision: the scale fits, the cold end's few degrees accepted**
 

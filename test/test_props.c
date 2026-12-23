@@ -319,7 +319,7 @@ static void test_totals_only_move_forward(void)
     TT_TRUE(prev_ul > 0);
 }
 
-/* The same frame twice is not twice the fuel. 0x480 has no fixed period and
+/* The same frame twice is not twice the fuel. 0x480 arrives at no fixed rate and
  * the older fixtures are 39-51 % duplicates, so this is not a hypothetical --
  * it is the single most common malformation in the recordings. */
 static void test_a_repeated_frame_adds_nothing(void)

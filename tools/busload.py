@@ -4,6 +4,7 @@
     python tools/busload.py test/fixtures/09_idle_60s_z1.txt
     python tools/busload.py test/fixtures/17_drive_property_z1.txt
     python tools/busload.py --bursts test/fixtures/17_drive_property_z1.txt
+    python tools/busload.py --catch test/fixtures/17_drive_property_z1.txt
 
 Every frame of a `_z1` capture is counted on the wire exactly as the bus
 carries it: an 11-bit data frame is 44 + 8 * DLC bits from SOF to the end of
@@ -30,6 +31,14 @@ frame does when it lands in the car's densest millisecond. The adapter's
 MCP2515 has two receive buffers and has been seen to lose the third frame of
 a fast burst (`src/config.h`, *timing*), so the densest milliseconds are the
 ones most likely undercounted.
+
+--catch says how undercounted: the share the adapter took in of each frame
+whose sending is known -- 0x280, 0x288, 0x488 and 0x480, which the engine ECU
+sends back to back every 10 ms (docs/firmware/can-decoding.md, question 1),
+against that grid; 0x1A0 against its own counter (b7's low four bits). It
+reads a filtered capture too, so a recording with `usbtin_capture.py --filter`
+is read beside one without. An identifier the capture does not hold is left
+out.
 """
 
 from __future__ import annotations
@@ -180,6 +189,43 @@ def bursts(path: str) -> dict:
     }
 
 
+BURST = (0x280, 0x288, 0x488, 0x480)
+PASS_MS = 10
+SAME_PASS_MS = 3       # a burst's frames stand this close on the 1 ms clock
+STOPPED_MS = 500       # a longer gap is the ignition off, not frames lost
+
+
+def catch(path: str) -> dict[int, tuple[int, int]]:
+    """{identifier: (frames caught, frames sent)}."""
+    frames = parse_file(path)
+    if not frames or frames[0].ts_ms is None:
+        raise ValueError(f"{path}: needs adapter timestamps (a _z1 capture)")
+    got = Counter(f.can_id for f in frames)
+    passes = 0
+    first = last = None                 # the open pass's first and last frame
+    ids: set[int] = set()
+    speed, speed_sent, speed_got = None, 0, 0
+    for f in frames:
+        if f.can_id in BURST:
+            if first is None or f.ts_ms - last > SAME_PASS_MS or f.can_id in ids:
+                gap = f.ts_ms - first if first is not None else STOPPED_MS
+                passes += max(1, round(gap / PASS_MS)) if gap < STOPPED_MS else 1
+                first, ids = f.ts_ms, set()
+            last = f.ts_ms
+            ids.add(f.can_id)
+        elif f.can_id == 0x1A0 and len(f.data) == 8:
+            count = f.data[7] & 15
+            # sixteen frames are 112 ms: over 100 the counter cannot say
+            if speed is not None and f.ts_ms - speed[0] < 100:
+                speed_sent += (count - speed[1]) % 16 or 16
+                speed_got += 1
+            speed = (f.ts_ms, count)
+    out = {i: (got[i], passes) for i in BURST if got[i]}
+    if speed_sent:
+        out[0x1A0] = (speed_got, speed_sent)
+    return out
+
+
 def pct(bps: float) -> float:
     return 100 * bps / BITRATE
 
@@ -189,8 +235,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("files", nargs="+")
     ap.add_argument("--bursts", action="store_true",
                     help="silences and bursts at 1 ms resolution")
+    ap.add_argument("--catch", action="store_true",
+                    help="the share of the frames sent that the adapter took in")
     args = ap.parse_args(argv)
     for path in args.files:
+        if args.catch:
+            try:
+                shares = catch(path)
+            except ValueError as e:
+                print(e, file=sys.stderr)
+                return 1
+            print(f"{path}: caught of those sent  " + "  ".join(
+                f"0x{i:03X} {100 * n / sent:.1f} %" for i, (n, sent) in shares.items()))
+            continue
         if args.bursts:
             try:
                 b = bursts(path)
