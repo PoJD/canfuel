@@ -74,7 +74,7 @@ Nothing.
 Cut at the owner's word on 23/12/2026. Changes since 7.0. **Minor: the TRI is
 unchanged** — what the display is sent is laid out as before, mfd15's file
 stays at 7.0's commit. **Goes into the car with the ECU image that sends the
-new frames** (aqyecu's release 11, `…-tel9`), the same day: with either one
+new frames** (aqyecu's release 10, `…-tel9`), the same day: with either one
 alone 0x604 to 0x60B read "not known". The flash is the usual one, `python
 tools/flash.py --power-from-programmer --preserve-eeprom`; the trip record
 survives it. **Not read on a bench.**
@@ -82,7 +82,7 @@ survives it. **Not read on a bench.**
 - **The ECU's own figures come from its new frames 0x6B4, 0x6B5 and 0x6B6**
   (*the owner*, 23/12/2026: the frames designed clean, the ECU's raw values,
   nothing sent twice; `frames.md`, *The ECU's own frames*). **0x6B0 and
-  0x6B1 are read no more**: with an image up to release 10 in the ECU every
+  0x6B1 are read no more**: with an image up to release 9 in the ECU every
   figure from 0x604 to 0x60B is "not known".
 - **Air is the air mass meter's own** (0x60B b0–b1, halved into the row's
   scale), at every pass of the ECU, where 0x6B1 sent the load turned back
