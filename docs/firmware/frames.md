@@ -651,7 +651,7 @@ read itself** — a TRI row has no way to pick a page.
 
 | Byte | Name | From | On the wire | The TRI |
 |---|---|---|---|---|
-| 0–1 | Air | 0x6B4 b1–b2: the air by the air mass meter (003.2) | **the word halved**, one up | × 0.06938 g/s, offset −0.06938 |
+| 0–1 | Air | 0x6B4 b1–b2: the air by the air mass meter (003.2) | the word, one up | × 0.06938 g/s, offset −0.06938 |
 | 2 | Plate | 0x6B4 b3: the throttle plate (003.3) | one up | × 0.434 °, offset −0.434 |
 | 3 | Spark | 0x6B4 b4: the last cylinder's spark (003.4) | **inverted**, 255 − v | × 0.75 °BTDC, offset −119.25 |
 | 4 | IAT | 0x6B6 page 1 b2: the intake air (004.4) | **v >> 1**, one up | × 1.5 °C, offset −49.5 |
@@ -693,9 +693,10 @@ round; the count of 3.0's Faults went with it. On aqyecu's `92` it shows
 - **EcuVolt is the voltage the ECU itself measures** (004.2; the owner,
   19/12/2026, for page 1 in DisplayVolt's place): the ECU's supply behind
   its own fuse and wiring, where the display measures its plug B.
-- **The air's scale**: in a steady state the meter's own word is exactly twice
-  the register behind VCDS's 003.2 (`config.h`, *the cells of 0x60B*), so it is
-  halved and the row's figures stay; under the load's cap and in a quick change
+- **The air's scale**: in a steady state the meter's own word is equal to
+  the register behind VCDS's 003.2 (`config.h`, *the cells of 0x60B*), so it goes
+  out as it comes and the row's figures stay (7.1 halved it and showed half the
+  air); under the load's cap and in a quick change
   the two part, and this is the air that came in. The row: that register × 25 / 2 as a KWP word, its high byte ×
   1.421 g/s and its low over 182 (aqyecu's `m59tel.SCALE2`), 0.06938 g/s a
   count within a third of a per cent from 3 g/s up — what VCDS's 003.2

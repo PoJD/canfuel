@@ -836,12 +836,12 @@ static void test_air_frame_offsets(void)
     decode_init(&st);
     compute_init(&c);
     live_at(&c, &st, 1000u);
-    feed_fast(&st, 2u * 1441u + 1u, 0xC4u, 0x42u);
+    feed_fast(&st, 1441u, 0xC4u, 0x42u);
     feed_slow(&st, 0x77u, 0xB1u);
     feed_fault(&st, 2u, 0x00u, 0x12u, 0x40u);  /* P1240, record 0 */
     txframes_air(&c, &st, 1000u, out);
 
-    TT_EQ(be16(out + 0), 1441u + 1u);      /* Air: half the meter's, one up */
+    TT_EQ(be16(out + 0), 1441u + 1u);      /* Air: the meter's word, one up */
     TT_EQ(out[2], 0xC4u + 1u);             /* Plate                         */
     TT_EQ(out[3], 255u - 0x42u);           /* Spark inverted: 0x42 is 22.5  */
     TT_EQ(0.75 * out[3] - 119.25, 0.75 * (96 - 0x42));
@@ -851,7 +851,7 @@ static void test_air_frame_offsets(void)
 
     /* The next pass; 0x6B5 and every page of 0x6B6 but 1 and 6 leave every
      * cell. */
-    feed_fast(&st, 90u, 0x0Bu, 0x60u);
+    feed_fast(&st, 45u, 0x0Bu, 0x60u);
     {
         uint8_t d[8] = { 0, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE };
         uint8_t page;

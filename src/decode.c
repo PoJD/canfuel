@@ -263,7 +263,7 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         st->tel[4] = data[4]; st->tel[5] = data[5];
         st->tel[6] = data[6]; st->tel[7] = data[7];
         if (can_id == CAN_ID_TEL_FAST) {
-            air = (uint16_t)((uint16_t)(u16le(data, 1) >> 1) + WIRE_BIAS);
+            air = (uint16_t)(u16le(data, 1) + WIRE_BIAS);
             t[0] = (uint8_t)(air >> 8);
             t[1] = (uint8_t)air;
             t[2] = (uint8_t)(data[3] + 1u);     /* the plate           */

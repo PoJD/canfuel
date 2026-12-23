@@ -69,6 +69,27 @@ Nothing.
 
 ---
 
+## 7.2 — not flashed yet
+
+Hex SHA-256 to expect from `flash.py`, built by the same compiler in the cloud
+and its lines ended as on the laptop (7.1 built so gives the hash it was
+flashed with): `51866610463e865cae8be000c91eef0ff04ca32b18318267f53146f3642f893b`.
+
+Cut at the owner's word on 23/12/2026. Changes since 7.1. **Minor: the TRI is
+unchanged**, mfd15's file stays at 7.0's commit, and the ECU's image stays
+release 10. The flash is the usual one, `python tools/flash.py
+--power-from-programmer --preserve-eeprom`; the trip record survives it. **Not
+read on a bench.**
+
+- **Air shows the whole air** (0x60B b0–b1): 7.1 halved the meter's word on
+  the way to the row's scale, taking it for twice the register behind VCDS's
+  003.2, and showed half of it. The two are of one size (`frames.md`, *The air's
+  scale*; aqyecu's `119`, 23/12/2026, where the word makes 1.007 of the load the
+  ECU used). Nothing else was made of it: consumption, range, torque and power
+  were right.
+
+---
+
 ## 7.1 — flashed 23/12/2026
 
 Hex SHA-256 `ff2fb318631fd2167f814c57b20c984cc9dbb550ec975dc2ba6cf100e86e0cf4`.
@@ -86,8 +107,8 @@ survives it. **Not read on a bench.**
   nothing sent twice; `frames.md`, *The ECU's own frames*). **0x6B0 and
   0x6B1 are read no more**: with an image up to release 9 in the ECU every
   figure from 0x604 to 0x60B is "not known".
-- **Air is the air mass meter's own** (0x60B b0–b1, halved into the row's
-  scale), at every pass of the ECU, where 0x6B1 sent the load turned back
+- **Air is the air mass meter's own** (0x60B b0–b1, halved by mistake: half of
+  what it is, put right in 7.2), at every pass of the ECU, where 0x6B1 sent the load turned back
   into air: at a steady pedal the same figure, in a quick change and under the
   load's cap the air that really came in.
 - **A fault's code comes a little slower**: the fault page every 320 ms

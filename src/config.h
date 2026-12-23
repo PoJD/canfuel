@@ -549,11 +549,14 @@
 /* WHAT IS TAKEN, of 0x6B4 and 0x6B6 (above; of 0x6B1 until 7.0). Six cells,
  * and only the fault code is computed:
  *
- *   0x6B4         the air (003.2), HALVED: the ECU sends the meter's own word
- *                 (CD6E), in a steady state exactly twice the register behind
- *                 VCDS's 003.2 (its 4E: the load is the word x 2K / the
- *                 segment's time, 4E the load x that time / 4K), whose scale
- *                 the display's row has kept; the
+ *   0x6B4         the air (003.2), as it comes: the ECU sends the meter's own
+ *                 word (CD6E), in a steady state equal to the register behind
+ *                 VCDS's 003.2 (its 4E), whose scale the display's row has
+ *                 kept. The ECU halves the word it stores and makes the load
+ *                 of the one before, so the load is the word x 4K / the
+ *                 segment's time and 4E the load x that time / 4K; 7.1 took it
+ *                 for 2K, halved the word and showed half the air (measured,
+ *                 aqyecu's 119). The
  *                 throttle plate (003.3); the last cylinder's spark (003.4)
  *   0x6B6 page 1  the intake air (004.4), taken >> 1 (below); the ECU's
  *                 supply voltage (004.2, 0.07 V a count; the owner,
@@ -577,7 +580,7 @@
  *     0.75 x (96 - v) degBTDC falls as the byte rises. Inverted, "not known"
  *     (255) is 0 by itself, and the TRI reads 0.75 x w - 119.25.
  * A cell at 255 reads "not known": none of them can
- * reach it (the air halved never; the plate's 110 deg, an intake of 142 degC, a spark of -119 deg,
+ * reach it (the air, a word halved by the ECU, never; the plate's 110 deg, an intake of 142 degC, a spark of -119 deg,
  * a supply of 17.85 V).
  *
  * Every cell is the last one received, sent ten times a second: the ECU
