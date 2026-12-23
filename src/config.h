@@ -611,21 +611,24 @@
 /* --- the fault memory cleared by the pedal, 0x6B8 (version 4.0) --------- */
 
 /* THE GESTURE (the owner, 19/12/2026: a fault cleared without VCDS). The
- * ignition on, the engine stopped, a fault in the memory: the accelerator to
+ * ignition on, the engine stopped: the accelerator to
  * the floor CLEAR_PRESSES times, released between, all within
  * CLEAR_WINDOW_TICKS of the first -- and ONE frame goes out, "CLRFAULT" on
  * 0x6B8, on which an ECU image from -tel3 on runs its own clearing
  * (aqyecu's ecu/README.md, *The fault memory cleared over CAN*). IT CLEARS
  * WHAT VCDS's 05 CLEARS: the lambda adaptations, the readiness and the
  * misfire counters with the faults. Fault on the display going to 0 is the
- * acknowledgement; nothing is sent again by itself.
+ * acknowledgement, and with the memory empty Adapt1 and Adapt2 going to 0;
+ * nothing is sent again by itself.
  *
  * One of the two requests of ours that command another unit (the trim's,
- * 6.0, below, is the other), so it is gated four
- * ways (compute_clear_step()): 0x280 says engine speed 0, 0x6B4 is arriving,
- * the fault page has been read, and it HOLDS A RECORD -- with the memory
- * empty the gesture would only throw the adaptations away. The ECU has a
- * gate of its own: it looks at the frame only before the start.
+ * 6.0, below, is the other), so it is gated two
+ * ways (compute_clear_step()): 0x280 says engine speed 0 and 0x6B4 is
+ * arriving. NOT BY A FAULT IN THE MEMORY since 7.1 (the owner, 23/12/2026:
+ * the adaptations put back to nought when he wants it, without a fault made
+ * for it); to 7.0 an empty memory, or a fault page not read yet, sent
+ * nothing. The ECU has a gate of its own: it looks at the frame only before
+ * the start.
  *
  * MEASURED (19/12/2026, the owner's car, the engine stopped): three presses
  * without hurry, b5 221 at the floor for 0.8 s each, 35 between them, 4.3 s

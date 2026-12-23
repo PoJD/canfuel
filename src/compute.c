@@ -1479,11 +1479,9 @@ uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_
     uint8_t src = (uint8_t)(st->cyl[2] & CYL_SOURCE_MASK);
     uint8_t r = GESTURE_NONE;
 
-    /* The fault memory: a record in it and 0x6B4 arriving. */
+    /* The fault memory: 0x6B4 arriving, whether a record is in it or not. */
     if (gesture_step(&c->clear,
-                     live && st->fault_bcd != 0u &&
-                     st->fault_bcd != FAULT_NOT_KNOWN &&
-                     compute_tel_live(c, now_ms),
+                     live && compute_tel_live(c, now_ms),
                      st->throttle >= (uint8_t)CLEAR_PEDAL_DOWN,
                      st->throttle <= (uint8_t)CLEAR_PEDAL_UP)) {
         return GESTURE_FAULT;

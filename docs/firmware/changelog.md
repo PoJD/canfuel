@@ -80,10 +80,15 @@ is laid out as before.
   load's cap the air that really came in.
 - **A fault's code comes a little slower**: the fault page every 320 ms
   instead of 80, so with two faults each stands 2.9 s and with three 3.8.
+- **The pedal's gesture clears with no fault in the memory too** (*the
+  owner*, 23/12/2026): three times to the floor, the ignition on, the engine
+  stopped, and the frame goes out; to 7.0 only with a fault stored. With the
+  memory empty the answer on the display is Adapt1 and Adapt2 going to 0.
+  `frames.md`, *0x6B8*.
 - A second is an idling one when every 0x6B4 of it found the pedal at rest
   (100 looks, 25 before); lambda is the mean of ten values a tenth, five
   before.
-- The program is 332 bytes shorter and the worst pass 7.7 ms for 8.0 (10.1
+- The program is 374 bytes shorter and the worst pass 7.7 ms for 8.0 (10.1
   for 11.5 at the limit): a frame brings one cylinder and no loop is left on
   the receive path (`timing.md`). **Not read on a bench, nor in the car.**
 - Comments: 0x480 is sent every 10 ms and not "with no fixed period"

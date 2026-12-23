@@ -2734,6 +2734,8 @@ static void test_three_presses_ask_for_the_clearing_once(void)
     TT_EQ(clear_presses(3u, 200u, 1u, 1u, 0u, 3u, true), 1u);
     TT_EQ(clear_presses(5u, 221u, 8u, 8u, 0u, 1u, true), 1u);
     TT_EQ(clear_presses(6u, 221u, 4u, 4u, 0u, 1u, true), 2u);
+    /* the memory empty: asked for all the same (7.1) */
+    TT_EQ(clear_presses(3u, 221u, 8u, 8u, 0u, 0u, true), 1u);
 
     txframes_clear(GESTURE_FAULT, 0u, out);
     TT_TRUE(memcmp(out, "CLRFAULT", 8u) == 0);
@@ -2750,7 +2752,6 @@ static void test_nothing_else_asks_for_the_clearing(void)
     TT_EQ(clear_presses(9u, 199u, 4u, 4u, 0u, 1u, true), 0u);  /* not the floor */
     TT_EQ(clear_presses(9u, 221u, 20u, 20u, 0u, 1u, true), 0u); /* too slow     */
     TT_EQ(clear_presses(9u, 221u, 4u, 4u, 4u, 1u, true), 0u);  /* 1 rpm         */
-    TT_EQ(clear_presses(9u, 221u, 4u, 4u, 0u, 0u, true), 0u);  /* no fault      */
     TT_EQ(clear_presses(9u, 221u, 4u, 4u, 0u, 1u, false), 0u); /* no ECU frame  */
 
     /* The edge of the window: the third press on the seventieth tenth after
@@ -2778,7 +2779,7 @@ static void test_nothing_else_asks_for_the_clearing(void)
      * down as the gate opens is none. */
     compute_init(&c);
     decode_init(&st);
-    fired += clear_hold(&c, &st, &now, 221u, 0u, 0u, true, 3u);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, false, 3u);
     fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 3u);
     fired += clear_hold(&c, &st, &now, 35u, 0u, 1u, true, 1u);
     fired += clear_hold(&c, &st, &now, 221u, 0u, 1u, true, 1u);
@@ -2944,7 +2945,20 @@ static void test_nothing_else_switches_the_trim(void)
     fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
     fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
     TT_EQ(fired, 1u);
-    TT_EQ(clear_presses(9u, 221u, 4u, 4u, 0u, 0u, true), 0u);
+    /* With the same status known, three of the accelerator's ask for the
+     * clearing and no more, and leave the brake's count at nought: two
+     * presses of it are still two. */
+    fired = trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
+    fired += clear_hold(&c, &st, &now, 35u, 0u, 0u, true, 2u);
+    for (unsigned i = 0u; i < 3u; i++) {
+        fired += clear_hold(&c, &st, &now, 221u, 0u, 0u, true, 2u);
+        TT_EQ(fired, i == 2u ? 1u : 0u);
+        fired += clear_hold(&c, &st, &now, 35u, 0u, 0u, true, 2u);
+    }
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    TT_EQ(fired, 1u);
 }
 
 int main(void)

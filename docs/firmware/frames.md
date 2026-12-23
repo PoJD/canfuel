@@ -718,12 +718,14 @@ Read Adapt1 and Adapt2 off the display first.
 
 - **Verified in the car** (the owner, 20/12/2026): the gesture cleared the
   fault memory.
-- **The acknowledgement is `Fault` going to 0.** Nothing is repeated by
-  itself; if `Fault` stands, the gesture is made again.
-- **It is sent only with a fault in the memory.** With `Fault` at 0 the
-  gesture does nothing: it would only throw the adaptations away (a
-  decision). Nor without 0x6B4 arriving, nor before the fault page was
-  read, nor at any engine speed but 0 — and the ECU itself looks at the
+- **The acknowledgement is `Fault` going to 0**, and with the memory empty
+  Adapt1 and Adapt2 going to 0. Nothing is repeated by
+  itself; if they stand, the gesture is made again.
+- **It is sent whether a fault is in the memory or not** (7.1; *the owner*,
+  23/12/2026: the adaptations put back to nought when he wants it, without a
+  fault made for it). To 7.0 an empty memory sent nothing. **So the gesture
+  always throws Adapt1 and Adapt2 away.** Not without 0x6B4 arriving, nor at
+  any engine speed but 0 — and the ECU itself looks at the
   frame only before the start.
 - **Pressed is 0x280 b5 at 200 or above, released 45 or below**
   (`CLEAR_PEDAL_DOWN`, `CLEAR_PEDAL_UP`): a pedal hovering between is one
