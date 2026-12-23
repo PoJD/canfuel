@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 7.0 | `fd04f27` | `c230796` | not yet |
 | 6.1 | `104b864` | `139c174` | 23/12/2026 |
 | 6.0 | `8bb74b2` | `139c174` | 22/12/2026 |
 | 5.1 | `4bad404` | `2d7f712` | never (6.0 in its place) |
@@ -63,7 +64,16 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-**Major: the TRI changes with it.**
+---
+
+## 7.0 — cut 23/12/2026, not flashed yet
+
+Cut at the owner's word on 23/12/2026. Changes since 6.1. **Major: the TRI
+changes with it** — mfd15's `tri/S-AQY.TRI` and `tri/pages.json` (the commit
+in *Versions*), pages 4 and 7. **The two go in together**: with only one of
+them in, DrvMisf reads the knocks (the new file on 6.1). The flash is the
+usual one, `python tools/flash.py --power-from-programmer
+--preserve-eeprom`; the trip record survives it. **Not read on a bench.**
 
 - **0x609 b3 is Misf, every misfire of the whole drive** (*the owner*,
   23/12/2026): the four cylinders together, idle and load, cold and warm,
