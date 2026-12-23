@@ -338,10 +338,10 @@ void txframes_hist(const tx_values_t *v, uint8_t *out)
                                                         : 0u)));
 }
 
-/* 0x60B (config.h, "the ECU's second frame"): decode.c keeps the cells as
+/* 0x60B (config.h, "the cells of 0x60B"): decode.c keeps the cells as
  * the wire wants them but the fault code, so this makes that and says
  * whether they are live -- 0,
- * "not known", in every byte unless 0x6B0 is. */
+ * "not known", in every byte unless 0x6B4 is. */
 void txframes_air(const compute_t *c, const decode_state_t *st,
                   uint32_t now_ms, uint8_t *out)
 {

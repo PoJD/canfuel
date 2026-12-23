@@ -275,10 +275,10 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 compute_on_fuel(&r->cp, &r->st, now);
             } else if (f->can_id == CAN_ID_ENGINE) {
                 compute_on_engine(&r->cp, &r->st, now);
-            } else if (f->can_id == CAN_ID_TEL) {
-                compute_on_tel(&r->cp, &r->st, now);
             } else if (f->can_id == CAN_ID_CYL) {
                 decode_cyl_seen(&r->st, now);
+            } else if (f->can_id >= CAN_ID_TEL_FAST) {
+                compute_on_tel(&r->cp, &r->st, f->can_id, now);
             }
         }
 

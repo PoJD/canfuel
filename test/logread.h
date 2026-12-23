@@ -21,6 +21,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ecuframes.h"
+
 #ifndef FIXTURE_DIR
 /* Tests are run from test/ by the Makefile. */
 #define FIXTURE_DIR "fixtures/"
@@ -157,6 +159,110 @@ static inline bool lr_parse_viewer(char *line, log_frame_t *f)
     return true;
 }
 
+/* The ECU's older frame 0x6B0 made into the three the converter reads after
+ * 7.0, 0x6B4 to 0x6B6 (ecuframes.h), where a capture holds it: the frozen
+ * set's one drive with the ECU's figures, `91`, was recorded before them.
+ * Each 0x6B0 is one pass: its time and its counter stay, the cells are the
+ * last that came (0x6B0 brought a page a pass), and nothing is sent until
+ * all four pages have been in. THE CAP ON THE LOAD IS MADE UP -- 0x6B0 had
+ * none: 14,894, aqyecu's `94` at its warm stop. A real drive on the new
+ * frames replaces this (aqyecu's ecu/frames.md: none yet).
+ * tools/idledips.py, reframed(), is the twin, and the host diff holds the
+ * two to it. */
+#define LR_CAP 14894u
+
+static inline bool log_reframe(log_file_t *lf)
+{
+    static const uint8_t k_pos[4] = { 0u, 2u, 3u, 1u };   /* 1, 3, 4, 2 */
+    ecu_state_t e;
+    log_frame_t *out;
+    size_t i, n = 0u, old = 0u;
+    uint8_t pages = 0u, turn = 0u, p;
+
+    for (i = 0; i < lf->count; i++) {
+        old += (lf->frames[i].can_id == 0x6B0u) ? 1u : 0u;
+    }
+    if (old == 0u) {
+        return true;
+    }
+    out = (log_frame_t *)calloc(lf->count + 2u * old, sizeof *out);
+    if (out == NULL) {
+        return false;
+    }
+    memset(&e, 0, sizeof e);
+    e.cap = LR_CAP;
+    for (i = 0; i < lf->count; i++) {
+        const log_frame_t *f = &lf->frames[i];
+        const uint8_t *d = f->data;
+        uint8_t c;
+
+        if (f->can_id != 0x6B0u) {
+            out[n++] = *f;
+            continue;
+        }
+        if (f->dlc < 8u) {
+            continue;
+        }
+        c = d[0] & 0x0Fu;
+        pages |= (uint8_t)(1u << (c & 3u));
+        switch (c & 3u) {
+        case 0u:
+            e.rough[0] = (int16_t)(uint16_t)(d[1] | d[2] << 8);
+            e.rough[2] = (int16_t)(uint16_t)(d[3] | d[4] << 8);
+            e.nocount = (d[5] & 0x80u) != 0u;
+            e.band1 = (d[5] & 0x40u) != 0u;
+            e.load = (uint16_t)(d[6] * 100u);
+            break;
+        case 1u:
+            e.rough[3] = (int16_t)(uint16_t)(d[1] | d[2] << 8);
+            e.rough[1] = (int16_t)(uint16_t)(d[3] | d[4] << 8);
+            e.altitude = d[5];
+            e.adapt1 = d[6];
+            e.adapt2 = d[7];
+            break;
+        default:
+            for (p = 0u; p < 4u; p++) {
+                if ((c & 3u) == 2u) {
+                    e.retard[k_pos[p]] = d[p + 1u];
+                } else {
+                    e.misf[k_pos[p]] = d[p + 1u];
+                }
+            }
+            e.lambda = (uint16_t)(d[5] | d[6] << 8);
+            if ((c & 3u) == 2u) {
+                e.front = d[7];
+            } else {
+                e.rear = d[7];
+            }
+            break;
+        }
+        if (pages != 0x0Fu) {
+            continue;
+        }
+        out[n] = *f;
+        out[n].can_id = 0x6B4u;
+        ecu_fast(&e, c, out[n++].data);
+        out[n] = *f;
+        out[n].can_id = 0x6B5u;
+        ecu_cyl(&e, c, out[n++].data);
+        if ((c & 1u) != 0u) {
+            uint8_t page = 0u;
+
+            if ((c & 3u) == 3u) {
+                turn = (uint8_t)(turn % 8u + 1u);
+                page = turn;
+            }
+            out[n] = *f;
+            out[n].can_id = 0x6B6u;
+            ecu_rest(&e, c, page, out[n++].data);
+        }
+    }
+    free(lf->frames);
+    lf->frames = out;
+    lf->count = n;
+    return true;
+}
+
 /* Load a fixture by bare name, e.g. log_load("02_idle_60s.txt", &lf, true).
  *
  * fix_doubled drops the second copy when the file holds the recording exactly
@@ -268,7 +374,7 @@ static inline bool log_load(const char *name, log_file_t *out, bool fix_doubled)
 
     free(lines);
     free(buf);
-    return used > 0;
+    return log_reframe(out) && used > 0;
 }
 
 static inline void log_free(log_file_t *lf)

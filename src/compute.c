@@ -982,7 +982,7 @@ static void start_watch(const decode_state_t *st)
 
 /* A PULL (config.h, "the knock frame"): KNOCK_PULL_THROTTLE held for
  * KNOCK_HOLD_FRAMES frames of 0x280. From then until the pedal lifts, the
- * retards of 0x6B0's page 2 are read into PullRetard and DrvRetard. */
+ * retards of 0x6B5 are read into PullRetard and DrvRetard. */
 static void pull_watch(tel_t *t, const decode_state_t *st)
 {
     if (st->throttle < (uint8_t)KNOCK_PULL_THROTTLE) {
@@ -1044,17 +1044,13 @@ uint8_t compute_idle_s(const compute_t *c)
     return (s > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)s;
 }
 
-/* --- the ECU's own frame, 0x6B0 ------------------------------------------
+/* --- the ECU's own frames, 0x6B4 to 0x6B6 ---------------------------------
  *
- * config.h, "the ECU's own frame", has every rule; TelTrack in
+ * config.h, "the ECU's own frames", has every rule; TelTrack in
  * tools/idledips.py is the oracle, line for line. compute_on_tel() runs for
- * every frame, about a hundred a second, and only adds; the divisions are
+ * every frame, about 250 a second, and only adds; the divisions are
  * in compute_tel_second(), once a second, and compute_tel_lambda(), ten
  * times a second. */
-
-/* The frame's positions 1-4 (pages 2 and 3) are cylinders 1, 3, 4, 2
- * (aqyecu's m59tel.LAYOUT). */
-static const uint8_t k_tel_pos[4] = { 0u, 2u, 3u, 1u };
 
 static uint8_t sat_raw(uint8_t v)
 {
@@ -1070,124 +1066,112 @@ static int32_t div_round_s(int32_t num, uint32_t den)
     return (int32_t)div_round((uint32_t)num, den);
 }
 
-static void tel_rough_add(tel_t *t, uint8_t i, uint8_t lo, uint8_t hi)
-{
-    if (t->rn[i] < (uint8_t)TEL_ROUGH_N_MAX) {
-        t->rsum[i] += (int16_t)(uint16_t)((uint16_t)lo | ((uint16_t)hi << 8));
-        t->rn[i]++;
-    }
-}
-
-static void tel_lambda_add(tel_t *t, const uint8_t *d)
-{
-    if (t->ln < 255u) {
-        t->lsum += (int32_t)((uint16_t)d[5] | ((uint16_t)d[6] << 8)) - 32768L;
-        t->ln++;
-    }
-}
-
-void compute_on_tel(compute_t *c, const decode_state_t *st, uint32_t now_ms)
+void compute_on_tel(compute_t *c, const decode_state_t *st, uint16_t can_id,
+                    uint32_t now_ms)
 {
     tel_t *t = &c->tel;
     const uint8_t *d = st->tel;
-    uint8_t p, i, v, w;
+    uint8_t i, v, w;
 
-    /* The ECU's counter steps by one a frame, mod 16; anything else is a
-     * frame this receiver never saw. */
-    if (t->seen && (uint8_t)((uint8_t)(d[0] - t->prev_b0) & 0x0Fu) != 1u &&
-        t->lost < 0xFFFFu) {
-        t->lost++;
-    }
-    t->prev_b0 = d[0];
-    t->seen = true;
-    t->last_ms = now_ms;
-
-    switch (d[0] & 0x03u) {
-    case 0u:
-        tel_rough_add(t, 0u, d[1], d[2]);
-        tel_rough_add(t, 2u, d[3], d[4]);
-        t->status = d[5];
-        if (t->p0 < 255u) {
-            t->p0++;
+    if (can_id == CAN_ID_TEL_FAST) {
+        /* The ECU's counter steps by one a frame, mod 16; anything else is a
+         * frame this receiver never saw. */
+        if (t->seen && (uint8_t)((uint8_t)(d[0] - t->prev_b0) & 0x0Fu) != 1u &&
+            t->lost < 0xFFFFu) {
+            t->lost++;
         }
+        t->prev_b0 = d[0];
+        t->seen = true;
+        t->last_ms = now_ms;
+        t->fast = true;
         if (st->throttle > THROTTLE_REST || st->rpm_q4 < TEL_IDLE_MIN_Q4 ||
             st->rpm_q4 > TEL_IDLE_MAX_Q4) {
             t->not_idle = true;
         }
-        if ((d[5] & TEL_STATUS_BAND1) == 0u) {
-            t->not_band = true;
-        }
-        if ((d[5] & TEL_STATUS_NOCOUNT) != 0u) {
+        if ((d[0] & TEL_FAST_NOCOUNT) != 0u) {
             t->not_count = true;
         }
+        t->front = sat_raw(d[5]);
+        if (t->ln < 255u) {
+            t->lsum += (int32_t)((uint16_t)d[6] | ((uint16_t)d[7] << 8)) - 32768L;
+            t->ln++;
+        }
+        return;
+    }
+
+    if (can_id == CAN_ID_TEL_CYL) {
+        i = (uint8_t)(d[0] & 0x03u);            /* cylinder i + 1 */
+        t->one = true;
+        if ((d[0] & TEL_CYL_BAND1) == 0u) {
+            t->not_band = true;
+        }
+        if (t->rn[i] < (uint8_t)TEL_ROUGH_N_MAX) {
+            t->rsum[i] += (int16_t)(uint16_t)((uint16_t)d[1] | ((uint16_t)d[2] << 8));
+            t->rn[i]++;
+        }
+
+        v = d[3];
+        if (t->mhave[i]) {
+            /* A fall is the ECU's clear every 1,000 revolutions. */
+            w = t->mprev[i];
+            v = (v >= w) ? (uint8_t)(v - w) : v;
+            w = (uint8_t)(t->pend[i] + v);
+            t->pend[i] = (w < v) ? 255u : w;
+        }
+        t->mhave[i] = true;
+        t->mprev[i] = d[3];
+
+        v = sat_raw(d[4]);
+        w = t->rprev[i];
+        t->rprev[i] = v;
+        if (t->knocks == (uint8_t)HEALTH_UNKNOWN) {
+            t->knocks = 0u;
+        }
+        /* One step of the ECU's, not every rise (config.h, the knock
+         * frame): no more than a step, and from nought a step with
+         * the control working -- which the first frame of all never is,
+         * so a retard already standing is no knock. */
+        if (v > w && (uint8_t)(v - w) <= (uint8_t)KNOCK_STEP_MID &&
+            t->knocks < (uint8_t)KNOCK_COUNT_MAX &&
+            (w != 0u || (v >= (uint8_t)KNOCK_STEP_END &&
+                         t->load_on == (uint8_t)KNOCK_ON_ALL))) {
+            t->knocks++;
+        }
+        if (t->pull_now) {
+            i++;
+            if (v > t->pull_ret) {
+                t->pull_ret = v;
+                t->pull_cyl = i;
+            }
+            if (v > t->drv_ret) {
+                t->drv_ret = v;
+                t->drv_cyl = i;
+            }
+        }
+        return;
+    }
+
+    /* 0x6B6, by its page */
+    v = (uint8_t)(d[0] & TEL_PAGE_MASK);
+    if (v == 0u) {
+        uint16_t load = (uint16_t)((uint16_t)d[1] | ((uint16_t)d[2] << 8));
+
         if (t->load_n < 255u) {
-            t->load_sum += d[6];
+            t->load_sum += load;
             t->load_n++;
         }
         /* a bit a page 0, the newest lowest: set with the load at
          * KNOCK_LOAD and over */
         t->load_on = (uint8_t)(t->load_on << 1);
-        if (d[6] >= (uint8_t)KNOCK_LOAD) {
+        if (load >= (uint16_t)KNOCK_LOAD * TEL_LOAD_A6) {
             t->load_on |= 1u;
         }
-        break;
-    case 1u:
-        tel_rough_add(t, 3u, d[1], d[2]);
-        tel_rough_add(t, 1u, d[3], d[4]);
-        t->altitude = sat_raw(d[5]);
-        t->adapt1 = sat_raw((uint8_t)(d[6] ^ 0x80u));
-        t->adapt2 = sat_raw(d[7]);
-        break;
-    case 2u:
-        for (p = 0u; p < 4u; p++) {
-            i = k_tel_pos[p];
-            v = sat_raw(d[p + 1u]);
-            w = t->rprev[i];
-            /* One step of the ECU's, not every rise (config.h, the knock
-             * frame): no more than a step, and from nought a step with
-             * the control working. Before the first page 2 Knocks is
-             * HEALTH_UNKNOWN, over KNOCK_COUNT_MAX: nothing is counted. */
-            if (v > w && (uint8_t)(v - w) <= (uint8_t)KNOCK_STEP_MID &&
-                t->knocks < (uint8_t)KNOCK_COUNT_MAX &&
-                (w != 0u || (v >= (uint8_t)KNOCK_STEP_END &&
-                             t->load_on == (uint8_t)KNOCK_ON_ALL))) {
-                t->knocks++;
-            }
-            t->rprev[i] = v;
-            if (t->pull_now) {
-                if (v > t->pull_ret) {
-                    t->pull_ret = v;
-                    t->pull_cyl = (uint8_t)(i + 1u);
-                }
-                if (v > t->drv_ret) {
-                    t->drv_ret = v;
-                    t->drv_cyl = (uint8_t)(i + 1u);
-                }
-            }
-        }
-        if (!t->rhave) {
-            t->rhave = true;
-            t->knocks = 0u;
-        }
-        tel_lambda_add(t, d);
-        t->front = sat_raw(d[7]);
-        break;
-    default:
-        for (p = 0u; p < 4u; p++) {
-            i = k_tel_pos[p];
-            v = d[p + 1u];
-            if (t->mhave) {
-                /* A fall is the ECU's clear every 1,000 revolutions. */
-                v = (v >= t->mprev[i]) ? (uint8_t)(v - t->mprev[i]) : v;
-                t->pend[i] = (t->pend[i] > (uint8_t)(255u - v))
-                           ? 255u : (uint8_t)(t->pend[i] + v);
-            }
-            t->mprev[i] = d[p + 1u];
-        }
-        t->mhave = true;
-        tel_lambda_add(t, d);
-        t->rear = sat_raw(d[7]);
-        break;
+        t->cap = (uint16_t)((uint16_t)d[3] | ((uint16_t)d[4] << 8));
+        t->rear = sat_raw(d[5]);
+    } else if (v == TEL_PAGE_SLOW) {
+        t->altitude = sat_raw(d[1]);
+        t->adapt1 = sat_raw((uint8_t)(d[4] ^ 0x80u));
+        t->adapt2 = sat_raw(d[5]);
     }
 }
 
@@ -1246,10 +1230,10 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
     tel_t *t = &c->tel;
     bool warm = st->oil_c100 != DECODE_TEMP_INVALID &&
                 st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
-    bool band = t->p0 != 0u && !t->not_band;
-    bool counting = t->p0 != 0u && !t->not_count;
+    bool band = t->one && !t->not_band;
+    bool counting = t->fast && !t->not_count;
     bool valid = band && counting;
-    bool idle = band && !t->not_idle;
+    bool idle = band && t->fast && !t->not_idle;
     bool all4 = true;
     uint8_t i;
     uint16_t sum4 = 0u, all;
@@ -1269,15 +1253,12 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
         wn[i] = t->rn[i];
     }
     t->sw_idx = (t->sw_idx + 1u < (uint8_t)TEL_SHOW_S) ? (uint8_t)(t->sw_idx + 1u) : 0u;
-    {
-        /* VCDS's per cent (config.h, "Load"): 100 x A6 / D, D the cap's
-         * hundreds, over the second's frames; not known without a cap. */
-        uint16_t d = (uint16_t)div_const(st->tel2_cap, DIVC_100);
-        t->load = (t->load_n == 0u || d == 0u) ? (uint8_t)HEALTH_UNKNOWN
-                : (uint8_t)clamp_u16(div_round(mul_u32_u16(t->load_sum, 100u),
-                                               mul_u32_u16(d, t->load_n)),
-                                     LOAD_PCT_MAX);
-    }
+    /* VCDS's per cent (config.h, "Load"): the load over its cap, over the
+     * second's page 0s; not known without a cap. */
+    t->load = (t->load_n == 0u || t->cap == 0u) ? (uint8_t)HEALTH_UNKNOWN
+            : (uint8_t)clamp_u16(div_round(mul_u32_u16(t->load_sum, 100u),
+                                           mul_u32_u16(t->cap, t->load_n)),
+                                 LOAD_PCT_MAX);
     t->sec_flags = (uint8_t)((band ? HEALTH_FLAG_BAND1 : 0u) |
                              (counting ? HEALTH_FLAG_COUNTING : 0u) |
                              (valid ? HEALTH_FLAG_MISF_VALID : 0u));
@@ -1345,7 +1326,8 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
     memset(t->pend, 0, sizeof t->pend);
     t->load_sum = 0u;
     t->load_n = 0u;
-    t->p0 = 0u;
+    t->fast = false;
+    t->one = false;
     t->not_idle = false;
     t->not_count = false;
     t->not_band = false;
@@ -1497,7 +1479,7 @@ uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_
     uint8_t src = (uint8_t)(st->cyl[2] & CYL_SOURCE_MASK);
     uint8_t r = GESTURE_NONE;
 
-    /* The fault memory: a record in it and 0x6B0 arriving. */
+    /* The fault memory: a record in it and 0x6B4 arriving. */
     if (gesture_step(&c->clear,
                      live && st->fault_bcd != 0u &&
                      st->fault_bcd != FAULT_NOT_KNOWN &&

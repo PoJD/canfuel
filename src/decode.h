@@ -53,17 +53,16 @@ typedef struct {
     uint16_t fuel_counter;
     bool     fuel_counter_valid; /* false until the first 0x480 arrives     */
 
-    /* The ECU's own frame, 0x6B0, as it came: eight bytes, b0 the ECU's
-     * burst counter and page (config.h, "the ECU's own frame"). Copied, not
-     * decoded: compute_on_tel() reads it by page, at once, and nothing
-     * else does. */
+    /* The last of the ECU's own frames, 0x6B4, 0x6B5 or 0x6B6, as it came
+     * (config.h, "the ECU's own frames"). Copied, not decoded:
+     * compute_on_tel() reads it at once, and nothing else does. */
     uint8_t  tel[8];
 
-    /* The cells of its second frame, 0x6B1, that 0x60B carries, in 0x60B's
+    /* The cells of 0x6B4 and 0x6B6 that 0x60B carries, in 0x60B's
      * order and already with the wire's bias: the air's high and low byte,
      * the plate, the spark, the intake air >> 1, two bytes left 0 for the
-     * fault code (txframes.c makes it of fault_bcd), the supply (config.h, "the ECU's second frame"). 0, "not
-     * known", until its page came. */
+     * fault code (txframes.c makes it of fault_bcd), the supply (config.h, "the cells of 0x60B").
+     * 0, "not known", until the frame or the page came. */
     uint8_t  tel2[8];
 
     /* The fault code shown (config.h, "Fault"): which record of the fault
@@ -74,11 +73,6 @@ typedef struct {
     /* Its P-code as the ECU sends it, BCD (P1240 is 0x1240); 0 with the
      * memory empty, FAULT_NOT_KNOWN until the fault page came. */
     uint16_t fault_bcd;
-
-    /* 0x6B1's page 1, b1-b2: the ECU's cap on the load (its word 0xCA92),
-     * which turns 0x604's Load into VCDS's per cent (config.h, "Load").
-     * 0 until it came, and while the engine is stopped. */
-    uint16_t tel2_cap;
 
     /* 0x6B2, the idle's four bytes (config.h, "the idle's four bytes"). cyl
      * is the status two agreed on: CylConfig as 0x607 carries it (the number

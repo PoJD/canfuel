@@ -58,7 +58,6 @@ void decode_init(decode_state_t *st)
     st->fuel_counter_valid = false;
 
     memset(st->tel2, 0, sizeof st->tel2);
-    st->tel2_cap = 0u;
     st->fault_want = 0u;
     st->fault_hold = FAULT_WAITING;
     st->fault_bcd = FAULT_NOT_KNOWN;
@@ -245,22 +244,13 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         return true;
     }
 
-    case CAN_ID_TEL:
-        if (dlc < 8) {
-            return false;
-        }
-        /* Written out rather than a loop or memcpy: eight moves, and no
-         * backward branch on the path every frame takes. */
-        st->tel[0] = data[0]; st->tel[1] = data[1];
-        st->tel[2] = data[2]; st->tel[3] = data[3];
-        st->tel[4] = data[4]; st->tel[5] = data[5];
-        st->tel[6] = data[6]; st->tel[7] = data[7];
-        return true;
-
-    case CAN_ID_TEL2: {
-        /* By page, and already as 0x60B carries them (config.h, "the ECU's
-         * second frame"); a page with none of the six is accepted and
-         * left. */
+    case CAN_ID_TEL_FAST:
+    case CAN_ID_TEL_CYL:
+    case CAN_ID_TEL_REST: {
+        /* Copied for compute_on_tel(), and the cells of 0x60B taken as it
+         * carries them (config.h, "the cells of 0x60B"). The copy is written
+         * out rather than a loop or memcpy: eight moves, and no backward
+         * branch on the path every frame takes. */
         uint8_t *t = st->tel2;
         uint16_t air;
         uint8_t n;
@@ -268,27 +258,32 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         if (dlc < 8) {
             return false;
         }
-        switch (data[0] & TEL2_PAGE_MASK) {
-        case 0u:
-        case 4u:                                /* 003 */
-            air = (uint16_t)(u16le(data, 1) + 1u);
+        st->tel[0] = data[0]; st->tel[1] = data[1];
+        st->tel[2] = data[2]; st->tel[3] = data[3];
+        st->tel[4] = data[4]; st->tel[5] = data[5];
+        st->tel[6] = data[6]; st->tel[7] = data[7];
+        if (can_id == CAN_ID_TEL_FAST) {
+            air = (uint16_t)((uint16_t)(u16le(data, 1) >> 1) + WIRE_BIAS);
             t[0] = (uint8_t)(air >> 8);
             t[1] = (uint8_t)air;
-            t[2] = (uint8_t)(data[5] + 1u);     /* the plate           */
-            t[3] = (uint8_t)~data[6];           /* the spark, inverted */
-            break;
-        case 1u:
-            t[4] = (uint8_t)((data[4] >> 1) + 1u);  /* the intake air  */
+            t[2] = (uint8_t)(data[3] + 1u);     /* the plate           */
+            t[3] = (uint8_t)~data[4];           /* the spark, inverted */
+            return true;
+        }
+        if (can_id == CAN_ID_TEL_CYL) {
+            return true;
+        }
+        n = (uint8_t)(data[0] & TEL_PAGE_MASK);
+        if (n == TEL_PAGE_SLOW) {
+            t[4] = (uint8_t)((data[2] >> 1) + 1u);  /* the intake air  */
             t[7] = (uint8_t)(data[3] + 1u);     /* the supply          */
-            st->tel2_cap = u16le(data, 1);      /* the load's cap      */
-            break;
-        case 5u:                                /* the fault memory    */
+        } else if (n == TEL_PAGE_FAULT) {       /* the fault memory    */
             n = data[1];
             if (n == 0u) {                      /* empty: code 0       */
                 st->fault_want = 0u;
                 st->fault_hold = FAULT_WAITING;
                 st->fault_bcd = 0u;
-                break;
+                return true;
             }
             /* The code shown stands FAULT_HOLD_PAGES pages, then the next
              * record's is waited for, however long its turn takes. */
@@ -307,9 +302,6 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
                     st->fault_hold = 0u;
                 }
             }
-            break;
-        default:
-            break;
         }
         return true;
     }

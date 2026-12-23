@@ -39,7 +39,7 @@ static tx_values_t    tx;
 /* NO EEPROM WRITE WHILE THE PEDAL IS ON THE FLOOR (version 3.0, the owner's
  * request, 18/12/2026; two writes until 4.0, the trip's alone since). It blocks the loop for 40-48 ms and the FIFO
  * loses frames behind it (docs/firmware/timing.md, *What is actually
- * lost*): three or four of 0x6B0, about one of each page. The retards are
+ * lost*): four or five of 0x6B5, about one of each cylinder. The retards are
  * states and the next frame has them, but the pull's largest could stand on
  * exactly the frame lost; 3.0's knock reading from 0x280 lost or made
  * knocks so (simulated on seven drives of aqyecu's corpus). It stays with the
@@ -248,10 +248,11 @@ int main(void)
                          * CHANGE of the speed field and a skipped frame can
                          * hide one. */
                         compute_on_engine(&cp, &st, now);
-                    } else if (frame.id == CAN_ID_TEL) {
-                        /* The ECU's own frame: only adds; the second and
+                    } else if (frame.id >= CAN_ID_TEL_FAST) {
+                        /* The ECU's own three, the highest identifiers the
+                         * filters let in: only adds; the second and
                          * the tenth are closed in their slots. */
-                        compute_on_tel(&cp, &st, now);
+                        compute_on_tel(&cp, &st, frame.id, now);
                     } else if (frame.id == CAN_ID_CYL) {
                         /* The idle's four bytes: when the status came,
                          * for its age (decode.h). */
@@ -326,7 +327,7 @@ int main(void)
                 txframes_engine(&tx, buf);
                 send(CAN_ID_TX_ENGINE);
             } else if (sub == (uint8_t)TX_SUB_AIR) {
-                /* 0x60B, the ECU's second frame's cells (version 4.0) --
+                /* 0x60B, the ECU's cells as they are (version 4.0) --
                  * or, the one time the pedal has asked for it, the clearing
                  * of the fault memory or the trim's request in its place
                  * (4.0, 6.0): still one frame a

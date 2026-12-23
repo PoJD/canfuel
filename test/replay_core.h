@@ -199,8 +199,9 @@ static inline bool replay_log(const char *name, replay_result_t *r)
             compute_on_engine(&r->cp, &r->st, (uint32_t)f->ts_ms);
             replay_torque(r);
         }
-        if (f->can_id == CAN_ID_TEL && r->timestamped && f->dlc >= 8) {
-            compute_on_tel(&r->cp, &r->st, (uint32_t)f->ts_ms);
+        if (f->can_id >= CAN_ID_TEL_FAST && f->can_id <= CAN_ID_TEL_REST &&
+            r->timestamped && f->dlc >= 8) {
+            compute_on_tel(&r->cp, &r->st, f->can_id, (uint32_t)f->ts_ms);
         }
 
         if (f->can_id != CAN_ID_FUEL) {

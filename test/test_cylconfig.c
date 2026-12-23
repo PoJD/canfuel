@@ -807,7 +807,7 @@ static void test_the_status_and_the_other_frames_keep_apart(void)
         { 0x01, 0x23, 0x90, 0x0C, 0x25, 0x26, 0x17, 0x25 };
     static const uint16_t k_ids[] = {
         CAN_ID_SPEED, CAN_ID_ENGINE, CAN_ID_COOLANT, CAN_ID_TANK, CAN_ID_OIL,
-        CAN_ID_FUEL, CAN_ID_TEL, CAN_ID_TEL2,
+        CAN_ID_FUEL, CAN_ID_TEL_FAST, CAN_ID_TEL_CYL, CAN_ID_TEL_REST,
     };
     decode_state_t st, before;
     size_t i;
@@ -860,8 +860,8 @@ static void test_learn_is_band1_and_the_trim(void)
             compute_on_engine(&c, &st, 100u);
             TT_TRUE(decode_frame(&st, CAN_ID_FUEL, e, 8u));
             compute_on_fuel(&c, &st, 100u);
-            TT_TRUE(decode_frame(&st, CAN_ID_TEL, e, 8u));
-            compute_on_tel(&c, &st, 100u);
+            TT_TRUE(decode_frame(&st, CAN_ID_TEL_FAST, e, 8u));
+            compute_on_tel(&c, &st, CAN_ID_TEL_FAST, 100u);
             if (band) {
                 c.tel.sec_flags |= HEALTH_FLAG_BAND1;   /* the second's own */
             }

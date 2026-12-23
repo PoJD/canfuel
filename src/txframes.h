@@ -127,7 +127,7 @@ void txframes_rough(const tx_values_t *v, uint8_t *out);    /* 0x605, 1 s    */
 void txframes_misf(const tx_values_t *v, uint8_t *out);     /* 0x606, 1 s    */
 /* 0x607, 1 s. b5-b6 are CylConfig, the ECU's status of 0x6B2, straight out
  * of `st` (config.h, "the idle's four bytes"): known or not by that status
- * alone, whatever the bus and 0x6B0 do to the knock figures before it. */
+ * alone, whatever the bus and 0x6B4 do to the knock figures before it. */
 void txframes_knock(const tx_values_t *v, const decode_state_t *st,
                     uint8_t *out);
 void txframes_lambda(const tx_values_t *v, uint8_t *out);   /* 0x608, 100 ms */
@@ -136,8 +136,8 @@ void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x609, 1 s    */
  * GESTURE_FAULT, else the trim's request with that operation and the number
  * after num, the one 0x6B2 says was processed last (decode_state_t.cyl_num). */
 void txframes_clear(uint8_t what, uint8_t num, uint8_t *out);
-/* 0x60B, 100 ms: the ECU's second frame's cells, gathered and written at
- * once (config.h, "the ECU's second frame"). */
+/* 0x60B, 100 ms: the ECU's cells as they are, gathered and written at
+ * once (config.h, "the cells of 0x60B"). */
 void txframes_air(const compute_t *c, const decode_state_t *st,
                   uint32_t now_ms, uint8_t *out);
 

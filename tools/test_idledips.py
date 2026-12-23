@@ -1025,11 +1025,36 @@ class DriveSummary(unittest.TestCase):
         self.assertEqual(i.drive_summary(frames), (1356, 67, 71, 103, 3))
 
 
-class TheEcusFrame(unittest.TestCase):
-    """Version 3.0's figures from the ECU's own frame 0x6B0 -- the twin of
+class TheEcusFrames(unittest.TestCase):
+    """The figures from the ECU's own frames 0x6B4 to 0x6B6 -- the twin of
     test/test_compute.c's and test_txframes.c's, on the one capture of the
-    frozen set that carries it. `replay.py --host-build` holds the two
-    walks to the bit; this pins the numbers."""
+    frozen set that carries them, in the older 0x6B0 (`reframed()`).
+    `replay.py --host-build` holds the two walks to the bit; this pins the
+    numbers."""
+
+    def test_the_older_frame_made_into_the_new_ones(self):
+        """A cell for a cell, and a capture without it left as it is."""
+        import canlog
+        import idledips as i
+        old = [canlog.Frame(10 * n, 0x6B0, bytes((n & 15,) + {
+            0: (1, 2, 3, 4, 0x40, 55, 0), 1: (5, 6, 7, 8, 130, 0xFA, 135),
+            2: (11, 13, 14, 12, 1, 0x81, 90), 3: (21, 23, 24, 22, 2, 0x82, 120)}[n & 3]))
+            for n in range(40)]
+        new = i.reframed(old)
+        self.assertEqual({f.can_id for f in new[:2]}, {0x6B4, 0x6B5})
+        self.assertEqual(new[0].ts_ms, 30)      # the first with all four pages in
+        fast = [f.data for f in new if f.can_id == 0x6B4]
+        self.assertEqual((fast[0][0], fast[0][5:]), (3, bytes((90, 2, 0x82))))
+        cyls = {f.data[0] & 3: f.data[1:5] for f in new if f.can_id == 0x6B5}
+        self.assertEqual(cyls, {0: bytes((1, 2, 21, 11)), 1: bytes((7, 8, 22, 12)),
+                                2: bytes((3, 4, 23, 13)), 3: bytes((5, 6, 24, 14))})
+        self.assertTrue(all(f.data[0] & 0x80 for f in new if f.can_id == 0x6B5))
+        rest = {f.data[0] >> 4: f.data for f in new if f.can_id == 0x6B6}
+        self.assertEqual(sorted(rest), list(range(9)))
+        self.assertEqual(rest[0][1:6], bytes((5500 & 255, 5500 >> 8,
+                                              i.TEL_CAP & 255, i.TEL_CAP >> 8, 120)))
+        self.assertEqual((rest[1][1], rest[1][4], rest[1][5]), (130, 0xFA, 135))
+        self.assertIs(i.reframed(new), new)
 
     def test_the_first_drive_with_the_frame(self):
         import canlog
@@ -1058,8 +1083,7 @@ class TheEcusFrame(unittest.TestCase):
             for _ in range(25):
                 t.rsum = [t.rsum[k] + words[k] for k in range(4)]
                 t.rn = [t.rn[k] + 1 for k in range(4)]
-                t.p0 += 1
-                t.status = i.TEL_STATUS_BAND1
+                t.fast = t.one = True
             t.second(9000)
 
         for _ in range(20):

@@ -138,17 +138,14 @@ LOOPS = {
     # as compute_idle_health() does. (The drive record's EEPROM loops went
     # with 0x60A, version 4.0.)
     "_idle_grade":           [("ROUGH_OUT_SHIFT", None,   "rotate, a warm second's IdleHealth sample")],
-    # Version 3.0, the ECU's own frame 0x6B0. compute_on_tel runs on every
-    # one and holds two four-cylinder loops in different arms of its switch
-    # (page 2's retards, page 3's misfire counters): the listing's widest
-    # backward span is the switch itself, so the whole function is costed
-    # four times over -- an overcount, since a frame runs one arm, and the
-    # safe side of one. compute_tel_second, once a second in slot 7: four
+    # The ECU's own frames (0x6B4 to 0x6B6 after 7.0). compute_on_tel runs on
+    # every one, about 250 a second, and has no loop since 0x6B5 brings a
+    # cylinder at a time: three arms, one for each frame, and the function
+    # costed whole for any of them. compute_tel_second, once a second in slot 7: four
     # loops over the cylinders one after the other (the means, the roughness
     # window, the drive's misfires, the misfire window). tel_weak compares
     # three cylinders with the first; the gathers of 0x605 and 0x606 walk
     # the four; memcpy copies at most a frame.
-    "_compute_on_tel":       [(None, 4,                   "the four cylinders, costed on the whole switch")],
     "_compute_tel_second":   [(None, 4,                   "the four means"),
                               (None, 4,                   "the roughness window"),
                               (None, 4,                   "the drive's misfires"),
@@ -270,9 +267,9 @@ BUDGETS = {
     # The worst pass outside an EEPROM write (docs/firmware/timing.md, *The
     # answer: where the margin is*): the dearest slot, compute_tick with the
     # tank sample and a FIFO drain -- ordinary, one frame of each kind the
-    # core works on and one it only decodes; at the limit of what can
-    # coincide, two 0x280, two 0x6B0, one 0x480 and three more. Version
-    # 3.0's specification asked for under 6 ms at the limit; this build is
+    # core works on, the ECU's own three among them, and one it only
+    # decodes; at the limit, a full FIFO of the dearest: two 0x280, one
+    # 0x480, one 0x6B2 and four of the ECU's own. Version 3.0's specification asked for under 6 ms at the limit; this build is
     # not there (timing.md says what it costs).
     "pass_ordinary": ("the worst ordinary pass, no EEPROM write", 8000.0),
     "pass_limit":    ("the worst pass at the limit, no EEPROM write", 12000.0),
@@ -433,7 +430,7 @@ def budgets(words, calls, loops, constants):
     def cost(name):
         return total_cycles(name, words, calls, loops, constants)
 
-    # A frame is 0x480, 0x280, 0x6B0 or 0x6B2, one at a time, so the dearest
+    # A frame is 0x480, 0x280, one of 0x6B4 to 0x6B6 or 0x6B2, one at a time, so the dearest
     # path. decode_frame() calls cyl_status() for 0x6B2 alone (5.0), so the
     # call graph's one site is taken out of every other frame's cost and
     # counted on that one, which the core does nothing more with.
@@ -489,8 +486,11 @@ def budgets(words, calls, loops, constants):
     rest = cost("_compute_tick") + max(slots)
     # The frame the core only decodes is 0x6B2's status, the dearest of
     # them; it comes once in 160 ms, so the limit holds one as well.
-    pass_ordinary = rx_engine + rx_tel + rx_fuel + rx_cyl + rest
-    pass_limit = 2 * rx_engine + 2 * rx_tel + rx_fuel + 2 * rx_base + rx_cyl + rest
+    # The ECU's own three run an arm of compute_on_tel() each, so a set of
+    # them costs the whole function once; four of them at most twice.
+    tel = cost("_compute_on_tel") + 4
+    pass_ordinary = rx_engine + (3 * rx_base + tel) + rx_fuel + rx_cyl + rest
+    pass_limit = 2 * rx_engine + (4 * rx_base + 2 * tel) + rx_fuel + rx_cyl + rest
 
     return {
         "rx_frame": rx_frame,

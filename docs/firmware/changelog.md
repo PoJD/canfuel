@@ -64,13 +64,31 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-- **Comments only, nothing in the hex** (23/12/2026, *the owner's* word):
-  0x480 is sent every 10 ms and not "with no fixed period" (`config.h`,
-  `compute.h`), and the six identifiers arrive at 479 a second, 685 with the
-  ECU's own three, not 357 (`hal_can.c`, `config.h`). The three files are the
-  same as 7.0's with their comments taken out. **Flashing this tree changes
-  nothing in the car**, though `flash.py`, which compares the files, calls it
-  `7.0+changes`.
+**Goes into the car with the ECU image that sends the new frames** (aqyecu's
+release 11, `…-tel9`), the same day: with either one alone 0x604 to 0x60B
+read "not known". **Minor: the TRI is unchanged** — what the display is sent
+is laid out as before.
+
+- **The ECU's own figures come from its new frames 0x6B4, 0x6B5 and 0x6B6**
+  (*the owner*, 23/12/2026: the frames designed clean, the ECU's raw values,
+  nothing sent twice; `frames.md`, *The ECU's own frames*). **0x6B0 and
+  0x6B1 are read no more**: with an image up to release 10 in the ECU every
+  figure from 0x604 to 0x60B is "not known".
+- **Air is the air mass meter's own** (0x60B b0–b1, halved into the row's
+  scale), at every pass of the ECU, where 0x6B1 sent the load turned back
+  into air: at a steady pedal the same figure, in a quick change and under the
+  load's cap the air that really came in.
+- **A fault's code comes a little slower**: the fault page every 320 ms
+  instead of 80, so with two faults each stands 2.9 s and with three 3.8.
+- A second is an idling one when every 0x6B4 of it found the pedal at rest
+  (100 looks, 25 before); lambda is the mean of ten values a tenth, five
+  before.
+- The program is 332 bytes shorter and the worst pass 7.7 ms for 8.0 (10.1
+  for 11.5 at the limit): a frame brings one cylinder and no loop is left on
+  the receive path (`timing.md`). **Not read on a bench, nor in the car.**
+- Comments: 0x480 is sent every 10 ms and not "with no fixed period"
+  (`config.h`, `compute.h`), and the six identifiers arrive at 479 a second,
+  735 with the ECU's own, not 357 (`hal_can.c`, `config.h`).
 
 ---
 

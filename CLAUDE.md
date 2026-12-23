@@ -188,9 +188,9 @@ if (persist_load(&ps, &hal_eeprom_backend, &rec))
 decode_frame(&st, id, data, dlc);
 if (id == CAN_ID_FUEL)        compute_on_fuel(&cp, &st, now_ms);
 else if (id == CAN_ID_ENGINE) compute_on_engine(&cp, &st, now_ms);
-else if (id == CAN_ID_TEL)    compute_on_tel(&cp, &st, now_ms);   /* 0x6B0 */
+else if (id >= CAN_ID_TEL_FAST) compute_on_tel(&cp, &st, id, now_ms); /* 0x6B4-0x6B6 */
 else if (id == CAN_ID_CYL)    decode_cyl_seen(&st, now_ms);       /* 0x6B2 (5.0) */
-/* 0x6B1 (4.0): decode_frame() alone keeps its six cells for 0x60B */
+/* 0x60B's six cells of 0x6B4 and 0x6B6: decode_frame() keeps them */
 
 /* every pass: distance, tank, refuelling */
 compute_tick(&cp, &st, now_ms);
@@ -211,7 +211,7 @@ if (hal_sys_debug_enabled()) {          /* 0x603 only with JP1 */
                          tx_fail, uptime_s);
     txframes_diag(&tx, buf); hal_can_send(CAN_ID_TX_DIAG, buf, TXFRAME_DLC);
 }
-compute_tel_second(&cp, &st);               /* slot 7: the ECU frame's second */
+compute_tel_second(&cp, &st);               /* slot 7: the ECU's second */
 txframes_gather_health(&tx, &cp, now_ms);   /* 0x604 always */
 txframes_health(&tx, buf); hal_can_send(CAN_ID_TX_HEALTH, buf, TXFRAME_DLC);
 compute_tel_weak(&cp);                      /* slot 12 */
@@ -286,7 +286,7 @@ to a specification without opening the PDF.
   `BRGCON1/2/3 = 0x40/0xA6/0x82` — Prop_Seg widened for the 1.4 m
   unterminated stub. Ran on the bench and in the car with both error counters
   at zero.
-- **Mode 2, an eight-deep FIFO, nine hardware filters** (six until 3.0), receive by polling
+- **Mode 2, an eight-deep FIFO, ten hardware filters** (six until 3.0), receive by polling
   every pass. **Every function touching an `RXB0*` name sets `EWIN` first**
   (`ECANCON = 0x90`). Only identifiers something consumes are accepted;
   0x5A0 deliberately is not.
@@ -340,9 +340,10 @@ error. `test/test_txframes.c` pins every offset against the TRI file, and
 mfd15's `tools/test_validate_tri.py` the same table from its side. Every
 field on the wire is coupled, 0x602 and 0x603 included. **0x603** (CAN
 health, b2 RxLost since 3.0) is sent only with JP1, so it reads zero in a
-closed dashboard by design. **Since version 3.0 0x604 to 0x609 read the
-engine ECU's own frame 0x6B0** (sent by an ECU image ending in `-tel2`;
-*The ECU's own frame* in `frames.md`): **0x604** the idle (IdleHealth from
+closed dashboard by design. **0x604 to 0x60B read the
+engine ECU's own frames 0x6B4, 0x6B5 and 0x6B6** (sent by an ECU image ending
+in `-tel9`; to 7.0 the older 0x6B0 and 0x6B1, read no more; *The ECU's own
+frames* in `frames.md`; aqyecu's `ecu/frames.md` has them byte by byte): **0x604** the idle (IdleHealth from
 0x280, the ECU's misfires and roughest cylinder), **0x605** each cylinder's
 roughness (VCDS 202, the last five seconds' mean since 5.1), **0x606** the misfires by cylinder, **0x607** the
 knock control's retard in a pull and the knocks — **and, since 5.0,
@@ -351,14 +352,14 @@ CylConfig: which four idle bytes the ECU says it uses, from its status
 the number before standing until they do, none older than 500 ms; `frames.md`, *CylConfig*) — **0x608** lambda, the
 probes and 032 ten times a second, **0x609** this drive's warm idles
 and, since 7.0, every misfire of the whole drive (b3)
-(0x60A the previous drive's until 3.0); **since 4.0 0x60B reads the ECU's
-second frame 0x6B1** (an image ending in `-tel3`): the air, the plate, the
+(0x60A the previous drive's until 3.0); **since 4.0 0x60B carries the ECU's
+cells as they are**: the air, the plate, the
 spark, the intake air, a fault's code and the ECU's supply voltage, ten
 a second. None is behind JP1; "not known" is 0 on the
 wire, every unsigned figure sent one up, 0x8000 on the signed words
 (`config.h` `WIRE_BIAS`): the display reads a figure under the row's
-range; never a reading of 0. Without 0x6B0 every figure of it is "not
-known", and without 0x6B1 every figure of 0x60B. The coupling to `kicad` is the pin table above, one-way and frozen.
+range; never a reading of 0. Without 0x6B4 every figure of the three is "not
+known". The coupling to `kicad` is the pin table above, one-way and frozen.
 
 **0x6B8 is the one identifier that commands another unit**, once, on a
 driver's pedal gesture alone: the engine ECU's fault memory cleared by the
@@ -538,7 +539,7 @@ CI is already red, copy XC8's summary from the job log into
 firmware (*the maintainer*, 17/12/2026): its `tools/sibling.py` compiles
 them from a checkout of this repository beside its own. **Eight modules are
 that interface** — `canlog.py` (the parser, `--states`), `idledips.py` (the
-oracle of IdleHealth and the drive's warm idle, the `IdleHealth` scale, and since 3.0 `tel_summary()`, the twin of what 0x604–0x60A read from 0x6B0), `replay.py` and
+oracle of IdleHealth and the drive's warm idle, the `IdleHealth` scale, and since 3.0 `tel_summary()`, the twin of what 0x604–0x60B read from the ECU's own frames), `replay.py` and
 `torquesim.py`, `usbtin_capture.py`, `coastscan.py`, `fixturesummary.py`,
 `fixturecache.py`. Consequences here:
 

@@ -416,7 +416,8 @@ TOLERANCE = {
     # The drive's warm idle, 0x609: idledips.drive_summary(), the whole log.
     "drv_idle_s":   (0, 0.0),
     "drv_health":   (0, 0.0),
-    # The ECU's own frame, 0x6B0, into 0x604 to 0x609 (version 3.0):
+    # The ECU's own frames, 0x6B4 to 0x6B6, into 0x604 to 0x609 (a capture
+    # with the older 0x6B0 made into them, idledips.reframed()):
     # idledips.tel_summary(), a hash of every figure after every close of a
     # second and of a tenth, so one difference anywhere is a mismatch.
     "tel_hash":     (0, 0.0),

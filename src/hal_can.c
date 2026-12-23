@@ -69,11 +69,11 @@ static hal_can_mode_t g_mode = HAL_CAN_MODE_NORMAL;
  * WHY IT IS STILL MODE 2. Mode 0 has two receive buffers. Mode 2 forms a FIFO
  * out of all eight (§27.4.3: "If none of the programmable buffers are
  * configured as a transmit buffer, the FIFO will be 8 buffers deep"). The
- * identifiers we keep arrive at 685 frames a second with the ECU's own three
- * -- 6.9 per 10 ms -- and 479 without (docs/firmware/timing.md), at any engine
+ * identifiers we keep arrive at 735 frames a second with the ECU's own four
+ * -- 7.4 per 10 ms -- and 479 without (docs/firmware/timing.md), at any engine
  * speed. Dropping 0x5A0 removed 17 to 35 more.
  *
- * Two buffers against 6.9 frames per 10 ms is a coin toss on every scheduler
+ * Two buffers against 7.4 frames per 10 ms is a coin toss on every scheduler
  * pass, and it collapses completely during an EEPROM write, which blocks for
  * about 48 ms three times a minute -- see docs/firmware/timing.md. Eight buffers is what
  * makes that write cost nothing. So the FIFO is the argument, and the extra
@@ -215,9 +215,9 @@ static hal_can_mode_t g_mode = HAL_CAN_MODE_NORMAL;
 
 /* --- receive filters ------------------------------------------------------ */
 
-/* The nine identifiers from config.h, in filter order (0x6B0, the ECU's own
- * frame, the seventh since version 3.0, 0x6B1 its second the eighth since
- * 4.0, 0x6B2 its status of the idle's four bytes the ninth since 5.0; Mode 2
+/* The ten identifiers from config.h, in filter order (0x6B2, the ECU's
+ * status of the idle's four bytes, since 5.0; its own three frames, 0x6B4 to
+ * 0x6B6, after 7.0, in the place of 0x6B0 and 0x6B1; Mode 2
  * has sixteen filters). Every one of them is
  * consumed by decode.c; an identifier that is merely interesting does not
  * belong here, because a filter is a hardware resource and a decoded field
@@ -231,15 +231,16 @@ static const uint16_t k_rx_ids[] = {
     CAN_ID_TANK,        /* 0x320 */
     CAN_ID_OIL,         /* 0x420 */
     CAN_ID_FUEL,        /* 0x480 */
-    CAN_ID_TEL,         /* 0x6B0 */
-    CAN_ID_TEL2,        /* 0x6B1 */
-    CAN_ID_CYL          /* 0x6B2 */
+    CAN_ID_CYL,         /* 0x6B2 */
+    CAN_ID_TEL_FAST,    /* 0x6B4 */
+    CAN_ID_TEL_CYL,     /* 0x6B5 */
+    CAN_ID_TEL_REST     /* 0x6B6 */
 };
 
 #define RX_FILTER_COUNT     (sizeof(k_rx_ids) / sizeof(k_rx_ids[0]))
 
 /* Fourteen identifiers are broadcast periodically on this bus and we wanted six
- * of them (nine since 0x6B2), so the filtering is worth doing in hardware rather than in
+ * of them (ten after 7.0), so the filtering is worth doing in hardware rather than in
  * decode_frame(): the car sends about 910 frames a second
  * and the six we keep are 479 of them (docs/firmware/timing.md), so the hardware
  * throws away half the FIFO pressure and half the bus reads.

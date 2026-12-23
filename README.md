@@ -34,7 +34,7 @@ the layout and the reasoning behind every figure.
 | **0x607** the knock control, every second | the retard in the last full-throttle pull and the drive's largest, and which cylinder; the drive's **Knocks**; **CylConfig**, which idle bytes the ECU uses (5.0) |
 | **0x608** lambda, 10× a second | the lambda controller, both probes, the adaptations 032, the altitude factor |
 | **0x609** this drive, every second | the drive's warm idle: minutes, mean IdleHealth, misfires a minute (**DrvMisfIdle**), the weakest cylinder and by how much; and **DrvMisf** (7.0), every misfire of the whole drive, idle or load |
-| **0x60B** the ECU's second frame, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel3`, which the display cannot read itself |
+| **0x60B** the ECU's cells as they are, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel3`, which the display cannot read itself |
 
 **It can also clear the ECU's fault memory** (4.0): the ignition on, the
 engine stopped, the accelerator to the floor three times within seven
@@ -88,8 +88,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,586 B | 32,768 B | 99.4 % | the firmware itself |
-| Data space | 1,609 B | 3,649 B | 44.1 % | RAM |
+| Program space | 32,254 B | 32,768 B | 98.4 % | the firmware itself |
+| Data space | 1,613 B | 3,649 B | 44.2 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written
@@ -211,7 +211,7 @@ repository, [`aqyecu`](https://github.com/PoJD/aqyecu), on 17/12/2026.
 | **`docs/firmware/install.md`** | **from three clones to a working device — start here if you are building one** |
 | `docs/firmware/can-decoding.md` | signal table, the traps, verified values, and the answered and parked questions |
 | **`docs/firmware/changelog.md`** | **release notes: what each flash put in the car, and what the next one will** |
-| `docs/firmware/frames.md` | layout of frames 0x600–0x60B, FuelNow, Range, torque, the diagnostic frame, the ECU frames 0x6B0 and 0x6B1 and what 0x604–0x60B read from them, the drive frame, the knock control's retard through a pull |
+| `docs/firmware/frames.md` | layout of frames 0x600–0x60B, FuelNow, Range, torque, the diagnostic frame, the ECU's own frames 0x6B4 to 0x6B6 and what 0x604–0x60B read from them, the drive frame, the knock control's retard through a pull |
 | `docs/firmware/torquesim/` | **Torque, Power and the pedal on the display, the old gate against the rule of 2/12/2026 — simulations to play in the browser**: [a queue](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/queue.html), [a drive with pulls and engine braking](https://htmlpreview.github.io/?https://github.com/PoJD/canfuel/blob/main/docs/firmware/torquesim/drive.html); `tools/torquesim.py` makes them, `docs/firmware/frames.md` has the rule |
 | `docs/firmware/refuel-reset.md` | resetting the average on refuelling, and the tank audit |
 | `docs/firmware/timing.md` | what every part costs in cycles, and the margins |

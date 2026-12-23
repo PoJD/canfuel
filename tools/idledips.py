@@ -1114,7 +1114,7 @@ KNOCK_COUNT_MAX = 254       # Knocks saturates here; 255 = not known
 KNOCK_STEP_END = 4          # counts of 0.75 degCA under 2,520 rpm and from 5,000
 KNOCK_STEP_MID = 6          # between
 KNOCK_LOAD = 50             # the control works from this A6
-KNOCK_ON_ALL = 0xFF         # the last eight page 0s over it, 0.32 s
+KNOCK_ON_ALL = 0xFF         # 0x6B6's last eight page 0s over it, 0.32 s
 KNOCK_UNKNOWN = 255
 
 
@@ -1183,25 +1183,29 @@ def knock_summary(frames):
     return k.retard_byte(), k.knocks
 
 
-# --- the ECU's own frame, 0x6B0: 0x604 to 0x609 since version 3.0 -------
+# --- the ECU's own frames, 0x6B4 to 0x6B6: 0x604 to 0x609 -----------------
 #
 # compute.c's compute_on_tel(), compute_tel_second() and
-# compute_tel_lambda(), line for line; src/config.h, "the ECU's own frame",
+# compute_tel_lambda(), line for line; src/config.h, "the ECU's own frames",
 # has every rule. replay.py --host-build holds the two to the bit through
-# tel_summary()'s hash.
+# tel_summary()'s hash. The figures are version 3.0's, the frames after it: a
+# capture with the older 0x6B0 is made into them first, reframed().
 
 TEL_IDLE_MIN_Q4 = 2000          # 500 rpm
 TEL_IDLE_MAX_Q4 = 4600          # 1150 rpm
 TEL_WINDOW_S = 60
 TEL_WEAK_MIN_S = 10
-TEL_STATUS_BAND1 = 0x40
-TEL_STATUS_NOCOUNT = 0x80
+TEL_FAST, TEL_CYL, TEL_REST = 0x6B4, 0x6B5, 0x6B6
+TEL_FAST_NOCOUNT = 0x40         # 0x6B4 b0: the misfire detection does not count
+TEL_CYL_BAND1 = 0x80            # 0x6B5 b0: the crank wheel's band 1 learnt
+TEL_LOAD_A6 = 100               # the load's word over the maps' A6
 TEL_S16_UNKNOWN = -32768
 TEL_S16_MIN = -32767
 TEL_ROUGH_N_MAX = 255
 TEL_SHOW_S = 5                  # 0x605's window, seconds (version 5.1)
 TEL_TIMEOUT_MS = 500
-TEL_POS = (0, 2, 3, 1)          # pages 2 and 3: positions 1-4 are cylinders 1, 3, 4, 2
+TEL_POS = (0, 2, 3, 1)          # 0x6B0's pages 2 and 3: cylinders 1, 3, 4, 2
+TEL_CAP = 14894                 # reframed()'s made-up cap: aqyecu's 94, a warm stop
 FLAG_BAND1, FLAG_COUNTING, FLAG_MISF_VALID = 0x04, 0x08, 0x10
 UNKNOWN = 255
 SAT = 254
@@ -1239,13 +1243,68 @@ def _weak(sums, n):
     return q + 1, _sat(_div_round(4 * sums[q] - total, n << 3))
 
 
-class TelTrack:
-    """The converter's reading of the ECU's own frame, 0x6B0.
+def reframed(frames):
+    """A capture's frames with every 0x6B0 made into the three the converter
+    reads after 7.0; as they are where it has none.
 
-    `engine(throttle)` for every 0x280 (the pull), `frame(data, ts,
-    throttle, rpm_q4)` for every 0x6B0, `second(oil_c100)` once a second and
-    `lambda_close()` ten times a second, in the order the firmware runs
-    them. Every attribute is compute.c's tel_t field of the same name;
+    test/logread.h's log_reframe(), its twin: each 0x6B0 is one pass, its
+    time and counter kept, the cells the last that came, nothing before all
+    four of its pages were in, the cap on the load made up (`TEL_CAP`)."""
+    if not any(f.can_id == 0x6B0 for f in frames):
+        return frames
+    out = []
+    rough, misf, retard = [0] * 4, [0] * 4, [0] * 4     # cylinders 1-4
+    status = load = altitude = adapt1 = adapt2 = lam = front = rear = 0
+    pages = turn = 0
+    for f in frames:
+        d = f.data
+        if f.can_id != 0x6B0:
+            out.append(f)
+            continue
+        if len(d) < 8:
+            continue
+        n, page = d[0] & 15, d[0] & 3
+        pages |= 1 << page
+        if page == 0:
+            rough[0], rough[2] = d[1:3], d[3:5]
+            status, load = d[5], d[6] * TEL_LOAD_A6
+        elif page == 1:
+            rough[3], rough[1] = d[1:3], d[3:5]
+            altitude, adapt1, adapt2 = d[5:8]
+        else:
+            to = retard if page == 2 else misf
+            for p, i in enumerate(TEL_POS):
+                to[i] = d[p + 1]
+            lam = d[5:7]
+            if page == 2:
+                front = d[7]
+            else:
+                rear = d[7]
+        if pages != 15:
+            continue
+        i = page
+        new = [(TEL_FAST, bytes((n | (0x40 if status & 0x80 else 0), 0, 0, 0, 0, front)) + lam),
+               (TEL_CYL, bytes((n | (0x80 if status & 0x40 else 0),)) + rough[i]
+                + bytes((misf[i], retard[i], 0, 0, 0)))]
+        if n & 1:
+            which = 0
+            if page == 3:
+                which = turn = turn % 8 + 1
+            cells = {0: (load & 255, load >> 8, TEL_CAP & 255, TEL_CAP >> 8, rear, 0, 0),
+                     1: (altitude, 0, 0, adapt1, adapt2, 0, 0),
+                     6: (0, 255, 0, 0, 0, 0, 0)}.get(which, (0,) * 7)
+            new.append((TEL_REST, bytes((n | which << 4,) + cells)))
+        out += [canlog.Frame(f.ts_ms, can_id, data) for can_id, data in new]
+    return out
+
+
+class TelTrack:
+    """The converter's reading of the ECU's own frames, 0x6B4 to 0x6B6.
+
+    `engine(throttle)` for every 0x280 (the pull), `frame(can_id, data, ts,
+    throttle, rpm_q4)` for every one of the three, `second(oil_c100)` once a
+    second and `lambda_close()` ten times a second, in the order the firmware
+    runs them. Every attribute is compute.c's tel_t field of the same name;
     cylinders 0-3 are cylinders 1-4.
     """
 
@@ -1254,7 +1313,6 @@ class TelTrack:
         self.lost = 0
         self.prev_b0 = 0
         self.seen = False
-        self.status = 0
         self._open()
         self.rough = [TEL_S16_UNKNOWN] * 4
         self.rshow = [TEL_S16_UNKNOWN] * 4     # 0x605: the last TEL_SHOW_S seconds
@@ -1264,7 +1322,7 @@ class TelTrack:
         self.sw_ntot = [0] * 4
         self.sw_idx = 0
         self.load = UNKNOWN
-        self.cap = 0            # 0x6B1's page 1, b1-b2 (decode_state_t.tel2_cap)
+        self.cap = 0
         self.sec_flags = 0
         self.rwin = [[0] * 4 for _ in range(TEL_WINDOW_S)]
         self.rwsum = [0] * 4
@@ -1272,8 +1330,7 @@ class TelTrack:
         self.mwin = [[0] * 4 for _ in range(TEL_WINDOW_S)]
         self.mwsum = [0] * 4
         self.mw_idx = self.mw_n = 0
-        self.mprev = [0] * 4
-        self.mhave = False
+        self.mprev = [None] * 4                # mhave: None until read once
         self.drv_misf = [0] * 4
         self.drv_counted = False
         self.dw_sum = [0] * 4
@@ -1281,7 +1338,6 @@ class TelTrack:
         self.warm_cnt_s = 0
         self.warm_misf = 0
         self.rprev = [0] * 4
-        self.rhave = False
         self.load_on = 0
         self.knocks = UNKNOWN
         self.pull_ret = self.pull_cyl = self.drv_ret = self.drv_cyl = UNKNOWN
@@ -1295,7 +1351,8 @@ class TelTrack:
     def _open(self):
         self.rsum = [0] * 4
         self.rn = [0] * 4
-        self.load_sum = self.load_n = self.p0 = 0
+        self.load_sum = self.load_n = 0
+        self.fast = self.one = False
         self.not_idle = self.not_count = self.not_band = False
         self.pend = [0] * 4
 
@@ -1313,86 +1370,74 @@ class TelTrack:
                 if self.drv_ret == UNKNOWN:
                     self.drv_ret = 0
 
-    def _rough_add(self, i, lo, hi):
-        if self.rn[i] < TEL_ROUGH_N_MAX:
-            v = lo | (hi << 8)
-            self.rsum[i] += v - 0x10000 if v >= 0x8000 else v
-            self.rn[i] += 1
+    def frame(self, can_id, d, ts, throttle, rpm_q4):
+        """compute_on_tel()."""
+        if can_id == TEL_FAST:
+            self._fast(d, ts, throttle, rpm_q4)
+        elif can_id == TEL_CYL:
+            self._cyl(d)
+        elif d[0] >> 4 == 0:
+            load = d[1] | (d[2] << 8)
+            if self.load_n < 255:
+                self.load_sum += load
+                self.load_n += 1
+            self.load_on = (self.load_on << 1) & 0xFF | (load >= KNOCK_LOAD * TEL_LOAD_A6)
+            self.cap = d[3] | (d[4] << 8)
+            self.rear = _sat(d[5])
+        elif d[0] >> 4 == 1:
+            self.altitude = _sat(d[1])
+            self.adapt1 = _sat(d[4] ^ 0x80)
+            self.adapt2 = _sat(d[5])
 
-    def _lambda_add(self, d):
-        if self.ln < 255:
-            self.lsum += (d[5] | (d[6] << 8)) - 32768
-            self.ln += 1
-
-    def frame(self, d, ts, throttle, rpm_q4):
+    def _fast(self, d, ts, throttle, rpm_q4):
         if self.seen and ((d[0] - self.prev_b0) & 0x0F) != 1 and self.lost < 0xFFFF:
             self.lost += 1
         self.prev_b0 = d[0]
-        self.seen = True
+        self.seen = self.fast = True
         self.last_ms = ts
-        page = d[0] & 3
-        if page == 0:
-            self._rough_add(0, d[1], d[2])
-            self._rough_add(2, d[3], d[4])
-            self.status = d[5]
-            self.p0 = min(self.p0 + 1, 255)
-            if throttle > GATE_THROTTLE or rpm_q4 < TEL_IDLE_MIN_Q4 or rpm_q4 > TEL_IDLE_MAX_Q4:
-                self.not_idle = True
-            if not d[5] & TEL_STATUS_BAND1:
-                self.not_band = True
-            if d[5] & TEL_STATUS_NOCOUNT:
-                self.not_count = True
-            if self.load_n < 255:
-                self.load_sum += d[6]
-                self.load_n += 1
-            self.load_on = (self.load_on << 1) & 0xFF | (d[6] >= KNOCK_LOAD)
-        elif page == 1:
-            self._rough_add(3, d[1], d[2])
-            self._rough_add(1, d[3], d[4])
-            self.altitude = _sat(d[5])
-            self.adapt1 = _sat(d[6] ^ 0x80)
-            self.adapt2 = _sat(d[7])
-        elif page == 2:
-            for p in range(4):
-                i = TEL_POS[p]
-                v = _sat(d[p + 1])
-                w = self.rprev[i]
-                # one step of the ECU's, not every rise: no more than a
-                # step, and from nought a step with the control working
-                # (before the first page 2 Knocks is UNKNOWN, over the most)
-                if (w < v <= w + KNOCK_STEP_MID and self.knocks < KNOCK_COUNT_MAX
-                        and (w or (v >= KNOCK_STEP_END
-                                   and self.load_on == KNOCK_ON_ALL))):
-                    self.knocks += 1
-                self.rprev[i] = v
-                if self.pull_now:
-                    if v > self.pull_ret:
-                        self.pull_ret, self.pull_cyl = v, i + 1
-                    if v > self.drv_ret:
-                        self.drv_ret, self.drv_cyl = v, i + 1
-            if not self.rhave:
-                self.rhave = True
-                self.knocks = 0
-            self._lambda_add(d)
-            self.front = _sat(d[7])
-        else:
-            for p in range(4):
-                i = TEL_POS[p]
-                v = d[p + 1]
-                if self.mhave:
-                    v = v - self.mprev[i] if v >= self.mprev[i] else v
-                    self.pend[i] = min(self.pend[i] + v, 255)
-                self.mprev[i] = d[p + 1]
-            self.mhave = True
-            self._lambda_add(d)
-            self.rear = _sat(d[7])
+        if throttle > GATE_THROTTLE or rpm_q4 < TEL_IDLE_MIN_Q4 or rpm_q4 > TEL_IDLE_MAX_Q4:
+            self.not_idle = True
+        if d[0] & TEL_FAST_NOCOUNT:
+            self.not_count = True
+        self.front = _sat(d[5])
+        if self.ln < 255:
+            self.lsum += (d[6] | (d[7] << 8)) - 32768
+            self.ln += 1
+
+    def _cyl(self, d):
+        i = d[0] & 3
+        self.one = True
+        if not d[0] & TEL_CYL_BAND1:
+            self.not_band = True
+        if self.rn[i] < TEL_ROUGH_N_MAX:
+            v = d[1] | (d[2] << 8)
+            self.rsum[i] += v - 0x10000 if v >= 0x8000 else v
+            self.rn[i] += 1
+        if self.mprev[i] is not None:
+            v = d[3] - self.mprev[i] if d[3] >= self.mprev[i] else d[3]
+            self.pend[i] = min(self.pend[i] + v, 255)
+        self.mprev[i] = d[3]
+        v, w = _sat(d[4]), self.rprev[i]
+        self.rprev[i] = v
+        if self.knocks == UNKNOWN:
+            self.knocks = 0
+        # one step of the ECU's, not every rise: no more than a step, and
+        # from nought a step with the control working
+        if (w < v <= w + KNOCK_STEP_MID and self.knocks < KNOCK_COUNT_MAX
+                and (w or (v >= KNOCK_STEP_END and self.load_on == KNOCK_ON_ALL))):
+            self.knocks += 1
+        if self.pull_now:
+            if v > self.pull_ret:
+                self.pull_ret, self.pull_cyl = v, i + 1
+            if v > self.drv_ret:
+                self.drv_ret, self.drv_cyl = v, i + 1
 
     def second(self, oil_c100):
         warm = oil_c100 is not None and oil_c100 >= HIST_WARM_OIL_C * 100
-        band = self.p0 != 0 and not self.not_band
-        counting = self.p0 != 0 and not self.not_count
+        band = self.one and not self.not_band
+        counting = self.fast and not self.not_count
         valid = band and counting
-        idle = band and not self.not_idle
+        idle = band and self.fast and not self.not_idle
         all4 = True
         for i in range(4):
             if self.rn[i] == 0:
@@ -1406,10 +1451,9 @@ class TelTrack:
             self.rshow[i] = _rough_mean(self.sw_tot[i], self.sw_ntot[i])
         self.sw_idx = (self.sw_idx + 1) % TEL_SHOW_S
         # 0x604's Load in VCDS's per cent (version 4.0, config.h LOAD_PCT_MAX):
-        # 100 x A6 / floor(cap / 100) over the second's frames.
-        d = self.cap // 100
-        self.load = (UNKNOWN if self.load_n == 0 or d == 0
-                     else min(_div_round(self.load_sum * 100, d * self.load_n), 100))
+        # 100 x the load over its cap, over the second's page 0s.
+        self.load = (UNKNOWN if self.load_n == 0 or self.cap == 0
+                     else min(_div_round(self.load_sum * 100, self.cap * self.load_n), 100))
         self.sec_flags = ((FLAG_BAND1 if band else 0) | (FLAG_COUNTING if counting else 0)
                           | (FLAG_MISF_VALID if valid else 0))
         if idle and all4:
@@ -1490,7 +1534,7 @@ def tel_summary(frames):
     h = 2166136261
     secs = 0
     next_sec = next_lam = None
-    for f in frames:
+    for f in reframed(frames):
         if f.ts_ms is None:
             return {}
         ts = f.ts_ms
@@ -1529,10 +1573,8 @@ def tel_summary(frames):
             t.engine(throttle)
         elif f.can_id == 0x420 and len(d) >= 4:
             oil = None if d[3] == 0xFF else (d[3] - 60) * 100
-        elif f.can_id == 0x6B0 and len(d) >= 8:
-            t.frame(d, ts, throttle, rpm_q4)
-        elif f.can_id == 0x6B1 and len(d) >= 8 and d[0] & 7 == 1:
-            t.cap = d[1] | (d[2] << 8)
+        elif TEL_FAST <= f.can_id <= TEL_REST and len(d) >= 8:
+            t.frame(f.can_id, d, ts, throttle, rpm_q4)
     misf, misf_all, wc, wb = t.hist()
     return {"tel_hash": h, "tel_seconds": secs, "tel_lost": t.lost,
             "tel_knocks": t.knocks, "tel_drv_ret": t.drv_ret,
@@ -1543,7 +1585,7 @@ def tel_summary(frames):
 def firmware_summary(path):
     """What `replay.py --host-build` compares against test/build/replay_host
     since version 3.0: IdleHealth's grade and the drive's warm idle from
-    0x280 (roughness(), drive_summary()), and everything of the ECU's frame
+    0x280 (roughness(), drive_summary()), and everything of the ECU's frames
     (tel_summary()). Empty for a log with no timestamps."""
     frames = canlog.parse_file(path, fix_doubled=os.path.basename(path).startswith("02"))
     if not frames or frames[0].ts_ms is None:

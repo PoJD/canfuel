@@ -769,39 +769,56 @@ static void test_drive_frames_read_unknown_on_a_quiet_bus(void)
     TT_EQ(out[7] & 0x1Fu, 0u);
 }
 
-/* --- 0x60B, the ECU's second frame (version 4.0) ------------------------ */
+/* --- 0x60B, the ECU's cells as they are (version 4.0; from 0x6B4 and
+ * 0x6B6 after 7.0) -------------------------------------------------------- */
 
-/* A frame of 0x6B1 through decode_frame(), as main.c hands it on. */
-static void feed2(decode_state_t *st, uint8_t b0, uint8_t b1, uint8_t b2,
-                  uint8_t b4, uint8_t b5, uint8_t b6)
+/* A frame of the ECU's through decode_frame(), as main.c hands it on. */
+static void feed_fast(decode_state_t *st, uint16_t maf, uint8_t plate,
+                      uint8_t spark)
 {
-    uint8_t d[8] = { 0 };
+    uint8_t d[8];
+    ecu_state_t e;
 
-    d[0] = b0; d[1] = b1; d[2] = b2; d[4] = b4; d[5] = b5; d[6] = b6;
-    d[3] = (uint8_t)(b0 + 0xA0u);          /* page 1's b3, the supply      */
-    TT_TRUE(decode_frame(st, CAN_ID_TEL2, d, 8u));
+    memset(&e, 0, sizeof e);
+    e.maf = maf; e.plate = plate; e.spark = spark;
+    ecu_fast(&e, 3u, d);
+    TT_TRUE(decode_frame(st, CAN_ID_TEL_FAST, d, 8u));
 }
 
-/* A fault page of 0x6B1: n records, b2 the record and part, b3-b4 the code. */
+static void feed_slow(decode_state_t *st, uint8_t intake, uint8_t supply)
+{
+    uint8_t d[8];
+    ecu_state_t e;
+
+    memset(&e, 0, sizeof e);
+    e.intake = intake; e.supply = supply;
+    ecu_rest(&e, 3u, 1u, d);
+    TT_TRUE(decode_frame(st, CAN_ID_TEL_REST, d, 8u));
+}
+
+/* A fault page: n records, the record and part, the code. */
 static void feed_fault(decode_state_t *st, uint8_t n, uint8_t rec,
                        uint8_t hi, uint8_t lo)
 {
-    uint8_t d[8] = { 0x15, 0, 0, 0, 0, 0, 0, 0 };
+    uint8_t d[8];
+    ecu_state_t e;
 
-    d[1] = n; d[2] = rec; d[3] = hi; d[4] = lo;
-    TT_TRUE(decode_frame(st, CAN_ID_TEL2, d, 8u));
+    memset(&e, 0, sizeof e);
+    e.faults = n; e.fault_rec = rec;
+    e.fault_code = (uint16_t)(((uint16_t)hi << 8) | lo);
+    ecu_rest(&e, 3u, 6u, d);
+    TT_TRUE(decode_frame(st, CAN_ID_TEL_REST, d, 8u));
 }
 
-/* Live: a 0x480 and a 0x6B0 through the core, at t. */
+/* Live: a 0x480 and a 0x6B4 through the core, at t -- its cells nought. */
 static void live_at(compute_t *c, decode_state_t *st, uint32_t t)
 {
     static const uint8_t fuel[4] = { 0x00, 0x00, 0x10, 0x00 };
-    static const uint8_t tel[8] = { 0x00, 0, 0, 0, 0, 0x40, 0, 0 };
 
     TT_TRUE(decode_frame(st, CAN_ID_FUEL, fuel, 4u));
     compute_on_fuel(c, st, t);
-    TT_TRUE(decode_frame(st, CAN_ID_TEL, tel, 8u));
-    compute_on_tel(c, st, t);
+    feed_fast(st, 0u, 0u, 0u);
+    compute_on_tel(c, st, CAN_ID_TEL_FAST, t);
 }
 
 /* mfd15's rows of 0x60B: Air 060B;0;0;2 (x 0.06938, -0.06938), Plate
@@ -819,12 +836,12 @@ static void test_air_frame_offsets(void)
     decode_init(&st);
     compute_init(&c);
     live_at(&c, &st, 1000u);
-    feed2(&st, 0x10u, 0xA1u, 0x05u, 0x00u, 0xC4u, 0x42u);  /* page 0 */
-    feed2(&st, 0x11u, 0x00u, 0x00u, 0x77u, 0x00u, 0x00u);  /* page 1 */
-    feed_fault(&st, 2u, 0x00u, 0x12u, 0x40u);  /* page 5: P1240, record 0 */
+    feed_fast(&st, 2u * 1441u + 1u, 0xC4u, 0x42u);
+    feed_slow(&st, 0x77u, 0xB1u);
+    feed_fault(&st, 2u, 0x00u, 0x12u, 0x40u);  /* P1240, record 0 */
     txframes_air(&c, &st, 1000u, out);
 
-    TT_EQ(be16(out + 0), 0x05A1u + 1u);    /* Air 1441 counts, one up       */
+    TT_EQ(be16(out + 0), 1441u + 1u);      /* Air: half the meter's, one up */
     TT_EQ(out[2], 0xC4u + 1u);             /* Plate                         */
     TT_EQ(out[3], 255u - 0x42u);           /* Spark inverted: 0x42 is 22.5  */
     TT_EQ(0.75 * out[3] - 119.25, 0.75 * (96 - 0x42));
@@ -832,12 +849,21 @@ static void test_air_frame_offsets(void)
     TT_EQ(be16(out + 5), 1240u + 1u);      /* Fault P1240, one up           */
     TT_EQ(out[7], 0xB1u + 1u);             /* EcuVolt: 177 counts, 12.39 V  */
 
-    /* Page 4 is page 0 again; pages 2, 3, 6, 7 leave every cell. */
-    feed2(&st, 0x14u, 0x2Du, 0x00u, 0x00u, 0x0Bu, 0x60u);
-    feed2(&st, 0x12u, 0xEEu, 0xEEu, 0xEEu, 0xEEu, 0xEEu);
-    feed2(&st, 0x13u, 0xEEu, 0xEEu, 0xEEu, 0xEEu, 0xEEu);
-    feed2(&st, 0x16u, 0xEEu, 0xEEu, 0xEEu, 0xEEu, 0xEEu);
-    feed2(&st, 0x17u, 0xEEu, 0xEEu, 0xEEu, 0xEEu, 0xEEu);
+    /* The next pass; 0x6B5 and every page of 0x6B6 but 1 and 6 leave every
+     * cell. */
+    feed_fast(&st, 90u, 0x0Bu, 0x60u);
+    {
+        uint8_t d[8] = { 0, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE };
+        uint8_t page;
+
+        TT_TRUE(decode_frame(&st, CAN_ID_TEL_CYL, d, 8u));
+        for (page = 0u; page < 16u; page++) {
+            if (page != 1u && page != 6u) {
+                d[0] = (uint8_t)(page << 4 | 3u);
+                TT_TRUE(decode_frame(&st, CAN_ID_TEL_REST, d, 8u));
+            }
+        }
+    }
     txframes_air(&c, &st, 1000u, out);
     TT_EQ(be16(out + 0), 45u + 1u);
     TT_EQ(out[2], 0x0Bu + 1u);
@@ -848,17 +874,15 @@ static void test_air_frame_offsets(void)
 
     /* A short frame is refused and changes nothing. */
     {
-        uint8_t d[8] = { 0x10, 0x99, 0x99, 0, 0, 0x99, 0x99, 0 };
-        TT_FALSE(decode_frame(&st, CAN_ID_TEL2, d, 7u));
+        uint8_t d[8] = { 0x03, 0x99, 0x99, 0x99, 0x99, 0x99, 0x99, 0 };
+        TT_FALSE(decode_frame(&st, CAN_ID_TEL_FAST, d, 7u));
         txframes_air(&c, &st, 1000u, out);
         TT_EQ(be16(out + 0), 46u);
     }
 }
 
-/* Not known: before a page came, every cell of it; and every byte once 0x6B0
- * is quiet, though 0x6B1's cells stand -- the second frame comes only behind
- * the first. An image that sends 0x6B0 alone (`-tel2`) reads not known
- * throughout. */
+/* Not known: before a frame or a page came, every cell of it; and every byte
+ * once 0x6B4 is quiet, though the cells stand. */
 static void test_air_frame_reads_not_known(void)
 {
     decode_state_t st;
@@ -874,16 +898,16 @@ static void test_air_frame_reads_not_known(void)
     }
 
     live_at(&c, &st, 1000u);
-    txframes_air(&c, &st, 1000u, out);         /* -tel2: 0x6B0 alone       */
-    for (i = 0; i < TXFRAME_DLC; i++) {
+    txframes_air(&c, &st, 1000u, out);         /* 0x6B4 alone              */
+    TT_EQ(be16(out + 0), 1u);
+    TT_EQ(out[2], 1u);
+    TT_EQ(out[3], 255u);
+    for (i = 4; i < TXFRAME_DLC; i++) {
         TT_EQ(out[i], 0u);
     }
 
-    feed2(&st, 0x11u, 0x00u, 0x00u, 0x77u, 0x00u, 0x00u);  /* page 1 only */
+    feed_slow(&st, 0x77u, 0xB1u);              /* page 1, no fault page    */
     txframes_air(&c, &st, 1000u, out);
-    TT_EQ(be16(out + 0), 0u);
-    TT_EQ(out[2], 0u);
-    TT_EQ(out[3], 0u);
     TT_TRUE(out[4] != 0u);
     TT_EQ(be16(out + 5), 0u);
     TT_TRUE(out[7] != 0u);

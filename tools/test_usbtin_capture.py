@@ -188,7 +188,7 @@ class Filter(unittest.TestCase):
         def rolls(name):
             return {i for i in uc.FILTER_KEEPS if uc.accepts(name, i)[0]}
         self.assertEqual(set(uc.FILTER_KEEPS) - rolls("kept"), {0x420, 0x480, 0x520})
-        self.assertEqual(rolls("split"), {0x280, 0x480, 0x6B0, 0x6B1, 0x6B2, 0x6B3})
+        self.assertEqual(rolls("split"), {0x280, 0x480, *range(0x6B0, 0x6B7)})
 
     def test_no_data_byte_is_filtered_and_no_extended_frame_let_in(self):
         for name in uc.FILTERS:

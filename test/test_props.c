@@ -489,6 +489,7 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
     for (i = 0; i < 400000; i++) {
         uint8_t f[8];
         uint32_t pick = rnd_upto(999u);
+        uint16_t id = (uint16_t)(CAN_ID_TEL_FAST + (uint32_t)i % 3u);
 
         for (k = 0; k < 8u; k++) {
             f[k] = (uint8_t)rnd_upto(255u);
@@ -496,19 +497,19 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
         if (pick < 900u) {
             /* Mostly an honest frame: the counter steps, small retards and
              * counters, a learnt wheel. */
-            f[0] = (uint8_t)((c.tel.prev_b0 + 1u) & 0x0Fu);
-            if ((f[0] & 3u) == 0u) {
-                f[5] = (uint8_t)(TEL_STATUS_BAND1 | (rnd_upto(9u) == 0u ? TEL_STATUS_NOCOUNT : 0u));
-            }
-            if ((f[0] & 3u) >= 2u) {
-                for (k = 1; k <= 4u; k++) {
-                    f[k] = (uint8_t)rnd_upto(12u);
-                }
+            f[0] &= 0xF0u;
+            if (id == CAN_ID_TEL_FAST) {
+                f[0] = (uint8_t)(((c.tel.prev_b0 + 1u) & 0x0Fu) |
+                                 (rnd_upto(29u) == 0u ? TEL_FAST_NOCOUNT : 0u));
+            } else if (id == CAN_ID_TEL_CYL) {
+                f[0] = (uint8_t)((c.tel.prev_b0 & 0x0Fu) | TEL_CYL_BAND1);
+                f[3] = (uint8_t)rnd_upto(12u);
+                f[4] = (uint8_t)rnd_upto(12u);
             }
         }
-        TT_TRUE(decode_frame(&st, CAN_ID_TEL, f, 8u));
-        compute_on_tel(&c, &st, now);
-        now += 10u;
+        TT_TRUE(decode_frame(&st, id, f, 8u));
+        compute_on_tel(&c, &st, id, now);
+        now += (id == CAN_ID_TEL_REST) ? 10u : 0u;
         st.throttle = (uint8_t)(rnd_upto(99u) < 30u ? 218u : THROTTLE_REST);
         st.rpm_q4 = (uint16_t)(rnd_upto(99u) < 70u ? 800u * 4u : rnd_upto(24000u));
         compute_on_engine(&c, &st, now);

@@ -43,16 +43,25 @@ static void test_torque_and_throttle(void)
     TT_EQ(st.torque_ind_cnm, 0x25 * TORQUE_CNM_PER_BIT);
 }
 
-/* 0x6B0, the ECU's own frame: copied as it came, and refused short. */
-static void test_the_ecu_frame_is_copied(void)
+/* The ECU's own frames: copied as they came, and refused short; its older
+ * two are not ours after 7.0. */
+static void test_the_ecu_frames_are_copied(void)
 {
+    static const uint16_t k_ids[3] = { CAN_ID_TEL_FAST, CAN_ID_TEL_CYL, CAN_ID_TEL_REST };
     decode_state_t st;
-    const uint8_t f[8] = { 0x80, 0x11, 0x50, 0x1B, 0xDF, 0xF7, 0x4F, 0xB8 };
+    uint8_t f[8] = { 0x80, 0x11, 0x50, 0x1B, 0xDF, 0xF7, 0x4F, 0xB8 };
+    unsigned i;
+
     decode_init(&st);
-    TT_TRUE(decode_frame(&st, CAN_ID_TEL, f, 8u));
-    TT_EQ(st.tel[0], 0x80);
-    TT_EQ(st.tel[7], 0xB8);
-    TT_FALSE(decode_frame(&st, CAN_ID_TEL, f, 7u));
+    for (i = 0; i < 3u; i++) {
+        f[7] = (uint8_t)(0xB8u + i);
+        TT_TRUE(decode_frame(&st, k_ids[i], f, 8u));
+        TT_EQ(st.tel[0], 0x80);
+        TT_EQ(st.tel[7], 0xB8 + i);
+        TT_FALSE(decode_frame(&st, k_ids[i], f, 7u));
+    }
+    TT_FALSE(decode_frame(&st, 0x6B0u, f, 8u));
+    TT_FALSE(decode_frame(&st, 0x6B1u, f, 8u));
 }
 
 static void test_clt(void)
@@ -289,7 +298,7 @@ int main(void)
     printf("test_decode\n");
     TT_RUN(test_rpm);
     TT_RUN(test_torque_and_throttle);
-    TT_RUN(test_the_ecu_frame_is_copied);
+    TT_RUN(test_the_ecu_frames_are_copied);
     TT_RUN(test_clt);
     TT_RUN(test_clt_error_value);
     TT_RUN(test_oil_scale);

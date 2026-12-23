@@ -1998,58 +1998,77 @@ static void test_a_new_start_clears_the_grade(void)
     TT_EQ(compute_idle_s(&c), 0u);
 }
 
-/* --- the ECU's own frame, 0x6B0 (version 3.0) ----------------------------
+/* --- the ECU's own frames, 0x6B4 to 0x6B6 (version 3.0's figures; these
+ * frames after 7.0) ---------------------------------------------------------
  *
- * The twin is tools/test_idledips.py, TelFrame: the same frames, the same
- * numbers. replay.py --host-build holds the two to the bit over every
+ * The twin is tools/test_idledips.py, TheEcusFrames: the same frames, the
+ * same numbers. replay.py --host-build holds the two to the bit over every
  * timestamped fixture; these hold the rules config.h names, one by one. */
 
-/* One 0x6B0 through decode_frame(), as the car sends it: b0 the ECU's
- * counter, the rest as given. */
-static void tel_in(compute_t *c, decode_state_t *st, uint32_t now, uint8_t b0,
-                   uint8_t b1, uint8_t b2, uint8_t b3, uint8_t b4,
-                   uint8_t b5, uint8_t b6, uint8_t b7)
+/* One frame through decode_frame(), as main.c hands it on. */
+static void tel_in(compute_t *c, decode_state_t *st, uint32_t now,
+                   uint16_t id, const uint8_t *f)
+{
+    TT_TRUE(decode_frame(st, id, f, 8u));
+    compute_on_tel(c, st, id, now);
+}
+
+/* One pass of the ECU: 0x6B4, a cylinder's 0x6B5, and every other pass a
+ * page of 0x6B6 -- page 0 and page 1 in turn, which is page 1 oftener than
+ * the car has it. */
+static void ecu_pass(compute_t *c, decode_state_t *st, uint32_t now,
+                     uint8_t *n, const ecu_state_t *e)
 {
     uint8_t f[8];
 
-    f[0] = b0; f[1] = b1; f[2] = b2; f[3] = b3;
-    f[4] = b4; f[5] = b5; f[6] = b6; f[7] = b7;
-    TT_TRUE(decode_frame(st, CAN_ID_TEL, f, 8u));
-    compute_on_tel(c, st, now);
+    ecu_fast(e, *n, f);
+    tel_in(c, st, now, CAN_ID_TEL_FAST, f);
+    ecu_cyl(e, *n, f);
+    tel_in(c, st, now, CAN_ID_TEL_CYL, f);
+    if ((*n & 1u) != 0u) {
+        ecu_rest(e, *n, (*n & 3u) == 1u ? 0u : 1u, f);
+        tel_in(c, st, now, CAN_ID_TEL_REST, f);
+    }
+    *n = (uint8_t)((*n + 1u) & 0x0Fu);
 }
 
-/* One second of the four pages at an idle, the counter stepping by one:
- * roughness words r1..r4 (cylinders 1-4), the status byte, the misfire
- * counters m1..m4 (cylinders 1-4), the retards k1..k4. 25 rounds of four
- * pages, then the second closed. */
+/* One second of a hundred passes at an idle: roughness words r and
+ * misfire counters m and retards k of cylinders 1-4, whether the detection
+ * counts and band 1 is learnt, the cap on the load. Then the second closed. */
 typedef struct {
     int16_t  r[4];
     uint8_t  status;
     uint8_t  m[4];
     uint8_t  k[4];
+    uint16_t cap;
 } tel_sec_t;
 
-static void tel_second_of(compute_t *c, decode_state_t *st, uint32_t *now,
-                          uint8_t *b0, const tel_sec_t *s)
-{
-    unsigned n;
+#define TEL_OK       0x01u                      /* counting, band 1 learnt */
+#define TEL_NOCOUNT  0x03u                      /* band 1, not counting    */
 
-    for (n = 0; n < 25u; n++) {
-        uint16_t r1 = (uint16_t)s->r[0], r2 = (uint16_t)s->r[1];
-        uint16_t r3 = (uint16_t)s->r[2], r4 = (uint16_t)s->r[3];
-        tel_in(c, st, *now, *b0, (uint8_t)r1, (uint8_t)(r1 >> 8),
-               (uint8_t)r3, (uint8_t)(r3 >> 8), s->status, 30u, 0u);
-        *b0 = (uint8_t)((*b0 + 1u) & 0x0Fu);
-        tel_in(c, st, *now + 10u, *b0, (uint8_t)r4, (uint8_t)(r4 >> 8),
-               (uint8_t)r2, (uint8_t)(r2 >> 8), 120u, 0x7Au, 135u);
-        *b0 = (uint8_t)((*b0 + 1u) & 0x0Fu);
-        tel_in(c, st, *now + 20u, *b0, s->k[0], s->k[2], s->k[3], s->k[1],
-               0x00u, 0x80u, 90u);
-        *b0 = (uint8_t)((*b0 + 1u) & 0x0Fu);
-        tel_in(c, st, *now + 30u, *b0, s->m[0], s->m[2], s->m[3], s->m[1],
-               0x00u, 0x80u, 120u);
-        *b0 = (uint8_t)((*b0 + 1u) & 0x0Fu);
-        *now += 40u;
+static void tel_second_of(compute_t *c, decode_state_t *st, uint32_t *now,
+                          uint8_t *n, const tel_sec_t *s)
+{
+    ecu_state_t e;
+    unsigned i;
+
+    memset(&e, 0, sizeof e);
+    memcpy(e.rough, s->r, sizeof e.rough);
+    memcpy(e.misf, s->m, sizeof e.misf);
+    memcpy(e.retard, s->k, sizeof e.retard);
+    e.band1 = (s->status & 1u) != 0u;
+    e.nocount = (s->status & 2u) != 0u;
+    e.lambda = 0x8000u;
+    e.load = 3000u;                             /* A6 30 */
+    e.cap = s->cap;
+    e.front = 90u;
+    e.rear = 120u;
+    e.altitude = 120u;
+    e.adapt1 = 0xFAu;
+    e.adapt2 = 135u;
+    for (i = 0; i < 100u; i++) {
+        ecu_pass(c, st, *now, n, &e);
+        *now += 10u;
     }
     compute_tel_second(c, st);
     compute_tel_weak(c);
@@ -2063,8 +2082,6 @@ static void tel_idle_state(decode_state_t *st, bool warm)
     st->speed_mmh = 5u;
     st->oil_c100 = warm ? 9000 : 4000;
 }
-
-#define TEL_OK  (TEL_STATUS_BAND1)              /* counting, band 1 learnt */
 
 static void test_the_ecu_frame_is_not_known_before_it_comes(void)
 {
@@ -2095,12 +2112,11 @@ static void test_the_roughness_is_the_seconds_mean_by_cylinder(void)
     decode_state_t st;
     uint32_t now = 1000u;
     uint8_t b0 = 0u;
-    tel_sec_t s = { { 256, 512, -384, 1000 }, TEL_OK, { 0 }, { 0 } };
+    tel_sec_t s = { { 256, 512, -384, 1000 }, TEL_OK, { 0 }, { 0 }, 14894u };
 
     compute_init(&c);
     decode_init(&st);
     tel_idle_state(&st, true);
-    st.tel2_cap = 14894u;                            /* 0x6B1's, aqyecu's 94 */
     tel_second_of(&c, &st, &now, &b0, &s);
     TT_EQ(compute_tel_rough(&c, 1u), 100);           /* 1.00 */
     TT_EQ(compute_tel_rough(&c, 2u), 200);
@@ -2109,19 +2125,19 @@ static void test_the_roughness_is_the_seconds_mean_by_cylinder(void)
     TT_TRUE(compute_tel_live(&c, now));
     TT_FALSE(compute_tel_live(&c, now + TEL_TIMEOUT_MS + 50u));
     TT_EQ(c.tel.lost, 0u);
-    /* Load in VCDS's per cent: A6 30 over floor(14894 / 100) = 148 is
-     * 20.27 %, 20 -- beside VCDS's 20 % at A6 29 on that warm stop. */
+    /* Load in VCDS's per cent: 3000 over aqyecu's 94's cap, 14894, is
+     * 20.14 %, 20 -- beside VCDS's 20 % at A6 29 on that warm stop. */
     TT_EQ(c.tel.load, 20u);
 
-    /* No cap -- the engine stopped, or an image without 0x6B1: not known.
+    /* No cap -- the engine stopped: not known.
      * At or over the cap: 100, never more. */
-    st.tel2_cap = 0u;
+    s.cap = 0u;
     tel_second_of(&c, &st, &now, &b0, &s);
     TT_EQ(c.tel.load, HEALTH_UNKNOWN);
-    st.tel2_cap = 2999u;                             /* D 29, A6 30 */
+    s.cap = 2999u;
     tel_second_of(&c, &st, &now, &b0, &s);
     TT_EQ(c.tel.load, 100u);
-    st.tel2_cap = 14894u;
+    s.cap = 14894u;
 
     /* A second with no frame at all: its own mean not known, not the last;
      * 0x605 shows the window's until TEL_SHOW_S seconds have none. */
@@ -2149,8 +2165,8 @@ static void test_the_shown_roughness_is_the_last_five_seconds(void)
     decode_state_t st;
     uint32_t now = 1000u;
     uint8_t b0 = 0u, k;
-    tel_sec_t calm = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 } };
-    tel_sec_t weak = { { 256, 256, 768, 256 }, TEL_OK, { 0 }, { 0 } };
+    tel_sec_t calm = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 }, 0u };
+    tel_sec_t weak = { { 256, 256, 768, 256 }, TEL_OK, { 0 }, { 0 }, 0u };
 
     compute_init(&c);
     decode_init(&st);
@@ -2182,14 +2198,20 @@ static void test_a_lost_frame_is_counted(void)
 {
     compute_t c;
     decode_state_t st;
+    ecu_state_t e;
+    uint32_t now = 1000u;
+    uint8_t n = 14u;
+    unsigned i;
 
     compute_init(&c);
     decode_init(&st);
-    tel_in(&c, &st, 0u, 14u, 0, 0, 0, 0, 0, 0, 0);
-    tel_in(&c, &st, 10u, 15u, 0, 0, 0, 0, 0, 0, 0);
-    tel_in(&c, &st, 20u, 0u, 0, 0, 0, 0, 0, 0, 0);    /* wraps: fine */
+    memset(&e, 0, sizeof e);
+    for (i = 0; i < 40u; i++) {                       /* wraps: fine */
+        ecu_pass(&c, &st, now, &n, &e);
+    }
     TT_EQ(c.tel.lost, 0u);
-    tel_in(&c, &st, 40u, 2u, 0, 0, 0, 0, 0, 0, 0);    /* 1 missed */
+    n = (uint8_t)((n + 1u) & 0x0Fu);                  /* one missed */
+    ecu_pass(&c, &st, now, &n, &e);
     TT_EQ(c.tel.lost, 1u);
 }
 
@@ -2202,7 +2224,7 @@ static void test_misfires_count_only_while_the_ecu_counts(void)
     decode_state_t st;
     uint32_t now = 1000u;
     uint8_t b0 = 0u;
-    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 10, 0, 200, 0 }, { 0 } };
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 10, 0, 200, 0 }, { 0 }, 0u };
 
     compute_init(&c);
     decode_init(&st);
@@ -2220,7 +2242,7 @@ static void test_misfires_count_only_while_the_ecu_counts(void)
     TT_EQ(compute_tel_drv_misf(&c, 3u), 3u);
 
     /* Detection off: the rises are left out, and the live figures say so. */
-    s.status = TEL_STATUS_BAND1 | TEL_STATUS_NOCOUNT;
+    s.status = TEL_NOCOUNT;
     s.m[0] = 20u;
     tel_second_of(&c, &st, &now, &b0, &s);
     TT_EQ(compute_tel_misf(&c, 1u), HEALTH_UNKNOWN);
@@ -2252,7 +2274,7 @@ static void test_the_misfire_window_is_the_idles(void)
     uint32_t now = 1000u;
     uint8_t b0 = 0u;
     unsigned i;
-    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 } };
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 }, 0u };
 
     compute_init(&c);
     decode_init(&st);
@@ -2287,7 +2309,7 @@ static void test_the_weakest_cylinder_over_the_idle(void)
     unsigned i;
     hist_record_t h;
     /* 1.00, 1.00, 3.00, 1.00: the mean 1.50, 3 by 1.50 = 75 steps */
-    tel_sec_t s = { { 256, 256, 768, 256 }, TEL_OK, { 0 }, { 0 } };
+    tel_sec_t s = { { 256, 256, 768, 256 }, TEL_OK, { 0 }, { 0 }, 0u };
 
     compute_init(&c);
     decode_init(&st);
@@ -2312,22 +2334,24 @@ static void test_the_weakest_cylinder_over_the_idle(void)
 
 /* Knocks: every rise of any cylinder's retard, through the whole drive;
  * PullRetard only in a pull, read from KNOCK_HOLD_FRAMES of full throttle. */
-/* 40 ms: four frames of 0x280, a page 0 with the load A6 as given
- * (tel_second_of's is 30, under the knock control's gate) and a page 2
- * with the retards k1..k4. */
+/* 40 ms: four frames of 0x280 and four passes of the ECU, so each
+ * cylinder's retard once and one page 0, with the load A6 as given
+ * (tel_second_of's is 30, under the knock control's gate). */
 static void tel_knock_round(compute_t *c, decode_state_t *st, uint32_t *now,
-                            uint8_t *b0, uint8_t load, const uint8_t *k)
+                            uint8_t *n, uint8_t load, const uint8_t *k)
 {
-    unsigned n;
+    ecu_state_t e;
+    unsigned i;
 
-    for (n = 0; n < 4u; n++) {
-        compute_on_engine(c, st, *now + 10u * n);
+    memset(&e, 0, sizeof e);
+    memcpy(e.retard, k, sizeof e.retard);
+    e.band1 = true;
+    e.load = (uint16_t)(load * 100u);
+    for (i = 0; i < 4u; i++) {
+        compute_on_engine(c, st, *now);
+        ecu_pass(c, st, *now, n, &e);
+        *now += 10u;
     }
-    tel_in(c, st, *now, *b0, 0u, 1u, 0u, 1u, TEL_OK, load, 0u);
-    *b0 = (uint8_t)((*b0 + 2u) & 0x0Fu);
-    tel_in(c, st, *now + 20u, *b0, k[0], k[2], k[3], k[1], 0x00u, 0x80u, 90u);
-    *b0 = (uint8_t)((*b0 + 2u) & 0x0Fu);
-    *now += 40u;
 }
 
 /* A second and a round of them. */
@@ -2428,30 +2452,92 @@ static void test_a_stored_retard_put_back_is_no_knock(void)
     TT_EQ(c.tel.knocks, 2u);
 }
 
-/* The lambda controller: the mean of the tenth, held over one with none. */
+/* The lambda controller: the mean of the tenth, held over one with none;
+ * the probes, 032 and the altitude as last received. */
 static void test_lambda_is_the_tenths_mean(void)
 {
     compute_t c;
     decode_state_t st;
+    ecu_state_t e;
+    uint8_t n = 0u;
 
     compute_init(&c);
     decode_init(&st);
-    tel_in(&c, &st, 0u, 2u, 0, 0, 0, 0, 0x00u, 0x81u, 90u);   /* +256 */
-    tel_in(&c, &st, 10u, 3u, 0, 0, 0, 0, 0x00u, 0x7Fu, 91u);  /* -256 */
-    tel_in(&c, &st, 20u, 6u, 0, 0, 0, 0, 0x03u, 0x80u, 92u);  /* +3 */
+    memset(&e, 0, sizeof e);
+    e.rear = 91u;
+    e.altitude = 128u;
+    e.adapt1 = 0xFAu;                                 /* -6 */
+    e.adapt2 = 135u;
+    e.lambda = 0x8100u; e.front = 90u;                /* +256 */
+    ecu_pass(&c, &st, 0u, &n, &e);
+    e.lambda = 0x7F00u; e.front = 91u;                /* -256 */
+    ecu_pass(&c, &st, 10u, &n, &e);
+    e.lambda = 0x8003u; e.front = 92u;                /* +3 */
+    ecu_pass(&c, &st, 20u, &n, &e);
     compute_tel_lambda(&c);
     TT_EQ(c.tel.lambda, 1);
     TT_EQ(c.tel.front, 92u);
     TT_EQ(c.tel.rear, 91u);
+    TT_EQ(c.tel.altitude, HEALTH_UNKNOWN);            /* page 1 not yet in */
     compute_tel_lambda(&c);
     TT_EQ(c.tel.lambda, 1);
-    tel_in(&c, &st, 30u, 7u, 0, 0, 0, 0, 0x00u, 0x00u, 90u);  /* -32768 */
+    e.lambda = 0u;                                    /* -32768 */
+    ecu_pass(&c, &st, 30u, &n, &e);
     compute_tel_lambda(&c);
     TT_EQ(c.tel.lambda, TEL_S16_MIN);                 /* never "not known" */
-    tel_in(&c, &st, 40u, 1u, 0, 0, 0, 0, 128u, 0x7Au, 135u);
     TT_EQ(c.tel.altitude, 128u);
-    TT_EQ(c.tel.adapt1, 0xFAu);                       /* -6 + 128 */
+    TT_EQ(c.tel.adapt1, 0x7Au);                       /* -6 + 128 */
     TT_EQ(c.tel.adapt2, 135u);
+}
+
+/* A retard already standing when the first frame comes, and a counter that
+ * does not start at nought, are no knock and no misfire. */
+static void test_what_stood_before_the_first_frame_is_not_counted(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t b0 = 0u;
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 9, 8, 7, 6 }, { 4, 4, 4, 4 }, 0u };
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, true);
+    TT_EQ(c.tel.knocks, HEALTH_UNKNOWN);
+    tel_second_of(&c, &st, &now, &b0, &s);
+    TT_EQ(c.tel.knocks, 0u);
+    TT_EQ(compute_tel_misf_idle(&c), 0u);
+}
+
+/* A second needs both frames: with one kind alone it is no idle, counts
+ * nothing and says so. */
+static void test_a_second_needs_both_frames(void)
+{
+    compute_t c;
+    decode_state_t st;
+    ecu_state_t e;
+    uint8_t f[8], n;
+
+    compute_init(&c);
+    decode_init(&st);
+    tel_idle_state(&st, true);
+    memset(&e, 0, sizeof e);
+    e.band1 = true;
+    for (n = 0; n < 16u; n++) {
+        ecu_fast(&e, n, f);
+        tel_in(&c, &st, 1000u, CAN_ID_TEL_FAST, f);
+    }
+    compute_tel_second(&c, &st);
+    TT_EQ(c.tel.sec_flags, HEALTH_FLAG_COUNTING);
+    TT_EQ(c.tel.rw_n, 0u);
+    for (n = 0; n < 16u; n++) {
+        ecu_cyl(&e, n, f);
+        tel_in(&c, &st, 1000u, CAN_ID_TEL_CYL, f);
+    }
+    compute_tel_second(&c, &st);
+    TT_EQ(c.tel.sec_flags, HEALTH_FLAG_BAND1);
+    TT_EQ(c.tel.rw_n, 0u);
+    TT_EQ(c.tel.mw_n, 0u);
 }
 
 /* 0x609's Misf (7.0): the whole drive's, the four together -- cold, at an
@@ -2464,8 +2550,8 @@ static void test_the_whole_drives_misfires(void)
     uint8_t b0 = 0u;
     unsigned i;
     hist_record_t h;
-    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_STATUS_BAND1 | TEL_STATUS_NOCOUNT,
-                    { 0 }, { 0 } };
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_NOCOUNT,
+                    { 0 }, { 0 }, 0u };
 
     compute_init(&c);
     decode_init(&st);
@@ -2490,7 +2576,7 @@ static void test_the_whole_drives_misfires(void)
     TT_EQ(h.misf_all, 7u);
     TT_EQ(h.misf, HEALTH_UNKNOWN);                    /* no warm idle at all */
 
-    s.status = TEL_STATUS_BAND1 | TEL_STATUS_NOCOUNT;
+    s.status = TEL_NOCOUNT;
     s.m[3] = 9u;
     tel_second_of(&c, &st, &now, &b0, &s);            /* not counting */
     compute_hist(&c, &h);
@@ -2514,7 +2600,7 @@ static void test_the_drives_misfires_a_minute(void)
     uint8_t b0 = 0u;
     unsigned i;
     hist_record_t h;
-    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 } };
+    tel_sec_t s = { { 256, 256, 256, 256 }, TEL_OK, { 0 }, { 0 }, 0u };
 
     compute_init(&c);
     decode_init(&st);
@@ -2588,7 +2674,7 @@ static void test_the_fixtures_grade_exactly_as_the_oracle(void)
 }
 
 /* The clearing gesture (config.h, 0x6B8), driven by frames as the car sends
- * them: 0x280 with b5 the pedal, 0x480, 0x6B0 and 0x6B1's fault page, for
+ * them: 0x280 with b5 the pedal, 0x480, 0x6B4 and 0x6B6's fault page, for
  * `tenths' of a second. Returns how often it asked for the frame. */
 static unsigned clear_hold(compute_t *c, decode_state_t *st, uint32_t *now,
                            uint8_t pedal, uint16_t rpm_q4, uint8_t records,
@@ -2597,7 +2683,7 @@ static unsigned clear_hold(compute_t *c, decode_state_t *st, uint32_t *now,
     unsigned fired = 0u;
 
     while (tenths-- != 0u) {
-        uint8_t e[8] = {0u}, f[8] = {0u}, t[8] = {0u}, p[8] = {5u};
+        uint8_t e[8] = {0u}, f[8] = {0u}, t[8] = {0u}, p[8] = {TEL_PAGE_FAULT};
 
         e[2] = (uint8_t)rpm_q4;
         e[3] = (uint8_t)(rpm_q4 >> 8);
@@ -2611,9 +2697,8 @@ static unsigned clear_hold(compute_t *c, decode_state_t *st, uint32_t *now,
         TT_TRUE(decode_frame(st, CAN_ID_FUEL, f, 8u));
         compute_on_fuel(c, st, *now);
         if (tel) {
-            TT_TRUE(decode_frame(st, CAN_ID_TEL, t, 8u));
-            compute_on_tel(c, st, *now);
-            TT_TRUE(decode_frame(st, CAN_ID_TEL2, p, 8u));
+            tel_in(c, st, *now, CAN_ID_TEL_FAST, t);
+            tel_in(c, st, *now, CAN_ID_TEL_REST, p);
         }
         fired += compute_clear_step(c, st, *now) ? 1u : 0u;
     }
@@ -2939,6 +3024,8 @@ int main(void)
     TT_RUN(test_knocks_and_the_pulls_retard);
     TT_RUN(test_a_stored_retard_put_back_is_no_knock);
     TT_RUN(test_lambda_is_the_tenths_mean);
+    TT_RUN(test_what_stood_before_the_first_frame_is_not_counted);
+    TT_RUN(test_a_second_needs_both_frames);
     TT_RUN(test_the_whole_drives_misfires);
     TT_RUN(test_the_drives_misfires_a_minute);
     TT_RUN(test_the_first_drive_with_the_frame);

@@ -280,41 +280,50 @@ same rule — its Spark the one byte sent inverted rather than one up, where
 word of 0x607 b5–b6, is one up as a word: 0 "not known", −1 on the display.
 In the tables below the units are the readings', before the bias.
 
-## The ECU's own frame, 0x6B0 — what 0x604 to 0x60A read since version 3.0
+## The ECU's own frames, 0x6B4 to 0x6B6 — what 0x604 to 0x60B read
 
-**From version 3.0 the converter reads the engine ECU's own frame 0x6B0**
-(aqyecu's [`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
-*The ECU's own figures on the bus*; the layout is `LAYOUT` in aqyecu's
-`ecu/m59tel.py`, and this firmware follows it). It is sent only by an image
-whose recipe ends in `-tel2` (with the engine running; `-tel` sent it with
-the engine stopped alone), about a hundred times a second, four pages by the
-low two bits of a counter in b0. Where it carries a figure the converter
+**The converter reads the engine ECU's own frames 0x6B4, 0x6B5 and 0x6B6**
+(aqyecu's [`ecu/frames.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/frames.md)
+has them byte by byte; `src/config.h`, *the ECU's own frames*, the cells taken
+here). An image whose recipe ends in `-tel9` sends them: 0x6B4 at every pass
+of the ECU, 100 a second, the engine's cells; 0x6B5 at every pass, one
+cylinder's; 0x6B6 every second pass, the rest by pages. **The ECU's raw
+cells, each once.** Where they carry a figure the converter
 used to estimate from 0x280's timing — each cylinder's roughness (VCDS 202),
 its misfires (015/016), its knock retard (020) — the converter reads the
 ECU's own, **named by the ECU**; and it shows what it never had: the lambda
 controller (033.1), both probes (033.2, 036.1), the adaptations 032.1 and
-032.2, the altitude factor (006.4) and the load (VCDS's per cent from
-4.0, with the second frame's cap; `A6` until then). **Without the frame —
-any other image — every figure of it reads "not known"**, and IdleHealth,
+032.2, the altitude factor (006.4), the load in VCDS's per cent, and the
+cells of 0x60B. **Without them —
+any other image — every figure of theirs reads "not known"**, and IdleHealth,
 IdleSec and the drive's IdleMin and Health, which come from 0x280, read as
 before.
 
-- **A frame is live for `TEL_TIMEOUT_MS`** (500 ms) after the last; a
-  frame the receiver never saw is counted by the ECU's own counter in b0,
-  and lost frames are simply missing from the sums — a mean over what came.
+**Versions 3.0 to 7.0 read the older 0x6B0 and 0x6B1** (images from `-tel2` to
+`-tel8`), which are read no more (the owner, 23/12/2026: clean frames before
+compatibility). **An image and a converter go together: a `-tel9` image with a
+converter up to 7.0, or an older image with a later one, shows "not known"
+from 0x604 to 0x60B.** What the display is sent is the same, byte for byte,
+so its file does not change.
+
+- **The figures are live for `TEL_TIMEOUT_MS`** (500 ms) after the last
+  0x6B4; a frame the receiver never saw is counted by the ECU's own counter in
+  its b0, and lost frames are simply missing from the sums — a mean over what
+  came.
 - **A second closes in slot 7** (`compute_tel_second()`; slot 6 of 25 ms
   until 4.0), before 0x604, so 0x604 to 0x607 and 0x609 read the same
   second. The lambda mean closes every 100 ms in the slots ≡ 3 mod 5,
   before 0x608; a tenth with no value
   keeps the last mean (an EEPROM write can take a whole one).
-- **A counting second** is one in which page 0 came and every page 0 had
-  b5 bit 7 clear (the ECU's misfire detection on, 014.4) and bit 6 set (the
+- **A counting second** is one in which both 0x6B4 and 0x6B5 came, every
+  0x6B4 with b0 bit 6 clear (the ECU's misfire detection on, 014.4) and every
+  0x6B5 with b0 bit 7 set (the
   crank wheel's band 1 learnt, 204.1): **MisfValid**, both. Misfires are
-  read only in a counting second; the ECU's counters (page 3, the low bytes
+  read only in a counting second; the ECU's counters (0x6B5 b3, the low bytes
   of 015/016's cells) are differenced frame to frame, and a fall is the
   ECU's clear every 1,000 revolutions, read as the new value.
 - **An idling second** is a counting-or-not second with band 1 learnt in
-  which every 0x280 of it had the pedal at rest and 500–1,150 rpm
+  which every 0x6B4 found the pedal at rest and 500–1,150 rpm
   (`TEL_IDLE_MIN_Q4`, `TEL_IDLE_MAX_Q4`) — the ECU's own idle, standing or
   crawling. The roughness window and the misfire window take idling seconds
   only; the drive's misfires take every counting second.
@@ -330,16 +339,16 @@ before.
 | 2 | MisfIdle | count | the four cylinders' misfires in the last 60 idling seconds (`TEL_WINDOW_S`) that were counting ones; not known before the first, or while the last second was not a counting one |
 | 3 | CylWeak | 1–4 | the roughest cylinder over the last 60 idling seconds with all four known (the highest mean of each second's own mean — never 0x605's five-second figure, so that the seconds stay independent; the first of equals); not known under `TEL_WEAK_MIN_S` (10) of them. **Computed in slot 10, so it is the second before's** |
 | 4 | WeakBy | 0.02 | its mean less the four's, in the units of 0x605 |
-| 5 | Load | % | the ECU's load as VCDS shows it (version 4.0): 100 × `A6` (page 0 b6) / floor(cap / 100), the cap 0x6B1's page 1 b1–b2, over the last second, at most 100; not known without 0x6B1 (`config.h`, `LOAD_PCT_MAX`). The raw `A6` until 4.0 |
-| 6 | Learn | 0, 1, 10, 11 | **two digits** (6.0, the owner): the tens the crank wheel's band 1 learnt (bit 2 below), the units the ECU's idle trim running (*CylConfig*, *Trim*); 0 neither, 1 the trim alone, 10 band 1 alone, 11 both. Not known without 0x6B0. Free and 0 until 6.0 |
+| 5 | Load | % | the ECU's load as VCDS shows it (version 4.0): 100 × the load the maps read / its cap, 0x6B6's page 0, over the last second, at most 100; not known with the engine stopped, the cap 0 (`config.h`, `LOAD_PCT_MAX`). The raw `A6` until 4.0 |
+| 6 | Learn | 0, 1, 10, 11 | **two digits** (6.0, the owner): the tens the crank wheel's band 1 learnt (bit 2 below), the units the ECU's idle trim running (*CylConfig*, *Trim*); 0 neither, 1 the trim alone, 10 band 1 alone, 11 both. Not known without 0x6B4. Free and 0 until 6.0 |
 | 7 | flags, layout version | | bits 4–0 `HEALTH_FLAG_*`, bits 7–5 `HEALTH_LAYOUT_VERSION` (1) |
 
 | Flag | Bit | Meaning |
 |---|---|---|
 | `IdleNow` | 0 | settled idle right now: the grade is being stepped |
 | `Live` | 1 | frames are arriving; with it clear, every other byte reads "not known" |
-| `Band1` | 2 | the last second: the ECU's crank wheel band 1 learnt, every page 0 |
-| `Counting` | 3 | the last second: misfire detection on, every page 0 |
+| `Band1` | 2 | the last second: the ECU's crank wheel band 1 learnt, every 0x6B5 |
+| `Counting` | 3 | the last second: misfire detection on, every 0x6B4 |
 | `MisfValid` | 4 | both: the last second was a counting one |
 
 **IdleHealth is a trend instrument, not a fault detector.** It moves when
@@ -393,9 +402,8 @@ improvement.
 | 4–5 | Rough3 | 0.01 | cylinder 3 |
 | 6–7 | Rough4 | 0.01 | cylinder 4 |
 
-**In the order 1, 2, 3, 4**, whatever order the ECU sends them in (page 0
-b1–2 cylinder 1, b3–4 cylinder 3; page 1 b1–2 cylinder 4, b3–4 cylinder 2:
-the firing order, aqyecu's `ecu/m59tel.py`). Each word is the ECU's evaluation
+**In the order 1, 2, 3, 4**, as 0x6B5 brings them, one a pass, each
+cylinder every 40 ms. Each word is the ECU's evaluation
 in 1/256; the converter means every word of the last five seconds and sends
 hundredths, once a second.
 
@@ -428,8 +436,8 @@ the investigation keeps the stroke share from captures (aqyecu's
 | 4–7 | DrvMisf1–DrvMisf4 | each cylinder's misfires through the drive, every counting second (idle or not), saturating at 254 on the wire; not known before the first counting second |
 
 The ECU counts a misfire where its roughness evaluation crosses a threshold
-(015/016); the converter differences its counters page 3 by page 3, so a
-lost page loses nothing but the moment.
+(015/016); the converter differences its counters from one 0x6B5 of the
+cylinder to its next, so a lost frame loses nothing but the moment.
 
 ## 0x607 @ 1 s — the knock control's retard and the knocks
 
@@ -477,7 +485,7 @@ knock.
 
 | Bytes | Name | Unit | Notes |
 |---|---|---|---|
-| 0–1 | Lambda | % × 327.68 | the controller's word less 0x8000 (033.1: `100 × (v − 0x8000) / 0x8000` %), signed, big endian; the mean of its values in the last 100 ms (one every 20 ms) |
+| 0–1 | Lambda | % × 327.68 | the controller's word less 0x8000 (033.1: `100 × (v − 0x8000) / 0x8000` %), signed, big endian; the mean of its values in the last 100 ms (one every 10 ms) |
 | 2 | Front | raw | the front probe, `0.005 × (v − 38)` V (033.2), the last received |
 | 3 | Rear | raw | the rear probe, the same scale (036.1) |
 | 4 | Adapt1 | raw + 128 | 032.1, the ECU's signed byte plus 128: `100 × (v − 128) / 128` % |
@@ -621,7 +629,7 @@ four bytes*):
   is taken as that much younger than it is.
 - **Nothing is kept**: after a reset of the converter it is "not known"
   until the ECU's next two statuses. It depends on neither JP1, the EEPROM
-  nor 0x6B0, and without 0x6B2 — any image before `-tel6` — it reads "not
+  nor 0x6B4, and without 0x6B2 — any image before `-tel6` — it reads "not
   known", −1 on the display.
 
 **5.0's number was read in the car on 21/12/2026: 1164, set B** (mfd15's
@@ -633,26 +641,22 @@ release, the age to the millisecond across the clock's wrap) and
 through the EEPROM writes). What the display draws for 9999 is mfd15's to
 check.
 
-## 0x60B @ 100 ms — the ECU's second frame: air, plate, spark, intake, fault code, supply
+## 0x60B @ 100 ms — the ECU's cells as they are: air, plate, spark, intake, fault code, supply
 
-**From version 4.0 the converter reads the ECU's second frame 0x6B1 as
-well** (an image whose recipe ends in `-tel3`; aqyecu's
-[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
-*A second frame, 0x6B1*, and `LAYOUT2` in aqyecu's `ecu/m59tel.py`). It
-sends right behind each 0x6B0, paged by the low three bits of b0, so b1–b7
-mean something else from one frame to the next and **the display cannot
-read it itself**: a TRI row has no way to pick a page. The converter takes
-six cells by page and computes only the fault code (`config.h`, *the ECU's
-second frame* and *Fault*; `decode.c`, `txframes_air()`):
+**From version 4.0**, of 0x6B1 until 7.0 and of 0x6B4 and 0x6B6 since (*The
+ECU's own frames*, above). The converter sends six cells on and computes only
+the fault code (`config.h`, *the cells of 0x60B* and *Fault*; `decode.c`,
+`txframes_air()`): the slow ones come by pages, which **the display cannot
+read itself** — a TRI row has no way to pick a page.
 
-| Byte | Name | From 0x6B1 | On the wire | The TRI |
+| Byte | Name | From | On the wire | The TRI |
 |---|---|---|---|---|
-| 0–1 | Air | pages 0, 4, b1–b2, low byte first: the air (003.2) | the word one up | × 0.06938 g/s, offset −0.06938 |
-| 2 | Plate | pages 0, 4, b5: the throttle plate (003.3) | one up | × 0.434 °, offset −0.434 |
-| 3 | Spark | pages 0, 4, b6: the last cylinder's ignition byte (003.4) | **inverted**, 255 − v | × 0.75 °BTDC, offset −119.25 |
-| 4 | IAT | page 1, b4: the intake air (004.4) | **v >> 1**, one up | × 1.5 °C, offset −49.5 |
-| 5–6 | Fault | page 5: a record's P-code (part 0's b3–b4, BCD), as the number without its P — P0300 is 300, P1240 1240; 0 with the memory empty; with more than one record each in turn, about 3 s | the word one up | offset −1 |
-| 7 | EcuVolt | page 1, b3: the ECU's supply voltage (004.2) | one up | × 0.07 V, offset −0.07 |
+| 0–1 | Air | 0x6B4 b1–b2: the air by the air mass meter (003.2) | **the word halved**, one up | × 0.06938 g/s, offset −0.06938 |
+| 2 | Plate | 0x6B4 b3: the throttle plate (003.3) | one up | × 0.434 °, offset −0.434 |
+| 3 | Spark | 0x6B4 b4: the last cylinder's spark (003.4) | **inverted**, 255 − v | × 0.75 °BTDC, offset −119.25 |
+| 4 | IAT | 0x6B6 page 1 b2: the intake air (004.4) | **v >> 1**, one up | × 1.5 °C, offset −49.5 |
+| 5–6 | Fault | 0x6B6 page 6: a record's P-code (part 0's b3–b4, BCD), as the number without its P — P0300 is 300, P1240 1240; 0 with the memory empty; with more than one record each in turn, about 3 s | the word one up | offset −1 |
+| 7 | EcuVolt | 0x6B6 page 1 b3: the ECU's supply voltage (004.2) | one up | × 0.07 V, offset −0.07 |
 
 **No flags byte** (unlike 0x604 to 0x609): all eight bytes are cells, and
 every one is 0 while not known, so a Live bit would say nothing more.
@@ -660,37 +664,39 @@ every one is 0 while not known, so a Live bit would say nothing more.
 **Fault** (the owner, 19/12/2026: which fault, without VCDS): the display
 shows numbers, and every one of the 99 codes this ECU can file is P0 or P1
 and four decimal digits (aqyecu's `tools/faultwords.py` puts each into
-words). The ECU sends its fault memory record by record on page 5, each in
-three parts (aqyecu's `LAYOUT2[5]`, `FAULT_PARTS`); the converter takes the
-code of one record, holds it `FAULT_HOLD_PAGES` fault pages (3.0 s) from
+words). The ECU sends its fault memory record by record on page 6, each in
+three parts (aqyecu's `ecu/frames.md`); the converter takes the
+code of one record, holds it `FAULT_HOLD_PAGES` fault pages (2.9 s) from
 the frame that brought it, then waits for the next record's and so round
-— three faults come round in about ten seconds, a full memory of thirty in
-about a minute and a half. How many there are is read by watching them go
+— two faults come round in six seconds, three in twelve; the page comes
+every 320 ms where 0x6B1 had it every 80, so with more the wait grows
+(`config.h`, *Fault*). How many there are is read by watching them go
 round; the count of 3.0's Faults went with it. On aqyecu's `92` it shows
 1240, 300 and 304 in turn (P1240, P0300, P0304).
 
 - **Every cell is the last received**: the ECU sends the air, the plate and
-  the spark every 40 ms, the intake air, the supply and the fault pages every
-  80 ms; ten a
-  second is what the display shows, like 0x600 and 0x608, and a mean over
-  100 ms would be two or three values (a decision: a tile too restless to
+  the spark every 10 ms, the intake air, the supply and the fault pages every
+  320 ms; ten a
+  second is what the display shows, like 0x600 and 0x608 (a decision, not a
+  mean: a tile too restless to
   read is the reason to revisit it — the TRI's decimals first, as Lambda
   and Front went to one place, 19/12/2026).
 - **Not known** is 0, as everywhere from 0x604 on: a cell before its page
-  first came, and every byte while 0x6B0 is not live (`TEL_TIMEOUT_MS`) —
-  the second frame comes only behind the first. An image that sends 0x6B0
-  alone (`-tel2`) reads not known throughout.
+  first came, and every byte while 0x6B4 is not live (`TEL_TIMEOUT_MS`).
 - **The spark goes out inverted and the intake air halved, by decision**, so
   that the display needs a positive multiplier alone (no file of
   CANchecked's shows a negative one): the ECU's 0.75 × (96 − v) °BTDC falls
   as its byte rises, and inverted, "not known" (255) is 0 by itself; the
   intake air's ECU step is v >> 1, which the TRI's shift cannot take after
-  the bias. A cell at 255 (the air at 0xFFFF) reads not known; none can
+  the bias. A cell at 255 reads not known; none can
   reach it.
 - **EcuVolt is the voltage the ECU itself measures** (004.2; the owner,
   19/12/2026, for page 1 in DisplayVolt's place): the ECU's supply behind
   its own fuse and wiring, where the display measures its plug B.
-- **The air's scale**: the cell × 25 / 2 as a KWP word, its high byte ×
+- **The air's scale**: in a steady state the meter's own word is exactly twice
+  the register behind VCDS's 003.2 (`config.h`, *the cells of 0x60B*), so it is
+  halved and the row's figures stay; under the load's cap and in a quick change
+  the two part, and this is the air that came in. The row: that register × 25 / 2 as a KWP word, its high byte ×
   1.421 g/s and its low over 182 (aqyecu's `m59tel.SCALE2`), 0.06938 g/s a
   count within a third of a per cent from 3 g/s up — what VCDS's 003.2
   shows.
@@ -701,7 +707,7 @@ round; the count of 3.0's Faults went with it. On aqyecu's `92` it shows
 VCDS). **With the ignition on and the engine stopped, the accelerator to
 the floor three times, released between, within seven seconds**: the
 converter sends one frame, `43 4C 52 46 41 55 4C 54` ("CLRFAULT"), in the
-place of one 0x60B, and an ECU image whose recipe ends in `-tel3` runs its
+place of one 0x60B, and an ECU image from `-tel3` on runs its
 own clearing on it (aqyecu's
 [`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
 *The fault memory cleared over CAN*).
@@ -716,7 +722,7 @@ Read Adapt1 and Adapt2 off the display first.
   itself; if `Fault` stands, the gesture is made again.
 - **It is sent only with a fault in the memory.** With `Fault` at 0 the
   gesture does nothing: it would only throw the adaptations away (a
-  decision). Nor without 0x6B0 arriving, nor before the fault page was
+  decision). Nor without 0x6B4 arriving, nor before the fault page was
   read, nor at any engine speed but 0 — and the ECU itself looks at the
   frame only before the start.
 - **Pressed is 0x280 b5 at 200 or above, released 45 or below**

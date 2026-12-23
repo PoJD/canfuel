@@ -16,7 +16,7 @@
  *                      samples the tank
  *   compute_on_engine() called for every 0x280: grades the idle for the
  *                      health frame 0x604, and watches the pedal for a pull
- *   compute_on_tel()   called for every 0x6B0, the ECU's own frame: the
+ *   compute_on_tel()   called for each of 0x6B4 to 0x6B6, the ECU's own: the
  *                      roughness, the misfires, the knock retard, lambda;
  *                      compute_tel_second() closes their second and
  *                      compute_tel_lambda() their tenth
@@ -98,30 +98,31 @@ typedef struct {
     uint8_t  weak_by;
 } hist_record_t;
 
-/* The ECU's own frame, 0x6B0, and everything made of it (config.h, "the
- * ECU's own frame"). Per power-up. TelTrack in tools/idledips.py is the
+/* The ECU's own frames, 0x6B4 to 0x6B6, and everything made of them
+ * (config.h, "the ECU's own frames"). Per power-up. TelTrack in tools/idledips.py is the
  * oracle, field for field. Cylinders are indexed 0-3 for cylinders 1-4. */
 typedef struct {
     /* --- the frames ------------------------------------------------------ */
-    uint32_t last_ms;           /* the last 0x6B0                            */
-    uint16_t lost;              /* steps of b0 other than one, mod 16        */
+    uint32_t last_ms;           /* the last 0x6B4                            */
+    uint16_t lost;              /* steps of its counter other than one       */
     uint8_t  prev_b0;
-    bool     seen;              /* a 0x6B0 since power-up                    */
-    uint8_t  status;            /* page 0's status byte, the last            */
+    bool     seen;              /* a 0x6B4 since power-up                    */
 
     /* --- the second being made ------------------------------------------ */
     int32_t  rsum[4];           /* roughness words received                  */
     uint8_t  rn[4];
-    uint16_t load_sum;
+    uint32_t load_sum;          /* the load the maps read, its words         */
     uint8_t  load_n;
-    uint8_t  p0;                /* page 0 frames, saturating                 */
-    bool     not_idle;          /* a page 0 outside the idle gate            */
-    bool     not_count;         /* a page 0 not counting, or band 1 unlearnt */
-    bool     not_band;          /* a page 0 with band 1 unlearnt             */
+    bool     fast;              /* a 0x6B4 in it                             */
+    bool     one;               /* a 0x6B5 in it                             */
+    bool     not_idle;          /* a 0x6B4 outside the idle gate             */
+    bool     not_count;         /* a 0x6B4 with the detection not counting   */
+    bool     not_band;          /* a 0x6B5 with band 1 unlearnt              */
     uint8_t  pend[4];           /* misfires risen in it, saturating          */
 
     /* --- the last second ------------------------------------------------- */
     int16_t  rough[4];          /* 0.01, TEL_S16_UNKNOWN: the windows' input */
+    uint16_t cap;               /* the cap on the load, the last; 0 stopped  */
     uint8_t  load;              /* HEALTH_UNKNOWN                            */
     uint8_t  sec_flags;         /* HEALTH_FLAG_BAND1, _COUNTING, _MISF_VALID */
 
@@ -139,7 +140,7 @@ typedef struct {
     uint16_t mwsum[4];
     uint8_t  mw_idx, mw_n;
     uint8_t  mprev[4];
-    bool     mhave;
+    bool     mhave[4];          /* its counter was read once                 */
 
     /* --- the drive ------------------------------------------------------- */
     uint16_t drv_misf[4];
@@ -152,9 +153,8 @@ typedef struct {
 
     /* --- knock ----------------------------------------------------------- */
     uint8_t  rprev[4];
-    bool     rhave;
-    uint8_t  load_on;           /* the last eight page 0s: A6 at KNOCK_LOAD? */
-    uint8_t  knocks;            /* HEALTH_UNKNOWN before the first page 2    */
+    uint8_t  load_on;           /* the last eight page 0s: at KNOCK_LOAD?    */
+    uint8_t  knocks;            /* HEALTH_UNKNOWN before the first 0x6B5     */
     uint8_t  pull_ret, pull_cyl;/* HEALTH_UNKNOWN before the first pull      */
     uint8_t  drv_ret, drv_cyl;
     bool     pull_now;          /* a pull is being read                      */
@@ -288,9 +288,10 @@ void compute_tick(compute_t *c, const decode_state_t *st, uint32_t now_ms);
  * 0x604. now_ms is the same free-running clock the other two take. */
 void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
-/* One 0x6B0 frame, already copied into st->tel. Cheap: it only adds into
- * the second being made (config.h, "the ECU's own frame"). */
-void compute_on_tel(compute_t *c, const decode_state_t *st, uint32_t now_ms);
+/* One of 0x6B4 to 0x6B6, already copied into st->tel. Cheap: it only adds
+ * into the second being made (config.h, "the ECU's own frames"). */
+void compute_on_tel(compute_t *c, const decode_state_t *st, uint16_t can_id,
+                    uint32_t now_ms);
 
 /* The second being made closes: its means, its windows, the drive's sums.
  * Once a second, from the 0x604 slot; the oil comes from st. */
@@ -299,7 +300,7 @@ void compute_tel_second(compute_t *c, const decode_state_t *st);
 /* The lambda controller's mean since the last call; from the 0x608 slot. */
 void compute_tel_lambda(compute_t *c);
 
-/* True while 0x6B0 arrives: none for TEL_TIMEOUT_MS makes every figure from
+/* True while 0x6B4 arrives: none for TEL_TIMEOUT_MS makes every figure from
  * it "not known". */
 bool compute_tel_live(const compute_t *c, uint32_t now_ms);
 

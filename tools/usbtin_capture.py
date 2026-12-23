@@ -105,15 +105,15 @@ BITRATE_CMD = b"S6"
 # recording of each beside one without (aqyecu's docs/proposals.md, F2).
 #
 #: What a filtered capture keeps: the converter's six, the odometer and the
-#: ECU's own frames.
+#: ECU's own frames, an image's up to -tel8 and those of -tel9 (0x6B4 on).
 FILTER_KEEPS = (0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480, 0x520,
-                0x6B0, 0x6B1, 0x6B2, 0x6B3)
+                0x6B0, 0x6B1, 0x6B2, 0x6B3, 0x6B4, 0x6B5, 0x6B6)
 #: name: ((mask 0, its two codes), (mask 1, its four codes)). Both accept
 #: FILTER_KEEPS and none of the car's other seven periodic identifiers.
 FILTERS = {
     # Most of the traffic has both buffers; 0x420, 0x480 and 0x520 have one.
     "kept": ((0x450, (0x000, 0x410)), (0x0BA, (0x080, 0x020, 0x020, 0x020))),
-    # The burst split: 0x280, 0x480 and 0x6B0-0x6B3 have both buffers; 0x288,
+    # The burst split: 0x280, 0x480 and 0x6B0-0x6B6 have both buffers; 0x288,
     # 0x1A0, 0x320, 0x420 and 0x520 have one.
     "split": ((0x078, (0x000, 0x030)), (0x4A8, (0x0A0, 0x088, 0x020, 0x420))),
 }
