@@ -43,20 +43,22 @@ as the idle grade of frame 0x604 (docs/firmware/frames.md).
 Both sets of constants are frozen; the comments above them say why, and they
 are the only parts of this file that must not be re-tuned.
 
-**`roughness()` is in the firmware now**, as the idle grade on frame 0x604,
-and this file is its oracle the way tools/replay.py is the oracle for the rest
-of the core: `replay.py --host-build` diffs the C against it over every
-timestamped fixture, exactly. So is `start_fields()`, for the start fields of
-the same frame. The count, `dips_cheap()`, stays here and not on the bus: a
-threshold has no resolution below itself, and it is still the instrument that
-was correlated with the ECU's own misfire counter. The bus carries the trend;
-a capture carries the diagnosis.
+**The grade is in the firmware**, as IdleHealth on frame 0x604, and `IdleTrack`
+is its oracle the way tools/replay.py is the oracle for the rest of the core:
+`replay.py --host-build` diffs the C against it over every timestamped fixture,
+exactly, second by second. `roughness()` reads a window of a log with it. The
+count, `dips_cheap()`, stays here and not on the bus: a threshold has no
+resolution below itself, and it is still the instrument that was correlated with
+the ECU's own misfire counter. The bus carries the trend; a capture carries the
+diagnosis.
 
-Two things the firmware has to get right and both are easy to get wrong, and
-both are tested on both sides: the grade steps once per CHANGE of the speed
-field while the baseline steps once per FRAME, and the settle timer restarts
-on an excursion rather than merely elapsing. The docstring of `dips_cheap()`
-has the measurement behind the second.
+Three things the firmware has to get right and all are easy to get wrong, and
+all are tested on both sides: the grade steps once per CHANGE of the speed
+field while the baseline steps once per FRAME; the settle timer restarts on an
+excursion rather than merely elapsing (the docstring of `dips_cheap()` has the
+measurement); and what the car does as it leaves never reaches the figure
+(version 7.5, src/config.h, "THE SETTLED IDLE"). The count and the grade had one
+gate and one settle rule until 7.5; the count's own is frozen where it was.
 
 Usage
 -----
@@ -80,6 +82,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import collections
 import math
 import os
 import statistics
@@ -115,9 +118,11 @@ WINDOW_S = 0.5  # half-width of the median window
 def series(path: str):
     """Engine speed, oil and coolant against time in seconds.
 
-    Also returns the samples the cheap detector needs, which is the same 0x280
-    stream with the two gate inputs attached: road speed carried forward from
-    0x1A0 through its validity rule, and the throttle byte.
+    Also returns the samples the idle's rules need, (t, engine speed in
+    quarter rpm, throttle byte, road speed, idle target): the same 0x280
+    stream with the two gate inputs attached -- road speed carried forward
+    from 0x1A0 through its validity rule -- and the ECU's own idle speed
+    target of 0x288 b5, 10 rpm, IDLE_NO_TARGET before the first.
     """
     frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
@@ -128,6 +133,7 @@ def series(path: str):
     t0 = frames[0].ts_ms
     rpm, oil, clt, gated = [], [], [], []
     speed_mmh = 0
+    target = IDLE_NO_TARGET
     for f in frames:
         t = (f.ts_ms - t0) / 1000.0
         if f.can_id == 0x1A0 and len(f.data) >= 4:
@@ -137,11 +143,12 @@ def series(path: str):
         elif f.can_id == 0x280 and len(f.data) >= 8:
             rpm_q4 = f.data[2] | (f.data[3] << 8)
             rpm.append((t, rpm_q4 / 4.0))
-            gated.append((t, rpm_q4, f.data[5], speed_mmh))
+            gated.append((t, rpm_q4, f.data[5], speed_mmh, target))
         elif f.can_id == 0x420 and len(f.data) >= 4 and f.data[3] != 0xFF:
             oil.append((t, canlog.oil_c(f.data[3])))
-        elif f.can_id == 0x288 and len(f.data) >= 2:
+        elif f.can_id == 0x288 and len(f.data) >= 6:
             clt.append((t, f.data[1] * 0.75 - 48.0))
+            target = f.data[5]
     return rpm, oil, clt, gated
 
 
@@ -326,7 +333,7 @@ def dips_cheap(gated, t_from=None, t_to=None, shift=EWMA_SHIFT,
     prev_t = None
     idle_s = 0.0
     events = []
-    for t, rpm_q4, throttle, speed_mmh in gated:
+    for t, rpm_q4, throttle, speed_mmh, *_ in gated:
         if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
             continue
         if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
@@ -414,7 +421,8 @@ ROUGH_OUT_SHIFT = 5      # accumulator >> 5 is the reported unit, 1/32 rpm
 #:
 #: MEASURED: `09_idle_60s_z1` at 85 C and the whole warm-up of
 #: `18_coldstart_z1` both give 2.12 rpm -- two independent recordings of the
-#: engine before the repair, agreeing to three figures.
+#: engine before the repair, agreeing to three figures. By the settled idle of
+#: version 7.5 (IdleTrack, below) they give 2.14 and 2.10: the anchor stands.
 #:
 #: DECIDED: the anchor is 64 counts = 2.00 rpm rather than the measured 68 =
 #: 2.12, because 100/64 is a multiply by 25 and a shift of 4 where 100/68 is a
@@ -450,63 +458,223 @@ def rough_scaled(acc, n, shift=ROUGH_SHIFT):
     return acc << 1 if n < (1 << shift) else acc
 
 
-def roughness(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM,
-              shift=ROUGH_SHIFT, settle_s=SETTLE_S):
+# --- the settled idle IdleHealth is taken over (version 7.5) ----------------
+#
+# compute.c's idle_grade() and start_watch(), line for line; src/config.h, "THE
+# SETTLED IDLE", has every rule and the measurements behind it. The count above
+# keeps the gate and the settle rule it was frozen with: the two were one until
+# 24/12/2026, when the owner saw the car's arriving and leaving in IdleHealth
+# and the grade got rules of its own. The scale did not move.
+
+IDLE_TRIP_RPM = 20       # the settle delay restarts this far under the baseline
+IDLE_OVER_RPM = 40       # ... and with the baseline this far over the ECU's target
+IDLE_SETTLE_MS = 4000    # so long without either is settled
+IDLE_STAND_MS = 20000    # ... and so long standing, whatever the engine does
+IDLE_NO_TARGET = 0xFF    # no 0x288 yet: 2,550 rpm, which no idle hangs over
+IDLE_TICK_MS = 2000      # the figure shown is what the grade was a tick ago
+IDLE_DROP_RPM = 80       # so deep a fall in a settled idle is the clutch ...
+IDLE_DROP_MS = 12000     # ... and the next tick waits this long
+
+
+#: One idle as the figure took it in, IdleTrack.spans: when the car stood still
+#: with the pedal up, from when to when its steps counted (ms), and which of
+#: IdleTrack.steps they are, steps[first:last].
+IdleSpan = collections.namedtuple("IdleSpan", "gate start end first last")
+
+
+class IdleTrack:
+    """IdleHealth, IdleSec, IdleNow and the drive's mean, as the converter has
+    them: `frame()` once for every 0x280, in order, through every start.
+
+    `shown` is IdleHealth as 0x604 carries it (255 not known), `acc` and `n`
+    the running grade behind it, `idle_ms` the settled idle of this start,
+    `warm_ms`, `hsum` and `hn` the drive's (0x609).
+
+    For the tools, which need the raw material: with `keep`, `steps` is
+    [(ms, |step| in quarter rpm)] of every firing event the figure shown has
+    taken in, and `spans` the idles they are of (IdleSpan) -- without what was
+    thrown away when the car left, which is why neither is final before the
+    end."""
+
+    def __init__(self, keep=False):
+        self.keep = keep
+        self.steps = []
+        self.spans = []
+        # (len(steps), ms) as this idle settled, at the last tick and at the
+        # one before it: the last is as far as the figure shown has come.
+        self._settled = self._tick1 = self._tick2 = (0, 0)
+        self.base = 0
+        self.gate = self.quiet = self.prev_ms = self.tick = self.prev_rpm = 0
+        self.in_gate = self.idling = self.held = self.stopped = False
+        self.warm_ms = self.hsum = self.hn = 0
+        self._start()
+
+    def _start(self):
+        """A new engine start clears the grade."""
+        self.shown = UNKNOWN
+        self._from_shown()
+        self.idle_ms = 0
+
+    def _from_shown(self):
+        """compute.c's idle_from_shown()."""
+        self.next = self.shown
+        self.acc = self.n = 0
+        if self.shown != UNKNOWN:
+            self.acc = ((self.shown * 41) >> 1) + 26
+            self.n = 1 << ROUGH_SHIFT
+
+    def index(self):
+        """The running grade as IdleHealth, 255 before IDLE_FIRST_STEPS."""
+        if self.n < IDLE_FIRST_STEPS:
+            return UNKNOWN
+        return idle_index(min(self.counts(), SAT))
+
+    def counts(self):
+        """The running grade in 1/32 rpm."""
+        return rough_scaled(self.acc, self.n) >> ROUGH_OUT_SHIFT
+
+    def leave(self):
+        """The gate shuts: what the display has not shown is thrown away."""
+        if self.in_gate:
+            self._from_shown()
+            if self.keep and self.idling:
+                n, at = self._settled if self.shown == UNKNOWN else self._tick2
+                del self.steps[n:]
+                self._span(at)
+        self.in_gate = self.idling = False
+
+    def _span(self, at):
+        n, start = self._settled
+        if at > start:
+            self.spans.append(IdleSpan(self.gate, start, at, n, len(self.steps)))
+
+    def mean(self, ms_from=-math.inf, ms_to=math.inf,
+             deadband_rpm=ROUGH_DEADBAND_RPM):
+        """(rpm, how many): the exact mean past the dead band of the steps
+        kept from ms_from to ms_to; x 50 is the scale of IdleHealth."""
+        a = bisect.bisect_left(self.steps, (ms_from,))
+        b = bisect.bisect_left(self.steps, (ms_to,))
+        dead = deadband_rpm * 4          # samples are 0.25 rpm, as on the bus
+        total = sum(max(d - dead, 0) for _, d in self.steps[a:b])
+        return (total / (b - a) / 4.0 if b > a else 0.0), b - a
+
+    def end(self):
+        """The log ends in an idle: nothing left, so nothing is thrown away."""
+        if self.keep and self.in_gate and self.idling:
+            self._span(self.prev_ms)
+        self.in_gate = self.idling = False
+        return self
+
+    def frame(self, ms, rq, throttle, speed_mmh, target=IDLE_NO_TARGET, warm=False):
+        # start_watch()
+        if rq == 0:
+            self.stopped = True
+        elif self.stopped:
+            self.stopped = False
+            self._start()
+        # idle_grade()
+        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rq == 0:
+            self.leave()
+            return
+        if not self.in_gate:
+            self.in_gate = True
+            self.gate = self.quiet = self.prev_ms = ms
+            self.tick = IDLE_TICK_MS
+            self.held = False
+            self.prev_rpm = rq
+            self.base = rq << EWMA_SHIFT
+        baseline = self.base >> EWMA_SHIFT
+        below = max(baseline - rq, 0)
+        dt = (ms - self.prev_ms) & 0xFFFF
+        if not self.idling:
+            if ((ms - self.quiet) & 0xFFFF >= IDLE_SETTLE_MS
+                    or (ms - self.gate) & 0xFFFF >= IDLE_STAND_MS):
+                self.idling = True
+                self._settled = self._tick1 = self._tick2 = (len(self.steps), ms)
+            elif (below >= IDLE_TRIP_RPM * 4
+                    or baseline >= target * 40 + IDLE_OVER_RPM * 4):
+                self.quiet = ms
+        if self.idling:
+            self.idle_ms += dt
+            if warm:
+                self.warm_ms += dt
+            if self.tick > dt:
+                self.tick -= dt
+            else:
+                self.tick = IDLE_TICK_MS
+                self.held = False
+                self.shown, self.next = self.next, self.index()
+                self._tick1, self._tick2 = (len(self.steps), ms), self._tick1
+                if warm and self.shown != UNKNOWN and self.hn < 0xFFFF:
+                    self.hsum += self.shown
+                    self.hn += 1
+            if below >= IDLE_DROP_RPM * 4 and not self.held:
+                self.held = True
+                self.tick = IDLE_DROP_MS
+            if rq != self.prev_rpm:
+                step = abs(rq - self.prev_rpm)
+                if self.keep:
+                    self.steps.append((ms, step))
+                self.acc, self.n = rough_step(
+                    self.acc, self.n, max(step - ROUGH_DEADBAND_RPM * 4, 0))
+        self.prev_ms = ms
+        self.prev_rpm = rq
+        self.base += rq - baseline
+
+    def health(self):
+        """0x609's Health: the mean of the figure shown, a tick each."""
+        return min((self.hsum + self.hn // 2) // self.hn, SAT) if self.hn else UNKNOWN
+
+
+def idle_frames(frames, keep=False):
+    """IdleTrack over a timestamped log's frames, first to last: the
+    converter's own walk, through every engine start of it."""
+    k = IdleTrack(keep=keep)
+    speed = 0
+    warm = False
+    target = IDLE_NO_TARGET
+    for f in frames:
+        d = f.data
+        if f.can_id == 0x280 and len(d) >= 8 and f.ts_ms is not None:
+            k.frame(f.ts_ms, d[2] | (d[3] << 8), d[5], speed, target, warm)
+        elif f.can_id == 0x1A0 and len(d) >= 4:
+            if (d[1] & 0x40) != 0 and (d[1] & 0x03) == 0:
+                speed = (d[2] | (d[3] << 8)) * 5
+        elif f.can_id == 0x288 and len(d) >= 6:
+            target = d[5]
+        elif f.can_id == 0x420 and len(d) >= 4:
+            warm = d[3] != 0xFF and d[3] - 60 >= HIST_WARM_OIL_C
+    return k.end()
+
+
+def idle_track(gated, t_from=None, t_to=None):
+    """IdleTrack(keep=True) run over series()'s samples, or a stretch of them
+    as though the log were no longer. Four values a sample will do: without the
+    ECU's target the baseline is held to nothing."""
+    k = IdleTrack(keep=True)
+    for t, rpm_q4, throttle, speed_mmh, *target in gated:
+        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
+            continue
+        k.frame(round(t * 1000.0), rpm_q4, throttle, speed_mmh,
+                target[0] if target else IDLE_NO_TARGET)
+    return k.end()
+
+
+def roughness(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM):
     """Grade the idle. Returns (mean_rpm, ewma_counts, n_events, idle_s).
 
     ``mean_rpm`` is the exact mean of the dead-banded step over the window and
-    is what the tables are quoted from. ``ewma_counts`` is the same quantity
-    the way firmware would carry it -- an integer accumulator, stepped by
-    shifts and adds only -- in units of 1/32 rpm, which is the byte that would
-    go on the bus. The two agree to a few per cent on a steady idle, and
-    test_idledips.py holds that.
-
-    The gate and the settle rule are dips_cheap()'s, deliberately: a
-    roughness measured over a different set of samples than the count would
-    not be comparable with it. ``idle_s`` is returned so that a test can prove
-    the two agree rather than assert that they do.
+    is what the tables are quoted from -- of the steps IdleHealth takes in:
+    of a settled idle, and without the last seconds before the car left.
+    ``ewma_counts`` is the same quantity the way firmware carries it -- an
+    integer accumulator, stepped by shifts and adds only -- in units of 1/32
+    rpm. The two agree to a few per cent on a steady idle, and
+    test_idledips.py holds that. ``idle_s`` is all the settled idle, as IdleSec
+    counts it, the thrown-away seconds with it.
     """
-    dead = deadband_rpm * 4          # samples are 0.25 rpm, as on the bus
-    trip = int(TRIP_RPM * 4)
-    base = None
-    idle_since = None
-    prev_rpm = None
-    prev_t = None
-    idle_s = 0.0
-    acc = n_acc = 0
-    steps = []
-    for t, rpm_q4, throttle, speed_mmh in gated:
-        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
-            continue
-        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
-            base, idle_since, prev_rpm, prev_t = None, None, None, None
-            continue
-        if idle_since is None:
-            idle_since = t
-        if base is None:
-            base = rpm_q4 << EWMA_SHIFT
-        baseline = base >> EWMA_SHIFT
-        below = baseline - rpm_q4
-        settled = (t - idle_since) >= settle_s
-        if not settled and below >= trip:
-            idle_since = t
-        if settled:
-            if prev_t is not None:
-                idle_s += t - prev_t
-            if prev_rpm is not None and rpm_q4 != prev_rpm:
-                step = abs(rpm_q4 - prev_rpm) - dead
-                if step < 0:
-                    step = 0
-                steps.append(step)
-                acc, n_acc = rough_step(acc, n_acc, step, shift)
-            prev_t = t
-        if prev_rpm is None or rpm_q4 != prev_rpm:
-            prev_rpm = rpm_q4
-        if not settled:
-            prev_t = t
-        base += rpm_q4 - baseline
-    mean_rpm = (sum(steps) / len(steps) / 4.0) if steps else 0.0
-    return mean_rpm, rough_scaled(acc, n_acc, shift) >> ROUGH_OUT_SHIFT, len(steps), idle_s
+    k = idle_track(gated, t_from, t_to)
+    mean_rpm, n = k.mean(deadband_rpm=deadband_rpm)
+    return mean_rpm, k.counts(), n, k.idle_ms / 1000.0
 
 
 # --- the misfire estimate ---------------------------------------------------
@@ -559,7 +727,7 @@ def misfires(gated, t_from=None, t_to=None, trip_rpm=TRIP_RPM,
     filled = 0
     next_ms = 1000
     total = 0
-    for t, rpm_q4, throttle, speed_mmh in gated:
+    for t, rpm_q4, throttle, speed_mmh, *_ in gated:
         if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
             continue
         if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
@@ -845,7 +1013,7 @@ def cylinder_blocks(gated, t_from=None, t_to=None):
 
 def _cylinders(gated, t_from, t_to):
     c = CylTrack()
-    for t, rpm_q4, throttle, speed_mmh in gated:
+    for t, rpm_q4, throttle, speed_mmh, *_ in gated:
         if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
             continue
         c.frame(round(t * 1000.0), rpm_q4, throttle)
@@ -972,34 +1140,33 @@ def last_start_s(frames):
     return (t_start - frames[0].ts_ms) / 1000.0
 
 
-# --- the drive's warm idles, 0x606 --------------------------------------------
+# --- the drive's warm idles, 0x609 (0x606 to version 2.1) ------------------
 #
-# DrvIdleS, DrvHealth, DrvMisf, DrvWeak and DrvWeakCyl on 0x606
-# (docs/firmware/frames.md), the owner's request of 22/11/2026. A drive is one
-# power-up, so this runs over the WHOLE log, through every engine restart, the
-# way compute.c's idle_grade() and start_watch() do: a restart clears the grade,
-# the idle clock, the misfire window and the cylinder block, and nothing of the
-# drive's sums. Everything 0x604 and 0x605 do is redone here frame by frame
-# because the drive's figures are taken from inside them; test_idledips.py holds
-# the parts against roughness(), misfires() and cylinders().
+# IdleMin and Health of 0x609 (docs/firmware/frames.md) are IdleTrack's. The
+# misfires, the weak cylinder and its share are what 0x606 carried until version
+# 3.0, by the count's own rule (misfires()) and the stroke count (CylTrack):
+# kept for the captures' history, in the firmware no more. A drive is one
+# power-up, so this runs over the WHOLE log, through every engine restart, as
+# compute.c does: a restart clears the grade, the idle clock and the cylinder
+# lock, and nothing of the drive's sums.
 
 HIST_WARM_OIL_C = 85             # src/config.h HIST_WARM_OIL_C100 / 100
 
 
 def drive_summary(frames):
-    """(idle_s, health, misf, weak, weak_cyl) -- 0x606 at the end of the
-    log, 255 where not known -- from a timestamped log's frames."""
+    """(idle_s, health, misf, weak, weak_cyl) at the end of the log, 255
+    where not known, from a timestamped log's frames: the warm settled idle and
+    the mean of IdleHealth over it as 0x609 has them, the rest 0x606's."""
     trip, rearm = TRIP_RPM * 4, REARM_RPM * 4
     speed = 0
     oil = None
-    phase = _UNKNOWN
-    in_gate = False
-    base = idle_since = prev_ms = prev_rpm = None
-    rough = rough_n = idle_ms = 0
-    next_ms = 1000
-    armed = True
-    warm_ms = hsum = hn = misf = 0
+    idle = idle_frames(frames)
     cyl = CylTrack()
+    stopped = False
+    in_gate = False
+    base = idle_since = prev_ms = None
+    armed = True
+    warm_ms = misf = 0          # the count's own settled idle, and its dips
 
     for f in frames:
         d = f.data
@@ -1014,24 +1181,16 @@ def drive_summary(frames):
             continue
         now = f.ts_ms
         rq = d[2] | (d[3] << 8)
-        # start_watch(): only the reset matters here
-        if rq == 0:
-            phase = _STOPPED
-        elif phase == _UNKNOWN:
-            phase = _RUNNING
-        elif phase == _STOPPED:
-            phase = _RUNNING
-            rough = rough_n = idle_ms = 0
-            next_ms = 1000
-            armed = True
-            cyl.drop()
         warm = oil is not None and oil >= HIST_WARM_OIL_C
-        # cyl_track(): every frame, standing or not
-        cyl.frame(now, rq, d[5], warm)
-        # idle_grade()
+        if rq == 0:
+            stopped = True
+        elif stopped:
+            stopped = False
+            cyl.drop()
+        cyl.frame(now, rq, d[5], warm)      # every frame, standing or not
         if speed > GATE_SPEED_MMH or d[5] > GATE_THROTTLE or rq == 0:
             in_gate = False
-            prev_ms = prev_rpm = None
+            prev_ms = None
             armed = True
             continue
         if not in_gate:
@@ -1043,28 +1202,15 @@ def drive_summary(frames):
         if not settled and baseline >= rq + trip:
             idle_since = now
         if settled:
-            if prev_ms is not None:
-                idle_ms += now - prev_ms
-                if warm:
-                    warm_ms += now - prev_ms
-            if idle_ms >= next_ms:
-                next_ms += 1000
-                if warm and rough_n >= IDLE_FIRST_STEPS:
-                    hsum += min((min(rough_scaled(rough, rough_n) >> ROUGH_OUT_SHIFT,
-                                     254) * 25) >> 4, IDLE_INDEX_MAX)
-                    hn += 1
+            if prev_ms is not None and warm:
+                warm_ms += now - prev_ms
             if armed and baseline >= rq + trip:
                 armed = False
                 if warm:
                     misf += 1
             elif not armed and baseline <= rq + rearm:
                 armed = True
-            if prev_rpm is not None and rq != prev_rpm:
-                step = max(abs(rq - prev_rpm) - ROUGH_DEADBAND_RPM * 4, 0)
-                rough, rough_n = rough_step(rough, rough_n, step)
         prev_ms = now
-        if prev_rpm is None or rq != prev_rpm:
-            prev_rpm = rq
         base += rq - baseline
 
     def rnd(num, den):
@@ -1082,8 +1228,7 @@ def drive_summary(frames):
     for i in (1, 2, 3):
         if wcount[i] > wcount[q]:
             q = i
-    return (min(secs, 65535),
-            min(rnd(hsum, hn), 254) if hn else 255,
+    return (min(idle.warm_ms // 1000, 65535), idle.health(),
             min(rnd(misf * MISF_AVG_SCALE, secs), 254) if secs else 255,
             min(rnd(wsum, wn), 254) if wn else 255,
             q + 1 if wn else 255)
@@ -1527,8 +1672,12 @@ def _fnv(h, b):
 
 def tel_summary(frames):
     """replay_core.h's walk over a timestamped log: the hash of every close
+    -- 0x604's IdleHealth and IdleNow and every figure of the ECU's frames --
     and the figures at the end, as test/build/replay_host prints them."""
     t = TelTrack()
+    idle = IdleTrack()
+    speed = 0
+    target = IDLE_NO_TARGET
     throttle = rpm_q4 = 0
     oil = None
     h = 2166136261
@@ -1556,6 +1705,8 @@ def tel_summary(frames):
                 h = _fnv(h, b)
             for b in t.hist():
                 h = _fnv(h, b)
+            h = _fnv(h, idle.shown)
+            h = _fnv(h, int(idle.idling))
             secs += 1
             next_sec = ts + 1000
         if ts >= next_lam:
@@ -1570,57 +1721,60 @@ def tel_summary(frames):
         if f.can_id == 0x280 and len(d) >= 8:
             rpm_q4 = d[2] | (d[3] << 8)
             throttle = d[5]
+            idle.frame(ts, rpm_q4, throttle, speed, target,
+                       oil is not None and oil >= HIST_WARM_OIL_C * 100)
             t.engine(throttle)
+        elif f.can_id == 0x1A0 and len(d) >= 4:
+            if (d[1] & 0x40) != 0 and (d[1] & 0x03) == 0:
+                speed = (d[2] | (d[3] << 8)) * 5
+        elif f.can_id == 0x288 and len(d) >= 6:
+            target = d[5]
         elif f.can_id == 0x420 and len(d) >= 4:
             oil = None if d[3] == 0xFF else (d[3] - 60) * 100
         elif TEL_FAST <= f.can_id <= TEL_REST and len(d) >= 8:
             t.frame(f.can_id, d, ts, throttle, rpm_q4)
     misf, misf_all, wc, wb = t.hist()
-    return {"tel_hash": h, "tel_seconds": secs, "tel_lost": t.lost,
+    return {"idle_rough": idle.counts(), "idle_steps": idle.n,
+            "idle_ms": idle.idle_ms, "idle_health": idle.shown,
+            "drv_idle_s": min(idle.warm_ms // 1000, 65535),
+            "drv_health": idle.health(),
+            "tel_hash": h, "tel_seconds": secs, "tel_lost": t.lost,
             "tel_knocks": t.knocks, "tel_drv_ret": t.drv_ret,
             "tel_drv_cyl": t.drv_cyl, "drv_misf": misf, "drv_misf_all": misf_all,
             "drv_weak_cyl": wc, "drv_weak_by": wb}
 
 
 def firmware_summary(path):
-    """What `replay.py --host-build` compares against test/build/replay_host
-    since version 3.0: IdleHealth's grade and the drive's warm idle from
-    0x280 (roughness(), drive_summary()), and everything of the ECU's frames
+    """What `replay.py --host-build` compares against test/build/replay_host:
+    IdleHealth -- the running grade and the figure shown -- and the drive's
+    warm idle from 0x280, and everything of the ECU's frames, all from one walk
     (tel_summary()). Empty for a log with no timestamps."""
     frames = canlog.parse_file(path, fix_doubled=os.path.basename(path).startswith("02"))
     if not frames or frames[0].ts_ms is None:
         return {}
-    gated = series(path)[3]
-    t0 = last_start_s(frames)
-    _, counts, steps, idle_s = roughness(gated, t_from=t0)
-    idle, health = drive_summary(frames)[:2]
-    out = {"idle_rough": counts, "idle_steps": min(steps, 1 << ROUGH_SHIFT),
-           "idle_ms": round(idle_s * 1000.0),
-           "drv_idle_s": idle, "drv_health": health}
-    out.update(tel_summary(frames))
-    return out
+    return tel_summary(frames)
 
 
 def health_summary(path):
-    """What `replay.py --host-build` compares against test/build/replay_host.
+    """The idle and the start as a converter would have had them at the end
+    of a log, the figures of version 2.1 among them -- for the tools and the
+    fixtures' summary; the firmware's own today are firmware_summary()'s.
 
-    The grade is roughness() from the last start to the end of the log, which
-    is what the firmware computes: a new start clears its grade (compute.c,
-    start_watch()). Over a log with one start or none that is the whole log.
-    idle_ms is its settled idle rounded to the millisecond the firmware counts
-    in. Empty for a log with no timestamps.
+    The grade is IdleTrack's from the last start to the end of the log: a new
+    start clears it (compute.c, start_watch()). Over a log with one start or
+    none that is the whole log. Empty for a log with no timestamps.
     """
     frames = canlog.parse_file(path, fix_doubled=os.path.basename(path).startswith("02"))
     if not frames or frames[0].ts_ms is None:
         return {}
     gated = series(path)[3]
     t0 = last_start_s(frames)
-    _, counts, steps, idle_s = roughness(gated, t_from=t0)
+    idle = idle_track(gated, t_from=t0)
     wsum, total, _ = misfires(gated, t_from=t0)
     crank, dip, clt = start_fields(frames)
     dev, weak, blocks, named = cylinders(gated, t_from=t0)
-    return {"idle_rough": counts, "idle_steps": min(steps, 1 << ROUGH_SHIFT),
-            "idle_ms": round(idle_s * 1000.0),
+    return {"idle_rough": idle.counts(), "idle_steps": idle.n,
+            "idle_ms": idle.idle_ms, "idle_health": idle.shown,
             "misf_window": wsum, "misf_total": total,
             "start_crank": crank, "start_dip": dip, "start_clt": clt,
             "cyl1": dev[0], "cyl2": dev[1], "cyl3": dev[2], "cyl4": dev[3],
@@ -1787,14 +1941,13 @@ def step_hist(gated, t_from=None, t_to=None, edges=None):
 def _settled_stream(gated, t_from=None, t_to=None):
     """The settled-idle samples in q4, with None marking a break in the gate.
 
-    One walk of dips_cheap()'s gate and settle rule, shared by everything that
-    needs those samples, so there is one definition of "settled idle" and not
-    three that can drift.
+    One walk of dips_cheap()'s gate and settle rule, which cylinder_runs()
+    was measured with; the grade's own is IdleTrack's.
     """
     trip = int(TRIP_RPM * 4)
     base = None
     idle_since = None
-    for t, rpm_q4, throttle, speed_mmh in gated:
+    for t, rpm_q4, throttle, speed_mmh, *_ in gated:
         if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
             continue
         if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
@@ -1816,37 +1969,9 @@ def _settled_stream(gated, t_from=None, t_to=None):
 
 
 def _settled_steps(gated, t_from=None, t_to=None):
-    """|step| in q4 units, once per change of the field, over settled idle.
-
-    The gate and the settle rule are dips_cheap()'s; roughness() walks the
-    same samples and test_idledips.py proves the two agree.
-    """
-    trip = int(TRIP_RPM * 4)
-    base = None
-    idle_since = None
-    prev_rpm = None
-    out = []
-    for t, rpm_q4, throttle, speed_mmh in gated:
-        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
-            continue
-        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
-            base, idle_since, prev_rpm = None, None, None
-            continue
-        if idle_since is None:
-            idle_since = t
-        if base is None:
-            base = rpm_q4 << EWMA_SHIFT
-        baseline = base >> EWMA_SHIFT
-        below = baseline - rpm_q4
-        settled = (t - idle_since) >= SETTLE_S
-        if not settled and below >= trip:
-            idle_since = t
-        if settled and prev_rpm is not None and rpm_q4 != prev_rpm:
-            out.append(abs(rpm_q4 - prev_rpm))
-        if prev_rpm is None or rpm_q4 != prev_rpm:
-            prev_rpm = rpm_q4
-        base += rpm_q4 - baseline
-    return out
+    """|step| in q4 units, once per change of the field, over the idle the
+    grade is taken over -- roughness()'s own steps, before the deadband."""
+    return [d for _, d in idle_track(gated, t_from, t_to).steps]
 
 
 def rough_bands(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM):
@@ -1858,38 +1983,15 @@ def rough_bands(gated, t_from=None, t_to=None, deadband_rpm=ROUGH_DEADBAND_RPM):
     """
     dead = deadband_rpm * 4
     edges = ((3, 5), (5, 10), (10, 20), (20, 10 ** 9))
-    prev_rpm = None
-    base = None
-    idle_since = None
     total = 0
     parts = [0] * len(edges)
-    trip = int(TRIP_RPM * 4)
-    for t, rpm_q4, throttle, speed_mmh in gated:
-        if (t_from is not None and t < t_from) or (t_to is not None and t >= t_to):
-            continue
-        if speed_mmh > GATE_SPEED_MMH or throttle > GATE_THROTTLE or rpm_q4 == 0:
-            base, idle_since, prev_rpm = None, None, None
-            continue
-        if idle_since is None:
-            idle_since = t
-        if base is None:
-            base = rpm_q4 << EWMA_SHIFT
-        baseline = base >> EWMA_SHIFT
-        below = baseline - rpm_q4
-        settled = (t - idle_since) >= SETTLE_S
-        if not settled and below >= trip:
-            idle_since = t
-        if settled and prev_rpm is not None and rpm_q4 != prev_rpm:
-            d = abs(rpm_q4 - prev_rpm)
-            step = max(0, d - dead)
-            total += step
-            for i, (lo, hi) in enumerate(edges):
-                if lo * 4 <= d < hi * 4:
-                    parts[i] += step
-                    break
-        if prev_rpm is None or rpm_q4 != prev_rpm:
-            prev_rpm = rpm_q4
-        base += rpm_q4 - baseline
+    for d in _settled_steps(gated, t_from, t_to):
+        step = max(0, d - dead)
+        total += step
+        for i, (lo, hi) in enumerate(edges):
+            if lo * 4 <= d < hi * 4:
+                parts[i] += step
+                break
     if not total:
         return total, [0.0] * len(edges)
     return total / 4.0, [100.0 * p / total for p in parts]

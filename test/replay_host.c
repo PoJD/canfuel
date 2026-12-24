@@ -93,6 +93,7 @@ int main(int argc, char **argv)
                    >> ROUGH_OUT_SHIFT));
             printf("idle_steps=%u\n", r.cp.health.rough_n);
             printf("idle_ms=%lu\n", (unsigned long)r.cp.health.idle_ms);
+            printf("idle_health=%u\n", compute_idle_health(&r.cp));
             {
                 hist_record_t h;
                 compute_hist(&r.cp, &h);

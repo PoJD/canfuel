@@ -1817,6 +1817,15 @@ static void engine_off(compute_t *c, decode_state_t *st, uint32_t *now)
     *now += 10u;
 }
 
+/* The running grade in 1/32 rpm, as replay_host prints it. */
+static uint32_t idle_rough(const compute_t *c)
+{
+    const health_t *h = &c->health;
+
+    return ((h->rough_n < (1u << ROUGH_SHIFT)) ? h->rough_acc << 1
+                                               : h->rough_acc) >> ROUGH_OUT_SHIFT;
+}
+
 /* A known idle from a standstill start, so the grade has been reset. */
 static void fresh(compute_t *c, decode_state_t *st, uint32_t *now)
 {
@@ -1844,8 +1853,8 @@ static void test_a_repeated_value_is_not_a_step(void)
     /* The same steps, held three frames or five: the same grade. 8 rpm less
      * the 3 rpm deadband is 5 rpm, 160 in 1/32 rpm, once the filter has run
      * for six of its time constants. */
-    TT_NEAR(compute_idle_rough(&a), 160u, 2u);
-    TT_NEAR(compute_idle_rough(&b), 160u, 2u);
+    TT_NEAR(idle_rough(&a), 160u, 2u);
+    TT_NEAR(idle_rough(&b), 160u, 2u);
 }
 
 static void test_steps_inside_the_deadband_grade_zero(void)
@@ -1856,7 +1865,7 @@ static void test_steps_inside_the_deadband_grade_zero(void)
 
     fresh(&c, &st, &now);
     idle_for(&c, &st, &now, 60000u, 800u, ROUGH_DEADBAND_RPM, 3u);
-    TT_EQ(compute_idle_rough(&c), 0u);
+    TT_EQ(idle_rough(&c), 0u);
     TT_EQ(compute_idle_health(&c), 0u);
 }
 
@@ -1921,11 +1930,67 @@ static void test_the_settle_delay_restarts_on_an_excursion(void)
     TT_EQ(c.health.idle_ms, 0u);
 }
 
-/* A grade of too few steps is not published (the owner, 18/12: a figure in
- * about 5 s, not 30). The grade starts as a plain sum, so the first figure
- * it publishes, at IDLE_FIRST_STEPS steps, is already at the idle's level --
- * the old filter from zero read a third of it at one time constant and was
- * withheld for 30 s for that reason. */
+/* The settle rule's other half (version 7.5): a speed that hangs over the
+ * ECU's own target is not settled however steady it is, and IDLE_STAND_MS of
+ * standing is settled whatever it does. With no 0x288 the target asks for
+ * nothing. */
+static void test_a_speed_hanging_over_its_target_is_not_settled(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now, t0;
+
+    fresh(&c, &st, &now);
+    st.idle_target = 78u;
+    t0 = now;
+    idle_for(&c, &st, &now, IDLE_STAND_MS - 100u, 780u + IDLE_OVER_RPM, 0u, 3u);
+    TT_EQ(c.health.idle_ms, 0u);
+    TT_TRUE(!c.health.idling);
+    idle_for(&c, &st, &now, 1000u, 780u + IDLE_OVER_RPM, 0u, 3u);
+    TT_TRUE(c.health.idling);
+    TT_NEAR(c.health.idle_ms, now - t0 - IDLE_STAND_MS, 20u);
+
+    fresh(&c, &st, &now);                       /* 1 rpm under it: settled */
+    st.idle_target = 78u;
+    idle_for(&c, &st, &now, IDLE_SETTLE_MS + 100u, 779u + IDLE_OVER_RPM, 0u, 3u);
+    TT_TRUE(c.health.idling);
+
+    fresh(&c, &st, &now);
+    TT_EQ(st.idle_target, IDLE_NO_TARGET);
+    idle_for(&c, &st, &now, IDLE_SETTLE_MS + 100u, 1100u, 0u, 3u);
+    TT_TRUE(c.health.idling);
+}
+
+/* An engine too sick ever to be quiet: a cylinder dead, the speed 30 rpm
+ * under its baseline every second. Until 7.5 that read "not known" for as
+ * long as it lasted (aqyecu's captures 80, 81, 85 and 92, pulled up with the
+ * cylinder cut); now it is graded from IDLE_STAND_MS and reads what it is. */
+static void test_a_sick_engine_is_graded_all_the_same(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now;
+    uint8_t i;
+
+    fresh(&c, &st, &now);
+    for (i = 0; i < 19u; i++) {
+        idle_for(&c, &st, &now, 800u, 800u, 0u, 3u);
+        idle_for(&c, &st, &now, 200u, 770u, 0u, 3u);
+    }
+    TT_EQ(c.health.idle_ms, 0u);
+    for (i = 0; i < 40u; i++) {
+        idle_for(&c, &st, &now, 200u, 800u, 25u, 4u);
+        idle_for(&c, &st, &now, 100u, 765u, 25u, 4u);
+    }
+    TT_EQ(compute_idle_health(&c), IDLE_INDEX_MAX);
+}
+
+/* A grade of too few steps is not published. The grade starts as a plain
+ * sum, so the first figure it publishes is already at the idle's level -- the
+ * old filter from zero read a third of it at one time constant and was
+ * withheld for 30 s for that reason (the owner, 18/12). From version 7.5 the
+ * figure shown is what the grade was a tick ago, so the first one of an engine
+ * start comes at the second tick after IDLE_FIRST_STEPS steps. */
 static void test_the_grade_is_published_at_its_level_after_its_first_steps(void)
 {
     compute_t c;
@@ -1933,49 +1998,186 @@ static void test_the_grade_is_published_at_its_level_after_its_first_steps(void)
     uint32_t now;
 
     fresh(&c, &st, &now);
-    TT_EQ(compute_idle_rough(&c), HEALTH_UNKNOWN);
     TT_EQ(compute_idle_health(&c), HEALTH_UNKNOWN);
     TT_EQ(compute_idle_s(&c), 0u);
 
     /* Settled, but a change every 30 ms gives under IDLE_FIRST_STEPS. */
     idle_for(&c, &st, &now, IDLE_SETTLE_MS + 3000u, 800u, 8u, 3u);
     TT_TRUE(c.health.rough_n > 0u && c.health.rough_n < IDLE_FIRST_STEPS);
-    TT_EQ(compute_idle_rough(&c), HEALTH_UNKNOWN);
     TT_EQ(compute_idle_health(&c), HEALTH_UNKNOWN);
 
-    /* A second more: known, and at once at the level of 8 rpm less the
-     * 3 rpm deadband, 160 in 1/32 rpm -- the level the filter holds after
-     * a minute (test_a_repeated_value_is_not_a_step). */
-    idle_for(&c, &st, &now, 1000u, 800u, 8u, 3u);
+    /* The second tick finds enough, the third shows it, at the level of
+     * 8 rpm less the 3 rpm deadband, 160 in 1/32 rpm: the clamp's 200. */
+    idle_for(&c, &st, &now, 2900u, 800u, 8u, 3u);
     TT_TRUE(c.health.rough_n >= IDLE_FIRST_STEPS);
-    TT_NEAR(compute_idle_rough(&c), 160u, 2u);
-    TT_TRUE(compute_idle_health(&c) != HEALTH_UNKNOWN);
-    TT_TRUE(compute_idle_s(&c) < 6u);
+    TT_NEAR(idle_rough(&c), 160u, 2u);
+    TT_EQ(compute_idle_health(&c), HEALTH_UNKNOWN);
+    idle_for(&c, &st, &now, 200u, 800u, 8u, 3u);
+    TT_EQ(compute_idle_health(&c), IDLE_INDEX_MAX);
+    TT_EQ(compute_idle_s(&c), 6u);
 
     /* Through the gear change at 2**ROUGH_SHIFT and on: the level holds. */
     idle_for(&c, &st, &now, 20000u, 800u, 8u, 3u);
     TT_EQ(c.health.rough_n, 1u << ROUGH_SHIFT);
-    TT_NEAR(compute_idle_rough(&c), 160u, 2u);
+    TT_NEAR(idle_rough(&c), 160u, 2u);
+}
+
+/* IdleHealth of an accumulator, by two ticks of a dead steady idle over it. */
+static uint8_t figure_of(uint32_t acc)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now;
+
+    fresh(&c, &st, &now);
+    c.health.rough_n = 1u << ROUGH_SHIFT;
+    c.health.rough_acc = acc;
+    c.health.stopped = false;
+    idle_for(&c, &st, &now, IDLE_SETTLE_MS + 2u * IDLE_TICK_MS + 100u, 800u, 0u, 3u);
+    TT_EQ(c.health.rough_acc, acc);
+    return compute_idle_health(&c);
 }
 
 static void test_the_index_puts_the_old_engine_at_a_hundred(void)
 {
+    uint32_t acc;
+
+    TT_EQ(figure_of((uint32_t)IDLE_ROUGH_100 << ROUGH_OUT_SHIFT), 100u);
+    TT_EQ(figure_of(0u), 0u);
+    /* Worse than the old engine is allowed and clamps at IDLE_INDEX_MAX. */
+    TT_EQ(figure_of(0xFFFFFFu), IDLE_INDEX_MAX);
+
+    /* When the car leaves, the running grade begins again from the figure
+     * shown: from an accumulator that reads the same figure, every one. */
+    for (acc = 0; acc <= 4200u; acc += 7u) {
+        compute_t c;
+        decode_state_t st;
+        uint32_t now;
+        uint8_t shown;
+
+        fresh(&c, &st, &now);
+        c.health.rough_n = 1u << ROUGH_SHIFT;
+        c.health.rough_acc = acc;
+        c.health.stopped = false;
+        idle_for(&c, &st, &now, IDLE_SETTLE_MS + 2u * IDLE_TICK_MS + 100u, 800u, 0u, 3u);
+        shown = compute_idle_health(&c);
+        st.speed_mmh = 20000u;
+        compute_on_engine(&c, &st, now);
+        TT_EQ(compute_idle_health(&c), shown);
+        TT_NEAR(c.health.rough_acc, acc > 4096u ? 4096u : acc, 32u);
+        now += 1000u;
+        idle_for(&c, &st, &now, IDLE_SETTLE_MS + 3u * IDLE_TICK_MS + 100u, 800u, 0u, 3u);
+        TT_EQ(compute_idle_health(&c), shown);
+    }
+}
+
+/* THE CAR LEAVING IS NOT THE IDLE (the owner, 24/12/2026). The clutch taking
+ * hold is graded while the car still stands -- on aqyecu's captures 50 points
+ * over the idle's own level in the last half second and 18 in the one before
+ * -- and until 7.5 it stood on the display through the drive and into the next
+ * stop. Here the last second and a half are wild and the figure never sees
+ * them, nor does the next stop. */
+static void test_the_car_leaving_never_counts(void)
+{
     compute_t c;
+    decode_state_t st;
+    uint32_t now, i, acc;
+    uint8_t calm;
 
-    compute_init(&c);
-    c.health.idle_ms = 60000u;
-    c.health.rough_n = 1u << ROUGH_SHIFT;
-    c.health.rough_acc = (uint32_t)IDLE_ROUGH_100 << ROUGH_OUT_SHIFT;
-    TT_EQ(compute_idle_health(&c), 100u);
+    fresh(&c, &st, &now);
+    idle_for(&c, &st, &now, 60000u, 800u, 5u, 4u);
+    calm = compute_idle_health(&c);
+    TT_NEAR(calm, 100u, 3u);                    /* 5 rpm less 3: 2 rpm */
 
-    c.health.rough_acc = 0u;
-    TT_EQ(compute_idle_health(&c), 0u);
+    idle_for(&c, &st, &now, 1500u, 760u, 60u, 4u);
+    TT_EQ(compute_idle_health(&c), calm);
+    TT_TRUE(idle_rough(&c) > 2u * IDLE_ROUGH_100);
+    st.speed_mmh = 3000u;                       /* ... and it leaves */
+    st.throttle = 80u;
+    for (i = 0; i < 6000u; i++, now += 10u) {
+        st.rpm_q4 = (uint16_t)((1000u + i % 2000u) * 4u);
+        compute_on_engine(&c, &st, now);
+        TT_EQ(compute_idle_health(&c), calm);
+    }
+    TT_NEAR(idle_rough(&c), IDLE_ROUGH_100, 2u);
+    acc = c.health.rough_acc;
 
-    /* Worse than the old engine is allowed and clamps at IDLE_INDEX_MAX; the
-     * raw byte saturates at 254 so that 255 keeps meaning "not known". */
-    c.health.rough_acc = 0xFFFFFFu;
-    TT_EQ(compute_idle_health(&c), IDLE_INDEX_MAX);
-    TT_EQ(compute_idle_rough(&c), HEALTH_SAT);
+    /* The next stop: the figure stands until its own idle has been settled for
+     * two ticks, and a stop shorter than that leaves it as it was. */
+    idle_for(&c, &st, &now, IDLE_SETTLE_MS + 2u * IDLE_TICK_MS - 100u, 800u, 40u, 4u);
+    TT_EQ(compute_idle_health(&c), calm);
+    st.speed_mmh = 3000u;
+    compute_on_engine(&c, &st, now);
+    TT_NEAR(c.health.rough_acc, acc, 32u);
+    now += 1000u;
+    idle_for(&c, &st, &now, IDLE_SETTLE_MS + 2u * IDLE_TICK_MS + 100u, 800u, 40u, 4u);
+    TT_TRUE(compute_idle_health(&c) > calm);
+}
+
+/* The clutch bitten while the car stands on: a deep fall, seconds of nothing,
+ * then it leaves (aqyecu's 121 and 123, which put 40 and 60 points on the next
+ * stop). The figure shown stands for IDLE_DROP_MS after such a fall; with the
+ * car still there it goes on, and an engine that falls so all the time is
+ * still followed. */
+static void test_a_deep_fall_waits_to_see_whether_the_car_leaves(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now;
+    uint8_t calm, i;
+
+    fresh(&c, &st, &now);
+    idle_for(&c, &st, &now, 60000u, 800u, 5u, 4u);
+    calm = compute_idle_health(&c);
+    idle_for(&c, &st, &now, 300u, 800u - IDLE_DROP_RPM - 5u, 0u, 4u);
+    idle_for(&c, &st, &now, IDLE_DROP_MS - 500u, 800u, 9u, 4u);
+    TT_EQ(compute_idle_health(&c), calm);
+    st.speed_mmh = 3000u;
+    compute_on_engine(&c, &st, now);
+    TT_NEAR(idle_rough(&c), IDLE_ROUGH_100, 2u);   /* all of it thrown away */
+
+    fresh(&c, &st, &now);
+    idle_for(&c, &st, &now, 60000u, 800u, 5u, 4u);
+    idle_for(&c, &st, &now, 300u, 800u - IDLE_DROP_RPM - 5u, 0u, 4u);
+    idle_for(&c, &st, &now, IDLE_DROP_MS + IDLE_TICK_MS, 800u, 9u, 4u);
+    TT_TRUE(compute_idle_health(&c) > calm + 20u);  /* it stood on: counted */
+
+    fresh(&c, &st, &now);
+    idle_for(&c, &st, &now, 60000u, 800u, 5u, 4u);
+    for (i = 0; i < 40u; i++) {
+        idle_for(&c, &st, &now, 700u, 800u, 9u, 4u);
+        idle_for(&c, &st, &now, 300u, 800u - IDLE_DROP_RPM - 40u, 0u, 4u);
+    }
+    TT_TRUE(compute_idle_health(&c) > calm + 50u);
+}
+
+/* DrvHealth, 0x609: the figure shown, once a tick of warm settled idle, so
+ * what the display never showed is not in it; IdleMin counts all of it. */
+static void test_the_drives_mean_is_of_the_figure_shown(void)
+{
+    compute_t c;
+    decode_state_t st;
+    hist_record_t h;
+    uint32_t now;
+    uint8_t calm;
+
+    fresh(&c, &st, &now);
+    st.oil_c100 = HIST_WARM_OIL_C100 - 1;           /* cold: nothing */
+    idle_for(&c, &st, &now, 60000u, 800u, 5u, 4u);
+    compute_hist(&c, &h);
+    TT_EQ(h.health, HEALTH_UNKNOWN);
+    TT_EQ(h.idle_s, 0u);
+
+    st.oil_c100 = HIST_WARM_OIL_C100;
+    idle_for(&c, &st, &now, 60000u, 800u, 5u, 4u);
+    calm = compute_idle_health(&c);
+    idle_for(&c, &st, &now, 1500u, 760u, 60u, 4u);
+    st.speed_mmh = 3000u;
+    compute_on_engine(&c, &st, now);
+    compute_hist(&c, &h);
+    TT_NEAR(h.health, calm, 1u);
+    TT_EQ(h.idle_s, 61u);
+    TT_EQ(c.health.hist_health_n, 30u);
 }
 
 /* The grade belongs to one start. A drive between two idles is part of it; an
@@ -1993,7 +2195,7 @@ static void test_a_new_start_clears_the_grade(void)
     engine_off(&c, &st, &now);
     st.rpm_q4 = 250u * 4u;                          /* cranking again */
     compute_on_engine(&c, &st, now);
-    TT_EQ(compute_idle_rough(&c), HEALTH_UNKNOWN);
+    TT_EQ(c.health.rough_n, 0u);
     TT_EQ(compute_idle_health(&c), HEALTH_UNKNOWN);
     TT_EQ(compute_idle_s(&c), 0u);
 }
@@ -2642,24 +2844,26 @@ static void test_the_first_drive_with_the_frame(void)
                       compute_tel_drv_misf(&r.cp, 4u));
 }
 
-/* The fixtures, against the oracle. The same numbers as
- * tools/test_idledips.py's HealthAgainstTheFixtures, which is the twin; the
- * host diff checks every other timestamped log. 18 is the start that nearly
- * died, 19 the one after the repair, and 09/11/12 the pre-repair idles the
- * scale is anchored on. */
+/* The fixtures, against the oracle: the running grade and the figure shown at
+ * the log's end. The same numbers as tools/test_idledips.py's
+ * HealthAgainstTheFixtures, which is the twin; the host diff checks every
+ * other timestamped log. 18 is the start that nearly died, 19 the one after
+ * the repair, and 09/11/12 the pre-repair idles the scale is anchored on; 17
+ * left before its first figure. */
 static void test_the_fixtures_grade_exactly_as_the_oracle(void)
 {
     static const struct {
         const char *name;
         uint32_t rough;
+        uint8_t health;
     } want[] = {
-        { "09_idle_60s_z1.txt",       72u },
-        { "11_idle_noac_z1.txt",      35u },
-        { "12_idle_ac_z1.txt",        23u },
-        { "17_drive_property_z1.txt", 44u },
-        { "18_coldstart_z1.txt",      85u },
-        { "19_postfix_drive_z1.txt",  94u },
-        { "24_mafswap_drive_z1.txt",  54u },
+        { "09_idle_60s_z1.txt",       72u, 110u },
+        { "11_idle_noac_z1.txt",      35u, 51u },
+        { "12_idle_ac_z1.txt",        23u, 32u },
+        { "17_drive_property_z1.txt",  0u, HEALTH_UNKNOWN },
+        { "18_coldstart_z1.txt",      85u, 126u },
+        { "19_postfix_drive_z1.txt",  94u, 137u },
+        { "24_mafswap_drive_z1.txt",  54u, 79u },
     };
     size_t i;
 
@@ -2667,9 +2871,8 @@ static void test_the_fixtures_grade_exactly_as_the_oracle(void)
         replay_result_t r;
 
         TT_TRUE(replay_log(want[i].name, &r));
-        TT_EQ(((r.cp.health.rough_n < (1u << ROUGH_SHIFT))
-               ? r.cp.health.rough_acc << 1 : r.cp.health.rough_acc)
-              >> ROUGH_OUT_SHIFT, want[i].rough);
+        TT_EQ(idle_rough(&r.cp), want[i].rough);
+        TT_EQ(compute_idle_health(&r.cp), want[i].health);
     }
 }
 
@@ -3024,8 +3227,13 @@ int main(void)
     TT_RUN(test_steps_inside_the_deadband_grade_zero);
     TT_RUN(test_the_gate_is_the_torque_rules_gate);
     TT_RUN(test_the_settle_delay_restarts_on_an_excursion);
+    TT_RUN(test_a_speed_hanging_over_its_target_is_not_settled);
+    TT_RUN(test_a_sick_engine_is_graded_all_the_same);
     TT_RUN(test_the_grade_is_published_at_its_level_after_its_first_steps);
     TT_RUN(test_the_index_puts_the_old_engine_at_a_hundred);
+    TT_RUN(test_the_car_leaving_never_counts);
+    TT_RUN(test_a_deep_fall_waits_to_see_whether_the_car_leaves);
+    TT_RUN(test_the_drives_mean_is_of_the_figure_shown);
     TT_RUN(test_a_new_start_clears_the_grade);
     TT_RUN(test_the_fixtures_grade_exactly_as_the_oracle);
     TT_RUN(test_the_ecu_frame_is_not_known_before_it_comes);

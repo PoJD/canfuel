@@ -31,7 +31,7 @@ the layout and the reasoning behind every figure.
 | **0x601** engine, 10× a second | **Torque** and **Power** as a driver reads them — zero standing, the signed net figure with the pedal pressed, engine braking only with the pedal at rest (the rule of 2/12/2026); **Pedal**; fuel **Flow**; **VddConv**, the converter's own 5 V |
 | **0x602** trip, every second | fuel and distance since the last fill — the accumulators the average is made of, kept across ignition-off in EEPROM |
 | **0x603** CAN health, only with JP1 | both CAN error counters, the bus state, why the PIC last reset — for whoever has the dashboard open |
-| **0x604** the idle, every second | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer), known about 5 s into a stop; the ECU's misfires in the last minute of idle; the roughest cylinder (**CylWeak**) and by how much; the ECU's **Load** |
+| **0x604** the idle, every second | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer) — its settled idle alone, the car's coming to a stop and pulling away left out (7.5); the ECU's misfires in the last minute of idle; the roughest cylinder (**CylWeak**) and by how much; the ECU's **Load** |
 | **0x605** the cylinders, every second | **Rough1–Rough4**, the ECU's own roughness of each cylinder (VCDS 202), the mean of the last five seconds (5.1) |
 | **0x606** the misfires, every second | each cylinder's misfires, the ECU's own count, in the last minute of idle and through the drive |
 | **0x607** the knock control, every second | the retard in the last full-throttle pull and the drive's largest, and which cylinder; the drive's **Knocks**; **CylConfig**, which idle bytes the ECU uses (5.0) |
@@ -100,8 +100,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,414 B | 32,768 B | 98.9 % | the firmware itself |
-| Data space | 1,617 B | 3,649 B | 44.3 % | RAM |
+| Program space | 32,126 B | 32,768 B | 98.0 % | the firmware itself |
+| Data space | 1,610 B | 3,649 B | 44.1 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written

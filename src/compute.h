@@ -53,32 +53,34 @@ typedef struct {
 
 /* The engine-health state behind 0x604's IdleHealth and IdleSec, and the
  * drive's warm idle. None of it is persisted and none of it is cleared by a
- * refuelling. Every field mirrors a variable of roughness() or
- * drive_summary() in tools/idledips.py, which are its oracles --
- * replay.py --host-build diffs the two exactly. */
+ * refuelling. Every field mirrors one of IdleTrack in tools/idledips.py,
+ * which is its oracle -- replay.py --host-build diffs the two exactly. The
+ * times are the clock's low word: none of the spans they measure is as long
+ * as the 65 s it turns in. */
 typedef struct {
     /* --- the idle grade ------------------------------------------------- */
     uint32_t rough_acc;         /* quarter-rpm steps << ROUGH_SHIFT          */
     uint16_t rough_n;           /* steps graded this start, stops at 256     */
     uint32_t base;              /* idle baseline, quarter rpm << IDLE_BASE_SHIFT */
-    uint32_t idle_since_ms;     /* the settle delay runs from here           */
-    uint32_t prev_ms;           /* previous gated frame, for the idle clock  */
-    uint32_t idle_ms;           /* settled idle graded this start            */
-    uint32_t next_ms;           /* idle_ms at which a warm second is sampled */
-    uint16_t prev_rpm_q4;       /* the last VALUE of the field, not frame    */
-    bool     in_gate;           /* base and idle_since_ms mean something     */
-    bool     have_prev_ms;
-    bool     have_prev_rpm;
-    bool     idling;            /* settled on the last frame                 */
-    uint8_t  start_phase;       /* HEALTH_START_* in compute.c: a new start
+    uint32_t idle_ms;           /* settled idle this start                   */
+    uint16_t gate_ms;           /* the car stood still, the pedal up         */
+    uint16_t quiet_ms;          /* the settle delay runs from here           */
+    uint16_t prev_ms;           /* previous gated frame, for the idle clock  */
+    uint16_t tick_ms;           /* until the shown figure moves on           */
+    uint16_t prev_rpm_q4;       /* the last gated frame's                    */
+    uint8_t  shown;             /* IdleHealth, as 0x604 carries it           */
+    uint8_t  next;              /* what it will be at the next tick          */
+    bool     in_gate;           /* what stands above from base on is running */
+    bool     idling;            /* settled                                   */
+    bool     held;              /* a deep fall has put the next tick off     */
+    bool     stopped;           /* engine speed was nought: the next start
                                  * clears the grade                         */
 
     /* --- the drive's warm idles, 0x609 ----------------------------------
      * Per power-up: an engine restart clears none of it. */
     uint32_t hist_warm_ms;      /* warm settled idle                         */
-    uint32_t hist_health_sum;   /* IdleHealth, a warm second once it is known */
+    uint32_t hist_health_sum;   /* IdleHealth, one a tick of it              */
     uint16_t hist_health_n;
-    bool     hist_warm;         /* this frame is warm                        */
 
     /* --- a pull, for 0x607 ----------------------------------------------- */
     uint8_t  pull_held;         /* 0x280 frames at full throttle, to
@@ -315,7 +317,6 @@ uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_
 
 /* The health frame's IdleHealth and IdleSec, before the wire bias
  * (txframes.c adds WIRE_BIAS), HEALTH_UNKNOWN where not known. */
-uint8_t compute_idle_rough(const compute_t *c);     /* 1/32 rpm            */
 uint8_t compute_idle_health(const compute_t *c);    /* 0-200, 100 = before */
 uint8_t compute_idle_s(const compute_t *c);         /* seconds, saturating */
 

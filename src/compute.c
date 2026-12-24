@@ -13,11 +13,6 @@
 
 /* --- helpers ------------------------------------------------------------ */
 
-/* Where the start detector is. The order is not meaningful. */
-#define HEALTH_START_UNKNOWN    0u      /* since power-up, no 0x280 yet        */
-#define HEALTH_START_STOPPED    1u      /* engine speed zero                   */
-#define HEALTH_START_RUNNING    2u      /* turning                             */
-
 static uint32_t elapsed(uint32_t now, uint32_t then)
 {
     /* The millisecond clock is free running and wraps after 49 days. Unsigned
@@ -290,8 +285,7 @@ void compute_init(compute_t *c)
      * case from range_basis_update() -- see the comment there. */
     c->basis_q4 = (uint16_t)(RANGE_DEFAULT_L100_D << RANGE_BASIS_Q4);
 
-    c->health.start_phase = HEALTH_START_UNKNOWN;
-    c->health.next_ms = 1000u;
+    c->health.shown = c->health.next = (uint8_t)HEALTH_UNKNOWN;
     /* Nothing from the ECU's frame yet: every figure not known, not nought. */
     c->tel.rough[0] = c->tel.rough[1] = c->tel.rough[2] = c->tel.rough[3] =
         (int16_t)TEL_S16_UNKNOWN;
@@ -846,100 +840,146 @@ static uint8_t sat_u8(uint32_t v)
     return (v > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)v;
 }
 
-/* The grade on the scale of 2**ROUGH_SHIFT steps: the half-length gear is
- * read doubled (config.h, IDLE_FIRST_STEPS). */
-static uint32_t rough_scaled(const health_t *h)
-{
-    return (h->rough_n < (1u << ROUGH_SHIFT)) ? (h->rough_acc << 1)
-                                               : h->rough_acc;
-}
-
 /* health_t's working copy for one 0x280, as tqw is torque_t's (above;
  * optimisation.md, sections 12 and 13): compute_on_engine() copies the state
  * in, start_watch(), idle_grade() and pull_watch() run on the copy, and it
  * is copied back. Not re-entrant, for the same reason. */
 static health_t hw;
 
-/* THE IDLE GRADE. roughness() in tools/idledips.py, line for line, and the
+/* The running grade as IdleHealth: 1/32 rpm held to a byte, times 100/64 --
+ * 25/16, a uint8 x uint8 product and a shift, no division. Before
+ * IDLE_FIRST_STEPS steps it is "not known" and never zero: zero is a perfectly
+ * smooth engine, the one wrong answer that would be believed. */
+static uint8_t idle_index(void)
+{
+    uint32_t acc = hw.rough_acc;
+    uint16_t idx;
+
+    if (hw.rough_n < IDLE_FIRST_STEPS) {
+        return (uint8_t)HEALTH_UNKNOWN;
+    }
+    if (hw.rough_n < (1u << ROUGH_SHIFT)) {
+        acc <<= 1;                          /* the half-length gear's scale */
+    }
+    idx = (uint16_t)(((uint16_t)sat_u8(acc >> ROUGH_OUT_SHIFT) * 25u) >> 4);
+    return (idx > IDLE_INDEX_MAX) ? (uint8_t)IDLE_INDEX_MAX : (uint8_t)idx;
+}
+
+/* The running grade begins again from the figure shown, and with none from
+ * nothing: what came after it is thrown away (config.h, IDLE_TICK_MS). A
+ * point of the figure is 20.48 of the accumulator, here 41/2; the 26 take it
+ * past what idle_index() cuts off, so that every figure comes back as itself. */
+static void idle_from_shown(void)
+{
+    hw.next = hw.shown;
+    hw.rough_acc = 0u;
+    hw.rough_n = 0u;
+    if (hw.shown != HEALTH_UNKNOWN) {
+        hw.rough_acc = (uint16_t)((((uint16_t)hw.shown * 41u) >> 1) + 26u);
+        hw.rough_n = 1u << ROUGH_SHIFT;
+    }
+}
+
+/* THE IDLE GRADE. IdleTrack in tools/idledips.py, line for line, and the
  * order of the lines matters as much as their content -- the host diff holds
  * the two to the same byte over every timestamped fixture. config.h, 0x604,
  * has the reasoning behind every constant; what is here is only the order. */
 static void idle_grade(const decode_state_t *st, uint32_t now_ms)
 {
     uint16_t rpm_q4 = st->rpm_q4;
-    uint32_t baseline;
-    bool     settled;
+    uint16_t now = (uint16_t)now_ms;
+    uint16_t baseline, below, dt;
 
     /* The gate: standing, pedal released, engine turning -- STANDSTILL_MMH
      * as in the torque rule's hard zero, THROTTLE_REST as in its pedal at
-     * rest. Leaving it forgets the baseline and the settle clock, but NOT
+     * rest. Leaving it throws away what the display has not shown, and NOT
      * the grade: the grade belongs to the start, and a drive between two
      * idles is part of one. */
     if (st->speed_mmh > STANDSTILL_MMH || st->throttle > THROTTLE_REST ||
         rpm_q4 == 0u) {
+        if (hw.in_gate) {
+            idle_from_shown();
+        }
         hw.in_gate = false;
-        hw.have_prev_ms = false;
-        hw.have_prev_rpm = false;
         hw.idling = false;
         return;
     }
 
     if (!hw.in_gate) {
         hw.in_gate = true;
-        hw.idle_since_ms = now_ms;
+        hw.gate_ms = now;
+        hw.quiet_ms = now;
+        hw.prev_ms = now;
+        hw.tick_ms = IDLE_TICK_MS;
+        hw.held = false;
+        hw.prev_rpm_q4 = rpm_q4;
         hw.base = (uint32_t)rpm_q4 << IDLE_BASE_SHIFT;
     }
-    baseline = hw.base >> IDLE_BASE_SHIFT;          /* a shift of 8: free */
-    settled = elapsed(now_ms, hw.idle_since_ms) >= (uint32_t)IDLE_SETTLE_MS;
+    baseline = (uint16_t)(hw.base >> IDLE_BASE_SHIFT);  /* by 8: free */
+    below = (baseline > rpm_q4) ? (uint16_t)(baseline - rpm_q4) : 0u;
+    dt = (uint16_t)(now - hw.prev_ms);
 
-    /* Settling means QUIET, not elapsed time: an excursion restarts it.
-     * "baseline - rpm >= trip", written without a signed subtraction. */
-    if (!settled && baseline >= (uint32_t)rpm_q4 + IDLE_TRIP_RPM * 4u) {
-        hw.idle_since_ms = now_ms;
+    /* Settling means QUIET, not elapsed time: an excursion restarts it, and
+     * so does a speed hanging over the ECU's own target. Once settled it is
+     * so until the gate shuts, and after IDLE_STAND_MS whatever it does. */
+    if (!hw.idling) {
+        if ((uint16_t)(now - hw.quiet_ms) >= IDLE_SETTLE_MS ||
+            (uint16_t)(now - hw.gate_ms) >= IDLE_STAND_MS) {
+            hw.idling = true;
+        } else if (below >= IDLE_TRIP_RPM * 4u ||
+                   baseline >= (uint16_t)((uint16_t)st->idle_target * 40u) +
+                               IDLE_OVER_RPM * 4u) {
+            hw.quiet_ms = now;
+        }
     }
 
-    hw.hist_warm = st->oil_c100 != DECODE_TEMP_INVALID &&
-                   st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
-    if (settled) {
-        if (hw.have_prev_ms) {
-            hw.idle_ms += elapsed(now_ms, hw.prev_ms);
-            if (hw.hist_warm) {
-                hw.hist_warm_ms += elapsed(now_ms, hw.prev_ms);
+    if (hw.idling) {
+        bool warm = st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
+
+        hw.idle_ms += dt;
+        if (warm) {
+            hw.hist_warm_ms += dt;
+        }
+        /* The tick: the figure shown is the one that has waited since the
+         * tick before, and the grade as it stands now, before this frame's
+         * step, waits in its place. 0x609's one sample of a warm tick. */
+        if (hw.tick_ms > dt) {
+            hw.tick_ms -= dt;
+        } else {
+            hw.tick_ms = IDLE_TICK_MS;
+            hw.held = false;
+            hw.shown = hw.next;
+            hw.next = idle_index();
+            if (warm && hw.shown != HEALTH_UNKNOWN &&
+                hw.hist_health_n < 0xFFFFu) {
+                hw.hist_health_sum += hw.shown;
+                hw.hist_health_n++;
             }
         }
-        /* Once per whole second of settled idle: 0x609's one sample of
-         * IdleHealth per warm second, once the grade is known
-         * (IDLE_FIRST_STEPS) -- compute_idle_health()'s arithmetic on the
-         * grade as it stands before this frame's step. */
-        if (hw.idle_ms >= hw.next_ms) {
-            hw.next_ms += 1000u;
-            if (hw.hist_warm && hw.rough_n >= IDLE_FIRST_STEPS) {
-                uint16_t idx = (uint16_t)(((uint16_t)sat_u8(rough_scaled(&hw) >> ROUGH_OUT_SHIFT)
-                                           * 25u) >> 4);
-                hw.hist_health_sum += (idx > IDLE_INDEX_MAX) ? IDLE_INDEX_MAX : idx;
-                if (hw.hist_health_n < 0xFFFFu) {
-                    hw.hist_health_n++;
-                }
-            }
+        /* The clutch taking hold: the figure shown waits to see whether the
+         * car leaves. Once between two ticks and no more, or an engine that
+         * falls so by itself every second would keep its last calm figure
+         * for good. */
+        if (below >= IDLE_DROP_RPM * 4u && !hw.held) {
+            hw.held = true;
+            hw.tick_ms = IDLE_DROP_MS;
         }
         /* One step per CHANGE of the field: a repeated value is the ECU
          * holding its last 180-degree window, not a firing event. */
-        if (hw.have_prev_rpm && rpm_q4 != hw.prev_rpm_q4) {
-            uint16_t diff = (rpm_q4 > hw.prev_rpm_q4)
+        if (rpm_q4 != hw.prev_rpm_q4) {
+            uint16_t step = (rpm_q4 > hw.prev_rpm_q4)
                           ? (uint16_t)(rpm_q4 - hw.prev_rpm_q4)
                           : (uint16_t)(hw.prev_rpm_q4 - rpm_q4);
-            uint16_t step = (diff > ROUGH_DEADBAND_RPM * 4u)
-                          ? (uint16_t)(diff - ROUGH_DEADBAND_RPM * 4u) : 0u;
+            step = (step > ROUGH_DEADBAND_RPM * 4u)
+                 ? (uint16_t)(step - ROUGH_DEADBAND_RPM * 4u) : 0u;
             /* The gears (config.h, IDLE_FIRST_STEPS): a sum, the filter of
              * half the length, the grade's own -- shifts by constants. */
-            if (hw.rough_n < IDLE_FIRST_STEPS) {
-                hw.rough_acc += step;
-            } else if (hw.rough_n < (1u << ROUGH_SHIFT)) {
-                hw.rough_acc = hw.rough_acc + step
-                             - (hw.rough_acc >> (ROUGH_SHIFT - 1u));
-            } else {
-                hw.rough_acc = hw.rough_acc + step - (hw.rough_acc >> ROUGH_SHIFT);
+            if (hw.rough_n >= (1u << ROUGH_SHIFT)) {
+                hw.rough_acc -= hw.rough_acc >> ROUGH_SHIFT;
+            } else if (hw.rough_n >= IDLE_FIRST_STEPS) {
+                hw.rough_acc -= hw.rough_acc >> (ROUGH_SHIFT - 1u);
             }
+            hw.rough_acc += step;
             if (hw.rough_n < (1u << ROUGH_SHIFT)) {
                 hw.rough_n++;
                 if (hw.rough_n == (1u << ROUGH_SHIFT)) {
@@ -948,13 +988,8 @@ static void idle_grade(const decode_state_t *st, uint32_t now_ms)
             }
         }
     }
-    hw.prev_ms = now_ms;
-    hw.have_prev_ms = true;
-    if (!hw.have_prev_rpm || rpm_q4 != hw.prev_rpm_q4) {
-        hw.prev_rpm_q4 = rpm_q4;
-        hw.have_prev_rpm = true;
-    }
-    hw.idling = settled;
+    hw.prev_ms = now;
+    hw.prev_rpm_q4 = rpm_q4;
 
     /* The baseline steps on ARRIVAL, every frame, because it is a time
      * constant -- the opposite of the grade above, and deliberately so. */
@@ -968,15 +1003,12 @@ static void idle_grade(const decode_state_t *st, uint32_t now_ms)
 static void start_watch(const decode_state_t *st)
 {
     if (st->rpm_q4 == 0u) {
-        hw.start_phase = HEALTH_START_STOPPED;
-    } else if (hw.start_phase == HEALTH_START_STOPPED) {
-        hw.start_phase = HEALTH_START_RUNNING;
-        hw.rough_acc = 0u;
-        hw.rough_n = 0u;
+        hw.stopped = true;
+    } else if (hw.stopped) {
+        hw.stopped = false;
+        hw.shown = HEALTH_UNKNOWN;
+        idle_from_shown();
         hw.idle_ms = 0u;
-        hw.next_ms = 1000u;
-    } else {
-        hw.start_phase = HEALTH_START_RUNNING;
     }
 }
 
@@ -1013,27 +1045,9 @@ void compute_on_engine(compute_t *c, const decode_state_t *st, uint32_t now_ms)
     c->health = hw;
 }
 
-uint8_t compute_idle_rough(const compute_t *c)
-{
-    /* Too little graded yet this start reads "not known", never zero: zero
-     * is a perfectly smooth engine, the one wrong answer that would be
-     * believed. A sum of fewer than IDLE_FIRST_STEPS steps is not a grade. */
-    if (c->health.rough_n < IDLE_FIRST_STEPS) {
-        return (uint8_t)HEALTH_UNKNOWN;
-    }
-    return sat_u8(rough_scaled(&c->health) >> ROUGH_OUT_SHIFT);
-}
-
 uint8_t compute_idle_health(const compute_t *c)
 {
-    uint16_t idx;
-
-    if (c->health.rough_n < IDLE_FIRST_STEPS) {
-        return (uint8_t)HEALTH_UNKNOWN;
-    }
-    /* 100/64 is 25/16: a uint8 x uint8 product and a shift, no division. */
-    idx = (uint16_t)(((uint16_t)compute_idle_rough(c) * 25u) >> 4);
-    return (idx > IDLE_INDEX_MAX) ? (uint8_t)IDLE_INDEX_MAX : (uint8_t)idx;
+    return c->health.shown;
 }
 
 uint8_t compute_idle_s(const compute_t *c)

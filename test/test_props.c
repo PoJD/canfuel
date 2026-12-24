@@ -208,7 +208,7 @@ static void test_a_short_frame_changes_nothing(void)
 {
     static const struct { uint16_t id; uint8_t needs; } ids[] = {
         { CAN_ID_ENGINE,  8 }, { CAN_ID_SPEED,   4 },
-        { CAN_ID_COOLANT, 2 }, { CAN_ID_OIL,     4 },
+        { CAN_ID_COOLANT, 6 }, { CAN_ID_OIL,     4 },
         { CAN_ID_TANK,    3 }, { CAN_ID_FUEL,    4 },
     };
     size_t k;
@@ -417,6 +417,7 @@ static void test_the_health_bytes_stay_in_shape(void)
     compute_t c;
     decode_state_t st;
     uint32_t now = 1000u;
+    uint32_t known = 0u;
 
     for (i = 0; i < 10000; i++) {
         tx_values_t v;
@@ -425,8 +426,10 @@ static void test_the_health_bytes_stay_in_shape(void)
         compute_init(&c);
         c.have_data = true;
         c.last_data_ms = 1000u;
-        c.health.rough_acc = rnd_upto(1ul << 24);
-        c.health.rough_n = (uint16_t)rnd_upto(1ul << ROUGH_SHIFT);
+        c.health.shown = (uint8_t)rnd_upto(IDLE_INDEX_MAX);
+        if (rnd_upto(9u) == 0u) {
+            c.health.shown = (uint8_t)HEALTH_UNKNOWN;
+        }
         c.health.idle_ms = rnd_upto(3600000ul);
         txframes_gather_health(&v, &c, &st, 1000u);
         txframes_health(&v, f);
@@ -438,21 +441,30 @@ static void test_the_health_bytes_stay_in_shape(void)
 
     compute_init(&c);
     decode_init(&st);
-    for (i = 0; i < 200000; i++) {
-        uint32_t pick = rnd_upto(99u);
+    /* One frame in five hundred breaks the idle, so that most stretches of
+     * it are long enough to settle and be shown. */
+    for (i = 0; i < 400000; i++) {
+        uint32_t pick = (rnd_upto(499u) == 0u) ? rnd_upto(9u) : 99u;
 
-        st.rpm_q4 = (uint16_t)(pick < 2u ? 0u
-                  : pick < 5u ? rnd_upto(400u * 4u)
-                  : pick < 8u ? rnd_upto(6000u * 4u)
+        st.rpm_q4 = (uint16_t)(pick < 1u ? 0u
+                  : pick < 4u ? rnd_upto(400u * 4u)
+                  : pick < 6u ? rnd_upto(6000u * 4u)
                   : 780u * 4u + rnd_upto(160u));
-        st.speed_mmh = (rnd_upto(99u) < 3u) ? rnd_upto(50000u) : 5u;
-        st.throttle = (uint8_t)((rnd_upto(99u) < 3u) ? 90u : THROTTLE_REST);
+        st.speed_mmh = (pick == 8u) ? rnd_upto(50000u) : 5u;
+        st.throttle = (uint8_t)((pick == 9u) ? 90u : THROTTLE_REST);
+        st.idle_target = (uint8_t)(rnd_upto(99u) < 90u ? 78u : rnd_upto(255u));
         now += 1u + rnd_upto(20u);
         compute_on_engine(&c, &st, now);
 
         TT_TRUE(compute_idle_health(&c) <= IDLE_INDEX_MAX ||
                 compute_idle_health(&c) == HEALTH_UNKNOWN);
+        known += compute_idle_health(&c) != HEALTH_UNKNOWN;
+        /* the shown figure waits for its tick, never longer than a fall's */
+        TT_TRUE(!c.health.in_gate || (c.health.tick_ms > 0u &&
+                                      c.health.tick_ms <= IDLE_DROP_MS));
+        TT_TRUE(c.health.in_gate || !c.health.idling);
     }
+    TT_TRUE(known > 100000u);
     c.have_data = true;
     c.last_data_ms = now;
     {

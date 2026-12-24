@@ -68,7 +68,32 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing.
+- **IdleHealth is the engine's settled idle and nothing of the car's arriving or
+  leaving** (the owner, 24/12/2026: both moved the figure, and he had noticed).
+  The scale and the arithmetic of the grade are as they were; which seconds are
+  graded and when they are shown is new (`frames.md`, *The idle grade*;
+  `config.h`, *THE SETTLED IDLE*):
+  - **the figure shown is two to four seconds old**, and what has not been shown
+    when the car moves is thrown away: the clutch taking hold no longer stands
+    on the display through the drive and into the next stop;
+  - **a fall of 80 rpm or more holds the figure for 12 s**, the clutch bitten with
+    the car still standing;
+  - **a stop is graded after 4 quiet seconds, not 3, and not while the speed
+    hangs 40 rpm or more over the ECU's own target** (0x288 b5, read by the
+    converter for the first time);
+  - **after 20 s of standing it is graded whatever the engine does**: pulled up
+    with a cylinder dead it read "not known" for good, now 200 after 28 s.
+- **What it changes on the display.** After an engine start the first figure comes
+  after 12 s of standing, not 7. At a stop the last clean figure stands for the
+  first 8 s; a stop shorter than that does not move it. A real change of the idle
+  shows two to four seconds later. On the ECU's releases 6 to 11 a warm standing
+  engine reads 60 or over 2.7 % of the time where it read 3.9 %, in a stop's first
+  minute 8 % for 17 %.
+- **DrvHealth** is the mean of the same figure, a sample every 2 s of warm
+  settled idle for one a second. IdleSec, IdleMin and IdleNow start with the
+  settled idle, a second later at a calm stop. No other figure is touched.
+- 288 bytes of program memory shorter: the grade's clocks are 16 bits and the
+  index is computed in one place.
 
 ---
 

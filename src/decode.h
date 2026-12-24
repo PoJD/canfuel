@@ -35,6 +35,11 @@ typedef struct {
     int16_t  clt_c100;          /* 0.01 C, from 0x288 b1                    */
     int16_t  oil_c100;          /* 0.01 C, from 0x420 b3                    */
 
+    /* The idle speed the ECU is holding the engine to, 10 rpm, from 0x288 b5
+     * (docs/firmware/can-decoding.md; 78 warm on this car). IDLE_NO_TARGET
+     * until the first 0x288: 2,550 rpm, which no idle hangs over. */
+    uint8_t  idle_target;
+
     /* Tank, from 0x320 b2, seven bits of litres. The reserve lamp in bit 7
      * is deliberately not decoded -- see decode.c.
      *

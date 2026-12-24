@@ -334,8 +334,8 @@ so its file does not change.
 
 | Byte | Name | Unit | Notes |
 |---|---|---|---|
-| 0 | IdleHealth | 0–200 | from 0x280, as since 4/11/2026 (*The idle grade*, below); 100 = the engine before the repair |
-| 1 | IdleSec | s | settled idle graded this start, saturating at 254 |
+| 0 | IdleHealth | 0–200 | from 0x280 (*The idle grade*, below); 100 = the engine before the repair |
+| 1 | IdleSec | s | settled idle this start, saturating at 254 |
 | 2 | MisfIdle | count | the four cylinders' misfires in the last 60 idling seconds (`TEL_WINDOW_S`) that were counting ones; not known before the first, or while the last second was not a counting one |
 | 3 | CylWeak | 1–4 | the roughest cylinder over the last 60 idling seconds with all four known (the highest mean of each second's own mean — never 0x605's five-second figure, so that the seconds stay independent; the first of equals); not known under `TEL_WEAK_MIN_S` (10) of them. **Computed in slot 10, so it is the second before's** |
 | 4 | WeakBy | 0.02 | its mean less the four's, in the units of 0x605 |
@@ -375,21 +375,45 @@ the chain from a raw 0x280 frame to this byte, worked on a real capture.
   live in `idle_grade()` and both are tested on both sides.
 - **Idle is the torque rule's gate**, `STANDSTILL_MMH` and `THROTTLE_REST`,
   the same two definitions and not copies.
-- **Settled means quiet, not elapsed.** Grading starts after 3 s in which no
-  sample sat 20 rpm or more below the baseline; an excursion restarts the
-  delay. A fixed delay grades the tail of every descent from driving speed.
 - **The grade belongs to one engine start.** It is cleared when the next start
   begins, not when the car drives off, so every idle of one journey feeds one
   number — and it is withheld (255) until `IDLE_FIRST_STEPS`, 128 steps
-  (about 5 s), have been graded. Since 18/12 the grade starts as a plain
-  mean and only then becomes its filter, so its first figure is already at
-  the idle's level; until then a filter from zero read *healthy* and was
-  withheld for 30 s (`config.h`, *IDLE_FIRST_STEPS*, has the measurement).
+  (4.8 s of settled idle), have been graded. Since 18/12 the grade starts as a
+  plain mean and only then becomes its filter, so its first figure is already at
+  the idle's level (`config.h`, *IDLE_FIRST_STEPS*).
+
+**The engine's idle and nothing of the car's arriving or leaving** (version 7.5;
+the owner, 24/12/2026: both were in the figure, and he had noticed). `config.h`,
+*THE SETTLED IDLE*, has the measurements behind each line:
+
+- **Settled means quiet, not elapsed**: 4 s (3 to version 7.4) in which no sample
+  sat 20 rpm or more under the baseline — a fixed delay grades the tail of every
+  descent from driving speed — **and the baseline never 40 rpm or more over the
+  idle speed the ECU itself is holding** (0x288 b5): after an arrival the speed
+  hangs there for up to 25 s and its strokes read 11 to 39 points rougher. At the
+  latest 20 s after the car stood still it is settled whatever the engine does,
+  so an engine too sick to be quiet reads what it is, never "not known" for good.
+- **What is shown is the grade of two to four seconds ago.** When the car moves,
+  the newest part has not been shown yet and is thrown away: the clutch takes
+  hold while the car still stands, and the last second before it moves reads 20
+  to 50 points rougher than the idle it ends. The last clean figure then stands
+  through the drive and into the next stop, until that stop has been settled for
+  two such ticks; a stop shorter than about 8 s leaves it as it was.
+- **A fall of 80 rpm or more in a settled idle holds the figure for 12 s**: the
+  clutch bitten with the car standing on. If it then leaves, nothing since the
+  fall counts; if it stays, all of it does.
+
+The first figure of an engine start comes after 12 s of standing (7 s to 7.4),
+and a real change of the idle shows two to four seconds later than it did. On
+the ECU's releases 6 to 11 a warm standing engine was shown at 60 or over 3.9 %
+of the time by the old rule and 2.7 % by this one, in the first minute of a stop
+17 % and 8 %.
 
 **100 is 2.00 rpm, and the old engine measured 2.12.** `IDLE_ROUGH_100` is 64
 counts because 100/64 is a multiply by 25 and a shift where 100/68 is a
 division; the 6 % that costs is inside the 13 % the anchor itself scatters
-between 10 s windows. **0 is "no measurable step at all"**, which no engine
+between 10 s windows (2.14 and 2.10 on its two recordings by the rule of 7.5: the
+scale did not move). **0 is "no measurable step at all"**, which no engine
 reaches, so the index never bottoms out and always has room to show an
 improvement.
 
@@ -508,7 +532,7 @@ all but full (`changelog.md`, 4.0).
 | Byte | Name | Unit | Notes |
 |---|---|---|---|
 | 0 | IdleMin | min | warm settled idle, whole minutes, not biased (a duration is always known), saturating at 255 |
-| 1 | Health | 0–200 | the mean of IdleHealth over the warm idle's seconds |
+| 1 | Health | 0–200 | the mean of IdleHealth, the figure shown, one sample every 2 s of warm settled idle (every second to 7.4) |
 | 2 | MisfIdle | 0.1 / min | (Misf until 7.0; the display's **DrvMisfIdle**) the warm idling counting seconds' misfires a minute, the four together; not known under `HIST_MIN_IDLE_S` (60) of them. Sent ten up |
 | 3 | Misf | count | (7.0; the display's **DrvMisf**) every misfire of the drive, the four cylinders together: 0x606's DrvMisf1–4 added up, so every counting second, idle or load, cold or warm; saturating at 254, not known before the first counting second |
 | 4 | WeakBy | 0.02 | the drive's roughest cylinder over its warm idling seconds, its mean less the four's |

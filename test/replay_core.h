@@ -40,7 +40,7 @@ typedef struct {
     uint8_t        pedal_max;
     /* What 0x604 to 0x608 would carry, folded the same way after every
      * close of a second and of a tenth (replay_tel()); idledips.py,
-     * tel_summary(), folds the same from TelTrack. */
+     * tel_summary(), folds the same from TelTrack and IdleTrack. */
     uint32_t       tel_hash;
     uint32_t       tel_seconds;
 } replay_result_t;
@@ -102,6 +102,8 @@ static inline void replay_tel(replay_result_t *r, bool second)
         x = replay_fnv(x, h.misf_all);
         x = replay_fnv(x, h.weak_cyl);
         x = replay_fnv(x, h.weak_by);
+        x = replay_fnv(x, compute_idle_health(&r->cp));
+        x = replay_fnv(x, r->cp.health.idling ? 1u : 0u);
         r->tel_seconds++;
     } else {
         x = replay_fnv(x, (uint8_t)((uint16_t)t->lambda >> 8));

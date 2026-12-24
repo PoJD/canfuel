@@ -113,12 +113,12 @@ LOOPS = {
     # Version 5.0 (optimisation.md, section 13): the torque rule and the idle
     # grade run on file-static working copies of their state, copied in and
     # back on every 0x280 -- a byte a trip, XC8's sizeof with no padding:
-    # torque_t is 31 bytes, health_t 45. A field added to either struct is a
+    # torque_t is 31 bytes, health_t 41. A field added to either struct is a
     # trip added here by hand; nothing measures a struct.
     "_torque_step":       [(None, 31,                 "torque_t into its working copy"),
                            (None, 31,                 "and back")],
-    "_compute_on_engine": [(None, 45,                 "health_t into its working copy"),
-                           (None, 45,                 "and back")],
+    "_compute_on_engine": [(None, 41,                 "health_t into its working copy"),
+                           (None, 41,                 "and back")],
     "_compute_flow_lh_c": [(None, 5,                  "DIVC_100 shift")],
     # The same thing again, and for the same reason: RANGE_BASIS_Q4 and
     # RANGE_BASIS_SHIFT are both 4, and a shift that is not a multiple of eight
@@ -128,16 +128,15 @@ LOOPS = {
     # exactly like this and cost thirty times as much.
     "_compute_range_km":     [("RANGE_BASIS_Q4", None,    "rotate, basis back to tenths")],
     "_range_basis_update":   [("RANGE_BASIS_SHIFT", None, "rotate, the filter step")],
-    # 0x604. ROUGH_OUT_SHIFT (5) takes the grade's accumulator to 1/32 rpm and
-    # START_CRANK_SHIFT (5) the crank time to 32 ms -- both a rotate loop on a
-    # 32-bit value, and both chosen as shifts precisely so that neither is a
-    # division. The index inlines the rough byte, so it carries the same loop.
-    "_compute_idle_rough":   [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
-    "_compute_idle_health":  [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
-    # 0x609. A warm second's IdleHealth sample takes the grade to 1/32 rpm
-    # as compute_idle_health() does. (The drive record's EEPROM loops went
-    # with 0x60A, version 4.0.)
-    "_idle_grade":           [("ROUGH_OUT_SHIFT", None,   "rotate, a warm second's IdleHealth sample")],
+    # 0x604. ROUGH_OUT_SHIFT (5) takes the grade's accumulator to 1/32 rpm, a
+    # rotate loop on a 32-bit value, chosen as a shift so that it is not a
+    # division. From version 7.5 it runs in the 0x280 that is a tick of
+    # IdleHealth (config.h, IDLE_TICK_MS) and nowhere else: 0x604 and 0x609's
+    # mean both take the byte it left.
+    "_idle_index":           [("ROUGH_OUT_SHIFT", None,   "rotate, grade to 1/32 rpm")],
+    # The second gear of a start's first steps (config.h, IDLE_FIRST_STEPS):
+    # the filter of half the length, ROUGH_SHIFT - 1.
+    "_idle_grade":           [(None, 7,                   "rotate, the second gear")],
     # The ECU's own frames (0x6B4 to 0x6B6 after 7.0). compute_on_tel runs on
     # every one, about 250 a second, and has no loop since 0x6B5 brings a
     # cylinder at a time: three arms, one for each frame, and the function

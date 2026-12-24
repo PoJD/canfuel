@@ -50,6 +50,7 @@ void decode_init(decode_state_t *st)
 
     st->clt_c100 = DECODE_TEMP_INVALID;
     st->oil_c100 = DECODE_TEMP_INVALID;
+    st->idle_target = IDLE_NO_TARGET;
 
     st->tank_l = 0;
     st->tank_valid = false;
@@ -217,10 +218,11 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         return true;
 
     case CAN_ID_COOLANT:
-        if (dlc < 2) {
+        if (dlc < 6) {
             return false;
         }
         st->clt_c100 = temp_c100(data[1]);
+        st->idle_target = data[5];
         return true;
 
     case CAN_ID_OIL:

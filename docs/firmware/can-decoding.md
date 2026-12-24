@@ -407,11 +407,13 @@ no one bad cylinder — happens to survive, for entirely different reasons.
 says what the bytes of 0x604 mean and [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md) (S1) what they
 read on this engine now; this is the chain between a raw 0x280 frame and the byte on the
 wire, on a real capture. Every figure below was printed by re-running
-`roughness()` in `tools/idledips.py` over `09_idle_60s_z1.txt` and recording
+`IdleTrack` of `tools/idledips.py` over `09_idle_60s_z1.txt` and recording
 each step — the capture's own numbers, not a synthetic example and not a
 reconstruction from the published byte. The firmware's `idle_grade()` in
 `src/compute.c` produces the same byte, and `replay.py --host-build` holds the
-two to it over every timestamped fixture.
+two to it over every timestamped fixture. **Which steps are taken at all** — the
+settled idle, without the car's arriving and leaving — is `frames.md`'s, *The
+idle grade*.
 
 **Four steps**, all integer, in quarter-rpm (the field's own unit):
 
@@ -429,41 +431,43 @@ accumulator as it stood when they arrived:
 
 | t (s) | b2 b3 | rpm_q4 | rpm | | \|Δ\| (q4) | − 12, floor 0 | acc before | acc after | acc >> 5 |
 |---|---|---|---|---|---|---|---|---|---|
-| 40.000 | `44 0c` | 3140 | 785.00 | change | 60 | 48 | 2566 | 2604 | 81 |
-| 40.009 | `44 0c` | 3140 | 785.00 | repeat | — | — | 2604 | 2604 | 81 |
-| 40.019 | `44 0c` | 3140 | 785.00 | repeat | — | — | 2604 | 2604 | 81 |
-| 40.026 | `44 0c` | 3140 | 785.00 | repeat | — | — | 2604 | 2604 | 81 |
-| 40.040 | `4f 0c` | 3151 | 787.75 | change | 11 | 0 | 2604 | 2594 | 81 |
-| 40.049 | `4f 0c` | 3151 | 787.75 | repeat | — | — | 2594 | 2594 | 81 |
-| 40.061 | `4f 0c` | 3151 | 787.75 | repeat | — | — | 2594 | 2594 | 81 |
-| 40.068 | `4f 0c` | 3151 | 787.75 | repeat | — | — | 2594 | 2594 | 81 |
-| 40.079 | `5f 0c` | 3167 | 791.75 | change | 16 | 4 | 2594 | 2588 | 80 |
-| 40.089 | `5f 0c` | 3167 | 791.75 | repeat | — | — | 2588 | 2588 | 80 |
-| 40.097 | `5f 0c` | 3167 | 791.75 | repeat | — | — | 2588 | 2588 | 80 |
-| 40.110 | `7a 0c` | 3194 | 798.50 | change | 27 | 15 | 2588 | 2593 | 81 |
-| 40.118 | `7a 0c` | 3194 | 798.50 | repeat | — | — | 2593 | 2593 | 81 |
-| 40.129 | `7a 0c` | 3194 | 798.50 | repeat | — | — | 2593 | 2593 | 81 |
-| 40.139 | `7a 0c` | 3194 | 798.50 | repeat | — | — | 2593 | 2593 | 81 |
-| 40.150 | `7e 0c` | 3198 | 799.50 | change | 4 | 0 | 2593 | 2583 | 80 |
+| 40.000 | `44 0c` | 3140 | 785.00 | change | 60 | 48 | 2590 | 2628 | 82 |
+| 40.009 | `44 0c` | 3140 | 785.00 | repeat | — | — | 2628 | 2628 | 82 |
+| 40.019 | `44 0c` | 3140 | 785.00 | repeat | — | — | 2628 | 2628 | 82 |
+| 40.026 | `44 0c` | 3140 | 785.00 | repeat | — | — | 2628 | 2628 | 82 |
+| 40.040 | `4f 0c` | 3151 | 787.75 | change | 11 | 0 | 2628 | 2618 | 81 |
+| 40.049 | `4f 0c` | 3151 | 787.75 | repeat | — | — | 2618 | 2618 | 81 |
+| 40.061 | `4f 0c` | 3151 | 787.75 | repeat | — | — | 2618 | 2618 | 81 |
+| 40.068 | `4f 0c` | 3151 | 787.75 | repeat | — | — | 2618 | 2618 | 81 |
+| 40.079 | `5f 0c` | 3167 | 791.75 | change | 16 | 4 | 2618 | 2612 | 81 |
+| 40.089 | `5f 0c` | 3167 | 791.75 | repeat | — | — | 2612 | 2612 | 81 |
+| 40.097 | `5f 0c` | 3167 | 791.75 | repeat | — | — | 2612 | 2612 | 81 |
+| 40.110 | `7a 0c` | 3194 | 798.50 | change | 27 | 15 | 2612 | 2617 | 81 |
+| 40.118 | `7a 0c` | 3194 | 798.50 | repeat | — | — | 2617 | 2617 | 81 |
+| 40.129 | `7a 0c` | 3194 | 798.50 | repeat | — | — | 2617 | 2617 | 81 |
+| 40.139 | `7a 0c` | 3194 | 798.50 | repeat | — | — | 2617 | 2617 | 81 |
+| 40.150 | `7e 0c` | 3198 | 799.50 | change | 4 | 0 | 2617 | 2607 | 81 |
 
-With a pencil: the first row is 2566 + 48 − (2566 >> 8 = 10) = 2604, and the
-second change, a step of 11 inside the deadband, is 2604 + 0 − 10 = 2594. A
+With a pencil: the first row is 2590 + 48 − (2590 >> 8 = 10) = 2628, and the
+second change, a step of 11 inside the deadband, is 2628 + 0 − 10 = 2618. A
 change of 2.75 rpm counts for nothing; one of 15 rpm counts for 12. **Of the
 sixteen frames, five are changes** — which is trap 6 in one table, and why a
 per-frame average would have diluted the grade by three.
 
-At the end of the log the accumulator is 2314, so **IdleRough = 2314 >> 5 = 72**
+At the end of the log the accumulator is 2326, so **IdleRough = 2326 >> 5 = 72**
 (the grade inside the firmware; on the wire only as IdleHealth since layout 2),
-2.25 rpm, against an exact mean step of 2.117 rpm over the same 1,488 events.
+2.25 rpm, against an exact mean step of 2.138 rpm over the same 1,463 events.
 The two agree to within the filter's memory of the last ten seconds, which is
 what a first-order filter is.
 
 **The index.** `IdleHealth = min(200, IdleRough × 25 >> 4)`, so 72 is
-72 × 25 = 1800, >> 4 = **112**.
+72 × 25 = 1800, >> 4 = **112**. The byte on the wire at that moment is **110**:
+since version 7.5 the display is shown the index of two to four seconds before.
 
 - **100 is measured and then rounded to a shift.** The engine before the
   repair graded 2.12 rpm on two recordings 60 °C of oil apart (`09`, and `18` from
-  50 s to 360 s). `IDLE_ROUGH_100` is 64 counts = 2.00 rpm rather than 68 =
+  50 s to 360 s; 2.14 and 2.10 by the settled idle of version 7.5).
+  `IDLE_ROUGH_100` is 64 counts = 2.00 rpm rather than 68 =
   2.12, because 100/64 = 25/16 is a multiply and a shift where 100/68 is a
   division; the 6 % that costs is inside the 13 % the anchor scatters between
   10 s windows.
@@ -478,12 +482,12 @@ the deadband:
 
 | log | what it is | events | 0–2 | 2–4 | 4–6 | 6–10 | 10–15 | 15–25 | >25 | IdleRough |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `09_idle_60s_z1` | before the repair, oil 85 °C — **an anchor** | 1,488 | 25.1 % | 24.7 % | 21.2 % | 21.6 % | 5.9 % | 1.4 % | 0.1 % | 72 |
-| `18_coldstart_z1`, 50–360 s | before the repair, the warm-up — **an anchor** | 8,375 | 25.3 % | 26.1 % | 19.9 % | 20.9 % | 6.2 % | 1.5 % | 0.0 % | — |
-| `11_idle_noac_z1` | before the repair, oil 101 °C, A/C off | 573 | 34.7 % | 35.3 % | 18.0 % | 10.3 % | 1.6 % | 0.2 % | 0.0 % | 31 |
-| `12_idle_ac_z1` | the same, A/C on | 565 | 42.5 % | 35.2 % | 14.9 % | 7.1 % | 0.4 % | 0.0 % | 0.0 % | 19 |
-| `19_postfix_drive_z1` | after plugs, leads, injectors: every idle of the hour | 25,895 | 24.8 % | 24.9 % | 19.3 % | 22.4 % | 7.2 % | 1.4 % | 0.0 % | 94 |
-| `24_mafswap_drive_z1` | after the MAF as well | 22,833 | 27.8 % | 27.1 % | 19.5 % | 19.7 % | 4.8 % | 1.1 % | 0.1 % | 54 |
+| `09_idle_60s_z1` | before the repair, oil 85 °C — **an anchor** | 1,463 | 24.9 % | 24.6 % | 21.3 % | 21.7 % | 6.0 % | 1.4 % | 0.1 % | 72 |
+| `18_coldstart_z1`, 50–360 s | before the repair, the warm-up — **an anchor** | 8,224 | 25.5 % | 26.2 % | 19.9 % | 20.8 % | 6.2 % | 1.5 % | 0.0 % | — |
+| `11_idle_noac_z1` | before the repair, oil 101 °C, A/C off | 547 | 35.1 % | 35.3 % | 17.7 % | 10.1 % | 1.6 % | 0.2 % | 0.0 % | 35 |
+| `12_idle_ac_z1` | the same, A/C on | 538 | 42.6 % | 35.5 % | 14.7 % | 7.2 % | 0.0 % | 0.0 % | 0.0 % | 23 |
+| `19_postfix_drive_z1` | after plugs, leads, injectors: every idle of the hour | 24,115 | 24.7 % | 24.9 % | 19.4 % | 22.5 % | 7.1 % | 1.4 % | 0.0 % | 94 |
+| `24_mafswap_drive_z1` | after the MAF as well | 21,709 | 27.9 % | 27.2 % | 19.5 % | 19.6 % | 4.7 % | 1.1 % | 0.1 % | 54 |
 
 **Read the shape, not the byte.** What moves the grade is the weight in the
 6–15 rpm columns — the steps the deadband lets through in full — and the
@@ -589,7 +593,7 @@ injection time; 0x320 b2 fuel; 0x420 b3 oil; 0x480 b2–b3 fuel counter;
 | 0x288 b2 bit 3 | **A/C on** (`MO2_Sta_Klima`) | `11` all `0x10`, `12` all `0x18`; on `47` exactly the owner's A/C stretches |
 | 0x288 b2 bit 4 | set whenever the engine runs (`MO2_Sta_No_Bet`?) | 0 only at the crank; meaning *not known* |
 | 0x288 b3 | **road speed as the ECU has it**, about 1.3 km/h a bit | b3 × 1.31 against 0x1A0's speed over `47` (0.3 % at 46–67 km/h); the dbc puts flags here — this ECU does not |
-| **0x288 b5** | **the idle speed target, × 10 rpm** (`MO2_LL_Solldz`) | 90 cold → 80 → 79 → **78 warm**, the engine 15–25 rpm above it (`18`, `41`, `47`); 78 = 780 rpm = VCDS's idle adaptation 128 ([`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md)); rises off idle to a ceiling of 152 — **question 3 answered** |
+| **0x288 b5** | **the idle speed target, × 10 rpm** (`MO2_LL_Solldz`) | 90 cold → 80 → 79 → **78 warm**, the engine 15–25 rpm above it (`18`, `41`, `47`); 78 = 780 rpm = VCDS's idle adaptation 128 ([`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md)); rises off idle to a ceiling of 152 — **question 3 answered**; read by IdleHealth's settle rule since version 7.5 (`frames.md`, *The idle grade*) |
 | 0x320 b0 bit 0 | driver's door open | the doors row above |
 | 0x320 b0 bit 2 | **oil pressure present** (`Oeldruck`) — **a switch's state, not a pressure** | 0 with the ignition on, 4 from the first firing (`47`, 16:21:36); bit 3, the dbc's dynamic oil-pressure warning, never set; no byte carries a pressure value |
 | 0x320 b1 bit 1 | **parking brake** (`Bremsinfo`) | on parked at work and from the warm stop to driving off (`47`) |

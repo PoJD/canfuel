@@ -792,7 +792,7 @@ every frame. The one expensive piece, making four sums into four
 deviations, is **not** in the receive path: `compute_cyl_update()` does it
 in slot 10, at most once a second.
 The drive summary of 0x606/0x607 added a little more to the same path —
-a warm second's `IdleHealth` sample and three sums — and its divisions run
+a warm second's `IdleHealth` sample (one every two seconds since 7.5) and three sums — and its divisions run
 in slot 34, once a second. **The drive record's EEPROM write** — ten bytes,
 40 ms of blocked receive, at most once in five minutes in slot 26 — went
 with 0x60A in version 4.0.

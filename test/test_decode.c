@@ -72,6 +72,21 @@ static void test_clt(void)
     TT_EQ(st.clt_c100, 0xBE * 75 - 4800);       /* 94.50 C */
 }
 
+/* The ECU's own idle target, 0x288 b5: 78 is 780 rpm, this car warm. Before
+ * the frame, and from one too short to hold it, there is none. */
+static void test_the_idle_target(void)
+{
+    static const uint8_t f[8] = { 0x8F, 0xBE, 0x30, 0, 0, 0x4E, 0x29, 0 };
+    decode_state_t st;
+
+    decode_init(&st);
+    TT_EQ(st.idle_target, IDLE_NO_TARGET);
+    TT_FALSE(decode_frame(&st, CAN_ID_COOLANT, f, 5u));
+    TT_EQ(st.idle_target, IDLE_NO_TARGET);
+    TT_TRUE(decode_frame(&st, CAN_ID_COOLANT, f, 6u));
+    TT_EQ(st.idle_target, 78u);
+}
+
 static void test_clt_error_value(void)
 {
     decode_state_t st;
@@ -300,6 +315,7 @@ int main(void)
     TT_RUN(test_torque_and_throttle);
     TT_RUN(test_the_ecu_frames_are_copied);
     TT_RUN(test_clt);
+    TT_RUN(test_the_idle_target);
     TT_RUN(test_clt_error_value);
     TT_RUN(test_oil_scale);
     TT_RUN(test_oil_error_value);

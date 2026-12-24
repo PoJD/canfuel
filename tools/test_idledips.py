@@ -43,6 +43,9 @@ from idledips import (START_CRANK_SHIFT, START_DIP_MS, START_FIRED_RPM,
                       start_fields)
 from idledips import (MISF_AVG_SCALE, MISF_TOTAL_MAX, MISF_WINDOW_S,
                       misf_avg, misfires)
+from idledips import (IDLE_DROP_MS, IDLE_DROP_RPM, IDLE_NO_TARGET, IDLE_OVER_RPM,
+                      IDLE_SETTLE_MS, IDLE_STAND_MS, IDLE_TICK_MS, IDLE_TRIP_RPM,
+                      UNKNOWN, IdleTrack, firmware_summary, idle_track)
 from canlog import Frame
 
 RATE_HZ = 94.0  # what 0x280 actually arrives at; see docs/firmware/can-decoding.md
@@ -546,6 +549,150 @@ class Roughness(unittest.TestCase):
         self.assertLess(idle_index(IDLE_ROUGH_100 // 2), 100)
 
 
+class TheSettledIdle(unittest.TestCase):
+    """What IdleHealth is taken over (version 7.5; the owner, 24/12/2026: the
+    car's pulling away and its coming to a stop were in it). The twins of
+    test/test_compute.c's tests of the same names; src/config.h, "THE SETTLED
+    IDLE", has the measurements."""
+
+    def setUp(self):
+        self.k = IdleTrack(keep=True)
+        self.ms = 1000
+        self.target = IDLE_NO_TARGET
+
+    def idle(self, ms, rpm, wobble=0, hold=4, warm=False):
+        """`rpm` and `rpm + wobble` in turn, each for `hold` frames of 10 ms."""
+        for n in range(ms // 10):
+            v = rpm + (wobble if (n // hold) & 1 else 0)
+            self.k.frame(self.ms, v * 4, GATE_THROTTLE, 5, self.target, warm)
+            self.ms += 10
+
+    def leave(self):
+        self.k.frame(self.ms, 4000, GATE_THROTTLE + 40, 3000, self.target)
+        self.ms += 1000
+
+    def test_a_speed_hanging_over_its_target_is_not_settled(self):
+        self.target = 78
+        self.idle(IDLE_STAND_MS - 100, 780 + IDLE_OVER_RPM)
+        self.assertFalse(self.k.idling)
+        self.idle(1000, 780 + IDLE_OVER_RPM)
+        self.assertTrue(self.k.idling)          # whatever the engine does
+        self.leave()
+        self.idle(IDLE_SETTLE_MS + 100, 779 + IDLE_OVER_RPM)
+        self.assertTrue(self.k.idling)
+        self.leave()
+        self.target = IDLE_NO_TARGET            # no 0x288: it asks for nothing
+        self.idle(IDLE_SETTLE_MS + 100, 1100)
+        self.assertTrue(self.k.idling)
+
+    def test_a_sick_engine_is_graded_all_the_same(self):
+        for _ in range(19):
+            self.idle(800, 800)
+            self.idle(200, 770)
+        self.assertEqual(self.k.idle_ms, 0)
+        for _ in range(40):
+            self.idle(200, 800, 25)
+            self.idle(100, 765, 25)
+        self.assertEqual(self.k.shown, IDLE_INDEX_MAX)
+
+    def test_the_car_leaving_never_counts(self):
+        self.idle(60000, 800, 5)
+        calm = self.k.shown
+        self.assertAlmostEqual(calm, 100, delta=3)      # 5 rpm less 3: 2 rpm
+        self.idle(1500, 760, 60)
+        self.assertEqual(self.k.shown, calm)
+        self.assertGreater(self.k.counts(), 2 * IDLE_ROUGH_100)
+        self.leave()
+        self.assertEqual(self.k.shown, calm)
+        self.assertAlmostEqual(self.k.counts(), IDLE_ROUGH_100, delta=2)
+        self.assertEqual({d for _, d in self.k.steps}, {20})    # none of the 60s
+        # the next stop: the figure stands until two ticks of its own idle
+        self.idle(IDLE_SETTLE_MS + 2 * IDLE_TICK_MS - 100, 800, 40)
+        self.assertEqual(self.k.shown, calm)
+        self.leave()
+        self.assertAlmostEqual(self.k.counts(), IDLE_ROUGH_100, delta=2)
+        self.idle(IDLE_SETTLE_MS + 2 * IDLE_TICK_MS + 100, 800, 40)
+        self.assertGreater(self.k.shown, calm)
+
+    def test_a_deep_fall_waits_to_see_whether_the_car_leaves(self):
+        def calmed():
+            self.k = IdleTrack(keep=True)
+            self.idle(60000, 800, 5)
+            return self.k.shown
+        calm = calmed()
+        self.idle(300, 800 - IDLE_DROP_RPM - 5)
+        self.idle(IDLE_DROP_MS - 500, 800, 9)
+        self.assertEqual(self.k.shown, calm)
+        self.leave()
+        self.assertAlmostEqual(self.k.counts(), IDLE_ROUGH_100, delta=2)
+        calmed()
+        self.idle(300, 800 - IDLE_DROP_RPM - 5)
+        self.idle(IDLE_DROP_MS + IDLE_TICK_MS, 800, 9)
+        self.assertGreater(self.k.shown, calm + 20)     # it stood on: counted
+        calmed()
+        for _ in range(40):                             # and by itself: followed
+            self.idle(700, 800, 9)
+            self.idle(300, 800 - IDLE_DROP_RPM - 40)
+        self.assertGreater(self.k.shown, calm + 50)
+
+    def test_the_drives_mean_is_of_the_figure_shown(self):
+        self.idle(60000, 800, 5)                        # cold: nothing
+        self.assertEqual((self.k.health(), self.k.warm_ms), (UNKNOWN, 0))
+        self.idle(60000, 800, 5, warm=True)
+        calm = self.k.shown
+        self.idle(1500, 760, 60, warm=True)
+        self.leave()
+        self.assertAlmostEqual(self.k.health(), calm, delta=1)
+        self.assertEqual(self.k.hn, 30)
+        self.assertEqual(self.k.warm_ms // 1000, 61)
+
+    def test_leaving_keeps_the_figure_whatever_it_is(self):
+        """The grade begins again from an accumulator that reads the figure
+        shown: one product and a shift, right for every figure there is."""
+        for counts in range(256):
+            v = self.k.shown = idle_index(counts)
+            self.k._from_shown()
+            self.assertEqual(self.k.index(), v)
+
+    def test_the_steps_kept_are_the_ones_the_figure_took_in(self):
+        """`steps` and `spans`, which every tool that grades an idle reads:
+        nothing before it settled, nothing of the last two ticks before the car
+        left, nothing at all of a stop that never showed a figure."""
+        self.idle(IDLE_SETTLE_MS + 3000, 800, 9)
+        self.leave()                                    # too short after a start
+        self.assertEqual((self.k.steps, self.k.spans), ([], []))
+        t0 = self.ms
+        self.idle(30000, 800, 9)
+        t1 = self.ms
+        self.leave()
+        s, = self.k.spans
+        self.assertEqual((s.gate, s.first, s.last), (t0, 0, len(self.k.steps)))
+        self.assertAlmostEqual(s.start - t0, IDLE_SETTLE_MS, delta=10)
+        self.assertGreaterEqual(t1 - s.end, IDLE_TICK_MS)
+        self.assertLessEqual(t1 - s.end, 2 * IDLE_TICK_MS + 10)
+        self.assertTrue(all(s.start <= t <= s.end for t, _ in self.k.steps))
+        self.assertAlmostEqual(s.last, (s.end - s.start) / 40, delta=2)
+        self.idle(20000, 800, 9)                        # the log ends in an idle
+        self.k.end()
+        s = self.k.spans[-1]
+        self.assertEqual(s.end, self.ms - 10)
+        self.assertEqual(self.k.steps[s.first][0], next(
+            t for t, _ in self.k.steps if t >= s.start))
+        self.assertEqual(s.last, len(self.k.steps))
+
+    def test_the_mean_of_a_stretch(self):
+        t0 = self.ms
+        self.idle(30000, 800, 9)                        # 6 rpm past the band
+        self.idle(30000, 800, 5)                        # and then 2
+        self.k.end()
+        rpm, n = self.k.mean(t0 + 10000, t0 + 20000)
+        self.assertAlmostEqual(rpm, 6.0)
+        self.assertAlmostEqual(n, 10000 / 40, delta=1)
+        self.assertAlmostEqual(self.k.mean(t0 + 31000)[0], 2.0)
+        self.assertEqual(self.k.mean()[1], len(self.k.steps))
+        self.assertEqual(self.k.mean(t0, t0), (0.0, 0))
+
+
 class RoughnessAgainstTheFixtures(unittest.TestCase):
     """The separation, and the scale's anchor, held against the real logs.
 
@@ -564,16 +711,18 @@ class RoughnessAgainstTheFixtures(unittest.TestCase):
             self.cache[name] = read_log(os.path.join(FIXTURES, name))
         return roughness(self.cache[name][3], t_from, t_to)
 
-    def test_the_gate_is_the_cheap_detectors_gate(self):
-        """Not decoration: a grade over a different set of samples than the
-        count would not be comparable with it, and the two are quoted side by
-        side. Proved rather than asserted."""
+    def test_a_standing_idle_is_the_counts_but_for_its_settling(self):
+        """The count kept its gate and its settle rule when the grade got its
+        own (version 7.5). On a log that only idles the two still take the same
+        samples, the grade a second and a few hundredths later, so that they
+        can go on being quoted side by side."""
+        later = (IDLE_SETTLE_MS - SETTLE_S * 1000) / 1000
         for name, lo, hi in (("09_idle_60s_z1.txt", None, None),
-                             ("18_coldstart_z1.txt", 50.0, 360.0)):
+                             ("11_idle_noac_z1.txt", None, None)):
             g = self.cache.setdefault(
                 name, read_log(os.path.join(FIXTURES, name)))[3]
             self.assertAlmostEqual(roughness(g, lo, hi)[3],
-                                   dips_cheap(g, lo, hi)[1], delta=1e-9)
+                                   dips_cheap(g, lo, hi)[1] - later, delta=0.02)
 
     def test_the_rough_engine_is_the_anchor_of_the_scale(self):
         """Two independent recordings of it, agreeing -- which is what makes
@@ -860,14 +1009,18 @@ class TheFirmwareCarriesTheseConstants(unittest.TestCase):
             (ROUGH_DEADBAND_RPM, ROUGH_SHIFT, ROUGH_OUT_SHIFT,
              IDLE_ROUGH_100, IDLE_INDEX_MAX))
 
-    def test_the_gate_and_the_settle_rule(self):
+    def test_the_gate_and_the_settled_idle(self):
         """Proved, not asserted: the gate is the torque rule's two constants."""
         d = _config_defines()
         self.assertEqual(int(d["IDLE_BASE_SHIFT"]), BASE_SHIFT)
-        self.assertEqual(int(d["IDLE_TRIP_RPM"]), TRIP_RPM)
-        self.assertEqual(int(d["IDLE_SETTLE_MS"]), round(SETTLE_S * 1000))
         self.assertEqual(int(d["STANDSTILL_MMH"]), GATE_SPEED_MMH)
         self.assertEqual(int(d["THROTTLE_REST"]), GATE_THROTTLE)
+        self.assertEqual(
+            [int(d[k], 0) for k in (
+                "IDLE_TRIP_RPM", "IDLE_OVER_RPM", "IDLE_SETTLE_MS", "IDLE_STAND_MS",
+                "IDLE_NO_TARGET", "IDLE_TICK_MS", "IDLE_DROP_RPM", "IDLE_DROP_MS")],
+            [IDLE_TRIP_RPM, IDLE_OVER_RPM, IDLE_SETTLE_MS, IDLE_STAND_MS,
+             IDLE_NO_TARGET, IDLE_TICK_MS, IDLE_DROP_RPM, IDLE_DROP_MS])
 
 def _engine(t_ms, rpm):
     q4 = int(rpm * 4)
@@ -914,25 +1067,29 @@ class TheStart(unittest.TestCase):
 
 class HealthAgainstTheFixtures(unittest.TestCase):
     """The twin of test_the_fixtures_grade_exactly_as_the_oracle in
-    test/test_compute.c: the same logs, the same numbers. The grade is
-    roughness() from the log's last start, which is what the firmware computes;
+    test/test_compute.c: the same logs, the same running grade and the same
+    figure shown at their end (17 leaves before its first figure).
     `replay.py --host-build` checks every other timestamped fixture."""
 
     WANT = {
-        "09_idle_60s_z1.txt":       (72, 255, 255, 255),
-        "11_idle_noac_z1.txt":      (35, 255, 255, 255),
-        "12_idle_ac_z1.txt":        (23, 255, 255, 255),
-        "17_drive_property_z1.txt": (44, 255, 255, 255),
-        "18_coldstart_z1.txt":      (85, 38, 141, 66),
-        "19_postfix_drive_z1.txt":  (94, 26, 118, 62),
-        "24_mafswap_drive_z1.txt":  (54, 27, 0, 77),
+        "09_idle_60s_z1.txt":       (72, 110, 255, 255, 255),
+        "11_idle_noac_z1.txt":      (35, 51, 255, 255, 255),
+        "12_idle_ac_z1.txt":        (23, 32, 255, 255, 255),
+        "17_drive_property_z1.txt": (0, 255, 255, 255, 255),
+        "18_coldstart_z1.txt":      (85, 126, 38, 141, 66),
+        "19_postfix_drive_z1.txt":  (94, 137, 26, 118, 62),
+        "24_mafswap_drive_z1.txt":  (54, 79, 27, 0, 77),
     }
 
     def test_every_log_grades_as_the_firmware_does(self):
         for name, want in self.WANT.items():
-            h = health_summary(os.path.join(FIXTURES, name))
-            self.assertEqual((h["idle_rough"], h["start_crank"],
+            path = os.path.join(FIXTURES, name)
+            h = health_summary(path)
+            self.assertEqual((h["idle_rough"], h["idle_health"], h["start_crank"],
                               h["start_dip"], h["start_clt"]), want, name)
+            f = firmware_summary(path)      # the whole log's walk ends the same
+            for key in ("idle_rough", "idle_steps", "idle_ms", "idle_health"):
+                self.assertEqual(f[key], h[key], (name, key))
 
     def test_the_two_recorded_cold_starts_are_the_ones_in_the_docs(self):
         """1.24 s against 0.83 s of cranking, 140 against 118 rpm lost: the
@@ -1002,8 +1159,9 @@ class Cylinders(unittest.TestCase):
 
 
 class DriveSummary(unittest.TestCase):
-    """0x606: drive_summary() is compute.c's oracle for the drive's warm
-    idles, across every restart of one power-up."""
+    """The drive's warm idles, across every restart of one power-up: the
+    idle's length and IdleHealth's mean as 0x609 has them, the rest as 0x606
+    had it until version 3.0."""
 
     def test_the_firmware_carries_these_constants(self):
         import idledips as i
@@ -1022,7 +1180,7 @@ class DriveSummary(unittest.TestCase):
         import canlog
         import idledips as i
         frames = canlog.parse_file(os.path.join(FIXTURES, "54_8z_first_drive_z1.txt"))
-        self.assertEqual(i.drive_summary(frames), (1356, 67, 71, 103, 3))
+        self.assertEqual(i.drive_summary(frames), (1359, 67, 71, 103, 3))
 
 
 class TheEcusFrames(unittest.TestCase):

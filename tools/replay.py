@@ -413,13 +413,15 @@ TOLERANCE = {
     "idle_rough":  (0, 0.0),
     "idle_steps":  (0, 0.0),
     "idle_ms":     (0, 0.0),
-    # The drive's warm idle, 0x609: idledips.drive_summary(), the whole log.
+    "idle_health": (0, 0.0),
+    # The drive's warm idle, 0x609, the whole log.
     "drv_idle_s":   (0, 0.0),
     "drv_health":   (0, 0.0),
     # The ECU's own frames, 0x6B4 to 0x6B6, into 0x604 to 0x609 (a capture
     # with the older 0x6B0 made into them, idledips.reframed()):
     # idledips.tel_summary(), a hash of every figure after every close of a
-    # second and of a tenth, so one difference anywhere is a mismatch.
+    # second and of a tenth -- IdleHealth's byte of every second with them --
+    # so one difference anywhere is a mismatch.
     "tel_hash":     (0, 0.0),
     "tel_seconds":  (0, 0.0),
     "tel_lost":     (0, 0.0),

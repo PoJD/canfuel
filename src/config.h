@@ -220,38 +220,97 @@
 #define IDLE_ROUGH_100          64u     /* 2.00 rpm; measured 2.12, see idledips */
 #define IDLE_INDEX_MAX          200u
 
-/* THE IDLE GATE AND THE SETTLE RULE, which decide which samples are graded at
- * all -- dips_cheap()'s, verbatim, so that the grade and the count are taken
- * over the same samples. Idle is STANDSTILL_MMH and THROTTLE_REST from the
- * torque rule, the same two definitions and not copies of them.
+/* THE SETTLED IDLE (version 7.5; the owner, 24/12/2026: IdleHealth is moved
+ * by the car pulling away and by its coming to a stop, and is to say neither)
+ * -- which steps are graded, and when the display is shown them. The engine's
+ * settled idle and nothing of the car's arriving or leaving; the grade itself
+ * and its scale are as they were. Idle is STANDSTILL_MMH and THROTTLE_REST from
+ * the torque rule, the same two definitions and not copies of them. The
+ * measurements are aqyecu's 114 captures `19` to `132`, 712 warm stops, each
+ * figure in points of IdleHealth against the same stop's own level.
  *
- * A first-order baseline follows engine speed from the moment the gate opens,
- * over 2**IDLE_BASE_SHIFT frames (2.7 s). Grading starts after IDLE_SETTLE_MS
- * of QUIET, not of elapsed time: any sample IDLE_TRIP_RPM or more below the
- * baseline before then restarts the delay. A fixed delay books the tail of
- * the descent from driving speed as roughness on every stop longer than the
- * delay -- the fixtures' stops are too short to show it and a three-minute
- * idle shows it every time. dips_cheap()'s docstring has the measurement. */
+ * SETTLED is IDLE_SETTLE_MS of QUIET, not of elapsed time. A first-order
+ * baseline follows engine speed from the moment the gate opens, over
+ * 2**IDLE_BASE_SHIFT frames (2.7 s), and two things restart the delay:
+ *
+ *   IDLE_TRIP_RPM  the speed so far under its baseline: the descent from
+ *                  driving speed, whose tail a fixed delay grades on every
+ *                  stop longer than the delay (idledips.dips_cheap() has the
+ *                  measurement);
+ *   IDLE_OVER_RPM  the baseline so far over the speed the ECU itself is
+ *                  holding the engine to (0x288 b5): after an arrival it hangs
+ *                  there for up to 25 s, and a step graded while it stands 15 to
+ *                  80 rpm over its rest is 11 to 39 points rougher. A warm
+ *                  idle's own baseline stands 17 rpm over the target (99 % of
+ *                  the time under 26, under this limit in all but 0.05 %).
+ *
+ * Four seconds, not the three of 7.4 and before: after an engine start the
+ * strokes of the fourth second are 90 points over the idle's level, of the
+ * fifth 39. Settled stays settled until the gate shuts. IDLE_STAND_MS AFTER
+ * THE CAR STOOD STILL IT IS SETTLED WHATEVER THE ENGINE DOES: a cold engine
+ * and one with the A/C on stand over that limit 8 and 6 % of the time, and one
+ * with a dead cylinder is never quiet -- pulled up with an injector cut, four
+ * captures of six read "not known" for as long as the cut lasted; now they
+ * read 200 after 28 s.
+ *
+ * THE FIGURE SHOWN IS THE GRADE OF IDLE_TICK_MS TO TWICE THAT AGO. The clutch
+ * takes hold while the car still stands: over 258 departures the strokes of
+ * the last half second are 50 points over the stop's level, of the one before
+ * 18, and from 2.5 s back nothing is seen. So once a tick the figure that
+ * waited is shown and the grade's waits in its place; when the gate shuts the
+ * waiting one is thrown away and the grade begins again from the figure shown
+ * -- which stands through the drive and into the next stop, as before, but
+ * clean. A stop too short to be settled for two ticks leaves it as it was.
+ *
+ * A FALL OF IDLE_DROP_RPM under the baseline in a settled idle is the clutch
+ * bitten early, with the car standing on for seconds more: of 87 such falls 63
+ * ended in the car leaving or the pedal within ten seconds, while a misfire is
+ * 24 to 39 rpm deep and a cylinder cut dead 50 to 60. The next tick then waits
+ * IDLE_DROP_MS: the figure shown stands, and what came after the fall counts
+ * only if the car is still there. Once between two ticks, so an engine that falls
+ * so by itself is still followed, a figure every IDLE_DROP_MS.
+ *
+ * WHAT IT GIVES, the rule of 7.4 against this one:
+ *
+ *   the figure carried off as the car moves, over its stop's
+ *   own level, mean                                             +4.0   -1.3
+ *   ... by more than 15 points, of the stops                    14 %    2 %
+ *   the first 30 s of a stop, over its own level, mean         +10.2   +5.7
+ *   releases 6 to 11 of the ECU's image, 230 min of warm
+ *   standing, shown at 60 or over                              3.9 %  2.7 %
+ *   ... in the first minute of a stop                           17 %    8 %
+ *   ... the median                                               45     45
+ *
+ * What it costs: a figure two to four seconds older; the first one of an
+ * engine start after 12 s and not 7; an engine that turns half as rough again
+ * is half shown after 9 s and not 6. Every neighbour of these numbers (settle
+ * 3-5 s, over 32-48, standing 15-30 s, the tick 1.5-3 s, a fall of 60-100, its
+ * wait 10-14 s) reads the same within a few tenths: they are DECISIONS inside
+ * a flat valley, not a fit. */
 #define IDLE_BASE_SHIFT         8u
 #define IDLE_TRIP_RPM           20u
-#define IDLE_SETTLE_MS          3000u
+#define IDLE_OVER_RPM           40u
+#define IDLE_SETTLE_MS          4000u
+#define IDLE_STAND_MS           20000u
+#define IDLE_NO_TARGET          0xFFu   /* no 0x288 yet: 2,550 rpm             */
+#define IDLE_TICK_MS            2000u
+#define IDLE_DROP_RPM           80u
+#define IDLE_DROP_MS            12000u
 
 /* THE GRADE'S FIRST SECONDS (the owner, 18/12/2026: "ideally 5 s"; until
- * then IdleHealth waited IDLE_CONVERGE_S = 30 s, because a filter that starts
- * from zero reads HEALTHY until it has converged). The filter now starts as a
- * plain mean, which reads the right level from its first step and only gets
- * quieter: the first IDLE_FIRST_STEPS steps of a start are summed, the next
- * as far as 2**ROUGH_SHIFT go through the filter of half the length (shift
+ * then IdleHealth waited 30 s, because a filter that starts from zero reads
+ * HEALTHY until it has converged). The filter starts as a plain mean, which
+ * reads the right level from its first step and only gets quieter: the first
+ * IDLE_FIRST_STEPS steps of a start are summed, the next as far as
+ * 2**ROUGH_SHIFT go through the filter of half the length (shift
  * ROUGH_SHIFT - 1, read doubled), and at 2**ROUGH_SHIFT the accumulator is
- * doubled into the grade's own filter -- shifts by constants only. IdleHealth
- * and 0x606's samples are known from IDLE_FIRST_STEPS steps, about 4.8 s of
- * warm idle. MEASURED (aqyecu's corpus, 128 warm stops of a minute or more,
- * 57 captures, against the minute's mean, a stop grading 45-101): at 5 s a
- * median 9 and a 90th percentile 28 points out, at 20 s 8 and 17, from about
- * 40 s 5 and 12 as before; the old filter published 5 and 11 at 30 s. A
- * DECISION: a noisier first figure over none for half a minute; the first
- * seconds of a stop read some 10 % rougher than its minute, which the bus
- * shows too. tools/idledips.py roughness() is the oracle. */
+ * doubled into the grade's own filter -- shifts by constants only. The grade
+ * is known from IDLE_FIRST_STEPS steps, about 4.8 s of settled idle, and shown
+ * two ticks later (above). MEASURED (aqyecu's corpus, 128 warm stops of a
+ * minute or more, 57 captures, against the minute's mean, a stop grading
+ * 45-101): 5 s of steps are a median 9 and a 90th percentile 28 points out,
+ * 20 s 8 and 17, from about 40 s 5 and 12. A DECISION: a noisier first figure
+ * over none for half a minute. tools/idledips.py IdleTrack is the oracle. */
 #define IDLE_FIRST_STEPS        128u
 #if IDLE_FIRST_STEPS != (1u << (ROUGH_SHIFT - 1u))
 #error "IDLE_FIRST_STEPS must be half of 2**ROUGH_SHIFT: the gears are shifts."
@@ -407,8 +466,9 @@
  *   IdleS     seconds of warm settled idle (the 0x604 gate and settle
  *             rule, oil at HIST_WARM_OIL_C100), saturating at 65535; on the
  *             wire IdleMin, whole minutes
- *   Health    the mean of IdleHealth, sampled once per second of warm
- *             settled idle once the grade is known (IDLE_FIRST_STEPS)
+ *   Health    the mean of IdleHealth, the figure shown, one sample every
+ *             IDLE_TICK_MS of warm settled idle once it is known (one a
+ *             second to version 7.4)
  *   MisfIdle  misfires a minute of counting warm idle, all four, 0.1 units;
  *             not known under HIST_MIN_IDLE_S of it (Misf until 7.0)
  *   Misf      the whole drive's misfires, all four, a count: every counting

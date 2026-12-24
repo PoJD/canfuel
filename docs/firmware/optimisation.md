@@ -640,7 +640,7 @@ file; 32,396 bytes before, 30,978 after.
   has `send()` for that and the buffer at file scope.
 - **Section 12's working copy, for the two largest trackers on the
   0x280 path: 1,062 bytes.** `torque_t` is 31 bytes and the torque rule
-  touches it some fifty times; `health_t` is 45 and `start_watch()`,
+  touches it some fifty times; `health_t` is 45 (41 since 7.5) and `start_watch()`,
   `idle_grade()` and `pull_watch()` share it. Each is copied into a
   file-static (`tqw`, `hw`), worked on there and copied back, exactly as
   section 12 describes and with the same cost in kind — not re-entrant,
