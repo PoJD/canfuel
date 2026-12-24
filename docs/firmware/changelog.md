@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 7.4 | `73ec742` | `c230796` | not yet |
+| 7.4 | `73ec742` | `c230796` | 24/12/2026 |
 | 7.3 | `ae29001` | `c230796` | 24/12/2026 |
 | 7.2 | `ebf2e2d` | `c230796` | 24/12/2026 |
 | 7.1 | `b348b99` | `c230796` | 23/12/2026 |
@@ -72,7 +72,9 @@ Nothing.
 
 ---
 
-## 7.4 — cut 24/12/2026, not flashed yet
+## 7.4 — flashed 24/12/2026
+
+Hex SHA-256 `be96a81da8efaae6a63bcd8691811d76c58419e9f71ae1f4431abc2e3a4b25f6`.
 
 Changes since 7.3. **Minor: the TRI is unchanged**, mfd15's file stays at 7.0's
 commit, and the ECU's image stays as it is, release 10 or 11. The flash is the
