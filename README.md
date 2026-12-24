@@ -8,8 +8,11 @@ consumption, range, torque and power, how evenly the engine idles, what each
 cylinder gives, whether the knock control took spark back in a pull — and
 sends it back onto the bus in eleven frames of its own, 0x600–0x609 and 0x60B, which an
 aftermarket multi-function display shows as ordinary sensors. Nothing is
-wired to the engine and nothing is asked of the ECU: every figure comes from
-frames the car already sends. *(Developed and verified on a 2.0 AQY with a
+wired to the engine: every figure comes off the bus. Consumption, range, torque,
+power and the evenness of the idle are made of frames the car sends as it left
+the factory; the figures by cylinder, the knock control's and the lambda loop's
+are the engine ECU's own, from an ECU image that sends them (*Status*, below).
+It asks the ECU for something only on the driver's gesture with a pedal. *(Developed and verified on a 2.0 AQY with a
 CANchecked MFD15 Gen2 display; the signal decoding is specific to that
 powertrain bus, the rest is not.)*
 
@@ -40,6 +43,13 @@ the layout and the reasoning behind every figure.
 engine stopped, the accelerator to the floor three times within seven
 seconds — the adaptations go with the faults
 ([`frames.md`](docs/firmware/frames.md), *0x6B8*).
+
+**And switch the ECU's own trim of the idle off and on** (6.0), the fuel of each
+cylinder that the ECU evens out by itself: the ignition on, the engine stopped,
+the brake pressed three times within seven seconds. Off holds the image's own
+four; the same again starts the trim afresh from them, and **Learn** on the display shows
+which (its last digit 1 while the trim runs). Both gestures need an ECU image
+that takes the request.
 
 What else it does on its own:
 
