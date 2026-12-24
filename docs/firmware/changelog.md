@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 7.2 | `ebf2e2d` | `c230796` | not yet |
+| 7.2 | `ebf2e2d` | `c230796` | 24/12/2026 |
 | 7.1 | `b348b99` | `c230796` | 23/12/2026 |
 | 7.0 | `fd04f27` | `c230796` | 23/12/2026 |
 | 6.1 | `104b864` | `139c174` | 23/12/2026 |
@@ -70,11 +70,9 @@ Nothing.
 
 ---
 
-## 7.2 — not flashed yet
+## 7.2 — flashed 24/12/2026
 
-Hex SHA-256 to expect from `flash.py`, built by the same compiler in the cloud
-and its lines ended as on the laptop (7.1 built so gives the hash it was
-flashed with): `51866610463e865cae8be000c91eef0ff04ca32b18318267f53146f3642f893b`.
+Hex SHA-256 `51866610463e865cae8be000c91eef0ff04ca32b18318267f53146f3642f893b`.
 
 Cut at the owner's word on 23/12/2026. Changes since 7.1. **Minor: the TRI is
 unchanged**, mfd15's file stays at 7.0's commit, and the ECU's image stays
