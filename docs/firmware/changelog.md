@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 7.5 | `ebd0911` | `c230796` | not yet |
 | 7.4 | `73ec742` | `c230796` | 24/12/2026 |
 | 7.3 | `ae29001` | `c230796` | 24/12/2026 |
 | 7.2 | `ebf2e2d` | `c230796` | 24/12/2026 |
@@ -67,6 +68,18 @@ the hex hash from the `flashed:` line, the same line as the row in
 ---
 
 ## Next — not cut yet
+
+Nothing.
+
+---
+
+## 7.5 — cut 24/12/2026, not flashed yet
+
+Changes since 7.4. **Minor: the TRI is unchanged**, mfd15's file stays at 7.0's
+commit, and the ECU's image stays as it is, release 10 or 11: the byte of 0x288
+read anew is the factory's own. The flash is the usual one, `python
+tools/flash.py --power-from-programmer --preserve-eeprom`; the trip record
+survives it. **Not read on a bench.**
 
 - **IdleHealth is the engine's settled idle and nothing of the car's arriving or
   leaving** (the owner, 24/12/2026: both moved the figure, and he had noticed).
