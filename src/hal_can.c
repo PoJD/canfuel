@@ -239,6 +239,16 @@ static const uint16_t k_rx_ids[] = {
 
 #define RX_FILTER_COUNT     (sizeof(k_rx_ids) / sizeof(k_rx_ids[0]))
 
+/* How many can_set_filter() has a case for. AN IDENTIFIER WITHOUT ONE IS
+ * NEVER RECEIVED AND NOTHING SAYS SO: 7.1 to 7.3 had ten identifiers, nine
+ * cases and nine filters enabled, so 0x6B6 never came in and every figure
+ * made of it read "not known" (24/12/2026, the owner, on the display). An
+ * identifier more than the cases now stops the build, and the enable bits
+ * are counted from the table. */
+#define RX_FILTER_CASES     10u
+typedef char rx_filters_have_cases[(RX_FILTER_COUNT <= RX_FILTER_CASES) ? 1 : -1];
+#define RX_FILTER_ENABLE    ((1u << RX_FILTER_COUNT) - 1u)
+
 /* Fourteen identifiers are broadcast periodically on this bus and we wanted six
  * of them (ten after 7.0), so the filtering is worth doing in hardware rather than in
  * decode_frame(): the car sends about 910 frames a second
@@ -300,6 +310,7 @@ static void can_set_filter(uint8_t index, uint16_t id)
     case 6u: RXF6SIDH = sidh; RXF6SIDL = sidl; break;
     case 7u: RXF7SIDH = sidh; RXF7SIDL = sidl; break;
     case 8u: RXF8SIDH = sidh; RXF8SIDL = sidl; break;
+    case 9u: RXF9SIDH = sidh; RXF9SIDL = sidl; break;
     default: break;
     }
 }
@@ -393,14 +404,14 @@ bool hal_can_init(hal_can_mode_t mode)
     RXFBCON3 = 0x00u;
     RXFBCON4 = 0x00u;       /* filters 8 and 9, F8BP = 0000 */
 
-    /* DS39977C Register 27-45: enable filters 0-8 (RXFCON0's RXF7EN..RXF0EN
-     * and RXFCON1's RXF8EN, its bit 0), disable 9-15. Filter 7 is on mask 0
+    /* DS39977C Register 27-45: enable filters 0-9 (RXFCON0's RXF7EN..RXF0EN
+     * and RXFCON1's RXF9EN and RXF8EN, its bits 1 and 0), disable 10-15. Filter 7 is on mask 0
      * and RXB0 by MSEL1's FIL7 and RXFBCON3's F7BP, filter 8 by MSEL2's FIL8
-     * (Register 27-50) and RXFBCON4's F8BP, all written as nought above
+     * (Register 27-50) and RXFBCON4's F8BP, filter 9 by FIL9 and F9BP there, all written as nought above
      * (Registers 27-49, 27-47); those two reset to nought as well, and are
      * written for the same reason BSEL0 is. */
-    RXFCON0 = 0xFFu;
-    RXFCON1 = 0x01u;
+    RXFCON0 = (uint8_t)(RX_FILTER_ENABLE & 0xFFu);
+    RXFCON1 = (uint8_t)(RX_FILTER_ENABLE >> 8);
 
     /* Every buffer empty and accepting per the filters. RXM1 = 0 in each
      * control register means "Receive all valid messages as per acceptance
