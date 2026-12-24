@@ -376,9 +376,10 @@ the chain from a raw 0x280 frame to this byte, worked on a real capture.
 - **Idle is the torque rule's gate**, `STANDSTILL_MMH` and `THROTTLE_REST`,
   the same two definitions and not copies.
 - **The grade belongs to one engine start.** It is cleared when the next start
-  begins, not when the car drives off, so every idle of one journey feeds one
-  number — and it is withheld (255) until `IDLE_FIRST_STEPS`, 128 steps
-  (4.8 s of settled idle), have been graded. Since 18/12 the grade starts as a
+  begins, not when the car drives off: a stop goes on from the figure the last one
+  left. It is withheld (255) until `IDLE_FIRST_STEPS`, 128 steps (4.8 s of settled
+  idle), have been graded **in one stop** — with nothing shown yet, there is no
+  figure to go on from and the car's moving throws the steps away (since 7.5). Since 18/12 the grade starts as a
   plain mean and only then becomes its filter, so its first figure is already at
   the idle's level (`config.h`, *IDLE_FIRST_STEPS*).
 
@@ -398,13 +399,15 @@ the owner, 24/12/2026: both were in the figure, and he had noticed). `config.h`,
   hold while the car still stands, and the last second before it moves reads 20
   to 50 points rougher than the idle it ends. The last clean figure then stands
   through the drive and into the next stop, until that stop has been settled for
-  two such ticks; a stop shorter than about 8 s leaves it as it was.
+  two such ticks: 8 s after the car stood still at the best, on the car after a
+  drive usually about 20 (`changelog.md`, *7.5*). A shorter stop leaves it as it
+  was.
 - **A fall of 80 rpm or more in a settled idle holds the figure for 12 s**: the
   clutch bitten with the car standing on. If it then leaves, nothing since the
   fall counts; if it stays, all of it does.
 
-The first figure of an engine start comes after 12 s of standing (7 s to 7.4),
-and a real change of the idle shows two to four seconds later than it did. On
+The first figure of an engine start comes after 12 quiet seconds of standing in one
+piece (7 s to 7.4), and a real change of the idle shows two to four seconds later than it did. On
 the ECU's releases 6 to 11 a warm standing engine was shown at 60 or over 3.9 %
 of the time by the old rule and 2.7 % by this one, in the first minute of a stop
 17 % and 8 %.

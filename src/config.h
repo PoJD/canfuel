@@ -282,11 +282,12 @@
  *   ... the median                                               45     45
  *
  * What it costs: a figure two to four seconds older; the first one of an
- * engine start after 12 s and not 7; an engine that turns half as rough again
- * is half shown after 9 s and not 6. Every neighbour of these numbers (settle
- * 3-5 s, over 32-48, standing 15-30 s, the tick 1.5-3 s, a fall of 60-100, its
- * wait 10-14 s) reads the same within a few tenths: they are DECISIONS inside
- * a flat valley, not a fit. */
+ * engine start after 12 quiet seconds in one stand and not 7; a stop's own
+ * after 8 s at the best, on the car usually about 20; an engine that turns half
+ * as rough again is half shown after 9 s and not 6. Every neighbour of these
+ * numbers (settle 3-5 s, over 32-48, standing 15-30 s, the tick 1.5-3 s, a fall
+ * of 60-100, its wait 10-14 s) reads the same within a few tenths: they are
+ * DECISIONS inside a flat valley, not a fit. */
 #define IDLE_BASE_SHIFT         8u
 #define IDLE_TRIP_RPM           20u
 #define IDLE_OVER_RPM           40u

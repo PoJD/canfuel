@@ -96,15 +96,33 @@ survives it. **Not read on a bench.**
     converter for the first time);
   - **after 20 s of standing it is graded whatever the engine does**: pulled up
     with a cylinder dead it read "not known" for good, now 200 after 28 s.
-- **What it changes on the display.** After an engine start the first figure comes
-  after 12 s of standing, not 7. At a stop the last clean figure stands for the
-  first 8 s; a stop shorter than that does not move it. A real change of the idle
-  shows two to four seconds later. On the ECU's releases 6 to 11 a warm standing
-  engine reads 60 or over 2.7 % of the time where it read 3.9 %, in a stop's first
-  minute 8 % for 17 %.
+- **What it changes on the display.**
+  - **At a stop the last clean figure stands until the stop has one of its own**:
+    after 8 s at the best, **after a drive usually about 20**. On aqyecu's captures
+    `94` to `132` the twelve stops of 26 s and longer had theirs after 17 to 24 s
+    (7.4: 3 to 30, half of them under 13): the engine hangs 40 rpm and more over
+    its target that long while the ECU has its idle's air to learn anew after a
+    write. On the three stops where it had learnt it: 8, 13 and 18 s. A shorter
+    stop does not move the figure; IdleNow comes on some 4 s before a new one.
+  - **After an engine start the first figure needs 12 quiet seconds in one piece**,
+    not 7: driving off before that leaves "not known" until the first stop that
+    has them. On 84 recorded drives, taken as if the car had driven off at once,
+    13 got it 2 to 28 minutes later than by 7.4, or not at all.
+  - A real change of the idle shows two to four seconds later, a cylinder that dies
+    at a stand 3 to 13 (the first fall of the speed may start the 12 s above).
+  - On the ECU's releases 6 to 11 a warm standing engine reads 60 or over 2.7 % of
+    the time where it read 3.9 %, in a stop's first minute 8 % for 17 %.
 - **DrvHealth** is the mean of the same figure, a sample every 2 s of warm
-  settled idle for one a second. IdleSec, IdleMin and IdleNow start with the
-  settled idle, a second later at a calm stop. No other figure is touched.
+  settled idle for one a second. **It is not quite the series of 7.4**: over 94
+  captures 0.8 lower on average, on drives with under ten minutes of warm idle
+  1.6 and up to 10. IdleSec, IdleMin and IdleNow start with the settled idle, a
+  second later at a calm stop. No other figure is touched.
+- **Read by an independent reviewer before the flash** (24/12/2026): the hex run
+  on a model of the PIC18F25K80 gives the host build's state byte for byte over
+  2.9 million calls on captures and made-up logs and 3.2 million with extreme
+  states; over 125 captures nothing but IdleHealth, IdleSec, IdleMin, IdleNow and
+  DrvHealth differs from 7.4; what 7.4 left in the EEPROM is read, and the
+  other way round.
 - 288 bytes of program memory shorter: the grade's clocks are 16 bits and the
   index is computed in one place.
 
