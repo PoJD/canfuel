@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 7.4 | `73ec742` | `c230796` | not yet |
 | 7.3 | `ae29001` | `c230796` | 24/12/2026 |
 | 7.2 | `ebf2e2d` | `c230796` | 24/12/2026 |
 | 7.1 | `b348b99` | `c230796` | 23/12/2026 |
@@ -68,6 +69,30 @@ the hex hash from the `flashed:` line, the same line as the row in
 ## Next — not cut yet
 
 Nothing.
+
+---
+
+## 7.4 — cut 24/12/2026, not flashed yet
+
+Changes since 7.3. **Minor: the TRI is unchanged**, mfd15's file stays at 7.0's
+commit, and the ECU's image stays as it is, release 10 or 11. The flash is the
+usual one, `python tools/flash.py --power-from-programmer --preserve-eeprom`;
+the trip record survives it. **Not read on a bench.**
+
+- **0x6B6 is received** — on 7.1 to 7.3 it never was. The list of identifiers
+  grew to ten and the filters stayed nine: the tenth had no case in
+  `can_set_filter()` and no enable bit in `RXFCON1`, so the hardware dropped
+  the frame and nothing said so. **What it cost on the display** (the owner,
+  24/12/2026, the first time an MFD hung on any of the three): EcuVolt −0.1, IAT
+  −50, Adapt1 and Adapt2, the fault code, the altitude factor, the load and the
+  rear probe not known; with ECU release 11 CylConfig −1 and Learn's units 0,
+  though the trim runs; knocks that rise from nought not counted; the brake's
+  gesture for the trim without effect. The consumption, the range, the
+  torque, the roughness, the misfires, the air, the plate and the spark come on
+  other frames and were right.
+- An identifier without a filter now stops the build, and
+  `tools/test_rxfilters.py` runs `hal_can_init()` and reads every filter back.
+  The host tests hand frames to `decode_frame()` and never passed the filters.
 
 ---
 
