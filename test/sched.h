@@ -62,7 +62,10 @@ typedef struct {
      * from cyl_from_ms after the log's first frame until cyl_until_ms after
      * it (0: to the end), and cyl_other in its place every cyl_other_every-th
      * time (0: never). It goes the way a logged frame goes -- decode_frame(),
-     * decode_cyl_seen(), and lost behind an EEPROM write like any other. */
+     * decode_cyl_seen(), and lost behind an EEPROM write like any other.
+     * With each comes 0x6B6's page 9 saying set B, as an image of release 11
+     * and later says its own four (7.3; the log's own 0x6B6 has no such
+     * page). */
     uint32_t cyl_period_ms;
     uint32_t cyl_from_ms;
     uint32_t cyl_until_ms;
@@ -239,6 +242,7 @@ static inline bool sched_run(const char *name, sched_opts_t o,
         while (o.cyl_period_ms != 0u && cyl_next <= now &&
                (o.cyl_until_ms == 0u ||
                 (uint32_t)(cyl_next - first) < o.cyl_until_ms)) {
+            static const uint8_t k_own[8] = { 0x90, 128, 138, 134, 128, 0, 0, 0 };
             const uint8_t *d = o.cyl_frame;
 
             r->cyl_sent++;
@@ -248,8 +252,11 @@ static inline bool sched_run(const char *name, sched_opts_t o,
             }
             if (blocked_until != 0u && cyl_next < blocked_until) {
                 r->cyl_lost++;
-            } else if (decode_frame(&r->st, CAN_ID_CYL, d, 8u)) {
-                decode_cyl_seen(&r->st, now);
+            } else {
+                (void)decode_frame(&r->st, CAN_ID_TEL_REST, k_own, 8u);
+                if (decode_frame(&r->st, CAN_ID_CYL, d, 8u)) {
+                    decode_cyl_seen(&r->st, now);
+                }
             }
             cyl_next += o.cyl_period_ms;
         }

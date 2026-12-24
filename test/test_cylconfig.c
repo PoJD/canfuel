@@ -46,8 +46,8 @@ static uint8_t ref_crc8(const uint8_t *p, size_t n)
     return crc;
 }
 
-/* A byte's digit, its step from set B's byte for that cylinder plus 5: 1 to
- * 9, 0 for none. */
+/* A byte's digit, its step from the image's own byte for that cylinder plus
+ * 5: 1 to 9, 0 for none. */
 static int ref_digit(uint8_t v, int b)
 {
     int d = (int)v - b + 5;
@@ -56,7 +56,9 @@ static int ref_digit(uint8_t v, int b)
 }
 
 /* The number for four bytes in the wire's order, cylinders 1, 3, 4, 2; -1
- * when one has no digit. Set B is 128 / 128 / 138 / 134 on 1 / 2 / 3 / 4. */
+ * when one has no digit. The own four are set B, 128 / 128 / 138 / 134 on
+ * 1 / 2 / 3 / 4: what releases 4 to 10 have, and what fresh() says for the
+ * later ones. */
 static int ref_number(uint8_t c1, uint8_t c3, uint8_t c4, uint8_t c2)
 {
     int d1 = ref_digit(c1, 128), d2 = ref_digit(c2, 128);
@@ -84,6 +86,28 @@ static void status(uint8_t *out, uint8_t b0, uint8_t release,
 }
 
 /* --- the device's path ---------------------------------------------------- */
+
+/* 0x6B6's page 9 (release 11 on): the image's own four, cylinders 1, 3, 4, 2
+ * on the wire. */
+static void own_page(decode_state_t *st, uint8_t c1, uint8_t c2, uint8_t c3,
+                     uint8_t c4)
+{
+    uint8_t d[8] = { 0x93, 0, 0, 0, 0, 0x5C, 0, 0 };
+
+    d[1] = c1;
+    d[2] = c3;
+    d[3] = c4;
+    d[4] = c2;
+    TT_TRUE(decode_frame(st, CAN_ID_TEL_REST, d, 8u));
+}
+
+/* A converter started, with an image whose own four are set B's: the
+ * contract's frames below carry release 42, which says its own. */
+static void fresh(decode_state_t *st)
+{
+    decode_init(st);
+    own_page(st, 128, 128, 138, 134);
+}
 
 /* One 0x6B2 arriving at `now`, as main.c takes a frame in. */
 static void take_dlc(decode_state_t *st, const uint8_t *d, uint8_t dlc,
@@ -126,7 +150,7 @@ static int after_two(const uint8_t *d)
 {
     decode_state_t st;
 
-    decode_init(&st);
+    fresh(&st);
     take(&st, d, 1000u);
     take(&st, d, 1000u + PERIOD);
     return shown_at(&st, 1000u + PERIOD);
@@ -155,7 +179,7 @@ static void test_the_contracts_six_frames(void)
         decode_state_t st;
 
         TT_EQ(ref_crc8(k[i].d, 7u), k[i].d[7]);
-        decode_init(&st);
+        fresh(&st);
         TT_EQ(shown_at(&st, 0u), -1);
         take(&st, k[i].d, 1000u);
         TT_EQ(shown_at(&st, 1000u), -1);            /* one is not enough */
@@ -194,7 +218,7 @@ static void test_the_contracts_table(void)
               k[i].number);
         TT_EQ(after_two(d), k[i].number);
 
-        decode_init(&st);
+        fresh(&st);
         take(&st, d, 0u);
         take(&st, d, PERIOD);
         memset(&v, 0, sizeof v);
@@ -292,6 +316,88 @@ static void test_one_cylinder_at_a_time(void)
     }
 }
 
+/* From release 11 the digits count from what page 9 says, before it from
+ * set B: the edge, each cylinder in its place, the reach, and nothing until
+ * the page came (the owner, 24/12/2026: 5555 always the image's own). */
+static void test_the_images_own_four_are_5555(void)
+{
+    decode_state_t st;
+    uint8_t d[8];
+    unsigned c, step;
+
+    /* release 11's own, before its page and after; the number needs two
+     * statuses from there on */
+    status(d, 0x60u, 11u, 131, 136, 134, 127, 0u);
+    decode_init(&st);
+    take(&st, d, 0u);
+    take(&st, d, PERIOD);
+    TT_EQ(shown_at(&st, PERIOD), -1);
+    own_page(&st, 131, 127, 136, 134);
+    TT_EQ(shown_at(&st, PERIOD), -1);
+    take(&st, d, 2u * PERIOD);
+    TT_EQ(shown_at(&st, 2u * PERIOD), -1);
+    take(&st, d, 3u * PERIOD);
+    TT_EQ(shown_at(&st, 3u * PERIOD), 5555);
+    own_page(&st, 131, 127, 136, 134);      /* again and again: no matter */
+    TT_EQ(shown_at(&st, 3u * PERIOD), 5555);
+
+    /* the same four from release 10 count from set B, page or none */
+    status(d, 0x60u, 10u, 131, 136, 134, 127, 0u);
+    for (c = 0; c < 2u; c++) {
+        decode_init(&st);
+        if (c != 0u) {
+            own_page(&st, 131, 127, 136, 134);
+        }
+        take(&st, d, 0u);
+        take(&st, d, PERIOD);
+        TT_EQ(shown_at(&st, PERIOD), 8435);
+    }
+
+    /* each cylinder's byte from five under its own to five over */
+    for (c = 0; c < 4u; c++) {
+        for (step = 0; step <= 10u; step++) {
+            static const int k_weight[4] = { 1000, 100, 10, 1 };
+            uint8_t f[4] = { 131, 127, 136, 134 };      /* 1, 2, 3, 4 */
+            int want = 5555 + ((int)step - 5) * k_weight[c];
+
+            f[c] = (uint8_t)(f[c] + step - 5u);
+            status(d, 0x60u, 11u, f[0], f[2], f[3], f[1], 0u);
+            decode_init(&st);
+            own_page(&st, 131, 127, 136, 134);
+            take(&st, d, 0u);
+            take(&st, d, PERIOD);
+            TT_EQ(shown_at(&st, PERIOD), (step == 0u || step == 10u) ? -1 : want);
+        }
+    }
+
+    /* a page with a byte of 0 says nothing of that cylinder; the other
+     * pages of 0x6B6 leave the four alone */
+    for (c = 0; c < 4u; c++) {
+        uint8_t f[4] = { 131, 127, 136, 134 };
+
+        f[c] = 0u;
+        status(d, 0x60u, 11u, 131, 136, 134, 127, 0u);
+        decode_init(&st);
+        own_page(&st, f[0], f[1], f[2], f[3]);
+        take(&st, d, 0u);
+        take(&st, d, PERIOD);
+        TT_EQ(shown_at(&st, PERIOD), -1);
+    }
+    decode_init(&st);
+    own_page(&st, 131, 127, 136, 134);
+    for (c = 0; c < 16u; c++) {
+        uint8_t other[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+
+        if (c != 9u) {
+            other[0] = (uint8_t)(c << 4);
+            TT_TRUE(decode_frame(&st, CAN_ID_TEL_REST, other, 8u));
+        }
+    }
+    take(&st, d, 0u);
+    take(&st, d, PERIOD);
+    TT_EQ(shown_at(&st, PERIOD), 5555);
+}
+
 /* --- what is no status ----------------------------------------------------- */
 
 /* The CRC a byte at a time against the bit loop: every value of every byte
@@ -309,7 +415,7 @@ static void test_the_crc_a_byte_at_a_time_is_the_bit_loop(void)
 
             d[place] = (uint8_t)v;
             d[7] = ref_crc8(d, 7u);
-            decode_init(&st);
+            fresh(&st);
             take(&st, d, 0u);
             total++;
             /* taken in as a first status exactly when the rest of it is
@@ -326,7 +432,7 @@ static void test_the_crc_a_byte_at_a_time_is_the_bit_loop(void)
                         continue;
                     }
                     d[7] = (uint8_t)bad;
-                    decode_init(&st);
+                    fresh(&st);
                     take(&st, d, 0u);
                     wrong_total++;
                     if (st.cyl_n == 0u) {
@@ -355,7 +461,7 @@ static void test_a_turned_bit_is_not_known_at_once(void)
             decode_state_t st;
             uint8_t d[8];
 
-            decode_init(&st);
+            fresh(&st);
             take(&st, good, 0u);
             take(&st, good, PERIOD);
             memcpy(d, good, sizeof d);
@@ -381,7 +487,7 @@ static void test_a_frame_of_another_length_is_no_status(void)
     for (dlc = 0u; dlc < 8u; dlc++) {
         decode_state_t st;
 
-        decode_init(&st);
+        fresh(&st);
         take(&st, good, 0u);
         take(&st, good, PERIOD);
         TT_EQ(shown_at(&st, PERIOD), 7535);
@@ -456,7 +562,7 @@ static void test_another_format_or_no_release_is_no_status(void)
     }
 
     /* one such among good ones unsettles the number */
-    decode_init(&st);
+    fresh(&st);
     status(d, 0x60u, 0x2Au, 130, 136, 134, 128, 0u);
     take(&st, d, 0u);
     take(&st, d, PERIOD);
@@ -477,7 +583,7 @@ static void test_what_two_statuses_have_to_agree_in(void)
 
     /* the lock comes on at the start, a request was refused, its number
      * moved: the same number throughout */
-    decode_init(&st);
+    fresh(&st);
     status(a, 0x62u, 0x2Au, 128, 136, 134, 130, 9u);
     take(&st, a, 0u);
     status(b, 0x66u, 0x2Au, 128, 136, 134, 130, 9u);        /* locked */
@@ -536,7 +642,7 @@ static void test_a_step_of_the_trim_keeps_the_number(void)
     memcpy(torn, b, sizeof torn);
     torn[7] ^= 0x01u;
 
-    decode_init(&st);
+    fresh(&st);
     take(&st, a, 0u);
     take(&st, a, PERIOD);
     take(&st, b, 2u * PERIOD);
@@ -585,7 +691,7 @@ static void test_two_fours_in_turn_are_never_shown(void)
     uint8_t a[8], b[8];
     uint32_t t;
 
-    decode_init(&st);
+    fresh(&st);
     status(a, 0x60u, 1u, 130, 136, 134, 128, 0u);
     status(b, 0x60u, 1u, 128, 136, 134, 130, 0u);
     for (t = 0u; t < 100u; t++) {
@@ -606,7 +712,7 @@ static void test_after_a_bad_one_it_takes_two_again(void)
     memcpy(torn, good, sizeof torn);
     torn[7] ^= 0x01u;
 
-    decode_init(&st);
+    fresh(&st);
     take(&st, good, 0u);
     take(&st, good, PERIOD);
     TT_EQ(shown_at(&st, PERIOD), 7535);
@@ -645,12 +751,12 @@ static void test_a_status_older_than_the_limit_is_not_known(void)
         uint32_t t = k_from[i];
         decode_state_t st;
 
-        decode_init(&st);
+        fresh(&st);
         take(&st, d, t);
         take(&st, d, t + PERIOD);
         TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS), 7535);
 
-        decode_init(&st);
+        fresh(&st);
         take(&st, d, t);
         take(&st, d, t + PERIOD);
         TT_EQ(shown_at(&st, t + PERIOD + CYL_AGE_MS + 1u), -1);
@@ -674,7 +780,7 @@ static void test_after_a_gap_it_takes_two_again(void)
 
     status(d, 0x60u, 1u, 130, 136, 134, 128, 0u);
 
-    decode_init(&st);
+    fresh(&st);
     take(&st, d, t);
     take(&st, d, t + PERIOD);
     take(&st, d, t + PERIOD + CYL_AGE_MS);              /* at the limit */
@@ -686,7 +792,7 @@ static void test_after_a_gap_it_takes_two_again(void)
     TT_EQ(shown_at(&st, t + 2u * PERIOD + 2u * CYL_AGE_MS + 1u), 7535);
 
     /* statuses 600 ms apart, each agreeing with the last: never a number */
-    decode_init(&st);
+    fresh(&st);
     for (t = 0u; t < 100u * 600u; t += 600u) {
         take(&st, d, t);
         TT_EQ(shown_at(&st, t), -1);
@@ -704,7 +810,7 @@ static void test_an_old_status_never_comes_round_young(void)
     uint32_t t0 = 5000u, t;
 
     status(d, 0x60u, 1u, 130, 136, 134, 128, 0u);
-    decode_init(&st);
+    fresh(&st);
     take(&st, d, t0);
     take(&st, d, t0 + PERIOD);
     TT_EQ(shown_at(&st, t0 + PERIOD + 300u), 7535);
@@ -728,7 +834,7 @@ static void test_a_lost_status_does_not_unsettle_it(void)
     unsigned i;
 
     status(d, 0x66u, 3u, 128, 136, 134, 130, 0u);
-    decode_init(&st);
+    fresh(&st);
     take(&st, d, t);
     t += PERIOD;
     take(&st, d, t);
@@ -751,11 +857,11 @@ static void test_a_restart_starts_not_known(void)
         { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0xF2 };
     decode_state_t st;
 
-    decode_init(&st);
+    fresh(&st);
     take(&st, locked, 0u);
     take(&st, locked, PERIOD);
     TT_EQ(shown_at(&st, PERIOD), 5735);
-    decode_init(&st);
+    fresh(&st);
     TT_EQ(shown_at(&st, PERIOD), -1);
     take(&st, locked, 2u * PERIOD);
     TT_EQ(shown_at(&st, 2u * PERIOD), -1);
@@ -775,7 +881,7 @@ static void test_the_rest_of_0x607_does_not_move(void)
     unsigned fill;
 
     decode_init(&none);
-    decode_init(&st);
+    fresh(&st);
     take(&st, a, 0u);
     take(&st, a, PERIOD);
     for (fill = 0; fill < 256u; fill++) {
@@ -812,7 +918,7 @@ static void test_the_status_and_the_other_frames_keep_apart(void)
     decode_state_t st, before;
     size_t i;
 
-    decode_init(&st);
+    fresh(&st);
     decode_frame(&st, CAN_ID_ENGINE, engine, 8u);
     before = st;
     take(&st, a, 0u);
@@ -854,7 +960,7 @@ static void test_learn_is_band1_and_the_trim(void)
             tx_values_t v;
             uint8_t d[8], e[8] = {0}, out[TXFRAME_DLC];
 
-            decode_init(&st);
+            fresh(&st);
             compute_init(&c);
             TT_TRUE(decode_frame(&st, CAN_ID_ENGINE, e, 8u));
             compute_on_engine(&c, &st, 100u);
@@ -896,7 +1002,7 @@ static void test_learn_needs_the_ecus_frame(void)
     tx_values_t v;
     uint8_t d[8], e[8] = {0}, out[TXFRAME_DLC];
 
-    decode_init(&st);
+    fresh(&st);
     compute_init(&c);
     TT_TRUE(decode_frame(&st, CAN_ID_ENGINE, e, 8u));
     compute_on_engine(&c, &st, 100u);
@@ -921,6 +1027,7 @@ int main(void)
     TT_RUN(test_every_four_from_124_to_140);
     TT_RUN(test_every_byte_in_every_place);
     TT_RUN(test_one_cylinder_at_a_time);
+    TT_RUN(test_the_images_own_four_are_5555);
     TT_RUN(test_the_crc_a_byte_at_a_time_is_the_bit_loop);
     TT_RUN(test_a_turned_bit_is_not_known_at_once);
     TT_RUN(test_a_frame_of_another_length_is_no_status);

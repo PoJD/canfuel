@@ -448,7 +448,7 @@ cylinder to its next, so a lost frame loses nothing but the moment.
 | 2 | DrvRetard | 0.75 °CA | the same, the largest of the drive's pulls |
 | 3 | DrvRetCyl | 1–4 | which cylinder |
 | 4 | Knocks | count | the drive's knocks: every step of the ECU's on any cylinder's retard, pull or not; a stored value put back is none (since the version after 6.0) |
-| 5–6 | CylConfig | a number, 1111–9999 | which four idle bytes the ECU says it uses, a digit a cylinder: its step from set B, 5 is B's (*CylConfig*, below; version 5.0, free and 0 until then; steps from B since 6.0) |
+| 5–6 | CylConfig | a number, 1111–9999 | which four idle bytes the ECU says it uses, a digit a cylinder: its step from the image's own byte, 5 is that byte (*CylConfig*, below; version 5.0, free and 0 until then; steps since 6.0, from the own four the ECU says since 7.3) |
 | 7 | flags, layout version | | bit 0 PullNow (a pull is being read), bit 1 Live |
 
 **The ECU's four retards** (page 2, 020.1–4, by cylinder, 0.75 °CA a step;
@@ -545,18 +545,30 @@ running: which four low-speed fuel factors it uses, and whose they are.
 | b7 | CRC-8 over b0–b6: polynomial 0x07, from 0, not reflected |
 
 **CylConfig is one number of four digits, cylinders 1, 2, 3, 4 from the
-left, a digit for each byte: its step from set B, 5 being B's own** —
-B is 128 / 128 / 138 / 134 on cylinders 1 / 2 / 3 / 4, the four ECU release 4
-(`…-tel8`) bakes in as its own (`config.h`, `CYL_B_1`–`CYL_B_4`). 6 is one
-byte richer, 9 four; 4 one leaner, 1 four. **B reads 5555.** Odd and even
+left, a digit for each byte: its step from the image's own byte, 5 being
+that byte.** 6 is one
+byte richer, 9 four; 4 one leaner, 1 four. **5555 is always the image's own
+four** (the owner, 24/12/2026):
+
+- **from ECU release 11 the ECU says them** — 0x6B6's page 9, b1–b4, cylinders
+  1, 3, 4, 2 (aqyecu's
+  [`ecu/frames.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/frames.md)),
+  every 360 ms — and the converter counts from what it heard (version 7.3;
+  `CYL_OWN_RELEASE`). Until the page came, or where a byte of it is 0, the
+  number is "not known": never counted from a guess;
+- **an earlier release sends no such page**: from set B, 128 / 128 / 138 / 134 on
+  1 / 2 / 3 / 4, which releases 4 to 10 bake in (`CYL_B_1`–`CYL_B_4`).
+
+A converter to 7.2 counts every release from B and passes the page over:
+release 11's own 131 / 127 / 136 / 134 read **8435** on it. Odd and even
 bytes alike: the trim of a `-tel8` image steps by one byte and never
 further than `CYL_REACH` from the image's own (aqyecu's
 [`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
 *The idle's bytes trimmed by the ECU*), so every four it can reach has a
-number. A byte further from B's has no digit and the whole number is then
+number. A byte further from the image's own has no digit and the whole number is then
 "not known" — never rounded (of the 17⁴ fours the ECU takes, 124 to 140
-each, 5,103 have a number: cylinder 3's B is 138, two from the top of the
-range). **It is a label of what the ECU says it uses**: nothing is
+each, 5,103 have a number with B for the own four: cylinder 3's is 138, two
+from the top of the range). **It is a label of what the ECU says it uses**: nothing is
 computed from it.
 
 **Version 5.0's number was another** (the owner, 21/12/2026, aqyecu's
@@ -565,8 +577,10 @@ the even bytes 128–140 alone, 128 being 1, so B read 1164 — and a trim,
 standing on odd bytes most of the time, would have read "not known" most
 of the time. The owner's first thought, 124–140 in steps of two for
 digits 1–9, would have kept that; steps from B is the decision (the same
-day), and one constant a cylinder is its price: an image with other four of
-its own reads them off 5555 until `CYL_B_*` follow it.
+day). Its price was one constant a cylinder, wrong for an image with other
+four of its own; from 7.3 the ECU's page takes their place.
+
+The table is for set B's four as the image's own:
 
 | Cylinders 1 2 3 4 | 0x6B2 b2–b5 | CylConfig | 0x607 b5 b6 |
 |---|---|---|---|
@@ -666,7 +680,7 @@ shows numbers, and every one of the 99 codes this ECU can file is P0 or P1
 and four decimal digits (aqyecu's `tools/faultwords.py` puts each into
 words). The ECU sends its fault memory record by record on page 6, each in
 three parts (aqyecu's `ecu/frames.md`); the converter takes the
-code of one record, holds it `FAULT_HOLD_PAGES` fault pages (2.9 s) from
+code of one record, holds it `FAULT_HOLD_PAGES` fault pages (2.9 s; 3.2 from ECU release 11) from
 the frame that brought it, then waits for the next record's and so round
 — two faults come round in six seconds, three in twelve; the page comes
 every 320 ms where 0x6B1 had it every 80, so with more the wait grows
@@ -676,7 +690,7 @@ round; the count of 3.0's Faults went with it. On aqyecu's `92` it shows
 
 - **Every cell is the last received**: the ECU sends the air, the plate and
   the spark every 10 ms, the intake air, the supply and the fault pages every
-  320 ms; ten a
+  320 ms (360 from ECU release 11); ten a
   second is what the display shows, like 0x600 and 0x608 (a decision, not a
   mean: a tile too restless to
   read is the reason to revisit it — the TRI's decimals first, as Lambda

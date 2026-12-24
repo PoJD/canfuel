@@ -274,12 +274,15 @@
  *           revolutions), b4 its knock retard (0.75 degCA a step), b5-6 the
  *           knock sensor's level and b7 the fuel factor (neither read here)
  *   0x6B6   every second pass, b0's high half the page: page 0 every 40 ms,
- *           pages 1 to 8 in turn between them, 320 ms each
+ *           pages 1 to 8 in turn between them, 320 ms each (to 9 from
+ *           release 11, 360 ms each)
  *     page 0  b1-2 the load the maps read (A6 a hundredth of it), b3-4 the
  *             cap on it, b5 the rear probe
  *     page 1  b1 the altitude factor (128 = 1.0), b2 the intake air, b3 the
  *             ECU's supply, b4 032.1 (a signed byte), b5 032.2 (128 = 0 %)
  *     page 6  the fault memory (below, "the cells of 0x60B")
+ *     page 9  from release 11: b1-b4 the image's own four idle bytes,
+ *             cylinders 1, 3, 4, 2 (below, "the idle's four bytes")
  *
  * UNTIL 7.0 THESE FIGURES CAME ON 0x6B0 AND 0x6B1 (images from -tel2 to
  * -tel8), four pages of cells a pass apart. Neither is read any more (the
@@ -382,6 +385,7 @@
 #define TEL_PAGE_MASK           0xF0u    /* 0x6B6 b0: the page               */
 #define TEL_PAGE_SLOW           0x10u    /* page 1: altitude, intake, supply, 032 */
 #define TEL_PAGE_FAULT          0x60u    /* page 6: the fault memory         */
+#define TEL_PAGE_OWN            0x90u    /* page 9: the image's own idle four */
 #define TEL_LOAD_A6             100u     /* the load's word over the maps' A6 */
 #define TEL_S16_UNKNOWN         (-32768)
 #define TEL_S16_MIN             (-32767)
@@ -472,12 +476,22 @@
  *   b7     CRC-8 over b0 to b6: polynomial 0x07, from 0, not reflected
  *
  * WHAT GOES OUT: ONE NUMBER OF FOUR DIGITS, cylinders 1, 2, 3, 4 from the
- * left, a digit for each byte: ITS STEP FROM SET B, the four ECU release 4
- * bakes in as its own -- 5 is B's byte, 6 one step richer ... 9 four, 4 one
+ * left, a digit for each byte: ITS STEP FROM THE IMAGE'S OWN BYTE -- 5 is
+ * that byte, 6 one step richer ... 9 four, 4 one
  * leaner ... 1 four (version 6.0; the owner, 21/12/2026: "the four
- * corrections, as they move", aqyecu's docs/proposals.md E11). B itself
- * reads 5555; release 2's own 130/128/136/134 reads 7535. Any byte, odd or
- * even, CYL_REACH either side of B's has its digit: the trim of an image
+ * corrections, as they move").
+ *
+ * WHICH FOUR ARE THE IMAGE'S OWN (version 7.3; the owner, 24/12/2026: 5555
+ * always the image's own): release CYL_OWN_RELEASE and later say them,
+ * 0x6B6's page 9, and the digits count from those -- "not known" until the
+ * page came (360 ms), never a number counted from a guess; a byte of 0
+ * there is no byte. An earlier release sends no such page: from set B, 128 /
+ * 128 / 138 / 134 on 1 / 2 / 3 / 4, which releases 4 to 10 bake in (release 2's
+ * own 130 / 128 / 136 / 134 reads 7535). To 7.2 every release was counted
+ * from B: release 11's own 131 / 127 / 136 / 134 read 8435.
+ *
+ * Any byte, odd or
+ * even, CYL_REACH either side of the image's own has its digit: the trim of an image
  * ending in -tel8 steps by one byte and never further than that from the
  * image's own (aqyecu's ecu/README.md, *The idle's bytes trimmed by the
  * ECU*), so every four it can reach has a number. A byte further away has
@@ -529,6 +543,7 @@
 #define CYL_CRC_POLY            0x07u   /* x^8 + x^2 + x + 1                 */
 #define CYL_CRC_BIT6            CYL_CRC_POLY                    /* x^8 back in */
 #define CYL_CRC_BIT7            ((CYL_CRC_POLY << 1) ^ CYL_CRC_POLY)   /* x^9 */
+#define CYL_OWN_RELEASE         11u     /* the first that says its own four  */
 #define CYL_B_1                 128u    /* set B, cylinder 1: digit 5        */
 #define CYL_B_2                 128u
 #define CYL_B_3                 138u
@@ -607,7 +622,7 @@
  * read by watching the codes go round. A record whose entry has no code
  * in the ECU's table sends 0 (aqyecu's ecu/frames.md) and reads as 0 here --
  * none of the 99 entries has none. */
-#define FAULT_HOLD_PAGES        9u      /* 2.9 s of fault pages at 320 ms    */
+#define FAULT_HOLD_PAGES        9u      /* 2.9 s of fault pages at 320 ms, 3.2 at 360 */
 #define FAULT_WAITING           255u    /* the next record's code awaited    */
 #define FAULT_NOT_KNOWN         0xFFFFu /* decode_state_t.fault_bcd, no page */
 

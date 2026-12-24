@@ -87,6 +87,9 @@ typedef struct {
     uint8_t  cyl_n;
     uint16_t cyl_ms;
     uint8_t  cyl_num;           /* b6, the request processed last (6.0)     */
+    /* The image's own four, cylinders 1, 2, 3, 4, from 0x6B6's page 9
+     * (7.3); 0 until it came, and for good before CYL_OWN_RELEASE. */
+    uint8_t  cyl_own[4];
 
     uint8_t  brake;             /* 0x1A0 b1 & TRIM_BRAKE_BIT (6.0)          */
 } decode_state_t;

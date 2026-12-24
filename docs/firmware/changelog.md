@@ -70,6 +70,26 @@ Nothing.
 
 ---
 
+## 7.3 — not in the car yet
+
+Cut at the owner's word on 24/12/2026. Changes since 7.2. **Minor: the TRI is
+unchanged**, mfd15's file stays at 7.0's commit. It goes with the ECU's release
+11 and reads release 10 as 7.2 does; **neither waits for the other**. The flash
+is the usual one, `python tools/flash.py --power-from-programmer
+--preserve-eeprom`; the trip record survives it. **Not read on a bench.**
+
+- **CylConfig counts from the image's own four, which the ECU says** (the
+  owner, 24/12/2026: does 5555 always mean the same; `frames.md`,
+  *CylConfig*): from ECU release 11 they come on 0x6B6's page 9, and 5555 is
+  those, whatever they are; "not known" until the page came (360 ms after the
+  frames begin). Releases to 10 send no such page and are counted from 128 /
+  128 / 138 / 134 as before. To 7.2 release 11's own four read 8435. 196 bytes
+  of program memory.
+- A fault code stands 3.2 s on the display with release 11 for 2.9 with
+  release 10: the ECU's fault page comes every 360 ms for 320.
+
+---
+
 ## 7.2 — flashed 24/12/2026
 
 Hex SHA-256 `51866610463e865cae8be000c91eef0ff04ca32b18318267f53146f3642f893b`.

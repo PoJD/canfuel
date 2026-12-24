@@ -64,6 +64,7 @@ void decode_init(decode_state_t *st)
 
     st->cyl_n = 0u;
     st->cyl_ms = 0u;
+    memset(st->cyl_own, 0, sizeof st->cyl_own);
     st->brake = 0u;
 }
 
@@ -103,7 +104,8 @@ uint8_t decode_crc8(const uint8_t *q, uint8_t n)
 static void cyl_status(decode_state_t *st, const uint8_t *d)
 {
     /* b2-b5 are cylinders 1, 3, 4, 2; the digits go 1, 2, 3, 4. Each
-     * byte's lowest with a digit, set B's less the reach. */
+     * byte's lowest with a digit is the image's own less the reach: what
+     * page 9 said from CYL_OWN_RELEASE on, set B's before it. */
     static const uint8_t k_at[4] = { 2u, 5u, 3u, 4u };
     static const uint8_t k_low[4] = {
         CYL_B_1 - CYL_REACH, CYL_B_2 - CYL_REACH,
@@ -112,13 +114,23 @@ static void cyl_status(decode_state_t *st, const uint8_t *d)
     uint8_t dg[4];
     uint8_t n = 0u, i, v;
     uint8_t *p;
+    const uint8_t *own = st->cyl_own;
     uint16_t w;
 
     if (decode_crc8(d, 8u) == 0u && (d[0] & CYL_FORMAT_MASK) == CYL_FORMAT &&
         d[1] != 0u) {
-        /* A byte's digit: its step from B's, 1 to 9; further has none. */
+        /* A byte's digit: its step from the image's own, 1 to 9; further
+         * has none, and neither has any while the own is not known. */
         for (i = 0u; i < 4u; i++) {
-            v = (uint8_t)(d[k_at[i]] - k_low[i]);
+            v = k_low[i];
+            if (d[1] >= (uint8_t)CYL_OWN_RELEASE) {
+                v = *own++;
+                if (v == 0u) {
+                    break;
+                }
+                v -= (uint8_t)CYL_REACH;
+            }
+            v = (uint8_t)(d[k_at[i]] - v);
             if (v > (uint8_t)(2u * CYL_REACH)) {
                 break;
             }
@@ -277,6 +289,11 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         if (n == TEL_PAGE_SLOW) {
             t[4] = (uint8_t)((data[2] >> 1) + 1u);  /* the intake air  */
             t[7] = (uint8_t)(data[3] + 1u);     /* the supply          */
+        } else if (n == TEL_PAGE_OWN) {         /* cylinders 1, 3, 4, 2 */
+            st->cyl_own[0] = data[1];
+            st->cyl_own[1] = data[4];
+            st->cyl_own[2] = data[2];
+            st->cyl_own[3] = data[3];
         } else if (n == TEL_PAGE_FAULT) {       /* the fault memory    */
             n = data[1];
             if (n == 0u) {                      /* empty: code 0       */
