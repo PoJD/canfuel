@@ -57,9 +57,11 @@ What else it does on its own:
 
 ## Status
 
-**It is installed in a car and working**, at version 2.1 (18/12/2026);
-**3.0** — the knock control's retard and the one "not known" — is cut and
-waits to be flashed together with its TRI.
+**It is installed in a car and working**, at version 7.4 (24/12/2026).
+Consumption, range, torque, power and IdleHealth need only the car as it left
+the factory; the ECU's own figures on 0x604 to 0x60B need, since 7.1, an engine
+ECU image that sends them ([`aqyecu`](https://github.com/PoJD/aqyecu),
+release 10 on) and read "not known" without one.
 [`docs/firmware/changelog.md`](docs/firmware/changelog.md) says what every
 version put in the car, and what the next one will.
 
