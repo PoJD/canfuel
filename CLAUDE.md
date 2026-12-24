@@ -486,6 +486,18 @@ even when he has just said "jdeme na flash" (*the maintainer*,
 state cannot be decided from here, only confirmed, so this is the one
 question *decide, don't ask* does not cover.
 
+**After every flash of the converter in the car, its display is looked at before the
+session ends, every time** (*the maintainer*, 24/12/2026: 7.1 to 7.3 never
+received 0x6B6 and every test was green; the host tests reach neither the
+chip nor the wires). The flash's `PASS` says only that the memory took. Once
+the MFD is in, ask him to turn the ignition on, the engine stopped, and to go
+through every page: each figure a real one, none at "not known" (−1, EcuVolt
+−0.1, IAT −50) but those that need the engine; then the same with the engine
+at the idle. Name to him the figures the version touches and what each should
+read. A new or moved identifier: at least one figure of it seen alive.
+**Until he has said so the version is flashed, not checked**, and is called
+that; without an MFD at hand the check stays open, in aqyecu's `plan.md`.
+
 **Flashing is `tools/flash.py` / IPECMD**, never the IDE
 (`docs/firmware/flashing.md`): **`-OL` on every programming command**;
 **the PICkit powers the board (`-W4.5`) and that is the default**
