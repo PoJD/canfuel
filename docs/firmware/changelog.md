@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 9.0 | `0bb4d78` | `79baf6d` | not yet |
+| 9.0 | `0bb4d78` | `79baf6d` | 25/12/2026 |
 | 8.0 | `19e7a5b` | `cb0fd07` | 25/12/2026 |
 | 7.5 | `ebd0911` | `c230796` | never (8.0 in its place) |
 | 7.4 | `73ec742` | `c230796` | 24/12/2026 |
@@ -75,7 +75,9 @@ Nothing.
 
 ---
 
-## 9.0 — cut 25/12/2026, not flashed yet
+## 9.0 — flashed 25/12/2026
+
+Hex SHA-256 `2d0a3fae56f94747596fbb967d66a3103535d9512c62235e5279a36feecdaae7`.
 
 Changes since 8.0. **Major: the TRI changes** — Learn's row moves to another
 frame, mfd15's `79baf6d` — so **the converter is flashed and the file

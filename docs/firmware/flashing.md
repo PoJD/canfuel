@@ -92,6 +92,7 @@ threshold the device carries had to be dug out of the git log
 | 2026-12-24 | `08a1e2d` (version 7.3, firmware of `ae29001`) | normal, `--preserve-eeprom`, `--power-from-programmer` (the board in the car) | `cdf079dbde5a4ddd1d4c758d0f4edc2f48b655040f527e2115525152073d761d` | `flash.py`'s `flashed:` line; `PASS`, EEData read back identical (790 of 1024 bytes written). CylConfig counts from the image's own four, which the ECU sends from release 11 on; release 10 reads as with 7.2; the TRI stays at 7.0's `c230796` |
 | 2026-12-24 | `7623bbc` (version 7.4, firmware of `73ec742`) | normal, `--preserve-eeprom`, `--power-from-programmer` (the board in the car) | `be96a81da8efaae6a63bcd8691811d76c58419e9f71ae1f4431abc2e3a4b25f6` | `flash.py`'s `flashed:` line; `PASS`, EEData read back identical (790 of 1024 bytes written). 0x6B6 is received, which 7.1 to 7.3 never did for want of a tenth receive filter; the ECU stays at release 10 or 11, the TRI at 7.0's `c230796` |
 | 2026-12-25 | `c386794` (version 8.0, firmware of `19e7a5b`) | normal, `--preserve-eeprom`, `--power-from-programmer` (the board in the car) | `e7b6045bb78c519861e2e25816f4d4c79b46cb67186e3a2d29c82c27cd8c04a6` | `flash.py`'s `flashed:` line; `PASS`, EEData read back identical (790 of 1024 bytes written). Learn is three digits with the idle's air learnt, IdleHealth is of the settled idle alone (7.5's change, never flashed by itself); the ECU stays at release 10 or 11; needs mfd15's TRI `cb0fd07` |
+| 2026-12-25 | `24c54f3` (version 9.0, firmware of `0bb4d78`) | normal, `--preserve-eeprom`, `--power-from-programmer` (the board in the car) | `2d0a3fae56f94747596fbb967d66a3103535d9512c62235e5279a36feecdaae7` | `flash.py`'s `flashed:` line; `PASS`, EEData read back identical (789 of 1024 bytes written). Learn is four digits on 0x609, the parking brake switches the last tooth's law (ECU release 12); needs mfd15's TRI `79baf6d` |
 
 **What the repository holds that the car does not** is
 `git log <the last row's commit>.. -- src mplab/Makefile`; anything it lists
@@ -385,6 +386,13 @@ second supply to fight and nothing for the programmer's rail to back-feed.
   preserve-EEPROM dumps included, and in a `finally` ends with one plain `-I`
   that takes the rail off the header — the hazard below. It cannot verify
   that the rail dropped; a voltmeter can.
+
+- **The display is unplugged from the board first**, the ignition off or not.
+  With it plugged in the PICkit reported *"Too much current has been drawn on
+  VDD"* on 25/12/2026 and found the part on one identify and not on the next;
+  with it unplugged the message was gone and the flash passed. The board's
+  5 V is the display's, so the likely reason is that the rail feeds the
+  display too. **That message on `--identify` means do not program.**
 
 Measured on the first use: identify, the EEData dump before, `-M -Z0-3FF`, the
 dump after (identical, 766 bytes written), the release, and the plain `-I`
