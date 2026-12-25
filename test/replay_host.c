@@ -110,6 +110,7 @@ int main(int argc, char **argv)
             printf("tel_knocks=%u\n", r.cp.tel.knocks);
             printf("tel_drv_ret=%u\n", r.cp.tel.drv_ret);
             printf("tel_drv_cyl=%u\n", r.cp.tel.drv_cyl);
+            printf("air_learnt=%u\n", r.cp.tel.air_short ? 0u : 1u);
         }
 
         /* The bytes as they would leave the transceiver, so a mismatch in the

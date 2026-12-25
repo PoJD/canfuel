@@ -169,6 +169,11 @@ typedef struct {
     uint8_t  altitude;          /* 006.4, 128 = 1.0                           */
     uint8_t  adapt1, adapt2;    /* 032.1 + 128, 032.2                         */
     uint8_t  weak_cyl, weak_by; /* the window's, compute_tel_weak()           */
+
+    /* --- the idle's air (config.h, AIR_*) -------------------------------- */
+    uint8_t  air_n;             /* page 2s of this idle to AIR_WAIT, over it
+                                 * those in a row against the verdict         */
+    bool     air_short;         /* not learnt; learnt until a page says so    */
 } tel_t;
 
 /* Torque, Power and the pedal as 0x601 carries them (config.h, the gate of

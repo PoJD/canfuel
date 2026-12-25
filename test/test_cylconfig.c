@@ -935,8 +935,10 @@ static void test_the_status_and_the_other_frames_keep_apart(void)
     TT_EQ(st.cyl_n, CYL_AGREE);
 }
 
-/* Learn, 0x604 b6 (6.0): the tens band 1 learnt, the units the trim -- the
- * number known, a release that trims, the ECU's own four. 0x6B0 arrives
+/* Learn, 0x604 b6 (6.0; three digits each 1 or 2 from 8.0): the hundreds
+ * band 1 learnt, the tens the trim -- the number known, a release that
+ * trims, the ECU's own four --, the units the idle's air, learnt until a
+ * page 2 of 0x6B6 says not (test_compute.c holds that rule). 0x6B4 arrives
  * (its frame of noughts: band 1 not learnt), then 0x6B2 twice. */
 static void test_learn_is_band1_and_the_trim(void)
 {
@@ -975,11 +977,11 @@ static void test_learn_is_band1_and_the_trim(void)
             take(&st, d, 100u);
             txframes_gather_health(&v, &c, &st, 100u);
             txframes_health(&v, out);
-            TT_EQ(out[6], (uint8_t)(1 + 10 * band));    /* one status: no trim */
+            TT_EQ(out[6], (uint8_t)(113 + 100 * band)); /* one status: no trim */
             take(&st, d, 100u + PERIOD);
             txframes_gather_health(&v, &c, &st, 100u + PERIOD);
             txframes_health(&v, out);
-            TT_EQ(out[6], (uint8_t)(1 + 10 * band + k[i].trim));
+            TT_EQ(out[6], (uint8_t)(113 + 100 * band + 10 * k[i].trim));
             TT_EQ(st.cyl_num, 7u);
 
             /* A step of the trim: the units stand through the wait. */
@@ -988,13 +990,18 @@ static void test_learn_is_band1_and_the_trim(void)
                 take(&st, d, 100u + 2u * PERIOD);
                 txframes_gather_health(&v, &c, &st, 100u + 2u * PERIOD);
                 txframes_health(&v, out);
-                TT_EQ(out[6], (uint8_t)(1 + 10 * band + k[i].trim));
+                TT_EQ(out[6], (uint8_t)(113 + 100 * band + 10 * k[i].trim));
             }
+            /* The idle's air not learnt takes the units to 1. */
+            c.tel.air_short = true;
+            txframes_gather_health(&v, &c, &st, 100u + 2u * PERIOD);
+            txframes_health(&v, out);
+            TT_EQ(out[6], (uint8_t)(112 + 100 * band + 10 * k[i].trim));
         }
     }
 }
 
-/* Without 0x6B0 Learn is not known, whatever 0x6B2 says. */
+/* Without 0x6B4 Learn is not known, whatever 0x6B2 says. */
 static void test_learn_needs_the_ecus_frame(void)
 {
     decode_state_t st;

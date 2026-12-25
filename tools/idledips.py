@@ -1342,6 +1342,7 @@ TEL_WINDOW_S = 60
 TEL_WEAK_MIN_S = 10
 TEL_FAST, TEL_CYL, TEL_REST = 0x6B4, 0x6B5, 0x6B6
 TEL_FAST_NOCOUNT = 0x40         # 0x6B4 b0: the misfire detection does not count
+TEL_PAGE_IDLE = 2               # 0x6B6's page 2: the idle regulator, its learnt air
 TEL_CYL_BAND1 = 0x80            # 0x6B5 b0: the crank wheel's band 1 learnt
 TEL_LOAD_A6 = 100               # the load's word over the maps' A6
 TEL_S16_UNKNOWN = -32768
@@ -1354,6 +1355,17 @@ TEL_CAP = 14894                 # reframed()'s made-up cap: aqyecu's 94, a warm 
 FLAG_BAND1, FLAG_COUNTING, FLAG_MISF_VALID = 0x04, 0x08, 0x10
 UNKNOWN = 255
 SAT = 254
+
+# The idle's air learnt, Learn's units (version 8.0): src/config.h, AIR_*.
+AIR_AC = 0x01                   # page 2 b5: the A/C asked for
+AIR_ZERO = 0x8000               # the regulator at nought, the word never learnt
+AIR_IN = 370                    # counts: 0.20 g/s
+AIR_OUT = 1024                  # counts: two steps of 512, 0.55 g/s
+AIR_WARM_C100 = 8550            # 0x288 b1 at 178: 85.5 C
+AIR_WAIT = 55                   # an idle's pages before it is read: 20 s
+AIR_IN_PAGES = 28               # 10 s
+AIR_OUT_PAGES = 167             # 60 s
+LEARN_NONE, LEARN_BAND1, LEARN_TRIM, LEARN_AIR = 111, 100, 10, 1
 
 
 def _div_round(num, den):
@@ -1394,7 +1406,8 @@ def reframed(frames):
 
     test/logread.h's log_reframe(), its twin: each 0x6B0 is one pass, its
     time and counter kept, the cells the last that came, nothing before all
-    four of its pages were in, the cap on the load made up (`TEL_CAP`)."""
+    four of its pages were in, the cap on the load made up (`TEL_CAP`) and
+    page 2's A/C asked for, so that the idle's air is not read from it."""
     if not any(f.can_id == 0x6B0 for f in frames):
         return frames
     out = []
@@ -1437,6 +1450,7 @@ def reframed(frames):
                 which = turn = turn % 8 + 1
             cells = {0: (load & 255, load >> 8, TEL_CAP & 255, TEL_CAP >> 8, rear, 0, 0),
                      1: (altitude, 0, 0, adapt1, adapt2, 0, 0),
+                     2: (0, 0, 0, 0, AIR_AC, 0, 0),
                      6: (0, 255, 0, 0, 0, 0, 0)}.get(which, (0,) * 7)
             new.append((TEL_REST, bytes((n | which << 4,) + cells)))
         out += [canlog.Frame(f.ts_ms, can_id, data) for can_id, data in new]
@@ -1447,10 +1461,12 @@ class TelTrack:
     """The converter's reading of the ECU's own frames, 0x6B4 to 0x6B6.
 
     `engine(throttle)` for every 0x280 (the pull), `frame(can_id, data, ts,
-    throttle, rpm_q4)` for every one of the three, `second(oil_c100)` once a
-    second and `lambda_close()` ten times a second, in the order the firmware
-    runs them. Every attribute is compute.c's tel_t field of the same name;
-    cylinders 0-3 are cylinders 1-4.
+    throttle, rpm_q4, in_gate, clt_c100)` for every one of the three -- the
+    last two the idle gate as IdleTrack has it and the coolant of 0x288, for
+    the idle's air --, `second(oil_c100)` once a second and `lambda_close()`
+    ten times a second, in the order the firmware runs them. Every attribute
+    is compute.c's tel_t field of the same name; cylinders 0-3 are cylinders
+    1-4.
     """
 
     def __init__(self):
@@ -1492,6 +1508,8 @@ class TelTrack:
         self.lam = TEL_S16_UNKNOWN
         self.front = self.rear = self.altitude = UNKNOWN
         self.adapt1 = self.adapt2 = UNKNOWN
+        self.air_n = 0
+        self.air_short = False
 
     def _open(self):
         self.rsum = [0] * 4
@@ -1515,7 +1533,7 @@ class TelTrack:
                 if self.drv_ret == UNKNOWN:
                     self.drv_ret = 0
 
-    def frame(self, can_id, d, ts, throttle, rpm_q4):
+    def frame(self, can_id, d, ts, throttle, rpm_q4, in_gate=False, clt_c100=None):
         """compute_on_tel()."""
         if can_id == TEL_FAST:
             self._fast(d, ts, throttle, rpm_q4)
@@ -1533,6 +1551,41 @@ class TelTrack:
             self.altitude = _sat(d[1])
             self.adapt1 = _sat(d[4] ^ 0x80)
             self.adapt2 = _sat(d[5])
+        elif d[0] >> 4 == TEL_PAGE_IDLE:
+            self._air(d, in_gate, clt_c100)
+
+    def _air(self, d, in_gate, clt_c100):
+        """The idle's air (src/config.h, AIR_*): a page 2 of 0x6B6. One count
+        for both, as compute.c has it: to AIR_WAIT the idle's pages before
+        this one, over it the pages in a row against the verdict."""
+        if not in_gate or d[5] & AIR_AC:
+            self.air_n = 0
+            return
+        i = self.air_n
+        w = i + 1 if i < AIR_WAIT else AIR_WAIT
+        if d[3] | (d[4] << 8) == AIR_ZERO:
+            if i:
+                self.air_short = True               # never learnt
+        elif i >= AIR_WAIT and clt_c100 is not None and clt_c100 >= AIR_WARM_C100:
+            reg = d[1] | (d[2] << 8)
+            if self.air_short:
+                if abs(reg - AIR_ZERO) <= AIR_IN:
+                    w = i + 1
+                    if w == AIR_WAIT + AIR_IN_PAGES:
+                        self.air_short = False
+                        w = AIR_WAIT
+            elif reg < AIR_ZERO - AIR_OUT:
+                w = i + 1
+                if w == AIR_WAIT + AIR_OUT_PAGES:
+                    self.air_short = True
+                    w = AIR_WAIT
+        self.air_n = w
+
+    def learn(self, trim=False):
+        """0x604's Learn as txframes_gather_health() puts it together, the
+        trim's digit from the caller (it is 0x6B2's, decode.c's)."""
+        return (LEARN_NONE + (LEARN_BAND1 if self.sec_flags & FLAG_BAND1 else 0)
+                + (LEARN_TRIM if trim else 0) + (0 if self.air_short else LEARN_AIR))
 
     def _fast(self, d, ts, throttle, rpm_q4):
         if self.seen and ((d[0] - self.prev_b0) & 0x0F) != 1 and self.lost < 0xFFFF:
@@ -1679,7 +1732,7 @@ def tel_summary(frames):
     speed = 0
     target = IDLE_NO_TARGET
     throttle = rpm_q4 = 0
-    oil = None
+    oil = clt = None
     h = 2166136261
     secs = 0
     next_sec = next_lam = None
@@ -1707,6 +1760,7 @@ def tel_summary(frames):
                 h = _fnv(h, b)
             h = _fnv(h, idle.shown)
             h = _fnv(h, int(idle.idling))
+            h = _fnv(h, int(t.air_short))
             secs += 1
             next_sec = ts + 1000
         if ts >= next_lam:
@@ -1728,11 +1782,12 @@ def tel_summary(frames):
             if (d[1] & 0x40) != 0 and (d[1] & 0x03) == 0:
                 speed = (d[2] | (d[3] << 8)) * 5
         elif f.can_id == 0x288 and len(d) >= 6:
+            clt = None if d[1] == 0xFF else d[1] * 75 - 4800
             target = d[5]
         elif f.can_id == 0x420 and len(d) >= 4:
             oil = None if d[3] == 0xFF else (d[3] - 60) * 100
         elif TEL_FAST <= f.can_id <= TEL_REST and len(d) >= 8:
-            t.frame(f.can_id, d, ts, throttle, rpm_q4)
+            t.frame(f.can_id, d, ts, throttle, rpm_q4, idle.in_gate, clt)
     misf, misf_all, wc, wb = t.hist()
     return {"idle_rough": idle.counts(), "idle_steps": idle.n,
             "idle_ms": idle.idle_ms, "idle_health": idle.shown,
@@ -1741,7 +1796,8 @@ def tel_summary(frames):
             "tel_hash": h, "tel_seconds": secs, "tel_lost": t.lost,
             "tel_knocks": t.knocks, "tel_drv_ret": t.drv_ret,
             "tel_drv_cyl": t.drv_cyl, "drv_misf": misf, "drv_misf_all": misf_all,
-            "drv_weak_cyl": wc, "drv_weak_by": wb}
+            "drv_weak_cyl": wc, "drv_weak_by": wb,
+            "air_learnt": int(not t.air_short)}
 
 
 def firmware_summary(path):

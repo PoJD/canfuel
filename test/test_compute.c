@@ -2692,6 +2692,215 @@ static void test_lambda_is_the_tenths_mean(void)
     TT_EQ(c.tel.adapt2, 135u);
 }
 
+/* --- the idle's air, Learn's units (config.h, AIR_*) --------------------- */
+
+#define AIR_WARM_RAW    178u            /* 0x288 b1: 85.5 C, AIR_WARM_C100  */
+#define AIR_FIRST       (AIR_WAIT + 1u) /* an idle's first page read        */
+#define AIR_C5_OFF      0x26u           /* the ECU's inputs, the A/C off    */
+#define AIR_C5_AC       0x67u           /* and asked for                    */
+
+typedef struct {
+    compute_t      c;
+    decode_state_t st;
+    uint32_t       now;
+    uint16_t       rpm_q4;              /* 0x280                            */
+    uint8_t        pedal;
+    uint16_t       speed;               /* 0x1A0's word, 0.005 km/h         */
+    uint8_t        clt;                 /* 0x288 b1                         */
+    uint8_t        c5;                  /* page 2 b5                        */
+} air_t;
+
+static void air_init(air_t *a)
+{
+    compute_init(&a->c);
+    decode_init(&a->st);
+    a->now = 1000u;
+    a->rpm_q4 = 3200u;
+    a->pedal = THROTTLE_REST;
+    a->speed = 1u;                      /* a standing car sends raw 1       */
+    a->clt = AIR_WARM_RAW;
+    a->c5 = AIR_C5_OFF;
+}
+
+/* `n' page 2s of 0x6B6 a period apart, the regulator `reg' and the learnt
+ * word `word' counts off nought, each after the car's own frames: through
+ * decode_frame() and compute_on_engine(), as main.c runs them. */
+static void air_pages(air_t *a, unsigned n, int16_t reg, int16_t word)
+{
+    uint8_t e[8] = {0}, v[8] = {0}, t[8] = {0}, p[8] = {0};
+
+    e[2] = (uint8_t)a->rpm_q4;
+    e[3] = (uint8_t)(a->rpm_q4 >> 8);
+    e[5] = a->pedal;
+    v[1] = 0x40u;
+    v[2] = (uint8_t)a->speed;
+    v[3] = (uint8_t)(a->speed >> 8);
+    t[1] = a->clt;
+    p[0] = TEL_PAGE_IDLE;
+    ecu_w16(p + 1, (uint16_t)(AIR_ZERO + (uint16_t)reg));
+    ecu_w16(p + 3, (uint16_t)(AIR_ZERO + (uint16_t)word));
+    p[5] = a->c5;
+    while (n-- > 0u) {
+        a->now += 360u;
+        TT_TRUE(decode_frame(&a->st, CAN_ID_SPEED, v, 8u));
+        TT_TRUE(decode_frame(&a->st, CAN_ID_COOLANT, t, 8u));
+        TT_TRUE(decode_frame(&a->st, CAN_ID_ENGINE, e, 8u));
+        compute_on_engine(&a->c, &a->st, a->now);
+        tel_in(&a->c, &a->st, a->now, CAN_ID_TEL_REST, p);
+    }
+}
+
+/* Learnt from the power-up on, and through everything that is no warm
+ * standing idle with the A/C off -- whatever the page carries there. */
+static void test_the_idles_air_is_learnt_until_an_idle_says_not(void)
+{
+    air_t a;
+
+    air_init(&a);
+    TT_FALSE(a.c.tel.air_short);
+    a.rpm_q4 = 0u;                              /* the engine stopped   */
+    air_pages(&a, 300u, -3000, 0);
+    a.rpm_q4 = 3200u;
+    a.speed = 400u;                             /* 2 km/h               */
+    air_pages(&a, 300u, -3000, 0);
+    a.speed = 1u;
+    a.pedal = (uint8_t)(THROTTLE_REST + 1u);    /* the pedal held       */
+    air_pages(&a, 300u, -3000, 0);
+    a.pedal = THROTTLE_REST;
+    a.c5 = AIR_C5_AC;                           /* the A/C asked for    */
+    air_pages(&a, 300u, -3000, 0);
+    a.c5 = AIR_C5_OFF;
+    a.clt = (uint8_t)(AIR_WARM_RAW - 1u);       /* 84.75 C              */
+    air_pages(&a, 300u, -3000, -512);
+    TT_FALSE(a.c.tel.air_short);
+    a.clt = AIR_WARM_RAW;                       /* the idle 300 old     */
+    air_pages(&a, AIR_OUT_PAGES - 1u, -3000, -512);
+    TT_FALSE(a.c.tel.air_short);
+    air_pages(&a, 1u, -3000, -512);
+    TT_TRUE(a.c.tel.air_short);
+}
+
+/* The learnt word at its reset value: not learnt at the idle's second page,
+ * cold or warm -- and not at its first, which may be another word's. */
+static void test_a_word_never_learnt_is_not_learnt_at_once(void)
+{
+    air_t a;
+    unsigned i;
+
+    air_init(&a);
+    a.clt = 60u;
+    for (i = 0; i < 50u; i++) {                 /* an idle of one page  */
+        air_pages(&a, 1u, 0, 0);
+        a.c5 = AIR_C5_AC;
+        air_pages(&a, 1u, 0, 0);
+        a.c5 = AIR_C5_OFF;
+    }
+    TT_FALSE(a.c.tel.air_short);
+    air_pages(&a, 1u, 0, 0);
+    TT_FALSE(a.c.tel.air_short);
+    air_pages(&a, 1u, 0, 0);
+    TT_TRUE(a.c.tel.air_short);
+    air_pages(&a, 600u, 0, 0);                  /* at nought, and yet   */
+    TT_TRUE(a.c.tel.air_short);
+}
+
+/* Learnt: AIR_IN_PAGES pages in a row within AIR_IN of nought, the idle's
+ * first AIR_WAIT pages left out, the engine warm. */
+static void test_the_air_is_learnt_after_ten_seconds_at_nought(void)
+{
+    static const int16_t k_in[] = { 0, (int16_t)AIR_IN, -(int16_t)AIR_IN };
+    static const int16_t k_out[] = { (int16_t)AIR_IN + 1, -(int16_t)AIR_IN - 1,
+                                     3000, -3000, 32767, -32768 };
+    air_t a;
+    unsigned i;
+
+    for (i = 0; i < sizeof k_in / sizeof k_in[0]; i++) {
+        air_init(&a);
+        a.c.tel.air_short = true;
+        air_pages(&a, AIR_FIRST + AIR_IN_PAGES - 2u, k_in[i], -1024);
+        TT_TRUE(a.c.tel.air_short);
+        air_pages(&a, 1u, k_in[i], -1024);
+        TT_FALSE(a.c.tel.air_short);
+    }
+    for (i = 0; i < sizeof k_out / sizeof k_out[0]; i++) {
+        air_init(&a);
+        a.c.tel.air_short = true;
+        air_pages(&a, 600u, k_out[i], -1024);
+        TT_TRUE(a.c.tel.air_short);
+    }
+    /* One page outside starts the ten seconds anew; so does a cold one, and
+     * the idle left for one page starts its twenty. */
+    air_init(&a);
+    a.c.tel.air_short = true;
+    air_pages(&a, AIR_FIRST + AIR_IN_PAGES - 2u, 100, -1024);
+    air_pages(&a, 1u, 371, -1024);
+    air_pages(&a, AIR_IN_PAGES - 1u, 100, -1024);
+    TT_TRUE(a.c.tel.air_short);
+    a.clt = (uint8_t)(AIR_WARM_RAW - 1u);
+    air_pages(&a, 1u, 100, -1024);
+    a.clt = AIR_WARM_RAW;
+    air_pages(&a, AIR_IN_PAGES - 1u, 100, -1024);
+    TT_TRUE(a.c.tel.air_short);
+    a.pedal = 60u;
+    air_pages(&a, 1u, 100, -1024);
+    a.pedal = THROTTLE_REST;
+    air_pages(&a, AIR_FIRST + AIR_IN_PAGES - 2u, 100, -1024);
+    TT_TRUE(a.c.tel.air_short);
+    air_pages(&a, 1u, 100, -1024);
+    TT_FALSE(a.c.tel.air_short);
+}
+
+/* Not learnt again: AIR_OUT_PAGES pages in a row more than AIR_OUT under
+ * nought -- never over it, where a load takes the regulator. */
+static void test_the_air_is_not_learnt_after_a_minute_far_under(void)
+{
+    air_t a;
+
+    air_init(&a);
+    air_pages(&a, AIR_FIRST + AIR_OUT_PAGES - 2u, -(int16_t)AIR_OUT - 1, -1024);
+    TT_FALSE(a.c.tel.air_short);
+    air_pages(&a, 1u, -(int16_t)AIR_OUT - 1, -1024);
+    TT_TRUE(a.c.tel.air_short);
+
+    air_init(&a);
+    air_pages(&a, 1000u, -(int16_t)AIR_OUT, -1024);     /* at it: no    */
+    air_pages(&a, 1000u, 6000, -1024);                  /* a load       */
+    air_pages(&a, 1000u, 32767, -1024);
+    TT_FALSE(a.c.tel.air_short);
+    /* A page back inside starts the minute anew. */
+    air_pages(&a, AIR_OUT_PAGES - 1u, -2000, -1024);
+    air_pages(&a, 1u, -900, -1024);
+    air_pages(&a, AIR_OUT_PAGES - 1u, -2000, -1024);
+    TT_FALSE(a.c.tel.air_short);
+    air_pages(&a, 1u, -2000, -1024);
+    TT_TRUE(a.c.tel.air_short);
+    /* And it does not flicker: the same regulator, not learnt for good. */
+    air_pages(&a, 1000u, -2000, -1024);
+    TT_TRUE(a.c.tel.air_short);
+}
+
+/* After a write of the ECU, as its captures have it: the word a step of 512
+ * a warm stop, the regulator what is left of 2,400. Not learnt from the
+ * first stop's second page, learnt in the stop that leaves it under AIR_IN. */
+static void test_the_air_after_a_write_stop_by_stop(void)
+{
+    air_t a;
+    int16_t word = 0;
+    unsigned stop;
+
+    air_init(&a);
+    for (stop = 0; stop < 6u; stop++) {
+        a.speed = 1u;
+        air_pages(&a, 2u, (int16_t)(-2400 - word), word);
+        TT_EQ(a.c.tel.air_short, stop <= 4u);
+        air_pages(&a, 150u, (int16_t)(-2400 - word), word);     /* 54 s */
+        TT_EQ(a.c.tel.air_short, stop <= 3u);       /* 2,560: 160 left */
+        word = (int16_t)(word - 512);
+        a.speed = 6000u;                            /* 30 km/h         */
+        air_pages(&a, 100u, -200, word);
+    }
+}
+
 /* A retard already standing when the first frame comes, and a counter that
  * does not start at nought, are no knock and no misfire. */
 static void test_what_stood_before_the_first_frame_is_not_counted(void)
@@ -3246,6 +3455,11 @@ int main(void)
     TT_RUN(test_knocks_and_the_pulls_retard);
     TT_RUN(test_a_stored_retard_put_back_is_no_knock);
     TT_RUN(test_lambda_is_the_tenths_mean);
+    TT_RUN(test_the_idles_air_is_learnt_until_an_idle_says_not);
+    TT_RUN(test_a_word_never_learnt_is_not_learnt_at_once);
+    TT_RUN(test_the_air_is_learnt_after_ten_seconds_at_nought);
+    TT_RUN(test_the_air_is_not_learnt_after_a_minute_far_under);
+    TT_RUN(test_the_air_after_a_write_stop_by_stop);
     TT_RUN(test_what_stood_before_the_first_frame_is_not_counted);
     TT_RUN(test_a_second_needs_both_frames);
     TT_RUN(test_the_whole_drives_misfires);

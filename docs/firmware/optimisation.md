@@ -712,6 +712,26 @@ counter in the state and no clock — which holds the limit only to the
 tenth, where the contract asks for 500 ms measured on reception and at
 transmission. That one is the first to take back if the room is wanted.
 
+### What the idle's air cost: 388 bytes (version 8.0)
+
+32,126 bytes before it, **32,514** with it (254 free), RAM 1,610 → 1,612.
+Learn's third digit is 34 of them; **354 are the forty lines that read
+0x6B6's page 2** (`compute_on_tel()`), and nearly all of that is section
+12's cost: fourteen bytes for every byte reached through a pointer — the
+page's five, the coolant's two, the gate's one, the two of the state.
+
+- **One byte counts both** — the idle's pages to `AIR_WAIT` and, over it,
+  the pages in a row against the verdict: 38 bytes fewer than a count of
+  each.
+- **The verdict turns in one place**: with two, XC8 joined them by a branch
+  back, which `tools/cycles.py` reads as a loop (the CylConfig's
+  `hal_can_receive()` again).
+- *Tried and not taken*: the page and the state in file-static working
+  copies (section 12 itself) — larger, and it did not link; the state in
+  locals alone, 14 bytes.
+- **The next to take back if the room is wanted**: the page's bytes are read
+  where `decode_frame()` has already had them in hand.
+
 ## What is left
 
 **`txframes_gather` is still the largest item at 1.88 ms**, and what is in it

@@ -368,7 +368,11 @@ switched by the brake — a FIX while it trims, a RESTORE while it is saved
 off, only on an image that trims (release 4, `-tel8`; `config.h`,
 `TRIM_*`). `frames.md`, both *0x6B8* sections. **Since 6.0 CylConfig's
 digits are each cylinder's step from set B** (5555 is B) and 0x604 b6 is
-Learn (0, 1 the trim, 10 band 1, 11 both).
+Learn — **from 8.0 three digits, each 1 or 2** (*the maintainer*,
+24/12/2026): the hundreds band 1 learnt, the tens the trim running, the
+units the idle's air learnt, read from 0x6B6's page 2 (`frames.md`, *The
+idle's air learnt*); 111 to 222 (to 7.5: 0, 1 the trim, 10 band 1, 11
+both).
 
 The display has 63 rows at most, so not every field sent has one (mfd15's
 `docs/sensors.md`, *Overview*). Useful check: the raw ECU counter (0x480 b2–3,

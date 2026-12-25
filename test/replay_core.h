@@ -104,6 +104,7 @@ static inline void replay_tel(replay_result_t *r, bool second)
         x = replay_fnv(x, h.weak_by);
         x = replay_fnv(x, compute_idle_health(&r->cp));
         x = replay_fnv(x, r->cp.health.idling ? 1u : 0u);
+        x = replay_fnv(x, t->air_short ? 1u : 0u);
         r->tel_seconds++;
     } else {
         x = replay_fnv(x, (uint8_t)((uint16_t)t->lambda >> 8));

@@ -156,13 +156,17 @@ void txframes_gather_health(tx_values_t *v, const compute_t *c,
     v->health_weak_by  = compute_tel_weak_by(c);
     v->health_load     = c->tel.load;
     v->health_flags   |= c->tel.sec_flags;
-    /* Learn (config.h, LEARN_*): band 1 the tens, the trim the units. */
+    /* Learn (config.h, LEARN_*): band 1 the hundreds, the trim the tens,
+     * the idle's air the units, each 1 or 2. */
     v->health_learn = ((c->tel.sec_flags & HEALTH_FLAG_BAND1) != 0u)
-                    ? (uint8_t)LEARN_BAND1 : 0u;
+                    ? (uint8_t)(LEARN_NONE + LEARN_BAND1) : (uint8_t)LEARN_NONE;
     if (st->cyl_n >= (uint8_t)CYL_AGREE &&
         st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE &&
         (st->cyl[2] & CYL_SOURCE_MASK) == (uint8_t)CYL_SOURCE_OWN) {
         v->health_learn += (uint8_t)LEARN_TRIM;
+    }
+    if (!c->tel.air_short) {
+        v->health_learn += (uint8_t)LEARN_AIR;
     }
 }
 

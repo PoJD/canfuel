@@ -166,10 +166,14 @@ static inline bool lr_parse_viewer(char *line, log_frame_t *f)
  * last that came (0x6B0 brought a page a pass), and nothing is sent until
  * all four pages have been in. THE CAP ON THE LOAD IS MADE UP -- 0x6B0 had
  * none: 14,894, aqyecu's `94` at its warm stop. A real drive on the new
- * frames replaces this (aqyecu's ecu/frames.md: none yet).
+ * frames replaces this (aqyecu's ecu/frames.md: none yet). SO IS PAGE 2's
+ * A/C, ASKED FOR: 0x6B0 had no idle regulator, and with that bit the idle's
+ * air is not read (config.h, AIR_AC) -- noughts would read as a regulator
+ * at its stop.
  * tools/idledips.py, reframed(), is the twin, and the host diff holds the
  * two to it. */
 #define LR_CAP 14894u
+#define LR_AC  0x01u         /* config.h, AIR_AC */
 
 static inline bool log_reframe(log_file_t *lf)
 {
@@ -191,6 +195,7 @@ static inline bool log_reframe(log_file_t *lf)
     }
     memset(&e, 0, sizeof e);
     e.cap = LR_CAP;
+    e.inputs = LR_AC;
     for (i = 0; i < lf->count; i++) {
         const log_frame_t *f = &lf->frames[i];
         const uint8_t *d = f->data;

@@ -340,6 +340,10 @@
  *             cap on it, b5 the rear probe
  *     page 1  b1 the altitude factor (128 = 1.0), b2 the intake air, b3 the
  *             ECU's supply, b4 032.1 (a signed byte), b5 032.2 (128 = 0 %)
+ *     page 2  b1-2 the idle regulator (055.2), b3-4 the idle's learnt air
+ *             (055.3) -- both centred on 0x8000, 0.00054 g/s a count -- and
+ *             b5 the ECU's switch inputs, bit 0 the A/C asked for (below,
+ *             "the idle's air")
  *     page 6  the fault memory (below, "the cells of 0x60B")
  *     page 9  from release 11: b1-b4 the image's own four idle bytes,
  *             cylinders 1, 3, 4, 2 (below, "the idle's four bytes")
@@ -444,6 +448,7 @@
 #define TEL_CYL_BAND1           0x80u    /* 0x6B5 b0: band 1 learnt          */
 #define TEL_PAGE_MASK           0xF0u    /* 0x6B6 b0: the page               */
 #define TEL_PAGE_SLOW           0x10u    /* page 1: altitude, intake, supply, 032 */
+#define TEL_PAGE_IDLE           0x20u    /* page 2: the idle regulator, its learnt air */
 #define TEL_PAGE_FAULT          0x60u    /* page 6: the fault memory         */
 #define TEL_PAGE_OWN            0x90u    /* page 9: the image's own idle four */
 #define TEL_LOAD_A6             100u     /* the load's word over the maps' A6 */
@@ -565,14 +570,17 @@
  * 5.0's number; this one is the firmware's own).
  *
  * WHETHER THE TRIM RUNS goes out on 0x604 b6, Learn (version 6.0; the owner,
- * 21/12/2026): one number read as two digits, the tens the crank wheel's
- * band 1 learnt (0x604's own HEALTH_FLAG_BAND1), the units the trim running
- * -- the number known, a release from CYL_TRIM_RELEASE on, the four the
- * ECU's own (source 0); TEMP, SAVED and FALLBACK hold the trim off. So 0
- * neither, 1 the trim alone, 10 band 1 alone, 11 both; one up on the wire
- * as every figure of 0x604, "not known" without 0x6B4. A number and not two
- * bits because the display's row takes one multiplier over a masked field
- * and cannot make 10 of one bit and 1 of the other.
+ * 21/12/2026): one number read digit by digit -- THREE DIGITS FROM 8.0, EACH
+ * 1 OR 2 (the owner, 24/12/2026: "111-222", a nought in front would not
+ * show): the hundreds the crank wheel's band 1, 2 learnt (0x604's own
+ * HEALTH_FLAG_BAND1); the tens the trim, 2 running -- the number known, a
+ * release from CYL_TRIM_RELEASE on, the four the ECU's own (source 0); TEMP,
+ * SAVED and FALLBACK hold the trim off; the units the idle's air, 2 learnt
+ * (below, "the idle's air"). So 111 none of the three and 222 all; one up on
+ * the wire as every figure of 0x604, "not known" without 0x6B4. To 7.5 two
+ * digits, 0, 1, 10, 11: the tens band 1, the units the trim. A number and
+ * not bits because the display's row takes one multiplier over a masked
+ * field and cannot make 100 of one bit and 10 of the other.
  *
  * WHEN IT IS KNOWN (decode.c): the frame is eight bytes long, its CRC
  * holds, the format is 6, the release is not 0 and every byte has a digit;
@@ -614,11 +622,74 @@
 #define CYL_SOURCE_OWN          0u      /* the ECU's own: the trim runs      */
 #define CYL_SOURCE_SAVED        2u      /* a SAVE's or a FIX's: the trim off */
 #define CYL_TRIM_RELEASE        4u      /* the first release that trims      */
-#define LEARN_BAND1             10u     /* Learn's tens: band 1 learnt      */
-#define LEARN_TRIM              1u      /* Learn's units: the trim running  */
+#define LEARN_NONE              111u    /* Learn with none of the three      */
+#define LEARN_BAND1             100u    /* its hundreds: band 1 learnt       */
+#define LEARN_TRIM              10u     /* its tens: the trim running        */
+#define LEARN_AIR               1u      /* its units: the idle's air learnt  */
 #define CYL_AGREE               2u      /* statuses alike before it is shown */
 #define CYL_WAITING             3u      /* shown, and another waits for its second */
 #define CYL_AGE_MS              500u    /* a status older is no status       */
+
+/* --- the idle's air learnt, Learn's units (version 8.0) ----------------- */
+
+/* THE OWNER, 24/12/2026: whether the ECU's idle regulator has learnt its
+ * air, "the correction under +-0.2 at the idle", as Learn's third digit.
+ *
+ * WHAT THE ECU DOES (aqyecu's ecu/README.md; its image read, its captures
+ * 92 to 132). Its idle regulator (VCDS 055.2) adds to a learnt word (055.3)
+ * that is kept over the key and RESET TO 0x8000 BY EVERY WRITE OF THE ECU
+ * and by nothing else. The word is learnt only at a warm standing idle --
+ * the coolant byte of 0x288 at 178 and over, 85.5 C, the idle 20 s old --
+ * and by no more than 512 counts, 0.28 g/s, an idle. So after a write the
+ * regulator carries the whole of it, about -1.3 g/s on this engine, and the
+ * word takes it over a step a warm stop; learnt, the regulator stands at
+ * nought. With the A/C asked for the ECU shows another word and holds the
+ * regulator off nought for good: nothing is read then.
+ *
+ * THE RULE, on 0x6B6's page 2, a page every 360 ms from release 11. A page
+ * counts while the converter's own idle gate holds (standing, the pedal at
+ * rest, the engine turning: idle_grade()) and the A/C is not asked for
+ * (b5 bit 0, AIR_AC); any other page starts the idle's count anew and
+ * LEAVES THE VERDICT AS IT WAS.
+ *   - the learnt word at 0x8000 on the idle's second page or later (the
+ *     first may still show the word of the A/C's): NOT LEARNT at once;
+ *   - else nothing on the idle's first AIR_WAIT pages (20 s, the ECU's own
+ *     wait) or with the coolant under AIR_WARM_C100 (the ECU's own
+ *     threshold);
+ *   - LEARNT after AIR_IN_PAGES pages in a row (10 s) with the regulator
+ *     within AIR_IN counts of nought: 370 x 0.00054 g/s is the owner's
+ *     +-0.20 g/s;
+ *   - NOT LEARNT again after AIR_OUT_PAGES in a row (60 s) with it more than
+ *     AIR_OUT counts, two of the ECU's steps, UNDER nought. Under only: a
+ *     load -- the fan, the lights, the steering, the clutch -- asks for more
+ *     air, never for less.
+ * BEFORE ANY OF IT, AND OVER THE KEY, IT IS LEARNT (a DECISION): nothing is
+ * kept in the EEPROM, and "not learnt" is said on evidence only -- else
+ * every short or cold drive and every one with the A/C on would read "not
+ * learnt" from end to end. What it costs: a drive after a write in which
+ * the word has moved reads "learnt" until a warm stop of 80 s says not.
+ *
+ * WHAT IT GIVES (aqyecu's tools/idleair.py, the same rule by the clock, its
+ * captures 92 to 132): after a write "learnt" at the third to the fifth
+ * warm stop of 30 s and more; in 14,000 s of warm idle with the word learnt
+ * never "not learnt" by mistake -- the regulator was under AIR_OUT for 5 s
+ * at the most there, and for 27 to 53 s with one or two steps still to
+ * learn; taken back once, rightly (its 108, the word two steps short).
+ *
+ * THE PAGES ARE COUNTED, NOT THE CLOCK (a DECISION: two bytes of state
+ * and no arithmetic). An ECU image that sends page 2 at another period
+ * moves the three times with it: release 10's 320 ms makes them 18, 9 and
+ * 53 s. */
+#define AIR_AC                  0x01u   /* page 2 b5: the A/C asked for      */
+#define AIR_ZERO                0x8000u /* the regulator at nought, and the
+                                         * learnt word never learnt          */
+#define AIR_IN                  370u    /* counts: 0.20 g/s                  */
+#define AIR_OUT                 1024u   /* counts: two steps of 512, 0.55 g/s */
+#define AIR_WARM_C100           8550    /* 0x288 b1 at 178: 85.5 C           */
+#define AIR_WAIT                55u     /* an idle's pages before it is read:
+                                         * from its 56th on, 20 s            */
+#define AIR_IN_PAGES            28u     /* 10 s                              */
+#define AIR_OUT_PAGES           167u    /* 60 s; with AIR_WAIT under 256     */
 
 /* --- the cells of 0x60B (version 4.0) ----------------------------------- */
 

@@ -28,6 +28,10 @@ typedef struct {
     uint8_t  rear;
     /* page 1 */
     uint8_t  altitude, intake, supply, adapt1, adapt2;  /* adapt1 signed    */
+    /* page 2: the idle regulator and its learnt air, 0x8000 nought; the
+     * ECU's switch inputs, bit 0 the A/C asked for */
+    uint16_t idle_reg, idle_word;
+    uint8_t  inputs;
     /* page 6: the records, which and its part, the code (BCD) */
     uint8_t  faults, fault_rec;
     uint16_t fault_code;
@@ -76,6 +80,10 @@ static inline void ecu_rest(const ecu_state_t *e, uint8_t n, uint8_t page,
         d[3] = e->supply;
         d[4] = e->adapt1;
         d[5] = e->adapt2;
+    } else if (page == 2u) {
+        ecu_w16(d + 1, e->idle_reg);
+        ecu_w16(d + 3, e->idle_word);
+        d[5] = e->inputs;
     } else if (page == 6u) {
         d[1] = e->faults;
         d[2] = (e->faults != 0u) ? e->fault_rec : 0xFFu;

@@ -48,7 +48,8 @@ seconds — the adaptations go with the faults
 cylinder that the ECU evens out by itself: the ignition on, the engine stopped,
 the brake pressed three times within seven seconds. Off holds the image's own
 four; the same again starts the trim afresh from them, and **Learn** on the display shows
-which (its last digit 1 while the trim runs). Both gestures need an ECU image
+which (its middle digit 2 while the trim runs; from 8.0 Learn is three digits, each 1 or 2:
+the crank wheel's band 1 learnt, the trim running, the idle's air learnt — 222 with all three). Both gestures need an ECU image
 that takes the request.
 
 What else it does on its own:
@@ -100,8 +101,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,126 B | 32,768 B | 98.0 % | the firmware itself |
-| Data space | 1,610 B | 3,649 B | 44.1 % | RAM |
+| Program space | 32,514 B | 32,768 B | 99.2 % | the firmware itself |
+| Data space | 1,612 B | 3,649 B | 44.2 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written

@@ -1186,6 +1186,47 @@ void compute_on_tel(compute_t *c, const decode_state_t *st, uint16_t can_id,
         t->altitude = sat_raw(d[1]);
         t->adapt1 = sat_raw((uint8_t)(d[4] ^ 0x80u));
         t->adapt2 = sat_raw(d[5]);
+    } else if (v == TEL_PAGE_IDLE) {
+        /* The idle's air (config.h, AIR_*). One count for both: to AIR_WAIT
+         * the idle's pages before this one, over it the pages in a row that
+         * speak against the verdict. i is what it was, w what it will be, v
+         * the count that turns the verdict -- locals, for the bytes: a
+         * field is an indirect access. */
+        uint16_t reg;
+
+        if (!c->health.in_gate || (d[5] & AIR_AC) != 0u) {
+            t->air_n = 0u;
+            return;
+        }
+        i = t->air_n;
+        w = (uint8_t)AIR_WAIT;
+        if (i < w) {
+            w = (uint8_t)(i + 1u);
+        }
+        if (d[4] == (uint8_t)(AIR_ZERO >> 8) && d[3] == 0u) {
+            if (i != 0u) {
+                t->air_short = true;            /* never learnt */
+            }
+        } else if (i >= (uint8_t)AIR_WAIT &&
+                   st->clt_c100 >= (int16_t)AIR_WARM_C100) {
+            reg = (uint16_t)((uint16_t)d[1] | ((uint16_t)d[2] << 8));
+            v = (uint8_t)(AIR_WAIT + AIR_OUT_PAGES);
+            if (t->air_short) {
+                v = (uint8_t)(AIR_WAIT + AIR_IN_PAGES);
+                reg = (uint16_t)(reg - (AIR_ZERO - AIR_IN));
+                if (reg > 2u * AIR_IN) {
+                    reg = AIR_ZERO;             /* outside: no page of it */
+                }
+            }
+            if (reg < AIR_ZERO - AIR_OUT) {
+                w = (uint8_t)(i + 1u);
+                if (w == v) {
+                    t->air_short = (v == (uint8_t)(AIR_WAIT + AIR_OUT_PAGES));
+                    w = (uint8_t)AIR_WAIT;
+                }
+            }
+        }
+        t->air_n = w;
     }
 }
 

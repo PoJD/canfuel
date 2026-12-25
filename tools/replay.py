@@ -432,6 +432,9 @@ TOLERANCE = {
     "drv_misf_all": (0, 0.0),
     "drv_weak_cyl": (0, 0.0),
     "drv_weak_by":  (0, 0.0),
+    # The idle's air learnt, Learn's units (8.0), at the end; every second
+    # of it is in tel_hash.
+    "air_learnt":   (0, 0.0),
     # 0x601 after every 0x280 (torquesim.torque_summary()): a hash of the
     # whole stream, so one frame's difference anywhere in a log is a mismatch.
     "tq_hash":      (0, 0.0),

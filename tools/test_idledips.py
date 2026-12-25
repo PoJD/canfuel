@@ -1260,3 +1260,145 @@ class TheEcusFrames(unittest.TestCase):
             t.second(9000)
             self.assertEqual(t.rough[0], i.TEL_S16_UNKNOWN)
         self.assertEqual(t.rshow[0], i.TEL_S16_UNKNOWN)
+
+
+def _air_page(reg, word, c5=0x26):
+    """A page 2 of 0x6B6: the regulator and the learnt word, counts off nought."""
+    r, w = 0x8000 + reg, 0x8000 + word
+    return bytes((0x20, r & 255, r >> 8, w & 255, w >> 8, c5, 0, 0))
+
+
+class TheIdlesAir(unittest.TestCase):
+    """Learn's units (version 8.0; src/config.h, AIR_*): test_compute.c's
+    twins on TelTrack, and the rule through tel_summary()'s own walk."""
+
+    WARM = 8550
+
+    def pages(self, t, n, reg, word, in_gate=True, clt=WARM, c5=0x26):
+        import idledips as i
+        for _ in range(n):
+            t.frame(i.TEL_REST, _air_page(reg, word, c5), 0, 38, 3200, in_gate, clt)
+
+    def test_the_constants_are_config_hs(self):
+        import idledips as i
+        d = _config_defines()
+        self.assertEqual(
+            [int(d[k], 0) for k in (
+                "AIR_AC", "AIR_ZERO", "AIR_IN", "AIR_OUT", "AIR_WARM_C100", "AIR_WAIT",
+                "AIR_IN_PAGES", "AIR_OUT_PAGES", "LEARN_NONE", "LEARN_BAND1",
+                "LEARN_TRIM", "LEARN_AIR")],
+            [i.AIR_AC, i.AIR_ZERO, i.AIR_IN, i.AIR_OUT, i.AIR_WARM_C100, i.AIR_WAIT,
+             i.AIR_IN_PAGES, i.AIR_OUT_PAGES, i.LEARN_NONE, i.LEARN_BAND1,
+             i.LEARN_TRIM, i.LEARN_AIR])
+        self.assertEqual(int(d["TEL_PAGE_IDLE"], 0), i.TEL_PAGE_IDLE << 4)
+        # one byte counts the wait and the longest run
+        self.assertLess(i.AIR_WAIT + i.AIR_OUT_PAGES, 256)
+
+    def test_learnt_until_an_idle_says_not(self):
+        import idledips as i
+        t = i.TelTrack()
+        self.assertEqual(t.learn(), 112)
+        self.pages(t, 300, -3000, 0, in_gate=False)         # driving, stopped
+        self.pages(t, 300, -3000, 0, c5=0x67)               # the A/C asked for
+        self.pages(t, 300, -3000, -512, clt=self.WARM - 75)  # cold
+        self.pages(t, 300, -3000, -512, clt=None)
+        self.assertFalse(t.air_short)
+        self.pages(t, i.AIR_OUT_PAGES - 1, -3000, -512)
+        self.assertFalse(t.air_short)
+        self.pages(t, 1, -3000, -512)
+        self.assertTrue(t.air_short)
+        self.assertEqual(t.learn(), 111)
+        t.sec_flags = i.FLAG_BAND1
+        self.assertEqual((t.learn(), t.learn(trim=True)), (211, 221))
+        t.air_short = False
+        self.assertEqual(t.learn(trim=True), 222)
+
+    def test_a_word_never_learnt_at_the_idles_second_page(self):
+        import idledips as i
+        t = i.TelTrack()
+        for _ in range(50):                                 # idles of one page
+            self.pages(t, 1, 0, 0, clt=None)
+            self.pages(t, 1, 0, 0, c5=0x67)
+        self.assertFalse(t.air_short)
+        self.pages(t, 1, 0, 0, clt=None)
+        self.assertFalse(t.air_short)
+        self.pages(t, 1, 0, 0, clt=None)
+        self.assertTrue(t.air_short)
+        self.pages(t, 600, 0, 0)                            # at nought, and yet
+        self.assertTrue(t.air_short)
+
+    def test_learnt_after_ten_seconds_at_nought(self):
+        import idledips as i
+        first = i.AIR_WAIT + 1
+        for reg in (0, i.AIR_IN, -i.AIR_IN):
+            t = i.TelTrack()
+            t.air_short = True
+            self.pages(t, first + i.AIR_IN_PAGES - 2, reg, -1024)
+            self.assertTrue(t.air_short)
+            self.pages(t, 1, reg, -1024)
+            self.assertFalse(t.air_short)
+        for reg in (i.AIR_IN + 1, -i.AIR_IN - 1, 3000, -3000, 32767, -32768):
+            t = i.TelTrack()
+            t.air_short = True
+            self.pages(t, 600, reg, -1024)
+            self.assertTrue(t.air_short)
+        t = i.TelTrack()
+        t.air_short = True
+        self.pages(t, first + i.AIR_IN_PAGES - 2, 100, -1024)
+        self.pages(t, 1, 371, -1024)                        # one page outside
+        self.pages(t, i.AIR_IN_PAGES - 1, 100, -1024)
+        self.assertTrue(t.air_short)
+        self.pages(t, 1, 100, -1024, clt=self.WARM - 75)    # a cold one
+        self.pages(t, i.AIR_IN_PAGES - 1, 100, -1024)
+        self.assertTrue(t.air_short)
+        self.pages(t, 1, 100, -1024, in_gate=False)         # the idle left
+        self.pages(t, first + i.AIR_IN_PAGES - 2, 100, -1024)
+        self.assertTrue(t.air_short)
+        self.pages(t, 1, 100, -1024)
+        self.assertFalse(t.air_short)
+
+    def test_not_learnt_after_a_minute_far_under(self):
+        import idledips as i
+        first = i.AIR_WAIT + 1
+        t = i.TelTrack()
+        self.pages(t, first + i.AIR_OUT_PAGES - 2, -i.AIR_OUT - 1, -1024)
+        self.assertFalse(t.air_short)
+        self.pages(t, 1, -i.AIR_OUT - 1, -1024)
+        self.assertTrue(t.air_short)
+        t = i.TelTrack()
+        self.pages(t, 1000, -i.AIR_OUT, -1024)              # at it: no
+        self.pages(t, 1000, 6000, -1024)                    # a load
+        self.pages(t, 1000, 32767, -1024)
+        self.assertFalse(t.air_short)
+        self.pages(t, i.AIR_OUT_PAGES - 1, -2000, -1024)
+        self.pages(t, 1, -900, -1024)                       # a page back inside
+        self.pages(t, i.AIR_OUT_PAGES - 1, -2000, -1024)
+        self.assertFalse(t.air_short)
+        self.pages(t, 1, -2000, -1024)
+        self.assertTrue(t.air_short)
+        self.pages(t, 1000, -2000, -1024)                   # and it does not flicker
+        self.assertTrue(t.air_short)
+
+    def test_through_the_summarys_own_walk(self):
+        """0x280, 0x1A0 and 0x288 make the gate and the coolant, as the
+        converter has them: a word never learnt at a standing idle, and the
+        same pages while the car rolls."""
+        import canlog
+        import idledips as i
+
+        def log(speed_raw):
+            out = []
+            for k in range(400):
+                ts = 1000 + 360 * k
+                out.append(Frame(ts, 0x1A0, bytes((0, 0x40, speed_raw & 255, speed_raw >> 8,
+                                                   0, 0, 0, 0))))
+                out.append(_coolant(ts, 178))
+                out.append(_engine(ts, 800))
+                out.append(Frame(ts, 0x6B6, _air_page(-2400, 0)))
+            return out
+
+        self.assertEqual(i.tel_summary(log(1))["air_learnt"], 0)
+        self.assertEqual(i.tel_summary(log(2000))["air_learnt"], 1)
+        s = i.tel_summary(canlog.parse_file(os.path.join(FIXTURES, "91_wot3tel2b_z1.txt")))
+        self.assertEqual(s["air_learnt"], 1)                # no page 2: never said
+

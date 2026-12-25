@@ -543,6 +543,7 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
             TT_TRUE(c.tel.drv_misf[j] >= last_drv_misf[j]);
             last_drv_misf[j] = c.tel.drv_misf[j];
         }
+        TT_TRUE(c.tel.air_n < AIR_WAIT + AIR_OUT_PAGES);
         TT_TRUE(c.tel.rw_n <= TEL_WINDOW_S && c.tel.mw_n <= TEL_WINDOW_S);
         TT_TRUE(c.tel.rw_idx < TEL_WINDOW_S && c.tel.mw_idx < TEL_WINDOW_S);
         compute_hist(&c, &h);

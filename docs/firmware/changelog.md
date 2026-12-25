@@ -69,7 +69,48 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing.
+- **Learn is three digits, each 1 or 2** (the owner, 24/12/2026: "111-222" —
+  a nought in front would not show): the hundreds the crank wheel's band 1,
+  2 learnt; the tens the ECU's idle trim, 2 running; **the units the idle's
+  air, 2 learnt, which is new**. 222 is all three and 111 none; what read
+  11 reads 22x, 10 reads 21x, 1 reads 12x and 0 reads 11x. "Not known"
+  (−1 on the display) is what it was: no 0x6B4. **The display's row changes
+  with it** — its Max, 223 for 12 — so the version this goes into is a
+  major (`frames.md`, *0x604*; `config.h`, `LEARN_*`).
+- **The idle's air learnt** (the owner, 24/12/2026: whether the ECU's idle
+  regulator has learnt, "the correction under ±0.2 at the idle"). The
+  converter reads 0x6B6's page 2 for the first time: the idle regulator
+  (VCDS 055.2), its learnt word (055.3) and the A/C's bit. The ECU resets
+  the word at every write of it and learns it back at warm standing idles,
+  0.28 g/s a stop at the most; until then the regulator carries the rest,
+  about −1.3 g/s. The rule (`frames.md`, *The idle's air learnt*;
+  `config.h`, `AIR_*`), at the converter's own idle — standing, the pedal at
+  rest, the engine turning — with the A/C off:
+  - **1 at once** where the learnt word stands at its reset value, on an
+    idle's second page (under a second after the engine starts);
+  - **2** after 10 s with the regulator within ±0.20 g/s of nought (370
+    counts), the idle 20 s old and the coolant at 85.5 °C or over — the
+    ECU's own two conditions for learning;
+  - **1 again** only after 60 s of one idle with it more than 0.55 g/s
+    under nought; never for a regulator over nought, which is a load;
+  - **2 before any of it**, at every power-up: nothing is kept over the
+    key, and 1 is said on evidence only. After a write whose first steps
+    are learnt, a later drive reads 2 until a warm stop of 80 s.
+- **What it gives** (aqyecu's captures `92` to `132`, the same rule by the
+  clock in its `tools/idleair.py`): after a write 2 comes at the third to
+  the fifth warm stop of 30 s and more; in 14,000 s of warm idle with the
+  word learnt, never 1 by mistake; taken back once, rightly. With the A/C
+  on nothing is read — the ECU then shows another word and holds the
+  regulator at about −1 g/s for good.
+- **Nothing else moves, and the EEPROM's layout is 7.4's and 7.5's**:
+  nothing of the new digit is stored. 388 bytes of program memory, 254
+  left (`optimisation.md`, *What the idle's air cost*); the worst pass 7.83
+  ms for 7.78, 10.21 for 10.12 at the limit (`timing.md`).
+- For the host: `reframed()` and `log_reframe()` give a capture with the
+  older 0x6B0 a page 2 with the A/C asked for, so that no idle's air is
+  read from noughts; `tel_summary()`'s hash takes the digit in every
+  second, and `replay.py --host-build` compares it at the end
+  (`air_learnt`).
 
 ---
 
