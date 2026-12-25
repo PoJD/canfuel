@@ -9,8 +9,8 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 8.0 | `19e7a5b` | `cb0fd07` | not yet |
-| 7.5 | `ebd0911` | `c230796` | not yet |
+| 8.0 | `19e7a5b` | `cb0fd07` | 25/12/2026 |
+| 7.5 | `ebd0911` | `c230796` | never (8.0 in its place) |
 | 7.4 | `73ec742` | `c230796` | 24/12/2026 |
 | 7.3 | `ae29001` | `c230796` | 24/12/2026 |
 | 7.2 | `ebf2e2d` | `c230796` | 24/12/2026 |
@@ -74,7 +74,9 @@ Nothing.
 
 ---
 
-## 8.0 — cut 25/12/2026, not flashed yet
+## 8.0 — flashed 25/12/2026
+
+Hex SHA-256 `e7b6045bb78c519861e2e25816f4d4c79b46cb67186e3a2d29c82c27cd8c04a6`.
 
 Changes since 7.5, which was never flashed: **8.0 carries all of 7.5** (below),
 and the check on the display after the flash is both versions'. **Major: the
@@ -143,7 +145,7 @@ The brake's gesture moves the middle digit, 222 ↔ 212.
 
 ---
 
-## 7.5 — cut 24/12/2026, not flashed yet
+## 7.5 — cut 24/12/2026, never flashed: 8.0 went in its place
 
 Changes since 7.4. **Minor: the TRI is unchanged**, mfd15's file stays at 7.0's
 commit, and the ECU's image stays as it is, release 10 or 11: the byte of 0x288
