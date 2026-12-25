@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 8.0 | `19e7a5b` | `cb0fd07` | not yet |
 | 7.5 | `ebd0911` | `c230796` | not yet |
 | 7.4 | `73ec742` | `c230796` | 24/12/2026 |
 | 7.3 | `ae29001` | `c230796` | 24/12/2026 |
@@ -68,6 +69,34 @@ the hex hash from the `flashed:` line, the same line as the row in
 ---
 
 ## Next — not cut yet
+
+Nothing.
+
+---
+
+## 8.0 — cut 25/12/2026, not flashed yet
+
+Changes since 7.5, which was never flashed: **8.0 carries all of 7.5** (below),
+and the check on the display after the flash is both versions'. **Major: the
+TRI changes** — one column of Learn's row, mfd15's `cb0fd07` — so **the
+converter is flashed and the file uploaded together** (mfd15's `python
+tools/odss.py tri`; the pages stay). The ECU's image stays as it is: page 2
+of 0x6B6 is sent by release 10 and 11 alike. The flash is the usual one,
+`python tools/flash.py --power-from-programmer --preserve-eeprom`; the trip
+record survives it. **Not read on a bench, and the rule not yet seen in the
+car.**
+
+**On the display after the flash** (page 4's Learn): **222 with the engine
+stopped and at the start of every drive** — band 1 learnt, the trim running,
+and the idle's air at its default. Release 11's idle stood one step learnt
+and three short at the end of aqyecu's capture `132` (24/12), the regulator
+at −0.98 g/s: **if it is still short, the first warm standing stop of 80 s
+with the A/C off takes Learn to 221**, and it is 222 again once the
+regulator has stood within ±0.20 g/s of nought for 10 s at a warm stop — by
+the captures two to four warm stops of half a minute and longer after a
+write. If the idle has learnt since `132`, Learn stays at 222. **After a
+write of the ECU it reads 221 within a second of the first standing idle.**
+The brake's gesture moves the middle digit, 222 ↔ 212.
 
 - **Learn is three digits, each 1 or 2** (the owner, 24/12/2026: "111-222" —
   a nought in front would not show): the hundreds the crank wheel's band 1,
