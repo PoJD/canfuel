@@ -85,8 +85,10 @@ converter is flashed and the file uploaded together** (mfd15's `python
 tools/odss.py tri`; the pages stay). The ECU's image stays as it is: page 2
 of 0x6B6 is sent by release 10 and 11 alike. The flash is the usual one,
 `python tools/flash.py --power-from-programmer --preserve-eeprom`; the trip
-record survives it. **Not read on a bench, and the rule not yet seen in the
-car.**
+record survives it. **Not read on a bench; read in the car** the
+same day, with mfd15's file on the display (the owner): every page in order,
+Learn 222, IdleHealth down to 23 during a cold start. Learn at 221 is not
+seen yet.
 
 **On the display after the flash** (page 4's Learn): **222 with the engine
 stopped and at the start of every drive** — band 1 learnt, the trim running,
