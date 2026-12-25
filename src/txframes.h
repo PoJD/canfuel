@@ -49,14 +49,16 @@ typedef struct {
     /* 0x604 to 0x609, HEALTH_UNKNOWN (TEL_S16_UNKNOWN on the signed ones)
      * wherever not known; the wire's bias is added as each frame is
      * assembled (config.h, WIRE_BIAS). One at a time: each gather fills
-     * only its own frame's fields. */
+     * only its own frame's fields. ⚠ health_idle to health_load go out with
+     * one memcpy, as diag_rx_err to diag_flags above and hist_record_t's
+     * health to misf_all do: in the frame's own order, keep them so
+     * (test_txframes.c would say). */
     uint8_t  health_idle;       /* 0x604 IdleHealth                        */
     uint8_t  health_idle_s;     /*       IdleSec                           */
     uint8_t  health_misf;       /*       MisfIdle                          */
     uint8_t  health_weak_cyl;   /*       CylWeak                           */
     uint8_t  health_weak_by;    /*       WeakBy                            */
     uint8_t  health_load;       /*       Load                              */
-    uint8_t  health_learn;      /*       Learn (6.0; three digits 8.0)     */
     uint8_t  health_flags;      /*       HEALTH_FLAG_*                     */
     int16_t  rough[4];          /* 0x605 Rough1-Rough4, 0.01               */
     uint8_t  misf[4];           /* 0x606 Misf1-Misf4                       */
@@ -71,6 +73,7 @@ typedef struct {
     /* 0x609 -- the drive (0x60A, the previous one, until 3.0) */
     hist_record_t hist;
     uint8_t  hist_flags;        /* HIST_FLAG_* in config.h                 */
+    uint16_t learn;             /* Learn, one up already; 0 not known (9.0) */
 } tx_values_t;
 
 /* Read everything out of the core into transmit units.
@@ -105,17 +108,17 @@ void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
  * before its frame's assembly. ⚠ **A quiet bus publishes "not known" in
  * every field** -- 0 on the wire, the opposite of a reading -- and so does
  * a quiet ECU frame in every field made of it (compute_tel_live()). */
-void txframes_gather_health(tx_values_t *v, const compute_t *c,
-                            const decode_state_t *st, uint32_t now_ms);
+void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_rough(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_misf(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_knock(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 void txframes_gather_lambda(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 
-/* 0x609, this drive. Call immediately before txframes_hist(); a quiet bus
- * publishes "not known" everywhere and IdleMin 0. config.h, "the drive's
- * summary". */
-void txframes_gather_drive(tx_values_t *v, const compute_t *c, uint32_t now_ms);
+/* 0x609, this drive and Learn (config.h, "the drive's summary" and
+ * LEARN_*). Call immediately before txframes_hist(); a quiet bus publishes
+ * "not known" everywhere and IdleMin 0, a quiet ECU frame Learn alone. */
+void txframes_gather_drive(tx_values_t *v, const compute_t *c,
+                           const decode_state_t *st, uint32_t now_ms);
 
 /* Each writes exactly TXFRAME_DLC bytes. */
 void txframes_fuel(const tx_values_t *v, uint8_t *out);     /* 0x600, 100 ms */
@@ -133,9 +136,10 @@ void txframes_knock(const tx_values_t *v, const decode_state_t *st,
 void txframes_lambda(const tx_values_t *v, uint8_t *out);   /* 0x608, 100 ms */
 void txframes_hist(const tx_values_t *v, uint8_t *out);     /* 0x609, 1 s    */
 /* 0x6B8, once, when compute_clear_step() says so: "CLRFAULT" for
- * GESTURE_FAULT, else the trim's request with that operation and the number
- * after num, the one 0x6B2 says was processed last (decode_state_t.cyl_num). */
-void txframes_clear(uint8_t what, uint8_t num, uint8_t *out);
+ * GESTURE_FAULT, else the request with that operation -- the trim's, numbered
+ * after the one 0x6B2 says was processed last, or the law's, after the
+ * tuning's own and with the setting the other way from the one in force. */
+void txframes_clear(uint8_t what, const decode_state_t *st, uint8_t *out);
 /* 0x60B, 100 ms: the ECU's cells as they are, gathered and written at
  * once (config.h, "the cells of 0x60B"). */
 void txframes_air(const compute_t *c, const decode_state_t *st,

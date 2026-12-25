@@ -136,10 +136,9 @@ void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
     v->diag_uptime_s    = uptime_s;
 }
 
-void txframes_gather_health(tx_values_t *v, const compute_t *c,
-                            const decode_state_t *st, uint32_t now_ms)
+void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms)
 {
-    memset(&v->health_idle, HEALTH_UNKNOWN, 7u);    /* idle to learn */
+    memset(&v->health_idle, HEALTH_UNKNOWN, 6u);    /* idle to load */
     v->health_flags = 0u;
     if (!compute_data_live(c, now_ms)) {
         return;
@@ -156,18 +155,6 @@ void txframes_gather_health(tx_values_t *v, const compute_t *c,
     v->health_weak_by  = compute_tel_weak_by(c);
     v->health_load     = c->tel.load;
     v->health_flags   |= c->tel.sec_flags;
-    /* Learn (config.h, LEARN_*): band 1 the hundreds, the trim the tens,
-     * the idle's air the units, each 1 or 2. */
-    v->health_learn = ((c->tel.sec_flags & HEALTH_FLAG_BAND1) != 0u)
-                    ? (uint8_t)(LEARN_NONE + LEARN_BAND1) : (uint8_t)LEARN_NONE;
-    if (st->cyl_n >= (uint8_t)CYL_AGREE &&
-        st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE &&
-        (st->cyl[2] & CYL_SOURCE_MASK) == (uint8_t)CYL_SOURCE_OWN) {
-        v->health_learn += (uint8_t)LEARN_TRIM;
-    }
-    if (!c->tel.air_short) {
-        v->health_learn += (uint8_t)LEARN_AIR;
-    }
 }
 
 void txframes_gather_rough(tx_values_t *v, const compute_t *c, uint32_t now_ms)
@@ -234,16 +221,39 @@ static void hist_quiet(tx_values_t *v)
     v->hist.idle_s   = 0u;
     memset(&v->hist.health, HEALTH_UNKNOWN, 5u);   /* health to weak_by */
     v->hist_flags    = 0u;
+    v->learn         = 0u;
 }
 
-void txframes_gather_drive(tx_values_t *v, const compute_t *c, uint32_t now_ms)
+void txframes_gather_drive(tx_values_t *v, const compute_t *c,
+                           const decode_state_t *st, uint32_t now_ms)
 {
+    uint16_t learn = 0u;
+
     if (!compute_data_live(c, now_ms)) {
         hist_quiet(v);
         return;
     }
     compute_hist(c, &v->hist);
     v->hist_flags = HIST_FLAG_DATA_LIVE;
+    /* Learn (config.h, LEARN_*): four digits, each 1 or 2, one up. */
+    if (compute_tel_live(c, now_ms)) {
+        learn = LEARN_NONE + WIRE_BIAS;
+        if ((c->tel.sec_flags & HEALTH_FLAG_BAND1) != 0u) {
+            learn += LEARN_BAND1;
+        }
+        if (!c->tel.air_short) {
+            learn += LEARN_AIR;
+        }
+        if (st->cyl_n >= (uint8_t)CYL_AGREE &&
+            st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE &&
+            (st->cyl[2] & CYL_SOURCE_MASK) == (uint8_t)CYL_SOURCE_OWN) {
+            learn += LEARN_TRIM;
+        }
+        if ((st->trial & LAW_TOOTH_MASK) != 0u) {
+            learn += LEARN_LAW;
+        }
+    }
+    v->learn = learn;
 }
 
 void txframes_trip(const tx_values_t *v, uint8_t *out)
@@ -254,10 +264,7 @@ void txframes_trip(const tx_values_t *v, uint8_t *out)
 
 void txframes_diag(const tx_values_t *v, uint8_t *out)
 {
-    out[0] = v->diag_rx_err;
-    out[1] = v->diag_tx_err;
-    out[2] = v->diag_rx_lost;
-    out[3] = v->diag_flags;
+    memcpy(out, &v->diag_rx_err, 4u);               /* rx_err to flags */
     out[4] = (uint8_t)((v->diag_reset_cause & DIAG_RESET_CAUSE_MASK) |
                        (DIAG_LAYOUT_VERSION << DIAG_VERSION_SHIFT));
     out[5] = v->diag_tx_fail;
@@ -271,14 +278,9 @@ static uint8_t layout(uint8_t flags)
 
 void txframes_health(const tx_values_t *v, uint8_t *out)
 {
-    out[0] = v->health_idle;
-    out[1] = v->health_idle_s;
-    out[2] = v->health_misf;
-    out[3] = v->health_weak_cyl;
-    out[4] = v->health_weak_by;
-    out[5] = v->health_load;
-    out[6] = v->health_learn;
-    wire_bias(out, 7u);
+    memcpy(out, &v->health_idle, 6u);               /* idle to load */
+    wire_bias(out, 6u);
+    out[6] = 0u;                /* free: Learn's from 6.0 to 8.0 */
     out[7] = layout(v->health_flags);
 }
 
@@ -328,12 +330,9 @@ void txframes_hist(const tx_values_t *v, uint8_t *out)
     /* IdleMin: whole minutes, sent as they are -- a duration is always
      * known. */
     out[0] = compute_idle_min(v->hist.idle_s);
-    out[1] = v->hist.health;
-    out[2] = v->hist.misf;
-    out[3] = v->hist.misf_all;
+    memcpy(out + 1, &v->hist.health, 3u);           /* health to misf_all */
     out[4] = v->hist.weak_by;
-    out[5] = 0u;                /* free since 7.0 */
-    out[6] = 0u;
+    put_be16(out + 5, v->learn);
     wire_bias(out + 1, 4u);
     out[2] = wire_more(out[2], (uint8_t)(WIRE_BIAS_TENTHS - WIRE_BIAS));
     /* WeakCyl 1-4 in bits 4-2, 0 when not known. */
@@ -369,23 +368,34 @@ void txframes_air(const compute_t *c, const decode_state_t *st,
     }
 }
 
-/* 0x6B8 (config.h, "the fault memory cleared by the pedal" and "the ECU's
- * trim switched by the brake"). */
-void txframes_clear(uint8_t what, uint8_t num, uint8_t *out)
+/* 0x6B8 (config.h, "the fault memory cleared by the pedal", "the ECU's
+ * trim switched by the brake" and "the last tooth's law switched by the
+ * parking brake"). */
+void txframes_clear(uint8_t what, const decode_state_t *st, uint8_t *out)
 {
     static const uint8_t key[TXFRAME_DLC] =
         { 'C', 'L', 'R', 'F', 'A', 'U', 'L', 'T' };
+    uint8_t num = st->cyl_num;
 
-    if (what == (uint8_t)GESTURE_FAULT) {
-        memcpy(out, key, TXFRAME_DLC);
-        return;
+    static uint8_t w[TXFRAME_DLC];
+
+    memcpy(w, key, TXFRAME_DLC);
+    if (what != (uint8_t)GESTURE_FAULT) {
+        memset(w, 0, TXFRAME_DLC);
+        w[0] = (uint8_t)TRIM_REQUEST;
+        w[1] = what;
+        if (what == (uint8_t)LAW_OP_STAND) {
+            w[0] = (uint8_t)LAW_REQUEST;
+            num = st->tune_num;
+            if ((st->trial & LAW_TOOTH_MASK) == 0u) {
+                w[2] = (uint8_t)LAW_SETTING;
+            }
+        }
+        if (++num == 0u) {
+            num = 1u;
+        }
+        w[6] = num;
+        w[7] = decode_crc8(w, 7u);
     }
-    memset(out, 0, TXFRAME_DLC);
-    out[0] = (uint8_t)TRIM_REQUEST;
-    out[1] = what;
-    if (++num == 0u) {
-        num = 1u;
-    }
-    out[6] = num;
-    out[7] = decode_crc8(out, 7u);
+    memcpy(out, w, TXFRAME_DLC);
 }

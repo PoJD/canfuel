@@ -149,7 +149,7 @@
  *   b4  WeakBy       its mean less the four's, 0.02 a step
  *   b5  Load         the ECU's load in VCDS's per cent, 0-100, the last
  *                    second's (version 4.0; the raw A6 until then)
- *   b6  free         0
+ *   b6  free         0 (Learn from 6.0 to 8.0; 0x609 b5-b6 since)
  *   b7  HEALTH_FLAG_* in bits 4-0, HEALTH_LAYOUT_VERSION in bits 7-5
  *
  * ⚠ **255 IS "NOT KNOWN" EVERYWHERE INSIDE, AND ZERO NEVER IS.** A grade of
@@ -450,7 +450,8 @@
 #define TEL_PAGE_SLOW           0x10u    /* page 1: altitude, intake, supply, 032 */
 #define TEL_PAGE_IDLE           0x20u    /* page 2: the idle regulator, its learnt air */
 #define TEL_PAGE_FAULT          0x60u    /* page 6: the fault memory         */
-#define TEL_PAGE_OWN            0x90u    /* page 9: the image's own idle four */
+#define TEL_PAGE_TUNE           0x70u    /* page 7: the tuning's record      */
+#define TEL_PAGE_OWN            0x90u    /* page 9: the image's own idle four, the idle's setting */
 #define TEL_LOAD_A6             100u     /* the load's word over the maps' A6 */
 #define TEL_S16_UNKNOWN         (-32768)
 #define TEL_S16_MIN             (-32767)
@@ -488,8 +489,10 @@
  * (docs/firmware/frames.md):
  *
  *   b0  IdleMin   b1  Health   b2  MisfIdle   b3  Misf   b4  WeakBy
- *   b5, b6  free, 0 (b3, b5 and b6 were Knocks, Adapt1 and Adapt2 until
- *           7.0, copies of 0x607 b4 and 0x608 b4-b5)
+ *   b5-b6   Learn, a word, one up (9.0; below, LEARN_*): not of the drive,
+ *           here because its four digits are over 0x604 b6's 255 (free, 0,
+ *           from 7.0; b3, b5 and b6 were Knocks, Adapt1 and Adapt2 until
+ *           then, copies of 0x607 b4 and 0x608 b4-b5)
  *   b7  bit 1 Live, bits 4-2 WeakCyl (1-4, 0 not known),
  *       bits 7-5 HIST_LAYOUT_VERSION
  *
@@ -569,18 +572,30 @@
  * docs/audit/engine-health/AQY-tel6-CylConfig.md, its `m59tel.cylconfig`
  * 5.0's number; this one is the firmware's own).
  *
- * WHETHER THE TRIM RUNS goes out on 0x604 b6, Learn (version 6.0; the owner,
- * 21/12/2026): one number read digit by digit -- THREE DIGITS FROM 8.0, EACH
- * 1 OR 2 (the owner, 24/12/2026: "111-222", a nought in front would not
- * show): the hundreds the crank wheel's band 1, 2 learnt (0x604's own
- * HEALTH_FLAG_BAND1); the tens the trim, 2 running -- the number known, a
- * release from CYL_TRIM_RELEASE on, the four the ECU's own (source 0); TEMP,
- * SAVED and FALLBACK hold the trim off; the units the idle's air, 2 learnt
- * (below, "the idle's air"). So 111 none of the three and 222 all; one up on
- * the wire as every figure of 0x604, "not known" without 0x6B4. To 7.5 two
- * digits, 0, 1, 10, 11: the tens band 1, the units the trim. A number and
+ * WHETHER THE TRIM RUNS goes out in Learn, 0x609 b5-b6 (0x604 b6 from 6.0
+ * to 8.0; the owner, 21/12/2026): one number read digit by digit -- FOUR
+ * DIGITS FROM 9.0, EACH 1 OR 2 (the owner, 25/12/2026: the ECU's own learning
+ * first, ours behind it; aqyecu's docs/proposals.md E15):
+ *
+ *   thousands  the crank wheel's band 1, 2 learnt (0x604's own
+ *              HEALTH_FLAG_BAND1)
+ *   hundreds   the idle's air, 2 learnt (below, "the idle's air")
+ *   tens       the trim, 2 running -- the number known, a release from
+ *              CYL_TRIM_RELEASE on, the four the ECU's own (source 0); TEMP,
+ *              SAVED and FALLBACK hold the trim off
+ *   units      the last tooth's law, 2 in force (below, "the last tooth's
+ *              law"): a gain in the setting 0x6B6's page 9 says is in force
+ *              -- not the one kept, so that an ECU fallen back to none shows;
+ *              1 before release LAW_RELEASE, whose page has a 0 there
+ *
+ * 2222 is all four, the usual reading; 2221 the law switched off; 2122 or
+ * 1122 after a write of the ECU. One up on the wire as every figure from
+ * 0x604 on, a word for it is over 255; "not known", 0, without 0x6B4. A
+ * digit whose own page or status has not come reads 1, the air's 2. To 7.5
+ * two digits, 0, 1, 10, 11 (band 1, the trim); in 8.0 three, 111 to 222
+ * (band 1, the trim, the air). A number and
  * not bits because the display's row takes one multiplier over a masked
- * field and cannot make 100 of one bit and 10 of the other.
+ * field and cannot make 1000 of one bit and 10 of the other.
  *
  * WHEN IT IS KNOWN (decode.c): the frame is eight bytes long, its CRC
  * holds, the format is 6, the release is not 0 and every byte has a digit;
@@ -588,7 +603,7 @@
  * the four -- the lock and the request's outcome may differ. THE NUMBER
  * STAYS WHILE ANOTHER WAITS FOR ITS SECOND (aqyecu's docs/proposals.md E13):
  * a status that holds by itself and differs leaves the last number agreed
- * on, and Learn's units, where they are for the next one to agree with it --
+ * on, and Learn's tens, where they are for the next one to agree with it --
  * and if that one differs again the number is "not known", so that fours
  * taking turns never hold an old one up (a decision, 22/12/2026). A step
  * of the ECU's trim is one such, and to 6.0 each was 160 ms of "not known",
@@ -622,18 +637,19 @@
 #define CYL_SOURCE_OWN          0u      /* the ECU's own: the trim runs      */
 #define CYL_SOURCE_SAVED        2u      /* a SAVE's or a FIX's: the trim off */
 #define CYL_TRIM_RELEASE        4u      /* the first release that trims      */
-#define LEARN_NONE              111u    /* Learn with none of the three      */
-#define LEARN_BAND1             100u    /* its hundreds: band 1 learnt       */
+#define LEARN_NONE              1111u   /* Learn with none of the four       */
+#define LEARN_BAND1             1000u   /* its thousands: band 1 learnt      */
+#define LEARN_AIR               100u    /* its hundreds: the idle's air learnt */
 #define LEARN_TRIM              10u     /* its tens: the trim running        */
-#define LEARN_AIR               1u      /* its units: the idle's air learnt  */
+#define LEARN_LAW               1u      /* its units: the last tooth's law in force */
 #define CYL_AGREE               2u      /* statuses alike before it is shown */
 #define CYL_WAITING             3u      /* shown, and another waits for its second */
 #define CYL_AGE_MS              500u    /* a status older is no status       */
 
-/* --- the idle's air learnt, Learn's units (version 8.0) ----------------- */
+/* --- the idle's air learnt, Learn's hundreds (version 8.0; its units there) */
 
 /* THE OWNER, 24/12/2026: whether the ECU's idle regulator has learnt its
- * air, "the correction under +-0.2 at the idle", as Learn's third digit.
+ * air, "the correction under +-0.2 at the idle", as a digit of Learn.
  *
  * WHAT THE ECU DOES (aqyecu's ecu/README.md; its image read, its captures
  * 92 to 132). Its idle regulator (VCDS 055.2) adds to a learnt word (055.3)
@@ -771,8 +787,8 @@
  * acknowledgement, and with the memory empty Adapt1 and Adapt2 going to 0;
  * nothing is sent again by itself.
  *
- * One of the two requests of ours that command another unit (the trim's,
- * 6.0, below, is the other), so it is gated two
+ * One of the three requests of ours that command another unit (the trim's,
+ * 6.0, and the law's, 9.0, below, are the others), so it is gated two
  * ways (compute_clear_step()): 0x280 says engine speed 0 and 0x6B4 is
  * arriving. NOT BY A FAULT IN THE MEMORY since 7.1 (the owner, 23/12/2026:
  * the adaptations put back to nought when he wants it, without a fault made
@@ -809,7 +825,7 @@
  * A SET's TEMP and FALLBACK get nothing (a decision: a SET is the laptop's
  * instrument for one key cycle, FALLBACK a record the ECU could not vouch
  * for -- both are read at the laptop, not undone by a foot). Trim on the
- * display (0x604 b6, Learn's units) is the acknowledgement; nothing is sent again by
+ * display (Learn's tens) is the acknowledgement; nothing is sent again by
  * itself.
  *
  *   b0 'F', b1 the operation, b2-b5 noughts, b6 the number after the one
@@ -831,6 +847,61 @@
 #define TRIM_REQUEST            0x46u   /* 'F'                               */
 #define TRIM_OP_RESTORE         0x63u
 #define TRIM_OP_FIX             0x64u
+
+/* --- the last tooth's law switched by the parking brake (version 9.0) --- */
+
+/* WHAT IS SWITCHED (aqyecu's ecu/README.md, *The idle's settings, tried
+ * against each other*; its docs/proposals.md E15). The ECU's release 12 fires
+ * the idle's spark with the crank's last tooth taken into it, by a setting
+ * of 0 to 63 whose bits 1-0 are that law's gain, 0 none. The setting in
+ * force is 0x6B6's page 9, b6, with bit 7 up while an order of two settings
+ * runs; whether it has a gain is Learn's units.
+ *
+ * THE GESTURE (the owner, 25/12/2026: a switch with the converter alone).
+ * The ignition on, the engine stopped: the parking brake pulled
+ * CLEAR_PRESSES times, released between, all within CLEAR_WINDOW_TICKS of
+ * the first -- and ONE request STAND goes out on 0x6B8, which the ECU keeps
+ * for every later start:
+ *
+ *   a gain in force  -> setting 0, release 11's idle;
+ *   none             -> LAW_SETTING, tooth48, the release's own.
+ *
+ *   b0 'T', b1 the operation, b2 the setting, b3-b5 noughts, b6 the number
+ *   after the last request's in the tuning's record (page 7, b2; the record
+ *   counts from 0 at every key), 1 after 255, never 0, b7 CRC-8 over b0-b6.
+ *   NOT 0x6B2's number: that is the idle four's, and the ECU ignores a 'T'
+ *   whose number is the record's last.
+ *
+ * Learn's units going over is the acknowledgement; nothing is sent again by
+ * itself. Nothing goes out before LAW_RELEASE, while an order runs (the
+ * laptop's instrument, and a STAND would end it), or without 0x6B2's status
+ * known by two that agree -- which is also how the setting is known: that
+ * number is counted from page 9's own four (CYL_OWN_RELEASE), so page 9
+ * came. The ECU would take a STAND at the standing idle too; left out, the
+ * parking brake is used there every day.
+ *
+ * THE FIRST 3.5 s ARE NOT LOOKED AT, and it is not a nicety. MEASURED
+ * (aqyecu's captures, 19 key-ons with the brake on): the cluster sends the
+ * bit as released for its first 2.94 to 2.98 s, brake pulled or not, and
+ * then as it is -- a pull nobody made, at every key-on of a parked car, and
+ * two real ones behind it would have been three. From the first 0x480, which
+ * is when the bus is live here, it comes 2.71 to 2.83 s in; LAW_WAIT_TICKS
+ * leaves 0.7 s over it. Counted anew whenever the bus was quiet or the
+ * engine turned (compute_t.law_live).
+ *
+ * 0x320 b1 bit 1, Bremsinfo (can-decoding.md, *The bus byte by byte*).
+ * MEASURED: 0x320 comes every 32 ms with the engine stopped as with it
+ * running, and the bit was seen to hold for as little as 97 ms, so the
+ * cluster does not smooth a quick pull away. Looked at ten times a second,
+ * so a pull and a release each have to last a tenth. */
+#define LAW_HAND_BIT            0x02u   /* 0x320 b1                          */
+#define LAW_WAIT_TICKS          35u     /* 3.5 s, in 0x60B's tenths          */
+#define LAW_RELEASE             12u     /* the first that has the law        */
+#define LAW_TOOTH_MASK          0x03u   /* the setting's: a gain, 0 none     */
+#define LAW_ORDER               0x80u   /* an order of two settings runs     */
+#define LAW_REQUEST             0x54u   /* 'T', the tuning's                 */
+#define LAW_OP_STAND            0x75u
+#define LAW_SETTING             1u      /* tooth48                           */
 
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 

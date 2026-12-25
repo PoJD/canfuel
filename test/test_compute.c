@@ -2692,7 +2692,7 @@ static void test_lambda_is_the_tenths_mean(void)
     TT_EQ(c.tel.adapt2, 135u);
 }
 
-/* --- the idle's air, Learn's units (config.h, AIR_*) --------------------- */
+/* --- the idle's air, a digit of Learn (config.h, AIR_*) --------------------- */
 
 #define AIR_WARM_RAW    178u            /* 0x288 b1: 85.5 C, AIR_WARM_C100  */
 #define AIR_FIRST       (AIR_WAIT + 1u) /* an idle's first page read        */
@@ -3139,6 +3139,7 @@ static unsigned clear_presses(unsigned n, uint8_t peak, unsigned down,
 
 static void test_three_presses_ask_for_the_clearing_once(void)
 {
+    decode_state_t st;
     uint8_t out[8];
 
     /* the car's own rhythm, 19/12/2026: 0.8 s at 221, 0.8 s off it */
@@ -3149,7 +3150,8 @@ static void test_three_presses_ask_for_the_clearing_once(void)
     /* the memory empty: asked for all the same (7.1) */
     TT_EQ(clear_presses(3u, 221u, 8u, 8u, 0u, 0u, true), 1u);
 
-    txframes_clear(GESTURE_FAULT, 0u, out);
+    decode_init(&st);
+    txframes_clear(GESTURE_FAULT, &st, out);
     TT_TRUE(memcmp(out, "CLRFAULT", 8u) == 0);
 }
 
@@ -3274,6 +3276,7 @@ static unsigned trim_presses(unsigned n, unsigned down, unsigned up,
 
 static void test_three_brakes_switch_the_trim_once(void)
 {
+    decode_state_t st;
     uint8_t d[8], out[8], op;
 
     /* the trim running: FIX */
@@ -3290,16 +3293,23 @@ static void test_three_brakes_switch_the_trim_once(void)
     TT_EQ(trim_presses(6u, 3u, 3u, 0u, d, &op), 2u);
 
     /* The request, against aqyecu's m59tel.request6(): the number after
-     * the one processed last, 1 after 255. */
-    txframes_clear(TRIM_OP_FIX, 0u, out);
+     * the one processed last, 1 after 255. The law's own number is not it. */
+    decode_init(&st);
+    st.tune_num = 77u;
+    st.cyl_num = 0u;
+    txframes_clear(TRIM_OP_FIX, &st, out);
     TT_TRUE(memcmp(out, "\x46\x64\0\0\0\0\x01\x67", 8u) == 0);
-    txframes_clear(TRIM_OP_FIX, 7u, out);
+    st.cyl_num = 7u;
+    txframes_clear(TRIM_OP_FIX, &st, out);
     TT_TRUE(memcmp(out, "\x46\x64\0\0\0\0\x08\x58", 8u) == 0);
-    txframes_clear(TRIM_OP_RESTORE, 7u, out);
+    st.cyl_num = 7u;
+    txframes_clear(TRIM_OP_RESTORE, &st, out);
     TT_TRUE(memcmp(out, "\x46\x63\0\0\0\0\x08\x87", 8u) == 0);
-    txframes_clear(TRIM_OP_RESTORE, 254u, out);
+    st.cyl_num = 254u;
+    txframes_clear(TRIM_OP_RESTORE, &st, out);
     TT_TRUE(memcmp(out, "\x46\x63\0\0\0\0\xFF\x4C", 8u) == 0);
-    txframes_clear(TRIM_OP_FIX, 255u, out);
+    st.cyl_num = 255u;
+    txframes_clear(TRIM_OP_FIX, &st, out);
     TT_TRUE(memcmp(out, "\x46\x64\0\0\0\0\x01\x67", 8u) == 0);
 }
 
@@ -3371,6 +3381,329 @@ static void test_nothing_else_switches_the_trim(void)
     fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
     fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
     TT_EQ(fired, 1u);
+}
+
+/* The law's gesture (config.h, "the last tooth's law switched by the parking
+ * brake"), driven by the car's frames: 0x280, 0x480, 0x320 with b1's parking
+ * brake, 0x6B2 and 0x6B6's pages 9 and 7. What stands on the bus: */
+typedef struct {
+    const uint8_t *cyl;         /* 0x6B2's status, NULL none                 */
+    uint8_t  trial;             /* page 9 b6: the setting in force           */
+    uint8_t  num;               /* page 7 b2: the tuning's last request      */
+    uint16_t rpm_q4;
+    bool     quiet;             /* the car's own frames not arriving         */
+} law_bus_t;
+
+/* `tenths' of a second of it. Returns how often it asked, the last answer in
+ * *op. */
+static unsigned law_hold(compute_t *c, decode_state_t *st, uint32_t *now,
+                         bool hand, const law_bus_t *b, unsigned tenths,
+                         uint8_t *op)
+{
+    unsigned fired = 0u;
+
+    while (tenths-- != 0u) {
+        uint8_t e[8] = {0u}, f[8] = {0u}, k[8] = {0u};
+        uint8_t own[8] = {0x93u, 128u, 138u, 134u, 128u, 0x5Cu, 0u, 0u};
+        uint8_t tune[8] = {0x73u};
+        uint8_t g;
+
+        e[2] = (uint8_t)b->rpm_q4;
+        e[3] = (uint8_t)(b->rpm_q4 >> 8);
+        e[5] = 35u;                                 /* the accelerator up */
+        k[1] = (uint8_t)(0x40u | (hand ? LAW_HAND_BIT : 0u));
+        own[6] = b->trial;
+        tune[2] = b->num;
+        *now += 100u;
+        if (!b->quiet) {
+            TT_TRUE(decode_frame(st, CAN_ID_ENGINE, e, 8u));
+            compute_on_engine(c, st, *now);
+            TT_TRUE(decode_frame(st, CAN_ID_FUEL, f, 8u));
+            compute_on_fuel(c, st, *now);
+            TT_TRUE(decode_frame(st, CAN_ID_TANK, k, 8u));
+        }
+        tel_in(c, st, *now, CAN_ID_TEL_FAST, f);
+        tel_in(c, st, *now, CAN_ID_TEL_REST, own);
+        tel_in(c, st, *now, CAN_ID_TEL_REST, tune);
+        if (b->cyl != NULL) {
+            TT_TRUE(decode_frame(st, CAN_ID_CYL, b->cyl, 8u));
+            decode_cyl_seen(st, *now);
+        }
+        decode_cyl_age(st, *now);
+        g = compute_clear_step(c, st, *now);
+        if (g != GESTURE_NONE) {
+            fired++;
+            *op = g;
+        }
+    }
+    return fired;
+}
+
+/* The car as it stands parked, its brake on: the key at nought, the brake's
+ * bit off for the cluster's first 2.7 s and then on (measured; config.h),
+ * then after `wait' tenths `n' pulls, `up' tenths released before each and
+ * `down' held. */
+static unsigned law_pulls(unsigned wait, unsigned n, unsigned up,
+                          unsigned down, const law_bus_t *b, uint8_t *op)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    unsigned fired;
+
+    compute_init(&c);
+    decode_init(&st);
+    *op = GESTURE_NONE;
+    fired = law_hold(&c, &st, &now, false, b, 27u, op);
+    fired += law_hold(&c, &st, &now, true, b, wait, op);
+    while (n-- != 0u) {
+        fired += law_hold(&c, &st, &now, false, b, up, op);
+        fired += law_hold(&c, &st, &now, true, b, down, op);
+    }
+    return fired;
+}
+
+static void test_three_pulls_switch_the_law_once(void)
+{
+    uint8_t d[8], out[8], op;
+    law_bus_t b = {0};
+    decode_state_t st;
+
+    trim_status(d, 0x60u, LAW_RELEASE, 7u);
+    b.cyl = d;
+    b.trial = LAW_SETTING;
+    TT_EQ(law_pulls(13u, 3u, 5u, 5u, &b, &op), 1u);
+    TT_EQ(op, LAW_OP_STAND);
+    b.trial = 0u;
+    TT_EQ(law_pulls(13u, 3u, 5u, 5u, &b, &op), 1u);
+    TT_EQ(op, LAW_OP_STAND);
+    TT_EQ(law_pulls(13u, 3u, 1u, 1u, &b, &op), 1u);     /* as quick as it goes */
+    TT_EQ(law_pulls(13u, 5u, 5u, 5u, &b, &op), 1u);
+    TT_EQ(law_pulls(13u, 6u, 3u, 3u, &b, &op), 2u);
+    /* whatever the trim does: running, temporary, saved off, locked */
+    trim_status(d, 0x61u, LAW_RELEASE, 7u);
+    TT_EQ(law_pulls(13u, 3u, 5u, 5u, &b, &op), 1u);
+    trim_status(d, 0x62u, 13u, 7u);
+    TT_EQ(law_pulls(13u, 3u, 5u, 5u, &b, &op), 1u);
+    TT_EQ(op, LAW_OP_STAND);
+
+    /* The request, against aqyecu's m59tune.try_request(): the setting the
+     * other way from the one in force, the number after the tuning's own
+     * last, 1 after 255; 0x6B2's is not it. */
+    decode_init(&st);
+    st.cyl_num = 99u;
+    st.trial = LAW_SETTING;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\0\0\0\0\x01\xBA", 8u) == 0);
+    st.tune_num = 7u;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\0\0\0\0\x08\x85", 8u) == 0);
+    st.tune_num = 254u;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\0\0\0\0\xFF\x4E", 8u) == 0);
+    st.trial = 0u;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\x01\0\0\0\xFF\x2C", 8u) == 0);
+    st.tune_num = 255u;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\x01\0\0\0\x01\xD8", 8u) == 0);
+    /* a setting of the laptop's with no gain on the last tooth is off, one
+     * with any gain on: 0x3C and 0x02 */
+    st.tune_num = 7u;
+    st.trial = 0x3Cu;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\x01\0\0\0\x08\xE7", 8u) == 0);
+    st.trial = 0x02u;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\0\0\0\0\x08\x85", 8u) == 0);
+}
+
+/* The whole way: a pull's request as the bytes, the ECU's answer on page 9
+ * and page 7, the next three pulls the other way with the next number. */
+static void test_the_law_goes_off_and_on_again(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t d[8], out[8], op = GESTURE_NONE;
+    law_bus_t b = {0};
+    unsigned i;
+
+    trim_status(d, 0x60u, LAW_RELEASE, 7u);
+    b.cyl = d;
+    b.trial = LAW_SETTING;
+    b.num = 7u;
+    compute_init(&c);
+    decode_init(&st);
+    TT_EQ(law_hold(&c, &st, &now, true, &b, 40u, &op), 0u);
+    for (i = 0u; i < 2u; i++) {
+        TT_EQ(law_hold(&c, &st, &now, false, &b, 4u, &op), 0u);
+        TT_EQ(law_hold(&c, &st, &now, true, &b, 4u, &op), 0u);
+    }
+    TT_EQ(law_hold(&c, &st, &now, false, &b, 4u, &op), 0u);
+    TT_EQ(law_hold(&c, &st, &now, true, &b, 1u, &op), 1u);
+    txframes_clear(op, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\0\0\0\0\x08\x85", 8u) == 0);
+    b.trial = 0u;                                   /* the ECU took it */
+    b.num = 8u;
+    TT_EQ(law_hold(&c, &st, &now, true, &b, 30u, &op), 0u);
+    for (i = 0u; i < 2u; i++) {
+        TT_EQ(law_hold(&c, &st, &now, false, &b, 4u, &op), 0u);
+        TT_EQ(law_hold(&c, &st, &now, true, &b, 4u, &op), 0u);
+    }
+    TT_EQ(law_hold(&c, &st, &now, false, &b, 4u, &op), 0u);
+    TT_EQ(law_hold(&c, &st, &now, true, &b, 1u, &op), 1u);
+    txframes_clear(op, &st, out);
+    TT_EQ(out[2], LAW_SETTING);
+    TT_EQ(out[6], 9u);
+    TT_EQ(decode_crc8(out, 8u), 0u);
+}
+
+static void test_nothing_else_switches_the_law(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t d[8], op;
+    law_bus_t b = {0};
+    unsigned fired = 0u, i;
+
+    trim_status(d, 0x60u, LAW_RELEASE, 7u);
+    b.cyl = d;
+    b.trial = LAW_SETTING;
+    TT_EQ(law_pulls(13u, 2u, 5u, 5u, &b, &op), 0u);
+    TT_EQ(law_pulls(13u, 9u, 20u, 20u, &b, &op), 0u);       /* too slow    */
+    b.rpm_q4 = 4u;                                          /* 1 rpm       */
+    TT_EQ(law_pulls(13u, 9u, 4u, 4u, &b, &op), 0u);
+    b.rpm_q4 = 840u * 4u;                                   /* the idle    */
+    TT_EQ(law_pulls(13u, 9u, 4u, 4u, &b, &op), 0u);
+    b.rpm_q4 = 0u;
+    b.trial = LAW_ORDER | LAW_SETTING;                      /* an order    */
+    TT_EQ(law_pulls(13u, 9u, 4u, 4u, &b, &op), 0u);
+    b.trial = LAW_ORDER;
+    TT_EQ(law_pulls(13u, 9u, 4u, 4u, &b, &op), 0u);
+    b.trial = LAW_SETTING;
+    b.quiet = true;                                         /* a quiet bus */
+    TT_EQ(law_pulls(13u, 9u, 4u, 4u, &b, &op), 0u);
+    b.quiet = false;
+    b.cyl = NULL;                                           /* no status   */
+    TT_EQ(law_pulls(13u, 9u, 4u, 4u, &b, &op), 0u);
+    b.cyl = d;
+    trim_status(d, 0x60u, LAW_RELEASE - 1u, 7u);            /* release 11  */
+    TT_EQ(law_pulls(13u, 9u, 4u, 4u, &b, &op), 0u);
+    trim_status(d, 0x60u, LAW_RELEASE, 7u);
+    d[7] ^= 1u;                                             /* its CRC     */
+    TT_EQ(law_pulls(13u, 9u, 4u, 4u, &b, &op), 0u);
+    d[7] ^= 1u;
+
+    /* THE KEY WITH THE BRAKE ON (config.h, LAW_WAIT_TICKS): the cluster's
+     * bit off for its first 2.7 s, then on, is no pull: two real ones behind
+     * it, at once and as quick as they go, are two. The measured latest,
+     * 2.83 s, alike. */
+    for (i = 27u; i <= 29u; i++) {
+        compute_init(&c);
+        decode_init(&st);
+        fired += law_hold(&c, &st, &now, false, &b, i, &op);
+        fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+        fired += law_hold(&c, &st, &now, false, &b, 1u, &op);
+        fired += law_hold(&c, &st, &now, true, &b, 1u, &op);
+        fired += law_hold(&c, &st, &now, false, &b, 1u, &op);
+        fired += law_hold(&c, &st, &now, true, &b, 9u, &op);
+        TT_EQ(fired, 0u);
+    }
+    /* A brake pulled for the first time as the gate opens, off till then,
+     * is a pull like any other: three from there. */
+    compute_init(&c);
+    decode_init(&st);
+    fired += law_hold(&c, &st, &now, false, &b, 40u, &op);
+    fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+    fired += law_hold(&c, &st, &now, false, &b, 2u, &op);
+    fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+    fired += law_hold(&c, &st, &now, false, &b, 2u, &op);
+    TT_EQ(fired, 0u);
+    TT_EQ(law_hold(&c, &st, &now, true, &b, 2u, &op), 1u);
+
+    /* The engine turning, or the bus quiet, in the middle: the wait starts
+     * again and the pulls before it are forgotten. */
+    for (i = 0u; i < 2u; i++) {
+        law_bus_t gap = b;
+
+        gap.quiet = i != 0u;
+        gap.rpm_q4 = i != 0u ? 0u : 1000u;
+        compute_init(&c);
+        decode_init(&st);
+        fired = law_hold(&c, &st, &now, true, &b, 40u, &op);
+        fired += law_hold(&c, &st, &now, false, &b, 2u, &op);
+        fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+        fired += law_hold(&c, &st, &now, false, &b, 2u, &op);
+        fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+        fired += law_hold(&c, &st, &now, false, &gap, 6u, &op);
+        TT_EQ(c.law_live, 0u);
+        fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+        TT_EQ(fired, 0u);
+        fired += law_hold(&c, &st, &now, true, &b, 33u, &op);
+        for (unsigned j = 0u; j < 2u; j++) {
+            fired += law_hold(&c, &st, &now, false, &b, 2u, &op);
+            fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+        }
+        TT_EQ(fired, 0u);
+        fired += law_hold(&c, &st, &now, false, &b, 2u, &op);
+        fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+        TT_EQ(fired, 1u);
+    }
+
+    /* A number held while another status waits for its second is no ground
+     * for a request. */
+    compute_init(&c);
+    decode_init(&st);
+    fired = law_hold(&c, &st, &now, true, &b, 40u, &op);
+    for (i = 0u; i < 2u; i++) {
+        fired += law_hold(&c, &st, &now, false, &b, 2u, &op);
+        fired += law_hold(&c, &st, &now, true, &b, 2u, &op);
+    }
+    fired += law_hold(&c, &st, &now, false, &b, 2u, &op);
+    trim_status(d, 0x62u, LAW_RELEASE, 8u);
+    fired += law_hold(&c, &st, &now, true, &b, 1u, &op);
+    TT_EQ(st.cyl_n, CYL_WAITING);
+    TT_EQ(fired, 0u);
+}
+
+/* Each of the three gestures is its own: the brake's presses and the
+ * accelerator's do not count towards the parking brake's, nor its towards
+ * theirs. */
+static void test_the_three_gestures_keep_apart(void)
+{
+    compute_t c;
+    decode_state_t st;
+    uint32_t now = 1000u;
+    uint8_t d[8], op = GESTURE_NONE;
+    law_bus_t b = {0};
+    unsigned fired, i;
+
+    trim_status(d, 0x60u, LAW_RELEASE, 7u);
+    b.cyl = d;
+    b.trial = LAW_SETTING;
+    compute_init(&c);
+    decode_init(&st);
+    fired = law_hold(&c, &st, &now, true, &b, 40u, &op);
+    for (i = 0u; i < 2u; i++) {
+        fired += law_hold(&c, &st, &now, false, &b, 1u, &op);
+        fired += law_hold(&c, &st, &now, true, &b, 1u, &op);
+        fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+        fired += trim_hold(&c, &st, &now, false, 0u, d, 1u, &op);
+        fired += clear_hold(&c, &st, &now, 221u, 0u, 0u, true, 1u);
+        fired += clear_hold(&c, &st, &now, 35u, 0u, 0u, true, 1u);
+    }
+    TT_EQ(fired, 0u);                       /* two of each, six in all */
+    fired += trim_hold(&c, &st, &now, true, 0u, d, 1u, &op);
+    TT_EQ(fired, 1u);
+    TT_EQ(op, TRIM_OP_FIX);
+    fired += law_hold(&c, &st, &now, false, &b, 1u, &op);
+    fired += law_hold(&c, &st, &now, true, &b, 1u, &op);
+    TT_EQ(fired, 2u);
+    TT_EQ(op, LAW_OP_STAND);
+    fired += clear_hold(&c, &st, &now, 221u, 0u, 0u, true, 1u);
+    TT_EQ(fired, 3u);
 }
 
 int main(void)
@@ -3469,6 +3802,10 @@ int main(void)
     TT_RUN(test_nothing_else_asks_for_the_clearing);
     TT_RUN(test_three_brakes_switch_the_trim_once);
     TT_RUN(test_nothing_else_switches_the_trim);
+    TT_RUN(test_three_pulls_switch_the_law_once);
+    TT_RUN(test_the_law_goes_off_and_on_again);
+    TT_RUN(test_nothing_else_switches_the_law);
+    TT_RUN(test_the_three_gestures_keep_apart);
     TT_RUN(test_cranking_is_not_torque);
     TT_RUN(test_the_torque_trim_is_off_by_default);
     TT_RUN(test_the_trim_percent_converts_to_256ths);

@@ -935,12 +935,35 @@ static void test_the_status_and_the_other_frames_keep_apart(void)
     TT_EQ(st.cyl_n, CYL_AGREE);
 }
 
-/* Learn, 0x604 b6 (6.0; three digits each 1 or 2 from 8.0): the hundreds
- * band 1 learnt, the tens the trim -- the number known, a release that
- * trims, the ECU's own four --, the units the idle's air, learnt until a
- * page 2 of 0x6B6 says not (test_compute.c holds that rule). 0x6B4 arrives
- * (its frame of noughts: band 1 not learnt), then 0x6B2 twice. */
-static void test_learn_is_band1_and_the_trim(void)
+/* Learn as 0x609 sends it at `now`, the row's unit off: -1 not known. */
+static int learn_at(const compute_t *c, const decode_state_t *st, uint32_t now)
+{
+    tx_values_t v;
+    uint8_t out[TXFRAME_DLC];
+
+    memset(&v, 0, sizeof v);
+    txframes_gather_drive(&v, c, st, now);
+    txframes_hist(&v, out);
+    return ((out[5] << 8) | out[6]) - 1;
+}
+
+/* 0x6B6's page 9 with set B's four and a setting in force. */
+static void law_page(decode_state_t *st, uint8_t trial)
+{
+    uint8_t d[8] = { 0x93, 128, 138, 134, 128, 0x5C, 0, 0 };
+
+    d[6] = trial;
+    TT_TRUE(decode_frame(st, CAN_ID_TEL_REST, d, 8u));
+}
+
+/* Learn, 0x609 b5-b6 (6.0 on 0x604 b6; three digits each 1 or 2 from 8.0,
+ * four from 9.0): the thousands band 1 learnt, the hundreds the idle's air,
+ * learnt until a page 2 of 0x6B6 says not (test_compute.c holds that rule),
+ * the tens the trim -- the number known, a release that trims, the ECU's own
+ * four --, the units the last tooth's law, a gain in the setting page 9 says
+ * is in force. 0x6B4 arrives (its frame of noughts: band 1 not learnt), then
+ * 0x6B2 twice. */
+static void test_learn_is_four_digits(void)
 {
     static const struct { uint8_t b0, release, f1; int trim; } k[] = {
         { 0x60, 4, 128, 1 },        /* release 4, the ECU's own: trims     */
@@ -959,8 +982,8 @@ static void test_learn_is_band1_and_the_trim(void)
         for (i = 0; i < sizeof k / sizeof k[0]; i++) {
             decode_state_t st;
             compute_t c;
-            tx_values_t v;
-            uint8_t d[8], e[8] = {0}, out[TXFRAME_DLC];
+            uint8_t d[8], e[8] = {0};
+            int base = 1211 + 1000 * band;
 
             fresh(&st);
             compute_init(&c);
@@ -975,39 +998,110 @@ static void test_learn_is_band1_and_the_trim(void)
             }
             status(d, k[i].b0, k[i].release, k[i].f1, 138, 134, 128, 7u);
             take(&st, d, 100u);
-            txframes_gather_health(&v, &c, &st, 100u);
-            txframes_health(&v, out);
-            TT_EQ(out[6], (uint8_t)(113 + 100 * band)); /* one status: no trim */
+            TT_EQ(learn_at(&c, &st, 100u), base);   /* one status: no trim */
             take(&st, d, 100u + PERIOD);
-            txframes_gather_health(&v, &c, &st, 100u + PERIOD);
-            txframes_health(&v, out);
-            TT_EQ(out[6], (uint8_t)(113 + 100 * band + 10 * k[i].trim));
-            TT_EQ(st.cyl_num, 7u);
+            TT_EQ(learn_at(&c, &st, 100u + PERIOD), base + 10 * k[i].trim);
+            TT_EQ(st.cyl_num, k[i].f1 != 140u ? 7u : 0u);
 
-            /* A step of the trim: the units stand through the wait. */
+            /* A step of the trim: the tens stand through the wait. */
             status(d, k[i].b0, k[i].release, 127, 138, 134, 128, 7u);
             if (k[i].f1 != 140u) {
                 take(&st, d, 100u + 2u * PERIOD);
-                txframes_gather_health(&v, &c, &st, 100u + 2u * PERIOD);
-                txframes_health(&v, out);
-                TT_EQ(out[6], (uint8_t)(113 + 100 * band + 10 * k[i].trim));
+                TT_EQ(learn_at(&c, &st, 100u + 2u * PERIOD),
+                      base + 10 * k[i].trim);
             }
-            /* The idle's air not learnt takes the units to 1. */
+            /* The idle's air not learnt takes the hundreds to 1. */
             c.tel.air_short = true;
-            txframes_gather_health(&v, &c, &st, 100u + 2u * PERIOD);
-            txframes_health(&v, out);
-            TT_EQ(out[6], (uint8_t)(112 + 100 * band + 10 * k[i].trim));
+            TT_EQ(learn_at(&c, &st, 100u + 2u * PERIOD),
+                  base - 100 + 10 * k[i].trim);
+            c.tel.air_short = false;
+            /* The law in force takes the units to 2. */
+            law_page(&st, LAW_SETTING);
+            TT_EQ(learn_at(&c, &st, 100u + 2u * PERIOD),
+                  base + 10 * k[i].trim + 1);
         }
     }
 }
 
-/* Without 0x6B4 Learn is not known, whatever 0x6B2 says. */
+/* The units are bits 1-0 of the setting in force and nothing else of it: the
+ * laptop's other settings (0-63) show as what they do to the last tooth, and
+ * an order running, bit 7, changes nothing. No page 9, or a release before
+ * 12, whose page has a 0 there: 1. */
+static void test_learns_units_are_the_law_in_force(void)
+{
+    decode_state_t st;
+    compute_t c;
+    uint8_t e[8] = {0}, d[8];
+    unsigned trial;
+
+    decode_init(&st);
+    compute_init(&c);
+    TT_TRUE(decode_frame(&st, CAN_ID_ENGINE, e, 8u));
+    compute_on_engine(&c, &st, 100u);
+    TT_TRUE(decode_frame(&st, CAN_ID_FUEL, e, 8u));
+    compute_on_fuel(&c, &st, 100u);
+    TT_TRUE(decode_frame(&st, CAN_ID_TEL_FAST, e, 8u));
+    compute_on_tel(&c, &st, CAN_ID_TEL_FAST, 100u);
+    TT_EQ(learn_at(&c, &st, 100u), 1211);           /* no page 9 yet */
+
+    fresh(&st);
+    status(d, 0x60u, LAW_RELEASE, 128, 138, 134, 128, 7u);
+    take(&st, d, 100u);
+    take(&st, d, 100u + PERIOD);
+    for (trial = 0u; trial < 256u; trial++) {
+        law_page(&st, (uint8_t)trial);
+        TT_EQ(learn_at(&c, &st, 100u + PERIOD), (trial & 3u) ? 1222 : 1221);
+    }
+}
+
+/* All sixteen, and the two bytes as they stand on the wire. */
+static void test_learn_runs_from_1111_to_2222(void)
+{
+    unsigned i;
+
+    for (i = 0u; i < 16u; i++) {
+        decode_state_t st;
+        compute_t c;
+        tx_values_t v;
+        uint8_t d[8], e[8] = {0}, out[TXFRAME_DLC];
+        int want = 1111 + (i & 8u ? 1000 : 0) + (i & 4u ? 100 : 0) +
+                   (i & 2u ? 10 : 0) + (i & 1u ? 1 : 0);
+
+        fresh(&st);
+        compute_init(&c);
+        TT_TRUE(decode_frame(&st, CAN_ID_ENGINE, e, 8u));
+        compute_on_engine(&c, &st, 100u);
+        TT_TRUE(decode_frame(&st, CAN_ID_FUEL, e, 8u));
+        compute_on_fuel(&c, &st, 100u);
+        TT_TRUE(decode_frame(&st, CAN_ID_TEL_FAST, e, 8u));
+        compute_on_tel(&c, &st, CAN_ID_TEL_FAST, 100u);
+        c.tel.sec_flags = (i & 8u) ? HEALTH_FLAG_BAND1 : 0u;
+        c.tel.air_short = (i & 4u) == 0u;
+        status(d, (i & 2u) ? 0x60u : 0x62u, LAW_RELEASE, 128, 138, 134, 128, 7u);
+        take(&st, d, 100u);
+        take(&st, d, 100u + PERIOD);
+        law_page(&st, (i & 1u) ? LAW_SETTING : 0u);
+        TT_EQ(learn_at(&c, &st, 100u + PERIOD), want);
+
+        memset(&v, 0xA5, sizeof v);
+        txframes_gather_drive(&v, &c, &st, 100u + PERIOD);
+        txframes_hist(&v, out);
+        TT_EQ(out[5], (uint8_t)((want + 1) >> 8));
+        TT_EQ(out[6], (uint8_t)(want + 1));
+        /* 0x604 b6, its place until 8.0, is a nought whatever it is */
+        txframes_gather_health(&v, &c, 100u + PERIOD);
+        txframes_health(&v, out);
+        TT_EQ(out[6], 0u);
+    }
+}
+
+/* Without 0x6B4 Learn is not known, whatever 0x6B2 and page 9 say, nor on a
+ * quiet bus. */
 static void test_learn_needs_the_ecus_frame(void)
 {
     decode_state_t st;
     compute_t c;
-    tx_values_t v;
-    uint8_t d[8], e[8] = {0}, out[TXFRAME_DLC];
+    uint8_t d[8], e[8] = {0};
 
     fresh(&st);
     compute_init(&c);
@@ -1015,19 +1109,25 @@ static void test_learn_needs_the_ecus_frame(void)
     compute_on_engine(&c, &st, 100u);
     TT_TRUE(decode_frame(&st, CAN_ID_FUEL, e, 8u));
     compute_on_fuel(&c, &st, 100u);
-    status(d, 0x60u, 4u, 128, 138, 134, 128, 7u);
+    status(d, 0x60u, LAW_RELEASE, 128, 138, 134, 128, 7u);
     take(&st, d, 100u);
     take(&st, d, 100u + PERIOD);
-    txframes_gather_health(&v, &c, &st, 100u + PERIOD);
-    txframes_health(&v, out);
-    TT_EQ(out[6], 0u);
+    law_page(&st, LAW_SETTING);
+    TT_EQ(learn_at(&c, &st, 100u + PERIOD), -1);
+
+    TT_TRUE(decode_frame(&st, CAN_ID_TEL_FAST, e, 8u));
+    compute_on_tel(&c, &st, CAN_ID_TEL_FAST, 100u + PERIOD);
+    TT_EQ(learn_at(&c, &st, 100u + PERIOD), 1222);
+    TT_EQ(learn_at(&c, &st, 100u + PERIOD + DATA_TIMEOUT_MS + 1u), -1);
 }
 
 int main(void)
 {
     printf("test_cylconfig\n");
     TT_RUN(test_the_reference_crc_is_the_contracts);
-    TT_RUN(test_learn_is_band1_and_the_trim);
+    TT_RUN(test_learn_is_four_digits);
+    TT_RUN(test_learns_units_are_the_law_in_force);
+    TT_RUN(test_learn_runs_from_1111_to_2222);
     TT_RUN(test_learn_needs_the_ecus_frame);
     TT_RUN(test_the_contracts_six_frames);
     TT_RUN(test_the_contracts_table);

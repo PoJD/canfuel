@@ -175,9 +175,9 @@ scheduler's own constants.
 | the range basis, one completed km at 100 km/h | 553 | 1 per 36 s | 15 | 0.00 % |
 | 0x6B4, 0x6B5, 0x6B6 accepted (after 7.0; 0x6B0 and 0x6B1 before), with `compute_on_tel()`: a frame's 1,080 and the function whole, 934, though each runs one arm of it — **upper bound** | 2,014 | 250 | 503,500 | 12.59 % |
 | 0x60B (version 4.0) | 1,080 | 10 | 10,800 | 0.27 % |
-| the clearing gesture (version 4.0), **upper bound** | about 400 | 10 | 4,000 | 0.10 % |
+| the three gestures (versions 4.0, 6.0, 9.0), **upper bound** | about 570 | 10 | 5,700 | 0.14 % |
 | 0x6B2 accepted (version 5.0): any frame's and its status, 953 — the CRC, the digits, the comparison, the copy once two agree, **upper bound**; the ECU sends it every 160 ms | 1,737 | 6.25 | 10,856 | 0.27 % |
-| **total** | | | **2,075,767** | **51.9 %** |
+| **total** | | | **2,077,467** | **51.9 %** |
 
 **Half of the machine is idle, by bounds that no frame reaches** — it was four fifths before
 0x605 to 0x607, whose stroke count on every 0x280 is most of the difference —
@@ -244,7 +244,7 @@ rather than a late frame.
 
 | What | Limit | Where we are | Margin |
 |---|---|---|---|
-| **ECAN receive FIFO** | 8 buffers = 16.7 ms of the car's own six; **10.9 ms** with the ECU's own four | worst ordinary pass 7.8 ms, 10.2 ms at the limit of what can coincide (*The answer: where the margin is*) | **1.4×, 0.7 ms at the limit** |
+| **ECAN receive FIFO** | 8 buffers = 16.7 ms of the car's own six; **10.9 ms** with the ECU's own four | worst ordinary pass 8.1 ms, 10.5 ms at the limit of what can coincide (*The answer: where the margin is*) | **1.3×, 0.4 ms at the limit** |
 | **watchdog** (`WDTPS` 512) | 2.048 s | longest possible pass ~58 ms | 35× |
 | **fuel counter**, mod 32768 µl | 0.68 l/s during any blind gap | ~0.003 l/s at full throttle | 200× |
 | **flow bucket** (`uint16` µl and ms) | 65,535 each | ≤ 1,250 ms and ~3,750 µl | 17× |
@@ -344,30 +344,30 @@ Two things follow from the arrangement rather than from the arithmetic:
 ## The answer: where the margin is
 
 Stacking every worst case that can genuinely land in the same pass
-(recounted 23/12/2026 on the tree that reads 0x6B4 to 0x6B6, from
-`tools/cycles.py` on its build, which prints both lines):
+(recounted 25/12/2026 on version 9.0's tree, from `tools/cycles.py` on its
+build, which prints both lines):
 
 ```
                                  ordinary     at the limit
-FIFO drain                        4.30 ms       6.69 ms   (below)
+FIFO drain                        4.39 ms       6.79 ms   (below)
 compute_tick, with the tank       0.66 ms       0.66 ms
-the worst single slot (slot 7)    2.87 ms       2.87 ms
+the worst single slot (slot 7)    3.05 ms       3.05 ms
                                  --------      --------
-worst pass without an EEPROM write  7.8 ms       10.2 ms
+worst pass without an EEPROM write  8.1 ms       10.5 ms
 the EEPROM pass (slot 27's write)                ~58 ms
 ```
 
-**The drain**: ordinary, one 0x280 (1.82 ms, the torque rule's bound), the
-ECU's 0x6B4, 0x6B5 and 0x6B6 (1.13 ms the three: each runs its own arm of
+**The drain**: ordinary, one 0x280 (1.83 ms, the torque rule's bound), the
+ECU's 0x6B4, 0x6B5 and 0x6B6 (1.16 ms the three: each runs its own arm of
 `compute_on_tel()`, the tool counts the function whole — 0.04 ms of it is
-8.0's page 2, the idle's air), one 0x480 (0.81 ms) and one 0x6B2 (0.55 ms); at the
+8.0's page 2, the idle's air), one 0x480 (0.84 ms) and one 0x6B2 (0.56 ms); at the
 limit a full FIFO of the dearest: two 0x280, one 0x480, one 0x6B2 and four of
 the ECU's own. **7.0 stood at 8.0 and 11.5 ms** (the same tool on its build): 0x6B0's page held four
 cylinders at once, so the function had two loops, and it is cheaper now
 though the frames are a quarter more.
 
 **Version 3.0's specification asked for under 6 ms at the limit, and this
-build does not meet it** (10.2 ms; 10.7 then). The stroke count left the 0x280 path
+build does not meet it** (10.5 ms; 10.7 then). The stroke count left the 0x280 path
 (3.35 ms a frame to 1.76), but the ECU's frame came into it and its second
 closes in slot 7: four 32-bit divisions for the cylinders' means, now the
 dearest slot. What it would cost: by the specification's own figures
@@ -419,20 +419,21 @@ like:
 | the ECU's own frame in place of the stroke count (version 3.0, 19/12/2026) | 7.4 ms (10.7 at the limit) |
 | the status of 0x6B2, the gestures, the knocks as steps (4.0 to 7.0) | 8.0 ms (11.5 at the limit) |
 | the frames 0x6B4 to 0x6B6, a cylinder a frame (after 7.0) | 7.7 ms (10.1 at the limit) |
-| the settled idle (7.5) and the idle's air, 0x6B6's page 2 (8.0) | **7.8 ms** (10.2 at the limit) |
+| the settled idle (7.5) and the idle's air, 0x6B6's page 2 (8.0) | 7.8 ms (10.2 at the limit); 8.0 and 10.4 with `memset()` counted |
+| the third gesture and Learn's four digits (9.0) | **8.1 ms** (10.5 at the limit) |
 
 What changed and why is `docs/firmware/optimisation.md`.
 
 Against the two deadlines:
 
-- **The 100 ms transmit cadence.** A 7.8 ms pass leaves a **13× margin**
-  (10× at the limit), where before the optimisation it left 5.3×. The
+- **The 100 ms transmit cadence.** An 8.1 ms pass leaves a **12× margin**
+  (9.5× at the limit), where before the optimisation it left 5.3×. The
   EEPROM pass leaves 1.7×, so 0x600 and 0x601 arrive up to 58 ms late three
   times a minute and the
   display sees a gap of about 156 ms instead of 100 ms. Nothing reads a period,
   so this is invisible.
 - **`RX_POLL_MS`, the 10 ms the FIFO must not fall behind by.** The worst
-  ordinary pass is **7.8 ms and fits inside it**; at the limit, 10.2 ms, it
+  ordinary pass is **8.1 ms and fits inside it**; at the limit, 10.5 ms, it
   just does not, as it did not before the optimisation — it was 18.72 ms, then
   11.67, then 8.21, then 6.52. That was always survivable, because
   the constant is a conservative statement of intent and the FIFO's depth is
@@ -492,8 +493,8 @@ the two are comparable.
 
 | | before | now | the FIFO holds |
 |---|---|---|---|
-| worst pass, no EEPROM write | 18.72 ms | **7.8 ms** (10.2 at the limit) | 16.7 ms then, 10.9 ms now |
-| headroom before anything is dropped | none (−2.0 ms) | **3.1 ms** (0.7) | |
+| worst pass, no EEPROM write | 18.72 ms | **8.1 ms** (10.5 at the limit) | 16.7 ms then, 10.9 ms now |
+| headroom before anything is dropped | none (−2.0 ms) | **2.8 ms** (0.4) | |
 | worst pass **with** the write | 66.72 ms | **~58 ms** | |
 
 **Outside the EEPROM write, nothing is dropped now, by under a
@@ -569,7 +570,7 @@ None of that costs anything, which is the analysis already written out in
 `main.c` then clears the overflow flag, because an overflow we caused
 deliberately, three times a minute, is not a fault worth putting on an LED.
 
-The **ordinary** worst pass, 7.8 ms, and the worst at the limit, 10.2 ms, are
+The **ordinary** worst pass, 8.1 ms, and the worst at the limit, 10.5 ms, are
 inside the 10.9 ms the FIFO holds on an average spacing, so outside the EEPROM
 write a frame is lost only where the limit meets a burst; the ordinary one is also inside `RX_POLL_MS`.
 
@@ -708,24 +709,25 @@ any of these goes over its ceiling:
 
 | Budget | Now | Ceiling |
 |---|---|---|
-| one received frame, decoded and accumulated | 1.82 ms | 3.6 ms |
+| one received frame, decoded and accumulated | 1.83 ms | 3.6 ms |
 | `compute_tick`, worst case | 0.66 ms | 1.0 ms |
-| slots ≡ 0 mod 5: the A/D, the gather and 0x600 | 2.15 ms | 3.6 ms |
-| slots ≡ 1 mod 5: 0x601 | 0.20 ms | 0.5 ms |
-| slots ≡ 3 mod 5: the tenth's lambda and 0x608 | 0.96 ms | 1.5 ms |
-| slots ≡ 4 mod 5: the clearing gesture and 0x60B (or 0x6B8) | 0.48 ms | 0.5 ms |
-| slot 2: the trip totals and 0x602 | 0.40 ms | 1.2 ms |
-| slot 7: the ECU frame's second and 0x604 | 2.87 ms | 4.0 ms |
-| slot 12: the weakest cylinder and 0x605 | 1.07 ms | 1.2 ms |
-| slot 17: 0x606 | 0.50 ms | 1.5 ms |
-| slot 22: 0x607 | 0.36 ms | 1.0 ms |
+| slots ≡ 0 mod 5: the A/D, the gather and 0x600 | 2.47 ms | 3.6 ms |
+| slots ≡ 1 mod 5: 0x601 | 0.22 ms | 0.5 ms |
+| slots ≡ 3 mod 5: the tenth's lambda and 0x608 | 1.00 ms | 1.5 ms |
+| slots ≡ 4 mod 5: the three gestures and 0x60B (or 0x6B8) | 0.59 ms | 0.9 ms |
+| slot 2: the trip totals and 0x602 | 0.41 ms | 1.2 ms |
+| slot 7: the ECU frame's second and 0x604 | 3.05 ms | 4.0 ms |
+| slot 12: the weakest cylinder and 0x605 | 1.09 ms | 1.2 ms |
+| slot 17: 0x606 | 0.52 ms | 1.5 ms |
+| slot 22: 0x607 | 0.41 ms | 1.0 ms |
 | slot 27: `persist_save`, excluding the EEPROM write | 0.81 ms | 1.2 ms |
-| slot 37: 0x603 | 0.20 ms | 0.6 ms |
-| slot 42: the drive's figures and 0x609 | 1.47 ms | 2.0 ms |
-| the worst ordinary pass, no EEPROM write | 7.83 ms | 8.0 ms |
-| the worst pass at the limit, no EEPROM write | 10.21 ms | 12.0 ms |
+| slot 37: 0x603 | 0.29 ms | 0.6 ms |
+| slot 42: the drive's figures and 0x609 | 1.64 ms | 2.0 ms |
+| the worst ordinary pass, no EEPROM write | 8.10 ms | 8.5 ms |
+| the worst pass at the limit, no EEPROM write | 10.50 ms | 12.0 ms |
 
-(Version 8.0's tree, 25/12/2026: the idle's air, 0x6B6's page 2, is 0.05 and 0.09 ms of the two passes, which stood at 7.78 and 10.12 ms on 7.5's and at 7.74 and 10.06 on the tree that first read 0x6B4 to 0x6B6, 23/12/2026. Before that: version 4.0 as cut last on 19/12/2026, with the clearing gesture, the
+(Version 9.0's tree, 25/12/2026; the paragraph below. Version 8.0's, the
+same day, 7.83 and 10.21 ms: the idle's air, 0x6B6's page 2, is 0.05 and 0.09 ms of the two passes, which stood at 7.78 and 10.12 ms on 7.5's and at 7.74 and 10.06 on the tree that first read 0x6B4 to 0x6B6, 23/12/2026. Before that: version 4.0 as cut last on 19/12/2026, with the clearing gesture, the
 working copies of `optimisation.md`, section 13, which took the
 received frame from 1.84 ms and the two passes from 7.90 and 11.51 to 7.75
 and 11.22, and the status of 0x6B2 (below), which put 0.17 and 0.19 ms of
@@ -735,6 +737,20 @@ them back; and 0x605's five seconds (version 5.1, below), which took
 the build. The paragraphs below are the history of the receive ceiling:
 the stroke count they argue for left with version 3.0, and the receive
 path is now the torque rule's and the ECU frame's.)
+
+**The third gesture and Learn's four digits (version 9.0) raised two
+ceilings, and that is intended.** The gestures' slot went from 0.5 to
+0.9 ms: it carried two, now three, and the frame a gesture sends is the
+dearer of the two it can end in. The ordinary pass went from 8.0 to 8.5,
+and most of what took it there is not new work: **`memset()` stood among
+the branches that are no loops and was counted as one trip**, about 4 µs a
+byte left out — found because 9.0 uses more of it. Counted, 8.0's own tree
+is 7.98 and 10.36 ms (the gestures' slot 0.51, over its own ceiling); 9.0
+adds 0.12 and 0.14 to that: 0.06 in slot 7, where 0x604's bytes are copied
+by a `memcpy()` that costs time and gives room (`optimisation.md`, section
+14), the rest three bytes more read in `decode_frame()`, which the tool
+counts on every frame of the pass. The limit that matters stands clear of
+both: the FIFO's 10.9 ms.
 
 **0x605's window (version 5.1) is moved in slot 7 and averaged in slot
 12.** Slot 7, where the second closes, stores the second's sums of words

@@ -97,6 +97,12 @@ typedef struct {
     uint8_t  cyl_own[4];
 
     uint8_t  brake;             /* 0x1A0 b1 & TRIM_BRAKE_BIT (6.0)          */
+
+    /* The last tooth's law and its switch (config.h, "the last tooth's law
+     * switched by the parking brake"; 9.0). */
+    uint8_t  hand;              /* 0x320 b1 & LAW_HAND_BIT                  */
+    uint8_t  trial;             /* 0x6B6 page 9 b6, the setting in force    */
+    uint8_t  tune_num;          /* page 7 b2, the tuning's last request     */
 } decode_state_t;
 
 /* CRC-8 over n bytes: polynomial CYL_CRC_POLY, from 0, not reflected, no

@@ -732,6 +732,35 @@ page's five, the coolant's two, the gate's one, the two of the state.
 - **The next to take back if the room is wanted**: the page's bytes are read
   where `decode_frame()` has already had them in hand.
 
+## 14. Room for version 9.0: the third gesture, and Learn in four digits
+
+32,514 bytes before it, 254 free. **As first written it needed 804 more and
+did not link.** With what follows it is **32,540** (228 free), RAM 1,612 →
+1,633, and no figure of any frame moved. To see what a change costs when the
+hex does not fit at all: build the same tree for the PIC18F26K80, the same
+core and compiler with twice the memory, and compare the functions' sizes
+out of `canfuel.lst`.
+
+| | before | after | what |
+|---|---|---|---|
+| `decode_init()` | 342 B | 118 B | thirty stores of nought, each behind the pointer (section 12) → one `memset()` and the five fields that are not nought |
+| `txframes_health()` | 222 B | 94 B | six fields to six bytes, one by one → one `memcpy()`: `tx_values_t` has them in the frame's order |
+| `txframes_diag()` | 188 B | 128 B | the same for its first four |
+| `txframes_hist()` | 300 B | 290 B | the same for three, and Learn's word put in |
+| `compute_init()` | 304 B | 252 B | the knock figures' five "not known"s in one `memset()` |
+| `compute_clear_step()` with `gesture_step()` | 528 B | 592 B | three gestures for two: each says where its pedal is in **one byte** (closed, up, between, down) instead of three `bool`s, and the release and the live test are read once for all |
+
+- ⚠ **A `memcpy()` over several fields holds their order in the struct.**
+  `txframes.h` and `compute.h` say it where it applies, and
+  `test_txframes.c` pins every byte of the frames, so a field moved shows at
+  once.
+- **`txframes_clear()` builds its frame in a `static` array** and copies it
+  out: eight direct stores for eight indirect ones.
+- **It is paid in time**: `memcpy()` and `memset()` are about 4 µs a byte
+  where a store is half of one, so slot 7 is 0.06 ms longer, slot 37 0.09 and
+  slot 42 0.14 (`timing.md`, *The guard rail*). None of them is near its
+  ceiling for it. **Not for a function on the receive path.**
+
 ## What is left
 
 **`txframes_gather` is still the largest item at 1.88 ms**, and what is in it

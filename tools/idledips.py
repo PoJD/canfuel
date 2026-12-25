@@ -1356,7 +1356,7 @@ FLAG_BAND1, FLAG_COUNTING, FLAG_MISF_VALID = 0x04, 0x08, 0x10
 UNKNOWN = 255
 SAT = 254
 
-# The idle's air learnt, Learn's units (version 8.0): src/config.h, AIR_*.
+# The idle's air learnt, a digit of Learn (version 8.0): src/config.h, AIR_*.
 AIR_AC = 0x01                   # page 2 b5: the A/C asked for
 AIR_ZERO = 0x8000               # the regulator at nought, the word never learnt
 AIR_IN = 370                    # counts: 0.20 g/s
@@ -1365,7 +1365,9 @@ AIR_WARM_C100 = 8550            # 0x288 b1 at 178: 85.5 C
 AIR_WAIT = 55                   # an idle's pages before it is read: 20 s
 AIR_IN_PAGES = 28               # 10 s
 AIR_OUT_PAGES = 167             # 60 s
-LEARN_NONE, LEARN_BAND1, LEARN_TRIM, LEARN_AIR = 111, 100, 10, 1
+# Learn's four digits, each 1 or 2 (version 9.0; three in 8.0, band 1, the
+# trim, the air): band 1, the air, the trim, the last tooth's law.
+LEARN_NONE, LEARN_BAND1, LEARN_AIR, LEARN_TRIM, LEARN_LAW = 1111, 1000, 100, 10, 1
 
 
 def _div_round(num, den):
@@ -1581,11 +1583,13 @@ class TelTrack:
                     w = AIR_WAIT
         self.air_n = w
 
-    def learn(self, trim=False):
-        """0x604's Learn as txframes_gather_health() puts it together, the
-        trim's digit from the caller (it is 0x6B2's, decode.c's)."""
+    def learn(self, trim=False, law=False):
+        """0x609's Learn as txframes_gather_drive() puts it together, the
+        trim's digit and the law's from the caller (they are 0x6B2's and
+        0x6B6's page 9's, decode.c's)."""
         return (LEARN_NONE + (LEARN_BAND1 if self.sec_flags & FLAG_BAND1 else 0)
-                + (LEARN_TRIM if trim else 0) + (0 if self.air_short else LEARN_AIR))
+                + (0 if self.air_short else LEARN_AIR)
+                + (LEARN_TRIM if trim else 0) + (LEARN_LAW if law else 0))
 
     def _fast(self, d, ts, throttle, rpm_q4):
         if self.seen and ((d[0] - self.prev_b0) & 0x0F) != 1 and self.lost < 0xFFFF:

@@ -4,8 +4,9 @@ Eleven frames of our own on free IDs, 0x600 to 0x609 and 0x60B (0x60A, the
 previous drive, until version 3.0). Every whole-bus log confirms that
 nobody else uses 0x600–0x60B (`test_target_ids_are_free`). A twelfth,
 **0x6B8**, is no figure but a command to the engine ECU, sent once when the
-driver asks for it with a pedal: the fault memory cleared by the
-accelerator, the ECU's trim switched by the brake (6.0) (*0x6B8*, below).
+driver asks for it, the engine stopped: the fault memory cleared by the
+accelerator, the ECU's trim switched by the brake (6.0), the last tooth's
+law switched by the parking brake (9.0) (the three *0x6B8*, below).
 
 **Everything is big endian**, unsigned but for Torque, Rough1–4 and Lambda. The car uses little endian, we use big
 endian — deliberately, so the two cannot be confused, and the MFD15 handles
@@ -277,7 +278,8 @@ known" and the readings saturate at 254; `txframes.c` adds the bias as it
 assembles a frame (`src/config.h`, `WIRE_BIAS`). **0x60B** (4.0) keeps the
 same rule — its Spark the one byte sent inverted rather than one up, where
 "not known" is 0 all the same (*0x60B*, below). **CylConfig** (5.0), the
-word of 0x607 b5–b6, is one up as a word: 0 "not known", −1 on the display.
+word of 0x607 b5–b6, and **Learn** (9.0), the word of 0x609 b5–b6, are one up
+as a word: 0 "not known", −1 on the display.
 In the tables below the units are the readings', before the bias.
 
 ## The ECU's own frames, 0x6B4 to 0x6B6 — what 0x604 to 0x60B read
@@ -294,8 +296,10 @@ its misfires (015/016), its knock retard (020) — the converter reads the
 ECU's own, **named by the ECU**; and it shows what it never had: the lambda
 controller (033.1), both probes (033.2, 036.1), the adaptations 032.1 and
 032.2, the altitude factor (006.4), the load in VCDS's per cent, the
-cells of 0x60B, and from 8.0 whether the idle's air is learnt (055.2 and
-055.3, page 2). **Without them —
+cells of 0x60B, from 8.0 whether the idle's air is learnt (055.2 and
+055.3, page 2) and from 9.0 which setting of the idle's spark is in force
+(page 9's b6; page 7's b2, the last request's number, is for *0x6B8* alone).
+**Without them —
 any other image — every figure of theirs reads "not known"**, and IdleHealth,
 IdleSec and the drive's IdleMin and Health, which come from 0x280, read as
 before.
@@ -341,7 +345,7 @@ so its file does not change.
 | 3 | CylWeak | 1–4 | the roughest cylinder over the last 60 idling seconds with all four known (the highest mean of each second's own mean — never 0x605's five-second figure, so that the seconds stay independent; the first of equals); not known under `TEL_WEAK_MIN_S` (10) of them. **Computed in slot 10, so it is the second before's** |
 | 4 | WeakBy | 0.02 | its mean less the four's, in the units of 0x605 |
 | 5 | Load | % | the ECU's load as VCDS shows it (version 4.0): 100 × the load the maps read / its cap, 0x6B6's page 0, over the last second, at most 100; not known with the engine stopped, the cap 0 (`config.h`, `LOAD_PCT_MAX`). The raw `A6` until 4.0 |
-| 6 | Learn | 111–222 | **three digits, each 1 or 2** (8.0, the owner): the hundreds the crank wheel's band 1, 2 learnt (bit 2 below); the tens the ECU's idle trim, 2 running (*CylConfig*, *Trim*); the units the idle's air, 2 learnt (*The idle's air learnt*, below). 111 none of the three, 222 all. Not known without 0x6B4. **From 6.0 to 7.5 two digits, 0, 1, 10, 11**: the tens band 1, the units the trim. Free and 0 until 6.0 |
+| 6 | free | | 0 (Learn from 6.0 to 8.0, on 0x609 b5–b6 since: *Learn*, there) |
 | 7 | flags, layout version | | bits 4–0 `HEALTH_FLAG_*`, bits 7–5 `HEALTH_LAYOUT_VERSION` (1) |
 
 | Flag | Bit | Meaning |
@@ -357,7 +361,7 @@ the engine moves, so that plugs or an injector going off can be *seen* over
 months; the cylinders now come from the ECU itself (0x605, 0x606), and the
 diagnosis still lives in a capture.
 
-### The idle's air learnt — Learn's units (version 8.0)
+### The idle's air learnt — Learn's hundreds (version 8.0; its units there)
 
 **Whether the ECU's idle regulator has learnt its air** (the owner,
 24/12/2026: "the correction under ±0.2 at the idle"). The ECU's idle
@@ -595,7 +599,7 @@ all but full (`changelog.md`, 4.0).
 | 2 | MisfIdle | 0.1 / min | (Misf until 7.0; the display's **DrvMisfIdle**) the warm idling counting seconds' misfires a minute, the four together; not known under `HIST_MIN_IDLE_S` (60) of them. Sent ten up |
 | 3 | Misf | count | (7.0; the display's **DrvMisf**) every misfire of the drive, the four cylinders together: 0x606's DrvMisf1–4 added up, so every counting second, idle or load, cold or warm; saturating at 254, not known before the first counting second |
 | 4 | WeakBy | 0.02 | the drive's roughest cylinder over its warm idling seconds, its mean less the four's |
-| 5–6 | free | | 0 |
+| 5–6 | Learn | 1111–2222 | (9.0) not of the drive: *Learn*, below. A word, one up; free and 0 from 7.0 to 8.0 |
 | 7 | flags | | bit 0 0 (0x60A's Stored until 3.0), bit 1 Live, **bits 4–2 WeakCyl** (1–4, 0 not known), bits 7–5 `HIST_LAYOUT_VERSION` (1) |
 
 **Warm** is oil at `HIST_WARM_OIL_C100` and over, as before.
@@ -607,6 +611,50 @@ pages fed by 0x607 and 0x608), and their room went to Misf (the owner,
 23/12/2026). **`HIST_LAYOUT_VERSION` stays 1**: in a capture, b5 and b6 tell
 the two apart — 0 from 7.0 on, never both 0 before it once the ECU's frame
 had been received.
+
+### Learn — what the ECU has learnt and what runs, in four digits (version 9.0)
+
+**One number read digit by digit, each digit 1 or 2** (the owner, 25/12/2026,
+aqyecu's proposal E15: the ECU's own learning first, ours behind it):
+
+| Digit | 2 | 1 | From |
+|---|---|---|---|
+| thousands | the crank wheel's band 1 learnt | not, or a second without it | 0x604's own bit 2 |
+| hundreds | the idle's air learnt | not learnt | 0x6B6 page 2; *The idle's air learnt*, under 0x604 |
+| tens | the ECU's idle trim running | held off, or an image without it | 0x6B2; *Trim*, under *CylConfig* |
+| units | the last tooth's law in force | off, or an image without it | 0x6B6 page 9 b6, bits 1–0 |
+
+**2222 is all four, the usual reading.** 2221: the law switched off (*0x6B8*,
+below). 2122 or 1122: after a write of the ECU, the air and the band to be
+learnt again. 1111 none of the four. **Not known** (0 on the wire, −1 on the
+display) without 0x6B4 or on a quiet bus.
+
+- **The units say what is in force, not what is kept** (a decision, E15):
+  the setting an ECU keeps is not taken when its checks do not hold, and
+  then the digit has to say 1. They are the gain on the last tooth and
+  nothing else of the setting (0–63; aqyecu's
+  [`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+  *The idle's settings, tried against each other*): the laptop's orders of
+  two settings show in it as they alternate.
+- **A digit whose own page or status has not come reads 1**, the air's alone
+  2 (its own rule). Page 9 comes every 360 ms, so after a key-on the number
+  is whole within a second.
+- **A word, for four digits are over a byte's 255**, which is why it left
+  0x604 b6; 0x609 had the two bytes free. 0x604 b7 still carries Band1's own
+  bit. A number and not bits, because a TRI row is one multiplier over a
+  masked field and cannot weigh one bit 1000 and the other 10.
+- **There is no fifth digit** (a decision, E15): the next learning puts one
+  out.
+
+| Version | Where | Learn |
+|---|---|---|
+| 6.0 to 7.5 | 0x604 b6 | two digits, 0, 1, 10, 11: band 1, the trim |
+| 8.0 | 0x604 b6 | three, 111–222: band 1, the trim, the air |
+| **9.0** | **0x609 b5–b6** | **four, 1111–2222: band 1, the air, the trim, the law** |
+
+**Not yet read in the car.** Held on the host by `test_cylconfig.c`
+(`test_learn_is_four_digits`, `test_learns_units_are_the_law_in_force`,
+`test_learn_runs_from_1111_to_2222`).
 
 ### CylConfig — the ECU's status 0x6B2, the idle's four bytes (version 5.0)
 
@@ -675,23 +723,13 @@ The table is for set B's four as the image's own:
 | 132 132 140 138 | 84 8C 8A 84 | 9979 | 26 FC |
 | 133 128 138 134 | 85 8A 86 80 | not known | 00 00 |
 
-**Trim, Learn's tens on 0x604 b6** (6.0; its units to 7.5): the number known, a release from 4
+**Trim, Learn's tens** (6.0; its units to 7.5): the number known, a release from 4
 (`CYL_TRIM_RELEASE`) and the four the ECU's own (0x6B2's source 0) — the
 trim running, the digit 2. A SET's TEMP, a SAVE's or a FIX's SAVED and FALLBACK hold the
 trim off and read 1, and so does every release before 4, whose source 0 is
 the image's fixed four. It is what the brake's gesture switches (*0x6B8*,
-below) and its acknowledgement. **On the display it is Learn, with
-Band1** (the owner, 21/12/2026) **and, from 8.0, the idle's air** (the
-owner, 24/12/2026: "111-222", since a nought in front would not show), one
-number read as three digits, each 1 or 2 — the hundreds band 1, the tens
-the trim, the units the idle's air (*The idle's air learnt*, above):
-**111 none of the three, 222 all; 221 band 1 learnt, the trim running, the
-idle's air not learnt** (`LEARN_NONE`, `LEARN_BAND1`, `LEARN_TRIM`,
-`LEARN_AIR`). **From 6.0 to 7.5 it was two digits: 0 neither, 1 the trim
-alone, 10 band 1 alone, 11 both.** It takes Band1's place in
-mfd15's 63; 0x604 b7 still carries Band1's own bit. A number and not
-bits, because a TRI row is one multiplier over a masked field and cannot
-weigh one bit 100 and the other 10.
+below) and its acknowledgement; where the digit goes is *Learn*, under
+0x609.
 
 **On the wire it is a word, the number one up, 0 "not known"**, as every
 figure from 0x604 on; the two bytes were free and 0 before 5.0, so an older TRI
@@ -865,13 +903,13 @@ the other way (aqyecu's
   bus live. **A FIX on release 3, which is in the car, would be refused,
   and a RESTORE would put release 3's own four (not B) in**, so nothing
   goes out before release 4.
-- **The acknowledgement is Trim** (Learn's tens, 2 for 1 or 1 for 2 on the display; its units to 7.5) going over, with the
+- **The acknowledgement is Trim** (Learn's tens, 2 for 1 or 1 for 2 on the display) going over, with the
   next two statuses. The ECU refuses while it is locked — the first 2 s of
   a key-on after a drive — and the status says so (bit 3); nothing is
   repeated by itself, the gesture is made again.
 - **The brake and not the accelerator**, so that it can never be the
-  fault memory's gesture; both are looked at in the same tenth, each with
-  its own count (`compute_clear_step()`, `gesture_step()`).
+  fault memory's gesture; the three are looked at in the same tenth, each
+  with its own count (`compute_clear_step()`, `gesture_step()`).
 - **Pressed is 0x1A0 b1 bit 3** (`TRIM_BRAKE_BIT`, `BR1_Lichtschalt`,
   `can-decoding.md`). 0x1A0 is measured arriving with the ignition alone
   (`01_ign_only`, `08_ign_only_z1`); **the bit pressed with the engine
@@ -880,10 +918,63 @@ the other way (aqyecu's
   (1.1–1.5 s down, 0.5–0.6 s between). A press has to stay down a tenth of a second.
 - **Verified in the car** (the owner, 22/12/2026, read on the display):
   three presses took Learn from 11 to 10, three more back to 11 (6.0's two
-  digits; 22x to 21x and back from 8.0) — the FIX
+  digits; from 9.0 xx2x to xx1x and back) — the FIX
   and the RESTORE both taken by the ECU. Held on the host by
   `test_three_brakes_switch_the_trim_once` and
   `test_nothing_else_switches_the_trim`.
+
+## 0x6B8, once — the last tooth's law switched by the parking brake (version 9.0)
+
+**The owner's, 25/12/2026** (aqyecu's proposal E15: "Learn, and a switch, so
+that I can turn it on and off with the converter alone"). **With the ignition
+on and the engine stopped, about four seconds after the key, the parking
+brake pulled three times, released between, within seven seconds**
+(`CLEAR_PRESSES`, `CLEAR_WINDOW_TICKS`, as the other two): the converter
+sends one request on 0x6B8, in the place of one 0x60B, that turns the law of
+the idle's spark on the crank's last tooth the other way (aqyecu's
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+*The idle's settings, tried against each other*). **The brake may be on when
+he starts, as in a parked car**: then it is released first, and the third
+pull leaves it on again.
+
+| Learn's units (page 9 b6, bits 1–0) | the request, STAND | after it, at every start |
+|---|---|---|
+| 2, a gain in force | `54 75 00 00 00 00 n crc` | setting 0, no law: release 11's idle |
+| 1, none | `54 75 01 00 00 00 n crc` | `LAW_SETTING`, tooth48, the release's own |
+
+`n` is the number after the last request's in the ECU's tuning record,
+**0x6B6 page 7 b2** (1 after 255, never 0; the record starts from 0 at every
+key), **not 0x6B2's**: the ECU ignores a request whose number is the one it
+took last. `crc` is the CRC-8 over b0–b6; the bytes are aqyecu's
+`m59tune.try_request()`'s to the bit (`test/test_compute.c`).
+
+- **Sent only to an ECU of release 12 or later** (`LAW_RELEASE`), its status
+  known (0x6B2's last two agree), no order of two settings running (page 9
+  b6 bit 7), the engine speed 0 and the bus live. On a state not known,
+  nothing. The status being known says the setting is: its number is counted
+  from page 9's own four, so page 9 came.
+- **The acknowledgement is Learn's units** going over, 2222 to 2221 or back,
+  within about a second. Nothing is repeated by itself; if the digit stands,
+  the gesture is made again.
+- ⚠ **Not in the first 3.5 s of the key** (`LAW_WAIT_TICKS`), and it is what
+  the measurement asked for: **the cluster sends the parking brake as
+  released for its first 3 s, brake on or not** (`can-decoding.md`, *The
+  parking brake at the key*), then as it is — a pull nobody made, at every
+  key-on of a parked car. Two pulls made behind it would have been three.
+  The wait is counted from the first 0x480 the converter sees, and starts
+  again if the bus goes quiet or the engine turns.
+- **A quick pull shows**: 0x320 comes every 32 ms with the engine stopped as
+  with it running, and the bit was seen on for 159 ms and off for 97. The
+  converter looks ten times a second, so a pull and a release each have to
+  last a tenth of a second.
+- **On a slope: in gear, or a foot on the brake.** The foot held on is no
+  press of the brake's gesture, and three presses of it are never this one.
+- **Not at the standing idle**, where the ECU would take it as well (E15,
+  left out): the parking brake is used there every day.
+- **Not yet made in the car.** Held on the host by
+  `test_three_pulls_switch_the_law_once`, `test_the_law_goes_off_and_on_again`,
+  `test_nothing_else_switches_the_law` (the key with the brake on among
+  them) and `test_the_three_gestures_keep_apart`.
 
 ## The frames are spaced out, and it is not tidiness
 

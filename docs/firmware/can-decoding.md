@@ -596,7 +596,7 @@ injection time; 0x320 b2 fuel; 0x420 b3 oil; 0x480 b2–b3 fuel counter;
 | **0x288 b5** | **the idle speed target, × 10 rpm** (`MO2_LL_Solldz`) | 90 cold → 80 → 79 → **78 warm**, the engine 15–25 rpm above it (`18`, `41`, `47`); 78 = 780 rpm = VCDS's idle adaptation 128 ([`docs/engine-health/vcds.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/vcds.md)); rises off idle to a ceiling of 152 — **question 3 answered**; read by IdleHealth's settle rule since version 7.5 (`frames.md`, *The idle grade*) |
 | 0x320 b0 bit 0 | driver's door open | the doors row above |
 | 0x320 b0 bit 2 | **oil pressure present** (`Oeldruck`) — **a switch's state, not a pressure** | 0 with the ignition on, 4 from the first firing (`47`, 16:21:36); bit 3, the dbc's dynamic oil-pressure warning, never set; no byte carries a pressure value |
-| 0x320 b1 bit 1 | **parking brake** (`Bremsinfo`) | on parked at work and from the warm stop to driving off (`47`) |
+| 0x320 b1 bit 1 | **parking brake** (`Bremsinfo`) | on parked at work and from the warm stop to driving off (`47`); **0 for the first 3 s of the key whatever the brake does** (*The parking brake at the key*, below) |
 | 0x320 b1 bit 7 | `Tankstop`, with the reserve | `0x82` only on the low tanks |
 | 0x320 b3–b4 | speed the cluster shows (15 bits, × 0.01 km/h) | follows 0x1A0 |
 | 0x320 b5 bits 6–7, b6 | displayed speed, 10 bits × 0.32 km/h | follows 0x1A0; **b5 bits 4–5, the turn signals in the dbc, are never set** (the hazard lights of 10/11 not on this bus) |
@@ -613,6 +613,20 @@ injection time; 0x320 b2 fuel; 0x420 b3 oil; 0x480 b2–b3 fuel counter;
 | 0x1A0 b1 bit 3 | **the brake pedal** (`BR1_Lichtschalt`) | Trap 1's `0x48`; on in every slowing to a stop of `47`; three presses with the ignition on and the engine stopped, each seen (aqyecu's `114`, 22/12/2026) |
 | 0x1A0 b0 bit 0, b4–b5 | **the traction control's torque request** (`BR1_ASR_Anf`, `BR1_ASRMo_sl`/`_fa`, × 0.39 %; `0xFE` = none) | set with b4 = b5 at 39–54 % for 1.0–1.6 s at full-throttle changes from 1st to 2nd (`40`, `46`); on 9/11 the front wheels 5–6 km/h ahead of the rear in 0x4A0 (the unfiltered capture) — wheelspin (16/11) |
 | 0x1A0 b0 bit 2 | ABS braking (`BR1_ABS_Brems`) | 1–3 frames at a time with no brake pressed, each at a one-sample dip of a rear wheel in 0x4A0 (16/11) |
+
+**The parking brake at the key** (*measured* 25/12/2026 on aqyecu's 128
+timed captures, for the gesture of `frames.md`, *0x6B8*). **After every
+ignition-on the cluster sends 0x320 b1 bit 1 as 0 for its first 2.94 to
+2.98 s and only then as it is.** Twenty captures begin with the key and the
+bit coming on; in nineteen it came 2,944 to 2,976 ms after the first 0x320,
+the car standing with its brake on and nobody touching it, and in one (`27`,
+after 244 s) it was pulled. Counted from the first 0x480 it is 2,707 to
+2,834 ms, from the first 0x280 2,862 to 2,898: 0x320 is on the bus before
+the engine ECU. So **a 0 in the first three seconds says nothing, and the
+first 0-to-1 is no pull.** With the engine stopped 0x320 comes at its own
+32 ms (99 % of the gaps under 96 ms as the adapter catches them), and the
+bit is not smoothed: the shortest seen are 159 ms on and 97 ms off (`30`, at
+the idle).
 
 **Named by the dbc, consistent with this car, not checked further**
 (none bears on the engine): 0x050 Airbag_1 (b1 the belt switches and the

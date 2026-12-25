@@ -153,7 +153,9 @@ typedef struct {
     uint16_t warm_cnt_s;        /* counting warm idle seconds                */
     uint16_t warm_misf;         /* their misfires, the four                  */
 
-    /* --- knock ----------------------------------------------------------- */
+    /* --- knock -----------------------------------------------------------
+     * ⚠ knocks to drv_cyl are filled with one memset (compute_init()): keep
+     * them together. */
     uint8_t  rprev[4];
     uint8_t  load_on;           /* the last eight page 0s: at KNOCK_LOAD?    */
     uint8_t  knocks;            /* HEALTH_UNKNOWN before the first 0x6B5     */
@@ -260,10 +262,14 @@ typedef struct {
     torque_t tq;
     tel_t    tel;
 
-    /* --- the two gestures (config.h, 0x6B8): the accelerator's, the
-     * fault memory cleared, and the brake's, the trim switched (6.0) ----- */
+    /* --- the gestures (config.h, 0x6B8): the accelerator's, the fault
+     * memory cleared; the brake's, the trim switched (6.0); the parking
+     * brake's, the last tooth's law switched (9.0), and the tenths the bus
+     * has been live with the engine stopped, to LAW_WAIT_TICKS ---------- */
     gesture_t clear;
     gesture_t trim;
+    gesture_t law;
+    uint8_t   law_live;
 } compute_t;
 
 /* Empty accumulators, nothing known yet. */
@@ -311,11 +317,12 @@ void compute_tel_lambda(compute_t *c);
  * it "not known". */
 bool compute_tel_live(const compute_t *c, uint32_t now_ms);
 
-/* The two gestures, once every 100 ms, from 0x60B's slot: GESTURE_FAULT, or
- * the trim's operation (TRIM_OP_FIX, TRIM_OP_RESTORE), once, when the last
- * press completes one, and the caller sends 0x6B8 (txframes_clear();
- * config.h, "the fault memory cleared by the pedal" and "the ECU's trim
- * switched by the brake"); else GESTURE_NONE. */
+/* The three gestures, once every 100 ms, from 0x60B's slot: GESTURE_FAULT,
+ * the trim's operation (TRIM_OP_FIX, TRIM_OP_RESTORE) or the law's
+ * (LAW_OP_STAND), once, when the last press completes one, and the caller
+ * sends 0x6B8 (txframes_clear(); config.h, "the fault memory cleared by the
+ * pedal", "the ECU's trim switched by the brake" and "the last tooth's law
+ * switched by the parking brake"); else GESTURE_NONE. */
 #define GESTURE_NONE    0u
 #define GESTURE_FAULT   1u
 uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms);

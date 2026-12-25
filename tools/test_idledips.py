@@ -1269,7 +1269,7 @@ def _air_page(reg, word, c5=0x26):
 
 
 class TheIdlesAir(unittest.TestCase):
-    """Learn's units (version 8.0; src/config.h, AIR_*): test_compute.c's
+    """A digit of Learn (version 8.0; src/config.h, AIR_*): test_compute.c's
     twins on TelTrack, and the rule through tel_summary()'s own walk."""
 
     WARM = 8550
@@ -1286,10 +1286,10 @@ class TheIdlesAir(unittest.TestCase):
             [int(d[k], 0) for k in (
                 "AIR_AC", "AIR_ZERO", "AIR_IN", "AIR_OUT", "AIR_WARM_C100", "AIR_WAIT",
                 "AIR_IN_PAGES", "AIR_OUT_PAGES", "LEARN_NONE", "LEARN_BAND1",
-                "LEARN_TRIM", "LEARN_AIR")],
+                "LEARN_TRIM", "LEARN_AIR", "LEARN_LAW")],
             [i.AIR_AC, i.AIR_ZERO, i.AIR_IN, i.AIR_OUT, i.AIR_WARM_C100, i.AIR_WAIT,
              i.AIR_IN_PAGES, i.AIR_OUT_PAGES, i.LEARN_NONE, i.LEARN_BAND1,
-             i.LEARN_TRIM, i.LEARN_AIR])
+             i.LEARN_TRIM, i.LEARN_AIR, i.LEARN_LAW])
         self.assertEqual(int(d["TEL_PAGE_IDLE"], 0), i.TEL_PAGE_IDLE << 4)
         # one byte counts the wait and the longest run
         self.assertLess(i.AIR_WAIT + i.AIR_OUT_PAGES, 256)
@@ -1297,7 +1297,7 @@ class TheIdlesAir(unittest.TestCase):
     def test_learnt_until_an_idle_says_not(self):
         import idledips as i
         t = i.TelTrack()
-        self.assertEqual(t.learn(), 112)
+        self.assertEqual(t.learn(), 1211)
         self.pages(t, 300, -3000, 0, in_gate=False)         # driving, stopped
         self.pages(t, 300, -3000, 0, c5=0x67)               # the A/C asked for
         self.pages(t, 300, -3000, -512, clt=self.WARM - 75)  # cold
@@ -1307,11 +1307,11 @@ class TheIdlesAir(unittest.TestCase):
         self.assertFalse(t.air_short)
         self.pages(t, 1, -3000, -512)
         self.assertTrue(t.air_short)
-        self.assertEqual(t.learn(), 111)
+        self.assertEqual(t.learn(), 1111)
         t.sec_flags = i.FLAG_BAND1
-        self.assertEqual((t.learn(), t.learn(trim=True)), (211, 221))
+        self.assertEqual((t.learn(), t.learn(trim=True)), (2111, 2121))
         t.air_short = False
-        self.assertEqual(t.learn(trim=True), 222)
+        self.assertEqual((t.learn(trim=True), t.learn(trim=True, law=True)), (2221, 2222))
 
     def test_a_word_never_learnt_at_the_idles_second_page(self):
         import idledips as i

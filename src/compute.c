@@ -292,9 +292,7 @@ void compute_init(compute_t *c)
     c->tel.lambda = (int16_t)TEL_S16_UNKNOWN;
     memset(&c->tel.front, HEALTH_UNKNOWN, 7u);      /* front to weak_by */
     c->tel.load = (uint8_t)HEALTH_UNKNOWN;
-    c->tel.knocks = (uint8_t)HEALTH_UNKNOWN;
-    c->tel.pull_ret = c->tel.pull_cyl = (uint8_t)HEALTH_UNKNOWN;
-    c->tel.drv_ret = c->tel.drv_cyl = (uint8_t)HEALTH_UNKNOWN;
+    memset(&c->tel.knocks, HEALTH_UNKNOWN, 5u);     /* knocks to drv_cyl */
 }
 
 void compute_reset_trip(compute_t *c)
@@ -1493,10 +1491,17 @@ void compute_hist(const compute_t *c, hist_record_t *out)
     tel_weak(t->dw_sum, t->dw_n, &out->weak_cyl, &out->weak_by);
 }
 
+/* Where a gesture's pedal stands: its gate closed, up, between the two
+ * thresholds, down. */
+#define AT_CLOSED   0u
+#define AT_UP       1u
+#define AT_BETWEEN  2u
+#define AT_DOWN     3u
+
 /* One gesture a tenth of a second. Closed, it forgets the presses and takes
  * the pedal as down until it is seen up -- one already pressed when the gate
  * opens is not a press. True once, on the last press. */
-static bool gesture_step(gesture_t *gp, bool open, bool pressed, bool released)
+static bool gesture_step(gesture_t *gp, uint8_t at)
 {
     /* A local copy: XC8's compiled stack makes it direct, banked access,
      * where every field behind gp would be indirect (optimisation.md,
@@ -1504,16 +1509,16 @@ static bool gesture_step(gesture_t *gp, bool open, bool pressed, bool released)
     gesture_t g = *gp;
     bool done = false;
 
-    if (!open) {
+    if (at == AT_CLOSED) {
         g.n = 0u;
         g.down = true;
     } else {
         if (g.n != 0u && ++g.ticks > (uint8_t)CLEAR_WINDOW_TICKS) {
             g.n = 0u;
         }
-        if (released) {
+        if (at == AT_UP) {
             g.down = false;
-        } else if (pressed && !g.down) {
+        } else if (at == AT_DOWN && !g.down) {
             g.down = true;
             if (g.n == 0u) {
                 g.ticks = 0u;
@@ -1530,31 +1535,65 @@ static bool gesture_step(gesture_t *gp, bool open, bool pressed, bool released)
 
 uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms)
 {
-    bool live = st->rpm_q4 == 0u && compute_data_live(c, now_ms);
-    uint8_t src = (uint8_t)(st->cyl[2] & CYL_SOURCE_MASK);
+    uint8_t at, w = 0u, release = 0u;
     uint8_t r = GESTURE_NONE;
 
+    /* The engine stopped and the bus live: for how long (LAW_WAIT_TICKS),
+     * and the ECU's release where its status is known -- by the last two,
+     * not one held while another waits (CYL_WAITING): two of the three
+     * command the ECU by it. */
+    if (st->rpm_q4 == 0u && compute_data_live(c, now_ms)) {
+        w = c->law_live;
+        if (w < (uint8_t)LAW_WAIT_TICKS) {
+            w++;
+        }
+        if (st->cyl_n == (uint8_t)CYL_AGREE) {
+            release = st->cyl[3];
+        }
+    }
+    c->law_live = w;
+
     /* The fault memory: 0x6B4 arriving, whether a record is in it or not. */
-    if (gesture_step(&c->clear,
-                     live && compute_tel_live(c, now_ms),
-                     st->throttle >= (uint8_t)CLEAR_PEDAL_DOWN,
-                     st->throttle <= (uint8_t)CLEAR_PEDAL_UP)) {
+    at = AT_CLOSED;
+    if (w != 0u && compute_tel_live(c, now_ms)) {
+        at = AT_BETWEEN;
+        if (st->throttle >= (uint8_t)CLEAR_PEDAL_DOWN) {
+            at = AT_DOWN;
+        } else if (st->throttle <= (uint8_t)CLEAR_PEDAL_UP) {
+            at = AT_UP;
+        }
+    }
+    if (gesture_step(&c->clear, at)) {
         return GESTURE_FAULT;
     }
-    /* The trim: a status known, of an image that trims, the trim running
-     * (FIX) or saved off (RESTORE). Known by the last two, not one held
-     * while another waits (CYL_WAITING): this commands the ECU. */
-    if (src == (uint8_t)CYL_SOURCE_OWN) {
-        r = TRIM_OP_FIX;
-    } else if (src == (uint8_t)CYL_SOURCE_SAVED) {
-        r = TRIM_OP_RESTORE;
+    /* The trim: an image that trims, the trim running (FIX) or saved off
+     * (RESTORE). */
+    at = AT_CLOSED;
+    if (release >= (uint8_t)CYL_TRIM_RELEASE) {
+        uint8_t src = (uint8_t)(st->cyl[2] & CYL_SOURCE_MASK);
+
+        if (src == (uint8_t)CYL_SOURCE_OWN) {
+            r = TRIM_OP_FIX;
+        } else if (src == (uint8_t)CYL_SOURCE_SAVED) {
+            r = TRIM_OP_RESTORE;
+        }
+        if (r != GESTURE_NONE) {
+            at = (st->brake != 0u) ? AT_DOWN : AT_UP;
+        }
     }
-    if (gesture_step(&c->trim,
-                     live && r != GESTURE_NONE &&
-                     st->cyl_n == (uint8_t)CYL_AGREE &&
-                     st->cyl[3] >= (uint8_t)CYL_TRIM_RELEASE,
-                     st->brake != 0u, st->brake == 0u)) {
+    if (gesture_step(&c->trim, at)) {
         return r;
+    }
+    /* The law: an image that has it, no order running, and its setting
+     * known: the status is, so page 9 came, which carries both the four its
+     * number is counted from and the setting. */
+    at = AT_CLOSED;
+    if (w >= (uint8_t)LAW_WAIT_TICKS && release >= (uint8_t)LAW_RELEASE &&
+        (st->trial & LAW_ORDER) == 0u) {
+        at = (st->hand != 0u) ? AT_DOWN : AT_UP;
+    }
+    if (gesture_step(&c->law, at)) {
+        return LAW_OP_STAND;
     }
     return GESTURE_NONE;
 }

@@ -41,32 +41,15 @@ static int16_t oil_c100(uint8_t raw)
 
 void decode_init(decode_state_t *st)
 {
-    st->rpm_q4 = 0;
-    st->torque_ind_cnm = 0;
-    st->throttle = 0;
-
-    st->speed_mmh = 0;
-    st->speed_valid = false;
-
+    /* Nought is right for every field but the five below. One memset and not
+     * a store a field: each of those is an indirect access, and the thirty of
+     * them were 224 bytes more (optimisation.md, section 14). */
+    memset(st, 0, sizeof *st);
     st->clt_c100 = DECODE_TEMP_INVALID;
     st->oil_c100 = DECODE_TEMP_INVALID;
     st->idle_target = IDLE_NO_TARGET;
-
-    st->tank_l = 0;
-    st->tank_valid = false;
-
-    st->fuel_counter = 0;
-    st->fuel_counter_valid = false;
-
-    memset(st->tel2, 0, sizeof st->tel2);
-    st->fault_want = 0u;
     st->fault_hold = FAULT_WAITING;
     st->fault_bcd = FAULT_NOT_KNOWN;
-
-    st->cyl_n = 0u;
-    st->cyl_ms = 0u;
-    memset(st->cyl_own, 0, sizeof st->cyl_own);
-    st->brake = 0u;
 }
 
 /* THE CRC of 0x6B2 and of 0x6B8's request (config.h), A BYTE AT A TIME AND NO LOOP OVER ITS BITS. A byte through the
@@ -239,6 +222,7 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
         /* Bit 7 is the reserve lamp. It is not decoded: nothing in the
          * firmware or on the display uses it, and the display reads 0x320
          * itself with a 0x7F mask anyway. */
+        st->hand = (uint8_t)(data[1] & LAW_HAND_BIT);
         st->tank_l = (uint8_t)(data[2] & 0x7Fu);
         st->tank_valid = true;
         return true;
@@ -296,6 +280,9 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
             st->cyl_own[1] = data[4];
             st->cyl_own[2] = data[2];
             st->cyl_own[3] = data[3];
+            st->trial = data[6];                /* the idle's setting  */
+        } else if (n == TEL_PAGE_TUNE) {
+            st->tune_num = data[2];
         } else if (n == TEL_PAGE_FAULT) {       /* the fault memory    */
             n = data[1];
             if (n == 0u) {                      /* empty: code 0       */

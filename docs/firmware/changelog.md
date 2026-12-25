@@ -70,7 +70,36 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing.
+**Major: the TRI changes** — Learn's row moves to another frame — so the
+converter is flashed and the file uploaded together.
+
+- **Learn is four digits, each 1 or 2, 1111 to 2222** (the owner,
+  25/12/2026; aqyecu's proposal E15): the thousands the crank wheel's band
+  1, the hundreds the idle's air, both the ECU's own learning; then ours,
+  the tens the idle trim running and **the units the last tooth's law in
+  force, which is new** (ECU release 12; read from 0x6B6's page 9, b6). 2222
+  is all four, 2221 the law switched off, 2122 or 1122 the usual after a
+  write of the ECU. What read 222 reads 2222 or 2221, what read 221 reads
+  212x. **It is over a byte, so it leaves 0x604 b6 for 0x609 b5–b6**, a word
+  one up; 0x604 b6 is 0 (`frames.md`, *Learn*).
+- **The last tooth's law switched by the parking brake** (the owner, the
+  same day: "with the converter alone"). The ignition on, the engine
+  stopped, **about four seconds after the key: the parking brake pulled
+  three times** within seven seconds, released between. One request on 0x6B8
+  turns the law off (setting 0) or back on (setting 1, tooth48), kept by the
+  ECU for every later start; Learn's last digit is the acknowledgement.
+  Nothing goes to an ECU before release 12, on a state not known or while
+  the laptop's order of two settings runs (`frames.md`, *0x6B8 … the parking
+  brake*).
+- **Why four seconds**: the cluster sends the parking brake as released for
+  the first 3 s of every key-on, brake on or not (measured on 19 key-ons,
+  `can-decoding.md`, *The parking brake at the key*), which would have
+  counted as a pull nobody made. The converter does not look at it for the
+  first 3.5 s of the bus.
+- **Nothing else on the bus moves**: the other two gestures and every other
+  byte are 8.0's, and the EEPROM's layout is 7.4's. 228 bytes of program
+  memory left; what made the room is `optimisation.md`, section 14, and the
+  worst pass, 8.1 ms, `timing.md`, *The guard rail*.
 
 ---
 

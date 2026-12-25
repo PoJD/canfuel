@@ -167,6 +167,10 @@ LOOPS = {
                               (None, 4,                   "the status against the one before")],
     "_decode_crc8":          [(None, 8,                   "the CRC, a byte a trip")],
     "_memcpy":               [(None, 8,                   "at most a frame")],
+    # Counted from version 9.0; until then it stood under NOT_LOOPS, though
+    # the gathers fill a frame's fields with it. The start-up's two, a whole
+    # struct each, are longer and in no budget.
+    "_memset":               [(None, 8,                   "at most a frame, outside the start-up and slot_fuel")],
 }
 
 # Loops that spin waiting for a peripheral, not for the CPU. Their duration is
@@ -228,7 +232,6 @@ NOT_LOOPS = {
     # the whole thing, and the function did not exist in the listing. Counting
     # the refusals into the 0x603 diagnostic frame is what made it a real call.
     "_hal_can_send",
-    "_memset",
     "__initialization",
 }
 
@@ -254,7 +257,9 @@ BUDGETS = {
     "slot_fuel":    ("slots = 0 mod 5: the A/D, the gather and 0x600", 3600.0),
     "slot_engine":  ("slots = 1 mod 5: 0x601", 500.0),
     "slot_lambda":  ("slots = 3 mod 5: the tenth's lambda and 0x608", 1500.0),
-    "slot_air":     ("slots = 4 mod 5: 0x60B", 500.0),
+    # 0.9 ms since version 9.0's third gesture, 0.5 before; docs/firmware/timing.md
+    # says why, and why the ordinary pass's went from 8.0 to 8.5.
+    "slot_air":     ("slots = 4 mod 5: the gestures and 0x60B", 900.0),
     "slot_trip":    ("slot 2: the trip totals and 0x602", 1200.0),
     "slot_health":  ("slot 7: the ECU frame's second and 0x604", 4000.0),
     "slot_rough":   ("slot 12: the weakest cylinder and 0x605", 1200.0),
@@ -270,7 +275,7 @@ BUDGETS = {
     # decodes; at the limit, a full FIFO of the dearest: two 0x280, one
     # 0x480, one 0x6B2 and four of the ECU's own. Version 3.0's specification asked for under 6 ms at the limit; this build is
     # not there (timing.md says what it costs).
-    "pass_ordinary": ("the worst ordinary pass, no EEPROM write", 8000.0),
+    "pass_ordinary": ("the worst ordinary pass, no EEPROM write", 8500.0),
     "pass_limit":    ("the worst pass at the limit, no EEPROM write", 12000.0),
 }
 
@@ -448,13 +453,16 @@ def budgets(words, calls, loops, constants):
         cost("_hal_sys_vdd_c")
         + 88                                    # 22 us of A/D conversion, DS39977C 23.5
         + cost("_txframes_gather")
+        # its memset() is over the whole tx_values_t, 80 bytes (the listing's
+        # `ds' under _tx), and LOOPS counts eight: the rest, 15 cycles a trip
+        + (80 - 8) * 15
         + cost("_txframes_fuel")
         + send
         + cost("_leds_update")
     )
     # 0x601 and 0x60B each have a slot of their own (version 4.0, 20 ms).
     slot_engine = cost("_txframes_engine") + send
-    # The two gestures (4.0, 6.0) are looked at in 0x60B's; their frame goes
+    # The three gestures (4.0, 6.0, 9.0) are looked at in 0x60B's; their frame goes
     # out in 0x60B's place, so the dearer of the two is counted.
     slot_air = (cost("_compute_clear_step")
                 + max(cost("_txframes_air"), cost("_txframes_clear")) + send)

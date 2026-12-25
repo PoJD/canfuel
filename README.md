@@ -12,7 +12,7 @@ wired to the engine: every figure comes off the bus. Consumption, range, torque,
 power and the evenness of the idle are made of frames the car sends as it left
 the factory; the figures by cylinder, the knock control's and the lambda loop's
 are the engine ECU's own, from an ECU image that sends them (*Status*, below).
-It asks the ECU for something only on the driver's gesture with a pedal. *(Developed and verified on a 2.0 AQY with a
+It asks the ECU for something only on the driver's gesture with a pedal or the parking brake. *(Developed and verified on a 2.0 AQY with a
 CANchecked MFD15 Gen2 display; the signal decoding is specific to that
 powertrain bus, the rest is not.)*
 
@@ -36,7 +36,7 @@ the layout and the reasoning behind every figure.
 | **0x606** the misfires, every second | each cylinder's misfires, the ECU's own count, in the last minute of idle and through the drive |
 | **0x607** the knock control, every second | the retard in the last full-throttle pull and the drive's largest, and which cylinder; the drive's **Knocks**; **CylConfig**, which idle bytes the ECU uses (5.0) |
 | **0x608** lambda, 10× a second | the lambda controller, both probes, the adaptations 032, the altitude factor |
-| **0x609** this drive, every second | the drive's warm idle: minutes, mean IdleHealth, misfires a minute (**DrvMisfIdle**), the weakest cylinder and by how much; and **DrvMisf** (7.0), every misfire of the whole drive, idle or load |
+| **0x609** this drive, every second | the drive's warm idle: minutes, mean IdleHealth, misfires a minute (**DrvMisfIdle**), the weakest cylinder and by how much; and **DrvMisf** (7.0), every misfire of the whole drive, idle or load; and **Learn** (here from 9.0): four digits, each 1 or 2 — the crank wheel's band 1 learnt, the idle's air learnt, the ECU's idle trim running, the last tooth's law of the idle's spark in force; 2222 is all four |
 | **0x60B** the ECU's cells as they are, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel9`, which the display cannot read itself |
 
 **It can also clear the ECU's fault memory** (4.0): the ignition on, the
@@ -48,9 +48,14 @@ seconds — the adaptations go with the faults
 cylinder that the ECU evens out by itself: the ignition on, the engine stopped,
 the brake pressed three times within seven seconds. Off holds the image's own
 four; the same again starts the trim afresh from them, and **Learn** on the display shows
-which (its middle digit 2 while the trim runs; from 8.0 Learn is three digits, each 1 or 2:
-the crank wheel's band 1 learnt, the trim running, the idle's air learnt — 222 with all three). Both gestures need an ECU image
-that takes the request.
+which: its third digit is 2 while the trim runs.
+
+**And switch the idle's spark law on the crank's last tooth off and on** (9.0):
+the ignition on, the engine stopped, about four seconds after the key the
+parking brake pulled three times within seven seconds. The ECU keeps it for
+every later start, and Learn's last digit is 2 while the law is in force. All
+three gestures need an ECU image that takes the request
+([`frames.md`](docs/firmware/frames.md), *0x6B8*).
 
 What else it does on its own:
 
@@ -101,8 +106,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,514 B | 32,768 B | 99.2 % | the firmware itself |
-| Data space | 1,612 B | 3,649 B | 44.2 % | RAM |
+| Program space | 32,540 B | 32,768 B | 99.3 % | the firmware itself |
+| Data space | 1,633 B | 3,649 B | 44.8 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written

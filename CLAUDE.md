@@ -221,7 +221,7 @@ txframes_rough(&tx, buf);  hal_can_send(CAN_ID_TX_ROUGH, buf, TXFRAME_DLC);
 txframes_gather_knock(&tx, &cp, now_ms);    /* 0x607 */
 decode_cyl_age(&st, now_ms);                /* CylConfig's status, its age (5.0) */
 txframes_knock(&tx, &st, buf); hal_can_send(CAN_ID_TX_KNOCK, buf, TXFRAME_DLC);
-txframes_gather_drive(&tx, &cp, now_ms);    /* 0x609 this drive */
+txframes_gather_drive(&tx, &cp, &st, now_ms); /* 0x609 this drive, Learn */
 txframes_hist(&tx, buf);   hal_can_send(CAN_ID_TX_DRIVE, buf, TXFRAME_DLC);
 if (!PULL_RUNNING())                        /* no EEPROM write in a pull */
     persist_save(&ps, &rec, now_ms);        /* decides itself whether to write */
@@ -351,7 +351,8 @@ CylConfig: which four idle bytes the ECU says it uses, from its status
 0x6B2** (an image ending in `-tel6`; two statuses that hold and agree,
 the number before standing until they do, none older than 500 ms; `frames.md`, *CylConfig*) — **0x608** lambda, the
 probes and 032 ten times a second, **0x609** this drive's warm idles
-and, since 7.0, every misfire of the whole drive (b3)
+and, since 7.0, every misfire of the whole drive (b3), **since 9.0 Learn
+(b5–b6)**
 (0x60A the previous drive's until 3.0); **since 4.0 0x60B carries the ECU's
 cells as they are**: the air, the plate, the
 spark, the intake air, a fault's code and the ECU's supply voltage, ten
@@ -362,17 +363,20 @@ range; never a reading of 0. Without 0x6B4 every figure of the three is "not
 known". The coupling to `kicad` is the pin table above, one-way and frozen.
 
 **0x6B8 is the one identifier that commands another unit**, once, on a
-driver's pedal gesture alone: the engine ECU's fault memory cleared by the
+driver's gesture alone: the engine ECU's fault memory cleared by the
 accelerator (4.0; `config.h`, `CLEAR_*`), and since 6.0 its idle trim
 switched by the brake — a FIX while it trims, a RESTORE while it is saved
 off, only on an image that trims (release 4, `-tel8`; `config.h`,
-`TRIM_*`). `frames.md`, both *0x6B8* sections. **Since 6.0 CylConfig's
-digits are each cylinder's step from set B** (5555 is B) and 0x604 b6 is
-Learn — **from 8.0 three digits, each 1 or 2** (*the maintainer*,
-24/12/2026): the hundreds band 1 learnt, the tens the trim running, the
-units the idle's air learnt, read from 0x6B6's page 2 (`frames.md`, *The
-idle's air learnt*); 111 to 222 (to 7.5: 0, 1 the trim, 10 band 1, 11
-both).
+`TRIM_*`) — and since 9.0 the last tooth's law switched by the parking
+brake, 3.5 s after the key at the soonest (the cluster sends that bit as 0
+for its first 3 s), only on release 12 or later (`LAW_*`). `frames.md`, the
+three *0x6B8* sections. **Since 6.0 CylConfig's
+digits are each cylinder's step from set B** (5555 is B). **Learn is four
+digits from 9.0, each 1 or 2, on 0x609 b5–b6** (*the maintainer*,
+25/12/2026): the thousands band 1 learnt, the hundreds the idle's air learnt
+(0x6B6's page 2), the tens the trim running, the units the last tooth's law
+in force (page 9); 2222 is all four, and there is no fifth digit
+(`frames.md`, *Learn*, with the older layouts on 0x604 b6).
 
 The display has 63 rows at most, so not every field sent has one (mfd15's
 `docs/sensors.md`, *Overview*). Useful check: the raw ECU counter (0x480 b2–3,

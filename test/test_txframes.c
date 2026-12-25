@@ -18,11 +18,10 @@
  *   0603;0;6;2 Uptime (a row until 5.0; CylConfig has it since)
  *   0604;0;0;1 IdleHealth  0604;0;1;1 IdleSec  0604;0;2;1 MisfIdle
  *   0604;0;3;1 CylWeak     0604;0;4;1 WeakBy (x 0.02)  0604;0;5;1 Load
- *   0604;0;6;1 Learn (x 1, -1: 111 to 222, three digits each 1 or 2, 8.0;
- *              0, 1, 10, 11 from 6.0 to 7.5)
+ *              (b6 free, 0; Learn's from 6.0 to 8.0)
  *   0604;0;7;1 IdleNow (mask 0001), Counting (shift 3, mask 0008),
  *              MisfValid (shift 4, mask 0010); bit 2, Band1, a row until 6.0
- *              (Learn's tens since, its hundreds from 8.0)
+ *              (a digit of Learn since, its thousands from 9.0)
  *   0605;0;0;2 Rough1  0605;0;2;2 Rough2  0605;0;4;2 Rough3
  *   0605;0;6;2 Rough4  (signed, x 0.01)
  *   0606;0;0;1 .. 0606;0;3;1 Misf1-Misf4  0606;0;4;1 .. 0606;0;7;1 DrvMisf1-4
@@ -32,7 +31,9 @@
  *   0608;0;0;2 Lambda (signed)  0608;0;2;1 Front  0608;0;3;1 Rear
  *   0608;0;4;1 Adapt1  0608;0;5;1 Adapt2  0608;0;6;1 Altitude
  *   0609;0;0;1 DrvIdleMin  0609;0;1;1 DrvHealth  0609;0;2;1 DrvMisfIdle (x 0.1)
- *   0609;0;3;1 DrvMisf (7.0)  0609;0;4;1 DrvWeakBy  (b5, b6 free, 0)
+ *   0609;0;3;1 DrvMisf (7.0)  0609;0;4;1 DrvWeakBy
+ *   0609;0;5;2 Learn (a word, x 1, -1: 1111 to 2222, four digits each 1 or 2,
+ *              9.0; test_cylconfig.c holds them)
  *   0609;0;7;1 DrvWeakCyl (shift 2, mask 001C)
  *   060A: not sent since 4.0 (the previous drive, 0x609's layout)
  *   060B;0;0;2 Air  060B;0;2;1 Plate  060B;0;3;1 Spark (inverted)
@@ -512,7 +513,7 @@ static void test_health_frame_offsets(void)
     v.health_weak_cyl = 3u;
     v.health_weak_by  = 0x55u;
     v.health_load     = 0x66u;
-    v.health_learn    = 222u;
+    v.learn           = 2223u;          /* not this frame's */
     v.health_flags    = HEALTH_FLAG_IDLING | HEALTH_FLAG_DATA_LIVE |
                         HEALTH_FLAG_BAND1 | HEALTH_FLAG_COUNTING |
                         HEALTH_FLAG_MISF_VALID;
@@ -524,7 +525,7 @@ static void test_health_frame_offsets(void)
     TT_EQ(out[3], 4u);                  /* CylWeak 3               */
     TT_EQ(out[4], 0x56u);               /* WeakBy                  */
     TT_EQ(out[5], 0x67u);               /* Load                    */
-    TT_EQ(out[6], 223u);                /* Learn 222, one up       */
+    TT_EQ(out[6], 0u);                  /* free since 9.0          */
 
     /* The TRI rows read single bits as shift = n, mask = 1 << n. */
     TT_EQ(HEALTH_FLAG_IDLING, 0x01u);
@@ -550,7 +551,7 @@ static void test_the_ecu_frames_read_unknown_on_a_quiet_bus(void)
 
     compute_init(&c);
     memset(&v, 0, sizeof v);
-    txframes_gather_health(&v, &c, &st, late);
+    txframes_gather_health(&v, &c, late);
     txframes_health(&v, out);
     for (i = 0; i < 7u; i++) {
         TT_EQ(out[i], 0u);
@@ -594,7 +595,7 @@ static void test_no_ecu_frame_is_not_known_not_zero(void)
 
     TT_TRUE(replay_log("54_8z_first_drive_z1.txt", &r));
     memset(&v, 0, sizeof v);
-    txframes_gather_health(&v, &r.cp, &r.st, r.cp.last_data_ms);
+    txframes_gather_health(&v, &r.cp, r.cp.last_data_ms);
     txframes_health(&v, out);
     TT_TRUE(out[0] != 0u);
     TT_TRUE(out[1] != 0u);
@@ -608,7 +609,7 @@ static void test_no_ecu_frame_is_not_known_not_zero(void)
     TT_EQ(out[4], 0u);
     TT_EQ(out[5], 0u);                  /* CylConfig from 0x6B2    */
     TT_EQ(out[6], 0u);
-    txframes_gather_drive(&v, &r.cp, r.cp.last_data_ms);
+    txframes_gather_drive(&v, &r.cp, &r.st, r.cp.last_data_ms);
     txframes_hist(&v, out);
     TT_TRUE(out[1] != 0u);              /* DrvHealth from 0x280    */
     TT_EQ(out[2], 0u);                  /* DrvMisf from 0x6B0      */
@@ -733,6 +734,7 @@ static void test_drive_frame_offsets(void)
     v.hist.weak_by = 0x12u;
     v.hist.weak_cyl = 3u;
     v.hist_flags = HIST_FLAG_DATA_LIVE;
+    v.learn = 2223u;                    /* one up already, as gathered */
     txframes_hist(&v, out);
 
     TT_EQ(out[0], 22u);                 /* IdleMin, whole minutes  */
@@ -740,8 +742,7 @@ static void test_drive_frame_offsets(void)
     TT_EQ(out[2], 0x51u);               /* MisfIdle, ten up        */
     TT_EQ(out[3], 0x2Bu);               /* Misf, the whole drive's */
     TT_EQ(out[4], 0x13u);               /* WeakBy                  */
-    TT_EQ(out[5], 0u);                  /* free since 7.0          */
-    TT_EQ(out[6], 0u);
+    TT_EQ(be16(out + 5), 2223u);        /* Learn 2222 (9.0)        */
     TT_EQ(out[7] & 0x03u, HIST_FLAG_DATA_LIVE);
     TT_EQ((out[7] & 0x1Cu) >> 2, 3u);   /* WeakCyl, not biased     */
     TT_EQ(HIST_WEAKCYL_SHIFT, 2u);
@@ -756,13 +757,15 @@ static void test_drive_frame_offsets(void)
 static void test_drive_frames_read_unknown_on_a_quiet_bus(void)
 {
     compute_t c;
+    decode_state_t st;
     tx_values_t v;
     uint8_t out[TXFRAME_DLC];
     size_t i;
 
     compute_init(&c);
+    decode_init(&st);
     memset(&v, 0, sizeof v);
-    txframes_gather_drive(&v, &c, 10u * DATA_TIMEOUT_MS);
+    txframes_gather_drive(&v, &c, &st, 10u * DATA_TIMEOUT_MS);
     txframes_hist(&v, out);
     for (i = 0; i < 7u; i++) {
         TT_EQ(out[i], 0u);
@@ -999,7 +1002,7 @@ static void test_the_drive_on_the_wire(void)
     TT_EQ(unwire(out[4], WIRE_BIAS), 13u);      /* Knocks               */
     TT_TRUE(out[7] & KNOCK_FLAG_LIVE);
 
-    txframes_gather_drive(&v, &r.cp, at);
+    txframes_gather_drive(&v, &r.cp, &r.st, at);
     txframes_hist(&v, out);
     {
         hist_record_t h;
@@ -1011,8 +1014,9 @@ static void test_the_drive_on_the_wire(void)
     }
     TT_EQ(unwire(out[1], WIRE_BIAS), 52u);      /* Health               */
     TT_EQ(unwire(out[2], WIRE_BIAS_TENTHS), 9u);/* 0.9 a minute         */
-    TT_EQ(out[5], 0u);
-    TT_EQ(out[6], 0u);
+    TT_EQ(be16(out + 5) - WIRE_BIAS, 2211u);    /* Learn: band 1 and the
+                                                 * idle's air; no 0x6B2, no
+                                                 * page 9 in it           */
     TT_EQ((out[7] >> HIST_WEAKCYL_SHIFT) & 7u, 4u);
     TT_TRUE(out[7] & HIST_FLAG_DATA_LIVE);
 

@@ -329,15 +329,15 @@ int main(void)
             } else if (sub == (uint8_t)TX_SUB_AIR) {
                 /* 0x60B, the ECU's cells as they are (version 4.0) --
                  * or, the one time the pedal has asked for it, the clearing
-                 * of the fault memory or the trim's request in its place
-                 * (4.0, 6.0): still one frame a
+                 * of the fault memory, the trim's or the law's request in
+                 * its place (4.0, 6.0, 9.0): still one frame a
                  * slot, and a 0x60B missed is a tenth of a second. */
                 uint16_t id = CAN_ID_TX_AIR;
                 uint8_t g = compute_clear_step(&cp, &st, now);
 
                 if (g != (uint8_t)GESTURE_NONE) {
                     id = CAN_ID_TX_CLEAR;
-                    txframes_clear(g, st.cyl_num, buf);
+                    txframes_clear(g, &st, buf);
                 } else {
                     txframes_air(&cp, &st, now, buf);
                 }
@@ -401,7 +401,7 @@ int main(void)
                  * frame's second closes here first, once a second, so that
                  * 0x604 to 0x607 and 0x609 all read the same second. */
                 compute_tel_second(&cp, &st);
-                txframes_gather_health(&tx, &cp, &st, now);
+                txframes_gather_health(&tx, &cp, now);
                 txframes_health(&tx, buf);
                 send(CAN_ID_TX_HEALTH);
             } else if (slot == (uint8_t)TX_SLOT_ROUGH) {
@@ -423,8 +423,8 @@ int main(void)
                 txframes_knock(&tx, &st, buf);
                 send(CAN_ID_TX_KNOCK);
             } else if (slot == (uint8_t)TX_SLOT_DRIVE) {
-                /* 0x609, this drive so far. */
-                txframes_gather_drive(&tx, &cp, now);
+                /* 0x609, this drive so far, and Learn. */
+                txframes_gather_drive(&tx, &cp, &st, now);
                 txframes_hist(&tx, buf);
                 send(CAN_ID_TX_DRIVE);
             } else if (slot == (uint8_t)TX_SLOT_PERSIST) {
