@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 9.0 | `0bb4d78` | `79baf6d` | not yet |
 | 8.0 | `19e7a5b` | `cb0fd07` | 25/12/2026 |
 | 7.5 | `ebd0911` | `c230796` | never (8.0 in its place) |
 | 7.4 | `73ec742` | `c230796` | 24/12/2026 |
@@ -70,8 +71,31 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-**Major: the TRI changes** — Learn's row moves to another frame — so the
-converter is flashed and the file uploaded together.
+Nothing.
+
+---
+
+## 9.0 — cut 25/12/2026, not flashed yet
+
+Changes since 8.0. **Major: the TRI changes** — Learn's row moves to another
+frame, mfd15's `79baf6d` — so **the converter is flashed and the file
+uploaded together** (mfd15's `python tools/odss.py tri`; the pages stay).
+One without the other reads −1 in Learn's tile and nothing else is touched.
+The flash is the usual one, `python tools/flash.py --power-from-programmer
+--preserve-eeprom`; the trip record survives it. The ECU's image stays as it
+is; the law's digit and its switch need release 12. **Not read on a bench,
+and neither the digits nor the gesture seen in the car.**
+
+**On the display after the flash** (page 4's Learn), the ignition on and the
+engine stopped: **2222** — band 1 learnt, the idle's air at its default, the
+trim running, the last tooth's law in force, as release 12 stands in the car
+(`tooth48`); 2221 if the law was switched off from the laptop. Then the new
+gesture, **about four seconds after the key at the soonest: the parking
+brake pulled three times within seven seconds, released between — 2221; the
+same again — 2222**. On a slope in gear, or a foot on the brake. The brake
+pedal's gesture moves the third digit, 2222 ↔ 2212. After a write of the ECU
+2122, or 1122 until band 1 is learnt, and the hundreds go to 2 as 8.0's
+units did (below). Every other figure is 8.0's.
 
 - **Learn is four digits, each 1 or 2, 1111 to 2222** (the owner,
   25/12/2026; aqyecu's proposal E15): the thousands the crank wheel's band
