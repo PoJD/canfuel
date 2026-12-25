@@ -85,8 +85,10 @@ uploaded together** (mfd15's `python tools/odss.py tri`; the pages stay).
 One without the other reads −1 in Learn's tile and nothing else is touched.
 The flash is the usual one, `python tools/flash.py --power-from-programmer
 --preserve-eeprom`; the trip record survives it. The ECU's image stays as it
-is; the law's digit and its switch need release 12. **Not read on a bench,
-and neither the digits nor the gesture seen in the car.**
+is; the law's digit and its switch need release 12. **Not read on a bench;
+checked in the car** the same day, with mfd15's file on the display (the
+owner: "all ok and works"), against the list below; the figures themselves
+were not noted down.
 
 **On the display after the flash** (page 4's Learn), the ignition on and the
 engine stopped: **2222** — band 1 learnt, the idle's air at its default, the
