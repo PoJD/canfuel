@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 9.1 | `d8d94ff` | `79baf6d` | not yet |
+| 9.1 | `d8d94ff` | `79baf6d` | 26/12/2026 |
 | 9.0 | `0bb4d78` | `79baf6d` | 25/12/2026 |
 | 8.0 | `19e7a5b` | `cb0fd07` | 25/12/2026 |
 | 7.5 | `ebd0911` | `c230796` | never (8.0 in its place) |
@@ -76,7 +76,9 @@ Nothing.
 
 ---
 
-## 9.1 — cut 26/12/2026, not flashed yet
+## 9.1 — flashed 26/12/2026
+
+Hex SHA-256 `4de1eaa018cb640391a44d5169c67952bb13e6374d547d4bf4975e7f8230833d`.
 
 Changes since 9.0. **Minor: no frame's layout changes, the display's file
 stays** (mfd15's `79baf6d`). For the ECU's release 13 (aqyecu's
