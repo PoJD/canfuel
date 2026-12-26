@@ -71,7 +71,32 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-Nothing.
+For the ECU's release 13 (aqyecu's `ecu/changelog.md`), and right on
+release 12 as well, so it can be flashed before the ECU is written. No
+frame's layout changes: the display's file stays.
+
+- **CylConfig: a byte further than four steps from the image's own reads 1
+  or 9** (the owner, 26/12/2026: release 13's trim reaches six steps either
+  way, "the four digits stay"). To 9.0 such a byte had no digit and the
+  whole number read "not known", which a trim past its fourth step would
+  have been all the time. Each of 1 and 9 now stands for four steps and for
+  more; **the digits add to 20 while the trim runs**, and what is missing
+  from 20, or over it, is how far past its digit a cylinder stands. Only for
+  a byte the ECU takes, 124 to 140: any other that far out is still "not
+  known". Up to four steps every digit is what it was (`frames.md`,
+  *CylConfig*).
+- **The parking brake's gesture turns the law on with a RESTORE, and no
+  longer names a setting** (the owner, 26/12/2026: the converter not rebuilt
+  at every change of an image's default). From ECU release 13 "on" is one
+  request that drops whatever setting the ECU keeps, so that the image's own
+  is in force at once and at every later start — `tooth48+early30` on
+  release 13, and on a later image whatever that one runs by itself. On
+  release 12, which has no such request, it is `tooth48` asked for by name,
+  as in 9.0. A converter to 9.0 would ask release 13 for `tooth48` alone and
+  so move the idle's injection end back, for every later start. Off is a
+  setting of 0 as before (`frames.md`, *0x6B8 … the parking brake*).
+
+60 bytes of program memory; 168 are left.
 
 ---
 

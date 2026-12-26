@@ -3487,7 +3487,7 @@ static void test_three_pulls_switch_the_law_once(void)
     TT_EQ(law_pulls(13u, 3u, 5u, 5u, &b, &op), 1u);
     TT_EQ(op, LAW_OP_STAND);
 
-    /* The request, against aqyecu's m59tune.try_request(): the setting the
+    /* The request, against aqyecu's m59tune.request(): the setting the
      * other way from the one in force, the number after the tuning's own
      * last, 1 after 255; 0x6B2's is not it. */
     decode_init(&st);
@@ -3516,6 +3516,38 @@ static void test_three_pulls_switch_the_law_once(void)
     st.trial = 0x02u;
     txframes_clear(LAW_OP_STAND, &st, out);
     TT_TRUE(memcmp(out, "\x54\x75\0\0\0\0\x08\x85", 8u) == 0);
+
+    /* THE IMAGE'S OWN, NOT NAMED (9.1). From release 13 the ECU takes a
+     * RESTORE: the kept setting dropped, its own in force, whatever that
+     * is -- so "on" is that request there, noughts behind it, and no
+     * setting of an image stands in this firmware but release 12's. "Off"
+     * is a STAND of 0 on every release. The release is the status's, which
+     * the gesture asks for known before it fires. Against aqyecu's
+     * m59tune.request(m59try.OP_RESTORE, n). */
+    st.cyl[3] = LAW_RESTORE_RELEASE;
+    st.trial = 0u;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x76\0\0\0\0\x08\xFE", 8u) == 0);
+    st.tune_num = 255u;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x76\0\0\0\0\x01\xC1", 8u) == 0);
+    st.tune_num = 7u;
+    st.trial = 0x30u;               /* the laptop's early30 alone: no gain */
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x76\0\0\0\0\x08\xFE", 8u) == 0);
+    st.trial = 49u;                 /* release 13's own, tooth48+early30 */
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\0\0\0\0\x08\x85", 8u) == 0);
+    st.trial = LAW_SETTING;         /* tooth48 kept from release 12's days */
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\0\0\0\0\x08\x85", 8u) == 0);
+    st.cyl[3] = 200u;               /* any later release: the same request */
+    st.trial = 0u;
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x76\0\0\0\0\x08\xFE", 8u) == 0);
+    st.cyl[3] = LAW_RELEASE;                        /* and 12 as it was */
+    txframes_clear(LAW_OP_STAND, &st, out);
+    TT_TRUE(memcmp(out, "\x54\x75\x01\0\0\0\x08\xE7", 8u) == 0);
 }
 
 /* The whole way: a pull's request as the bytes, the ECU's answer on page 9
@@ -3557,6 +3589,49 @@ static void test_the_law_goes_off_and_on_again(void)
     TT_EQ(out[2], LAW_SETTING);
     TT_EQ(out[6], 9u);
     TT_EQ(decode_crc8(out, 8u), 0u);
+}
+
+/* The whole way on release 13, from the car's frames, with two own settings
+ * an image might run by itself: three pulls for 0, three more for a RESTORE
+ * -- the same bytes whichever the own one is. */
+static void test_the_law_on_is_the_images_own(void)
+{
+    static const uint8_t k_own[2] = { 49u, 0x4Du };
+    unsigned i, turn, which;
+
+    for (which = 0u; which < 2u; which++) {
+        compute_t c;
+        decode_state_t st;
+        uint32_t now = 1000u;
+        uint8_t d[8], out[8], op = GESTURE_NONE;
+        law_bus_t b = {0};
+
+        trim_status(d, 0x60u, LAW_RESTORE_RELEASE, 7u);
+        b.cyl = d;
+        b.trial = k_own[which];
+        b.num = 7u;
+        compute_init(&c);
+        decode_init(&st);
+        TT_EQ(law_hold(&c, &st, &now, true, &b, 40u, &op), 0u);
+        for (turn = 0u; turn < 2u; turn++) {
+            for (i = 0u; i < 2u; i++) {
+                TT_EQ(law_hold(&c, &st, &now, false, &b, 4u, &op), 0u);
+                TT_EQ(law_hold(&c, &st, &now, true, &b, 4u, &op), 0u);
+            }
+            TT_EQ(law_hold(&c, &st, &now, false, &b, 4u, &op), 0u);
+            TT_EQ(law_hold(&c, &st, &now, true, &b, 1u, &op), 1u);
+            TT_EQ(op, LAW_OP_STAND);
+            txframes_clear(op, &st, out);
+            TT_EQ(out[0], LAW_REQUEST);
+            TT_EQ(out[1], (turn == 0u) ? LAW_OP_STAND : LAW_OP_RESTORE);
+            TT_EQ(out[2] | out[3] | out[4] | out[5], 0u);
+            TT_EQ(out[6], 8u + turn);
+            TT_EQ(decode_crc8(out, 8u), 0u);
+            b.trial = (turn == 0u) ? 0u : k_own[which];     /* the ECU took it */
+            b.num = out[6];
+            TT_EQ(law_hold(&c, &st, &now, true, &b, 30u, &op), 0u);
+        }
+    }
 }
 
 static void test_nothing_else_switches_the_law(void)
@@ -3804,6 +3879,7 @@ int main(void)
     TT_RUN(test_nothing_else_switches_the_trim);
     TT_RUN(test_three_pulls_switch_the_law_once);
     TT_RUN(test_the_law_goes_off_and_on_again);
+    TT_RUN(test_the_law_on_is_the_images_own);
     TT_RUN(test_nothing_else_switches_the_law);
     TT_RUN(test_the_three_gestures_keep_apart);
     TT_RUN(test_cranking_is_not_torque);

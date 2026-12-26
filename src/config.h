@@ -546,9 +546,9 @@
  *
  * WHAT GOES OUT: ONE NUMBER OF FOUR DIGITS, cylinders 1, 2, 3, 4 from the
  * left, a digit for each byte: ITS STEP FROM THE IMAGE'S OWN BYTE -- 5 is
- * that byte, 6 one step richer ... 9 four, 4 one
- * leaner ... 1 four (version 6.0; the owner, 21/12/2026: "the four
- * corrections, as they move").
+ * that byte, 6 one step richer ... 9 four AND MORE, 4 one
+ * leaner ... 1 four AND MORE (version 6.0; the owner, 21/12/2026: "the four
+ * corrections, as they move"; "and more" from 9.1, below).
  *
  * WHICH FOUR ARE THE IMAGE'S OWN (version 7.3; the owner, 24/12/2026: 5555
  * always the image's own): release CYL_OWN_RELEASE and later say them,
@@ -560,11 +560,25 @@
  * from B: release 11's own 131 / 127 / 136 / 134 read 8435.
  *
  * Any byte, odd or
- * even, CYL_REACH either side of the image's own has its digit: the trim of an image
- * ending in -tel8 steps by one byte and never further than that from the
- * image's own (aqyecu's ecu/README.md, *The idle's bytes trimmed by the
- * ECU*), so every four it can reach has a number. A byte further away has
- * none and the whole number is then "not known": never rounded. Version 5.0
+ * even, CYL_REACH either side of the image's own has its digit: the trim of
+ * an image ending in -tel8 steps by one byte, and to the ECU's release 12
+ * never further than that from the image's own (aqyecu's ecu/README.md,
+ * *The idle's bytes trimmed by the ECU*).
+ *
+ * FURTHER THAN THE REACH IS 1 OR 9 (version 9.1; the owner, 26/12/2026: the
+ * ECU's release 13 trims six steps either way, and the number stays the
+ * four digits it is). A byte under the reach reads 1 and one over it 9, so
+ * each of the two stands for CYL_REACH steps and for more -- which of them,
+ * the digit does not say. THE SUM TELLS IT (his): the trim moves one byte
+ * up and another down, so its four steps add to nought and the four digits
+ * to 20; where they do not, a cylinder is past its digit by what is
+ * missing. Only for a byte the ECU takes, CYL_BYTE_LOW to CYL_BYTE_HIGH
+ * (aqyecu's cylfuel.LOWEST, HIGHEST: a request's and the trim's own
+ * bounds): one outside them and further than the reach has no digit, and
+ * the whole number is then "not known" as before -- a status that carries
+ * it is no ECU's of ours. To 9.0 every byte further than the reach had
+ * none: release 13's trim would have read "not known" at its fifth step.
+ * Version 5.0
  * gave a digit to the even bytes 128-140 alone, which a trim stands off
  * most of the time; the owner's 124-140 in steps of two would have kept
  * that fault (a decision, 21/12/2026). It is a LABEL of what the ECU says
@@ -632,7 +646,9 @@
 #define CYL_B_2                 128u
 #define CYL_B_3                 138u
 #define CYL_B_4                 134u
-#define CYL_REACH               4u      /* the trim's reach: digits 1 to 9   */
+#define CYL_REACH               4u      /* a digit's reach: 1 to 9 round 5   */
+#define CYL_BYTE_LOW            124u    /* the bytes the ECU takes: further  */
+#define CYL_BYTE_HIGH           140u    /*   than the reach, 1 or 9 (9.1)    */
 #define CYL_SOURCE_MASK         0x03u   /* b0's whose-the-four-are           */
 #define CYL_SOURCE_OWN          0u      /* the ECU's own: the trim runs      */
 #define CYL_SOURCE_SAVED        2u      /* a SAVE's or a FIX's: the trim off */
@@ -863,8 +879,20 @@
  * the first -- and ONE request STAND goes out on 0x6B8, which the ECU keeps
  * for every later start:
  *
- *   a gain in force  -> setting 0, release 11's idle;
- *   none             -> LAW_SETTING, tooth48, the release's own.
+ *   a gain in force  -> a STAND of setting 0, release 11's idle;
+ *   none             -> THE IMAGE'S OWN SETTING, WHICH THIS FIRMWARE DOES
+ *                       NOT KNOW (version 9.1; the owner, 26/12/2026: no new
+ *                       converter for an image's new default). From
+ *                       LAW_RESTORE_RELEASE on the ECU takes a RESTORE,
+ *                       LAW_OP_RESTORE with noughts behind it, which drops
+ *                       whatever is kept: its own setting in force at once
+ *                       and at every later start -- release 13's is tooth48
+ *                       with the idle's injection ended thirty teeth
+ *                       earlier, and the next image's whatever that one
+ *                       runs by itself. Release 12 has no RESTORE and is
+ *                       asked for its own by name, a STAND of LAW_SETTING,
+ *                       tooth48: the one constant of an image left here,
+ *                       and of an image that is written and done.
  *
  *   b0 'T', b1 the operation, b2 the setting, b3-b5 noughts, b6 the number
  *   after the last request's in the tuning's record (page 7, b2; the record
@@ -901,7 +929,9 @@
 #define LAW_ORDER               0x80u   /* an order of two settings runs     */
 #define LAW_REQUEST             0x54u   /* 'T', the tuning's                 */
 #define LAW_OP_STAND            0x75u
-#define LAW_SETTING             1u      /* tooth48                           */
+#define LAW_SETTING             1u      /* tooth48: release 12's own         */
+#define LAW_RESTORE_RELEASE     13u     /* the first that takes a RESTORE    */
+#define LAW_OP_RESTORE          0x76u   /* the kept setting dropped (9.1)    */
 
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 

@@ -47,12 +47,19 @@ static uint8_t ref_crc8(const uint8_t *p, size_t n)
 }
 
 /* A byte's digit, its step from the image's own byte for that cylinder plus
- * 5: 1 to 9, 0 for none. */
+ * 5: 1 to 9, 0 for none. From 9.1 a byte further than four steps reads 1 or
+ * 9 where it is one the ECU takes, 124 to 140, and has none where not. */
 static int ref_digit(uint8_t v, int b)
 {
     int d = (int)v - b + 5;
 
-    return (d >= 1 && d <= 9) ? d : 0;
+    if (d >= 1 && d <= 9) {
+        return d;
+    }
+    if (v < 124 || v > 140) {
+        return 0;
+    }
+    return (d < 1) ? 1 : 9;
 }
 
 /* The number for four bytes in the wire's order, cylinders 1, 3, 4, 2; -1
@@ -171,7 +178,9 @@ static void test_the_contracts_six_frames(void)
         { { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x09, 0xCD }, 5735 },
         { { 0x62, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0x87 }, 5735 },
         { { 0x66, 0x2A, 0x80, 0x88, 0x86, 0x82, 0x00, 0xF2 }, 5735 },
-        { { 0x61, 0x2A, 0x82, 0x80, 0x82, 0x80, 0x0A, 0x22 },   -1 },
+        /* the contract's sixth had no number, and to 9.0 none here: 3 ten
+         * under B and 4 four under read 1 from 9.1 */
+        { { 0x61, 0x2A, 0x82, 0x80, 0x82, 0x80, 0x0A, 0x22 }, 7511 },
     };
     size_t i;
 
@@ -201,10 +210,13 @@ static void test_the_contracts_table(void)
         { { 132, 140, 138, 132 },  9979, 0x26, 0xFC },  /* 3 at the range's end */
         { { 131, 135, 131, 129 },  8622, 0x21, 0xAF },
         { { 127, 139, 137, 125 },  4268, 0x10, 0xAD },
-        { { 130, 128, 130, 128 },    -1, 0x00, 0x00 },  /* 3 ten under B */
-        { { 140, 140, 140, 140 },    -1, 0x00, 0x00 },
-        { { 133, 138, 134, 128 },    -1, 0x00, 0x00 },  /* 1 five over */
-        { { 128, 138, 134, 123 },    -1, 0x00, 0x00 },  /* 2 five under */
+        /* further than the reach, 9.1: 1 or 9 for a byte the ECU takes */
+        { { 130, 128, 130, 128 },  7511, 0x1D, 0x58 },  /* 3 ten under B */
+        { { 140, 140, 140, 140 },  9979, 0x26, 0xFC },  /* 1, 2, 4 far over */
+        { { 133, 138, 134, 128 },  9555, 0x25, 0x54 },  /* 1 five over */
+        { { 128, 138, 134, 124 },  5155, 0x14, 0x24 },  /* 2 four under */
+        { { 128, 138, 134, 123 },    -1, 0x00, 0x00 },  /* 2 five under: no byte of the ECU's */
+        { { 141, 138, 134, 128 },    -1, 0x00, 0x00 },  /* 1 thirteen over: nor this */
     };
     size_t i;
 
@@ -228,10 +240,11 @@ static void test_the_contracts_table(void)
     }
 }
 
-/* Every four of 124 to 140, the range the ECU takes: 17^4 of them, 5,103
- * with a number (9 x 9 x 7 x 9: cylinder 3's B is 138, two from the top)
- * and 78,418 without, each against the table written a second
- * way. A four without a number unsettles the one before it, too. */
+/* Every four of 124 to 140, the range the ECU takes: 17^4 of them, each
+ * with a number from 9.1 -- to 9.0 5,103 had one (9 x 9 x 7 x 9: cylinder
+ * 3's B is 138, two from the top) and 78,418 none -- each against the table
+ * written a second way; 5,103 different numbers still, the others standing
+ * at a 1 or a 9. */
 static void test_every_four_from_124_to_140(void)
 {
     unsigned c1, c3, c4, c2;
@@ -262,12 +275,14 @@ static void test_every_four_from_124_to_140(void)
         }
     }
     TT_EQ(wrong, 0);
-    TT_EQ(known, 5103);
-    TT_EQ(unknown, 78418);
+    TT_EQ(known, 83521);
+    TT_EQ(unknown, 0);
 }
 
 /* A byte anywhere in 0 to 255, in each of the four places, the others at
- * set B's: only the nine within the reach have a digit. */
+ * set B's: the nine within the reach have a digit, and of the others those
+ * the ECU takes, 124 to 140 (9.1) -- seventeen a place, and two more for
+ * cylinder 3, whose B is 138. */
 static void test_every_byte_in_every_place(void)
 {
     unsigned place, v;
@@ -291,7 +306,7 @@ static void test_every_byte_in_every_place(void)
         }
     }
     TT_EQ(wrong, 0);
-    TT_EQ(known, 4u * 9u);
+    TT_EQ(known, 4u * 17u + 2u);    /* 3's 141 and 142: within B's reach */
 }
 
 /* One cylinder moved a step at a time, the others held: only its digit
@@ -353,20 +368,52 @@ static void test_the_images_own_four_are_5555(void)
         TT_EQ(shown_at(&st, PERIOD), 8435);
     }
 
-    /* each cylinder's byte from five under its own to five over */
+    /* each cylinder's byte from seven under its own to seven over: its own
+     * digit to four steps, 1 or 9 further (9.1) -- and none where the byte
+     * is not one the ECU takes: cylinder 2's 127 less four is 123, cylinder
+     * 3's 136 and five 141 */
     for (c = 0; c < 4u; c++) {
-        for (step = 0; step <= 10u; step++) {
+        for (step = 0; step <= 14u; step++) {
             static const int k_weight[4] = { 1000, 100, 10, 1 };
             uint8_t f[4] = { 131, 127, 136, 134 };      /* 1, 2, 3, 4 */
-            int want = 5555 + ((int)step - 5) * k_weight[c];
+            int by = (int)step - 7;
+            int want;
 
-            f[c] = (uint8_t)(f[c] + step - 5u);
+            f[c] = (uint8_t)(f[c] + step - 7u);
+            want = 5555 + ((by < -4) ? -4 : (by > 4) ? 4 : by) * k_weight[c];
+            if ((by < -4 || by > 4) && (f[c] < 124u || f[c] > 140u)) {
+                want = -1;
+            }
             status(d, 0x60u, 11u, f[0], f[2], f[3], f[1], 0u);
             decode_init(&st);
             own_page(&st, 131, 127, 136, 134);
             take(&st, d, 0u);
             take(&st, d, PERIOD);
-            TT_EQ(shown_at(&st, PERIOD), (step == 0u || step == 10u) ? -1 : want);
+            TT_EQ(shown_at(&st, PERIOD), want);
+        }
+    }
+
+    /* release 13's own four, 128 / 131 / 137 / 132, and its trim's reach of
+     * six: a cylinder five and six steps out stands at its 1 or its 9, and
+     * the digits no longer add to 20 by what is past them */
+    {
+        static const struct { uint8_t f[4]; int number; } k[] = {
+            { { 128, 131, 137, 132 }, 5555 },
+            { { 132, 131, 133, 132 }, 9515 },   /* +4 -4: 20              */
+            { { 133, 131, 132, 132 }, 9515 },   /* +5 -5: the same number */
+            { { 134, 131, 131, 132 }, 9515 },   /* +6 -6                  */
+            { { 134, 128, 134, 132 }, 9225 },   /* +6 -3 -3: 18, 2 past   */
+            { { 126, 125, 140, 137 }, 3189 },   /* -2 -6 +3 +5: 21        */
+        };
+
+        for (c = 0; c < sizeof k / sizeof k[0]; c++) {
+            status(d, 0x60u, 13u, k[c].f[0], k[c].f[2], k[c].f[3], k[c].f[1],
+                   0u);
+            decode_init(&st);
+            own_page(&st, 128, 131, 137, 132);
+            take(&st, d, 0u);
+            take(&st, d, PERIOD);
+            TT_EQ(shown_at(&st, PERIOD), k[c].number);
         }
     }
 
@@ -708,7 +755,7 @@ static void test_after_a_bad_one_it_takes_two_again(void)
     uint8_t good[8], odd[8], torn[8];
 
     status(good, 0x60u, 1u, 130, 136, 134, 128, 0u);
-    status(odd, 0x60u, 1u, 133, 136, 134, 128, 0u);     /* five over B */
+    status(odd, 0x60u, 1u, 141, 136, 134, 128, 0u);     /* no byte of the ECU's */
     memcpy(torn, good, sizeof torn);
     torn[7] ^= 0x01u;
 
@@ -973,7 +1020,7 @@ static void test_learn_is_four_digits(void)
         { 0x61, 4, 128, 0 },        /* TEMP                                */
         { 0x62, 4, 128, 0 },        /* SAVED (a SAVE, a FIX)               */
         { 0x63, 4, 128, 0 },        /* FALLBACK                            */
-        { 0x60, 4, 140, 0 },        /* no number, no trim                  */
+        { 0x60, 4, 141, 0 },        /* no number, no trim                  */
     };
     size_t i;
     int band;
@@ -1001,11 +1048,11 @@ static void test_learn_is_four_digits(void)
             TT_EQ(learn_at(&c, &st, 100u), base);   /* one status: no trim */
             take(&st, d, 100u + PERIOD);
             TT_EQ(learn_at(&c, &st, 100u + PERIOD), base + 10 * k[i].trim);
-            TT_EQ(st.cyl_num, k[i].f1 != 140u ? 7u : 0u);
+            TT_EQ(st.cyl_num, k[i].f1 != 141u ? 7u : 0u);
 
             /* A step of the trim: the tens stand through the wait. */
             status(d, k[i].b0, k[i].release, 127, 138, 134, 128, 7u);
-            if (k[i].f1 != 140u) {
+            if (k[i].f1 != 141u) {
                 take(&st, d, 100u + 2u * PERIOD);
                 TT_EQ(learn_at(&c, &st, 100u + 2u * PERIOD),
                       base + 10 * k[i].trim);

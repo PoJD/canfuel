@@ -388,7 +388,14 @@ void txframes_clear(uint8_t what, const decode_state_t *st, uint8_t *out)
             w[0] = (uint8_t)LAW_REQUEST;
             num = st->tune_num;
             if ((st->trial & LAW_TOOTH_MASK) == 0u) {
+                /* the image's own: a RESTORE where the release takes one
+                 * (9.1), release 12's by name. The status is known, or no
+                 * gesture came this far (compute_clear_step). */
                 w[2] = (uint8_t)LAW_SETTING;
+                if (st->cyl[3] >= (uint8_t)LAW_RESTORE_RELEASE) {
+                    w[1] = (uint8_t)LAW_OP_RESTORE;
+                    w[2] = 0u;
+                }
             }
         }
         if (++num == 0u) {

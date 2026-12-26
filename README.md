@@ -53,7 +53,9 @@ which: its third digit is 2 while the trim runs.
 **And switch the idle's spark law on the crank's last tooth off and on** (9.0):
 the ignition on, the engine stopped, about four seconds after the key the
 parking brake pulled three times within seven seconds. The ECU keeps it for
-every later start, and Learn's last digit is 2 while the law is in force. All
+every later start, and Learn's last digit is 2 while the law is in force;
+"on" is whatever setting the ECU's image runs by itself, asked for as a
+RESTORE and never by its value (9.1). All
 three gestures need an ECU image that takes the request
 ([`frames.md`](docs/firmware/frames.md), *0x6B8*).
 
@@ -106,7 +108,7 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,540 B | 32,768 B | 99.3 % | the firmware itself |
+| Program space | 32,600 B | 32,768 B | 99.5 % | the firmware itself |
 | Data space | 1,633 B | 3,649 B | 44.8 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler

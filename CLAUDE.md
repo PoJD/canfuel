@@ -369,9 +369,18 @@ switched by the brake — a FIX while it trims, a RESTORE while it is saved
 off, only on an image that trims (release 4, `-tel8`; `config.h`,
 `TRIM_*`) — and since 9.0 the last tooth's law switched by the parking
 brake, 3.5 s after the key at the soonest (the cluster sends that bit as 0
-for its first 3 s), only on release 12 or later (`LAW_*`). `frames.md`, the
+for its first 3 s), only on release 12 or later (`LAW_*`), **"on" being the
+setting the image runs by itself, asked for as a RESTORE from release 13
+and never by its value** (9.1; *the maintainer*, 26/12/2026: no new
+converter for an image's new default — release 12, which has no RESTORE, is
+the one image named, by a STAND of 1).
+`frames.md`, the
 three *0x6B8* sections. **Since 6.0 CylConfig's
-digits are each cylinder's step from set B** (5555 is B). **Learn is four
+digits are each cylinder's step from set B** (5555 is B; from 7.3 from the
+image's own four, which the ECU says from its release 11), **and since 9.1
+a byte further than four steps reads 1 or 9**, where to 9.0 the number was
+"not known" (*the maintainer*, 26/12/2026: the ECU's release 13 trims six
+steps; `frames.md`, *CylConfig*). **Learn is four
 digits from 9.0, each 1 or 2, on 0x609 b5–b6** (*the maintainer*,
 25/12/2026): the thousands band 1 learnt, the hundreds the idle's air learnt
 (0x6B6's page 2), the tens the trim running, the units the last tooth's law

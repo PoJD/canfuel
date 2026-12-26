@@ -678,7 +678,8 @@ running: which four low-speed fuel factors it uses, and whose they are.
 **CylConfig is one number of four digits, cylinders 1, 2, 3, 4 from the
 left, a digit for each byte: its step from the image's own byte, 5 being
 that byte.** 6 is one
-byte richer, 9 four; 4 one leaner, 1 four. **5555 is always the image's own
+byte richer, 9 four **and more**; 4 one leaner, 1 four **and more** (9.1,
+below). **5555 is always the image's own
 four** (the owner, 24/12/2026):
 
 - **from ECU release 11 the ECU says them** — 0x6B6's page 9, b1–b4, cylinders
@@ -692,14 +693,31 @@ four** (the owner, 24/12/2026):
 
 A converter to 7.2 counts every release from B and passes the page over:
 release 11's own 131 / 127 / 136 / 134 read **8435** on it. Odd and even
-bytes alike: the trim of a `-tel8` image steps by one byte and never
-further than `CYL_REACH` from the image's own (aqyecu's
+bytes alike: the trim of a `-tel8` image steps by one byte, and to ECU
+release 12 never further than `CYL_REACH`, four, from the image's own
+(aqyecu's
 [`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
-*The idle's bytes trimmed by the ECU*), so every four it can reach has a
-number. A byte further from the image's own has no digit and the whole number is then
-"not known" — never rounded (of the 17⁴ fours the ECU takes, 124 to 140
-each, 5,103 have a number with B for the own four: cylinder 3's is 138, two
-from the top of the range). **It is a label of what the ECU says it uses**: nothing is
+*The idle's bytes trimmed by the ECU*), so every four it could reach had a
+number of its own.
+
+**Further than four steps is 1 or 9** (version 9.1; the owner, 26/12/2026:
+ECU release 13 trims six steps either way, and the number stays the four
+digits it is). A byte more than four under the image's own reads **1**, one
+more than four over **9**: each of the two stands for four steps *and for
+more*, and which, the digit alone does not say. **The digits' sum does**:
+the trim moves one byte up as it moves another down, so its four steps add
+to nought and the four digits to **20**; where they add to less, a cylinder
+at 9 is that many steps further out, and where to more, one at 1 — 9515 is
++4 −4 and also +5 −5 or +6 −6, 9225 (18) is +6 −3 −3. After a SAVE or a SET
+the sum is whatever those four give, and says nothing. Only for **a byte
+the ECU takes, 124 to 140** (`CYL_BYTE_LOW`, `CYL_BYTE_HIGH`; the bounds of
+a request and of the trim itself): one outside them and further than four
+steps has no digit, and the whole number is then "not known", as is every
+status that does not hold. **To 9.0 every byte further than four steps had
+none**, and the number was "not known" with it: of the 17⁴ fours the ECU
+takes, 5,103 had a number with B for the own four (cylinder 3's is 138, two
+from the top of the range); from 9.1 all of them have, 5,103 different
+ones. **It is a label of what the ECU says it uses**: nothing is
 computed from it.
 
 **Version 5.0's number was another** (the owner, 21/12/2026, aqyecu's
@@ -940,13 +958,39 @@ pull leaves it on again.
 | Learn's units (page 9 b6, bits 1–0) | the request, STAND | after it, at every start |
 |---|---|---|
 | 2, a gain in force | `54 75 00 00 00 00 n crc` | setting 0, no law: release 11's idle |
-| 1, none | `54 75 01 00 00 00 n crc` | `LAW_SETTING`, tooth48, the release's own |
+| 1, none, from release 13 (9.1) | `54 76 00 00 00 00 n crc`, a RESTORE | the image's own setting, whatever it is: the kept one dropped |
+| 1, none, on release 12 | `54 75 01 00 00 00 n crc` | `LAW_SETTING`, tooth48, that release's own, asked for by name |
 
 `n` is the number after the last request's in the ECU's tuning record,
 **0x6B6 page 7 b2** (1 after 255, never 0; the record starts from 0 at every
 key), **not 0x6B2's**: the ECU ignores a request whose number is the one it
 took last. `crc` is the CRC-8 over b0–b6; the bytes are aqyecu's
-`m59tune.try_request()`'s to the bit (`test/test_compute.c`).
+`m59tune.request()`'s to the bit (`test/test_compute.c`).
+
+**"On" is the image's own setting, and this firmware does not know it**
+(version 9.1; the owner, 26/12/2026: "anything, so that the converter is not
+rebuilt at every change of a default"). **From ECU release 13 the request is
+a RESTORE**, operation `76` with noughts behind it (`LAW_OP_RESTORE`,
+`LAW_RESTORE_RELEASE`; aqyecu's `m59try.OP_RESTORE`): the ECU drops whatever
+setting is kept and runs the one its image has by itself, at once and at
+every later start — as its RESTORE of the idle's four gives the image's own
+four. Release 13's own is `tooth48+early30`; an image after it may run
+another, with another injection end, spark law or probe threshold in it, and
+this request is the same eight bytes. **Release 12 has no RESTORE** — it
+refuses the operation — and is asked for its own by name, a STAND of 1: the
+one setting of an image left in this firmware, and of an image that is
+written and done. A converter to 9.0 would ask release 13 for that tooth48
+alone, the injection's end back where release 12 had it, for every later
+start. "Off" is a STAND of 0 on every release: no law, and from release 13
+the injection's end at the factory's too. Whatever is in force with a gain
+on the last tooth counts as on — a `tooth48` kept on release 13 from the
+laptop among them, so the gesture twice brings that image to its own.
+
+**What still assumes something of the image**: Learn's units and the
+gesture's direction go by the last tooth's gain in the setting in force
+(page 9 b6, bits 1–0). An image whose own setting had no such gain would
+read 1 with its own in force and be asked for a RESTORE again and again;
+none is planned, and it is this paragraph's to change then.
 
 - **Sent only to an ECU of release 12 or later** (`LAW_RELEASE`), its status
   known (0x6B2's last two agree), no order of two settings running (page 9

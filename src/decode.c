@@ -96,15 +96,17 @@ static void cyl_status(decode_state_t *st, const uint8_t *d)
         CYL_B_3 - CYL_REACH, CYL_B_4 - CYL_REACH
     };
     uint8_t dg[4];
-    uint8_t n = 0u, i, v;
+    uint8_t n = 0u, i, v, b;
     uint8_t *p;
     const uint8_t *own = st->cyl_own;
     uint16_t w;
 
     if (decode_crc8(d, 8u) == 0u && (d[0] & CYL_FORMAT_MASK) == CYL_FORMAT &&
         d[1] != 0u) {
-        /* A byte's digit: its step from the image's own, 1 to 9; further
-         * has none, and neither has any while the own is not known. */
+        /* A byte's digit: its step from the image's own, 1 to 9 -- 1 and 9
+         * for CYL_REACH steps and for more (9.1), where the byte is one the
+         * ECU takes; another has none, and neither has any while the own
+         * is not known. */
         for (i = 0u; i < 4u; i++) {
             v = k_low[i];
             if (d[1] >= (uint8_t)CYL_OWN_RELEASE) {
@@ -114,8 +116,21 @@ static void cyl_status(decode_state_t *st, const uint8_t *d)
                 }
                 v -= (uint8_t)CYL_REACH;
             }
-            v = (uint8_t)(d[k_at[i]] - v);
-            if (v > (uint8_t)(2u * CYL_REACH)) {
+            b = d[k_at[i]];
+            if (b < v) {
+                v = 0u;                                 /* under the reach */
+            } else {
+                v = (uint8_t)(b - v);
+                if (v > (uint8_t)(2u * CYL_REACH)) {
+                    v = (uint8_t)(2u * CYL_REACH);      /* over it         */
+                } else {
+                    /* within the reach: its digit, as before 9.1, whatever
+                     * the byte -- the check below passes */
+                    b = (uint8_t)CYL_BYTE_LOW;
+                }
+            }
+            if ((uint8_t)(b - CYL_BYTE_LOW) >
+                (uint8_t)(CYL_BYTE_HIGH - CYL_BYTE_LOW)) {
                 break;
             }
             dg[i] = (uint8_t)(v + 1u);
