@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 9.1 | `d8d94ff` | `79baf6d` | not yet |
 | 9.0 | `0bb4d78` | `79baf6d` | 25/12/2026 |
 | 8.0 | `19e7a5b` | `cb0fd07` | 25/12/2026 |
 | 7.5 | `ebd0911` | `c230796` | never (8.0 in its place) |
@@ -71,9 +72,30 @@ the hex hash from the `flashed:` line, the same line as the row in
 
 ## Next — not cut yet
 
-For the ECU's release 13 (aqyecu's `ecu/changelog.md`), and right on
-release 12 as well, so it can be flashed before the ECU is written. No
-frame's layout changes: the display's file stays.
+Nothing.
+
+---
+
+## 9.1 — cut 26/12/2026, not flashed yet
+
+Changes since 9.0. **Minor: no frame's layout changes, the display's file
+stays** (mfd15's `79baf6d`). For the ECU's release 13 (aqyecu's
+`ecu/changelog.md`), **and right on release 12 as well, so it is flashed
+before the ECU is written**. The flash is the usual one, `python
+tools/flash.py --power-from-programmer --preserve-eeprom`, the display
+unplugged first as for 9.0 (`flashing.md`); the trip record survives it.
+**Not read on a bench, and neither the digits nor the gesture's RESTORE
+seen in the car.**
+
+**On the display after the flash, on release 12**, the ignition on and the
+engine stopped: every figure as before it — **CylConfig the number it was**
+(release 12's trim goes no further than four steps, so no digit changes)
+and **Learn as it was**, 2222 with everything learnt and the law in force.
+The parking brake's gesture as on 9.0, about four seconds after the key at
+the soonest: three pulls — the last digit 1; three more — 2 (on release 12
+"on" is the same request as before). **What is new shows on release 13
+alone**: a 1 or a 9 for a cylinder four steps and more from the image's own,
+and "on" bringing back that image's own setting.
 
 - **CylConfig: a byte further than four steps from the image's own reads 1
   or 9** (the owner, 26/12/2026: release 13's trim reaches six steps either
