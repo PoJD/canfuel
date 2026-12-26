@@ -80,22 +80,33 @@ Nothing.
 
 Changes since 9.0. **Minor: no frame's layout changes, the display's file
 stays** (mfd15's `79baf6d`). For the ECU's release 13 (aqyecu's
-`ecu/changelog.md`), **and right on release 12 as well, so it is flashed
-before the ECU is written**. The flash is the usual one, `python
-tools/flash.py --power-from-programmer --preserve-eeprom`, the display
-unplugged first as for 9.0 (`flashing.md`); the trip record survives it.
-**Not read on a bench, and neither the digits nor the gesture's RESTORE
-seen in the car.**
+`ecu/changelog.md`); right on release 12 as well. **Flashed after release
+13 is written and driven** (*the owner's* order, 26/12/2026 night; aqyecu's
+`docs/engine-health/plan.md`, *Then — the converter's 9.1*). The flash is
+the usual one, `python tools/flash.py --power-from-programmer
+--preserve-eeprom`, the display unplugged first as for 9.0 (`flashing.md`);
+the trip record survives it. **Not read on a bench, and neither the digits
+nor the gesture's RESTORE seen in the car.**
 
-**On the display after the flash, on release 12**, the ignition on and the
-engine stopped: every figure as before it — **CylConfig the number it was**
-(release 12's trim goes no further than four steps, so no digit changes)
-and **Learn as it was**, 2222 with everything learnt and the law in force.
-The parking brake's gesture as on 9.0, about four seconds after the key at
-the soonest: three pulls — the last digit 1; three more — 2 (on release 12
-"on" is the same request as before). **What is new shows on release 13
-alone**: a 1 or a 9 for a cylinder four steps and more from the image's own,
-and "on" bringing back that image's own setting.
+**On the display after the flash, on release 13**, the ignition on and the
+engine stopped: every page a real figure; **CylConfig a number again** where
+9.0 said "not known" with a cylinder five or six steps out — a 1 or a 9 for
+four steps and more, the four digits adding to 20 while the trim runs — and
+**Learn as it was**, 2222 with everything learnt, the trim running and the
+law in force. **Then the gestures, which are tried here** (his, the same
+night):
+- **the parking brake**, about four seconds after the key at the soonest:
+  three pulls within seven seconds, released between — Learn's last digit 1
+  (the law off, and release 13's earlier injection with it); three more — 2,
+  the image's own setting back, by the RESTORE;
+- **the brake pedal**, two seconds after the key at the soonest: three
+  presses — Learn's third digit 1 and CylConfig 5555 (the trim off); three
+  more — 2 (the trim on, from the image's own four).
+
+Learn's digit says a request was taken, not which: that "on" was a RESTORE
+is read at the next capture, where the ECU says nothing is kept (aqyecu's
+`tools/ecutry.py --expect tooth48+early30 --release 13`). **On release 12**
+every figure and both gestures are as on 9.0.
 
 - **CylConfig: a byte further than four steps from the image's own reads 1
   or 9** (the owner, 26/12/2026: release 13's trim reaches six steps either
