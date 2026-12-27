@@ -87,8 +87,13 @@ stays** (mfd15's `79baf6d`). For the ECU's release 13 (aqyecu's
 `docs/engine-health/plan.md`, *Then — the converter's 9.1*). The flash is
 the usual one, `python tools/flash.py --power-from-programmer
 --preserve-eeprom`, the display unplugged first as for 9.0 (`flashing.md`);
-the trip record survives it. **Not read on a bench, and neither the digits
-nor the gesture's RESTORE seen in the car.**
+the trip record survives it. **Not read on a bench; checked in the car
+27/12/2026** (the owner: both gestures tried, everything in order), and
+after that night's drive every page a real figure, **Learn 2222 and
+CylConfig 8158** photographed — a 1 for cylinder 2, six steps under the
+image's own, the digits adding to 22 (aqyecu's
+`docs/engine-health/display.csv`). What the display cannot show, that "on"
+was a RESTORE, is still the next capture's to say (below).
 
 **On the display after the flash, on release 13**, the ignition on and the
 engine stopped: every page a real figure; **CylConfig a number again** where

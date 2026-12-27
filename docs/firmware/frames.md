@@ -652,7 +652,10 @@ display) without 0x6B4 or on a quiet bus.
 | 8.0 | 0x604 b6 | three, 111–222: band 1, the trim, the air |
 | **9.0** | **0x609 b5–b6** | **four, 1111–2222: band 1, the air, the trim, the law** |
 
-**Not yet read in the car.** Held on the host by `test_cylconfig.c`
+**Read in the car**: the digits and the parking brake's gesture checked by
+the owner on 9.0 (25/12/2026) and on 9.1 (27/12/2026), 2222 photographed
+after a drive on ECU release 13 (aqyecu's `docs/engine-health/display.csv`).
+Held on the host by `test_cylconfig.c`
 (`test_learn_is_four_digits`, `test_learns_units_are_the_law_in_force`,
 `test_learn_runs_from_1111_to_2222`).
 
@@ -707,8 +710,15 @@ more than four over **9**: each of the two stands for four steps *and for
 more*, and which, the digit alone does not say. **The digits' sum does**:
 the trim moves one byte up as it moves another down, so its four steps add
 to nought and the four digits to **20**; where they add to less, a cylinder
-at 9 is that many steps further out, and where to more, one at 1 — 9515 is
-+4 −4 and also +5 −5 or +6 −6, 9225 (18) is +6 −3 −3. After a SAVE or a SET
+at 9 is that many steps further out, and where to more, one at 1 — 9225
+(18) is +6 −3 −3, 8158 (22) is +3 −6 0 +3. **Only with one digit at 1 or 9,
+though**: where a 9 and a 1 stand together both can be further out by the
+same step and the sum is 20 all the same — 9515 is +4 −4 and also +5 −5 or
++6 −6. On release 13 (six steps, the four's sum kept) the trim can stand on
+1,045 fours, which have 798 numbers: 648 fours have one of their own, 397
+share one, 9911 and 9119 standing for nineteen each (aqyecu's audit, A020
+K01.1; its `m59tel.display_fours()` lists the fours of a number). The
+bytes themselves are 0x6B2's, on a capture. After a SAVE or a SET
 the sum is whatever those four give, and says nothing. Only for **a byte
 the ECU takes, 124 to 140** (`CYL_BYTE_LOW`, `CYL_BYTE_HIGH`; the bounds of
 a request and of the trim itself): one outside them and further than four
