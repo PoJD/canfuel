@@ -335,7 +335,8 @@
  *           knock sensor's level and b7 the fuel factor (neither read here)
  *   0x6B6   every second pass, b0's high half the page: page 0 every 40 ms,
  *           pages 1 to 8 in turn between them, 320 ms each (to 9 from
- *           release 11, 360 ms each)
+ *           release 11, 360 ms each; to 10 from release 16, 400 ms each --
+ *           page 10, the converter's test, is passed over here)
  *     page 0  b1-2 the load the maps read (A6 a hundredth of it), b3-4 the
  *             cap on it, b5 the rear probe
  *     page 1  b1 the altitude factor (128 = 1.0), b2 the intake air, b3 the
@@ -553,7 +554,7 @@
  * WHICH FOUR ARE THE IMAGE'S OWN (version 7.3; the owner, 24/12/2026: 5555
  * always the image's own): release CYL_OWN_RELEASE and later say them,
  * 0x6B6's page 9, and the digits count from those -- "not known" until the
- * page came (360 ms), never a number counted from a guess; a byte of 0
+ * page came (360 ms; 400 from release 16), never a number counted from a guess; a byte of 0
  * there is no byte. An earlier release sends no such page: from set B, 128 /
  * 128 / 138 / 134 on 1 / 2 / 3 / 4, which releases 4 to 10 bake in (release 2's
  * own 130 / 128 / 136 / 134 reads 7535). To 7.2 every release was counted
@@ -678,7 +679,9 @@
  * nought. With the A/C asked for the ECU shows another word and holds the
  * regulator off nought for good: nothing is read then.
  *
- * THE RULE, on 0x6B6's page 2, a page every 360 ms from release 11. A page
+ * THE RULE, on 0x6B6's page 2, a page every 360 ms from release 11 (and
+ * every 400 ms from release 16, which sends a page more: the rule counts
+ * pages, so its 20, 10 and 60 s below are 22, 11 and 67 s there). A page
  * counts while the converter's own idle gate holds (standing, the pedal at
  * rest, the engine turning: idle_grade()) and the A/C is not asked for
  * (b5 bit 0, AIR_AC); any other page starts the idle's count anew and
@@ -786,7 +789,7 @@
  * read by watching the codes go round. A record whose entry has no code
  * in the ECU's table sends 0 (aqyecu's ecu/frames.md) and reads as 0 here --
  * none of the 99 entries has none. */
-#define FAULT_HOLD_PAGES        9u      /* 2.9 s of fault pages at 320 ms, 3.2 at 360 */
+#define FAULT_HOLD_PAGES        9u      /* 2.9 s of fault pages at 320 ms, 3.2 at 360, 3.6 at 400 */
 #define FAULT_WAITING           255u    /* the next record's code awaited    */
 #define FAULT_NOT_KNOWN         0xFFFFu /* decode_state_t.fault_bcd, no page */
 

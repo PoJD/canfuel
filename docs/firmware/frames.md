@@ -373,7 +373,9 @@ the coolant at 85.5 °C and over and the idle 20 s old, and by no more than
 lacks, about −1.3 g/s on this engine after a write. Both come on 0x6B6's page
 2 (b1–2 the regulator, b3–4 the word, 0x8000 nought, 0.00054 g/s a count; b5
 bit 0 the A/C asked for), **read by the converter from 8.0**, a page every
-360 ms from ECU release 11. The rule, `config.h`, *the idle's air learnt*
+360 ms from ECU release 11 (every 400 ms from release 16, whose 0x6B6 has a
+page more: the rule counts pages, and its 20, 10 and 60 s are then 22, 11 and
+67 s). The rule, `config.h`, *the idle's air learnt*
 (`AIR_*`; `compute_on_tel()`):
 
 - **A page counts at the converter's own idle** — standing, the pedal at
@@ -637,7 +639,7 @@ display) without 0x6B4 or on a quiet bus.
   *The idle's settings, tried against each other*): the laptop's orders of
   two settings show in it as they alternate.
 - **A digit whose own page or status has not come reads 1**, the air's alone
-  2 (its own rule). Page 9 comes every 360 ms, so after a key-on the number
+  2 (its own rule). Page 9 comes every 360 ms (400 from ECU release 16), so after a key-on the number
   is whole within a second.
 - **A word, for four digits are over a byte's 255**, which is why it left
   0x604 b6; 0x609 had the two bytes free. 0x604 b7 still carries Band1's own
@@ -688,7 +690,7 @@ four** (the owner, 24/12/2026):
 - **from ECU release 11 the ECU says them** — 0x6B6's page 9, b1–b4, cylinders
   1, 3, 4, 2 (aqyecu's
   [`ecu/frames.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/frames.md)),
-  every 360 ms — and the converter counts from what it heard (version 7.3;
+  every 360 ms (400 from release 16) — and the converter counts from what it heard (version 7.3;
   `CYL_OWN_RELEASE`). Until the page came, or where a byte of it is 0, the
   number is "not known": never counted from a guess;
 - **an earlier release sends no such page**: from set B, 128 / 128 / 138 / 134 on
