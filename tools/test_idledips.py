@@ -1088,7 +1088,7 @@ class HealthAgainstTheFixtures(unittest.TestCase):
             self.assertEqual((h["idle_rough"], h["idle_health"], h["start_crank"],
                               h["start_dip"], h["start_clt"]), want, name)
             f = firmware_summary(path)      # the whole log's walk ends the same
-            for key in ("idle_rough", "idle_steps", "idle_ms", "idle_health"):
+            for key in ("idle_rough", "idle_steps", "idle_health"):
                 self.assertEqual(f[key], h[key], (name, key))
 
     def test_the_two_recorded_cold_starts_are_the_ones_in_the_docs(self):
@@ -1218,7 +1218,7 @@ class TheEcusFrames(unittest.TestCase):
         import canlog
         import idledips as i
         s = i.tel_summary(canlog.parse_file(os.path.join(FIXTURES, "91_wot3tel2b_z1.txt")))
-        self.assertEqual((s["tel_knocks"], s["tel_drv_ret"], s["tel_drv_cyl"]), (13, 6, 2))
+        self.assertEqual((s["tel_knocks"], s["tel_drv_ret"], s["tel_drv_cyl"]), (255, 6, 2))
         self.assertEqual((s["drv_misf"], s["drv_weak_cyl"], s["drv_weak_by"]), (9, 4, 12))
         self.assertEqual(s["drv_misf_all"], 11)
         self.assertEqual(s["tel_seconds"], 2053)
@@ -1232,7 +1232,7 @@ class TheEcusFrames(unittest.TestCase):
 
     def test_the_shown_roughness_is_the_last_five_seconds(self):
         """0x605 (version 5.1), test_compute.c's twin: the mean of every word
-        of the last TEL_SHOW_S seconds; the idle window the seconds' own."""
+        of the last TEL_SHOW_S seconds; the drive's weakest the seconds' own."""
         import idledips as i
         self.assertEqual(int(_config_defines()["TEL_SHOW_S"]), i.TEL_SHOW_S)
         t = i.TelTrack()
@@ -1251,8 +1251,8 @@ class TheEcusFrames(unittest.TestCase):
             second((256, 256, 768, 256))
             self.assertEqual(t.rough[2], 300)
             self.assertEqual(t.rshow[2], 100 + 200 * k // i.TEL_SHOW_S)
-        self.assertEqual(t.rwsum[2], 20 * 100 + 3 * 300)
-        self.assertEqual(t.weak()[0], 3)
+        self.assertEqual(t.dw_sum[2], 20 * 100 + 3 * 300)
+        self.assertEqual(t.hist()[2], 3)
         for _ in range(i.TEL_SHOW_S):
             second((256, 256, 256, 256))
         self.assertEqual(t.rshow[2], 100)
@@ -1260,6 +1260,71 @@ class TheEcusFrames(unittest.TestCase):
             t.second(9000)
             self.assertEqual(t.rough[0], i.TEL_S16_UNKNOWN)
         self.assertEqual(t.rshow[0], i.TEL_S16_UNKNOWN)
+
+
+class TheEcusOwnKnocks(unittest.TestCase):
+    """Knock1 to Knock4 and Knocks (10.0; src/config.h, "the knock frame"):
+    test_compute.c's twins on TelTrack."""
+
+    def round(self, t, ref, level=(0, 0, 0, 0)):
+        import idledips as i
+        for slot, cyl in enumerate((0, 2, 3, 1)):
+            d = bytes((i.TEL_PAGE_KNOCK << 4, slot | 0x5C, ref[cyl] & 255, level[cyl] & 255,
+                       9, 7, 0, 0))
+            t.frame(i.TEL_REST, d, 0, 38, 3200)
+
+    def pedal(self, t, throttle):
+        import idledips as i
+        for _ in range(i.KNOCK_HOLD_FRAMES):
+            t.engine(throttle)
+
+    def test_a_pull_has_the_counts_that_came_in_it_and_the_page_behind(self):
+        t = __import__("idledips").TelTrack()
+        self.assertEqual(t.knocks, 255)
+        self.round(t, (5, 200, 0, 255), (0, 100, 0, 3))     # what stood before
+        self.round(t, (5, 209, 0, 255), (0, 100, 0, 3))     # 2 at pulling away
+        self.assertEqual((t.kn, t.knocks), ([0, 0, 0, 0], 0))
+        self.pedal(t, 218)
+        self.round(t, (5, 211, 1, 255), (0, 101, 0, 3))
+        self.assertEqual((t.kn, t.knocks), ([0, 3, 1, 0], 4))
+        self.pedal(t, 35)
+        self.round(t, (5, 211, 1, 256), (0, 101, 0, 3))     # its last, over 255
+        self.round(t, (5, 216, 1, 256), (0, 101, 0, 3))     # and no more
+        self.assertEqual((t.kn, t.knocks), ([0, 3, 1, 1], 5))
+        self.pedal(t, 218)
+        self.assertEqual((t.kn, t.knocks), ([0, 0, 0, 0], 5))
+
+    def test_one_count_unheard_is_not_known(self):
+        i = __import__("idledips")
+        t = i.TelTrack()
+        t.frame(i.TEL_REST, bytes((0xB0, 1, 9, 0, 0, 0, 0, 0)), 0, 38, 3200)
+        self.assertEqual((t.kprev, t.knocks), ([None, None, 9, None], 255))
+
+
+class TheMisfiresRunOnTheRoadToo(unittest.TestCase):
+    """0x606's window (10.0): every counting second, and known for good from
+    the first; DrvMisfIdle the warm idle's alone."""
+
+    def test_it(self):
+        i = __import__("idledips")
+        t = i.TelTrack()
+
+        def second(count, idle=True, counting=True):
+            t.fast = t.one = True
+            t.not_idle, t.not_count = not idle, not counting
+            t.pend = [0, 0, count, 0]
+            t.second(9000)
+
+        second(4, counting=False)
+        self.assertEqual(t.misf(2), 255)
+        second(1)
+        second(3, idle=False)
+        self.assertEqual((t.misf(2), t.drv(2), t.warm_misf), (4, 4, 1))
+        second(9, counting=False)
+        self.assertEqual(t.misf(2), 4)
+        for _ in range(i.TEL_WINDOW_S):
+            second(0, idle=False)
+        self.assertEqual((t.misf(2), t.drv(2)), (0, 4))
 
 
 def _air_page(reg, word, c5=0x26):
@@ -1284,13 +1349,14 @@ class TheIdlesAir(unittest.TestCase):
         d = _config_defines()
         self.assertEqual(
             [int(d[k], 0) for k in (
-                "AIR_AC", "AIR_ZERO", "AIR_IN", "AIR_OUT", "AIR_WARM_C100", "AIR_WAIT",
+                "AIR_AC", "AIR_ZERO", "AIR_OWN", "AIR_IN", "AIR_OUT", "AIR_WARM_C100", "AIR_WAIT",
                 "AIR_IN_PAGES", "AIR_OUT_PAGES", "LEARN_NONE", "LEARN_BAND1",
                 "LEARN_TRIM", "LEARN_AIR", "LEARN_LAW")],
-            [i.AIR_AC, i.AIR_ZERO, i.AIR_IN, i.AIR_OUT, i.AIR_WARM_C100, i.AIR_WAIT,
+            [i.AIR_AC, i.AIR_ZERO, i.AIR_OWN, i.AIR_IN, i.AIR_OUT, i.AIR_WARM_C100, i.AIR_WAIT,
              i.AIR_IN_PAGES, i.AIR_OUT_PAGES, i.LEARN_NONE, i.LEARN_BAND1,
              i.LEARN_TRIM, i.LEARN_AIR, i.LEARN_LAW])
         self.assertEqual(int(d["TEL_PAGE_IDLE"], 0), i.TEL_PAGE_IDLE << 4)
+        self.assertEqual(int(d["TEL_PAGE_KNOCK"], 0), i.TEL_PAGE_KNOCK << 4)
         # one byte counts the wait and the longest run
         self.assertLess(i.AIR_WAIT + i.AIR_OUT_PAGES, 256)
 
@@ -1324,8 +1390,28 @@ class TheIdlesAir(unittest.TestCase):
         self.assertFalse(t.air_short)
         self.pages(t, 1, 0, 0, clt=None)
         self.assertTrue(t.air_short)
-        self.pages(t, 600, 0, 0)                            # at nought, and yet
+        self.pages(t, 600, 0, 0, clt=None)                  # at nought, but cold
         self.assertTrue(t.air_short)
+
+    def test_a_word_of_a_writes_own_is_borne_out_by_an_idle(self):
+        """0x7800, what a write of release 18 or later leaves (10.0): not learnt
+        at the second page, learnt after its ten seconds though it never
+        moved, and no news to this key's later idles."""
+        import idledips as i
+        for word in (0, i.AIR_OWN - i.AIR_ZERO):
+            t = i.TelTrack()
+            self.pages(t, 1, 0, word)
+            self.assertFalse(t.air_short)
+            self.pages(t, i.AIR_WAIT + i.AIR_IN_PAGES - 2, 0, word)
+            self.assertTrue(t.air_short)
+            self.pages(t, 1, 0, word)
+            self.assertFalse(t.air_short)
+            self.pages(t, 5, 0, word, in_gate=False)
+            self.pages(t, 5, 0, word)
+            self.assertFalse(t.air_short)
+        t = i.TelTrack()
+        self.pages(t, 5, 0, i.AIR_OWN - i.AIR_ZERO + 1)
+        self.assertFalse(t.air_short)
 
     def test_learnt_after_ten_seconds_at_nought(self):
         import idledips as i
@@ -1389,7 +1475,7 @@ class TheIdlesAir(unittest.TestCase):
         def log(speed_raw):
             out = []
             for k in range(400):
-                ts = 1000 + 360 * k
+                ts = 1000 + 480 * k
                 out.append(Frame(ts, 0x1A0, bytes((0, 0x40, speed_raw & 255, speed_raw >> 8,
                                                    0, 0, 0, 0))))
                 out.append(_coolant(ts, 178))

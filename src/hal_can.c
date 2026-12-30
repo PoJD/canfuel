@@ -64,7 +64,7 @@ static hal_can_mode_t g_mode = HAL_CAN_MODE_NORMAL;
  * Mode 0 only "Six acceptance filters, 2 for RXB0 and 4 for RXB1" -- one short,
  * so Mode 2's "Sixteen acceptance filters" (§27.4.2, §27.4.3) settled it on
  * their own. 0x5A0 is not accepted because nothing consumes it, so
- * there are six identifiers now and Mode 0 could hold them all.
+ * there were six identifiers then and Mode 0 could have held them all.
  *
  * WHY IT IS STILL MODE 2. Mode 0 has two receive buffers. Mode 2 forms a FIFO
  * out of all eight (§27.4.3: "If none of the programmable buffers are
@@ -215,7 +215,8 @@ static hal_can_mode_t g_mode = HAL_CAN_MODE_NORMAL;
 
 /* --- receive filters ------------------------------------------------------ */
 
-/* The ten identifiers from config.h, in filter order (0x6B2, the ECU's
+/* The eleven identifiers from config.h, in filter order (0x4A0, the wheels, since
+ * 10.0; 0x6B2, the ECU's
  * status of the idle's four bytes, since 5.0; its own three frames, 0x6B4 to
  * 0x6B6, after 7.0, in the place of 0x6B0 and 0x6B1; Mode 2
  * has sixteen filters). Every one of them is
@@ -231,6 +232,7 @@ static const uint16_t k_rx_ids[] = {
     CAN_ID_TANK,        /* 0x320 */
     CAN_ID_OIL,         /* 0x420 */
     CAN_ID_FUEL,        /* 0x480 */
+    CAN_ID_WHEELS,      /* 0x4A0 */
     CAN_ID_CYL,         /* 0x6B2 */
     CAN_ID_TEL_FAST,    /* 0x6B4 */
     CAN_ID_TEL_CYL,     /* 0x6B5 */
@@ -245,12 +247,12 @@ static const uint16_t k_rx_ids[] = {
  * made of it read "not known" (24/12/2026, the owner, on the display). An
  * identifier more than the cases now stops the build, and the enable bits
  * are counted from the table. */
-#define RX_FILTER_CASES     10u
+#define RX_FILTER_CASES     11u
 typedef char rx_filters_have_cases[(RX_FILTER_COUNT <= RX_FILTER_CASES) ? 1 : -1];
 #define RX_FILTER_ENABLE    ((1u << RX_FILTER_COUNT) - 1u)
 
 /* Fourteen identifiers are broadcast periodically on this bus and we wanted six
- * of them (ten after 7.0), so the filtering is worth doing in hardware rather than in
+ * of them (ten after 7.0, eleven since 10.0), so the filtering is worth doing in hardware rather than in
  * decode_frame(): the car sends about 910 frames a second
  * and the six we keep are 479 of them (docs/firmware/timing.md), so the hardware
  * throws away half the FIFO pressure and half the bus reads.
@@ -311,6 +313,7 @@ static void can_set_filter(uint8_t index, uint16_t id)
     case 7u: RXF7SIDH = sidh; RXF7SIDL = sidl; break;
     case 8u: RXF8SIDH = sidh; RXF8SIDL = sidl; break;
     case 9u: RXF9SIDH = sidh; RXF9SIDL = sidl; break;
+    case 10u: RXF10SIDH = sidh; RXF10SIDL = sidl; break;
     default: break;
     }
 }
@@ -403,11 +406,13 @@ bool hal_can_init(hal_can_mode_t mode)
     RXFBCON2 = 0x00u;
     RXFBCON3 = 0x00u;
     RXFBCON4 = 0x00u;       /* filters 8 and 9, F8BP = 0000 */
+    RXFBCON5 = 0x00u;       /* filters 10 and 11, the next nibbles */
 
-    /* DS39977C Register 27-45: enable filters 0-9 (RXFCON0's RXF7EN..RXF0EN
-     * and RXFCON1's RXF9EN and RXF8EN, its bits 1 and 0), disable 10-15. Filter 7 is on mask 0
+    /* DS39977C Register 27-45: enable filters 0-10 (RXFCON0's RXF7EN..RXF0EN
+     * and RXFCON1's RXF10EN to RXF8EN, its bits 2 to 0), disable 11-15. Filter 7 is on mask 0
      * and RXB0 by MSEL1's FIL7 and RXFBCON3's F7BP, filter 8 by MSEL2's FIL8
-     * (Register 27-50) and RXFBCON4's F8BP, filter 9 by FIL9 and F9BP there, all written as nought above
+     * (Register 27-50) and RXFBCON4's F8BP, filter 9 by FIL9 and F9BP there, filter 10 by
+     * FIL10 and RXFBCON5, all written as nought above
      * (Registers 27-49, 27-47); those two reset to nought as well, and are
      * written for the same reason BSEL0 is. */
     RXFCON0 = (uint8_t)(RX_FILTER_ENABLE & 0xFFu);

@@ -210,8 +210,8 @@ where the edge is. **If the quantity is remembered, it belongs in this
 table.**
 
 ⚠ **What was observed each time is the average zeroing, and `refuels` was
-never read.** 0x603 is transmitted only with JP1 fitted and the dashboard has
-been shut for all three, so the count that would have confirmed them is the
+never read.** 0x603 (until 9.1) was transmitted only with JP1 fitted and the
+dashboard has been shut for all three, so the count that would have confirmed them is the
 one channel that was not available. `fuel-check.md` asks for `refuels` to
 be checked rather than assumed for exactly this reason, and these are the
 cases that could not honour it.

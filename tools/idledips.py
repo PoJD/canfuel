@@ -1254,12 +1254,6 @@ KNOCK_PRESENT = 24          # and a retard present from here
 KNOCK_STEP = 2              # a spike this far over the last knock's is another
 KNOCK_NIBBLE_MAX = 14       # PullRetard and DrvRetard saturate here; 15 = not known
 KNOCK_COUNT_MAX = 254       # Knocks saturates here; 255 = not known
-# config.h, the knock frame: one step of the ECU's is a knock, not every
-# rise (after 6.0)
-KNOCK_STEP_END = 4          # counts of 0.75 degCA under 2,520 rpm and from 5,000
-KNOCK_STEP_MID = 6          # between
-KNOCK_LOAD = 50             # the control works from this A6
-KNOCK_ON_ALL = 0xFF         # 0x6B6's last eight page 0s over it, 0.32 s
 KNOCK_UNKNOWN = 255
 
 
@@ -1343,6 +1337,7 @@ TEL_WEAK_MIN_S = 10
 TEL_FAST, TEL_CYL, TEL_REST = 0x6B4, 0x6B5, 0x6B6
 TEL_FAST_NOCOUNT = 0x40         # 0x6B4 b0: the misfire detection does not count
 TEL_PAGE_IDLE = 2               # 0x6B6's page 2: the idle regulator, its learnt air
+TEL_PAGE_KNOCK = 11             # its page 11: a cylinder's knocks (release 19 on)
 TEL_CYL_BAND1 = 0x80            # 0x6B5 b0: the crank wheel's band 1 learnt
 TEL_LOAD_A6 = 100               # the load's word over the maps' A6
 TEL_S16_UNKNOWN = -32768
@@ -1359,12 +1354,13 @@ SAT = 254
 # The idle's air learnt, a digit of Learn (version 8.0): src/config.h, AIR_*.
 AIR_AC = 0x01                   # page 2 b5: the A/C asked for
 AIR_ZERO = 0x8000               # the regulator at nought, the word never learnt
+AIR_OWN = 0x7800                # the word a write of release 18 or later leaves
 AIR_IN = 370                    # counts: 0.20 g/s
 AIR_OUT = 1024                  # counts: two steps of 512, 0.55 g/s
 AIR_WARM_C100 = 8550            # 0x288 b1 at 178: 85.5 C
-AIR_WAIT = 55                   # an idle's pages before it is read: 20 s
-AIR_IN_PAGES = 28               # 10 s
-AIR_OUT_PAGES = 167             # 60 s
+AIR_WAIT = 42                   # an idle's pages before it is read: 20 s
+AIR_IN_PAGES = 21               # 10 s
+AIR_OUT_PAGES = 125             # 60 s
 # Learn's four digits, each 1 or 2 (version 9.0; three in 8.0, band 1, the
 # trim, the air): band 1, the air, the trim, the last tooth's law.
 LEARN_NONE, LEARN_BAND1, LEARN_AIR, LEARN_TRIM, LEARN_LAW = 1111, 1000, 100, 10, 1
@@ -1487,12 +1483,9 @@ class TelTrack:
         self.load = UNKNOWN
         self.cap = 0
         self.sec_flags = 0
-        self.rwin = [[0] * 4 for _ in range(TEL_WINDOW_S)]
-        self.rwsum = [0] * 4
-        self.rw_idx = self.rw_n = 0
         self.mwin = [[0] * 4 for _ in range(TEL_WINDOW_S)]
         self.mwsum = [0] * 4
-        self.mw_idx = self.mw_n = 0
+        self.mw_idx = 0
         self.mprev = [None] * 4                # mhave: None until read once
         self.drv_misf = [0] * 4
         self.drv_counted = False
@@ -1500,9 +1493,10 @@ class TelTrack:
         self.dw_n = 0
         self.warm_cnt_s = 0
         self.warm_misf = 0
-        self.rprev = [0] * 4
-        self.load_on = 0
-        self.knocks = UNKNOWN
+        self.kn = [0] * 4                      # the pull's knocks, the ECU's count
+        self.kprev = [None] * 4                # khave: None until heard once
+        self.kopen = [False] * 4
+        self._knocks = 0
         self.pull_ret = self.pull_cyl = self.drv_ret = self.drv_cyl = UNKNOWN
         self.pull_now = False
         self.pull_held = 0
@@ -1512,6 +1506,7 @@ class TelTrack:
         self.adapt1 = self.adapt2 = UNKNOWN
         self.air_n = 0
         self.air_short = False
+        self.air_borne = False
 
     def _open(self):
         self.rsum = [0] * 4
@@ -1530,6 +1525,8 @@ class TelTrack:
             self.pull_held += 1
             if self.pull_held == KNOCK_HOLD_FRAMES:
                 self.pull_now = True
+                self.kn = [0] * 4
+                self.kopen = [True] * 4
                 self.pull_ret = 0
                 self.pull_cyl = UNKNOWN
                 if self.drv_ret == UNKNOWN:
@@ -1546,15 +1543,35 @@ class TelTrack:
             if self.load_n < 255:
                 self.load_sum += load
                 self.load_n += 1
-            self.load_on = (self.load_on << 1) & 0xFF | (load >= KNOCK_LOAD * TEL_LOAD_A6)
             self.cap = d[3] | (d[4] << 8)
             self.rear = _sat(d[5])
         elif d[0] >> 4 == 1:
             self.altitude = _sat(d[1])
             self.adapt1 = _sat(d[4] ^ 0x80)
             self.adapt2 = _sat(d[5])
+        elif d[0] >> 4 == TEL_PAGE_KNOCK:
+            self._knock(d)
         elif d[0] >> 4 == TEL_PAGE_IDLE:
             self._air(d, in_gate, clt_c100)
+
+    @property
+    def knocks(self):
+        """0x607's Knocks: known once all four counts were heard."""
+        return UNKNOWN if None in self.kprev else self._knocks
+
+    def _knock(self, d):
+        """0x6B6's page 11 (src/config.h, "the knock frame"): one cylinder's two
+        counts, each turning over at 256, in the firing order."""
+        i = (0, 2, 3, 1)[d[1] & 3]
+        count = (d[2] + d[3]) & 0xFF
+        was, self.kprev[i] = self.kprev[i], count
+        if was is None or not self.kopen[i]:
+            return
+        if not self.pull_now:
+            self.kopen[i] = False           # the one that closes the pull
+        v = (count - was) & 0xFF
+        self.kn[i] = min(self.kn[i] + v, KNOCK_COUNT_MAX)
+        self._knocks = min(self._knocks + v, KNOCK_COUNT_MAX)
 
     def _air(self, d, in_gate, clt_c100):
         """The idle's air (src/config.h, AIR_*): a page 2 of 0x6B6. One count
@@ -1565,21 +1582,22 @@ class TelTrack:
             return
         i = self.air_n
         w = i + 1 if i < AIR_WAIT else AIR_WAIT
-        if d[3] | (d[4] << 8) == AIR_ZERO:
-            if i:
-                self.air_short = True               # never learnt
-        elif i >= AIR_WAIT and clt_c100 is not None and clt_c100 >= AIR_WARM_C100:
+        if i and not self.air_borne and d[3] | (d[4] << 8) in (AIR_ZERO, AIR_OWN):
+            self.air_short = True               # as a write left it
+        if i >= AIR_WAIT and clt_c100 is not None and clt_c100 >= AIR_WARM_C100:
             reg = d[1] | (d[2] << 8)
             if self.air_short:
                 if abs(reg - AIR_ZERO) <= AIR_IN:
                     w = i + 1
                     if w == AIR_WAIT + AIR_IN_PAGES:
                         self.air_short = False
+                        self.air_borne = True
                         w = AIR_WAIT
             elif reg < AIR_ZERO - AIR_OUT:
                 w = i + 1
                 if w == AIR_WAIT + AIR_OUT_PAGES:
                     self.air_short = True
+                    self.air_borne = True
                     w = AIR_WAIT
         self.air_n = w
 
@@ -1619,16 +1637,8 @@ class TelTrack:
             v = d[3] - self.mprev[i] if d[3] >= self.mprev[i] else d[3]
             self.pend[i] = min(self.pend[i] + v, 255)
         self.mprev[i] = d[3]
-        v, w = _sat(d[4]), self.rprev[i]
-        self.rprev[i] = v
-        if self.knocks == UNKNOWN:
-            self.knocks = 0
-        # one step of the ECU's, not every rise: no more than a step, and
-        # from nought a step with the control working
-        if (w < v <= w + KNOCK_STEP_MID and self.knocks < KNOCK_COUNT_MAX
-                and (w or (v >= KNOCK_STEP_END and self.load_on == KNOCK_ON_ALL))):
-            self.knocks += 1
         if self.pull_now:
+            v = _sat(d[4])
             if v > self.pull_ret:
                 self.pull_ret, self.pull_cyl = v, i + 1
             if v > self.drv_ret:
@@ -1658,17 +1668,10 @@ class TelTrack:
                      else min(_div_round(self.load_sum * 100, self.cap * self.load_n), 100))
         self.sec_flags = ((FLAG_BAND1 if band else 0) | (FLAG_COUNTING if counting else 0)
                           | (FLAG_MISF_VALID if valid else 0))
-        if idle and all4:
+        if idle and warm and all4:
             for i in range(4):
-                if self.rw_n >= TEL_WINDOW_S:
-                    self.rwsum[i] -= self.rwin[self.rw_idx][i]
-                self.rwin[self.rw_idx][i] = self.rough[i]
-                self.rwsum[i] += self.rough[i]
-                if warm:
-                    self.dw_sum[i] += self.rough[i]
-            self.rw_n = min(self.rw_n + 1, TEL_WINDOW_S)
-            self.rw_idx = (self.rw_idx + 1) % TEL_WINDOW_S
-            if warm and self.dw_n < 0xFFFF:
+                self.dw_sum[i] += self.rough[i]
+            if self.dw_n < 0xFFFF:
                 self.dw_n += 1
         if valid:
             self.drv_counted = True
@@ -1676,17 +1679,14 @@ class TelTrack:
             for i in range(4):
                 self.drv_misf[i] = min(self.drv_misf[i] + self.pend[i], 0xFFFF)
                 sum4 += self.pend[i]
-            if idle:
-                for i in range(4):
-                    if self.mw_n >= TEL_WINDOW_S:
-                        self.mwsum[i] -= self.mwin[self.mw_idx][i]
-                    self.mwin[self.mw_idx][i] = self.pend[i]
-                    self.mwsum[i] += self.pend[i]
-                self.mw_n = min(self.mw_n + 1, TEL_WINDOW_S)
-                self.mw_idx = (self.mw_idx + 1) % TEL_WINDOW_S
-                if warm and self.warm_cnt_s < 0xFFFF:
-                    self.warm_cnt_s += 1
-                    self.warm_misf = min(self.warm_misf + sum4, 0xFFFF)
+            # 0x606's window: every counting second, moving or not (10.0)
+            for i in range(4):
+                self.mwsum[i] += self.pend[i] - self.mwin[self.mw_idx][i]
+                self.mwin[self.mw_idx][i] = self.pend[i]
+            self.mw_idx = (self.mw_idx + 1) % TEL_WINDOW_S
+            if idle and warm and self.warm_cnt_s < 0xFFFF:
+                self.warm_cnt_s += 1
+                self.warm_misf = min(self.warm_misf + sum4, 0xFFFF)
         self._open()
 
     def lambda_close(self):
@@ -1695,17 +1695,8 @@ class TelTrack:
             self.lsum = self.ln = 0
 
     # --- the getters, compute.c's of the same names -------------------------
-    def weak(self):
-        return _weak(self.rwsum, self.rw_n)
-
-    def misf_known(self):
-        return bool(self.sec_flags & FLAG_MISF_VALID) and self.mw_n != 0
-
     def misf(self, i):
-        return _sat(self.mwsum[i]) if self.misf_known() else UNKNOWN
-
-    def misf_idle(self):
-        return _sat(sum(self.mwsum)) if self.misf_known() else UNKNOWN
+        return _sat(self.mwsum[i]) if self.drv_counted else UNKNOWN
 
     def drv(self, i):
         return _sat(self.drv_misf[i]) if self.drv_counted else UNKNOWN
@@ -1754,11 +1745,9 @@ def tel_summary(frames):
                 h = _fnv(h, v)
                 h = _fnv(h, t.misf(i))
                 h = _fnv(h, t.drv(i))
-            h = _fnv(h, t.misf_idle())
-            for b in t.weak():
-                h = _fnv(h, b)
             for b in (t.load, t.sec_flags, t.pull_ret, t.pull_cyl, t.drv_ret,
-                      t.drv_cyl, t.knocks):
+                      t.drv_cyl, *t.kn, t._knocks,
+                      sum(1 << i for i in range(4) if t.kprev[i] is not None)):
                 h = _fnv(h, b)
             for b in t.hist():
                 h = _fnv(h, b)
@@ -1794,7 +1783,7 @@ def tel_summary(frames):
             t.frame(f.can_id, d, ts, throttle, rpm_q4, idle.in_gate, clt)
     misf, misf_all, wc, wb = t.hist()
     return {"idle_rough": idle.counts(), "idle_steps": idle.n,
-            "idle_ms": idle.idle_ms, "idle_health": idle.shown,
+            "idle_health": idle.shown,
             "drv_idle_s": min(idle.warm_ms // 1000, 65535),
             "drv_health": idle.health(),
             "tel_hash": h, "tel_seconds": secs, "tel_lost": t.lost,

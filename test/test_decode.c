@@ -224,6 +224,24 @@ static void test_stale_speed_is_kept_but_flagged(void)
     TT_EQ(st.speed_mmh, 24775);
 }
 
+/* 0x4A0, the four wheels: a word each, low byte first, the lowest bit not the
+ * speed's, 0.01 km/h -- front left, front right, rear left, rear right. A
+ * short one changes nothing. */
+static void test_the_four_wheels(void)
+{
+    decode_state_t st;
+    const uint8_t d[8] = { 0x20, 0x4E, 0x23, 0x4E, 0x04, 0x4E, 0x00, 0xFF };
+
+    decode_init(&st);
+    TT_TRUE(decode_frame(&st, CAN_ID_WHEELS, d, 8));
+    TT_EQ(st.wheel[0], 10000u);                 /* 100 km/h */
+    TT_EQ(st.wheel[1], 10001u);
+    TT_EQ(st.wheel[2], 9986u);
+    TT_EQ(st.wheel[3], 0x7F80u);
+    TT_FALSE(decode_frame(&st, CAN_ID_WHEELS, d + 1, 7));
+    TT_EQ(st.wheel[0], 10000u);
+}
+
 /* --- lengths ------------------------------------------------------------ */
 
 static void test_short_frame_is_rejected(void)
@@ -243,7 +261,7 @@ static void test_unknown_id_is_ignored(void)
     decode_state_t st;
     uint8_t data[8] = { 0 };
     decode_init(&st);
-    TT_FALSE(decode_frame(&st, 0x4A0, data, 8));
+    TT_FALSE(decode_frame(&st, 0x5A0, data, 8));
     TT_FALSE(decode_frame(&st, 0x488, data, 8));
 }
 
@@ -327,6 +345,7 @@ int main(void)
     TT_RUN(test_gate_accepted_states);
     TT_RUN(test_gate_rejected_states);
     TT_RUN(test_stale_speed_is_kept_but_flagged);
+    TT_RUN(test_the_four_wheels);
     TT_RUN(test_short_frame_is_rejected);
     TT_RUN(test_unknown_id_is_ignored);
     TT_RUN(test_ign_only_is_engine_off_and_counter_zero);

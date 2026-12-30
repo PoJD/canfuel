@@ -47,7 +47,7 @@ typedef struct {
  *
  *                ⚠ It proves LESS than it appears to, and the difference has
  *                bitten this document once already. The frames we send
- *                ourselves are 0x600-0x603, and those match none of the six
+ *                ourselves are 0x600-0x60B, and those match none of the eleven
  *                acceptance filters, so they are rejected before reaching the
  *                FIFO. Nothing is ever decoded, no 0x480 arrives, and
  *                compute_data_live() therefore stays false -- so LED_CAN is

@@ -29,7 +29,7 @@ class TestBits(unittest.TestCase):
     def test_converter_schedule_from_config(self):
         rates = busload.converter_rates()
         self.assertEqual(rates["always"], 46)   # 4 x 10 Hz + 0x602, 0x604-0x607, 0x609
-        self.assertEqual(rates["jp1"], 1)
+        self.assertEqual(set(rates), {"always"})     # 0x603 until 10.0
 
 
 class TestCapture(unittest.TestCase):

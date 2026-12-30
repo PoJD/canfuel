@@ -31,6 +31,10 @@ typedef struct {
     uint32_t speed_mmh;         /* 0.001 km/h                               */
     bool     speed_valid;
 
+    /* The four wheels, from 0x4A0: front left, front right, rear left, rear
+     * right, 0.01 km/h (tyre.c reads them; 10.0). */
+    uint16_t wheel[4];
+
     /* Temperatures, DECODE_TEMP_INVALID when the sensor reports 0xFF. */
     int16_t  clt_c100;          /* 0.01 C, from 0x288 b1                    */
     int16_t  oil_c100;          /* 0.01 C, from 0x420 b3                    */
@@ -128,9 +132,11 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
  * time. A status that follows the one before by more than CYL_AGE_MS is the
  * first of a new run, whatever it agreed with.
  *
- * decode_cyl_age(): before 0x607 is put together. A status older than
+ * decode_cyl_age(): ten times a second, in 0x60B's slot, before the gestures
+ * go by it (once a second, before 0x607, to 9.1: a gesture's condition could
+ * hold on a status a second and a half old). A status older than
  * CYL_AGE_MS is "not known", and stays so until two fresh ones agree: this
- * runs every second, so the sixteen bits of the time kept (65 s) never come
+ * runs so often that the sixteen bits of the time kept (65 s) never come
  * round to make an old status young.
  *
  * Macros and not functions, for the caller's sake: main.c's state is a

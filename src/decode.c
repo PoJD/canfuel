@@ -175,6 +175,8 @@ uint16_t decode_rpm(const decode_state_t *st)
 bool decode_frame(decode_state_t *st, uint16_t can_id,
                   const uint8_t *data, uint8_t dlc)
 {
+    uint16_t *w;
+
     switch (can_id) {
 
     case CAN_ID_ENGINE:
@@ -213,6 +215,20 @@ bool decode_frame(decode_state_t *st, uint16_t can_id,
             st->speed_mmh = (uint32_t)((uint16_t)data[2] * (uint16_t)5u) +
                             ((uint32_t)((uint16_t)data[3] * (uint16_t)5u) << 8);
         }
+        return true;
+
+    case CAN_ID_WHEELS:
+        /* Four words, low byte first, whose lowest bit is not the speed's
+         * (docs/firmware/can-decoding.md): front left, front right, rear
+         * left, rear right. */
+        if (dlc < 8) {
+            return false;
+        }
+        w = st->wheel;
+        *w++ = (uint16_t)(u16le(data, 0) >> 1);
+        *w++ = (uint16_t)(u16le(data, 2) >> 1);
+        *w++ = (uint16_t)(u16le(data, 4) >> 1);
+        *w = (uint16_t)(u16le(data, 6) >> 1);
         return true;
 
     case CAN_ID_COOLANT:

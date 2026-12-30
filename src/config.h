@@ -19,6 +19,7 @@
 
 /* Incoming, from the car. Documented in docs/firmware/can-decoding.md. */
 #define CAN_ID_SPEED            0x1A0u  /* road speed + validity gate       */
+#define CAN_ID_WHEELS           0x4A0u  /* the four wheels' speeds (10.0)   */
 #define CAN_ID_ENGINE           0x280u  /* rpm, throttle, load, torque      */
 #define CAN_ID_COOLANT          0x288u  /* coolant temperature              */
 #define CAN_ID_TANK             0x320u  /* fuel level, reserve lamp, doors  */
@@ -33,8 +34,8 @@
 #define CAN_ID_TX_FUEL          0x600u  /* 100 ms */
 #define CAN_ID_TX_ENGINE        0x601u  /* 100 ms */
 #define CAN_ID_TX_TRIP          0x602u  /*   1 s  */
-#define CAN_ID_TX_DIAG          0x603u  /*   1 s  */
-#define CAN_ID_TX_HEALTH        0x604u  /*   1 s  idle                      */
+/* 0x603, our diagnostics, is sent no more since 10.0 (below). */
+#define CAN_ID_TX_HEALTH        0x604u  /*   1 s  idle, the pull's knocks, Tire */
 #define CAN_ID_TX_ROUGH         0x605u  /*   1 s  roughness                 */
 #define CAN_ID_TX_MISF          0x606u  /*   1 s  misfires                  */
 #define CAN_ID_TX_KNOCK         0x607u  /*   1 s  knock                     */
@@ -44,89 +45,43 @@
  * row for it, and the bytes paid for 0x60B); its record is still written. */
 #define CAN_ID_TX_AIR           0x60Bu  /* 100 ms air, plate, spark, intake, fault, supply */
 
-/* --- the diagnostic frame, 0x603 ---------------------------------------- */
+/* --- 0x603, the diagnostic frame: gone since 10.0 ------------------------ */
 
-/* 0x603 exists so that "is this thing healthy" can be answered from the bus
- * instead of from a blink pattern somebody has to interpret. The ECAN error
- * counters are otherwise readable only by code running on the part: nothing
- * transmits them, IPECMD reads flash and EEPROM but not RAM, and a live read
- * would mean a debugger and the IDE this project does not use. So the LED was
- * the only instrument, and an LED asks a human to tell 2.5 Hz from 5 Hz
- * correctly, once, in a car, from an awkward angle.
- *
- * ⚠ **It is only transmitted while the DBG_EN jumper is fitted.** Nobody is
- * reading it in a closed dashboard, and a frame a second for nobody is bus
- * traffic and CPU we can decline to spend. JP1 already means "somebody is
- * looking at this device"; this is the second thing that means.
- *
- * ⚠ It cannot help in HAL_CAN_MODE_LISTEN_ONLY, and no frame could: that mode
- * transmits nothing at all (DS39977C §27.3.4). There the LED is still the only
- * channel there is. tools/bench_test.py reads this frame; docs/firmware/install.md
- * steps 7 and 9 are where it is used, and docs/firmware/frames.md is the layout.
- *
- * S-AQY.TRI decodes it, bit by bit, so it can be read off the display with the
- * jumper fitted.
+/* THE OWNER, 30/12/2026: dropped for the program memory it took, 456 bytes,
+ * and because nothing it could say had ever been needed in the car; "keep it
+ * in a comment, in case we want it back". From 1.0 to 9.1 it went out once a
+ * second, WHILE JP1 (DBG_EN) WAS FITTED, on slot 37 (free now): our own state,
+ * nothing off the bus, and so the one frame that did not go to nought on a
+ * quiet one. The code is in git, `git show ad951ce:src/txframes.c` and the
+ * same commit's main.c (diag_flags(), tx_fail, rx_lost, uptime_s), hal_sys.c
+ * (hal_sys_reset_cause()) and config.h, which had the reasons. Its layout, the
+ * second one (3.0):
  *
  *   b0  ECAN receive error counter, RXERRCNT
  *   b1  ECAN transmit error counter, TXERRCNT
  *   b2  RxLost: the passes since power-up in which the receive FIFO
- *       overflowed outside an EEPROM write, any identifier, saturating at
- *       255 (version 3.0; COMSTAT's bits 5-0 before, which only repeated
- *       the two counters' thresholds). It counts passes, not frames: one
- *       overflow may have cost several. It should read 0 for good.
- *   b3  DIAG_FLAG_*, ours
- *   b4  bits 4-0 RESET_CAUSE_*, bits 7-5 DIAG_LAYOUT_VERSION
+ *       overflowed outside an EEPROM write, saturating at 255
+ *   b3  0x01 CAN_OK        hal_can_init() reached its mode
+ *       0x02 SILENT        a silent build
+ *       0x04 UNHEALTHY     latched: an error counter off nought or an
+ *                          overflow, ever, since power-up
+ *       0x08 DATA_LIVE     frames are arriving
+ *       0x10 PERSIST_OK    persist_load() found a record
+ *       0x20 UNHEALTHY_NOW the same fault, now, with LED_FAULT_HOLD's hold
+ *   b4  bits 4-0 why the part last started, of RCON and STKPTR: 0x01
+ *       power-on, 0x02 brown-out, 0x04 watchdog, 0x08 a RESET instruction,
+ *       0x10 the stack; 0 an MCLR reset; bits 7-5 the layout, 2
  *   b5  hal_can_send() refusals since power-up, saturating
- *   b6  uptime, seconds, high byte  } saturating at 0xFFFF, which is
- *   b7  uptime, seconds, low byte   } 18 hours
+ *   b6-b7  uptime, seconds, high byte first, saturating
  *
- * The version shares a byte with the reset cause because all eight bytes are
- * spoken for and neither needs a whole one: five reset causes exist and three
- * bits of version is seven revisions of a frame that lives in one repository
- * and is pinned by test_txframes.c.
- */
-#define DIAG_LAYOUT_VERSION     2u     /* 2 since 3.0: b2 RxLost */
-#define DIAG_VERSION_SHIFT      5u
-#define DIAG_RESET_CAUSE_MASK   0x1Fu
-
-#define DIAG_FLAG_CAN_OK        0x01u   /* hal_can_init() reached its mode   */
-#define DIAG_FLAG_SILENT        0x02u   /* a silent build -- loopback, since
-                                         * listen only cannot transmit this  */
-#define DIAG_FLAG_UNHEALTHY     0x04u   /* latched: an error or an overflow,
-                                         * ever, since power-up             */
-#define DIAG_FLAG_DATA_LIVE     0x08u   /* frames are arriving right now     */
-#define DIAG_FLAG_PERSIST_OK    0x10u   /* persist_load() found a record     */
-#define DIAG_FLAG_UNHEALTHY_NOW 0x20u   /* the same fault, but current       */
-
-/* TWO FLAGS FOR ONE FAULT, AND THE LED FOLLOWS THE SECOND.
- *
- * The module's error counters walk back to zero on their own once the bus
- * behaves -- measured, from 128 to 0 -- so a fault that came and went leaves
- * no trace at all. That is what DIAG_FLAG_UNHEALTHY is for, and why it never
- * clears: it is the only thing that can say "something happened while nobody
- * was looking".
- *
- * The cost of driving LED_CAN from it is that one transient blinks the LED
- * until the next reset, and after that the light says nothing about now.
- * DIAG_FLAG_UNHEALTHY_NOW is the live half: set while an error counter is
- * non-zero or an overflow has just been seen, and held for a moment
- * afterwards, because an overflow is an instant and a 100 ms blink is not
- * something anybody can see. The LED follows this one, so it goes out when the
- * bus recovers; the frame keeps both, so the history is not lost.
- *
- * The hold counts down once per TX_FAST_MS, in the slot that reads the
- * counters, so fifteen of them is 1.5 s: long enough that a single overflow is
- * unmistakable, short enough that the light stays honest about the present. */
-#define DIAG_UNHEALTHY_HOLD     15u
-
-/* Why the part last started, out of RCON and STKPTR -- see hal_sys.h. Zero is
- * a legitimate answer: an MCLR reset is none of these, and that is what a
- * programmer leaves behind. */
-#define RESET_CAUSE_POWER_ON    0x01u
-#define RESET_CAUSE_BROWN_OUT   0x02u   /* the car's supply sagged past BORV */
-#define RESET_CAUSE_WATCHDOG    0x04u   /* a hang; the one that means a bug  */
-#define RESET_CAUSE_RESET_INSTR 0x08u
-#define RESET_CAUSE_STACK       0x10u   /* STKFUL/STKUNF, with STVREN on     */
+ * WHAT IS LEFT OF IT IS THE LED, JP1's as before (main.c, leds_update()):
+ * LED_CAN blinks at 2.5 Hz while an error counter is off nought or the FIFO
+ * has just overflowed. An overflow is an instant, and a 100 ms blink is not
+ * something anybody can see, so it is held: the hold counts down once per
+ * TX_FAST_MS, so fifteen of them is 1.5 s, and the light goes out by itself
+ * when the bus recovers -- the counters walk back to nought on their own
+ * (measured, from 128). */
+#define LED_FAULT_HOLD          15u
 
 /* --- the engine-health frame, 0x604 ------------------------------------- */
 
@@ -141,15 +96,14 @@
  * layouts of 0x604 to 0x609 and 0x60B and what each figure means.
  *
  *   b0  IdleHealth   0-200, 100 = the engine before the repair
- *   b1  IdleSec      settled idle this start, seconds
- *   b2  MisfIdle     the four cylinders' misfires in the last TEL_WINDOW_S
- *                    counting seconds of idle
- *   b3  CylWeak      1-4: the highest mean roughness over the last
- *                    TEL_WINDOW_S seconds of idle
- *   b4  WeakBy       its mean less the four's, 0.02 a step
+ *   b1-b4  Knock1-Knock4  the knocks the ECU decided on each cylinder in the
+ *                    pull running or the last one (10.0; below, "the knock
+ *                    frame"). IdleSec, MisfIdle, CylWeak and WeakBy until
+ *                    then, which no page of the display had
  *   b5  Load         the ECU's load in VCDS's per cent, 0-100, the last
  *                    second's (version 4.0; the raw A6 until then)
- *   b6  free         0 (Learn from 6.0 to 8.0; 0x609 b5-b6 since)
+ *   b6  Tire         0 no tyre soft, 1-4 the wheel (10.0; below, "the
+ *                    tyres"). Learn from 6.0 to 8.0, then free
  *   b7  HEALTH_FLAG_* in bits 4-0, HEALTH_LAYOUT_VERSION in bits 7-5
  *
  * ⚠ **255 IS "NOT KNOWN" EVERYWHERE INSIDE, AND ZERO NEVER IS.** A grade of
@@ -336,7 +290,8 @@
  *   0x6B6   every second pass, b0's high half the page: page 0 every 40 ms,
  *           pages 1 to 8 in turn between them, 320 ms each (to 9 from
  *           release 11, 360 ms each; to 10 from release 16, 400 ms each --
- *           page 10, the converter's test, is passed over here)
+ *           page 10, the converter's test, is passed over here; to 12 from
+ *           release 19, 480 ms each, and 13 from release 20, 520 ms)
  *     page 0  b1-2 the load the maps read (A6 a hundredth of it), b3-4 the
  *             cap on it, b5 the rear probe
  *     page 1  b1 the altitude factor (128 = 1.0), b2 the intake air, b3 the
@@ -348,6 +303,8 @@
  *     page 6  the fault memory (below, "the cells of 0x60B")
  *     page 9  from release 11: b1-b4 the image's own four idle bytes,
  *             cylinders 1, 3, 4, 2 (below, "the idle's four bytes")
+ *     page 11 from release 19: the knocks the ECU decided, a cylinder a page
+ *             (below, KNOCK)
  *
  * UNTIL 7.0 THESE FIGURES CAME ON 0x6B0 AND 0x6B1 (images from -tel2 to
  * -tel8), four pages of cells a pass apart. Neither is read any more (the
@@ -397,9 +354,9 @@
  * hardly moves even the second's mean: that is 0x606's. The idle summaries
  * below still take each idle SECOND's own mean, never the window's, so
  * that their seconds stay independent. They take each idle second
- * with all four known: CylWeak and WeakBy over the last TEL_WINDOW_S of them
- * (a mean of the seconds' means), the drive's WeakCyl and WeakBy over its
- * warm ones; not known under TEL_WEAK_MIN_S seconds (a DECISION: ten
+ * with all four known: the drive's WeakCyl and WeakBy over its
+ * warm ones (a mean of the seconds' means); not known under TEL_WEAK_MIN_S
+ * seconds (a DECISION: ten
  * seconds' means, the scatter of one second about +-0.4 a cylinder at a warm
  * idle, aqyecu's `86` and `87`, so the mean of ten about +-0.13, under the
  * 0.3 to 1.0 that set 3 apart there).
@@ -408,11 +365,13 @@
  * and the rise is new (a DECISION: 256 misfires of one cylinder in the
  * 40 ms between two of its frames is not possible). A lost frame loses nothing,
  * the counter carries it. The rises of a second enter the figures only if
- * it was counting: each cylinder's last TEL_WINDOW_S counting idle seconds
- * (0x606 b0-b3, 0x604's MisfIdle their sum), not known while the last
- * second was not counting or before the window holds one; the drive's sum
+ * it was counting: each cylinder's last TEL_WINDOW_S counting seconds,
+ * STANDING OR MOVING SINCE 10.0 (the owner, 30/12/2026: Misf1-4 live on the
+ * road too; the idle's alone until then), 0x606 b0-b3, known from the drive's
+ * first counting second and never lost again -- through a stretch the ECU does
+ * not count they stand; the drive's sum
  * of every counting second (b4-b7), not known before the first; the drive
- * record's misfires a minute of counting warm idle, 0.1 a minute
+ * record's, WHICH STAYS THE WARM IDLE'S ALONE, misfires a minute of counting warm idle, 0.1 a minute
  * (MISF_AVG_SCALE), not known under HIST_MIN_IDLE_S of it.
  *
  * KNOCK, 0x607: the four retards, by cylinder. A pull is
@@ -420,19 +379,32 @@
  * PullRetard / PullCyl are the largest retard of any cylinder through the
  * pull running or the last one, and its cylinder; DrvRetard / DrvRetCyl the
  * largest of the drive's pulls (the retard figures only in a pull, the
- * owner); a cylinder is named only for a retard over nought. Knocks: one
- * step of the ECU's on a cylinder's retard is one knock, through the whole
- * drive, pull or not (the owner), counted from the first 0x6B5, saturating
- * at KNOCK_COUNT_MAX. A STEP, NOT EVERY RISE (the owner, 22/12/2026, after
- * aqyecu's 103: one stored 10.5 degCA put back at every return over the
- * control's load, some twenty-five knocks on the display for three or
- * four): a rise counts when it is KNOCK_STEP_MID counts or less, and from
- * nought KNOCK_STEP_END or more with the load A6 at KNOCK_LOAD and over on
- * each of 0x6B6's last eight page 0s, 0.32 s (KNOCK_ON_ALL) (aqyecu's ecu/README.md,
- * Knock control). aqyecu's tools/ecuframe.py --knocks holds the same on a
- * capture, to the count and by the clock, and a third condition there was
- * no room for here: a step given back within a second is a value put back
- * too (its 91: twelve knocks there, thirteen here).
+ * owner); a cylinder is named only for a retard over nought.
+ *
+ * THE KNOCKS ARE THE ECU'S OWN COUNT SINCE 10.0 (the owner, 30/12/2026: "the
+ * ECU's knocks by cylinder on the display"), 0x6B6's page 11, which an image of
+ * release 19 or later sends (aqyecu's ecu/frames.md): one cylinder a page, in
+ * the firing order, b1 bits 1-0 which (0-3: cylinders 1, 3, 4, 2), b2 its
+ * knocks decided by the reference and b3 those by the level outright, two
+ * counts that turn over at 256. A cylinder's comes round every 1.92 s, 2.08 on
+ * release 20, and a page lost costs nothing: the next one's difference has it.
+ *
+ *   Knock1-Knock4 (0x604 b1-b4)  the pull running or the last one, from nought
+ *       as the next one begins. Each cylinder's first page after the pull
+ *       still belongs to it.
+ *   Knocks (0x607 b4)            every pull of the drive, the four together.
+ *
+ * PULLS ALONE, both of them: cylinder 2 is counted low down at pulling away,
+ * where the exhaust's own resonance is the suspect, and that would swell the
+ * sum (the owner's objection to 9.1's). WHAT THE TWO SECONDS COST: a knock as
+ * much as that before the pull is in it, and one at the very end of a pull may
+ * be the next one's when that follows within them; the sum has every one once.
+ * Saturating at KNOCK_COUNT_MAX. Not known until all four counts were heard
+ * once, two seconds in; for good on an image that sends no page 11.
+ *
+ * TO 9.1 the converter counted for itself, from the retards of 0x6B5: a rise
+ * of one step of the control's, through the whole drive, no cylinder named
+ * (`git show ad951ce:src/compute.c`).
  *
  * LAMBDA, 0x608, ten a second (the owner: not livelier than the fuel
  * figures): the controller's word less 0x8000, the mean of its values since
@@ -453,6 +425,7 @@
 #define TEL_PAGE_FAULT          0x60u    /* page 6: the fault memory         */
 #define TEL_PAGE_TUNE           0x70u    /* page 7: the tuning's record      */
 #define TEL_PAGE_OWN            0x90u    /* page 9: the image's own idle four, the idle's setting */
+#define TEL_PAGE_KNOCK          0xB0u    /* page 11: a cylinder's knocks     */
 #define TEL_LOAD_A6             100u     /* the load's word over the maps' A6 */
 #define TEL_S16_UNKNOWN         (-32768)
 #define TEL_S16_MIN             (-32767)
@@ -519,13 +492,6 @@
 #define KNOCK_PULL_THROTTLE     205u
 #define KNOCK_HOLD_FRAMES       100u
 #define KNOCK_COUNT_MAX         254u
-/* One knock's step in counts of 0.75 degCA: 4 under 2,520 rpm and from
- * 5,000, 6 between. The control works from a load A6 of 50; eight page
- * 0s, a bit each in tel_t's load_on, are 0.32 s. */
-#define KNOCK_STEP_END          4u
-#define KNOCK_STEP_MID          6u
-#define KNOCK_LOAD              50u
-#define KNOCK_ON_ALL            0xFFu
 #define KNOCK_FLAG_PULL         0x01u   /* PullNow: a pull is being read     */
 #define KNOCK_FLAG_LIVE         0x02u   /* Live: the ECU's frame is arriving */
 #define LAMBDA_FLAG_LIVE        0x02u   /* Live: the ECU's frame is arriving */
@@ -628,7 +594,8 @@
  * itself and it is "not known" at once, and so is it CYL_AGE_MS after
  * the last one came: the age is measured when a status arrives (one that
  * follows a gap longer than that begins a new run of two) and when 0x607 is
- * put together (decode.h, decode_cyl_seen() and decode_cyl_age()). The time
+ * put together (decode.h, decode_cyl_seen() and decode_cyl_age()) -- ten times a
+ * second since 10.0. The time
  * is the pass's, so a status that waited in the FIFO behind an EEPROM write
  * is taken as up to that write younger than it is. Nothing of it depends on
  * 0x6B4, on JP1 or on the EEPROM.
@@ -679,16 +646,23 @@
  * nought. With the A/C asked for the ECU shows another word and holds the
  * regulator off nought for good: nothing is read then.
  *
- * THE RULE, on 0x6B6's page 2, a page every 360 ms from release 11 (and
- * every 400 ms from release 16, which sends a page more: the rule counts
- * pages, so its 20, 10 and 60 s below are 22, 11 and 67 s there). A page
+ * THE RULE, on 0x6B6's page 2, a page every 480 ms on release 19 and every
+ * 520 on release 20 (360 from release 11, 400 from release 16). The rule
+ * counts pages, and its three numbers are RELEASE 19's SINCE 10.0: 20, 10 and
+ * 60 s there, 22, 11 and 65 on release 20 -- to 9.1 they were release 11's,
+ * and would have been 29, 15 and 87 (aqyecu's docs/proposals.md, E14). A page
  * counts while the converter's own idle gate holds (standing, the pedal at
  * rest, the engine turning: idle_grade()) and the A/C is not asked for
  * (b5 bit 0, AIR_AC); any other page starts the idle's count anew and
  * LEAVES THE VERDICT AS IT WAS.
- *   - the learnt word at 0x8000 on the idle's second page or later (the
- *     first may still show the word of the A/C's): NOT LEARNT at once;
- *   - else nothing on the idle's first AIR_WAIT pages (20 s, the ECU's own
+ *   - THE LEARNT WORD AS A WRITE LEAVES IT, 0x8000 or from the ECU's release
+ *     18 0x7800, on the idle's second page or later (the first may still show
+ *     the word of the A/C's): NOT LEARNT at once, unless an idle of this key
+ *     has been judged already. It is judged on like any other word: release
+ *     18's own can be right as it stands, and is then said learnt after the
+ *     10 s below (10.0; 0x8000 alone, and never judged, to 9.1: behind a
+ *     write of release 18 the air read learnt from the first idle);
+ *   - nothing on the idle's first AIR_WAIT pages (20 s, the ECU's own
  *     wait) or with the coolant under AIR_WARM_C100 (the ECU's own
  *     threshold);
  *   - LEARNT after AIR_IN_PAGES pages in a row (10 s) with the regulator
@@ -713,18 +687,20 @@
  *
  * THE PAGES ARE COUNTED, NOT THE CLOCK (a DECISION: two bytes of state
  * and no arithmetic). An ECU image that sends page 2 at another period
- * moves the three times with it: release 10's 320 ms makes them 18, 9 and
- * 53 s. */
+ * moves the three times with it: release 16's 400 ms makes them 17, 8 and
+ * 50 s. */
 #define AIR_AC                  0x01u   /* page 2 b5: the A/C asked for      */
 #define AIR_ZERO                0x8000u /* the regulator at nought, and the
                                          * learnt word never learnt          */
+#define AIR_OWN                 0x7800u /* the learnt word release 18 and
+                                         * later leave behind a write        */
 #define AIR_IN                  370u    /* counts: 0.20 g/s                  */
 #define AIR_OUT                 1024u   /* counts: two steps of 512, 0.55 g/s */
 #define AIR_WARM_C100           8550    /* 0x288 b1 at 178: 85.5 C           */
-#define AIR_WAIT                55u     /* an idle's pages before it is read:
-                                         * from its 56th on, 20 s            */
-#define AIR_IN_PAGES            28u     /* 10 s                              */
-#define AIR_OUT_PAGES           167u    /* 60 s; with AIR_WAIT under 256     */
+#define AIR_WAIT                42u     /* an idle's pages before it is read:
+                                         * from its 43rd on, 20 s            */
+#define AIR_IN_PAGES            21u     /* 10 s                              */
+#define AIR_OUT_PAGES           125u    /* 60 s; with AIR_WAIT under 256     */
 
 /* --- the cells of 0x60B (version 4.0) ----------------------------------- */
 
@@ -789,7 +765,7 @@
  * read by watching the codes go round. A record whose entry has no code
  * in the ECU's table sends 0 (aqyecu's ecu/frames.md) and reads as 0 here --
  * none of the 99 entries has none. */
-#define FAULT_HOLD_PAGES        9u      /* 2.9 s of fault pages at 320 ms, 3.2 at 360, 3.6 at 400 */
+#define FAULT_HOLD_PAGES        9u      /* 4.3 s of fault pages at 480 ms, 2.9 at release 10's 320 */
 #define FAULT_WAITING           255u    /* the next record's code awaited    */
 #define FAULT_NOT_KNOWN         0xFFFFu /* decode_state_t.fault_bcd, no page */
 
@@ -828,7 +804,9 @@
 
 /* --- the ECU's trim switched by the brake, 0x6B8 (version 6.0) --------- */
 
-/* THE GESTURE (the owner, 21/12/2026; aqyecu's docs/proposals.md E10). The
+/* THE GESTURE (the owner, 21/12/2026; aqyecu's docs/proposals.md E10; since
+ * 10.0 with the accelerator off the floor, below which the same three presses
+ * are the tyres' own, above). The
  * ignition on, the engine stopped, an ECU image that trims (0x6B2's release
  * CYL_TRIM_RELEASE or later, its status known): the brake pedal pressed
  * CLEAR_PRESSES times, released between, all within CLEAR_WINDOW_TICKS of
@@ -935,6 +913,77 @@
 #define LAW_SETTING             1u      /* tooth48: release 12's own         */
 #define LAW_RESTORE_RELEASE     13u     /* the first that takes a RESTORE    */
 #define LAW_OP_RESTORE          0x76u   /* the kept setting dropped (9.1)    */
+
+/* --- the tyres (version 10.0) -------------------------------------------- */
+
+/* THE OWNER, 30/12/2026: one figure, Tire, nought by itself, and the number of
+ * the wheel whose tyre is soft: 1 the front driver's, 2 the front passenger's,
+ * 3 the rear passenger's, 4 the rear driver's (left-hand drive: front left,
+ * front right, rear right, rear left).
+ *
+ * WHAT IS READ. 0x4A0, the brake unit's four wheel speeds, every 7 ms: front
+ * left, front right, rear left, rear right, 0.01 km/h (can-decoding.md). A
+ * soft tyre rolls on a smaller circle and turns faster. Two axles, each its
+ * left wheel against its right, and the figure is THE FRONT'S LESS THE REAR'S:
+ * a bend moves both alike and falls out, a tyre moves one.
+ *
+ * A WINDOW is TYRE_WINDOW of the rear left wheel's speed added up ten times a
+ * second, 4.66 km, between TYRE_SPEED_MIN and _MAX (50 to 130 km/h) and with
+ * the rear wheels within 1/64 of each other, which leaves the tight bends
+ * out -- and no tighter: at 1/128 the gate cuts one side of the bends where a
+ * rear tyre is soft, and showed a fifth of that tyre's difference less. The
+ * sums of the differences over it are a mean by distance; 2**24 so
+ * that dividing by it is a shift.
+ *
+ * TAUGHT FIRST: the four tyres are never quite the same size, so the first
+ * TYRE_TEACH_N windows, some 19 km, are the reference, a quarter of each. It
+ * need not be one drive: every window goes into the EEPROM as it closes. Until
+ * then Tire is not known.
+ *
+ * THEN each window against it: over TYRE_LIMIT (131 of 65536, 0.2 %) off, the
+ * axle that moved the more is the tyre's, and on it the wheel that turns the
+ * faster. TWO WINDOWS RUNNING HAVE TO SAY THE SAME before Tire says it, or
+ * takes it back: some 10 km. The verdict and the last window's go into the
+ * EEPROM as they change, so short drives add up and a soft tyre is still named
+ * at the next key.
+ *
+ * MEASURED (30/12/2026, twenty unfiltered drives of aqyecu's, 24/9 to 28/12, 76
+ * windows). The order of the words: the first two run 0.9 % ahead of the others
+ * at hard acceleration and 0.46 % steady, so the front, driven ones; in a left
+ * bend by 0x5A0 the first and the third are the slower. The figure stands
+ * within 0.04 %, one sigma; the furthest window 0.13 % from any four in a row
+ * taken for the reference: at 0.2 % no false alarm in the
+ * three months. A wheel put 0.3 % off in the numbers is named rightly in 99
+ * windows of a hundred, 0.25 % in 87, 0.2 % in half. GENERAL, NOT MEASURED: a
+ * quarter of the pressure gone is some 0.2 to 0.4 %.
+ *
+ * WHAT IT CANNOT SEE: all four soft alike, both of an axle, anything under 50
+ * km/h; and A TYRE BLOWN TOO HARD READS AS ITS NEIGHBOUR ON THE AXLE, which
+ * then is the softer of the two.
+ *
+ * TAUGHT ANEW by the owner: the ignition on, the engine stopped, the
+ * accelerator held to the floor and the brake pressed CLEAR_PRESSES times
+ * (compute_clear_step(); Tire goes to not known, nothing is sent). After a
+ * change of tyres, of the wheels' places, or of the pressures they are kept
+ * at. NOT after a soft one is pumped back to where it was, or all four
+ * together: the figure comes back by itself.
+ *
+ * IN THE EEPROM, eight bytes at TYRE_EE_ADDR, over the trip's ring (768 bytes)
+ * and clear of 768 to 799, where a board that ran a version before 4.0 has the
+ * drive records of those (tyre.h, tyre_kept_t). The last byte checks the seven:
+ * a write torn by the key is nothing taught, and the teaching starts again. */
+#define TYRE_SPEED_MIN          5000u       /* 50 km/h                       */
+#define TYRE_SPEED_MAX          13000u      /* 130 km/h                      */
+#define TYRE_TURN_SHIFT         6u          /* the rear pair within 1/64     */
+#define TYRE_WINDOW             0x1000000UL /* 2**24 x 0.01 km/h x 0.1 s     */
+#define TYRE_TEACH_N            4u
+#define TYRE_TEACH_SHIFT        2u          /* 2**2 = TYRE_TEACH_N           */
+#define TYRE_LIMIT              131u        /* 0.2 % in 1/65536              */
+#define TYRE_EE_ADDR            1008u
+#define TYRE_EE_MARK            0xA5u
+#if (1u << TYRE_TEACH_SHIFT) != TYRE_TEACH_N
+#error "TYRE_TEACH_N must be 2**TYRE_TEACH_SHIFT."
+#endif
 
 /* --- which ECAN mode the firmware starts in ----------------------------- */
 
@@ -1089,12 +1138,12 @@
  *   slot == 22      0x607, once a second
  *   slot == 27      the EEPROM slot, 540 ms, in a slot that sends nothing
  *   slot == 32      free (the drive record's EEPROM slot until 4.0)
- *   slot == 37      0x603, once a second (with JP1 fitted)
+ *   slot == 37      free (0x603 until 10.0)
  *   slot == 42      0x609, once a second
  *   slot == 47      free (0x60A until 4.0)
  *
- * The ten slots of sub 2 carry the seven 1 s frames and the EEPROM write;
- * two are free. Until 4.0 these were slots 2, 6 ... 38 of forty, in the
+ * The ten slots of sub 2 carry the six 1 s frames and the EEPROM write;
+ * three are free. Until 4.0 these were slots 2, 6 ... 38 of forty, in the
  * same order, and the fast frames slot & 3. */
 #define TX_SLOT_MS              20      /* one frame per slot, never two      */
 #define TX_SLOTS_PER_SEC        50      /* 50 x 20 ms = one second            */
@@ -1110,7 +1159,6 @@
 #define TX_SLOT_MISF            17      /* 0x606 at 340 ms                    */
 #define TX_SLOT_KNOCK           22      /* 0x607 at 440 ms                    */
 #define TX_SLOT_PERSIST         27      /* 540 ms, and sends nothing          */
-#define TX_SLOT_DIAG            37      /* 0x603 at 740 ms                    */
 #define TX_SLOT_DRIVE           42      /* 0x609 at 840 ms                    */
 
 #if TX_SLOT_MS * TX_SLOTS_PER_SEC != 1000 || TX_SLOTS_PER_SEC % TX_SUBS != 0
@@ -1119,12 +1167,12 @@
 #if TX_SLOT_TRIP % TX_SUBS != TX_SUB_SLOW || TX_SLOT_HEALTH % TX_SUBS != TX_SUB_SLOW || \
     TX_SLOT_ROUGH % TX_SUBS != TX_SUB_SLOW || TX_SLOT_MISF % TX_SUBS != TX_SUB_SLOW || \
     TX_SLOT_KNOCK % TX_SUBS != TX_SUB_SLOW || TX_SLOT_PERSIST % TX_SUBS != TX_SUB_SLOW || \
-    TX_SLOT_DIAG % TX_SUBS != TX_SUB_SLOW || TX_SLOT_DRIVE % TX_SUBS != TX_SUB_SLOW
+    TX_SLOT_DRIVE % TX_SUBS != TX_SUB_SLOW
 #error "A once-a-second slot is not one of sub 2's."
 #endif
 
 #define TX_FAST_MS              100     /* 0x600, 0x601, 0x608, 0x60B         */
-#define TX_SLOW_MS              1000    /* 0x602-0x604 and the EEPROM slot    */
+#define TX_SLOW_MS              1000    /* 0x602, 0x604 and the EEPROM slot   */
 #define RX_POLL_MS              10      /* scheduler slot that drains the CAN */
 
 /* The step distance is integrated on. NOT every pass of the scheduler, and the

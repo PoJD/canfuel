@@ -17,11 +17,11 @@ The converter's own frames are not in any capture (the MFD and the USBtin are
 one or the other), so they are added from the schedule: four fast frames
 (0x600, 0x601, 0x608 since version 3.0 and 0x60B since 4.0) each at
 `TX_SLOTS_PER_SEC / TX_SUBS` a second, 0x602, 0x604 to 0x607 and 0x609 once
-a second, and 0x603 once a second only with JP1 (`src/config.h`, *timing*). Their stuffing is the
+a second (`src/config.h`, *timing*). Their stuffing is the
 mean of the capture's own 8-byte frames; the worst case is printed beside it.
 
 Only a capture with every identifier says anything: the later fixtures are
-filtered to the six the converter reads (and 0x520), and this refuses those. And the
+filtered to six the converter reads (and 0x520), and this refuses those. And the
 count is a floor -- a frame the adapter missed is load the car still carried.
 
 --bursts looks inside the average, at the adapter's 1 ms resolution: the
@@ -54,7 +54,8 @@ from canlog import parse_file
 ROOT = Path(__file__).resolve().parent.parent
 BITRATE = 500_000
 TX_DLC = 8
-# A filtered fixture carries only these; a full capture carries more.
+# A filtered fixture carries only these; a full capture carries more. (Not all
+# it reads: 0x4A0, the wheels, since 10.0 is on no fixture.)
 CONVERTER_READS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
 # ...and from 10/11/2026 the capture filter keeps 0x520 too, the odometer.
 FILTER_KEEPS = CONVERTER_READS | {0x520}
@@ -108,7 +109,7 @@ def worst_stuff(dlc: int) -> int:
     return (34 + 8 * dlc - 1) // 4
 
 
-# The once-a-second frames sent without JP1: 0x602, 0x604 to 0x607 and
+# The once-a-second frames: 0x602, 0x604 to 0x607 and
 # 0x609 (0x60A was sent until version 3.0).
 SLOW_ALWAYS = ("TX_SLOT_TRIP", "TX_SLOT_HEALTH", "TX_SLOT_ROUGH",
                "TX_SLOT_MISF", "TX_SLOT_KNOCK", "TX_SLOT_DRIVE")
@@ -120,7 +121,7 @@ def converter_rates() -> dict[str, float]:
     fast = config_int("TX_SLOTS_PER_SEC") / config_int("TX_SUBS")
     for name in SLOW_ALWAYS:                 # each must still be a slot
         config_int(name)
-    return {"always": FAST_FRAMES * fast + len(SLOW_ALWAYS), "jp1": 1}
+    return {"always": FAST_FRAMES * fast + len(SLOW_ALWAYS)}
 
 
 def measure(path: str) -> dict:
@@ -150,7 +151,6 @@ def measure(path: str) -> dict:
         "per_id_bps": {k: v / span_s for k, v in per_id.items()},
         "conv_bps": rates["always"] * (base + mean_stuff),
         "conv_worst_bps": rates["always"] * (base + worst_stuff(TX_DLC)),
-        "jp1_bps": rates["jp1"] * (base + mean_stuff),
         "conv_frames_per_s": rates["always"],
     }
 
@@ -275,7 +275,6 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  + converter  {m['conv_bps']:7.0f} bit/s  {pct(m['conv_bps']):5.2f} %"
               f"  ({m['conv_frames_per_s']:.0f} frames/s; worst-case stuffing "
               f"{pct(m['conv_worst_bps']):.2f} %)")
-        print(f"  + 0x603, JP1 {m['jp1_bps']:7.0f} bit/s  {pct(m['jp1_bps']):5.2f} %")
         print(f"  together     {pct(m['car_bps'] + m['conv_bps']):5.2f} %")
         print("  heaviest     " + ", ".join(f"0x{k:03X} {pct(v):.1f} %" for k, v in top))
     return 0

@@ -108,6 +108,7 @@ src/
   compute.c/.h    maths                               PURE
   txframes.c/.h   frame assembly                      PURE
   persist.c/.h    EEPROM circular buffer              PURE
+  tyre.c/.h       the soft tyre from the wheels (10.0) PURE
   divconst.h      division by a constant              PURE  (optimisation.md)
   fastmul.h       wide multiplication                 PURE  (optimisation.md)
   hal_can.c/.h    ECAN + MCP2562
@@ -159,7 +160,7 @@ A one-shot procedure that has been followed is deleted; `git log` keeps it.
 
 ## Non-negotiable rule: a pure C core
 
-`decode.c`, `compute.c`, `txframes.c` and `persist.c` **never include
+`decode.c`, `compute.c`, `txframes.c`, `persist.c` and `tyre.c` **never include
 `<xc.h>`**; `make -C test check-pure` enforces it. They take bytes and a
 millisecond time and return numbers; `persist.c` reaches the EEPROM through
 `persist_backend_t`. The whole core compiles with gcc and is tested against
@@ -205,12 +206,6 @@ txframes_air(&cp, &st, now_ms, buf); hal_can_send(CAN_ID_TX_AIR, buf, TXFRAME_DL
 /* every second */
 txframes_gather_trip(&tx, &cp, now_ms);
 txframes_trip(&tx, buf);   hal_can_send(CAN_ID_TX_TRIP, buf, TXFRAME_DLC);
-if (hal_sys_debug_enabled()) {          /* 0x603 only with JP1 */
-    txframes_gather_diag(&tx, hal_can_rx_errors(), hal_can_tx_errors(),
-                         rx_lost, flags, hal_sys_reset_cause(),
-                         tx_fail, uptime_s);
-    txframes_diag(&tx, buf); hal_can_send(CAN_ID_TX_DIAG, buf, TXFRAME_DLC);
-}
 compute_tel_second(&cp, &st);               /* slot 7: the ECU's second */
 txframes_gather_health(&tx, &cp, now_ms);   /* 0x604 always */
 txframes_health(&tx, buf); hal_can_send(CAN_ID_TX_HEALTH, buf, TXFRAME_DLC);
@@ -260,7 +255,7 @@ Firmware obligations that follow:
    RC2–7, RB0, RB1, RB4, RB5; DS39977C §2.7) — there are no resistors.
 2. **`CANMX` = 1 (RB2/RB3).** Moving the module now means soldering under
    the socket.
-3. **`DBG_EN` gates the LEDs and the 0x603 frame**; RA0 is AN0 and must be
+3. **`DBG_EN` gates the LEDs** (and 0x603, until 10.0 dropped it); RA0 is AN0 and must be
    made digital before it is read. It is not the CAN mode switch.
 4. The MCP2562's STBY is hard-wired to ground, VIO to VDD — nothing to drive.
 5. **The 120 Ω terminator is not fitted** (R5 DNF): the car's bus is
@@ -286,7 +281,7 @@ to a specification without opening the PDF.
   `BRGCON1/2/3 = 0x40/0xA6/0x82` — Prop_Seg widened for the 1.4 m
   unterminated stub. Ran on the bench and in the car with both error counters
   at zero.
-- **Mode 2, an eight-deep FIFO, ten hardware filters** (six until 3.0), receive by polling
+- **Mode 2, an eight-deep FIFO, eleven hardware filters** (six until 3.0, ten until 10.0), receive by polling
   every pass. **Every function touching an `RXB0*` name sets `EWIN` first**
   (`ECANCON = 0x90`). Only identifiers something consumes are accepted;
   0x5A0 deliberately is not.
@@ -333,18 +328,18 @@ every backward branch.
 
 ## The coupling to `mfd15` and `kicad`
 
-**The layout of all eleven frames, 0x600–0x609 and 0x60B**, defined in
+**The layout of all ten frames, 0x600–0x602, 0x604–0x609 and 0x60B**, defined in
 `docs/firmware/frames.md` and read by `mfd15/tri/S-AQY.TRI`, **changes there in
 the same breath as here** — a mismatch shows plausible wrong numbers, not an
 error. `test/test_txframes.c` pins every offset against the TRI file, and
 mfd15's `tools/test_validate_tri.py` the same table from its side. Every
-field on the wire is coupled, 0x602 and 0x603 included. **0x603** (CAN
-health, b2 RxLost since 3.0) is sent only with JP1, so it reads zero in a
-closed dashboard by design. **0x604 to 0x60B read the
+field on the wire is coupled, 0x602 included. **0x603** (CAN health) is
+sent no more since 10.0; its layout is kept in `config.h`'s comment. **0x604 to 0x60B read the
 engine ECU's own frames 0x6B4, 0x6B5 and 0x6B6** (sent by an ECU image ending
 in `-tel9`; to 7.0 the older 0x6B0 and 0x6B1, read no more; *The ECU's own
 frames* in `frames.md`; aqyecu's `ecu/frames.md` has them byte by byte): **0x604** the idle (IdleHealth from
-0x280, the ECU's misfires and roughest cylinder), **0x605** each cylinder's
+0x280, the last pull's knocks by cylinder as the ECU decided them, and Tire,
+the soft tyre told from the four wheels, `tyre.c` — 10.0), **0x605** each cylinder's
 roughness (VCDS 202, the last five seconds' mean since 5.1), **0x606** the misfires by cylinder, **0x607** the
 knock control's retard in a pull and the knocks — **and, since 5.0,
 CylConfig: which four idle bytes the ECU says it uses, from its status
@@ -356,7 +351,7 @@ and, since 7.0, every misfire of the whole drive (b3), **since 9.0 Learn
 (0x60A the previous drive's until 3.0); **since 4.0 0x60B carries the ECU's
 cells as they are**: the air, the plate, the
 spark, the intake air, a fault's code and the ECU's supply voltage, ten
-a second. None is behind JP1; "not known" is 0 on the
+a second. No frame is behind JP1; "not known" is 0 on the
 wire, every unsigned figure sent one up, 0x8000 on the signed words
 (`config.h` `WIRE_BIAS`): the display reads a figure under the row's
 range; never a reading of 0. Without 0x6B4 every figure of the three is "not
@@ -374,8 +369,10 @@ setting the image runs by itself, asked for as a RESTORE from release 13
 and never by its value** (9.1; *the maintainer*, 26/12/2026: no new
 converter for an image's new default — release 12, which has no RESTORE, is
 the one image named, by a STAND of 1).
+**A fourth gesture sends nothing** (10.0): the accelerator held to the floor and
+the brake three times, the tyres learnt anew (`TYRE_*`).
 `frames.md`, the
-three *0x6B8* sections. **Since 6.0 CylConfig's
+three *0x6B8* sections and *The tyres*. **Since 6.0 CylConfig's
 digits are each cylinder's step from set B** (5555 is B; from 7.3 from the
 image's own four, which the ECU says from its release 11), **and since 9.1
 a byte further than four steps reads 1 or 9**, where to 9.0 the number was

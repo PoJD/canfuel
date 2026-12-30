@@ -6,8 +6,8 @@ hardware, and the third is the one that matters.
 **The wire format round trips.** What goes onto the bench bus has to parse back
 through canlog.py into the frame it came from.
 
-**The 0x603 decoder agrees with the firmware that fills it in.**
-bench_test.decode_diag() and txframes_diag() in src/txframes.c are twins, the
+**The reading of 0x604's flags agrees with the firmware that fills them in.**
+bench_test.decode_health() and txframes_health() in src/txframes.c are twins, the
 way tools/test_replay.py and test/test_compute.c are: same layout, two
 languages, and a change belongs in both.
 
@@ -20,6 +20,7 @@ assertion downstream is meaningless and nothing else here would notice.
 
 import fixturecache  # noqa: F401 -- before any canlog import; see its docstring
 import fixturesummary
+import re
 import unittest
 from pathlib import Path
 
@@ -68,49 +69,60 @@ class TestRoundTrip(unittest.TestCase):
         self._round_trip(FIXTURES / "01_ign_only.txt")
 
 
-class TestDiagDecode(unittest.TestCase):
+class TestHealthDecode(unittest.TestCase):
     def test_matches_the_layout_the_firmware_writes(self):
-        # b0 rx, b1 tx, b2 RxLost, b3 flags, b4 cause|version<<5,
-        # b5 refusals, b6-7 uptime. Version 2 with WATCHDOG (0x04) is 0x44.
-        got = bt.decode_diag(bytes([0x11, 0x22, 0x33, 0x1F,
-                                    0x44, 0x44, 0x55, 0x66]))
-        self.assertEqual(got["rx_err"], 0x11)
-        self.assertEqual(got["tx_err"], 0x22)
-        self.assertEqual(got["rx_lost"], 0x33)
-        self.assertEqual(got["flags"], 0x1F)
-        self.assertEqual(got["reset_cause"], 0x04)
-        self.assertEqual(got["version"], bt.DIAG_LAYOUT_VERSION)
-        self.assertEqual(got["tx_fail"], 0x44)
-        self.assertEqual(got["uptime_s"], 0x5566)
+        # test_txframes.c: b7 the version in bits 7-5, Live bit 1.
+        self.assertEqual(bt.decode_health(bytes([0] * 7 + [0x22])),
+                         {"live": True, "version": bt.HEALTH_LAYOUT_VERSION})
+        self.assertFalse(bt.decode_health(bytes([0] * 7 + [0x3D]))["live"])
 
-    def test_a_clean_converter(self):
-        got = bt.decode_diag(bytes([0, 0, 0, 0x19, 0x40, 0, 0, 42]))
-        self.assertEqual(got["rx_lost"], 0)
-        self.assertTrue(bt.error_free(got))
-        self.assertEqual(got["reset_cause"], 0)      # an MCLR reset
-        self.assertEqual(got["uptime_s"], 42)
+    def test_the_constants_are_config_hs(self):
+        text = (FIXTURES.parents[1] / "src" / "config.h").read_text(encoding="utf-8")
 
-    def test_every_reset_cause_survives_the_shared_byte(self):
-        for bit, _name in bt.RESET_CAUSES:
-            packed = bit | (bt.DIAG_LAYOUT_VERSION << bt.DIAG_VERSION_SHIFT)
-            got = bt.decode_diag(bytes([0, 0, 0, 0, packed, 0, 0, 0]))
-            self.assertEqual(got["reset_cause"], bit)
-            self.assertEqual(got["version"], bt.DIAG_LAYOUT_VERSION)
+        def value(name):
+            return int(re.search(rf"#define\s+{name}\s+(\w+?)u?\s", text).group(1), 0)
+        self.assertEqual(value("HEALTH_LAYOUT_VERSION"), bt.HEALTH_LAYOUT_VERSION)
+        self.assertEqual(value("HEALTH_FLAG_DATA_LIVE"), bt.HEALTH_FLAG_LIVE)
+        self.assertEqual(value("TX_SLOT_MS"), bt.SLOT_MS)
 
     def test_a_short_frame_is_an_error_not_a_guess(self):
         with self.assertRaises(ValueError):
-            bt.decode_diag(bytes(7))
+            bt.decode_health(bytes(7))
+
+
+class TestWithoutTheDiagnosticFrame(unittest.TestCase):
+    """What stands in for 0x603's uptime and reset cause since 10.0."""
+
+    def trips(self, *ml):
+        return [m.to_bytes(4, "big") + bytes(4) for m in ml]
+
+    def test_a_restart_is_the_trip_going_back(self):
+        self.assertEqual(bt.trip_steps_back(self.trips(5, 5, 6, 9, 300)), 0)
+        self.assertEqual(bt.trip_steps_back(self.trips(5, 9, 2, 3)), 1)
+        self.assertEqual(bt.trip_steps_back([]), 0)
+
+    def test_the_converters_second(self):
+        stamps = [10.0 + 1.001 * k for k in range(20)]
+        self.assertAlmostEqual(bt.second_s(stamps), 1.001, places=6)
+        del stamps[7]                                   # one the adapter lost
+        self.assertAlmostEqual(bt.second_s(stamps), 1.001, places=6)
+        self.assertAlmostEqual(bt.second_s([2 * s for s in stamps]), 2.002, places=6)
+        self.assertIsNone(bt.second_s(stamps[:5]))
+
+    def test_every_frame_of_ours_has_a_rate_and_a_name(self):
+        self.assertEqual(set(bt.EXPECTED_HZ), set(bt.FRAME_NAME))
+        self.assertEqual(sum(bt.EXPECTED_HZ.values()), 46)
 
 
 class TestNames(unittest.TestCase):
     def test_no_bits_reads_as_none_rather_than_blank(self):
-        self.assertEqual(bt.names(0, bt.RESET_CAUSES), "none")
+        self.assertEqual(bt.names(0, bt.ADAPTER_FLAGS), "none")
 
     def test_several_bits_are_all_listed(self):
-        got = bt.names(0x01 | 0x08, bt.DIAG_FLAGS)
-        self.assertIn("CAN_OK", got)
-        self.assertIn("DATA_LIVE", got)
-        self.assertNotIn("SILENT", got)
+        got = bt.names(0x01 | 0x80, bt.ADAPTER_FLAGS)
+        self.assertIn("rx queue full", got)
+        self.assertIn("BUS ERROR", got)
+        self.assertNotIn("OVERRUN", got)
 
 
 class TestPatching(unittest.TestCase):

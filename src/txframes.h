@@ -38,26 +38,15 @@ typedef struct {
     /* 0x602 */
     uint32_t trip_ml;           /* 0.001 l since the last reset            */
     uint32_t trip_m;            /* metres since the last reset             */
-    /* 0x603 -- diagnostics, and nothing here comes off the bus            */
-    uint8_t  diag_rx_err;       /* ECAN receive error counter              */
-    uint8_t  diag_tx_err;       /* ECAN transmit error counter             */
-    uint8_t  diag_rx_lost;      /* RxLost: passes the FIFO overflowed in   */
-    uint8_t  diag_flags;        /* DIAG_FLAG_* in config.h                 */
-    uint8_t  diag_reset_cause;  /* RESET_CAUSE_* in config.h               */
-    uint8_t  diag_tx_fail;      /* hal_can_send() refusals, saturating     */
-    uint16_t diag_uptime_s;     /* seconds since power-up, saturating      */
     /* 0x604 to 0x609, HEALTH_UNKNOWN (TEL_S16_UNKNOWN on the signed ones)
      * wherever not known; the wire's bias is added as each frame is
      * assembled (config.h, WIRE_BIAS). One at a time: each gather fills
      * only its own frame's fields. ⚠ health_idle to health_load go out with
-     * one memcpy, as diag_rx_err to diag_flags above and hist_record_t's
+     * one memcpy, as hist_record_t's
      * health to misf_all do: in the frame's own order, keep them so
      * (test_txframes.c would say). */
     uint8_t  health_idle;       /* 0x604 IdleHealth                        */
-    uint8_t  health_idle_s;     /*       IdleSec                           */
-    uint8_t  health_misf;       /*       MisfIdle                          */
-    uint8_t  health_weak_cyl;   /*       CylWeak                           */
-    uint8_t  health_weak_by;    /*       WeakBy                            */
+    uint8_t  health_knock[4];   /*       Knock1-Knock4                     */
     uint8_t  health_load;       /*       Load                              */
     uint8_t  health_flags;      /*       HEALTH_FLAG_*                     */
     int16_t  rough[4];          /* 0x605 Rough1-Rough4, 0.01               */
@@ -91,19 +80,6 @@ void txframes_gather(tx_values_t *v, const compute_t *c,
  * survive the next fast slot. Obeys the same quiet-bus rule as the gather. */
 void txframes_gather_trip(tx_values_t *v, const compute_t *c, uint32_t now_ms);
 
-/* The diagnostic frame's contents, which come from the HAL and from main.c
- * rather than from the core -- passed in as scalars so this file stays pure.
- * Call it immediately before txframes_diag(), for the same reason as the trip
- * gather above: txframes_gather() clears the whole struct.
- *
- * ⚠ **This one does not zero on a quiet bus**, and that is the point of it.
- * A diagnostic frame that went silent exactly when the bus went wrong would
- * be useless at the only moment anybody reads it. */
-void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
-                          uint8_t rx_lost, uint8_t flags,
-                          uint8_t reset_cause, uint8_t tx_fail,
-                          uint16_t uptime_s);
-
 /* The gathers of 0x604 to 0x609, out of the core. Call each immediately
  * before its frame's assembly. ⚠ **A quiet bus publishes "not known" in
  * every field** -- 0 on the wire, the opposite of a reading -- and so does
@@ -124,7 +100,6 @@ void txframes_gather_drive(tx_values_t *v, const compute_t *c,
 void txframes_fuel(const tx_values_t *v, uint8_t *out);     /* 0x600, 100 ms */
 void txframes_engine(const tx_values_t *v, uint8_t *out);   /* 0x601, 100 ms */
 void txframes_trip(const tx_values_t *v, uint8_t *out);     /* 0x602, 1 s    */
-void txframes_diag(const tx_values_t *v, uint8_t *out);     /* 0x603, 1 s    */
 void txframes_health(const tx_values_t *v, uint8_t *out);   /* 0x604, 1 s    */
 void txframes_rough(const tx_values_t *v, uint8_t *out);    /* 0x605, 1 s    */
 void txframes_misf(const tx_values_t *v, uint8_t *out);     /* 0x606, 1 s    */

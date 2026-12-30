@@ -30,11 +30,10 @@ the layout and the reasoning behind every figure.
 | **0x600** fuel, 10× a second | **FuelNow** (l/100 km moving, l/h standing — one gauge), **FuelAvg** since the last fill, **FuelTank** damped so it stops sloshing, **Range** |
 | **0x601** engine, 10× a second | **Torque** and **Power** as a driver reads them — zero standing, the signed net figure with the pedal pressed, engine braking only with the pedal at rest (the rule of 2/12/2026); **Pedal**; fuel **Flow**; **VddConv**, the converter's own 5 V |
 | **0x602** trip, every second | fuel and distance since the last fill — the accumulators the average is made of, kept across ignition-off in EEPROM |
-| **0x603** CAN health, only with JP1 | both CAN error counters, the bus state, why the PIC last reset — for whoever has the dashboard open |
-| **0x604** the idle, every second | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer) — its settled idle alone, the car's coming to a stop and pulling away left out (7.5); the ECU's misfires in the last minute of idle; the roughest cylinder (**CylWeak**) and by how much; the ECU's **Load** |
+| **0x604** the idle, every second | **IdleHealth**, how evenly the engine idles (100 = the engine before its repair, lower is calmer) — its settled idle alone, the car's coming to a stop and pulling away left out (7.5); **Knock1–Knock4**, the knocks of the last full-throttle pull by cylinder, as the ECU decided them (10.0); the ECU's **Load**; **Tire**, the one tyre softer than it was taught, 1 front left, 2 front right, 3 rear right, 4 rear left, 0 none (10.0) |
 | **0x605** the cylinders, every second | **Rough1–Rough4**, the ECU's own roughness of each cylinder (VCDS 202), the mean of the last five seconds (5.1) |
-| **0x606** the misfires, every second | each cylinder's misfires, the ECU's own count, in the last minute of idle and through the drive |
-| **0x607** the knock control, every second | the retard in the last full-throttle pull and the drive's largest, and which cylinder; the drive's **Knocks**; **CylConfig**, which idle bytes the ECU uses (5.0) |
+| **0x606** the misfires, every second | each cylinder's misfires, the ECU's own count, in the last minute, standing or moving (10.0), and through the drive |
+| **0x607** the knock control, every second | the retard in the last full-throttle pull and the drive's largest, and which cylinder; the drive's **Knocks**, the ECU's own count through its pulls (10.0); **CylConfig**, which idle bytes the ECU uses (5.0) |
 | **0x608** lambda, 10× a second | the lambda controller, both probes, the adaptations 032, the altitude factor |
 | **0x609** this drive, every second | the drive's warm idle: minutes, mean IdleHealth, misfires a minute (**DrvMisfIdle**), the weakest cylinder and by how much; and **DrvMisf** (7.0), every misfire of the whole drive, idle or load; and **Learn** (here from 9.0): four digits, each 1 or 2 — the crank wheel's band 1 learnt, the idle's air learnt, the ECU's idle trim running, the last tooth's law of the idle's spark in force; 2222 is all four |
 | **0x60B** the ECU's cells as they are, 10× a second (4.0) | **Air** (the MAF, g/s), the throttle **Plate**, the **Spark**, the intake air (**IAT**), the **Fault** codes in the ECU's fault memory, one after another and the supply voltage the ECU measures (**EcuVolt**) — from an ECU image ending in `-tel9`, which the display cannot read itself |
@@ -58,6 +57,12 @@ every later start, and Learn's last digit is 2 while the law is in force;
 RESTORE and never by its value (9.1). All
 three gestures need an ECU image that takes the request
 ([`frames.md`](docs/firmware/frames.md), *0x6B8*).
+
+**And learn the tyres anew** (10.0), after they were changed, moved round or set
+to another pressure: the ignition on, the engine stopped, the accelerator held to
+the floor and the brake pressed three times. Nothing is sent; Tire reads −1 until
+some 19 km over 50 km/h have been driven ([`frames.md`](docs/firmware/frames.md),
+*The tyres*).
 
 What else it does on its own:
 
@@ -108,8 +113,8 @@ hex rather than assumed.
 
 | Space | Used | Of | Share | What it holds |
 |---|---|---|---|---|
-| Program space | 32,600 B | 32,768 B | 99.5 % | the firmware itself |
-| Data space | 1,633 B | 3,649 B | 44.8 % | RAM |
+| Program space | 32,554 B | 32,768 B | 99.3 % | the firmware itself |
+| Data space | 1,147 B | 3,649 B | 31.4 % | RAM |
 
 The **data EEPROM is not in that table**, because the compiler
 would report it as empty: the hex initialises none of it. It is written

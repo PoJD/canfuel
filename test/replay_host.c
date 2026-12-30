@@ -84,7 +84,7 @@ int main(int argc, char **argv)
         }
 
         /* The health frame's inputs, unclamped where the oracle is: the
-         * grade as the accumulator carries it, the idle clock in ms. Only a
+         * grade as the accumulator carries it. Only a
          * timestamped log has them, as only such a log is graded. */
         if (r.timestamped) {
             printf("idle_rough=%lu\n", (unsigned long)(
@@ -92,7 +92,6 @@ int main(int argc, char **argv)
                     ? r.cp.health.rough_acc << 1 : r.cp.health.rough_acc)
                    >> ROUGH_OUT_SHIFT));
             printf("idle_steps=%u\n", r.cp.health.rough_n);
-            printf("idle_ms=%lu\n", (unsigned long)r.cp.health.idle_ms);
             printf("idle_health=%u\n", compute_idle_health(&r.cp));
             {
                 hist_record_t h;
@@ -107,7 +106,8 @@ int main(int argc, char **argv)
             printf("tel_hash=%lu\n", (unsigned long)r.tel_hash);
             printf("tel_seconds=%lu\n", (unsigned long)r.tel_seconds);
             printf("tel_lost=%u\n", r.cp.tel.lost);
-            printf("tel_knocks=%u\n", r.cp.tel.knocks);
+            printf("tel_knocks=%u\n", r.cp.tel.khave == 0x0Fu ? r.cp.tel.knocks
+                                                                   : HEALTH_UNKNOWN);
             printf("tel_drv_ret=%u\n", r.cp.tel.drv_ret);
             printf("tel_drv_cyl=%u\n", r.cp.tel.drv_cyl);
             printf("air_learnt=%u\n", r.cp.tel.air_short ? 0u : 1u);

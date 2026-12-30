@@ -32,22 +32,21 @@ Because the LEDs only mean anything while traffic is flowing, 7a holds the bus
 alive for `--observe` seconds after its machine checks and says so, rather than
 asking once the run has finished and the state is gone.
 
-**Why this beats watching the LED.** LED_CAN encodes the CAN health as a blink
-rate, which asks a human to tell 2.5 Hz from 5 Hz correctly, once. The 0x603
-diagnostic frame carries the same information as numbers, plus what no LED
-could say: which reset started the part, how long it has been up, the module's
-how often its receive FIFO overflowed, and how many transmissions could not
-be queued.
+**Until version 9.1 the converter's own health came over the wire too**, on the
+diagnostic frame 0x603 (the CAN error counters, the lost receptions, the reset
+cause, the uptime). 10.0 sends it no more (docs/firmware/frames.md), so what is
+left is what this file reads: every frame's rate and spacing, 0x604's Live bit,
+the converter's second off 0x602, its trip that must never go back, and
+**LED_CAN, which somebody has to look at: steady is a healthy bus, blinking an
+error counter off nought or a full FIFO in the last 1.5 s**.
 
-⚠ **JP1 must be fitted** or there is no 0x603 at all -- the firmware only
-transmits it while somebody is looking. Frames but no 0x603 is a missing
-jumper, not a fault.
+⚠ **JP1 must be fitted for the LEDs**, and for nothing else.
 
 ⚠ **The EEPROM holds bench data afterwards.** These scenarios drive synthetic
 tank levels and fuel totals into the persist ring, and in the car that would
 read as a wrong trip and a wrong Range. The reflash at the start of step 8
-clears it -- do not pass `-Z0-3FF` there -- and the next run's 0x603 proves it,
-because PERSIST_OK comes back clear on a virgin ring.
+clears it -- do not pass `-Z0-3FF` there -- and the next run's 0x602 proves it,
+because the trip starts from nought on a virgin ring.
 """
 
 from __future__ import annotations
@@ -75,40 +74,32 @@ from usbtin_capture import (BEL, BITRATE_CMD, CR, find_port, read_flags,
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_LOG = REPO / "test" / "fixtures" / "09_idle_60s_z1.txt"
 
-TX_FUEL, TX_ENGINE, TX_TRIP, TX_DIAG, TX_HEALTH = 0x600, 0x601, 0x602, 0x603, 0x604
-TX_IDS = (TX_FUEL, TX_ENGINE, TX_TRIP, TX_DIAG, TX_HEALTH)
+TX_FUEL, TX_ENGINE, TX_TRIP, TX_HEALTH = 0x600, 0x601, 0x602, 0x604
 # src/config.h TX_SLOT_MS: one frame per slot, and never two.
-SLOT_MS = 25
+SLOT_MS = 20
 
-EXPECTED_HZ = {TX_FUEL: 10.0, TX_ENGINE: 10.0, TX_TRIP: 1.0, TX_DIAG: 1.0,
-               TX_HEALTH: 1.0}
+EXPECTED_HZ = {TX_FUEL: 10.0, TX_ENGINE: 10.0, TX_TRIP: 1.0, TX_HEALTH: 1.0,
+               0x605: 1.0, 0x606: 1.0, 0x607: 1.0, 0x608: 10.0, 0x609: 1.0,
+               0x60B: 10.0}
+TX_IDS = tuple(EXPECTED_HZ)
 FRAME_NAME = {
     TX_FUEL:   "0x600 fuel   (FuelNow, FuelAvg, FuelTank, Range)",
     TX_ENGINE: "0x601 engine (Power, Pedal, Torque, Flow, VddConv)",
     TX_TRIP:   "0x602 trip   (litres, metres)",
-    TX_DIAG:   "0x603 diag   (errors, reset cause, uptime)",
-    TX_HEALTH: "0x604 idle   (grade, misfires, weakest) -- not behind JP1",
+    TX_HEALTH: "0x604 idle   (grade, the knocks, the tyre)",
+    0x605: "0x605 rough  (the four's roughness)",
+    0x606: "0x606 misf   (the four's misfires)",
+    0x607: "0x607 knock  (retards, Knocks, CylConfig)",
+    0x608: "0x608 lambda",
+    0x609: "0x609 drive  (this drive, Learn)",
+    0x60B: "0x60B cells  (air, plate, spark, intake, fault)",
 }
 
-# src/config.h. Copied rather than parsed, and pinned from both sides:
-# test/test_txframes.c builds this layout and tools/test_bench_test.py reads it.
-DIAG_LAYOUT_VERSION = 2
-DIAG_VERSION_SHIFT = 5
-DIAG_RESET_CAUSE_MASK = 0x1F
-
-# 0x04 is the latch and 0x20 is the same fault right now -- docs/firmware/frames.md.
-# LED_CAN follows the second; the first is what says something happened while
-# nobody was watching.
-DIAG_FLAGS = [(0x01, "CAN_OK"), (0x02, "SILENT"), (0x04, "UNHEALTHY"),
-              (0x08, "DATA_LIVE"), (0x10, "PERSIST_OK"),
-              (0x20, "UNHEALTHY_NOW")]
-RESET_CAUSES = [(0x01, "power-on"), (0x02, "brown-out"), (0x04, "WATCHDOG"),
-                (0x08, "RESET instruction"), (0x10, "STACK")]
-# Since layout 2 (firmware 3.0) b2 is RxLost, the passes in which the receive
-# FIFO overflowed outside an EEPROM write, where COMSTAT used to be. The error
-# state is read off the counters instead: 128 and over is error passive
-# (DS39977C 27.14.7), and bus-off stops the frame altogether.
-ERROR_PASSIVE = 128
+# src/config.h, HEALTH_*: 0x604 b7. Copied rather than parsed, and pinned from
+# both sides: test/test_txframes.c builds it, tools/test_bench_test.py reads it.
+HEALTH_LAYOUT_VERSION = 1
+HEALTH_VERSION_SHIFT = 5
+HEALTH_FLAG_LIVE = 0x02
 
 # The USBtin status byte, from the `F` command. Only the top three bits are
 # the CAN bus; the rest are the adapter's own queues, and reading a full queue
@@ -121,7 +112,7 @@ ADAPTER_FLAGS = [(0x01, "rx queue full"), (0x02, "tx queue full"),
                  (0x80, "BUS ERROR")]
 ADAPTER_BUS_ERROR = 0x80 | 0x40 | 0x20
 
-ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480, 0x6B2, 0x6B4, 0x6B5, 0x6B6}
+ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480, 0x4A0, 0x6B2, 0x6B4, 0x6B5, 0x6B6}
 # Broadcast by the car, deliberately not accepted by the firmware: nothing
 # reads the acceleration and the display takes 0x5A0 off the bus itself.
 UNACCEPTED_ID = 0x5A0
@@ -140,23 +131,30 @@ def slcan_tx(can_id: int, data: bytes) -> bytes:
     return f"t{can_id:03X}{len(data):X}{data.hex().upper()}".encode()
 
 
-def decode_diag(data: bytes) -> dict:
-    """0x603, laid out in src/config.h and docs/firmware/frames.md."""
+def decode_health(data: bytes) -> dict:
+    """0x604's flags byte, laid out in src/config.h and docs/firmware/frames.md."""
     if len(data) != 8:
-        raise ValueError(f"0x603 should carry 8 bytes, not {len(data)}")
-    return {
-        "rx_err": data[0], "tx_err": data[1], "rx_lost": data[2],
-        "flags": data[3],
-        "reset_cause": data[4] & DIAG_RESET_CAUSE_MASK,
-        "version": data[4] >> DIAG_VERSION_SHIFT,
-        "tx_fail": data[5], "uptime_s": be16(data, 6),
-    }
+        raise ValueError(f"0x604 should carry 8 bytes, not {len(data)}")
+    return {"live": bool(data[7] & HEALTH_FLAG_LIVE),
+            "version": data[7] >> HEALTH_VERSION_SHIFT}
 
 
-def error_free(diag: dict) -> bool:
-    """Neither counter at error passive or beyond: the state COMSTAT's
-    TXBP, RXBP and TXBO showed before layout 2."""
-    return diag["rx_err"] < ERROR_PASSIVE and diag["tx_err"] < ERROR_PASSIVE
+def trip_steps_back(trips) -> int:
+    """How many times 0x602's fuel fell from one frame to the next.
+
+    The accumulators only grow, but for a refuelling's reset; a converter that
+    restarted goes on from its EEPROM record, up to PERSIST_INTERVAL_MS back --
+    so a fall in a run at one tank level is a restart."""
+    fuel = [int.from_bytes(t[:4], "big") for t in trips]
+    return sum(b < a for a, b in zip(fuel, fuel[1:]))
+
+
+def second_s(stamps) -> float | None:
+    """The converter's second on the host's clock: the median gap of 0x602.
+
+    The median, so that a frame the adapter lost does not lengthen it."""
+    gaps = sorted(b - a for a, b in zip(stamps, stamps[1:]))
+    return gaps[len(gaps) // 2] if len(gaps) >= 5 else None
 
 
 def names(value: int, table) -> str:
@@ -206,7 +204,7 @@ class Adapter:
         # that can answer how far apart two frames really were. It wraps at
         # 60000 ms -- see adapter_gaps_ms().
         self.ts: dict[int, list[int]] = {}
-        self.first: dict[int, bytes] = {}
+        self.trips: list[bytes] = []            # every 0x602, in order
         self.last: dict[int, bytes] = {}
         self._close_channel()
 
@@ -294,13 +292,14 @@ class Adapter:
                 self.rx.setdefault(frame.can_id, []).append(now)
                 if frame.ts_ms is not None:
                     self.ts.setdefault(frame.can_id, []).append(frame.ts_ms)
-                self.first.setdefault(frame.can_id, frame.data)
+                if frame.can_id == TX_TRIP:
+                    self.trips.append(frame.data)
                 self.last[frame.can_id] = frame.data
 
     def forget(self) -> None:
         self.rx.clear()
         self.ts.clear()
-        self.first.clear()
+        self.trips.clear()
         self.last.clear()
 
     def flags(self) -> int | None:
@@ -383,7 +382,7 @@ def listen(listeners, seconds: float) -> None:
         time.sleep(0.001)
 
 
-def check_clock(rep: Report, listener: Adapter, elapsed: float) -> None:
+def check_clock(rep: Report, listener: Adapter) -> None:
     """Does the converter's own second agree with the host's?
 
     Everything the device reports is integrated against its millisecond clock:
@@ -394,107 +393,39 @@ def check_clock(rep: Report, listener: Adapter, elapsed: float) -> None:
 
     Nothing else in this project can catch that. The host tests feed the core a
     clock of their own, and the fixtures cannot check a clock they were
-    recorded with. Two 0x603 frames and a wall clock can.
+    recorded with. A frame the converter sends once a second of its own and a
+    wall clock can.
     """
-    stamps = listener.rx.get(TX_DIAG, [])
-    if len(stamps) < 2 or TX_DIAG not in listener.first:
-        rep.note("too few 0x603 frames to check the clock")
+    second = second_s(listener.rx.get(TX_TRIP, []))
+    if second is None:
+        rep.note("too few 0x602 frames to check the clock")
         return
-
-    first = decode_diag(listener.first[TX_DIAG])
-    last = decode_diag(listener.last[TX_DIAG])
-    device_s = last["uptime_s"] - first["uptime_s"]
-    host_s = stamps[-1] - stamps[0]
-    if device_s <= 0 or host_s <= 0:
-        rep.note("the uptime did not advance; cannot check the clock")
-        return
-
-    error = (device_s - host_s) / host_s
-    # The device counts whole seconds, so one count of quantisation over a
-    # 20 s window is already 5 %. The tolerance has to sit outside that or it
-    # measures the rounding rather than the crystal: at 20 s it allows 2 %
-    # plus a second, which a real divider mistake (a factor, not a percent)
-    # blows through immediately.
-    allowed = 0.02 + 1.0 / host_s
     rep.check("the converter's clock agrees with the host's",
-              abs(error) <= allowed,
-              f"device counted {device_s} s while the host saw {host_s:.1f} s "
-              f"({error:+.1%}); a divider mistake scales every distance and "
-              f"flow by the same factor")
+              abs(second - 1.0) <= 0.03,
+              f"its second is {second:.3f} s of the host's; a divider mistake "
+              f"scales every distance and flow by the same factor")
 
 
-def latest_diag(listener: Adapter):
-    raw = listener.last.get(TX_DIAG)
-    return decode_diag(raw) if raw else None
+def latest_health(listener: Adapter):
+    raw = listener.last.get(TX_HEALTH)
+    return decode_health(raw) if raw else None
 
 
-def explain_unhealthy(diag: dict, rep: Report) -> None:
-    """UNHEALTHY with clean counters is a bench artefact, and it looks awful.
-
-    It cost most of a day once, so it is explained here rather than left to be
-    rediscovered. Between a flash and the moment this script opens its adapter,
-    nothing on the bench bus acknowledges anything -- the converter is the only
-    node with its channel open. So every frame it transmits goes unacknowledged
-    and is retransmitted for as long as that lasts, its transmit error counter
-    climbs, all three transmit buffers stay busy and hal_can_send() starts
-    refusing. The latch remembers all of it.
-
-    Then the adapter opens, the very next frame is acknowledged, the module
-    recovers on its own within a few bit times and both counters reset -- which
-    is exactly what makes the latch worth having and exactly what makes it
-    unreadable here. In the car this cannot happen: the bus is alive before the
-    converter is.
-
-    The signature is specific, so say so only when it fits: UNHEALTHY set, both
-    error counters zero now, and refusals greater than zero.
-    """
-    unhealthy = diag["flags"] & 0x04
-    if not unhealthy:
+def show_health(rep: Report, listener: Adapter) -> None:
+    """What is left of the converter's health since 0x603 went (10.0)."""
+    health = latest_health(listener)
+    if health is None:
+        rep.check("0x604 was received", False, "none seen")
         return
-    # The refusal count is the fingerprint, not the counters. Refusals happen
-    # only when all three transmit buffers are busy at once, which is what
-    # starvation looks like and nothing else here does; the counters may still
-    # be walking down from it while this runs, one per frame acknowledged.
-    if diag["tx_fail"] > 0 and error_free(diag):
-        rep.note("UNHEALTHY is latched but both counters are zero and there "
-                 f"are {diag['tx_fail']} refusals: that is the converter "
-                 "having transmitted into a bus nobody was acknowledging, "
-                 "between the flash and this run. Normal on the bench, "
-                 "impossible in the car. Power-cycle the board with the bus "
-                 "already alive to see it clear.")
-    else:
-        rep.note("UNHEALTHY is latched and the counters do NOT fit the "
-                 "bench's own start-up storm -- this one is worth chasing.")
-
-
-def show_diag(diag: dict, rep: Report, *, expect_clean: bool = True) -> None:
-    rep.note(f"rx err {diag['rx_err']}, tx err {diag['tx_err']}, "
-             f"rx lost {diag['rx_lost']}")
-    rep.note(f"flags {names(diag['flags'], DIAG_FLAGS)}, "
-             f"reset {names(diag['reset_cause'], RESET_CAUSES)}, "
-             f"uptime {diag['uptime_s']} s, refusals {diag['tx_fail']}")
-    if expect_clean:
-        rep.check("CAN error counters are zero",
-                  diag["rx_err"] == 0 and diag["tx_err"] == 0,
-                  f"rx {diag['rx_err']}, tx {diag['tx_err']}")
-        rep.check("no receive overflow outside an EEPROM write",
-                  diag["rx_lost"] == 0, f"{diag['rx_lost']} passes")
-    rep.check("the last reset was not the watchdog",
-              not diag["reset_cause"] & 0x04)
-    # DS39977C 5.4.2: BOR resets to 0 on a power-on as well as on a brown-out,
-    # so the pair is the reading and 0x02 alone is not. Every cold start of
-    # this board reports both, which is the hardware working -- and this check
-    # used to call it a fault in the one test whose whole method is pulling the
-    # power.
-    rep.check("the last reset was not a brown-out",
-              not (diag["reset_cause"] & 0x02
-                   and not diag["reset_cause"] & 0x01),
-              "power-on sets BOR too; only BOR without POR is a sagging supply"
-              if diag["reset_cause"] & 0x02 else "")
-    rep.check("0x603 layout is the one this script speaks",
-              diag["version"] == DIAG_LAYOUT_VERSION,
-              f"frame says {diag['version']}")
-    explain_unhealthy(diag, rep)
+    rep.check("0x604 layout is the one this script speaks",
+              health["version"] == HEALTH_LAYOUT_VERSION,
+              f"frame says {health['version']}")
+    rep.check("the converter did not restart",
+              trip_steps_back(listener.trips) == 0,
+              f"0x602's fuel over {len(listener.trips)} frames")
+    rep.note("LED_CAN (JP1 on) has to be steady now; blinking is an error "
+             "counter off nought or a full FIFO in the last 1.5 s, and no "
+             "frame says so")
 
 
 # --------------------------------------------------------------------------
@@ -607,8 +538,8 @@ def check_frame_spacing(rep: "Report", listener: "Adapter") -> None:
 
     THIS CHECK EXISTS BECAUSE A BENCH RUN FOUND THE FAULT IT LOOKS FOR, and it
     cost most of a day to understand. The firmware used to send 0x600 and
-    0x601 together every 100 ms and 0x602 and 0x603 behind them once a second
-    -- three or four frames inside one millisecond at 500 kbps. Both USBtins
+    0x601 together every 100 ms and 0x602 and the 0x603 of then behind them
+    once a second -- three or four frames inside one millisecond at 500 kbps. Both USBtins
     dropped whichever of ours came third on the wire, silently, without
     setting their own overrun flag, on an otherwise empty bus. The converter
     was never at fault: the ECAN module reported every one of those frames as
@@ -624,9 +555,8 @@ def check_frame_spacing(rep: "Report", listener: "Adapter") -> None:
     converter that was in fact spacing its frames perfectly: while the host is
     replaying 357 frames a second it reads several at once and stamps them
     alike. The Z1 timestamp is applied when the frame arrived. Measured
-    against a good build it gives 23-27 ms between neighbouring slots and
-    75-77 ms across the three empty ones. (Written before 0x604 took slot 6;
-    the smallest gap is what is checked, and it did not change.)
+    against a good build of 25 ms slots it gave 23-27 ms between neighbouring
+    ones; a slot is 20 ms since version 4.0.
 
     THE LONGEST GAP IS WORTH READING TOO. The EEPROM write blocks for about
     48 ms, and main.c drops the slot it lands in rather than catching up --
@@ -696,8 +626,6 @@ def mode_traffic(sender: Adapter, listener: Adapter, log, seconds: float,
         ok = n > 0 and want * 0.5 <= hz <= want * 1.8
         rep.check(f"{FRAME_NAME[can_id]}", ok,
                   f"{n} frames, {hz:.1f} Hz, expected about {want:.0f} Hz")
-        if n == 0 and can_id == TX_DIAG:
-            rep.note("no 0x603 at all -- is JP1 fitted?")
 
     check_frame_spacing(rep, listener)
 
@@ -706,15 +634,8 @@ def mode_traffic(sender: Adapter, listener: Adapter, log, seconds: float,
         rep.note("the adapter's transmit FIFO filled: that is the host, "
                  "not the converter. Try --speed 0.5")
 
-    diag = latest_diag(listener)
-    if diag:
-        show_diag(diag, rep)
-        rep.check("the converter did not restart during the run",
-                  diag["uptime_s"] >= elapsed - 2,
-                  f"uptime {diag['uptime_s']} s over a {elapsed:.0f} s run")
-        check_clock(rep, listener, elapsed)
-    else:
-        rep.check("0x603 was received", False, "none seen")
+    show_health(rep, listener)
+    check_clock(rep, listener)
 
     fuel = listener.last.get(TX_FUEL)
     eng = listener.last.get(TX_ENGINE)
@@ -732,54 +653,6 @@ def mode_traffic(sender: Adapter, listener: Adapter, log, seconds: float,
 # --------------------------------------------------------------------------
 # 7c -- scenarios A to D
 # --------------------------------------------------------------------------
-
-class HealthWatch:
-    """Which scenario latched UNHEALTHY, rather than merely that one did.
-
-    UNHEALTHY is latched since power-up and never clears by itself, so reading
-    it once at the end of a run says only that something, somewhere, saw an
-    overflow or an error counter move. That is what made the LED useless as
-    evidence -- it starts blinking and stays blinking, and the only witness to
-    WHEN is a person watching it. Sampled between scenarios it names the one
-    that did it, which is the whole difference between a lead and a shrug.
-
-    A latch that was already set before the scenarios began cannot be improved
-    on: there is no transition left to see, so say so once and stop asking.
-    """
-
-    def __init__(self, listener: "Adapter", rep: "Report"):
-        self.listener = listener
-        self.rep = rep
-        self.set = False
-
-    def _read(self):
-        diag = latest_diag(self.listener)
-        return None if diag is None else bool(diag["flags"] & 0x04)
-
-    def start(self) -> None:
-        self.set = bool(self._read())
-        if self.set:
-            self.rep.note("UNHEALTHY is latched before the scenarios even "
-                          "start, so none of them can be blamed for it. "
-                          "Reflash or power-cycle the board with the bus "
-                          "already alive and run this again if you need to "
-                          "know which one is at fault.")
-
-    def check(self, label: str) -> None:
-        now = self._read()
-        if now is None:
-            self.rep.note(f"{label}: no 0x603 to read the health from")
-            return
-        if self.set:
-            return
-        # The detail is printed whether the check passed or failed, so it has
-        # to read as a fact rather than as an explanation of a failure.
-        self.rep.check(f"{label} left the converter healthy", not now,
-                       "UNHEALTHY is set and was clear before this scenario, "
-                       "so an overflow or an error counter moved inside this "
-                       "one" if now else "UNHEALTHY still clear")
-        self.set = now
-
 
 def settle(stream, sender, listeners, seconds, *, flood=0, rep=None):
     for a in listeners:
@@ -807,8 +680,6 @@ def mode_scenarios(sender: Adapter, listener: Adapter, log) -> Report:
     cruise = bs.Condition(speed_kmh=50, rpm=2200, throttle=70, flow_ul_s=900)
     stream = bs.Stream(tpl, cruise)
     settle(stream, sender, both, 6, rep=rep)
-    health = HealthWatch(listener, rep)
-    health.start()
     rep.check("values are live while traffic flows",
               be16(listener.last.get(TX_FUEL, bytes(8)), 0) > 0)
 
@@ -822,10 +693,9 @@ def mode_scenarios(sender: Adapter, listener: Adapter, log) -> Report:
     rep.check("VddConv survives a quiet bus",
               eng is not None and be16(eng, 6) > 0,
               "it is measured by the PIC on itself, not read off the bus")
-    diag = latest_diag(listener)
-    if diag:
-        rep.check("DATA_LIVE is clear while the bus is quiet",
-                  not diag["flags"] & 0x08)
+    health = latest_health(listener)
+    rep.check("0x604's Live is clear while the bus is quiet",
+              health is not None and not health["live"])
 
     stream.restart()          # what an ignition-off really does to the counter
     settle(stream, sender, both, 4, rep=rep)
@@ -834,7 +704,6 @@ def mode_scenarios(sender: Adapter, listener: Adapter, log) -> Report:
     rep.check("a counter restart invents no fuel",
               be16(listener.last.get(TX_FUEL, bytes(8)), 0) <= 999,
               "trap 2: the delta must not jump when the ECU counter resets")
-    health.check("A")
 
     # -- B: FuelNow units and the clamp ------------------------------------
     print("\n  B  FuelNow switches unit at 4 km/h, and stops at 99.9")
@@ -854,7 +723,6 @@ def mode_scenarios(sender: Adapter, listener: Adapter, log) -> Report:
         rep.check(f"FuelNow at {label}", abs(got - want) <= max(2, want // 10),
                   f"read {got / 10:.1f}, expected about {want / 10:.1f}")
     rep.check("FuelNow never exceeds the gauge", got <= 999, f"read {got}")
-    health.check("B")
 
     # -- C: the hard zero standing -----------------------------------------
     # 0x601 since 2/12/2026: b0 Power in kW + 64, b1 the pedal %, b2-b3
@@ -873,7 +741,6 @@ def mode_scenarios(sender: Adapter, listener: Adapter, log) -> Report:
     rep.check("Pedal reads its rest", eng[1] <= 2, f"read {eng[1]} %")
     rep.note("b7 is 42 here, the value the air conditioning raises it to -- "
              "the gate must still hold")
-    health.check("C")
 
     # -- D: the hardware acceptance filters ---------------------------------
     print("\n  D  an identifier we do not accept, flooded alongside real traffic")
@@ -887,21 +754,13 @@ def mode_scenarios(sender: Adapter, listener: Adapter, log) -> Report:
              f"{flooded_rate:.1f} Hz under flood")
     rep.check("the flood did not slow the answers down",
               flooded_rate >= clean_rate * 0.8,
-              "if the six hardware filters leaked, the FIFO would fill with "
+              "if the eleven hardware filters leaked, the FIFO would fill with "
               "0x5A0 and real frames would be dropped")
     rep.check("values stayed correct under flood",
               be16(listener.last.get(TX_FUEL, bytes(8)), 0) > 0)
-    diag = latest_diag(listener)
-    if diag:
-        # UNHEALTHY belongs to HealthWatch, which can tell a latch this
-        # scenario caused from one it inherited. What is D's own to check is
-        # that the flood did not push the receive error counter up.
-        rep.check("the flood left the receive error counter at zero",
-                  diag["rx_err"] == 0,
-                  f"rx err {diag['rx_err']}, "
-                  f"flags {names(diag['flags'], DIAG_FLAGS)}")
-    health.check("D")
-    rep.note("this is the only test of the six acceptance filters anywhere -- "
+    rep.note("LED_CAN has to have stayed steady: a filter that leaks fills the "
+             "FIFO, and it blinks for 1.5 s at every overflow")
+    rep.note("this is the only test of the eleven acceptance filters anywhere -- "
              "they exist only in silicon")
 
     # -- E: refuelling resets the trip --------------------------------------
@@ -930,7 +789,6 @@ def mode_scenarios(sender: Adapter, listener: Adapter, log) -> Report:
     rep.note("otherwise this is only testable at a petrol station, and "
              "getting it wrong means the average never clears -- or clears "
              "on its own halfway through a drive")
-    health.check("E")
     return rep
 
 
@@ -972,9 +830,7 @@ def mode_persist_arm(sender: Adapter, listener: Adapter, log) -> Report:
 
     trip_ml = int.from_bytes(trip[0:4], "big")
     trip_m = int.from_bytes(trip[4:8], "big")
-    diag = latest_diag(listener)
-    if diag:
-        show_diag(diag, rep)
+    show_health(rep, listener)
 
     print()
     print("    " + "-" * 68)
@@ -1001,26 +857,9 @@ def mode_persist_check(sender: Adapter, listener: Adapter, log,
                                          flow_ul_s=1200))
     settle(stream, sender, both, 6, rep=rep)
 
-    diag = latest_diag(listener)
-    if diag is None:
-        rep.check("0x603 was received", False, "none seen")
-        return rep
-    # Not expect_clean: the board has just been power-cycled onto a bench bus
-    # that nothing acknowledged until this run opened its adapter, so its
-    # transmit error counter is still walking down from the starvation that
-    # caused. That is the bench, not the converter, and it is exactly the
-    # state this test has to be able to run in.
-    show_diag(diag, rep, expect_clean=False)
-
-    rep.check("the board really was power-cycled",
-              bool(diag["reset_cause"] & 0x01),
-              f"reset cause reads {names(diag['reset_cause'], RESET_CAUSES)}; "
-              "without a power-on this test proves nothing")
-    rep.check("PERSIST_OK is set, so a stored record was found",
-              bool(diag["flags"] & 0x10),
-              "clear means persist_load() found nothing -- either the write "
-              "never happened or the ring cannot be read back")
-
+    # That the board really was power-cycled no frame says since 10.0 (0x603
+    # had the reset cause): it is the word of whoever pulled the 5 V.
+    rep.note("this proves something only if the 5 V really was off")
     trip = listener.last.get(TX_TRIP, bytes(8))
     got_ml = int.from_bytes(trip[0:4], "big")
     # Up to PERSIST_INTERVAL_MS of accumulator is lost at every power-off by
@@ -1049,17 +888,16 @@ def mode_fault(sender: Adapter, acker: Adapter, log) -> Report:
     sender.open()
     acker.open()
     settle(stream, sender, both, 5, rep=rep)
-    baseline = latest_diag(acker)
-    # No ERROR STATE, rather than no error count. TEC decrements by one per
-    # successful transmission, so a converter that has just come off a bench
-    # bus nobody was acknowledging is still walking a three-figure counter down
-    # while this runs, and that is not a reason to refuse to start. TXBO, TXBP
-    # and RXBP are the states; TXWARN, RXWARN and EWARN are only the warning
-    # threshold at 96 (DS39977C Register 27-4).
-    rep.check("no error state before the fault",
-              baseline is not None and error_free(baseline),
-              "" if baseline is None else
-              f"rx err {baseline['rx_err']}, tx err {baseline['tx_err']}")
+    nominal = sum(EXPECTED_HZ.values())
+
+    def rate(seconds):
+        """Our frames a second at the second adapter: nominal on a healthy
+        bus, many times that while each is being retransmitted."""
+        return sum(acker.count(i) for i in TX_IDS) / seconds
+
+    rep.check("the converter transmits at its nominal rate before the fault",
+              0.5 * nominal <= rate(5) <= 1.5 * nominal,
+              f"{rate(5):.0f} frames a second, {nominal:.0f} expected")
 
     # -- E1: nobody acknowledges -------------------------------------------
     print("\n  E1  starve the converter of acknowledgements")
@@ -1081,11 +919,9 @@ def mode_fault(sender: Adapter, acker: Adapter, log) -> Report:
     for a in both:
         a.forget()
     listen(both, 6)
-    during = {i: acker.count(i) for i in TX_IDS}
-    rate = sum(during.values()) / 6.0
     rep.check("the converter kept trying rather than falling silent",
-              rate > 2 * sum(EXPECTED_HZ.values()),
-              f"{rate:.0f} frames a second against {sum(EXPECTED_HZ.values()):.0f} "
+              rate(6) > 2 * nominal,
+              f"{rate(6):.0f} frames a second against {nominal:.0f} "
               f"nominal -- the excess is the same frame being retransmitted, "
               f"which is what an unacknowledged bus looks like")
 
@@ -1093,30 +929,15 @@ def mode_fault(sender: Adapter, acker: Adapter, log) -> Report:
     sender.open()
     acker.open()
     settle(stream, sender, both, 6, rep=rep)
-    after = latest_diag(acker)
-    rep.check("the converter came back on its own", after is not None,
-              "DS39977C 27.11: recovery is 128 x 11 recessive bits, about "
-              "2.8 ms at 500 kbps, with no MCU intervention")
-    if after:
-        # Not expect_clean, for the same reason as E2 below: this test has just
-        # driven the transmit error counter to the error-passive limit on
-        # purpose, and TEC comes down by one per frame acknowledged. At the
-        # converter's 22 frames a second, six seconds of settling walks 128
-        # most of the way to zero and not reliably all of it -- a run that
-        # ended on 2 was failing a check on whether the counter had finished
-        # counting rather than on whether the module had recovered.
-        show_diag(after, rep, expect_clean=False)
-        rep.check("the error counter is on its way back down",
-                  after["tx_err"] < 96 and after["rx_err"] < 96,
-                  f"tx {after['tx_err']}, rx {after['rx_err']}; 96 is the "
-                  f"module's own warning threshold, and it was at 128")
-        rep.check("UNHEALTHY stayed latched through the recovery",
-                  bool(after["flags"] & 0x04),
-                  "this is the whole reason that latch exists -- the counters "
-                  "reset on recovery and would show nothing happened")
-        rep.check("the fault did not reset the part",
-                  after["reset_cause"] & 0x04 == 0,
-                  "a watchdog reset here would mean bus-off wedged the loop")
+    rep.check("the converter came back on its own",
+              0.5 * nominal <= rate(6) <= 1.5 * nominal,
+              f"{rate(6):.0f} frames a second, {nominal:.0f} expected -- each "
+              "acknowledged once again and none retransmitted. DS39977C 27.11: "
+              "recovery is 128 x 11 recessive bits, about 2.8 ms at 500 kbps, "
+              "with no MCU intervention")
+    rep.check("the fault did not reset the part",
+              trip_steps_back(acker.trips) == 0,
+              "a watchdog reset here would mean the starvation wedged the loop")
 
     # -- E2: a node at the wrong bit rate ----------------------------------
     print("\n  E2  a node transmitting at the wrong bit rate")
@@ -1128,18 +949,11 @@ def mode_fault(sender: Adapter, acker: Adapter, log) -> Report:
         time.sleep(0.005)
     acker.open()                       # back to 500 kbit/s and acknowledging
     settle(stream, sender, both, 6, rep=rep)
-    recovered = latest_diag(acker)
     rep.check("the converter is transmitting again after the corruption",
-              recovered is not None)
-    if recovered:
-        show_diag(recovered, rep, expect_clean=False)
-        rep.check("the error counters came back down",
-                  recovered["rx_err"] < 96 and recovered["tx_err"] < 96,
-                  f"rx {recovered['rx_err']}, tx {recovered['tx_err']}; "
-                  "above 96 is the module's own warning threshold")
-        rep.check("the module is out of any error state",
-                  error_free(recovered),
-                  f"rx {recovered['rx_err']}, tx {recovered['tx_err']}")
+              0.5 * nominal <= rate(6) <= 1.5 * nominal,
+              f"{rate(6):.0f} frames a second, {nominal:.0f} expected")
+    rep.note("LED_CAN has to go steady again: the error counters walk down by "
+             "one a frame, so within some seconds")
     return rep
 
 
@@ -1292,8 +1106,8 @@ def summarise(reports) -> int:
             print(f"  {f}")
         return 1
 
-    print("Bench test finished. Traffic sent, the converter answered, its CAN")
-    print("error counters are zero and it recovered from every fault injected.")
+    print("Bench test finished. Traffic sent, the converter answered and it")
+    print("recovered from every fault injected. LED_CAN steady is the rest of it.")
     print()
     # Printed output stays ASCII. The docstrings and docs/ use a warning sign
     # freely because those are UTF-8 files; a console is whatever the machine
@@ -1302,7 +1116,7 @@ def summarise(reports) -> int:
     # every test has already passed.
     print("WARNING: the EEPROM now holds synthetic trip and tank data. The reflash at")
     print("  the start of step 8 clears it -- do NOT pass -Z0-3FF there. The")
-    print("  next 0x603 proves it: PERSIST_OK comes back clear.")
+    print("  next 0x602 proves it: the trip starts from nought.")
     return 0
 
 

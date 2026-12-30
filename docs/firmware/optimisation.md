@@ -761,6 +761,27 @@ out of `canfuel.lst`.
   slot 42 0.14 (`timing.md`, *The guard rail*). None of them is near its
   ceiling for it. **Not for a function on the receive path.**
 
+## 15. Room for version 10.0: the tyres and the ECU's knocks
+
+32,600 bytes before it, 168 free. The tyres are about 960 bytes (`tyre.c`), the
+two gestures' and the knocks' part about 400 more; **with what follows it is
+32,554** (214 free), RAM 1,633 → **1,147**, by dropping figures nobody read
+rather than by tricks (*the owner*, 30/12/2026).
+
+| what left | bytes |
+|---|---|
+| 0x603, the diagnostic frame: its gather, its bytes, the flags, the reset cause, the counting in `main.c` | about 500 |
+| the last minute's idle of 0x604: `compute_tel_misf_idle()`, `compute_tel_weak()`, `compute_idle_s()`, and the window of roughness in `compute_tel_second()` with its 480 bytes of RAM | about 890 |
+| the converter's own guess of a knock from the retard's rises | in `compute_on_tel()` |
+
+- **A `for` over the four wheels in `decode_frame()` was written out by hand**:
+  `cycles.py` counts every arm of that switch on every frame of a pass, and a
+  loop there on all of them.
+- **`tyre_t` is at file scope**, as section 12 has it: every field behind a
+  pointer would be an indirect access.
+- **The next to take back if the room is wanted**: 0x605's ring of five seconds
+  could be a filter (its RAM is no matter now, its code is some 500 bytes).
+
 ## What is left
 
 **`txframes_gather` is still the largest item at 1.88 ms**, and what is in it

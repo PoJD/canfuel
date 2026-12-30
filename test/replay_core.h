@@ -87,16 +87,17 @@ static inline void replay_tel(replay_result_t *r, bool second)
             x = replay_fnv(x, compute_tel_misf(&r->cp, i));
             x = replay_fnv(x, compute_tel_drv_misf(&r->cp, i));
         }
-        x = replay_fnv(x, compute_tel_misf_idle(&r->cp));
-        x = replay_fnv(x, compute_tel_weak_cyl(&r->cp));
-        x = replay_fnv(x, compute_tel_weak_by(&r->cp));
         x = replay_fnv(x, t->load);
         x = replay_fnv(x, t->sec_flags);
         x = replay_fnv(x, t->pull_ret);
         x = replay_fnv(x, t->pull_cyl);
         x = replay_fnv(x, t->drv_ret);
         x = replay_fnv(x, t->drv_cyl);
+        for (i = 0; i < 4u; i++) {
+            x = replay_fnv(x, t->kn[i]);
+        }
         x = replay_fnv(x, t->knocks);
+        x = replay_fnv(x, t->khave);
         compute_hist(&r->cp, &h);
         x = replay_fnv(x, h.misf);
         x = replay_fnv(x, h.misf_all);
@@ -181,7 +182,6 @@ static inline bool replay_log(const char *name, replay_result_t *r)
             }
             if (ts >= next_sec) {
                 compute_tel_second(&r->cp, &r->st);
-                compute_tel_weak(&r->cp);
                 replay_tel(r, true);
                 next_sec = ts + 1000u;
             }

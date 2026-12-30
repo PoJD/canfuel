@@ -64,7 +64,8 @@ SRC := \
 	$(SRCDIR)/decode.c \
 	$(SRCDIR)/compute.c \
 	$(SRCDIR)/txframes.c \
-	$(SRCDIR)/persist.c
+	$(SRCDIR)/persist.c \
+	$(SRCDIR)/tyre.c
 
 # Headers are prerequisites too. A wildcard rather than a list, because
 # every header in there is included by something in SRC, so the directory

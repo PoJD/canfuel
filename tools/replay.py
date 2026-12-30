@@ -412,7 +412,6 @@ TOLERANCE = {
     # tools/idledips.py is the oracle here, not this file.
     "idle_rough":  (0, 0.0),
     "idle_steps":  (0, 0.0),
-    "idle_ms":     (0, 0.0),
     "idle_health": (0, 0.0),
     # The drive's warm idle, 0x609, the whole log.
     "drv_idle_s":   (0, 0.0),

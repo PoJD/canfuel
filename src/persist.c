@@ -184,8 +184,8 @@ bool persist_save(persist_t *p, const persist_record_t *rec, uint32_t now_ms)
      * record is well formed and harmless to read back, but it says exactly
      * what an empty EEPROM already says, and it costs a slot, a write cycle
      * and two kinds of confusion at the bench: an EEData verify against a hex
-     * with no EEPROM section fails at address 0, and DIAG_FLAG_PERSIST_OK
-     * reads true on a board that has never accumulated anything.
+     * with no EEPROM section fails at address 0, and the board then looks like
+     * one that has accumulated something.
      *
      * The moment either accumulator moves off zero the record stops being
      * empty and the write happens as before, so nothing real is delayed. */

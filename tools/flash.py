@@ -713,8 +713,8 @@ def _main(args: argparse.Namespace, hex_path: Path, rep: "Report") -> int:
     print("  ^ into docs/firmware/flashing.md, *What is in the car*, and the")
     print("    version's section of docs/firmware/changelog.md.")
     print()
-    print("Put JP2 back on. JP1 decides whether the LEDs light and whether")
-    print("0x603 is transmitted; steps 6 and 7 both want it fitted.")
+    print("Put JP2 back on. JP1 decides whether the LEDs light; steps 6 and 7")
+    print("both want it fitted.")
     return 0
 
 

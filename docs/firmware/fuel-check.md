@@ -489,8 +489,8 @@ The procedure, once the car has some distance on the new parts:
    kilometres is the reference figure.
 4. Compare against canfuel's `FuelAvg`, which the refuelling reset zeroes at
    step 1 on its own (`refuel-reset.md`) — so it measures the same tank,
-   provided the reset actually fired. Check `refuels` on 0x603 rather than
-   assuming.
+   provided the reset actually fired. See TripFuel on 0x602 start from nought
+   rather than assuming.
 5. **Repeat over more than one tank.** A brim is worth about a litre, which on
    a 45 l fill is over 2 % before anything else goes wrong.
 

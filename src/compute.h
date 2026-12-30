@@ -51,7 +51,7 @@ typedef struct {
     uint16_t ms;                /* over this long             */
 } flow_bucket_t;
 
-/* The engine-health state behind 0x604's IdleHealth and IdleSec, and the
+/* The engine-health state behind 0x604's IdleHealth, and the
  * drive's warm idle. None of it is persisted and none of it is cleared by a
  * refuelling. Every field mirrors one of IdleTrack in tools/idledips.py,
  * which is its oracle -- replay.py --host-build diffs the two exactly. The
@@ -62,7 +62,6 @@ typedef struct {
     uint32_t rough_acc;         /* quarter-rpm steps << ROUGH_SHIFT          */
     uint16_t rough_n;           /* steps graded this start, stops at 256     */
     uint32_t base;              /* idle baseline, quarter rpm << IDLE_BASE_SHIFT */
-    uint32_t idle_ms;           /* settled idle this start                   */
     uint16_t gate_ms;           /* the car stood still, the pedal up         */
     uint16_t quiet_ms;          /* the settle delay runs from here           */
     uint16_t prev_ms;           /* previous gated frame, for the idle clock  */
@@ -123,7 +122,7 @@ typedef struct {
     uint8_t  pend[4];           /* misfires risen in it, saturating          */
 
     /* --- the last second ------------------------------------------------- */
-    int16_t  rough[4];          /* 0.01, TEL_S16_UNKNOWN: the windows' input */
+    int16_t  rough[4];          /* 0.01, TEL_S16_UNKNOWN: the drive's input  */
     uint16_t cap;               /* the cap on the load, the last; 0 stopped  */
     uint8_t  load;              /* HEALTH_UNKNOWN                            */
     uint8_t  sec_flags;         /* HEALTH_FLAG_BAND1, _COUNTING, _MISF_VALID */
@@ -133,14 +132,11 @@ typedef struct {
     uint8_t  sw_n[TEL_SHOW_S][4];    /* and its rn                          */
     uint8_t  sw_idx;
 
-    /* --- the idle window, CylWeak and WeakBy ----------------------------- */
-    int16_t  rwin[TEL_WINDOW_S][4];
-    int32_t  rwsum[4];
-    uint8_t  rw_idx, rw_n;
-    /* --- the misfire window ---------------------------------------------- */
+    /* --- the misfire window: the last TEL_WINDOW_S counting seconds,
+     * standing or moving (10.0; of idle alone until then) ----------------- */
     uint8_t  mwin[TEL_WINDOW_S][4];
     uint16_t mwsum[4];
-    uint8_t  mw_idx, mw_n;
+    uint8_t  mw_idx;
     uint8_t  mprev[4];
     bool     mhave[4];          /* its counter was read once                 */
 
@@ -154,11 +150,15 @@ typedef struct {
     uint16_t warm_misf;         /* their misfires, the four                  */
 
     /* --- knock -----------------------------------------------------------
-     * ⚠ knocks to drv_cyl are filled with one memset (compute_init()): keep
-     * them together. */
-    uint8_t  rprev[4];
-    uint8_t  load_on;           /* the last eight page 0s: at KNOCK_LOAD?    */
-    uint8_t  knocks;            /* HEALTH_UNKNOWN before the first 0x6B5     */
+     * The counts are the ECU's own, 0x6B6's page 11 (10.0; config.h, "the
+     * knock frame"), and known with all four of khave.
+     * ⚠ pull_ret to drv_cyl are filled with one memset (compute_init()):
+     * keep them together. */
+    uint8_t  kn[4];             /* the pull's, cylinders 1-4                 */
+    uint8_t  kprev[4];          /* each one's count as last heard            */
+    uint8_t  khave;             /* a bit a cylinder: its count heard once    */
+    uint8_t  kopen;             /* ... its next count still belongs to a pull */
+    uint8_t  knocks;            /* every pull's of the drive, the four       */
     uint8_t  pull_ret, pull_cyl;/* HEALTH_UNKNOWN before the first pull      */
     uint8_t  drv_ret, drv_cyl;
     bool     pull_now;          /* a pull is being read                      */
@@ -170,12 +170,13 @@ typedef struct {
     uint8_t  front, rear;       /* the probes, raw; HEALTH_UNKNOWN            */
     uint8_t  altitude;          /* 006.4, 128 = 1.0                           */
     uint8_t  adapt1, adapt2;    /* 032.1 + 128, 032.2                         */
-    uint8_t  weak_cyl, weak_by; /* the window's, compute_tel_weak()           */
 
     /* --- the idle's air (config.h, AIR_*) -------------------------------- */
     uint8_t  air_n;             /* page 2s of this idle to AIR_WAIT, over it
                                  * those in a row against the verdict         */
     bool     air_short;         /* not learnt; learnt until a page says so    */
+    bool     air_borne;         /* an idle bore the learnt word out, so one
+                                 * on a write's own is no news any more (10.0) */
 } tel_t;
 
 /* Torque, Power and the pedal as 0x601 carries them (config.h, the gate of
@@ -267,6 +268,7 @@ typedef struct {
      * brake's, the last tooth's law switched (9.0), and the tenths the bus
      * has been live with the engine stopped, to LAW_WAIT_TICKS ---------- */
     gesture_t clear;
+    gesture_t tyres;            /* the brake with the accelerator down (10.0) */
     gesture_t trim;
     gesture_t law;
     uint8_t   law_live;
@@ -317,7 +319,7 @@ void compute_tel_lambda(compute_t *c);
  * it "not known". */
 bool compute_tel_live(const compute_t *c, uint32_t now_ms);
 
-/* The three gestures, once every 100 ms, from 0x60B's slot: GESTURE_FAULT,
+/* The four gestures, once every 100 ms, from 0x60B's slot: GESTURE_FAULT,
  * the trim's operation (TRIM_OP_FIX, TRIM_OP_RESTORE) or the law's
  * (LAW_OP_STAND), once, when the last press completes one, and the caller
  * sends 0x6B8 (txframes_clear(); config.h, "the fault memory cleared by the
@@ -325,22 +327,18 @@ bool compute_tel_live(const compute_t *c, uint32_t now_ms);
  * switched by the parking brake"); else GESTURE_NONE. */
 #define GESTURE_NONE    0u
 #define GESTURE_FAULT   1u
+#define GESTURE_TYRES   2u      /* ... or the tyres': no frame, tyre_teach() */
 uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_ms);
 
-/* The health frame's IdleHealth and IdleSec, before the wire bias
- * (txframes.c adds WIRE_BIAS), HEALTH_UNKNOWN where not known. */
+/* The health frame's IdleHealth, before the wire bias (txframes.c adds
+ * WIRE_BIAS), HEALTH_UNKNOWN where not known. */
 uint8_t compute_idle_health(const compute_t *c);    /* 0-200, 100 = before */
-uint8_t compute_idle_s(const compute_t *c);         /* seconds, saturating */
 
 /* The figures of the ECU's frame, as the frames carry them before the wire
  * bias; HEALTH_UNKNOWN (TEL_S16_UNKNOWN on the signed ones) where not known.
  * cyl is 1-4. Read only while compute_tel_live(); txframes.c sees to it. */
 int16_t compute_tel_rough(const compute_t *c, uint8_t cyl);   /* 0.01      */
-void    compute_tel_weak(compute_t *c);       /* TX_SLOT_ROUGH, after the second */
-uint8_t compute_tel_weak_cyl(const compute_t *c);             /* 1-4       */
-uint8_t compute_tel_weak_by(const compute_t *c);              /* 0.02      */
 uint8_t compute_tel_misf(const compute_t *c, uint8_t cyl);    /* last 60 s */
-uint8_t compute_tel_misf_idle(const compute_t *c);            /* the four  */
 uint8_t compute_tel_drv_misf(const compute_t *c, uint8_t cyl);
 
 /* This drive so far, before the wire bias (txframes.c) -- the EEPROM

@@ -105,7 +105,7 @@ typedef struct {
     /* The transmit schedule, which is a correctness property of its own --
      * see the header comment and config.h. */
     size_t         sends;           /* frames the schedule would have sent   */
-    size_t         sends_by[12];    /* 0x600 to 0x609, 0x60B, 0x6B8, by SCHED_TX_* */
+    size_t         sends_by[12];    /* 0x600 to 0x602, 0x604 to 0x609, 0x60B, 0x6B8, by SCHED_TX_* */
     size_t         two_in_one_pass; /* MUST stay zero                        */
     uint32_t       min_send_gap_ms; /* the closest two frames ever came      */
     uint32_t       last_send_ms;
@@ -123,8 +123,8 @@ typedef struct {
     size_t         cyl_lost;        /* ... and lost behind an EEPROM write   */
 } sched_result_t;
 
-enum { SCHED_TX_FUEL = 0, SCHED_TX_ENGINE, SCHED_TX_TRIP, SCHED_TX_DIAG,
-       SCHED_TX_HEALTH, SCHED_TX_ROUGH, SCHED_TX_MISF, SCHED_TX_KNOCK,
+enum { SCHED_TX_FUEL = 0, SCHED_TX_ENGINE, SCHED_TX_TRIP, SCHED_TX_HEALTH,
+       SCHED_TX_ROUGH, SCHED_TX_MISF, SCHED_TX_KNOCK,
        SCHED_TX_LAMBDA, SCHED_TX_DRIVE, SCHED_TX_AIR, SCHED_TX_CLEAR };
 
 /* One frame leaves the scheduler. `in_pass' counts the frames this pass has
@@ -312,7 +312,11 @@ static inline bool sched_run(const char *name, sched_opts_t o,
             } else if (sub == (uint8_t)TX_SUB_ENGINE) {
                 sched_sent(r, SCHED_TX_ENGINE, now, &in_pass);
             } else if (sub == (uint8_t)TX_SUB_AIR) {
-                sched_sent(r, compute_clear_step(&r->cp, &r->st, now)
+                uint8_t g;
+
+                decode_cyl_age(&r->st, now);
+                g = compute_clear_step(&r->cp, &r->st, now);
+                sched_sent(r, (g != GESTURE_NONE && g != GESTURE_TYRES)
                               ? SCHED_TX_CLEAR : SCHED_TX_AIR, now, &in_pass);
             } else if (sub == (uint8_t)TX_SUB_LAMBDA) {
                 compute_tel_lambda(&r->cp);
@@ -321,14 +325,11 @@ static inline bool sched_run(const char *name, sched_opts_t o,
             } else if (slot == (uint8_t)TX_SLOT_TRIP) {
                 txframes_gather_trip(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_TRIP, now, &in_pass);
-            } else if (slot == (uint8_t)TX_SLOT_DIAG) {
-                sched_sent(r, SCHED_TX_DIAG, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_HEALTH) {
                 compute_tel_second(&r->cp, &r->st);
                 txframes_gather_health(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_HEALTH, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_ROUGH) {
-                compute_tel_weak(&r->cp);
                 txframes_gather_rough(&r->tx, &r->cp, now);
                 sched_sent(r, SCHED_TX_ROUGH, now, &in_pass);
             } else if (slot == (uint8_t)TX_SLOT_MISF) {
@@ -338,7 +339,6 @@ static inline bool sched_run(const char *name, sched_opts_t o,
                 uint8_t out[TXFRAME_DLC];
 
                 txframes_gather_knock(&r->tx, &r->cp, now);
-                decode_cyl_age(&r->st, now);
                 txframes_knock(&r->tx, &r->st, out);
                 sched_knock_sent(r, out, (uint32_t)(now - first));
                 sched_sent(r, SCHED_TX_KNOCK, now, &in_pass);

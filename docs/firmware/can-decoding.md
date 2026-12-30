@@ -106,7 +106,7 @@ behaves like a checksum in byte 7; nothing in this project decodes it, and
 **none of this is being worked on** — it is written down so the next person
 finds it rather than rediscovers it.
 
-**Free for the converter:** 0x600–0x603 appear in none of the logs
+**Free for the converter:** 0x600–0x60B appear in none of the logs
 (`test_target_ids_are_free`).
 
 ---
@@ -124,7 +124,7 @@ finds it rather than rediscovers it.
 | Torque (indicated) | 0x280 | 7 | 1.06 Nm/bit | measured off the full-throttle plateau, see `frames.md` |
 | Throttle position | 0x280 | 5 | 38 = rest position (35 on the throttle body fitted 2/10/2026) | |
 | Engine load | 0x280 | 6 | | 0 with the engine off; **not decoded by the firmware** |
-| Wheel speeds | 0x4A0 | 4× 16-bit LE | (raw >> 1) × 0.01 km/h | bit 0 = direction |
+| Wheel speeds | 0x4A0 | 4× 16-bit LE: front left, front right, rear left, rear right | (raw >> 1) × 0.01 km/h | bit 0 = direction. The order measured 30/12/2026 (below); read by the firmware from 10.0, `config.h`, *THE TYRES* |
 | Acceleration | 0x5A0 | 0 | (val − 127) / 100 G | lateral; **not decoded by the firmware** |
 | Doors | 0x320 | 0 | bit mask | |
 
@@ -585,6 +585,13 @@ longer reports them (*the owner*, 10/11; `CLAUDE.md`).
 0x280 b2–b3 engine speed, b5 throttle, b6, b7; 0x288 b1 coolant, b6
 injection time; 0x320 b2 fuel; 0x420 b3 oil; 0x480 b2–b3 fuel counter;
 0x4A0 wheel speeds; 0x5A0 b0 lateral acceleration.
+
+**The order of 0x4A0's four words, on this car** (30/12/2026, twenty unfiltered
+drives of aqyecu's): the first two run 0.9 % ahead of the others at hard
+acceleration and 0.46 % at a steady speed, so they are the driven, front ones;
+in a left bend by 0x5A0 the first and the third are the slower, so the left ones.
+Over 4.7 km of road the two axles' differences, left less right, agree to
+0.04 %, one sigma: what the soft tyre is told from.
 
 **Confirmed on this car on 10/11** (the dbc's name, then the check):
 

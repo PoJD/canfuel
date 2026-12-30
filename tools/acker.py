@@ -16,10 +16,8 @@ NOT go bus-off and it does NOT fall silent (docs/firmware/refuted.md E7). Measur
 
 Nothing is damaged by that, and it costs an hour of confusion every time:
 
-  * UNHEALTHY latches, so LED_CAN blinks for the rest of the session and the
-    0x603 flag is useless until the next reset
-  * the refusal counter saturates at 255, because all three transmit buffers
-    are permanently busy
+  * LED_CAN blinks for as long as it lasts, and some seconds after
+  * all three transmit buffers are permanently busy
   * both look exactly like a converter with a real fault
 
 Leave this running on the adapter that is not under test and none of it
@@ -98,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     port = args.port or find_port()
     seen = acknowledge(port, args.seconds)
     print(f"{seen} frames acknowledged. The converter is on its own again "
-          f"from here -- expect UNHEALTHY within a second.")
+          f"from here -- expect LED_CAN to blink within a second.")
     return 0
 
 

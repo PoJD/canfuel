@@ -76,6 +76,57 @@ Nothing.
 
 ---
 
+## 10.0 — not flashed
+
+Changes since 9.1. **Major: the TRI changes, and two of the display's pages** —
+so **the converter is flashed and the file and the pages uploaded together**
+(mfd15's `python tools/odss.py all`). One without the other shows plausible
+wrong numbers on pages 1 and 5. The flash is the usual one, `python tools/flash.py
+--power-from-programmer --preserve-eeprom`, the display unplugged first; the
+trip record survives it. The ECU's image stays: the knocks need release 19,
+which is in it. **Not read on a bench, not in the car.** From aqyecu's proposals
+E6, E7, E12, E13, E14 and E16 (the owner, 30/12/2026).
+
+**On the display after the flash and the upload**: page 1 has **Tire** (−1, not
+learnt) and **Knocks** (0) in the place of Unhealthy and RxLost; page 5
+**Knock1–Knock4** (0 with the engine on for two seconds), DrvRetard and
+DrvRetCyl (PullCyl, Knocks and Load leave it; PullRetard stays on page 8). Every other page as it was. Tire turns to 0 after about 19 km over
+50 km/h, no gesture needed for the first time. With JP1 on, `LED_CAN` steady.
+
+- **Knock1 to Knock4: the knocks of the pull running or the last one, by
+  cylinder, as the ECU's knock control decided them** (0x604 b1–b4, from
+  0x6B6's page 11; ECU release 19 on). A stored retard put back is none. **Knocks
+  is now the same count through all the drive's pulls** (0x607 b4), and no
+  longer the converter's guess from the retards' rises through the whole drive:
+  the knocks off the pulls, cylinder 2's at 2,000–2,700 rpm as the car pulls
+  away, are no longer in it. **A Knocks photographed on 9.1 is not to be compared
+  with one of 10.0.** With an earlier ECU both read "not known".
+- **Tire: the one tyre softer than it was learnt**, from the four wheels' speeds
+  (0x4A0), nothing fitted to the car: 0 none, 1 front left, 2 front right, 3 rear
+  right, 4 rear left (0x604 b6). Some 19 km over 50 km/h to learn, then a verdict
+  after two windows of 4.7 km that agree; kept over the key. **A new gesture
+  learns them anew**: the ignition on, the engine stopped, the accelerator held
+  to the floor and the brake pressed three times. Nothing goes on the bus.
+- **Misf1 to Misf4 count standing and moving** (0x606), the last sixty seconds
+  the ECU counted in; at the idle alone to 9.1. DrvMisfIdle stays the warm
+  idle's.
+- **Learn's hundreds know what a write of ECU release 18 and later leaves**: the
+  idle's air at 0x7800 reads "not learnt" from the start, where 9.1 said learnt;
+  and a word that an idle has borne out is learnt though it never moved. Its
+  seconds are again 20, 10 and 60 on release 19's pages.
+- **CylConfig's 500 ms age is held where the gestures look**, ten times a second,
+  not once (aqyecu's audit, A020 K01.3).
+- **0x603, the diagnostic frame, is sent no more**, nor 0x604's IdleSec, MisfIdle,
+  CylWeak and WeakBy. JP1 lights the LEDs as before. The layout is kept in
+  `config.h`; `bench_test.py` goes by the other frames and `LED_CAN`.
+- **The worst pass stands closer to the receive FIFO**: the wheels are 143 frames
+  a second more, so it holds 9.1 ms and no longer 10.9; the ordinary worst pass is
+  8.6 (`timing.md`, *The answer: where the margin is*).
+
+Of program memory 214 bytes are left, of RAM two thirds.
+
+---
+
 ## 9.1 — flashed 26/12/2026
 
 Hex SHA-256 `4de1eaa018cb640391a44d5169c67952bb13e6374d547d4bf4975e7f8230833d`.

@@ -313,9 +313,9 @@ static void test_a_silent_bus_reaches_the_eeprom_not_at_all(void)
  * closed in TX_SLOT_HEALTH on the device's clock and its tenth in every
  * TX_SUB_LAMBDA slot, and the EEPROM write blinding the receiver every
  * PERSIST_INTERVAL_MS -- except while the pedal is on the floor
- * (PULL_RUNNING), since the knocks read neighbouring pages. On `91`, the
- * first drive on an image that sends the frame running, the knocks and the
- * pulls' retard are the replay's to the bit, the weakest cylinder the same,
+ * (PULL_RUNNING), since a pull's retards are read then. On `91`, the
+ * first drive on an image that sends the frame running, the pulls' retard
+ * is the replay's to the bit, the weakest cylinder the same,
  * the drive's misfires within one of it, and each cylinder's within two.
  * Two because a second's misfires count only if the whole second counted,
  * so where the second closes moves a few across that edge: the replay's own
@@ -332,7 +332,6 @@ static void test_the_ecu_frame_survives_the_scheduler(void)
 
     TT_TRUE(replay_log("91_wot3tel2b_z1.txt", &r));
     TT_TRUE(s.frames_lost > 0u);
-    TT_EQ(s.cp.tel.knocks, r.cp.tel.knocks);
     TT_EQ(s.cp.tel.drv_ret, r.cp.tel.drv_ret);
     TT_EQ(s.cp.tel.drv_cyl, r.cp.tel.drv_cyl);
     compute_hist(&s.cp, &hs_);
@@ -361,7 +360,6 @@ static void test_never_two_frames_in_one_pass(void)
     TT_TRUE(r.sends_by[SCHED_TX_ENGINE] > seconds * 9u);
     TT_TRUE(r.sends_by[SCHED_TX_AIR]    > seconds * 9u);
     TT_TRUE(r.sends_by[SCHED_TX_TRIP]   > seconds - 2u);
-    TT_TRUE(r.sends_by[SCHED_TX_DIAG]   > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_HEALTH] > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_ROUGH]  > seconds - 2u);
     TT_TRUE(r.sends_by[SCHED_TX_MISF]   > seconds - 2u);
@@ -430,7 +428,6 @@ static void test_cylconfig_rides_every_0x607(void)
     TT_EQ(s.sends, plain.sends);
     TT_EQ(s.two_in_one_pass, 0u);
     TT_EQ(s.cp.total_ul, plain.cp.total_ul);
-    TT_EQ(s.cp.tel.knocks, plain.cp.tel.knocks);
 
     s = run_opts(TEL_DRIVE, cyl_opts(10, false, k_cyl_image));
     TT_EQ(s.cyl_unknown, 0u);

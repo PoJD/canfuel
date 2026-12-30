@@ -8,6 +8,7 @@
       <itemPath>../../src/hal_can.h</itemPath>
       <itemPath>../../src/hal_sys.h</itemPath>
       <itemPath>../../src/persist.h</itemPath>
+      <itemPath>../../src/tyre.h</itemPath>
       <itemPath>../../src/pic_config.h</itemPath>
       <itemPath>../../src/txframes.h</itemPath>
     </logicalFolder>
@@ -21,6 +22,7 @@
       <itemPath>../../src/compute.c</itemPath>
       <itemPath>../../src/txframes.c</itemPath>
       <itemPath>../../src/persist.c</itemPath>
+      <itemPath>../../src/tyre.c</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles" displayName="Important Files" projectFiles="false">
       <itemPath>Makefile</itemPath>

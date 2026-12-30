@@ -66,9 +66,10 @@ SFR8(RXF6SIDH); SFR8(RXF6SIDL);
 SFR8(RXF7SIDH); SFR8(RXF7SIDL);
 SFR8(RXF8SIDH); SFR8(RXF8SIDL);
 SFR8(RXF9SIDH); SFR8(RXF9SIDL);
+SFR8(RXF10SIDH); SFR8(RXF10SIDL);
 SFR8(MSEL0);    SFR8(MSEL1);    SFR8(MSEL2);
 SFR8(RXFBCON0); SFR8(RXFBCON1); SFR8(RXFBCON2); SFR8(RXFBCON3);
-SFR8(RXFBCON4);
+SFR8(RXFBCON4); SFR8(RXFBCON5);
 SFR8(RXFCON0);  SFR8(RXFCON1);
 SFR8(RXB0CON);  SFR8(RXB1CON);
 SFR8(B0CON); SFR8(B1CON); SFR8(B2CON);
@@ -85,13 +86,10 @@ SFR8(RXERRCNT); SFR8(TXERRCNT);
     extern volatile name##bits_t name##bits
 
 SFRBITS(INTCON, { unsigned PEIE : 1; unsigned GIE : 1; });
-/* RCON's reset flags are all active low and are read by hal_sys.c to say why
- * the part started. The bit order here is NOT the device's -- see the header
- * comment: this file names what the code names and nothing else. DS39977C
- * Register 5-1 is the real layout. */
-SFRBITS(RCON,   { unsigned IPEN : 1; unsigned POR : 1; unsigned BOR : 1;
-                  unsigned TO : 1; unsigned RI : 1; });
-SFRBITS(STKPTR, { unsigned STKFUL : 1; unsigned STKUNF : 1; });
+/* The bit order here is NOT the device's -- see the header comment: this file
+ * names what the code names and nothing else. DS39977C Register 5-1 is the
+ * real layout. */
+SFRBITS(RCON,   { unsigned IPEN : 1; });
 SFRBITS(PIR1,   { unsigned TMR2IF : 1; });
 SFRBITS(PIE1,   { unsigned TMR2IE : 1; });
 SFRBITS(PIR4,   { unsigned EEIF : 1; });

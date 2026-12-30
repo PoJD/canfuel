@@ -43,7 +43,7 @@ BUILD := build
 SRCDIR := ../src
 
 # Pure modules only. hal_*.c is never compiled on the host.
-CORE_SRC := $(wildcard $(SRCDIR)/decode.c $(SRCDIR)/compute.c $(SRCDIR)/txframes.c $(SRCDIR)/persist.c)
+CORE_SRC := $(wildcard $(SRCDIR)/decode.c $(SRCDIR)/compute.c $(SRCDIR)/txframes.c $(SRCDIR)/persist.c $(SRCDIR)/tyre.c)
 TEST_SRC := $(wildcard test_*.c)
 TESTS    := $(patsubst %.c,$(BUILD)/%,$(TEST_SRC))
 
@@ -143,7 +143,7 @@ endif
 # The non-negotiable rule from CLAUDE.md, enforced mechanically. persist.c is
 # in the list too: it reaches the EEPROM through function pointers precisely
 # so that it stays host-testable, and that has to keep being true.
-PURE_SRC := $(SRCDIR)/decode.c $(SRCDIR)/compute.c $(SRCDIR)/txframes.c $(SRCDIR)/persist.c
+PURE_SRC := $(SRCDIR)/decode.c $(SRCDIR)/compute.c $(SRCDIR)/txframes.c $(SRCDIR)/persist.c $(SRCDIR)/tyre.c
 
 check-pure:
 	@echo "check: the core must not touch hardware"

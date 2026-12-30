@@ -141,12 +141,12 @@ LOOPS = {
     # every one, about 250 a second, and has no loop since 0x6B5 brings a
     # cylinder at a time: three arms, one for each frame, and the function
     # costed whole for any of them. compute_tel_second, once a second in slot 7: four
-    # loops over the cylinders one after the other (the means, the roughness
-    # window, the drive's misfires, the misfire window). tel_weak compares
-    # three cylinders with the first; the gathers of 0x605 and 0x606 walk
-    # the four; memcpy copies at most a frame.
+    # loops over the cylinders one after the other (the means, the drive's
+    # roughness, the drive's misfires, the misfire window). The drive's weakest
+    # (tel_weak) compares three cylinders with the first; the gathers of 0x605
+    # and 0x606 walk the four; memcpy copies at most a frame.
     "_compute_tel_second":   [(None, 4,                   "the four means"),
-                              (None, 4,                   "the roughness window"),
+                              (None, 4,                   "the drive's roughness"),
                               (None, 4,                   "the drive's misfires"),
                               (None, 4,                   "the misfire window")],
     "_tel_weak":             [(None, 3,                   "cylinders 2-4 against the first")],
@@ -166,6 +166,13 @@ LOOPS = {
     "_cyl_status":           [(None, 4,                   "the four bytes into their digits"),
                               (None, 4,                   "the status against the one before")],
     "_decode_crc8":          [(None, 8,                   "the CRC, a byte a trip")],
+    # Version 10.0, the tyres (src/tyre.c). The step's one loop is the shift by
+    # TYRE_TURN_SHIFT; its check walks the seven bytes before the last. The
+    # write's loop waits for the EEPROM and is in no budget, like the trip's.
+    "_tyre_step":            [("TYRE_TURN_SHIFT", None,   "the turn's 1/64")],
+    "_tyre_check":           [(None, 7,                   "the bytes it checks")],
+    "_tyre_load":            [(None, 8,                   "start-up only")],
+    "_tyre_save":            [(None, 8,                   "the bytes it writes")],
     "_memcpy":               [(None, 8,                   "at most a frame")],
     # Counted from version 9.0; until then it stood under NOT_LOOPS, though
     # the gathers fill a frame's fields with it. The start-up's two, a whole
@@ -227,10 +234,6 @@ NOT_LOOPS = {
     # explicit ifs, not a loop. Its backward branches are XC8 merging the
     # several `return' paths onto one epilogue placed above them.
     #
-    # It only appears here at all because main.c now tests the result: with
-    # every call `(void)'-cast the compiler could drop the returns and inline
-    # the whole thing, and the function did not exist in the listing. Counting
-    # the refusals into the 0x603 diagnostic frame is what made it a real call.
     "_hal_can_send",
     "__initialization",
 }
@@ -255,27 +258,27 @@ BUDGETS = {
     # says why. A budget that suddenly needs raising means a slot grew a second
     # job, which is the thing the whole arrangement forbids.
     "slot_fuel":    ("slots = 0 mod 5: the A/D, the gather and 0x600", 3600.0),
-    "slot_engine":  ("slots = 1 mod 5: 0x601", 500.0),
+    "slot_engine":  ("slots = 1 mod 5: the tyres' tenth and 0x601", 800.0),
     "slot_lambda":  ("slots = 3 mod 5: the tenth's lambda and 0x608", 1500.0),
     # 0.9 ms since version 9.0's third gesture, 0.5 before; docs/firmware/timing.md
     # says why, and why the ordinary pass's went from 8.0 to 8.5.
     "slot_air":     ("slots = 4 mod 5: the gestures and 0x60B", 900.0),
     "slot_trip":    ("slot 2: the trip totals and 0x602", 1200.0),
     "slot_health":  ("slot 7: the ECU frame's second and 0x604", 4000.0),
-    "slot_rough":   ("slot 12: the weakest cylinder and 0x605", 1200.0),
+    "slot_rough":   ("slot 12: 0x605", 1200.0),
     "slot_misf":    ("slot 17: 0x606", 1500.0),
     "slot_knock":   ("slot 22: 0x607", 1000.0),
     "slot_persist": ("slot 27: persist_save, excluding the EEPROM write", 1200.0),
-    "slot_diag":    ("slot 37: 0x603", 600.0),
     "slot_drive":   ("slot 42: the drive's figures and 0x609", 2000.0),
     # The worst pass outside an EEPROM write (docs/firmware/timing.md, *The
     # answer: where the margin is*): the dearest slot, compute_tick with the
     # tank sample and a FIFO drain -- ordinary, one frame of each kind the
-    # core works on, the ECU's own three among them, and one it only
-    # decodes; at the limit, a full FIFO of the dearest: two 0x280, one
+    # core works on, the ECU's own three among them, and two it only
+    # decodes, 0x6B2 and 0x4A0; under 9.1 ms, what the FIFO holds of the
+    # traffic since 10.0; at the limit, a full FIFO of the dearest: two 0x280, one
     # 0x480, one 0x6B2 and four of the ECU's own. Version 3.0's specification asked for under 6 ms at the limit; this build is
     # not there (timing.md says what it costs).
-    "pass_ordinary": ("the worst ordinary pass, no EEPROM write", 8500.0),
+    "pass_ordinary": ("the worst ordinary pass, no EEPROM write", 9000.0),
     "pass_limit":    ("the worst pass at the limit, no EEPROM write", 12000.0),
 }
 
@@ -453,25 +456,26 @@ def budgets(words, calls, loops, constants):
         cost("_hal_sys_vdd_c")
         + 88                                    # 22 us of A/D conversion, DS39977C 23.5
         + cost("_txframes_gather")
-        # its memset() is over the whole tx_values_t, 80 bytes (the listing's
+        # its memset() is over the whole tx_values_t, 72 bytes (the listing's
         # `ds' under _tx), and LOOPS counts eight: the rest, 15 cycles a trip
-        + (80 - 8) * 15
+        + (72 - 8) * 15
         + cost("_txframes_fuel")
         + send
         + cost("_leds_update")
     )
     # 0x601 and 0x60B each have a slot of their own (version 4.0, 20 ms).
-    slot_engine = cost("_txframes_engine") + send
-    # The three gestures (4.0, 6.0, 9.0) are looked at in 0x60B's; their frame goes
-    # out in 0x60B's place, so the dearer of the two is counted.
-    slot_air = (cost("_compute_clear_step")
+    # The tyres' step (10.0) runs in 0x601's, the cheapest.
+    slot_engine = cost("_tyre_step") + cost("_txframes_engine") + send
+    # The four gestures (4.0, 6.0, 9.0, 10.0) are looked at in 0x60B's, 0x6B2's
+    # age before them; their frame goes out in 0x60B's place, so the dearer of
+    # the two is counted.
+    slot_air = (cost("_decode_cyl_age") + cost("_compute_clear_step")
                 + max(cost("_txframes_air"), cost("_txframes_clear")) + send)
     slot_lambda = (cost("_compute_tel_lambda") + cost("_txframes_gather_lambda")
                    + cost("_txframes_lambda") + send)
     # txframes_gather_trip is the two divisions by 1000 that would otherwise sit
     # in the fuel slot, where nine out of ten of them were computed for nobody.
     slot_trip = cost("_txframes_gather_trip") + cost("_txframes_trip") + send
-    slot_diag = cost("_txframes_gather_diag") + cost("_txframes_diag") + send
     # The ECU frame's second closes here, once a second, before 0x604. Its
     # first loop calls div_round() and mul_u32_u16() for each cylinder; the
     # call graph counts a call site once, so the other three are added here.
@@ -479,15 +483,14 @@ def budgets(words, calls, loops, constants):
                    + 3 * (cost("_div_round") + cost("_mul_u32_u16") + 8)
                    + cost("_txframes_gather_health")
                    + cost("_txframes_health") + send)
-    # The window's weakest cylinder for the next 0x604, out of slot 7.
-    slot_rough = (cost("_compute_tel_weak") + cost("_txframes_gather_rough")
+    slot_rough = (cost("_txframes_gather_rough")
                   + cost("_txframes_rough") + send)
     slot_misf = cost("_txframes_gather_misf") + cost("_txframes_misf") + send
     slot_knock = cost("_txframes_gather_knock") + cost("_txframes_knock") + send
     slot_drive = cost("_txframes_gather_drive") + cost("_txframes_hist") + send
     slot_persist = cost("_persist_save")
 
-    slots = (slot_fuel, slot_engine, slot_lambda, slot_air, slot_trip, slot_diag,
+    slots = (slot_fuel, slot_engine, slot_lambda, slot_air, slot_trip,
              slot_health, slot_rough, slot_misf, slot_knock, slot_drive,
              slot_persist)
     rest = cost("_compute_tick") + max(slots)
@@ -496,7 +499,10 @@ def budgets(words, calls, loops, constants):
     # The ECU's own three run an arm of compute_on_tel() each, so a set of
     # them costs the whole function once; four of them at most twice.
     tel = cost("_compute_on_tel") + 4
-    pass_ordinary = rx_engine + (3 * rx_base + tel) + rx_fuel + rx_cyl + rest
+    # 0x4A0 (10.0), 143 a second and nothing but its copy, is the seventh of
+    # the ordinary pass; at the limit the dearer ones fill the FIFO.
+    pass_ordinary = (rx_engine + (3 * rx_base + tel) + rx_fuel + rx_cyl + rx_base
+                     + rest)
     pass_limit = 2 * rx_engine + (4 * rx_base + 2 * tel) + rx_fuel + rx_cyl + rest
 
     return {
@@ -512,7 +518,6 @@ def budgets(words, calls, loops, constants):
         "slot_misf": slot_misf,
         "slot_knock": slot_knock,
         "slot_persist": slot_persist,
-        "slot_diag": slot_diag,
         "slot_drive": slot_drive,
         "pass_ordinary": pass_ordinary,
         "pass_limit": pass_limit,

@@ -350,7 +350,8 @@ class TestFixtureContent(unittest.TestCase):
     def test_target_ids_are_free(self):
         """0x600-0x60B must not be on the bus -- the converter wants them.
 
-        0x603 joined the range with the diagnostic frame, 0x604 with the
+        0x603 joined the range with the diagnostic frame (sent no more since
+        10.0, and stays checked), 0x604 with the
         health frame, 0x605 with the cylinder frame and 0x606/0x607 with the drive
         frames, 0x608-0x60A with version 3.0, 0x60B with 4.0 (0x60A is sent
         no more, and stays checked), and each has to be checked for

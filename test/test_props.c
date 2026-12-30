@@ -430,13 +430,12 @@ static void test_the_health_bytes_stay_in_shape(void)
         if (rnd_upto(9u) == 0u) {
             c.health.shown = (uint8_t)HEALTH_UNKNOWN;
         }
-        c.health.idle_ms = rnd_upto(3600000ul);
         txframes_gather_health(&v, &c, 1000u);
         txframes_health(&v, f);
         TT_TRUE(f[0] == 0u || f[0] - WIRE_BIAS <= IDLE_INDEX_MAX);
-        TT_TRUE(f[1] != 0u);                        /* IdleSec always known */
-        TT_EQ(f[2], 0u);                            /* no ECU frame: not known */
-        TT_EQ(f[6], 0u);
+        for (unsigned b = 1u; b < 7u; b++) {        /* no ECU frame, and the */
+            TT_EQ(f[b], 0u);                        /* tyres not taught      */
+        }
     }
 
     compute_init(&c);
@@ -489,7 +488,7 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
     decode_state_t st;
     hist_record_t h;
     uint32_t now = 1000u;
-    uint8_t last_knocks = HEALTH_UNKNOWN, last_drv = HEALTH_UNKNOWN;
+    uint8_t last_knocks = 0u, last_drv = HEALTH_UNKNOWN;
     uint16_t last_drv_misf[4] = { 0, 0, 0, 0 };
     uint8_t last_all = HEALTH_UNKNOWN;
     long i;
@@ -522,12 +521,13 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
         TT_TRUE(decode_frame(&st, id, f, 8u));
         compute_on_tel(&c, &st, id, now);
         now += (id == CAN_ID_TEL_REST) ? 10u : 0u;
-        st.throttle = (uint8_t)(rnd_upto(99u) < 30u ? 218u : THROTTLE_REST);
+        if (rnd_upto(99u) == 0u) {          /* long enough to be a pull */
+            st.throttle = (uint8_t)(rnd_upto(99u) < 30u ? 218u : THROTTLE_REST);
+        }
         st.rpm_q4 = (uint16_t)(rnd_upto(99u) < 70u ? 800u * 4u : rnd_upto(24000u));
         compute_on_engine(&c, &st, now);
         if (rnd_upto(99u) == 0u) {
             compute_tel_second(&c, &st);
-            compute_tel_weak(&c);
         }
         if (rnd_upto(9u) == 0u) {
             compute_tel_lambda(&c);
@@ -535,7 +535,7 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
 
         for (j = 0; j < 4u; j++) {
             uint32_t sum = 0u;
-            for (k = 0; k < c.tel.mw_n; k++) {
+            for (k = 0; k < TEL_WINDOW_S; k++) {
                 sum += c.tel.mwin[k][j];
             }
             TT_EQ(sum, c.tel.mwsum[j]);
@@ -544,8 +544,7 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
             last_drv_misf[j] = c.tel.drv_misf[j];
         }
         TT_TRUE(c.tel.air_n < AIR_WAIT + AIR_OUT_PAGES);
-        TT_TRUE(c.tel.rw_n <= TEL_WINDOW_S && c.tel.mw_n <= TEL_WINDOW_S);
-        TT_TRUE(c.tel.rw_idx < TEL_WINDOW_S && c.tel.mw_idx < TEL_WINDOW_S);
+        TT_TRUE(c.tel.mw_idx < TEL_WINDOW_S);
         compute_hist(&c, &h);
         {
             uint32_t all = (uint32_t)c.tel.drv_misf[0] + c.tel.drv_misf[1] +
@@ -557,13 +556,10 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
             last_all = h.misf_all;
         }
         TT_TRUE(h.weak_cyl == HEALTH_UNKNOWN || (h.weak_cyl >= 1u && h.weak_cyl <= 4u));
-        TT_TRUE(compute_tel_weak_cyl(&c) == HEALTH_UNKNOWN ||
-                (compute_tel_weak_cyl(&c) >= 1u && compute_tel_weak_cyl(&c) <= 4u));
-        if (c.tel.knocks != HEALTH_UNKNOWN) {
-            TT_TRUE(c.tel.knocks <= KNOCK_COUNT_MAX);
-            TT_TRUE(last_knocks == HEALTH_UNKNOWN || c.tel.knocks >= last_knocks);
-        } else {
-            TT_EQ(last_knocks, HEALTH_UNKNOWN);
+        TT_TRUE(c.tel.knocks <= KNOCK_COUNT_MAX);
+        TT_TRUE(c.tel.knocks >= last_knocks);
+        for (j = 0; j < 4u; j++) {
+            TT_TRUE(c.tel.kn[j] <= KNOCK_COUNT_MAX);
         }
         last_knocks = c.tel.knocks;
         if (c.tel.drv_ret != HEALTH_UNKNOWN) {
@@ -575,7 +571,8 @@ static void test_the_ecu_frame_cannot_break_a_figure(void)
     }
     /* The stream reached what it is about. */
     TT_EQ(last_knocks, KNOCK_COUNT_MAX);
-    TT_TRUE(c.tel.mw_n == TEL_WINDOW_S);
+    TT_EQ(c.tel.khave, 0x0Fu);
+    TT_TRUE(c.tel.drv_counted);
     TT_TRUE(c.tel.lost > 0u);
 }
 

@@ -290,9 +290,9 @@ void compute_init(compute_t *c)
     c->tel.rough[0] = c->tel.rough[1] = c->tel.rough[2] = c->tel.rough[3] =
         (int16_t)TEL_S16_UNKNOWN;
     c->tel.lambda = (int16_t)TEL_S16_UNKNOWN;
-    memset(&c->tel.front, HEALTH_UNKNOWN, 7u);      /* front to weak_by */
+    memset(&c->tel.front, HEALTH_UNKNOWN, 5u);      /* front to adapt2 */
     c->tel.load = (uint8_t)HEALTH_UNKNOWN;
-    memset(&c->tel.knocks, HEALTH_UNKNOWN, 5u);     /* knocks to drv_cyl */
+    memset(&c->tel.pull_ret, HEALTH_UNKNOWN, 4u);   /* pull_ret to drv_cyl */
 }
 
 void compute_reset_trip(compute_t *c)
@@ -934,7 +934,6 @@ static void idle_grade(const decode_state_t *st, uint32_t now_ms)
     if (hw.idling) {
         bool warm = st->oil_c100 >= (int16_t)HIST_WARM_OIL_C100;
 
-        hw.idle_ms += dt;
         if (warm) {
             hw.hist_warm_ms += dt;
         }
@@ -1006,13 +1005,13 @@ static void start_watch(const decode_state_t *st)
         hw.stopped = false;
         hw.shown = HEALTH_UNKNOWN;
         idle_from_shown();
-        hw.idle_ms = 0u;
     }
 }
 
 /* A PULL (config.h, "the knock frame"): KNOCK_PULL_THROTTLE held for
  * KNOCK_HOLD_FRAMES frames of 0x280. From then until the pedal lifts, the
- * retards of 0x6B5 are read into PullRetard and DrvRetard. */
+ * retards of 0x6B5 are read into PullRetard and DrvRetard, and the ECU's
+ * counts of 0x6B6's page 11 into the pull's four and the drive's sum. */
 static void pull_watch(tel_t *t, const decode_state_t *st)
 {
     if (st->throttle < (uint8_t)KNOCK_PULL_THROTTLE) {
@@ -1022,6 +1021,8 @@ static void pull_watch(tel_t *t, const decode_state_t *st)
         hw.pull_held++;
         if (hw.pull_held == (uint8_t)KNOCK_HOLD_FRAMES) {
             t->pull_now = true;
+            memset(t->kn, 0, sizeof t->kn);
+            t->kopen = 0x0Fu;
             t->pull_ret = 0u;
             t->pull_cyl = (uint8_t)HEALTH_UNKNOWN;
             if (t->drv_ret == (uint8_t)HEALTH_UNKNOWN) {
@@ -1048,14 +1049,6 @@ uint8_t compute_idle_health(const compute_t *c)
     return c->health.shown;
 }
 
-uint8_t compute_idle_s(const compute_t *c)
-{
-    uint32_t s = div_const(c->health.idle_ms, DIVC_1000);
-
-    /* 254, not 255: the wire adds one (config.h, WIRE_BIAS). */
-    return (s > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)s;
-}
-
 /* --- the ECU's own frames, 0x6B4 to 0x6B6 ---------------------------------
  *
  * config.h, "the ECU's own frames", has every rule; TelTrack in
@@ -1067,6 +1060,12 @@ uint8_t compute_idle_s(const compute_t *c)
 static uint8_t sat_raw(uint8_t v)
 {
     return (v > HEALTH_SAT) ? (uint8_t)HEALTH_SAT : v;
+}
+
+static uint8_t sat_add(uint8_t a, uint8_t b)
+{
+    a = (uint8_t)(a + b);
+    return (a < b || a > (uint8_t)HEALTH_SAT) ? (uint8_t)HEALTH_SAT : a;
 }
 
 /* num / den, rounded half away from nought; den above nought. */
@@ -1133,23 +1132,8 @@ void compute_on_tel(compute_t *c, const decode_state_t *st, uint16_t can_id,
         t->mhave[i] = true;
         t->mprev[i] = d[3];
 
-        v = sat_raw(d[4]);
-        w = t->rprev[i];
-        t->rprev[i] = v;
-        if (t->knocks == (uint8_t)HEALTH_UNKNOWN) {
-            t->knocks = 0u;
-        }
-        /* One step of the ECU's, not every rise (config.h, the knock
-         * frame): no more than a step, and from nought a step with
-         * the control working -- which the first frame of all never is,
-         * so a retard already standing is no knock. */
-        if (v > w && (uint8_t)(v - w) <= (uint8_t)KNOCK_STEP_MID &&
-            t->knocks < (uint8_t)KNOCK_COUNT_MAX &&
-            (w != 0u || (v >= (uint8_t)KNOCK_STEP_END &&
-                         t->load_on == (uint8_t)KNOCK_ON_ALL))) {
-            t->knocks++;
-        }
         if (t->pull_now) {
+            v = sat_raw(d[4]);
             i++;
             if (v > t->pull_ret) {
                 t->pull_ret = v;
@@ -1172,18 +1156,32 @@ void compute_on_tel(compute_t *c, const decode_state_t *st, uint16_t can_id,
             t->load_sum += load;
             t->load_n++;
         }
-        /* a bit a page 0, the newest lowest: set with the load at
-         * KNOCK_LOAD and over */
-        t->load_on = (uint8_t)(t->load_on << 1);
-        if (load >= (uint16_t)KNOCK_LOAD * TEL_LOAD_A6) {
-            t->load_on |= 1u;
-        }
         t->cap = (uint16_t)((uint16_t)d[3] | ((uint16_t)d[4] << 8));
         t->rear = sat_raw(d[5]);
     } else if (v == TEL_PAGE_SLOW) {
         t->altitude = sat_raw(d[1]);
         t->adapt1 = sat_raw((uint8_t)(d[4] ^ 0x80u));
         t->adapt2 = sat_raw(d[5]);
+    } else if (v == TEL_PAGE_KNOCK) {
+        /* One cylinder's counts a page, in the firing order; they turn over,
+         * so a page lost costs nothing (config.h, "the knock frame"). */
+        static const uint8_t k_slot[4] = { 0u, 2u, 3u, 1u };
+        static const uint8_t k_bit[4] = { 1u, 4u, 8u, 2u };
+
+        w = (uint8_t)(d[1] & 0x03u);
+        i = k_slot[w];
+        w = k_bit[w];
+        v = (uint8_t)(d[2] + d[3] - t->kprev[i]);
+        t->kprev[i] = (uint8_t)(d[2] + d[3]);
+        if ((t->khave & w) == 0u) {
+            t->khave |= w;                      /* the first: from here on   */
+        } else if ((t->kopen & w) != 0u) {
+            if (!t->pull_now) {
+                t->kopen &= (uint8_t)~w;        /* the one that closes it    */
+            }
+            t->kn[i] = sat_add(t->kn[i], v);
+            t->knocks = sat_add(t->knocks, v);
+        }
     } else if (v == TEL_PAGE_IDLE) {
         /* The idle's air (config.h, AIR_*). One count for both: to AIR_WAIT
          * the idle's pages before this one, over it the pages in a row that
@@ -1201,12 +1199,11 @@ void compute_on_tel(compute_t *c, const decode_state_t *st, uint16_t can_id,
         if (i < w) {
             w = (uint8_t)(i + 1u);
         }
-        if (d[4] == (uint8_t)(AIR_ZERO >> 8) && d[3] == 0u) {
-            if (i != 0u) {
-                t->air_short = true;            /* never learnt */
-            }
-        } else if (i >= (uint8_t)AIR_WAIT &&
-                   st->clt_c100 >= (int16_t)AIR_WARM_C100) {
+        if (i != 0u && !t->air_borne && d[3] == 0u &&
+            (d[4] == (uint8_t)(AIR_ZERO >> 8) || d[4] == (uint8_t)(AIR_OWN >> 8))) {
+            t->air_short = true;    /* as a write left it: not borne out yet */
+        }
+        if (i >= (uint8_t)AIR_WAIT && st->clt_c100 >= (int16_t)AIR_WARM_C100) {
             reg = (uint16_t)((uint16_t)d[1] | ((uint16_t)d[2] << 8));
             v = (uint8_t)(AIR_WAIT + AIR_OUT_PAGES);
             if (t->air_short) {
@@ -1220,6 +1217,7 @@ void compute_on_tel(compute_t *c, const decode_state_t *st, uint16_t can_id,
                 w = (uint8_t)(i + 1u);
                 if (w == v) {
                     t->air_short = (v == (uint8_t)(AIR_WAIT + AIR_OUT_PAGES));
+                    t->air_borne = true;        /* judged, either way        */
                     w = (uint8_t)AIR_WAIT;
                 }
             }
@@ -1316,22 +1314,11 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
                              (counting ? HEALTH_FLAG_COUNTING : 0u) |
                              (valid ? HEALTH_FLAG_MISF_VALID : 0u));
 
-    if (idle && all4) {
+    if (idle && warm && all4) {
         for (i = 0u; i < 4u; i++) {
-            if (t->rw_n >= (uint8_t)TEL_WINDOW_S) {
-                t->rwsum[i] -= t->rwin[t->rw_idx][i];
-            }
-            t->rwin[t->rw_idx][i] = t->rough[i];
-            t->rwsum[i] += t->rough[i];
-            if (warm) {
-                t->dw_sum[i] += t->rough[i];
-            }
+            t->dw_sum[i] += t->rough[i];
         }
-        if (t->rw_n < (uint8_t)TEL_WINDOW_S) {
-            t->rw_n++;
-        }
-        t->rw_idx = (t->rw_idx + 1u < (uint8_t)TEL_WINDOW_S) ? (uint8_t)(t->rw_idx + 1u) : 0u;
-        if (warm && t->dw_n < 0xFFFFu) {
+        if (t->dw_n < 0xFFFFu) {
             t->dw_n++;
         }
     }
@@ -1353,23 +1340,18 @@ void compute_tel_second(compute_t *c, const decode_state_t *st)
          * sat_u8()'s thirty-two put the worst pass over its ceiling. */
         all = (uint16_t)(sum4 + t->drv_all);
         t->drv_all = (all > (uint16_t)HEALTH_SAT) ? (uint8_t)HEALTH_SAT : (uint8_t)all;
-        if (idle) {
-            for (i = 0u; i < 4u; i++) {
-                if (t->mw_n >= (uint8_t)TEL_WINDOW_S) {
-                    t->mwsum[i] -= t->mwin[t->mw_idx][i];
-                }
-                t->mwin[t->mw_idx][i] = t->pend[i];
-                t->mwsum[i] += t->pend[i];
-            }
-            if (t->mw_n < (uint8_t)TEL_WINDOW_S) {
-                t->mw_n++;
-            }
-            t->mw_idx = (t->mw_idx + 1u < (uint8_t)TEL_WINDOW_S) ? (uint8_t)(t->mw_idx + 1u) : 0u;
-            if (warm && t->warm_cnt_s < 0xFFFFu) {
-                t->warm_cnt_s++;
-                t->warm_misf = (t->warm_misf > (uint16_t)(0xFFFFu - sum4))
-                             ? 0xFFFFu : (uint16_t)(t->warm_misf + sum4);
-            }
+        /* 0x606's window: every counting second, standing or moving (10.0). A
+         * slot not filled yet is nought, so it needs no count of its own. */
+        for (i = 0u; i < 4u; i++) {
+            t->mwsum[i] = (uint16_t)(t->mwsum[i] - t->mwin[t->mw_idx][i] + t->pend[i]);
+            t->mwin[t->mw_idx][i] = t->pend[i];
+        }
+        t->mw_idx = (t->mw_idx + 1u < (uint8_t)TEL_WINDOW_S) ? (uint8_t)(t->mw_idx + 1u) : 0u;
+        /* The drive's misfires a minute stay the warm idle's alone. */
+        if (idle && warm && t->warm_cnt_s < 0xFFFFu) {
+            t->warm_cnt_s++;
+            t->warm_misf = (t->warm_misf > (uint16_t)(0xFFFFu - sum4))
+                         ? 0xFFFFu : (uint16_t)(t->warm_misf + sum4);
         }
     }
 
@@ -1422,44 +1404,13 @@ int16_t compute_tel_rough(const compute_t *c, uint8_t cyl)
     return rough_mean();
 }
 
-/* The window's weakest cylinder, once a second in a slot of its own
- * (TX_SLOT_ROUGH, main.c): out of TX_SLOT_HEALTH, where the second closes,
- * so that the two do not stack in one pass. 0x604 carries the one of the second before. */
-void compute_tel_weak(compute_t *c)
-{
-    tel_weak(c->tel.rwsum, c->tel.rw_n, &c->tel.weak_cyl, &c->tel.weak_by);
-}
-
-uint8_t compute_tel_weak_cyl(const compute_t *c)
-{
-    return c->tel.weak_cyl;
-}
-
-uint8_t compute_tel_weak_by(const compute_t *c)
-{
-    return c->tel.weak_by;
-}
-
-/* The live misfire figures: not known while the last second was not a
- * counting one, or before the window holds a second. */
-static bool tel_misf_known(const tel_t *t)
-{
-    return (t->sec_flags & HEALTH_FLAG_MISF_VALID) != 0u && t->mw_n != 0u;
-}
-
+/* The live misfire figures: the last TEL_WINDOW_S counting seconds, so known
+ * from the drive's first one and never lost again -- a stretch in which the
+ * ECU does not count leaves them where they are (10.0). */
 uint8_t compute_tel_misf(const compute_t *c, uint8_t cyl)
 {
-    return tel_misf_known(&c->tel) ? sat_u8(c->tel.mwsum[(cyl - 1u) & 3u])
-                                   : (uint8_t)HEALTH_UNKNOWN;
-}
-
-uint8_t compute_tel_misf_idle(const compute_t *c)
-{
-    const tel_t *t = &c->tel;
-
-    return tel_misf_known(t)
-         ? sat_u8((uint32_t)t->mwsum[0] + t->mwsum[1] + t->mwsum[2] + t->mwsum[3])
-         : (uint8_t)HEALTH_UNKNOWN;
+    return c->tel.drv_counted ? sat_u8(c->tel.mwsum[(cyl - 1u) & 3u])
+                              : (uint8_t)HEALTH_UNKNOWN;
 }
 
 uint8_t compute_tel_drv_misf(const compute_t *c, uint8_t cyl)
@@ -1566,6 +1517,16 @@ uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_
     if (gesture_step(&c->clear, at)) {
         return GESTURE_FAULT;
     }
+    /* The brake, three times: with the accelerator held to the floor the
+     * tyres are taught anew (10.0), whatever the ECU sends; else the trim's
+     * request, which counts no press made with it down. */
+    at = AT_CLOSED;
+    if (w != 0u && st->throttle >= (uint8_t)CLEAR_PEDAL_DOWN) {
+        at = (st->brake != 0u) ? AT_DOWN : AT_UP;
+    }
+    if (gesture_step(&c->tyres, at)) {
+        return GESTURE_TYRES;
+    }
     /* The trim: an image that trims, the trim running (FIX) or saved off
      * (RESTORE). */
     at = AT_CLOSED;
@@ -1578,7 +1539,10 @@ uint8_t compute_clear_step(compute_t *c, const decode_state_t *st, uint32_t now_
             r = TRIM_OP_RESTORE;
         }
         if (r != GESTURE_NONE) {
-            at = (st->brake != 0u) ? AT_DOWN : AT_UP;
+            at = AT_BETWEEN;
+            if (st->throttle < (uint8_t)CLEAR_PEDAL_DOWN) {
+                at = (st->brake != 0u) ? AT_DOWN : AT_UP;
+            }
         }
     }
     if (gesture_step(&c->trim, at)) {

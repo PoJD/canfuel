@@ -12,13 +12,9 @@
  *   0601;0;2;2 Torque (signed)     0601;0;4;2 Flow
  *   0601;0;6;2 VddConv
  *   0602;0;0;4 TripFuel  0602;0;4;4 TripDist
- *   0603;0;0;1 CanRxErr  0603;0;1;1 CanTxErr    0603;0;2;1 RxLost
- *   0603;0;3;1 the six flag bits, shift = n and mask = 1 << n
- *   0603;0;4;1 ResetCause (mask 001F)           0603;0;5;1 TxRefused
- *   0603;0;6;2 Uptime (a row until 5.0; CylConfig has it since)
- *   0604;0;0;1 IdleHealth  0604;0;1;1 IdleSec  0604;0;2;1 MisfIdle
- *   0604;0;3;1 CylWeak     0604;0;4;1 WeakBy (x 0.02)  0604;0;5;1 Load
- *              (b6 free, 0; Learn's from 6.0 to 8.0)
+ *   0603: not sent since 10.0 (our diagnostics; config.h keeps its layout)
+ *   0604;0;0;1 IdleHealth  0604;0;1;1 .. 0604;0;4;1 Knock1-Knock4 (10.0)
+ *   0604;0;5;1 Load        0604;0;6;1 Tire (10.0)
  *   0604;0;7;1 IdleNow (mask 0001), Counting (shift 3, mask 0008),
  *              MisfValid (shift 4, mask 0010); bit 2, Band1, a row until 6.0
  *              (a digit of Learn since, its thousands from 9.0)
@@ -48,9 +44,8 @@
  * The third column is the format: 0 is big endian, and every one of our own
  * sensors carries a 0 while the car's carry a 1.
  *
- * ALL ELEVEN FRAMES ARE READ BY THE DISPLAY NOW. 0x602 and 0x603 used to be
- * ours to change freely because nothing consumed them; they have rows in the
- * TRI file, so a layout change here is a change there in the same breath.
+ * ALL TEN FRAMES ARE READ BY THE DISPLAY, so a layout change here is a change
+ * there in the same breath.
  */
 
 #include <string.h>
@@ -60,6 +55,7 @@
 #include "decode.h"
 #include "replay_core.h"
 #include "txframes.h"
+#include "tyre.h"
 #include "tt.h"
 
 static uint16_t be16(const uint8_t *p)
@@ -399,107 +395,6 @@ static void test_every_log_stays_inside_the_gauges(void)
     }
 }
 
-/* 0x603 is ours alone -- S-AQY.TRI does not read it -- so these offsets are
- * pinned against docs/firmware/frames.md and against tools/bench_test.py, which decodes
- * them on the bench. Nothing on the display breaks if they move; the bench
- * test silently starts lying, which is worse. */
-static void test_diag_frame_offsets(void)
-{
-    tx_values_t v;
-    uint8_t out[TXFRAME_DLC];
-
-    memset(&v, 0, sizeof v);
-    txframes_gather_diag(&v, 0x11u, 0x22u, 0x33u, 0x1Fu,
-                         RESET_CAUSE_WATCHDOG, 0x44u, 0x5566u);
-    txframes_diag(&v, out);
-
-    TT_EQ(out[0], 0x11u);               /* rx error counter        */
-    TT_EQ(out[1], 0x22u);               /* tx error counter        */
-    TT_EQ(out[2], 0x33u);               /* COMSTAT                 */
-    TT_EQ(out[3], 0x1Fu);               /* our flags               */
-    TT_EQ(out[5], 0x44u);               /* send refusals           */
-    TT_EQ(be16(out + 6), 0x5566u);      /* uptime, seconds         */
-
-    /* b4 is shared: reset cause in the low five bits, layout version in the
-     * top three. Both halves are checked, because a shift that moved would
-     * still leave one of them looking right. */
-    TT_EQ(out[4] & DIAG_RESET_CAUSE_MASK, RESET_CAUSE_WATCHDOG);
-    TT_EQ(out[4] >> DIAG_VERSION_SHIFT, DIAG_LAYOUT_VERSION);
-}
-
-/* Five causes have to survive the mask that shares their byte with the
- * version. RESET_CAUSE_STACK is bit 4 and is the one that would be silently
- * eaten if the split ever moved back to a nibble. */
-static void test_every_reset_cause_survives_the_shared_byte(void)
-{
-    static const uint8_t causes[] = {
-        RESET_CAUSE_POWER_ON, RESET_CAUSE_BROWN_OUT, RESET_CAUSE_WATCHDOG,
-        RESET_CAUSE_RESET_INSTR, RESET_CAUSE_STACK
-    };
-    size_t i;
-
-    for (i = 0; i < sizeof causes / sizeof causes[0]; i++) {
-        tx_values_t v;
-        uint8_t out[TXFRAME_DLC];
-
-        memset(&v, 0, sizeof v);
-        txframes_gather_diag(&v, 0u, 0u, 0u, 0u, causes[i], 0u, 0u);
-        txframes_diag(&v, out);
-
-        TT_EQ(out[4] & DIAG_RESET_CAUSE_MASK, causes[i]);
-        TT_EQ(out[4] >> DIAG_VERSION_SHIFT, DIAG_LAYOUT_VERSION);
-    }
-}
-
-/* The other two gathers zero everything when the bus goes quiet, so that a
- * driver never reads a stale number. The diagnostic frame must not: it is the
- * one frame whose whole job is to keep reporting when things have gone wrong,
- * and a quiet bus is one of the things that can be wrong. */
-static void test_diag_does_not_zero_on_a_quiet_bus(void)
-{
-    compute_t c;
-    tx_values_t v;
-    uint8_t out[TXFRAME_DLC];
-
-    compute_init(&c);
-    memset(&v, 0, sizeof v);
-
-    /* Same call order main.c uses in the slow slot, with a clock far past
-     * DATA_TIMEOUT_MS so compute_data_live() is false. */
-    txframes_gather_trip(&v, &c, 10u * DATA_TIMEOUT_MS);
-    txframes_gather_diag(&v, 7u, 9u, 0x20u, DIAG_FLAG_CAN_OK, 0u, 3u, 42u);
-    txframes_diag(&v, out);
-
-    TT_EQ(out[0], 7u);
-    TT_EQ(out[1], 9u);
-    TT_EQ(out[2], 0x20u);               /* COMSTAT TXBO, still reported  */
-    TT_EQ(out[3], DIAG_FLAG_CAN_OK);
-    TT_EQ(out[5], 3u);
-    TT_EQ(be16(out + 6), 42u);
-}
-
-/* The six flags must stay one bit each and must not overlap: the whole point
- * of the byte is that a reader can test one bit without masking the rest.
- *
- * UNHEALTHY and UNHEALTHY_NOW are the same fault seen two ways -- ever, and
- * now -- and they are separate bits precisely so that a reader can have both
- * without arithmetic. */
-static void test_diag_flags_are_distinct_bits(void)
-{
-    uint8_t all = (uint8_t)(DIAG_FLAG_CAN_OK | DIAG_FLAG_SILENT |
-                            DIAG_FLAG_UNHEALTHY | DIAG_FLAG_DATA_LIVE |
-                            DIAG_FLAG_PERSIST_OK | DIAG_FLAG_UNHEALTHY_NOW);
-    unsigned bits = 0u;
-    unsigned i;
-
-    for (i = 0u; i < 8u; i++) {
-        if (all & (1u << i)) {
-            bits++;
-        }
-    }
-    TT_EQ(bits, 6u);
-}
-
 /* 0x604, pinned against the TRI rows in the header above. */
 static void test_health_frame_offsets(void)
 {
@@ -508,10 +403,10 @@ static void test_health_frame_offsets(void)
 
     memset(&v, 0, sizeof v);
     v.health_idle     = 0x11u;
-    v.health_idle_s   = 0x22u;
-    v.health_misf     = 0x33u;
-    v.health_weak_cyl = 3u;
-    v.health_weak_by  = 0x55u;
+    v.health_knock[0] = 0x22u;
+    v.health_knock[1] = 0x33u;
+    v.health_knock[2] = 0u;
+    v.health_knock[3] = HEALTH_UNKNOWN;
     v.health_load     = 0x66u;
     v.learn           = 2223u;          /* not this frame's */
     v.health_flags    = HEALTH_FLAG_IDLING | HEALTH_FLAG_DATA_LIVE |
@@ -520,12 +415,19 @@ static void test_health_frame_offsets(void)
     txframes_health(&v, out);
 
     TT_EQ(out[0], 0x12u);               /* IdleHealth, one up      */
-    TT_EQ(out[1], 0x23u);               /* IdleSec                 */
-    TT_EQ(out[2], 0x34u);               /* MisfIdle                */
-    TT_EQ(out[3], 4u);                  /* CylWeak 3               */
-    TT_EQ(out[4], 0x56u);               /* WeakBy                  */
+    TT_EQ(out[1], 0x23u);               /* Knock1                  */
+    TT_EQ(out[2], 0x34u);               /* Knock2                  */
+    TT_EQ(out[3], 1u);                  /* Knock3, a reading of 0  */
+    TT_EQ(out[4], 0u);                  /* Knock4, not known       */
     TT_EQ(out[5], 0x67u);               /* Load                    */
-    TT_EQ(out[6], 0u);                  /* free since 9.0          */
+    TT_EQ(out[6], 0u);                  /* Tire: not taught yet    */
+    tyre.k.n = TYRE_TEACH_N;
+    tyre.k.wheel = 0u;
+    txframes_health(&v, out);
+    TT_EQ(out[6], 1u);                  /* Tire 0: none soft       */
+    tyre.k.wheel = 4u;
+    txframes_health(&v, out);
+    TT_EQ(out[6], 5u);                  /* the rear driver's       */
 
     /* The TRI rows read single bits as shift = n, mask = 1 << n. */
     TT_EQ(HEALTH_FLAG_IDLING, 0x01u);
@@ -586,23 +488,22 @@ static void test_the_ecu_frames_read_unknown_on_a_quiet_bus(void)
 }
 
 /* Live 0x280 and no ECU frame -- every image but a -tel2 one: IdleHealth
- * and IdleSec read, everything 0x6B0 feeds reads "not known". */
+ * reads, everything 0x6B0 feeds reads "not known". */
 static void test_no_ecu_frame_is_not_known_not_zero(void)
 {
     replay_result_t r;
     tx_values_t v;
     uint8_t out[TXFRAME_DLC];
+    size_t i;
 
     TT_TRUE(replay_log("54_8z_first_drive_z1.txt", &r));
     memset(&v, 0, sizeof v);
     txframes_gather_health(&v, &r.cp, r.cp.last_data_ms);
     txframes_health(&v, out);
     TT_TRUE(out[0] != 0u);
-    TT_TRUE(out[1] != 0u);
-    TT_EQ(out[2], 0u);
-    TT_EQ(out[3], 0u);
-    TT_EQ(out[4], 0u);
-    TT_EQ(out[5], 0u);
+    for (i = 1; i < 6u; i++) {
+        TT_EQ(out[i], 0u);
+    }
     TT_EQ(out[7] & 0x1Fu, HEALTH_FLAG_DATA_LIVE | (out[7] & HEALTH_FLAG_IDLING));
     txframes_gather_knock(&v, &r.cp, r.cp.last_data_ms);
     txframes_knock(&v, &r.st, out);
@@ -980,7 +881,8 @@ static void test_air_frame_walks_the_faults(void)
 /* End to end off `91`, the first drive on an image that sends the ECU's
  * frame running, in the bytes the display reads -- the oracle's numbers
  * (tools/idledips.py, tel_summary(); replay.py --host-build holds the two
- * together): thirteen knocks, the drive's largest retard six steps, 4.5
+ * together): no knocks known, an image before page 11; the drive's largest
+ * retard six steps, 4.5
  * degCA, on cylinder 2 as VCDS 020 had it; cylinder 4 the roughest over the
  * warm idle; 032 at -4.69 % and +5.47 %. */
 static void test_the_drive_on_the_wire(void)
@@ -999,7 +901,18 @@ static void test_the_drive_on_the_wire(void)
     txframes_knock(&v, &r.st, out);
     TT_EQ(unwire(out[2], WIRE_BIAS), 6u);       /* DrvRetard, 4.5 degCA */
     TT_EQ(unwire(out[3], WIRE_BIAS), 2u);       /* on cylinder 2        */
-    TT_EQ(unwire(out[4], WIRE_BIAS), 13u);      /* Knocks               */
+    TT_EQ(out[4], 0u);                          /* Knocks: no page 11   */
+    r.cp.tel.khave = 0x07u;
+    r.cp.tel.knocks = 13u;
+    txframes_gather_knock(&v, &r.cp, at);
+    TT_EQ(v.knock[4], HEALTH_UNKNOWN);          /* a count not heard yet */
+    r.cp.tel.khave = 0x0Fu;
+    txframes_gather_knock(&v, &r.cp, at);
+    TT_EQ(v.knock[4], 13u);
+    r.cp.tel.kn[2] = 7u;
+    txframes_gather_health(&v, &r.cp, at);
+    TT_EQ(v.health_knock[2], 7u);
+    TT_EQ(v.health_knock[0], 0u);
     TT_TRUE(out[7] & KNOCK_FLAG_LIVE);
 
     txframes_gather_drive(&v, &r.cp, &r.st, at);
@@ -1039,11 +952,11 @@ static void test_the_wire_bias_at_its_edges(void)
 
     memset(&v, 0, sizeof v);
     v.health_idle = HEALTH_UNKNOWN;
-    v.health_idle_s = 0u;
-    v.health_misf = HEALTH_SAT;
+    v.health_knock[0] = 0u;
+    v.health_knock[1] = HEALTH_SAT;
     txframes_health(&v, out);
     TT_EQ(out[0], 0u);
-    TT_EQ(out[1], 1u);                  /* IdleSec 0 is a reading  */
+    TT_EQ(out[1], 1u);                  /* Knock1 0 is a reading   */
     TT_EQ(out[2], 255u);
 
     memset(&v.hist, 0, sizeof v.hist);
@@ -1078,10 +991,6 @@ int main(void)
     TT_RUN(test_idle_produces_sane_frames);
     TT_RUN(test_warm_idle_logs_also_show_zero_torque);
     TT_RUN(test_every_log_stays_inside_the_gauges);
-    TT_RUN(test_diag_frame_offsets);
-    TT_RUN(test_every_reset_cause_survives_the_shared_byte);
-    TT_RUN(test_diag_does_not_zero_on_a_quiet_bus);
-    TT_RUN(test_diag_flags_are_distinct_bits);
     TT_RUN(test_health_frame_offsets);
     TT_RUN(test_the_ecu_frames_read_unknown_on_a_quiet_bus);
     TT_RUN(test_no_ecu_frame_is_not_known_not_zero);

@@ -164,12 +164,9 @@ channel that proves the *upload* rather than the wiring. With the car's bus
 connected, the CAN icon also goes green and the nine bus-fed channels come
 alive.
 
-**Expect twenty-two channels to read zero**, in two groups. Ten are the
-converter's — FuelNow, FuelAvg, FuelTank, Range, Torque, Power, Flow, VddConv,
-TripFuel and TripDist — and they stay at zero until step 9. Twelve more are fed
-by the 0x603 diagnostic frame, which is transmitted only while `DBG_EN` (JP1)
-is fitted, so they read zero in the shipping configuration **by design**. The
-other nine read the car's bus directly and should be live as soon as the
+**Expect the converter's channels to read zero or "not known"** until step 9:
+every row of 0x600 to 0x60B (mfd15's `docs/sensors.md` says which those are).
+The others read the car's bus directly and should be live as soon as the
 display is in the car.
 
 **Do not reorder the rows** of the TRI file. It is addressed by position; new
@@ -181,9 +178,8 @@ Both are the display's, both were reproduced without the converter fitted, and
 either:
 
 - **Operating oDSS puts a burst of errors on the CAN bus.** Uploading a file
-  or changing the configuration blinks `LED_CAN` for a few seconds and latches
-  `UNHEALTHY` until the next power-up, with the error counters back at zero
-  straight afterwards. Power-cycle before reading that flag as a verdict here.
+  or changing the configuration blinks `LED_CAN` for a few seconds; it goes
+  steady again by itself.
   It cannot happen while driving: oDSS needs the display's hotspot and the
   hotspot is off by default.
 - **Changing what a page shows can lose the sensor definitions**, scrambling
@@ -820,8 +816,8 @@ memorising**, because it is the opposite of every other step.
 
 `LED_CAN` follows `compute_data_live()`, which is set only by a **0x480** frame
 — the fuel counter is the heartbeat. In loopback the module receives only the
-frames it sent itself, which are 0x600–0x603, and those do not match any of the
-six hardware acceptance filters, so they are rejected before reaching the FIFO.
+frames it sent itself, which are 0x600–0x60B, and those do not match any of the
+eleven hardware acceptance filters, so they are rejected before reaching the FIFO.
 No 0x480 can ever arrive. **LED_CAN steady is not merely unlikely in this step;
 it is unreachable.**
 
@@ -856,7 +852,7 @@ car** — where a failure costs a trip and the only instrument is a blinking LED
 | | Needs | Worth |
 |---|---|---|
 | **7.1** traffic | 1 adapter | **do it.** The first proof the receive path works at all |
-| **7.2** scenarios | 1 adapter | **do it.** The only test of the six acceptance filters anywhere |
+| **7.2** scenarios | 1 adapter | **do it.** The only test of the eleven acceptance filters anywhere |
 | **7.3** fault injection | 2 adapters | the optional one. Answers "does it recover" early rather than never |
 | **7.4** listen only | 2 adapters | **do it if you have two.** The only check that the listen-only hex is really silent before it meets the car's bus |
 | **7.5** persistence | 1 adapter, and a hand to pull the power | **do it.** The only test of the real EEPROM write path anywhere |
@@ -897,10 +893,8 @@ a flash and the next test is one. In that gap nothing acknowledges it, so every
 frame is retransmitted, the transmit error counter climbs to the error-passive
 limit and stays there, and:
 
-- **`UNHEALTHY` latches**, so `LED_CAN` blinks for the rest of the session and
-  the flag in 0x603 says nothing until the next reset
-- **the refusal counter saturates at 255**, because all three transmit buffers
-  are permanently busy
+- **`LED_CAN` blinks** for as long as it lasts and some seconds after
+- **all three transmit buffers are permanently busy**
 - both read exactly like a converter with a real fault, and cost an hour each
   time
 
@@ -931,14 +925,16 @@ make -C mplab                            # normal build, and it stays for 7.1-7.
 python tools/bench_test.py --traffic --port COM5
 ```
 
-Replays a real recording from the vehicle and checks that 0x600 and 0x601 come
-back at 10 Hz, 0x602 and 0x603 at 1 Hz, that the error counters are zero and
-that the converter did not restart mid-run. One adapter is enough. With
+Replays a real recording from the vehicle and checks that every frame comes back at
+its rate (0x600, 0x601, 0x608 and 0x60B ten a second, the rest one), never two
+together, and that the converter did not restart mid-run (0x602's fuel never
+goes back). **`LED_CAN` has to stand steady meanwhile**, JP1 on: since 10.0 no
+frame carries the error counters. One adapter is enough. With
 `--port2` the second one listens, which makes the frame counts an independent
 measurement instead of the transmitter's own account of itself.
 
-**It also checks the converter's clock against the host's**, from two 0x603
-frames and their uptimes. Everything the device reports is integrated against
+**It also checks the converter's clock against the host's**, from the second
+between two 0x602 frames. Everything the device reports is integrated against
 that millisecond clock — 16 MHz / 4, prescale 4, `PR2` = 249, postscale 4 — and
 a mistake anywhere in that chain still runs, still transmits, and scales every
 distance, flow and average by the error, with nothing on the display to suggest
@@ -973,8 +969,8 @@ from, and `CLAUDE.md` is explicit that twins do not catch a shared fault.
 
 **D is the one worth the trip.** The filters exist only in silicon and nothing
 in the host suite can reach them. The check is not "nothing changed" — it is
-that **0x600 keeps arriving at full rate with correct values, no overflow, and
-`UNHEALTHY` clear**. If a filter leaked, the FIFO would fill with junk and real
+that **0x600 keeps arriving at full rate with correct values, and `LED_CAN`
+steady**: it blinks for 1.5 s at every overflow. If a filter leaked, the FIFO would fill with junk and real
 frames would be dropped, which shows up as a rate that sags.
 
 Being honest about its limit: one adapter over a serial link pushes something
@@ -1016,11 +1012,10 @@ injections here are pure adapter commands — nothing is unplugged:
   into a 500 kbit/s bus, which produces real error frames and drives the
   *receive* counter up. Then it stops and the counters must come down.
 
-**The check that matters is `UNHEALTHY` after recovery.** Both error counters
-walk back to zero as normal traffic resumes, so a converter that spent six
-seconds unacknowledged reads perfectly clean afterwards — and the latched flag
-is the only trace that anything happened. This test is the only proof that
-latch works.
+**The check that matters is the rate after recovery**: every frame
+acknowledged at once again and none retransmitted, which is the nominal rate —
+and `LED_CAN`, which goes from blinking to steady as the counters walk back to
+zero, one a frame.
 
 If it does **not** recover, power-cycle the board and say so: that is a real
 finding, and far better found here than in the car.
@@ -1047,7 +1042,7 @@ all; acknowledging is its entire job.
 
 Two things the script checks itself, and they are not nothing:
 
-- **the converter transmits absolutely nothing** — zero frames on 0x600–0x603
+- **the converter transmits absolutely nothing** — zero frames on 0x600–0x60B
   over the whole run. A listen-only build that transmits is a bug, and this is
   the only place it would be caught.
 - **neither adapter reports a bus error**, which is also the proof that the
@@ -1098,10 +1093,9 @@ point at.
 
 Part 1 drives 30 s of moving traffic — comfortably more than the 20 s
 `PERSIST_INTERVAL_MS`, so at least one real write happens — and prints the
-trip. Part 2, after the power cycle, checks three things: that the reset cause
-really is **power-on** (without which the test proves nothing), that
-`PERSIST_OK` is set so a record was found, and that the trip came back rather
-than starting from zero.
+trip. Part 2, after the power cycle, checks that the trip came back rather
+than starting from zero. **That the 5 V really was off is your word**: no frame
+says so since 10.0, and without it the test proves nothing.
 
 ⚠ **Up to 20 s of accumulator is lost at every power-off by design**, so part 2
 allows a band rather than an equality. `src/persist.h` has that arithmetic and
@@ -1124,9 +1118,9 @@ refuelling detector would be comparing against a level that never existed.
 so simply do not pass `-Z0-3FF`, and do not run `flash.py --preserve-eeprom`
 there. Nothing extra to run.
 
-**And you can prove it was cleared**: on the next run, 0x603's `PERSIST_OK`
-flag comes back **clear**, because `persist_load()` returns false on a virgin
-ring. That is a correct start, not an error.
+**And you can prove it was cleared**: on the next run 0x602 starts from
+nought, because `persist_load()` finds nothing on a virgin ring. That is a
+correct start, not an error.
 
 ---
 
@@ -1167,9 +1161,9 @@ it. Listen Only is silent by the module's own guarantee (§27.3.4): no
 transmissions, no error flags, not even acknowledgements.
 
 ⚠ **In this step the LEDs are the only instrument, and that is a property of
-the mode rather than a gap in the tooling.** The diagnostic frame 0x603 carries
-the ECAN error counters as numbers everywhere else — but a listen-only node
-transmits *nothing*, so there is no frame to read. Nor can they be read over
+the mode rather than a gap in the tooling.** A listen-only node
+transmits *nothing*, so there is no frame to read. Nor can the ECAN's error
+counters be read over
 ICSP: IPECMD reaches flash and EEPROM, not RAM. A debugger would do it, and
 that means the IDE this project does not use.
 
@@ -1227,11 +1221,8 @@ we are actually on the wire:
 
 - **the display's seven converter channels come alive within a second.** That
   is the real proof and it needs no instruments.
-- **0x603 is now readable**, because a normal build transmits. With a USBtin on
-  the bus, `python tools/canlog.py --dump --id 0x603 FILE` over a short capture
-  gives the error counters, the reset cause and the uptime as numbers —
-  `docs/firmware/frames.md` decodes the bytes. This is the first time in the car that
-  the counters can be read rather than inferred.
+- **`LED_CAN` stays steady**: the converter transmits and is acknowledged, its
+  error counters at nought.
 
 This is the first time the device acknowledges frames and arbitrates for the
 bus, so watch it for a few minutes rather than a few seconds.
@@ -1248,12 +1239,10 @@ So if it rises while `FuelNow` shows nonsense, the fault is in **this
 firmware's arithmetic** rather than in its input. If neither moves, the fault is
 upstream of us.
 
-⚠ **`UNHEALTHY` after a TRI upload is the display, not the converter.**
+⚠ **`LED_CAN` blinking at a TRI upload is the display, not the converter.**
 Operating the MFD15 through oDSS — uploading a file, changing its
-configuration — produces a burst of CAN errors that latches the flag until the
-next power-up, with the counters back at zero straight afterwards.
-`docs/firmware/frames.md` has what was observed and what is still unexplained about it.
-Power-cycle before reading that flag as a verdict on this board.
+configuration — produces a burst of CAN errors, and it goes steady again some
+seconds after. `docs/firmware/frames.md`, *0x603*, has what was observed.
 
 Two more worth doing on the first drive:
 
@@ -1272,9 +1261,9 @@ Two more worth doing on the first drive:
 
 The last step, and the only one that is undone by doing it.
 
-1. **Take JP1 off.** Both LEDs go dark and 0x603 stops being transmitted. That
-   is the shipping configuration: nothing lights up in the car, and the bus
-   carries one frame a second less than it did.
+1. **Take JP1 off.** Both LEDs go dark. That
+   is the shipping configuration: nothing lights up in the car. The frames are
+   the same with it on and off (since 10.0).
 2. **Fit JP2**, if it is not already on. It puts the 100 nF capacitor back on
    MCLR, which is what DS39977C Figure 2-2 asks for in normal operation and
    what had to come off to programme the board.
@@ -1291,11 +1280,11 @@ The last step, and the only one that is undone by doing it.
 5. **Close the dashboard and drive.**
 
 **What you give up by closing it**, and it is worth knowing before you do:
-LED_CAN was the only live health indicator, and 0x603 the only numeric one.
-Both are behind that jumper now. To read the counters again — after a fault, or
-just out of curiosity — the dashboard comes apart, JP1 goes back on, and a
-USBtin reads 0x603. That is deliberate: nothing in the car should light up or
-add traffic for a device that is working.
+LED_CAN is the one indicator of the converter's own CAN side, and it is behind
+that jumper now. To see it again the dashboard comes apart and JP1 goes back on.
+That is deliberate: nothing in the car should light up for a device that is
+working. **The numbers behind it** (the error counters, the reset cause, the
+uptime) went out on 0x603 until 9.1; what they were is in `src/config.h`.
 
 ### 11.1 *(optional)* Print the enclosure
 
@@ -1344,7 +1333,7 @@ job rather than four:
 | To do this | You need |
 |---|---|
 | flash a new firmware | the ICSP header, behind the display |
-| read 0x603, or see the LEDs | JP1, behind the display |
+| see the LEDs | JP1, behind the display |
 | capture the bus with a USBtin | the display's connector, behind the display |
 | measure or rework anything on the board | the board |
 
@@ -1413,12 +1402,10 @@ again.**
 | The trip accumulators vanished after a reflash | expected: the erase is on by default. `flash.py --preserve-eeprom` passes `-Z0-3FF` and checks it took; `-E` would override it and is never passed |
 | The board is silent right after a `--preserve-eeprom` run | that flow programs without `-OL` and releases in a separate step. If the release failed, the part is **held in reset** — run `python tools/flash.py --identify` |
 | Both LEDs dark | JP1 not fitted — that is by design, nothing lights up in the car without it |
-| No 0x603 on the bus, but 0x600 and 0x601 are there | JP1 not fitted. The diagnostic frame is only transmitted while the debug jumper is on — `docs/firmware/frames.md` |
-| No 0x603 and a listen-only build | expected and unfixable: that mode transmits nothing at all. The LED is the only instrument in step 8 |
+| No 0x603 on the bus | version 10.0 or later: sent no more — `docs/firmware/frames.md` |
 | `bench_test.py` reports adapter errors and nothing acknowledged | a `LISTEN_ONLY` hex on the bench, so nothing drives the ACK slot. Flash the normal build, or add a second adapter — step 7 |
 | `bench_test.py` says the transmit FIFO filled | the host, not the converter. `--speed 0.5` |
-| 0x603 says the reset cause was WATCHDOG | the firmware hung. A bug, and the uptime beside it says how often |
-| 0x603 says BROWN-OUT | the supply sagged past `BORV` = 3.0 V. Suspect the feed, the fuse or the bench supply before the code |
+| The trip (0x602) goes back by up to 20 s with the ignition on | the converter restarted: the watchdog (a bug) or the supply under `BORV` = 3.0 V (the feed, the fuse, the bench supply) |
 | LED_CAN 5 Hz | `hal_can_init()` failed. Bit timing, `CANMX`, or a configuration bit |
 | LED_CAN dark, car running | wiring: CANH/CANL swapped, or the stub not connected. Ring it out |
 | Display channels stay at 0 | a silent build (LED_PWR blinking), or the frame layout drifted from `S-AQY.TRI` |

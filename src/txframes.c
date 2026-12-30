@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "txframes.h"
+#include "tyre.h"
 
 /* Big endian, high byte first. One place, so there is one thing to get wrong
  * and one place to check it. */
@@ -121,21 +122,6 @@ void txframes_engine(const tx_values_t *v, uint8_t *out)
     put_be16(out + 6, v->vdd_c);
 }
 
-void txframes_gather_diag(tx_values_t *v, uint8_t rx_err, uint8_t tx_err,
-                          uint8_t rx_lost, uint8_t flags,
-                          uint8_t reset_cause, uint8_t tx_fail,
-                          uint16_t uptime_s)
-{
-    /* No compute_data_live() gate here, deliberately -- see txframes.h. */
-    v->diag_rx_err      = rx_err;
-    v->diag_tx_err      = tx_err;
-    v->diag_rx_lost     = rx_lost;
-    v->diag_flags       = flags;
-    v->diag_reset_cause = reset_cause;
-    v->diag_tx_fail     = tx_fail;
-    v->diag_uptime_s    = uptime_s;
-}
-
 void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms)
 {
     memset(&v->health_idle, HEALTH_UNKNOWN, 6u);    /* idle to load */
@@ -144,15 +130,14 @@ void txframes_gather_health(tx_values_t *v, const compute_t *c, uint32_t now_ms)
         return;
     }
     v->health_idle   = compute_idle_health(c);
-    v->health_idle_s = compute_idle_s(c);
     v->health_flags  = (uint8_t)(HEALTH_FLAG_DATA_LIVE |
                                  (c->health.idling ? HEALTH_FLAG_IDLING : 0u));
     if (!compute_tel_live(c, now_ms)) {
         return;
     }
-    v->health_misf     = compute_tel_misf_idle(c);
-    v->health_weak_cyl = compute_tel_weak_cyl(c);
-    v->health_weak_by  = compute_tel_weak_by(c);
+    if (c->tel.khave == 0x0Fu) {
+        memcpy(v->health_knock, c->tel.kn, 4u);
+    }
     v->health_load     = c->tel.load;
     v->health_flags   |= c->tel.sec_flags;
 }
@@ -193,7 +178,9 @@ void txframes_gather_knock(tx_values_t *v, const compute_t *c, uint32_t now_ms)
     v->knock[1] = t->pull_cyl;
     v->knock[2] = t->drv_ret;
     v->knock[3] = t->drv_cyl;
-    v->knock[4] = t->knocks;
+    if (t->khave == 0x0Fu) {
+        v->knock[4] = t->knocks;
+    }
     v->knock_flags = (uint8_t)(KNOCK_FLAG_LIVE | (t->pull_now ? KNOCK_FLAG_PULL : 0u));
 }
 
@@ -262,15 +249,6 @@ void txframes_trip(const tx_values_t *v, uint8_t *out)
     put_be32(out + 4, v->trip_m);
 }
 
-void txframes_diag(const tx_values_t *v, uint8_t *out)
-{
-    memcpy(out, &v->diag_rx_err, 4u);               /* rx_err to flags */
-    out[4] = (uint8_t)((v->diag_reset_cause & DIAG_RESET_CAUSE_MASK) |
-                       (DIAG_LAYOUT_VERSION << DIAG_VERSION_SHIFT));
-    out[5] = v->diag_tx_fail;
-    put_be16(out + 6, v->diag_uptime_s);
-}
-
 static uint8_t layout(uint8_t flags)
 {
     return (uint8_t)((flags & 0x1Fu) | (HEALTH_LAYOUT_VERSION << HEALTH_VERSION_SHIFT));
@@ -280,7 +258,9 @@ void txframes_health(const tx_values_t *v, uint8_t *out)
 {
     memcpy(out, &v->health_idle, 6u);               /* idle to load */
     wire_bias(out, 6u);
-    out[6] = 0u;                /* free: Learn's from 6.0 to 8.0 */
+    /* Tire (10.0), one up already; the verdict outlives the ignition, so it is
+     * known as soon as the bus is there. */
+    out[6] = ((v->health_flags & HEALTH_FLAG_DATA_LIVE) != 0u) ? tyre_wire() : 0u;
     out[7] = layout(v->health_flags);
 }
 

@@ -12,7 +12,7 @@
  *    every pass   drain the CAN receive FIFO, offer the clock to the core
  *                 (which integrates distance on its own DIST_TICK_MS step)
  *    every 20 ms  one transmit slot, and AT MOST ONE FRAME in it -- 0x600
- *                 to 0x609 and 0x60B, and the EEPROM write in a slot that sends
+ *                 to 0x602, 0x604 to 0x609 and 0x60B, and the EEPROM write in a slot that sends
  *                 nothing.
  *                 config.h has the measurement that forced that.
  */
@@ -28,6 +28,7 @@
 #include "hal_sys.h"
 #include "persist.h"
 #include "txframes.h"
+#include "tyre.h"
 
 /* File scope rather than automatic: compute_t alone is a few hundred bytes of
  * windows and history, and XC8's compiled stack is not the place for it. */
@@ -75,10 +76,8 @@ static tx_values_t    tx;
  * THE 2.5 Hz BLINK IS THE LIVE FAULT AND NOT THE LATCHED ONE. The module's
  * error counters come back to zero on their own once the bus behaves, so this
  * light goes out again when the trouble stops -- config.h argues why that is
- * the right half to show. What it does NOT do is remember, and that is the
- * other flag's job: DIAG_FLAG_UNHEALTHY in 0x603 stays set for the rest of the
- * session and is the only thing that can say something happened while nobody
- * was watching.
+ * the right half to show. What it does NOT do is remember, and nothing does
+ * since 10.0 (0x603 did, config.h).
  *
  * LED_PWR carries the silent modes because a listen-only build is otherwise
  * indistinguishable from a broken transmitter -- frames arrive, LED_CAN is
@@ -103,15 +102,6 @@ static void leds_update(bool can_ok, bool live, bool unhealthy, uint8_t phase)
     hal_sys_led_can(on);
 }
 
-/* --- the diagnostic frame ------------------------------------------------ */
-
-/* Every refusal by hal_can_send() since power-up, saturating. It counts rather
- * than latches because the number distinguishes two different faults: a
- * handful means the three transmit buffers were briefly all busy, which is
- * survivable and expected under arbitration, while a count that tracks the
- * uptime means nothing is getting out at all. */
-static uint8_t tx_fail = 0u;
-
 /* An overflow this firmware caused itself, by blocking on an EEPROM write, is
  * not a fault to report -- see the write slot. It cannot be forgiven where it
  * happens, though: clearing the flag while the FIFO is still full only lasts
@@ -121,13 +111,11 @@ static uint8_t tx_fail = 0u;
  * cannot overflow an empty FIFO, so there is no window left. */
 static bool pardon_overflow = false;
 
-/* RxLost, 0x603 b2 (version 3.0): the passes since power-up in which the
- * receive FIFO overflowed outside an EEPROM write, saturating. A write
- * overflows it by design and is pardoned above; anything else is a frame of
- * the car's this receiver never saw, and should never happen. overflow_seen
- * carries the same instant to the LED and UNHEALTHY in slot 0. */
-static uint8_t rx_lost = 0u;
-static bool    overflow_seen = false;
+/* The receive FIFO overflowed outside an EEPROM write. A write overflows it by
+ * design and is pardoned above; anything else is a frame of the car's this
+ * receiver never saw, and should never happen: carried from here to the LED in
+ * slot 0. (Counted on 0x603 as RxLost from 3.0 to 9.1.) */
+static bool overflow_seen = false;
 
 /* The one frame of the slot, assembled here by txframes and sent from here.
  * File scope and one function for every slot's sending (version 5.0): the
@@ -138,41 +126,9 @@ static uint8_t buf[TXFRAME_DLC];
 
 static void send(uint16_t id)
 {
-    if (!hal_can_send(id, buf, TXFRAME_DLC) && tx_fail < 0xFFu) {
-        tx_fail++;
-    }
-}
-
-static uint8_t diag_flags(bool can_ok, bool unhealthy, bool unhealthy_now,
-                          bool persist_ok, bool live)
-{
-    uint8_t f = 0u;
-
-    if (can_ok) {
-        f |= DIAG_FLAG_CAN_OK;
-    }
-    /* Only loopback can reach this line while silent: listen only transmits
-     * nothing, so a 0x603 that arrives with this bit set came from a loopback
-     * build talking to itself. */
-    if (hal_can_silent()) {
-        f |= DIAG_FLAG_SILENT;
-    }
-    if (unhealthy) {
-        f |= DIAG_FLAG_UNHEALTHY;
-    }
-    /* The live half, which is what LED_CAN follows. Both are here on purpose:
-     * one says a fault is happening, the other that one ever did, and telling
-     * those apart is the difference between a lead and a shrug. */
-    if (unhealthy_now) {
-        f |= DIAG_FLAG_UNHEALTHY_NOW;
-    }
-    if (live) {
-        f |= DIAG_FLAG_DATA_LIVE;
-    }
-    if (persist_ok) {
-        f |= DIAG_FLAG_PERSIST_OK;
-    }
-    return f;
+    /* A refusal is all three transmit buffers busy: the frame is dropped, and
+     * the next one of its kind is as good. */
+    (void)hal_can_send(id, buf, TXFRAME_DLC);
 }
 
 /* --- main ---------------------------------------------------------------- */
@@ -185,13 +141,10 @@ int main(void)
     uint8_t  slot = 0u;
     uint8_t  sub = 0u;          /* slot % TX_SUBS, counted, not divided */
     uint16_t vdd_c;
-    uint16_t uptime_s = 0u;
     uint8_t  phase = 0u;
     bool     can_ok;
-    bool     persist_ok;
-    bool     unhealthy = false;
     /* How many more fast slots LED_CAN should go on reporting a fault. See
-     * DIAG_UNHEALTHY_HOLD in config.h. */
+     * LED_FAULT_HOLD in config.h. */
     uint8_t  unhealthy_hold = 0u;
 
     hal_sys_init();
@@ -202,11 +155,12 @@ int main(void)
     /* A virgin EEPROM returns false and a zeroed record. That is the correct
      * state for a device that has never run, not an error -- there is nothing
      * to report and nothing to retry. */
-    persist_ok = persist_load(&ps, &hal_eeprom_backend, &rec);
-    if (persist_ok) {
+    if (persist_load(&ps, &hal_eeprom_backend, &rec)) {
         compute_restore(&cp, rec.total_ul, rec.total_mm,
                         rec.tank_stable_l, rec.tank_stable_valid);
     }
+
+    tyre_load(&hal_eeprom_backend);
 
     /* CAN_START_MODE is HAL_CAN_MODE_NORMAL unless the build said otherwise;
      * see config.h. A silent build still receives, still decodes and still
@@ -267,9 +221,6 @@ int main(void)
          * straight back. */
         if (hal_can_overflow() && !pardon_overflow) {
             overflow_seen = true;
-            if (rx_lost < 0xFFu) {
-                rx_lost++;
-            }
         }
         pardon_overflow = false;
 
@@ -314,8 +265,7 @@ int main(void)
                  * actually see on an LED. */
                 if (overflow_seen ||
                     hal_can_rx_errors() != 0u || hal_can_tx_errors() != 0u) {
-                    unhealthy = true;
-                    unhealthy_hold = DIAG_UNHEALTHY_HOLD;
+                    unhealthy_hold = LED_FAULT_HOLD;
                     overflow_seen = false;
                 } else if (unhealthy_hold > 0u) {
                     unhealthy_hold--;
@@ -324,6 +274,10 @@ int main(void)
                 leds_update(can_ok, compute_data_live(&cp, now),
                             unhealthy_hold > 0u, phase);
             } else if (sub == (uint8_t)TX_SUB_ENGINE) {
+                /* The tyres' tenth (10.0), in the cheapest slot. */
+                if (compute_data_live(&cp, now)) {
+                    tyre_step(&st);
+                }
                 txframes_engine(&tx, buf);
                 send(CAN_ID_TX_ENGINE);
             } else if (sub == (uint8_t)TX_SUB_AIR) {
@@ -333,8 +287,16 @@ int main(void)
                  * its place (4.0, 6.0, 9.0): still one frame a
                  * slot, and a 0x60B missed is a tenth of a second. */
                 uint16_t id = CAN_ID_TX_AIR;
-                uint8_t g = compute_clear_step(&cp, &st, now);
+                uint8_t g;
 
+                /* 0x6B2's age, before the gestures go by its status (10.0:
+                 * once a second, before 0x607, until then). */
+                decode_cyl_age(&st, now);
+                g = compute_clear_step(&cp, &st, now);
+                if (g == (uint8_t)GESTURE_TYRES) {
+                    tyre_teach();           /* ours alone: nothing is sent */
+                    g = GESTURE_NONE;
+                }
                 if (g != (uint8_t)GESTURE_NONE) {
                     id = CAN_ID_TX_CLEAR;
                     txframes_clear(g, &st, buf);
@@ -356,48 +318,8 @@ int main(void)
                 txframes_gather_trip(&tx, &cp, now);
                 txframes_trip(&tx, buf);
                 send(CAN_ID_TX_TRIP);
-            } else if (slot == (uint8_t)TX_SLOT_DIAG) {
-                /* This slot comes round once per TX_SLOTS_PER_SEC slots, so
-                 * the uptime is a counter here rather than now/1000 -- which
-                 * would be a 32-bit division by a constant every second for a
-                 * number that advances by exactly one. It saturates: 0xFFFF is
-                 * 18 hours and the point of the field is "did this thing reset
-                 * behind my back", which a stuck ceiling answers as well as a
-                 * wrapping counter answers it badly. */
-                if (uptime_s < 0xFFFFu) {
-                    uptime_s++;
-                }
-
-                /* 0x603 goes out only while the DBG_EN jumper is fitted. In
-                 * a closed dashboard nobody is reading it, so a frame a second
-                 * and the gather behind it would be bus traffic and CPU spent
-                 * on nobody. JP1 already means "somebody is looking at this
-                 * device", and this is the second thing it now means --
-                 * config.h has the reasoning and docs/firmware/frames.md says it where
-                 * a reader of the frame layout will find it.
-                 *
-                 * Note which side of the jumper test the counting sits on:
-                 * tx_fail is incremented by the frames above whether or not
-                 * anybody is watching, so it is a total since power-up rather
-                 * than a total since the jumper went on. */
-                if (hal_sys_debug_enabled()) {
-                    txframes_gather_diag(&tx,
-                                         hal_can_rx_errors(),
-                                         hal_can_tx_errors(),
-                                         rx_lost,
-                                         diag_flags(can_ok, unhealthy,
-                                                    unhealthy_hold > 0u,
-                                                    persist_ok,
-                                                    compute_data_live(&cp,
-                                                                      now)),
-                                         hal_sys_reset_cause(), tx_fail,
-                                         uptime_s);
-                    txframes_diag(&tx, buf);
-                    send(CAN_ID_TX_DIAG);
-                }
             } else if (slot == (uint8_t)TX_SLOT_HEALTH) {
-                /* 0x604, the engine-health frame. NOT behind the jumper, the
-                 * opposite of 0x603: it is for a closed dashboard. The ECU
+                /* 0x604, the engine-health frame, the pull's knocks and Tire. The ECU
                  * frame's second closes here first, once a second, so that
                  * 0x604 to 0x607 and 0x609 all read the same second. */
                 compute_tel_second(&cp, &st);
@@ -405,21 +327,18 @@ int main(void)
                 txframes_health(&tx, buf);
                 send(CAN_ID_TX_HEALTH);
             } else if (slot == (uint8_t)TX_SLOT_ROUGH) {
-                /* 0x605, each cylinder's roughness, the last TEL_SHOW_S seconds';
-                 * and the window's weakest cylinder for the next 0x604. */
-                compute_tel_weak(&cp);
+                /* 0x605, each cylinder's roughness, the last TEL_SHOW_S seconds'. */
                 txframes_gather_rough(&tx, &cp, now);
                 txframes_rough(&tx, buf);
                 send(CAN_ID_TX_ROUGH);
             } else if (slot == (uint8_t)TX_SLOT_MISF) {
-                /* 0x606, the misfires: the last minute of idle, the drive. */
+                /* 0x606, the misfires: the last minute counted, the drive. */
                 txframes_gather_misf(&tx, &cp, now);
                 txframes_misf(&tx, buf);
                 send(CAN_ID_TX_MISF);
             } else if (slot == (uint8_t)TX_SLOT_KNOCK) {
                 /* 0x607, the knock control's retard and the knocks. */
                 txframes_gather_knock(&tx, &cp, now);
-                decode_cyl_age(&st, now);
                 txframes_knock(&tx, &st, buf);
                 send(CAN_ID_TX_KNOCK);
             } else if (slot == (uint8_t)TX_SLOT_DRIVE) {
@@ -469,8 +388,16 @@ int main(void)
                  * pardon_overflow defers it to just after the next drain, and
                  * the bench found the difference -- at 610 frames a second the
                  * latch fired anyway. */
-                if (!PULL_RUNNING() && persist_save(&ps, &rec, now)) {
-                    pardon_overflow = true;
+                if (!PULL_RUNNING()) {
+                    if (tyre.dirty) {
+                        /* a window taught or a verdict turned (10.0), a few
+                         * times in a tyre's life; the trip's turn is the next
+                         * second's */
+                        tyre_save(&hal_eeprom_backend);
+                        pardon_overflow = true;
+                    } else if (persist_save(&ps, &rec, now)) {
+                        pardon_overflow = true;
+                    }
                 }
             }
 
