@@ -51,6 +51,10 @@ TESTS    := $(patsubst %.c,$(BUILD)/%,$(TEST_SRC))
 # converter would transmit, so tools/replay.py can diff Python against C.
 HOST_TOOL := $(BUILD)/replay_host
 
+# Nor is this: the tyres' rule over recorded drives, for measuring by hand
+# (its own head says how). Built with the tests so that it cannot rot.
+TYRE_TOOL := $(BUILD)/tyre_scan
+
 .PHONY: all test sanitize replay-host check-pure check-hal clean
 
 all: test
@@ -68,7 +72,7 @@ replay-host:
 
 else
 
-test: $(TESTS) $(HOST_TOOL)
+test: $(TESTS) $(HOST_TOOL) $(TYRE_TOOL)
 	@echo
 	@for t in $(TESTS); do \
 	    echo "--- $$t"; \
@@ -87,6 +91,8 @@ replay-host: $(HOST_TOOL)
 # and the stale replay_host went on disagreeing with Python for three rounds
 # of debugging.
 HEADERS := $(wildcard *.h) $(wildcard $(SRCDIR)/*.h)
+
+$(TYRE_TOOL): LDFLAGS += -lm
 
 $(BUILD)/%: %.c $(CORE_SRC) $(HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $< $(CORE_SRC) $(LDFLAGS)

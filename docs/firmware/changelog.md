@@ -9,6 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
+| 10.0 | `365b0d2` | `c02a7c7` | not yet (*10.0*) |
 | 9.1 | `d8d94ff` | `79baf6d` | 26/12/2026 |
 | 9.0 | `0bb4d78` | `79baf6d` | 25/12/2026 |
 | 8.0 | `19e7a5b` | `cb0fd07` | 25/12/2026 |
@@ -84,7 +85,12 @@ so **the converter is flashed and the file and the pages uploaded together**
 wrong numbers on pages 1 and 5. The flash is the usual one, `python tools/flash.py
 --power-from-programmer --preserve-eeprom`, the display unplugged first; the
 trip record survives it. The ECU's image stays: the knocks need release 19,
-which is in it. **Not read on a bench, not in the car.** From aqyecu's proposals
+which is in it. **Not read on a bench, not in the
+car.** **Before the flash the tyres are measured once more** (the owner, 31/12/2026;
+aqyecu's plan): all four had stood over their pressures through every drive the
+rule was measured on, and he has let them down. `test/tyre_scan.c` over that
+drive's unfiltered capture says whether the limit of 0.2 % holds; if it does not,
+10.0 is not flashed as it is. From aqyecu's proposals
 E6, E7, E12, E13, E14 and E16 (the owner, 30/12/2026).
 
 **On the display after the flash and the upload**: page 1 has **Tire** (−1, not

@@ -804,7 +804,9 @@ four were topped up alike: the figure comes back by itself.
 windows), through the firmware's own `tyre.c`: Tire stood at 0 from end to end;
 with one wheel put 0.3 % faster in the numbers it named that wheel at the second
 window, each of the four, and at 0.25 % too, with a window here and there that
-took it back; at 0.2 % half the time. **General, not measured on this car**: a
+took it back; at 0.2 % half the time. **All four tyres were over their pressures
+through those drives** (the owner, 31/12/2026, who let them down since): the
+measuring is done once more, by `test/tyre_scan.c`, before 10.0 is flashed. **General, not measured on this car**: a
 quarter of the pressure gone is some 0.2 to 0.4 %. **Not yet seen on a real soft
 tyre**, nor the gesture made in the car.
 
