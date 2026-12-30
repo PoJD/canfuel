@@ -409,12 +409,21 @@ few hundred kilometres after it are the adaptations settling (group 032,
 
 ### The two figures measure different things, and the difference has a name
 
-**The pump measures litres delivered. canfuel measures what the ECU believes
-it injected** — 0x480 counts microlitres, one count per microlitre
-(`can-decoding.md`, the signal table), and the ECU derives that from injector
-open time against its own model of the injector.
+**The pump measures litres delivered. canfuel measures what the ECU commands
+for all four cylinders alike** — 0x480 counts microlitres, one count per
+microlitre (`can-decoding.md`, the signal table), and the ECU derives that from
+the common injection time against its own model of the injector. **Three
+things, kept apart** (aqyecu's audit, A034.2, 30/12/2026;
+[`ecu/README.md`](https://github.com/PoJD/aqyecu/blob/main/ecu/README.md),
+*What 0x480's counter counts*): the *common command* the counter carries; the
+*electrical pulse* each injector gets, which is that times its cylinder's own
+fuel factor, applied behind the counter (the four factors at 132 for 128 make
+the pulses 3.1 % longer and leave the counter as it was — the original's map
+has such factors too, and the images since 15/12/2026 others); and the *fuel
+delivered*, which only the pump measures.
 
-So the two disagree by exactly the error in the ECU's injector model, and
+So the two disagree by the error in the ECU's injector model **and by the
+mean of the four cylinders' factors where it is not 128**, and
 **that model is now pointed at injectors fitted in 9/2026 that the ECU has
 never been calibrated against.** Closed-loop control hides part of it: if the
 new injectors flow differently from the model, lambda control moves the pulse
