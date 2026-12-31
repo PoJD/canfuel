@@ -86,11 +86,11 @@ wrong numbers on pages 1 and 5. The flash is the usual one, `python tools/flash.
 --power-from-programmer --preserve-eeprom`, the display unplugged first; the
 trip record survives it. The ECU's image stays: the knocks need release 19,
 which is in it. **Not read on a bench, not in the
-car.** **Before the flash the tyres are measured once more** (the owner, 31/12/2026;
-aqyecu's plan): all four had stood over their pressures through every drive the
-rule was measured on, and he has let them down. `test/tyre_scan.c` over that
-drive's unfiltered capture says whether the limit of 0.2 % holds; if it does not,
-10.0 is not flashed as it is. From aqyecu's proposals
+car.** **The tyres' rule was measured once more
+before the flash** (31/12/2026): all four had stood over their pressures through every
+drive it was made on, and the owner let them down. On half an hour's drive since,
+`test/tyre_scan.c` reads +0.05 and 0.00 % for the limit of 0.2, Tire 0: **it holds, and
+10.0 is flashed as it is** (aqyecu's plan). From aqyecu's proposals
 E6, E7, E12, E13, E14 and E16 (the owner, 30/12/2026).
 
 **On the display after the flash and the upload**: page 1 has **Tire** (−1, not
