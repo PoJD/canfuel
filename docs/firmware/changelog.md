@@ -9,7 +9,7 @@ it.
 
 | Version | Firmware commit | mfd15 TRI commit | In the car |
 |---|---|---|---|
-| 10.0 | `365b0d2` | `c02a7c7` | not yet (*10.0*) |
+| 10.0 | `365b0d2` | `c02a7c7` | 31/12/2026 |
 | 9.1 | `d8d94ff` | `79baf6d` | 26/12/2026 |
 | 9.0 | `0bb4d78` | `79baf6d` | 25/12/2026 |
 | 8.0 | `19e7a5b` | `cb0fd07` | 25/12/2026 |
@@ -77,7 +77,9 @@ Nothing.
 
 ---
 
-## 10.0 — not flashed
+## 10.0 — flashed 31/12/2026
+
+Hex SHA-256 `7927452234764cf8254c17c14633c75909483b556056c205e162e0b91c021228`.
 
 Changes since 9.1. **Major: the TRI changes, and two of the display's pages** —
 so **the converter is flashed and the file and the pages uploaded together**
@@ -85,8 +87,8 @@ so **the converter is flashed and the file and the pages uploaded together**
 wrong numbers on pages 1 and 5. The flash is the usual one, `python tools/flash.py
 --power-from-programmer --preserve-eeprom`, the display unplugged first; the
 trip record survives it. The ECU's image stays: the knocks need release 19,
-which is in it. **Not read on a bench, not in the
-car.** **The tyres' rule was measured once more
+which is in it. **Not read on a bench; flashed,
+not yet checked on the display.** **The tyres' rule was measured once more
 before the flash** (31/12/2026): all four had stood over their pressures through every
 drive it was made on, and the owner let them down. On half an hour's drive since,
 `test/tyre_scan.c` reads +0.05 and 0.00 % for the limit of 0.2, Tire 0: **it holds, and
