@@ -87,8 +87,10 @@ so **the converter is flashed and the file and the pages uploaded together**
 wrong numbers on pages 1 and 5. The flash is the usual one, `python tools/flash.py
 --power-from-programmer --preserve-eeprom`, the display unplugged first; the
 trip record survives it. The ECU's image stays: the knocks need release 19,
-which is in it. **Not read on a bench; flashed,
-not yet checked on the display.** **The tyres' rule was measured once more
+which is in it. **Not read on a bench; checked in the
+car 31/12/2026** (the owner: everything in order on the display, the file and the
+pages of `c02a7c7` uploaded and read back the same night); the knocks he confirms
+once more on a drive. **The tyres' rule was measured once more
 before the flash** (31/12/2026): all four had stood over their pressures through every
 drive it was made on, and the owner let them down. On half an hour's drive since,
 `test/tyre_scan.c` reads +0.05 and 0.00 % for the limit of 0.2, Tire 0: **it holds, and
